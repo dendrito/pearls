@@ -691,3 +691,21 @@ body.has-mini .langfab{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10p
 body.has-mini .toast{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + env(safe-area-inset-bottom,0px))}
 @media (min-width:768px){.jb b{font-size:15px}.jb small{font-size:12.5px}}
 .strand{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.strand i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--dim);box-sizing:border-box}.strand i.on{background:var(--pearl);border-color:var(--pearl)}
+
+/* audit 2 (29 Nov): 44 px targets that were 43 or 36, the language strip, and the floating language button */
+.top .back,.top .act{flex:none}
+.toc.secchips button{min-height:44px}
+.chip{min-height:44px}.mbook .chip{min-height:44px}
+.homelang .seg button{padding:0 10px}
+@media (max-width:460px){.homelang .homeset{padding:0 12px}.homelang .homeset span{display:none}}
+.langfab.away{transform:translateY(200%)}
+.tool,.sectools .secfoot .linkbtn{height:44px;min-height:44px}
+.chband .chcrumb{min-height:44px;display:inline-flex;align-items:center}
+.trk{min-height:48px}
+/* audit 2: the language bar inside a tinted chapter header takes the tint's own colours, so a skin whose light mode has a pale --ink-2 no longer gets pale text on a pale card */
+.tint .langbar,.chhead .langbar{background:color-mix(in srgb,var(--on-tint-c) 10%,transparent);border-color:color-mix(in srgb,var(--on-tint-c) 22%,transparent)}
+.tint .langbar .seg,.chhead .langbar .seg{background:transparent;border-color:color-mix(in srgb,var(--on-tint-c) 22%,transparent)}
+.chhead .langbar .seglabel,.chhead .langbar .chip{color:var(--on-tint-c)}
+.chhead .langbar .chip{background:transparent;border-color:color-mix(in srgb,var(--on-tint-c) 30%,transparent)}
+.chhead .chmore-in .chip{color:var(--on-tint-c);background:transparent;border-color:color-mix(in srgb,var(--on-tint-c) 30%,transparent)}
+.swipehint{margin:0 0 6px}@media (min-width:768px){.swipehint{display:none}}

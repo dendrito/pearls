@@ -1500,7 +1500,7 @@ function homeLang() {
   const opts = [["en", "English"], ["he", "עברית"], ["both", "Both"]].concat(Object.entries(XL.langs).map(([l, x]) => [l, x.name]));
   return `<div class="homelang"><div class="seg" role="radiogroup" aria-label="Reading and listening language">
     ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v ? "on" : ""}" data-act="setread" data-v="${v}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
-    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button></div>`;
+    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>`;
 }
 function vHome() {
   setTop(null); setTab("home");
@@ -1821,10 +1821,12 @@ function vSpelling() {
       <p class="reader-p" style="margin-top:10px">Names of tractates, books and rabbis keep their usual catalogue spelling (<i>Moed Katan</i>, <i>Shulchan Aruch</i>), so a reference can be looked up. A few names are fixed exceptions: Ashkenaz stays Ashkenaz.</p></section>
 
     <section><div class="sec-h"><h2>Letter by letter</h2></div>
+      <p class="foot swipehint">Swipe sideways to see every scheme.</p>
       ${table(LETTER_COLS, LETTER_ROWS, "")}
       <p class="foot">Original has no row here: Peninei Halakha's own spelling isn't rule-based.</p></section>
 
     <section><div class="sec-h"><h2>The same words, every scheme</h2></div>
+      <p class="foot swipehint">Swipe sideways to see every scheme.</p>
       ${table(WORD_COLS, WORD_ROWS, "")}
       <p class="foot">* Worked out from the scheme's rules, not seen printed. Original shows the spelling Peninei Halakha uses most often.</p></section>
 
@@ -1998,7 +2000,8 @@ function vChapter(id) {
   const fab = view.querySelector(".langfab"); if (fab) document.body.appendChild(fab);   // fixed to the screen, not the animated view
   /* it never sits over the text you are reading: it slips away while you scroll down and comes back when you scroll up */
   if (window._fabScroll) removeEventListener("scroll", window._fabScroll);
-  { let last = scrollY; window._fabScroll = () => { const f = document.querySelector("body > .langfab"); if (!f) return; const y = scrollY; if (Math.abs(y - last) < 8) return; f.classList.toggle("away", y > last && y > 160); last = y; }; addEventListener("scroll", window._fabScroll, { passive: true }); }
+  { let last = scrollY; { const f0 = document.querySelector("body > .langfab"); if (f0) f0.classList.add("away"); }   // starts tucked away so it never sits on the first lines; a scroll up brings it back
+    window._fabScroll = () => { const f = document.querySelector("body > .langfab"); if (!f) return; const y = scrollY; if (Math.abs(y - last) < 8) return; f.classList.toggle("away", y > last); last = y; }; addEventListener("scroll", window._fabScroll, { passive: true }); }
   const cm = view.querySelector("details.chmore"); if (cm) cm.ontoggle = () => { state.prefs.chMore = cm.open; save.prefs(); };
   view.querySelectorAll(".toc button").forEach(b => b.onclick = () => { const s = $(`#sec-${b.dataset.sec}`); if (s) s.scrollIntoView({ behavior: "smooth" }); });
   const xl = xlOf(t);
