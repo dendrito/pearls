@@ -52,7 +52,7 @@ def main():
                          "notes_en": [dict(n, en=(n.get("en") or "").strip().replace("\n", "<br>")) for n in (t.get("notes_en") or [])]})
         if LITE:   # app-size build: only translated chapters are bundled, English only; the Hebrew is read live
             for s in secs: s.pop("body_he"); s.pop("notes_he")
-        data = {"id": cid, "translated": bool(en), "translator": "AI (Claude)" if en else None, "sections": secs}
+        data = {"id": cid, "translated": bool(en), "translator": "AI" if en else None, "sections": secs}
         if en or not LITE: open(os.path.join(OUT, f"{cid}.js"), "w").write("window.PH_BOOK_LOAD(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n")
         n = int(cc)
         ch = {"n": n, "titleHe": strip_num(he.get("chapter_he")) or None, "title": (en or {}).get("chapter_en"),

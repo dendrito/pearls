@@ -1648,7 +1648,7 @@
       var links = el(doc, 'div', 'pc-links');
       var a1 = el(doc, 'a', '', 'Open on Sefaria'); a1.href = sefariaUrl(h.ref); a1.target = '_blank'; a1.rel = 'noopener';
       var a2 = el(doc, 'a', '', 'Open in Meldar'); a2.href = meldarUrl(h.ref); a2.target = '_blank'; a2.rel = 'noopener';
-      links.appendChild(a1); links.appendChild(a2); card.appendChild(links);
+      links.appendChild(a1); if ((window.PEARLS_FEATURES || {}).meldar) links.appendChild(a2); card.appendChild(links);
     }
     wrap.appendChild(card); doc.body.appendChild(wrap);
     close.focus();

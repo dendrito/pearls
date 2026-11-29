@@ -663,3 +663,10 @@ details.chmore[open]>summary .more{opacity:.6}
 .langfab svg{width:18px;height:18px}
 .langfab b{font-weight:600;white-space:nowrap}
 body.has-mini .langfab{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10px + env(safe-area-inset-bottom,0px))}
+
+/* section bar: Show Hebrew, Hebrew source and the tools stay at the top, one scrolling row, while you read the section */
+.sectools{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--top-h,0px));z-index:20;margin:0 -20px 12px;padding:6px 20px;background:var(--ink);flex-wrap:nowrap;overflow-x:auto;align-items:center;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.sectools::-webkit-scrollbar{display:none}
+.sectools>*{flex:none}
+.sectools .secfoot{display:flex;flex-wrap:nowrap;margin:0;gap:12px;padding-right:6px;border-right:1px solid var(--line)}
+.sectools .secfoot .linkbtn{margin:0;display:inline-flex;align-items:center;min-height:34px;white-space:nowrap}
