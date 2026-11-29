@@ -19,7 +19,7 @@
       ids: ["13-01", "13-02", "13-03", "13-04", "13-05", "12-10", "12-11", "12-12", ...FEST_YT, "12-09"], hakhel: "13-08" },
     { id: "hoshana-rabba", name: "Hoshana Rabba", he: "הושענא רבה", m: ["Tishri"], d: 21, len: 1, lead: 3, ids: ["13-06"] },
     { id: "shemini-atzeret", name: "Shemini Atzeret and Simḥat Torah", he: "שמיני עצרת", m: ["Tishri"], d: 22, len: 1, lead: 3, yt: [22], ids: ["13-07"] },
-    { id: "hanuka", name: "Ḥanuka", he: "חנוכה", m: ["Kislev"], d: 25, len: 8, lead: 30, ids: ["05-11", "05-12", "05-13"] },
+    { id: "hanuka", name: "Ĥanuka", he: "חנוכה", m: ["Kislev"], d: 25, len: 8, lead: 30, ids: ["05-11", "05-12", "05-13"] },
     { id: "asara-be-tevet", name: "The Tenth of Tevet", he: "עשרה בטבת", m: ["Tevet"], d: 10, len: 1, lead: 7, fast: true, ids: ["05-06", "05-07"] },
     { id: "tu-bishvat", name: "Tu Bi-Shvat", he: "ט״ו בשבט", m: ["Shevat"], d: 15, len: 1, lead: 7, ids: ["10-08", "17-13", "17-02"],
       note: "Related reading: the blessings over fruit, and the laws of fruit trees." },

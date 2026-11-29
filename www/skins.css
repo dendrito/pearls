@@ -12,7 +12,7 @@ body[data-skin="pearl"],body[data-skin="sand"],body[data-skin="ice"],body[data-s
 body[data-skin="pearl"] .aura,body[data-skin="sand"] .aura,body[data-skin="ice"] .aura,body[data-skin="night"] .aura,body[data-skin="mint"] .aura,
 body[data-skin="pearl"] .hero .orb,body[data-skin="sand"] .hero .orb,body[data-skin="ice"] .hero .orb,body[data-skin="night"] .hero .orb,body[data-skin="mint"] .hero .orb{display:none}
 
-body[data-skin="pearl"]{--scheme:light;--ink:#f5f5f2;--ink-2:#fbfbf9;--ink-3:#ebebe6;--line:#dcdcd6;--hair:#e4e4de;--pearl:#111;--mist:#4f4f4f;--dim:#6b6b6b;--gold:#ff4f00;--gold-2:#c43d00;--on-gold:#fff;--text:#1d1d1d;
+body[data-skin="pearl"]{--scheme:light;--ink:#f5f5f2;--ink-2:#fbfbf9;--ink-3:#ebebe6;--line:#dcdcd6;--hair:#e4e4de;--pearl:#111;--mist:#4f4f4f;--dim:#6b6b6b;--gold:#ff4f00;--gold-2:#c43d00;--on-gold:#111;--text:#1d1d1d;
   --glass:rgba(251,251,249,.95);--glass-line:#dcdcd6;--track:rgba(0,0,0,.12);--scrim:rgba(0,0,0,.35);--ai-bg:rgba(91,79,214,.06);--ai-line:#cdc8f2;--ai-tag:#5b4fd6;--ai-fg:#fff}
 body[data-skin="sand"]{--scheme:light;--ink:#efe9dd;--ink-2:#f5f0e6;--ink-3:#e6dfd0;--line:#d9d0bf;--hair:#e0d8c8;--pearl:#1f1b16;--mist:#4f473c;--dim:#6d6457;--gold:#c2410c;--gold-2:#a8370a;--on-gold:#fff;--text:#2a241d;
   --f-display:"Instrument Serif",Georgia,serif;--dw:400;--dls:-0.01em;
@@ -24,7 +24,7 @@ body[data-skin="night"]{--ink:#0a0a0a;--ink-2:#121211;--ink-3:#1b1a18;--line:#26
   --f-display:"Instrument Serif",Georgia,serif;--dw:400;--dls:-0.01em;
   --glass:rgba(18,18,17,.95);--glass-line:#26241f;--float-shadow:none}
 body[data-skin="mint"]{--ink:#0b1210;--ink-2:#0f1915;--ink-3:#16231e;--line:#1f2c27;--hair:#18241f;--pearl:#e3f1ea;--mist:#a9c2b6;--dim:#7f9a8e;--gold:#3ddc97;--gold-2:#6fe8b3;--on-gold:#06231a;--text:#d3e6dc;
-  --f-display:"Geist Mono",ui-monospace,monospace;--f-body:"Geist Mono",ui-monospace,monospace;--f-read:"Geist",system-ui,sans-serif;--dw:500;--dls:-0.01em;
+  --f-display:"Geist Mono",ui-monospace,monospace;--f-body:"Geist",system-ui,sans-serif;--f-read:"Geist",system-ui,sans-serif;--dw:500;--dls:-0.01em;
   --glass:rgba(15,25,21,.95);--glass-line:#1f2c27;--float-shadow:none}
 
 /* ---------- Illuminated: vellum, lapis and vermilion, a manuscript ---------- */
@@ -238,7 +238,7 @@ body[data-skin="nacre"] :is(.cover,.art,.tint,.plart>i){--c1:#24211D!important;-
 body[data-skin="nacre"] .art{color:rgba(239,231,216,.9)}
 body[data-skin="nacre"] .plart>i{background:#24211D!important}
 body[data-skin="nacre"] .cover{filter:none}
-body[data-skin="folio"] :is(.cover,.art,.tint,.plart>i){--c1:#111111!important;--c2:#2A2A2A!important;--c3:#111111!important}
+body[data-skin="folio"] :is(.cover,.art,.tint,.plart>i){--c1:#111111!important;--c2:#6B655A!important;--c3:#C2311A!important}
 body[data-skin="folio"] .art{color:#F7F4EE;border-radius:0}
 body[data-skin="folio"] .cover{border-radius:0;filter:none}
 body[data-skin="folio"] .cover .ring{display:none}
@@ -349,3 +349,7 @@ body[data-skin="nightpearl"] .chhead .eyebrow{color:#E2B65C}
 body[data-skin="nightpearl"] .chhead .hebtitle{font-size:22px;font-weight:400;opacity:.9}
 body[data-skin="nightpearl"] .chhead .btn.gold{background:#EFE7D8;color:#12110F}
 body[data-skin="nightpearl"] .chhead .iconbtn{background:rgba(255,255,255,.16);color:#F4EEE2;border-color:transparent}
+
+/* a card that carries the book's colour keeps it under every skin: Folio and others make .panel transparent, which left the
+   Daily Pearl's pale text on the page's own pale ground */
+body[data-skin] .daily.tint{background:var(--c1);border-color:var(--c1);color:var(--on-tint-c)}
