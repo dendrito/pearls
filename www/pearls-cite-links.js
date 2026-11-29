@@ -858,6 +858,9 @@
       function (m) {
         var before = m.input.slice(Math.max(0, m.index - 30), m.index);
         var aw = /([A-Z][\wḥĥḤĤ'’\-]*)\s*[,(]\s*$/.exec(before);
+        // an accented name slips past aw, which is right for the Rambam's commentators (Or Saméaj, Lejem Mishné), but the
+        // Yad HaKetana numbers its own Hilkhot: "Yad HaKetaná, Hilkhot Mezuzá 3:3" is not the Rambam's 3:3
+        if (/\bYad\s+Ha-?[Kk]etan[aá]\s*[,(]\s*$/.test(before)) return null;
         if (!/^(?:Rambam|MT|mt|Mishneh|Maimonides)/.test(m[0]) && aw && !/^(?:See|Also|Cf|And|Rambam|MT|Torah|Maimonides)$/.test(aw[1])) return null;
         var b = MT_EN[foldMT(m[1].replace(/,.*$/, ''))] || MT_EN[foldMT(m[1])];
         var c = +m[2], h = +m[3];
@@ -1340,8 +1343,9 @@
     opts = opts || {};
     var orig = String(text || ''), he = isHebrew(orig);
     // read a rewritten copy (HE_NORM / EN_NORM) and map every link back onto the original text.
-    // English: Ĥ/ĥ become Ḥ/ḥ first; one letter for one, so positions do not move.
-    var src = he ? orig : orig.replace(/ĥ/g, 'ḥ').replace(/Ĥ/g, 'Ḥ');
+    // English: Ĥ/ĥ become Ḥ/ḥ first, and a non-breaking space ("Beitza&nbsp;13b") a plain one;
+    // one letter for one, so positions do not move.
+    var src = (he ? orig : orig.replace(/ĥ/g, 'ḥ').replace(/Ĥ/g, 'Ḥ')).replace(/\u00a0/g, ' ');
     var n = normalize(src, he ? HE_NORM : EN_NORM);
     if (n.t === orig) return findIn(orig, opts, he);
     return findIn(n.t, opts, he).map(function (h) {
@@ -1722,7 +1726,9 @@
       ['(Kidushin 30b)', '', ['Kiddushin 30b']],
       ['(Remá, Yoré Deá 150:3)', '', ["Shulchan Arukh, Yoreh De'ah 150:3"]],
       ['Hilkhot Avodá Zará 10:4', '', ['Mishneh Torah, Foreign Worship and Customs of the Nations 10:4']],   // an accent in a book name
-      ["And so wrote the Or Zarua (Hilkhot Keri'at Shema 1:15)", '', []],            // another author's Hilkhot, not the Rambam's
+      ["And so wrote the Or Zarua (Hilkhot Keri'at Shema 1:15)", '', []],
+      ['Yad HaKetaná, Hilkhot Mezuzá 3:3', '', []],                                   // the same, with an accent in the author's name
+      ['(Beitza\u00a013b)', '', ['Beitzah 13b']],                                       // a non-breaking space before the folio            // another author's Hilkhot, not the Rambam's
       ['as it says (Yehoshua 1:8); II Shmuel 7:12', '', ['Joshua 1:8', 'II Samuel 7:12']],
       ['Berachot 6a', '', ['Berakhot 6a']],                                           // a tractate spelled another way
       ['Arukh Ha-shulḥan 345:2', 'Peninei Halakhah, Shabbat 21', ['Arukh HaShulchan, Orach Chaim 345:2']],
