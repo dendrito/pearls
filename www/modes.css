@@ -168,3 +168,13 @@ body[data-skin="mizrah"][data-alt]{--scheme:dark;--ink:#171A12;--ink-2:#22261A;-
 body[data-skin="thread"][data-alt]{--scheme:dark;--ink:#0B1826;--ink-2:#12253A;--ink-3:#1A3049;--line:#22384F;--hair:#1B2F44;--pearl:#EAF1F8;--text:#EAF1F8;--mist:#B3C3D4;--dim:#8EA2B8;--gold:#7FB2E0;--gold-2:#A5CAEC;--on-gold:#0B1826;--logo:#7FB2E0;
   --hero-bg:var(--ink-2);--glass:#12253A;--ai-fg:#0B1826;--hero-art:url(art/thread-dark.svg);--fc1:#2B5D8C;--fc2:#3E6F9E;--fc3:#12253A}
 body[data-skin="riso"][data-alt] .hello em{color:#3CC6C0}
+
+/* Night & Pearl, light: a bone page; the heroes keep the volume colour */
+body[data-skin="nightpearl"][data-alt]{--ink:#F6F1E7;--ink-2:#FFFDF8;--ink-3:#ECE5D8;--line:#DDD4C4;--hair:rgba(29,27,24,.10);--pearl:#1D1B18;--text:#1D1B18;--mist:#4E483F;--dim:#6A6357;
+  --gold:#1D1B18;--gold-2:#7A5A12;--on-gold:#F6F1E7;--ok:#2F6B4A;
+  --hero-bg:#FFFDF8;--hero-line:rgba(29,27,24,.12);--glow:none;
+  --chip-on-bg:rgba(29,27,24,.06);--chip-on-line:rgba(29,27,24,.5);--glass:#FFFDF8;--glass-line:#DDD4C4;--float-shadow:none;
+  --track:rgba(29,27,24,.12);--scrim:rgba(29,27,24,.35);--ai-bg:rgba(29,27,24,.04);--ai-line:#DDD4C4;--ai-tag:#1D1B18;--ai-fg:#F6F1E7}
+body[data-skin="nightpearl"][data-alt] .trk .bar i,body[data-skin="nightpearl"][data-alt] .mini .prog i{background:#1D1B18}
+body[data-skin="nightpearl"][data-alt] .btn.gold,body[data-skin="nightpearl"][data-alt] .mini .iconbtn.big,body[data-skin="nightpearl"][data-alt] .np .play{background:#1D1B18;color:#F6F1E7}
+body[data-skin="nightpearl"][data-alt] :is(.poster,.chhead) .btn.gold{background:#EFE7D8;color:#12110F}
