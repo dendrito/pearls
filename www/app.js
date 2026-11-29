@@ -1486,6 +1486,14 @@ function setTop(title) {
 }
 function setTab(name) { document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name)); }
 
+/* Home: the reading and listening language as its own control, one tap, with Settings beside it for everything else */
+function homeLang() {
+  const r = state.prefs.read || "en";
+  const opts = [["en", "English"], ["he", "עברית"], ["both", "Both"]].concat(Object.entries(XL.langs).map(([l, x]) => [l, x.name]));
+  return `<div class="homelang"><div class="seg" role="radiogroup" aria-label="Reading and listening language">
+    ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v ? "on" : ""}" data-act="setread" data-v="${v}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
+    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button></div>`;
+}
 function vHome() {
   setTop(null); setTab("home");
   if (!state.interests) return vOnboard();
@@ -1495,6 +1503,7 @@ function vHome() {
   const hr = new Date().getHours(), greet = hr < 12 ? "Boker tov" : hr < 18 ? "Good afternoon" : "Erev tov";
   view.innerHTML = `
   <div class="view">
+    ${homeLang()}
     ${posterCard(greet, hero)}
     ${offlineCard()}
     ${jumpBack(readHere, resumeList, recs)}
