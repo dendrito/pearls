@@ -1,6 +1,6 @@
 """Package the AI translations into other languages (Spanish now; Portuguese, French later) for Pearls.
 
-work/he/BB-CC.json (Hebrew from ph.yhb.org.il, CC BY 4.0) + work/<lang>/BB-CC.json (AI translation by Claude,
+work/he/BB-CC.json (Hebrew from ph.yhb.org.il, CC BY 4.0) + work/<lang>/BB-CC.json (AI translation,
 shape {book, chapter, chapter_<lang>, sections:[{slug, title_<lang>, body_<lang>, notes_<lang>:[{n, <lang>}]}]})
   -> www/xl/<lang>/BB-CC.js  (one file per chapter, loaded when the chapter is opened in that language)
   -> www/xl/index.js         (which chapters have which languages, with their translated chapter and section titles)
@@ -86,7 +86,7 @@ def main():
                 secs.append({"slug": s["slug"], "link": s["link"], "title": t.get(f"title_{lang}") or "",
                              "body": clean(t.get(f"body_{lang}"), lang),
                              "notes": [{"n": n.get("n"), "t": (n.get(lang) or "").strip().replace("\n", "<br>")} for n in (t.get(f"notes_{lang}") or [])]})
-            data = {"id": cid, "lang": lang, "translator": "AI (Claude)", "title": xl.get(f"chapter_{lang}") or "", "sections": secs}
+            data = {"id": cid, "lang": lang, "translator": "AI", "title": xl.get(f"chapter_{lang}") or "", "sections": secs}
             open(os.path.join(d, f"{cid}.js"), "w").write("window.PH_BOOK_LOAD(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n")
             index["ch"].setdefault(cid, {})[lang] = {"t": data["title"], "s": [s["title"] for s in secs]}
             shipped += 1

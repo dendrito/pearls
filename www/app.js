@@ -148,7 +148,10 @@ function sefRef(t, sec) {           // sec: 1-based section number or null
   return `Peninei Halakhah, ${m.t} ${t.n}${sec && exact ? ":" + sec : ""}`;
 }
 const sefUrl = ref => ref ? "https://www.sefaria.org/" + encodeURIComponent(ref.replace(/ (?=\d)/, ".").replace(/:/g, ".").replace(/ /g, "_")).replace(/%2C/g, ",") : null;
-const meldarUrl = ref => ref && state.prefs.meldar ? state.prefs.meldar.replace("{ref}", encodeURIComponent(ref)).replace("{sefaria}", encodeURIComponent(ref.replace(/ /g, "_"))) : null;
+/* ONE switch for every Meldar link in the app (chapter More fold, section bar, citation sheet, Settings, study log).
+   Off for now; to bring them back set meldar:true. */
+const FEATURES = window.PEARLS_FEATURES = { meldar: false };
+const meldarUrl = ref => FEATURES.meldar && ref && state.prefs.meldar ? state.prefs.meldar.replace("{ref}", encodeURIComponent(ref)).replace("{sefaria}", encodeURIComponent(ref.replace(/ /g, "_"))) : null;
 function copyText(text) {
   const done = () => toast("Copied");
   if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(done).catch(() => fallback());
@@ -1438,7 +1441,7 @@ const KINDS = [
   { id: "official", label: "Official English", tag: "Official", h: "Official English translation",
     desc: "Translated by Yeshivat Har Bracha and published by them." },
   { id: "ai", label: "AI translation", tag: "AI", h: "AI translation",
-    desc: "No official English edition yet. Translated from Rabbi Melamed's Hebrew by Claude (Anthropic); not reviewed by Har Bracha or a rabbi." },
+    desc: "No official English edition yet. AI translation from Rabbi Melamed's Hebrew; not reviewed by Har Bracha or a rabbi." },
   { id: "he", label: "Hebrew only", tag: "Hebrew", h: "Hebrew only",
     desc: "Not translated yet. The text is Rabbi Melamed's Hebrew." } ];
 const KIND = Object.fromEntries(KINDS.map(k => [k.id, k]));
@@ -1689,7 +1692,7 @@ function vCredits() {
         <li><b>English text</b>: the official English translation, published by Har Bracha and loaded from ${ext("https://ph.yhb.org.il/en/", "ph.yhb.org.il/en")}.</li>
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
-        <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made with AI (Claude, by Anthropic) from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
+        <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
         <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, LJSpeech and Cori, all public domain (LibriVox and LJ Speech recordings). Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
       </ul></section>
 
@@ -1954,12 +1957,12 @@ function vChapter(id) {
         ${dlButton(t)}</div>
       ${state.where && state.where.id === t.id && state.where.sec > 1 ? `<div><button class="chip" data-act="jumpsec" data-sec="${state.where.sec}" style="height:32px;font-size:13px">Continue at section ${state.where.sec}</button></div>` : ""}
       ${xlOfficial(t) ? `<div class="aiflag official"><b>Official translation</b> The ${esc(XL.langs[xlOf(t)].english)} below is Yeshivat Har Bracha's own translation of Rabbi Melamed's Hebrew.</div>`
-        : xlOf(t) ? `<div class="aiflag"><b>AI translation</b> The ${esc(XL.langs[xlOf(t)].english)} below is an AI translation (Claude) of Rabbi Melamed's Hebrew, marked AI throughout.</div>`
+        : xlOf(t) ? `<div class="aiflag"><b>AI translation</b> The ${esc(XL.langs[xlOf(t)].english)} below is an AI translation of Rabbi Melamed's Hebrew, marked AI throughout.</div>`
         : t.vol.he ? `<div class="aiflag"><b>AI translation</b> This book has no official English edition. ${t.translated ? "The English below is an AI translation of the Hebrew, marked AI throughout." : "This chapter is in Hebrew until its AI translation is added."}</div>` : ""}
       <details class="chmore"${state.prefs.chMore ? " open" : ""}><summary><span>Language · ${esc(READ_LABEL[state.prefs.read || "en"] || "English")}</span><span>Spelling · ${esc(SCHEMES[scheme].name)}</span><span class="more">More</span></summary>
         <div class="chmore-in">${langBar(t)}
         <div class="chips"><button class="chip" data-act="spelling" style="height:32px;font-size:13px">Spelling · ${esc(SCHEMES[scheme].name)}</button>${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip" style="height:30px;font-size:13px">${esc(TOPIC_LABEL[g] || g)}</span>`).join("")}</div>
-        ${sefRef(t, null) ? `<div class="meldarrow"><a class="tool" href="https://meldar.pages.dev/?ref=${encodeURIComponent(sefRef(t, null))}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a>
+        ${FEATURES.meldar && sefRef(t, null) ? `<div class="meldarrow"><a class="tool" href="https://meldar.pages.dev/?ref=${encodeURIComponent(sefRef(t, null))}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a>
           <a class="tool" href="https://meldar.pages.dev/?explain=${encodeURIComponent(sefRef(t, null))}&title=${encodeURIComponent(t.title)}" target="_blank" rel="noopener">${I.ext}<span>Explain it back in Meldar</span></a>
           ${t.vol.book === "19" ? `<a class="tool" href="https://meldar.pages.dev/?view=giyur" target="_blank" rel="noopener">${I.ext}<span>Meldar Giyur track</span></a>` : ""}</div>` : ""}</div></details>
     </div>
@@ -1982,7 +1985,7 @@ function vChapter(id) {
     if (xl) return renderXlChapter(t, posts, r);
     if (t.vol.he) return renderHebrewChapter(t, posts, r);
     if (!posts.length) { r.innerHTML = `<p class="note">The English text for this chapter isn't published online yet. <a href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">Open the site</a></p>`; return; }
-    r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}"><div class="en-body"><h3>${R(p.title.rendered)}</h3>${cleanHTML(p.content.rendered, t)}</div><div class="hebslot" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div>${secTools(t, i, { hebrew: true })}</section>`).join("") +
+    r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}">${secTools(t, i, { hebrew: true })}<div class="en-body"><h3>${R(p.title.rendered)}</h3>${cleanHTML(p.content.rendered, t)}</div><div class="hebslot" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`).join("") +
       `<p class="foot">Source: <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">${esc(posts[0].link)}</a></p>`;
     citeClicks(r); jumpPending(t);
     applyReadLang(t, r);
@@ -1996,7 +1999,7 @@ function vChapter(id) {
 /* ---------- Hebrew-only chapters: Hebrew original + bundled AI translation ---------- */
 function aiBanner() {
   return `<div class="aibanner" role="note"><span class="aitag">AI translation</span>
-    <span>Machine-translated from Rabbi Melamed's Hebrew by Claude (Anthropic). Not an official translation and not reviewed by Yeshivat Har Bracha or a rabbi. It can be wrong: check the Hebrew before relying on it in practice. Each section links to its Hebrew source.</span></div>`;
+    <span>AI translation from Rabbi Melamed's Hebrew. Not an official translation and not reviewed by Yeshivat Har Bracha or a rabbi. It can be wrong: check the Hebrew before relying on it in practice. Each section links to its Hebrew source.</span></div>`;
 }
 const notesHTML = (notes, cls) => notes && notes.length ? `<ol class="fn ${cls || ""}">${notes.map(n => `<li value="${n.n}">${n.en ?? n.he}</li>`).join("")}</ol>` : "";
 function renderHebrewChapter(t, d, r) {
@@ -2007,8 +2010,7 @@ function renderHebrewChapter(t, d, r) {
       const heb = `<div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" ${d.translated ? "hidden" : ""}>${s.body_he != null ? `<h3>${s.title_he}</h3>${s.body_he}${notesHTML((s.notes_he || []).map(n => ({ n: n.n, he: n.he })), "he")}` : ""}</div>`;
       if (!d.translated || !s.body_en) return `<section id="sec-${i + 1}">${heb}<p class="foot"><a href="${esc(s.link)}" target="_blank" rel="noopener">Source: ph.yhb.org.il</a></p></section>`;
       const box = document.createElement("div"); box.innerHTML = s.body_en + notesHTML(s.notes_en); phNameTree(box); linkCites(box, t); respellTree(box);
-      return `<section id="sec-${i + 1}"><div class="ai-sec"><h3>${esc(R(s.title_en || ""))} <span class="aitag sm">AI</span></h3>${box.innerHTML}
-        <div class="secfoot"><button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">Hebrew source ↗</a></div></div>${heb}${secTools(t, i)}</section>`;
+      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">Hebrew source ↗</a>` })}<div class="ai-sec"><h3>${esc(R(s.title_en || ""))} <span class="aitag sm">AI</span></h3>${box.innerHTML}</div>${heb}</section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${d.translated ? "Translated into English by AI (changes: translation; footnote markers kept)." : ""}</p>`;
   r.querySelectorAll('.heb-orig').forEach(h => hebDone(h, t));
@@ -2041,13 +2043,12 @@ function renderXlChapter(t, d, r) {
   if (!secs.length) { r.innerHTML = `<p class="note">This chapter has no text.</p>`; return; }
   if (d.translator === "official") return renderXlOfficial(t, d, r);
   r.innerHTML = `<div class="aibanner" role="note"><span class="aitag">AI translation</span>
-    <span>Translated into ${esc(x.english)} by AI (Claude, Anthropic) from Rabbi Melamed's Hebrew. Not an official translation and not reviewed by Yeshivat Har Bracha or a rabbi. It can be wrong: check the Hebrew before relying on it in practice. Each section links to its Hebrew source.</span></div>` +
+    <span>Translated into ${esc(x.english)} by AI from Rabbi Melamed's Hebrew. Not an official translation and not reviewed by Yeshivat Har Bracha or a rabbi. It can be wrong: check the Hebrew before relying on it in practice. Each section links to its Hebrew source.</span></div>` +
     secs.map((s, i) => {   // citation links run on the translation too; no respelling or Hebrew tints, which are for English and Hebrew
       const box = document.createElement("div"); box.innerHTML = s.body + notesHTML((s.notes || []).map(n => ({ n: n.n, en: n.t }))); linkCites(box, t);
-      return `<section id="sec-${i + 1}"><div class="ai-sec" lang="${l}"><h3>${esc(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}
-        <div class="secfoot" lang="en"><button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">Hebrew source ↗</a></div></div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div>${secTools(t, i)}</section>`;
+      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">Hebrew source ↗</a>` })}<div class="ai-sec" lang="${l}"><h3>${esc(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
-    `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. Translated into ${esc(x.english)} by AI (Claude) from the Hebrew (changes: translation; footnote markers kept).</p>`;
+    `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. Translated into ${esc(x.english)} by AI from the Hebrew (changes: translation; footnote markers kept).</p>`;
   citeClicks(r); jumpPending(t);
   applyReadLang(t, r);
   nowSecShown = null; paintNowSec();
@@ -2060,8 +2061,8 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
     <span>Yeshivat Har Bracha's own ${esc(x.english)} translation of Rabbi Melamed's Hebrew, from ph.yhb.org.il. Each section links to its ${esc(x.english)} page and to the Hebrew.</span></div>` +
     d.sections.map((s, i) => {
       const box = document.createElement("div"); box.innerHTML = cleanXlHTML(s.body); linkCites(box, t);
-      return `<section id="sec-${i + 1}"><div class="ai-sec off-sec" lang="${l}"><h3>${esc(s.title)}</h3>${box.innerHTML}
-        <div class="secfoot" lang="en"><button class="linkbtn" data-heb>Show Hebrew</button>${s.src ? `<a class="linkbtn" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(x.english)} source ↗</a>` : ""}<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">Hebrew source ↗</a></div></div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div>${secTools(t, i)}</section>`;
+      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button>${s.src ? `<a class="linkbtn" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(x.english)} source ↗</a>` : ""}<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">Hebrew source ↗</a>` })}<div class="ai-sec off-sec" lang="${l}"><h3>${esc(s.title)}</h3>${box.innerHTML}
+      </div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${esc(x.english)} translation by Yeshivat Har Bracha, as published on ph.yhb.org.il.</p>`;
   citeClicks(r); jumpPending(t);
@@ -2113,7 +2114,7 @@ function citeSheet(h) {
       <h3>${esc(phName(h.resolved ? h.ref : h.text))}</h3><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
     ${h.resolved ? `${sec}<div class="pc-body"><div class="loading"><div class="spin"></div>Loading from Sefaria…</div></div>
       <div class="meldarrow"><a class="tool" href="${PEARLS_CITE.sefariaUrl(h.ref)}" target="_blank" rel="noopener">${I.ext}<span>Open on Sefaria</span></a>
-      <a class="tool" href="${PEARLS_CITE.meldarUrl(h.ref)}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a></div>`
+      ${FEATURES.meldar ? `<a class="tool" href="${PEARLS_CITE.meldarUrl(h.ref)}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a>` : ""}</div>`
       : `<p class="note">${esc(h.why || "This reference couldn't be turned into a text address.")}</p>`}</div>`, (s, close) => {
     $("[data-x]", s).onclick = close;
     if (!h.resolved) return;
@@ -2149,6 +2150,7 @@ function citeSheet(h) {
 function secTools(t, i, opts = {}) {
   const ref = sefRef(t, i + 1), slug = `${t.id}-${String(i + 1).padStart(2, "0")}`, saved = state.saved.some(s => s.id === slug);
   return `<div class="sectools" data-slug="${slug}" data-sec="${i + 1}">
+    ${opts.bar ? `<div class="secfoot" lang="en">${opts.bar}</div>` : ""}
     ${playable(t) ? `<button class="tool" data-act="playsec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Listen from this section">${I.play}<span>Listen from here</span></button>` : ""}
     <button class="tool ${saved ? "on" : ""}" data-act="savesec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Save this section">${saved ? I.bookOn : I.book}<span>${saved ? "Saved" : "Save"}</span></button>
     <button class="tool" data-act="sharesec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Share this section">${I.share}<span>Share</span></button>
@@ -2176,7 +2178,7 @@ function printClean(html, opts = {}) {   // the reader's HTML, made for paper: n
   return d.innerHTML;
 }
 const noNum = s => String(s || "").replace(/^\s*\d+[.)]\s*/, "");
-const PRINT_AI_NOTE = l => `AI translation (Claude, Anthropic) from Rabbi Melamed's Hebrew${l ? ` into ${l}` : ""}. Not reviewed by Yeshivat Har Bracha or a rabbi: check the Hebrew before relying on it in practice.`;
+const PRINT_AI_NOTE = l => `AI translation from Rabbi Melamed's Hebrew${l ? ` into ${l}` : ""}. Not reviewed by Yeshivat Har Bracha or a rabbi: check the Hebrew before relying on it in practice.`;
 async function printHebrew(t, d) {   // [{title, html}] by section, or null when it can't be had (offline, first time)
   if (d && d.sections && d.sections.some(s => s.body_he != null)) return d.sections.map(s => ({ title: printClean(s.title_he || ""), html: printClean((s.body_he || "") + notesHTML((s.notes_he || []).map(n => ({ n: n.n, he: n.he })))) }));
   try { const posts = await hebrewPosts(t); return posts.map(p => ({ title: printClean(p.title.rendered || ""), html: printClean(cleanHeb(p.content.rendered)) })); } catch { return null; }
@@ -2193,7 +2195,7 @@ async function printChapter(t, lang, wantHe, only) {
     ch.secs = x.sections.map((s, i) => ({ n: i + 1, title: esc(s.title || ""), ai: !off, lang: xl, dir: "ltr",
       html: printClean((off ? cleanXlHTML(s.body) : s.body) + notesHTML((s.notes || []).map(n => ({ n: n.n, en: n.t })))) }));
     if (off) credit.push(`${esc(L.english)} translation by Yeshivat Har Bracha, as published on ph.yhb.org.il.`);
-    else { ch.note = esc(PRINT_AI_NOTE(L.english)); credit.push(`Translated into ${esc(L.english)} by AI (Claude) from the Hebrew. Sections marked AI.`); }
+    else { ch.note = esc(PRINT_AI_NOTE(L.english)); credit.push(`Translated into ${esc(L.english)} by AI from the Hebrew. Sections marked AI.`); }
   } else {
     if (xl) ch.note = esc(`${(XL.langs[xl] || { english: xl }).english} isn't available for this chapter yet, so it prints in ${t.vol.he && !t.translated ? "Hebrew" : "English"}.`);
     d = await fetchSections(t);
@@ -2211,7 +2213,7 @@ async function printChapter(t, lang, wantHe, only) {
     if (t.vol.he) {
       ch.secs = d.sections.map((s, i) => ({ n: i + 1, title: esc(R(s.title_en || "")), ai: true, lang: "en", dir: "ltr", html: printClean((s.body_en || "") + notesHTML(s.notes_en), { en: true }) }));
       ch.note = (ch.note ? ch.note + " " : "") + esc(PRINT_AI_NOTE());
-      credit.push("Translated into English by AI (Claude, Anthropic) from Rabbi Melamed's Hebrew. Sections marked AI.");
+      credit.push("Translated into English by AI from Rabbi Melamed's Hebrew. Sections marked AI.");
     } else {
       ch.secs = d.map((p, i) => ({ n: i + 1, title: printClean(noNum(p.title.rendered), { en: true }), lang: "en", dir: "ltr", html: printClean(p.content.rendered, { en: true }) }));
       credit.push("English translation by Yeshivat Har Bracha.");
@@ -2709,7 +2711,7 @@ function vProgress() {
         <div class="txt"><div class="t">${esc(R(v.title))}${v.he && v.chapters.some(c => c.translated) ? ' <span class="aitag sm">AI</span>' : ""}</div><div class="bar"><i style="width:${ts.length ? n / ts.length * 100 : 0}%"></i></div></div><span class="dur">${n}/${ts.length}</span></button>`; }).join("")}</div></section>
     <section class="panel"><div class="eyebrow">Meldar</div><h3 class="ttl">Take your learning with you</h3>
       <p class="note">Every section has an <b>Open in Meldar</b> button that opens the same text in Meldar's reader. Your study log (chapters, minutes, saved passages, Sefaria references) can be copied as open data for Meldar to import.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" data-act="exportlog">Copy study log</button><a class="btn line" href="https://meldar.pages.dev/?view=myLearning" target="_blank" rel="noopener">My Learning in Meldar ↗</a></div></section>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" data-act="exportlog">Copy study log</button>${FEATURES.meldar ? `<a class="btn line" href="https://meldar.pages.dev/?view=myLearning" target="_blank" rel="noopener">My Learning in Meldar ↗</a>` : ""}</div></section>
   </div>`;
 }
 function studyLog() {
@@ -3011,14 +3013,14 @@ function settingsDialog() {
     <div class="field"><label>Text size</label><div class="chips">${[[0.9, "Small"], [1, "Normal"], [1.15, "Large"], [1.3, "Larger"]].map(([v, l]) => `<button class="chip ${state.prefs.size === v ? "on" : ""}" data-size="${v}">${l}</button>`).join("")}</div></div>
     <div class="field"><label>Hebrew typeface</label><div class="hefonts">${HEB_FONTS.map(f => `<button class="hefont ${(state.prefs.hefont || "frank") === f.id ? "on" : ""}" data-hefont="${f.id}" aria-pressed="${(state.prefs.hefont || "frank") === f.id}"><span class="hs" lang="he" dir="rtl" style="font-family:${f.css.replace(/"/g, "&quot;")}">שְׁמַ֖ע יִשְׂרָאֵ֑ל</span><span><b>${f.name}</b><small>${f.note}</small></span></button>`).join("")}</div></div>
     <div class="field"><label>Language: reading and listening</label><div class="chips">${[["en", "English"], ["he", "Hebrew"], ["both", "Both"], ["side", "Side by side"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${langPref() === v ? "on" : ""}" data-read="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
-      <span class="note">One choice for both: English reads the translation and plays Har Bracha's English recording where there is one, and the AI voice everywhere else. Hebrew reads Rav Melamed's original and plays the Hebrew recording. Both shows the Hebrew under each English section and listens in English.${Object.keys(XL.langs).map(l => ` ${XL.langs[l].name} reads Yeshivat Har Bracha's own translation where it has one, else an AI translation (Claude) from the Hebrew where a chapter has one, and English where it doesn't yet; listening stays as for English.`).join("")} ${NATIVE ? `A chapter's Hebrew text stays on the ${DEVICE} once it has loaded.` : ""}</span></div>
+      <span class="note">One choice for both: English reads the translation and plays Har Bracha's English recording where there is one, and the AI voice everywhere else. Hebrew reads Rav Melamed's original and plays the Hebrew recording. Both shows the Hebrew under each English section and listens in English.${Object.keys(XL.langs).map(l => ` ${XL.langs[l].name} reads Yeshivat Har Bracha's own translation where it has one, else an AI translation from the Hebrew where a chapter has one, and English where it doesn't yet; listening stays as for English.`).join("")} ${NATIVE ? `A chapter's Hebrew text stays on the ${DEVICE} once it has loaded.` : ""}</span></div>
     ${voiceField()}
     <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     ${syncField()}
-    <div class="field"><label for="meldarTpl">Open in Meldar: link pattern</label><input id="meldarTpl" placeholder="https://meldar.pages.dev/?ref={ref}" value="${esc(state.prefs.meldar)}">
-      <span class="note">Use {ref} for the chapter’s Sefaria reference, such as Berakhot 4:2. Leave empty to hide the Meldar button.</span></div>
+    ${FEATURES.meldar ? `<div class="field"><label for="meldarTpl">Open in Meldar: link pattern</label><input id="meldarTpl" placeholder="https://meldar.pages.dev/?ref={ref}" value="${esc(state.prefs.meldar)}">
+      <span class="note">Use {ref} for the chapter’s Sefaria reference, such as Berakhot 4:2. Leave empty to hide the Meldar button.</span></div>` : ""}
     <p class="foot" style="margin:0">Neo-Classic S&amp;P re-spells ${LEX.length} recurring terms (${LEX.filter(e => e.st === "a").length} as Keter Shem Tob spells them, the rest derived by the same rules). Book and rabbi names keep their published spelling.</p>
     ${NATIVE ? `<a class="btn line" href="#downloads" data-credits>${DLI.get}Downloads &amp; offline</a>` : ""}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><a class="btn line" href="#credits" data-credits>Credits &amp; licence</a><button class="btn gold" data-ok>Done</button></div>`, (s, close) => {
@@ -3035,7 +3037,7 @@ function settingsDialog() {
     $("[data-unplug]", s).onclick = () => { state.prefs.unplugPause = state.prefs.unplugPause === false; save.prefs();
       $("[data-unplug] .radio", s).classList.toggle("on", state.prefs.unplugPause); toast(state.prefs.unplugPause ? "Pauses when headphones disconnect" : "Keeps playing when headphones disconnect"); };
     s.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => { const k = b.dataset.pref; state.prefs[k] = !state.prefs[k]; save.prefs(); applyPrefs(); b.querySelector(".radio").classList.toggle("on", state.prefs[k]); });
-    $("[data-ok]", s).onclick = () => { state.prefs.meldar = $("#meldarTpl", s).value.trim(); save.prefs(); close(); renderMini(); render(); };
+    $("[data-ok]", s).onclick = () => { { const m = $("#meldarTpl", s); if (m) state.prefs.meldar = m.value.trim(); } save.prefs(); close(); renderMini(); render(); };
   });
 }
 function vLibrary() {
