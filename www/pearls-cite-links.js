@@ -428,6 +428,8 @@
           s += k; src = src.slice(k); rep = rep.slice(k);
           var j = 0; while (j < src.length && j < rep.length && src.charAt(src.length - 1 - j) === rep.charAt(rep.length - 1 - j)) j++;
           e -= j; rep = rep.slice(0, rep.length - j);
+          // a pure insertion ("Shabat" → "Shabbat", "Kidushin" → "Kiddushin") has nothing to map from, so it takes the letter before it along
+          if (s === e && rep && s > 0) { s--; rep = text.charAt(s) + rep; }
         }
         if (rep != null && s < e && rep !== m[0] && !edits.some(function (x) { return s < x.e && e > x.s; })) edits.push({s: s, e: e, rep: rep});
         if (re.lastIndex === m.index) re.lastIndex++;
@@ -852,7 +854,7 @@
 
   var EN_WORKS = [
     // the Rambam: "Rambam, Hilkhot Shabbat 5:3", "MT, Laws of Kings 10:9", "Hilkhot Melakhim 5:1"
-    [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the)?)\s+([A-Z][A-Za-zḥĥḤĤ'’ ,\-]{1,60}?)[,\s]*(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})/g,
+    [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the)?)\s+([A-Z][A-Za-zÀ-ÿḥĥḤĤ'’ ,\-]{1,60}?)[,\s]*(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})/g,
       function (m) {
         var before = m.input.slice(Math.max(0, m.index - 30), m.index);
         var aw = /([A-Z][\wḥĥḤĤ'’\-]*)\s*[,(]\s*$/.exec(before);
@@ -1065,7 +1067,9 @@
     ['Mishpajá', 'Family'], ['Likutim', 'Likkutim I']].forEach(function (r) { PH_ES[foldXl(r[0])] = r[1]; });
   var ES_WORKS = [
     ['Shulj[aá]n Aruj' + SEC_ES + '(?! HaRav)', function (m) { return 'Shulchan Arukh' + SEC_XL(m[1]); }],
-    ['Ram[aá]' + SEC_ES, function (m) { return 'Rema' + SEC_XL(m[1]); }],
+    ['R[ae]m[aá]' + SEC_ES, function (m) { return 'Rema' + SEC_XL(m[1]); }],
+    ['Sha(?:j|ch)' + SEC_ES, function (m) { return 'Shakh' + SEC_XL(m[1]); }],
+    ['Tsits Eliezer', function () { return 'Tzitz Eliezer'; }],
     ['Jatam Sofer' + SEC_ES, function (m) { return 'Chatam Sofer' + SEC_XL(m[1]); }],
     ['Pitjei Teshuv[aá]', function () { return 'Pitchei Teshuva'; }],
     ['Jojmat Adam', function () { return 'Chokhmat Adam'; }],
@@ -1210,6 +1214,8 @@
       var before1 = last; last = h;
       if (!h.resolved || h.internal || !h.ref) return;
       var after = text.slice(h.end), before = text.slice(0, h.start), m;
+      // 0 · the Rid's Tosafot is filed by Sefaria as "Tosafot Rid on …"; a dangling hyphen is not part of a ref
+      h.ref = h.ref.replace(/^Tosafot on Rid on /, 'Tosafot Rid on ').replace(/-$/, '');
       // 1 · short and cross-chapter ranges
       if ((m = /^(.*? )(\d+):(\d+)-(\d+)$/.exec(h.ref))) {
         var x = /^\s*:\s*(\d+)/.exec(after), from = m[3], to = m[4];
@@ -1669,6 +1675,7 @@
       ['(ביצה טז, א). וכתב (רש"י שם; רמב"ן שמות כ, ח)', '', ['Beitzah 16a', 'Rashi on Beitzah 16a', 'Ramban on Exodus 20:8']],
       ['Rambam, Sabbath 14:1; Shabbat 6a', '', ['Mishneh Torah, Sabbath 14:1', 'Shabbat 6a']],
       ['Tosafot Beitza 22a', '', ['Tosafot on Beitzah 22a']],
+      ['Tosafot Rid on Shabbat 73a', '', ['Tosafot Rid on Shabbat 73a']],
       ['(Éxodo 20:8; Deuteronômio 6:5; Psaumes 23:1)', '', ['Exodus 20:8', 'Deuteronomy 6:5', 'Psalms 23:1']],  // the AI translations' book names
       ['as it says in Exodus 20:8-11', '', ['Exodus 20:8-11']],
       ['Devarim 6:7', '', ['Deuteronomy 6:7']],
@@ -1711,6 +1718,10 @@
       ['שבט הלוי ד, רכה; ברכ"י רמב, כא; מנח"י א, ס', '', ['', '', '']],                 // not on Sefaria: named
       // the English and AI-translated volumes
       ['Rambam, Hilkhot Shabbat 5:3', '', ['Mishneh Torah, Sabbath 5:3']],
+      ['(Shabat 75a)', '', ['Shabbat 75a']],                                                // Spanish: one b where Sefaria has two
+      ['(Kidushin 30b)', '', ['Kiddushin 30b']],
+      ['(Remá, Yoré Deá 150:3)', '', ["Shulchan Arukh, Yoreh De'ah 150:3"]],
+      ['Hilkhot Avodá Zará 10:4', '', ['Mishneh Torah, Foreign Worship and Customs of the Nations 10:4']],   // an accent in a book name
       ["And so wrote the Or Zarua (Hilkhot Keri'at Shema 1:15)", '', []],            // another author's Hilkhot, not the Rambam's
       ['as it says (Yehoshua 1:8); II Shmuel 7:12', '', ['Joshua 1:8', 'II Samuel 7:12']],
       ['Berachot 6a', '', ['Berakhot 6a']],                                           // a tractate spelled another way

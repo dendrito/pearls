@@ -1,4 +1,4 @@
-// node tools/cite_audit.js [--xl DIR] [--fr DIR] [--json OUT]
+// node tools/cite_audit.js [--xl DIR] [--fr DIR] [--json OUT] [--refs OUT]
 // Runs Pearls' citation links over every chapter in every language we hold, and reports:
 //  - linked citations (count per work)
 //  - marked but not linked (count per work + reason)
@@ -66,6 +66,8 @@ const HNUM = '[א-ת]{1,3}(?:["״][א-ת])?|[א-ת][׳\']';
 const CAND_HE = new RegExp('((?:[ובלה]?[א-ת"״\'׳]{2,}\\s+){1,3}?)(?:(?:סי[\'׳]|סימן|סעיף|ס["״]ק|פרק|דף)\\s+)?(' + HNUM + ')(?:\\s*,\\s*(' + HNUM + '))?(?=[\\s.;:,)\\]]|$)', 'g');
 const STOP_EN = new RegExp('^(?:See|And|The|In|On|For|As|Also|This|That|There|These|Thus|However|Above|Below|Section|Chapter|Chapters|Note|Notes|Footnote|Part|Vol|Volume|Day|Days|Year|Years|Page|Rule|Law|Laws|Halakha|Halakhah|Mishna|Mishnah|Ibid|Cf|Psalm|Rabbi|Rav|Rabbeinu|Ha|Nisan|Iyar|Sivan|Tammuz|Av|Elul|Tishrei|Ḥeshvan|Heshvan|Kislev|Tevet|Shevat|Adar|January|February|March|April|May|June|July|August|September|October|November|December|Según|Véase|Ver|Ver también|Voir|Cf|Capítulo|Chapitre|Sección|Seção|Nota)$');
 
+const PERCH = {};   // lang -> chapter -> ref -> count, for comparing a translation with its source
+const REFS = {};   // every distinct linked ref, with where it was read
 const linked = {}, marked = {}, missed = {}, perLang = {};
 const bump = (o, k, lang, ex) => { const r = o[k] || (o[k] = {n: 0, langs: {}, ex: []}); r.n++; r.langs[lang] = (r.langs[lang] || 0) + 1; if (r.ex.length < 4 && ex && !r.ex.includes(ex)) r.ex.push(ex); };
 const HE = window.PEARLS_CITE.isHebrew;
@@ -77,7 +79,7 @@ for (const d of docs) {
     try { hits = window.PEARLS_CITE.find(t, {ref}); } catch (e) { console.error(d.id, e.message); }
     for (const h of hits) {
       const ex = `${d.id} ${h.text}`;
-      if (h.resolved) { L.linked++; bump(linked, h.work || h.ref.replace(/\s[\d:ab-]+$/, ''), d.lang, ex + ' → ' + h.ref); }
+      if (h.resolved) { L.linked++; { const pc = ((PERCH[d.lang] = PERCH[d.lang] || {})[d.id] = (PERCH[d.lang][d.id] || {})); pc[h.ref] = (pc[h.ref] || 0) + 1; } { const r = REFS[h.ref] || (REFS[h.ref] = {n: 0, langs: {}, ex: []}); r.n++; r.langs[d.lang] = (r.langs[d.lang] || 0) + 1; if (r.ex.length < 3) r.ex.push(ex); } bump(linked, h.work || h.ref.replace(/\s[\d:ab-]+$/, ''), d.lang, ex + ' → ' + h.ref); }
       else { L.marked++; bump(marked, (h.work || '?') + ' — ' + (h.why || ''), d.lang, ex); }
     }
     const he = HE(t), re = he ? CAND_HE : CAND_EN; re.lastIndex = 0; let m;
@@ -99,6 +101,8 @@ for (const d of docs) {
 }
 const top = (o, n) => Object.entries(o).sort((a, b) => b[1].n - a[1].n).slice(0, n);
 const out = {perLang, linked: Object.fromEntries(top(linked, 400)), marked: Object.fromEntries(top(marked, 400)), missed: Object.fromEntries(top(missed, 2000))};
+if (opt('--perchapter')) fs.writeFileSync(opt('--perchapter'), JSON.stringify(PERCH));
+if (opt('--refs')) fs.writeFileSync(opt('--refs'), JSON.stringify(REFS));
 if (opt('--json')) fs.writeFileSync(opt('--json'), JSON.stringify(out, null, 1));
 console.log(JSON.stringify(perLang));
 const lim = +(opt('--top') || 40);

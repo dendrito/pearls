@@ -178,3 +178,5 @@ body[data-skin="nightpearl"][data-alt]{--ink:#F6F1E7;--ink-2:#FFFDF8;--ink-3:#EC
 body[data-skin="nightpearl"][data-alt] .trk .bar i,body[data-skin="nightpearl"][data-alt] .mini .prog i{background:#1D1B18}
 body[data-skin="nightpearl"][data-alt] .btn.gold,body[data-skin="nightpearl"][data-alt] .mini .iconbtn.big,body[data-skin="nightpearl"][data-alt] .np .play{background:#1D1B18;color:#F6F1E7}
 body[data-skin="nightpearl"][data-alt] :is(.poster,.chhead) .btn.gold{background:#EFE7D8;color:#12110F}
+/* audit 2: Nacre light, the caption on a pale cover was white on beige */
+body[data-skin="nacre"][data-alt] .cover .cap{color:#1D1B18}
