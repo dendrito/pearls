@@ -19,7 +19,7 @@
   --ok:#6fd3a5;
   --f-display:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --f-body:"Figtree","Segoe UI",Roboto,system-ui,sans-serif;
-  --f-heb:"Frank Ruhl Libre","Noto Serif Hebrew","David",serif;
+  --f-heb:"David Libre","Frank Ruhl Libre","Noto Serif Hebrew","David",serif;
   /* a word quoted in another script (<span lang="ru|ar">, e.g. Бог, الله): sans by default, serif where the skin reads in serif */
   --f-cyr:"Noto Sans",sans-serif; --f-ar:"Noto Sans Arabic",sans-serif;
   --r:18px;
@@ -446,6 +446,7 @@ body.hc .seg button.on{background:#fff;color:#000}
 .hefont small{display:block;font-size:12px;color:var(--mist);line-height:1.35}
 /* Shofar and Keter YG run a touch smaller than Frank Ruhl at the same size */
 body[data-hefont="shofar"] .heb-orig,body[data-hefont="shofar"] .hebslot,body[data-hefont="keter"] .heb-orig,body[data-hefont="keter"] .hebslot{font-size:calc(21px * var(--read-scale,1))}
+body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size:calc(21.5px * var(--read-scale,1))}
 
 /* ---------- downloads & offline ---------- */
 .dlbtn span{white-space:nowrap}
