@@ -63,3 +63,7 @@ PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRA
 - Where the Spanish quotes a blessing transliterated (Har Bracha's form), the Portuguese does too, respelled for a
   Portuguese reader (ח = ch, צ = ts, י = Y, open é): "Baruch Atá Ad-onai Eloh-ênu Mélech HaOlam …" ("Bendito és Tu,
   HaShem, nosso D'us, Rei do universo, …"). Elsewhere a blessing stays in Portuguese. (Curió, 22 Nov 2026: Mélech.)
+
+## Lessons from readers
+
+Approved reader reports that apply beyond one place (work/corrections/README.md). Follow them like the rules above.

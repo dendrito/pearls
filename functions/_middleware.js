@@ -4,7 +4,8 @@
 import { readPass, page } from "../webauth/auth.js";
 
 const OPEN = [/^\/signin$/, /^\/signout$/, /^\/admin(\/|$)/, /^\/i\/[^/]+$/,
-  /^\/api\/(sync|link|claim|devices)$/];   // the sync API checks the pass or a device token itself (webauth/sync.js)
+  /^\/api\/(sync|link|claim|devices|report)$/];   // the sync API checks the pass or a device token itself (webauth/sync.js);
+                                                   // /api/report takes reports from the apps too, with its own limits (webauth/reports.js)
 
 export async function onRequest({ request, env, next }) {
   const path = new URL(request.url).pathname;

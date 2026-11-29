@@ -1,5 +1,9 @@
-// /admin: make and cancel invite links. Behind Cloudflare Access, and only for ADMIN_EMAILS.
+// /admin: make and cancel invite links; /admin?view=reports: the reader reports inbox (webauth/reports.js).
+// Behind Cloudflare Access, and only for ADMIN_EMAILS.
 import { accessEmail, isAdmin, sign, esc, page, passCookie } from "../../webauth/auth.js";
+import { reportsGet, reportsPost } from "../../webauth/reports.js";
+import { kv } from "../../webauth/sync.js";
+const isReports = request => new URL(request.url).searchParams.get("view") === "reports";
 
 const nice = t => new Date(t).toISOString().slice(0, 10);
 
@@ -26,7 +30,7 @@ ${fresh}
 <form method="post"><p><input name="name" required maxlength="80" placeholder="Who is it for? (e.g. Daphna, Har Bracha)"></p>
 <p><input name="days" type="number" min="1" max="365" value="30" style="width:7em"> days &nbsp;<button>Make a link</button></p></form>
 <table>${rows || "<tr><td>No invite links yet.</td></tr>"}</table>
-<p><a href="/">Back to Pearls</a> · <a href="/signout">Sign out</a></p>`);
+<p><a href="/admin?view=reports">Reader reports</a> · <a href="/">Back to Pearls</a> · <a href="/signout">Sign out</a></p>`);
 }
 
 async function gate(request, env) {
@@ -38,6 +42,7 @@ async function gate(request, env) {
 
 export async function onRequestGet({ request, env }) {
   const g = await gate(request, env); if (g.deny) return g.deny;
+  if (isReports(request)) return kv(env) ? reportsGet(request, env, g.email) : page("Pearls · reports", "<h1>Reader reports</h1><p>Add a KV binding first.</p>", 503);
   const res = await render(env, new URL(request.url).origin, g.email);
   res.headers.append("Set-Cookie", await passCookie(env, { via: "access", who: g.email }));   // the admin can use the app too
   return res;
@@ -47,6 +52,7 @@ export async function onRequestPost({ request, env }) {
   const g = await gate(request, env); if (g.deny) return g.deny;
   const origin = new URL(request.url).origin;
   if (request.headers.get("Origin") && request.headers.get("Origin") !== origin) return new Response("Forbidden", { status: 403 });
+  if (isReports(request)) return reportsPost(request, env, g.email);
   const f = await request.formData();
   if (f.get("cancel")) {
     await env.INVITES.delete("inv:" + String(f.get("cancel")));

@@ -48,3 +48,7 @@ Run `python3 -I work/check.py BB-CC` and fix anything it reports (missing sectio
 ערוה"ש = Arukh Ha-shulḥan · שעה"צ = Sha'ar Ha-tziyun · רמב"ן = Ramban · רשב"א = Rashba · ריטב"א = Ritva · רא"ש = Rosh · תוס' = Tosafot ·
 רי"ף = Rif · מהר"ל = Maharal · ראי"ה / הרב קוק = Rav Kook · הרצי"ה = Rav Tzvi Yehuda Kook · פנה"ל = Peninei Halakha (give volume and chapter:section).
 ברכ"ה = Birkat Hashem (Rav Moshe Halevi, on the laws of blessings) — not Peninei Halakha Harḥavot.
+
+## Lessons from readers
+
+Approved reader reports that apply beyond one place (work/corrections/README.md). Follow them like the rules above.
