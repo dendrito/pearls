@@ -26,7 +26,7 @@ body[data-skin="night"][data-alt]{--ink:#f7f5f0;--ink-2:#fffefb;--ink-3:#ece9e2;
 
 /* Terminal Mint */
 body[data-skin="mint"][data-alt]{--ink:#eef6f2;--ink-2:#f8fcfa;--ink-3:#e0ece6;--line:#cfe0d7;--hair:#dbe8e1;--pearl:#0b1f17;--mist:#3a5247;--dim:#557064;
-  --gold:#0f8a59;--gold-2:#0b6e47;--on-gold:#fff;--text:#12271e;--glass:rgba(248,252,250,.95);--glass-line:#cfe0d7}
+  --gold:#0b7a4e;--gold-2:#0b6e47;--on-gold:#fff;--text:#12271e;--glass:rgba(248,252,250,.95);--glass-line:#cfe0d7}
 
 /* Tekhelet: sea light */
 body[data-skin="tekhelet"][data-alt]{--ink:#eef5fb;--ink-2:#f7fbfe;--ink-3:#dde9f4;--line:#c3d6e8;--hair:#d3e2ef;--pearl:#06213a;--mist:#2f4b66;--dim:#4d6883;
@@ -61,7 +61,7 @@ body[data-skin="nacre"][data-alt] .plart>i{background:#E6DED0!important}
 /* =================== light skins, dark version =================== */
 
 /* Pearl Minimal (was "Pearl Minimal · dark") */
-body[data-skin="pearl"][data-alt]{--ink:#0b0b0c;--ink-2:#111113;--ink-3:#1a1a1d;--line:#26262a;--hair:#1f1f23;--pearl:#ededea;--mist:#a6a6ac;--dim:#8d8d93;--gold:#ff4f00;--gold-2:#ff7a3d;--on-gold:#fff;--text:#dcdcd8;
+body[data-skin="pearl"][data-alt]{--ink:#0b0b0c;--ink-2:#111113;--ink-3:#1a1a1d;--line:#26262a;--hair:#1f1f23;--pearl:#ededea;--mist:#a6a6ac;--dim:#8d8d93;--gold:#ff4f00;--gold-2:#ff7a3d;--on-gold:#111;--text:#dcdcd8;
   --glass:rgba(17,17,19,.94);--glass-line:#26262a}
 
 /* Sand */

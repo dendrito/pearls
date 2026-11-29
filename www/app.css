@@ -12,7 +12,7 @@
   --line:#262f4a;         /* hairlines */
   --pearl:#f4eee2;        /* primary text */
   --mist:#a9aec4;         /* secondary text */
-  --dim:#6f7591;          /* tertiary */
+  --dim:#8d93ad;          /* tertiary */
   --gold:#e2b65c;         /* the lit pearl: accent */
   --gold-2:#f3d79a;
   --violet:#7a6cf0;       /* glow only */
@@ -275,7 +275,7 @@ body.hc .mini .mctl .iconbtn.big{background:#fff;color:#000}
 .search svg{width:20px;height:20px;color:var(--dim);flex:none}
 
 .empty{text-align:center;padding:30px 10px;color:var(--mist);display:flex;flex-direction:column;gap:10px;align-items:center}
-.empty .em-orb{width:64px;height:64px;border-radius:50%;background:#e2c37f;opacity:.8}
+.empty .em-orb{width:64px;height:64px;border-radius:50%;border:2px dashed var(--line);color:var(--mist);display:grid;place-items:center}.empty .em-orb svg{width:26px;height:26px}
 .foot{font-size:12px;color:var(--dim);line-height:1.6}
 .foot a{color:var(--mist)}
 
@@ -675,3 +675,18 @@ body.has-mini .langfab{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10p
 .sectools>*{flex:none}
 .sectools .secfoot{display:flex;flex-wrap:nowrap;margin:0;gap:12px;padding-right:6px;border-right:1px solid var(--line)}
 .sectools .secfoot .linkbtn{margin:0;display:inline-flex;align-items:center;min-height:34px;white-space:nowrap}
+.moreskins{margin-top:10px}.moreskins summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mist);font-size:13.5px}.moreskins[open] summary{margin-bottom:6px}
+.chicons{display:inline-flex;gap:8px;align-items:center}
+
+/* 2.8.1 audit pass: tap targets of 44 px (the look is unchanged where a visible circle is already 40), and no text under 12 px */
+.top .back,.top .act{width:44px;height:44px}
+.volplay{width:44px;height:44px}
+.mini.compact .mplay{width:44px;height:44px}
+.brand small,.eyebrow,.tabs button,.kindtag,.aitag,.aitag.sm,.jb small,.badge>span,.seg button small,.cd i,.ct em,.mini .mseek,.mini .aipill{font-size:12px}
+.mini .mact.sec::after{font-size:12px}
+.sec-h .more,.sec-h a{display:inline-flex;align-items:center;min-height:44px}
+.trk,.opt{min-height:44px}
+.langfab{transition:transform .2s}.langfab.away{transform:translateY(200%);pointer-events:none}
+body.has-mini .toast{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + env(safe-area-inset-bottom,0px))}
+@media (min-width:768px){.jb b{font-size:15px}.jb small{font-size:12.5px}}
+.strand{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.strand i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--dim);box-sizing:border-box}.strand i.on{background:var(--pearl);border-color:var(--pearl)}
