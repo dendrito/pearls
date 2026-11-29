@@ -15,6 +15,11 @@ Pearls links to it in three places: the "Open in Meldar" button, the `pearls-stu
 Start with `handoff/HANDOFF.md`: it records what was decided in the original chat and what is still open. The full
 original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for detail).
 
+## Switches
+
+- **Meldar links are off.** `FEATURES.meldar` in `www/app.js` (near `meldarUrl`) gates every Meldar link: chapter More fold, section bar, citation sheet (also `pearls-cite-links.js`), Settings link pattern and the study-log link. Set it to `true` to bring them all back. Curió asks "turn Meldar back on".
+- **No self-credit.** Curió doesn't want Claude named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
+
 ## Build and test
 
     ./build.sh                       # books -> www -> dist/Pearls-<ver>.apk + dist/Pearls-Apple.zip  (~40 s)

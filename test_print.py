@@ -84,7 +84,7 @@ with sync_playwright() as p:
     # 4. AI translations stay marked AI; Hebrew, both and side by side
     ai = pg.evaluate("PEARLS.TRACKS.find(t => t.vol.he && t.translated).id")
     r = build([ai], {**base, "style": "classic", "format": "pages"})
-    check(r["ai"] > 0 and "AI translation" in r["notes"] and "AI" in r["text"], f"AI chapter {ai}: every section marked AI, credited to Claude")
+    check(r["ai"] > 0 and "AI translation" in r["notes"] and "AI" in r["text"], f"AI chapter {ai}: every section marked AI")
     r = build([ai], {**base, "style": "sbs", "format": "pages"})
     check(r["over"] == 0, f"side by side on {ai}: {r['he']} Hebrew blocks ({'Hebrew bundled' if r['he'] else 'Hebrew needs a connection: noted'})")
     r = build(["01-06"], {**base, "style": "classic", "format": "pages", "lang": "both"})

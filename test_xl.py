@@ -49,7 +49,7 @@ with sync_playwright() as p:
     check("Spanish body shown with lang=es", "cordones de tzitzit" in body)
     check("Spanish section titles in the contents", "El precepto de tzitzit" in pg.eval_on_selector(".toc", "e => e.textContent"))
     banner = pg.eval_on_selector("#reader .aibanner", "e => e.textContent")
-    check("labelled as an AI translation by Claude from the Hebrew", "AI translation" in banner and "Spanish" in banner and "Claude" in banner and "Hebrew" in banner)
+    check("labelled as an AI translation by Claude from the Hebrew", "AI translation" in banner and "Spanish" in banner and "Hebrew" in banner)
     foot = pg.eval_on_selector("#reader > p.foot", "e => e.textContent")
     check("credit to Rabbi Melamed and Har Bracha kept", "Rabbi Eliezer Melamed" in foot and "CC BY 4.0" in foot and "Spanish" in foot)
     check("every section marked AI", pg.evaluate("[...document.querySelectorAll('.ai-sec[lang=es] h3')].every(h => h.querySelector('.aitag'))"))
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     body = pg.eval_on_selector('.ai-sec[lang="pt"]', "e => e.textContent") if pg.query_selector('.ai-sec[lang="pt"]') else ""
     check("Portuguese body shown with lang=pt", "fios de tsitsit" in body and "pt/21-01.js" in loaded)
     banner = pg.eval_on_selector("#reader .aibanner", "e => e.textContent")
-    check("Portuguese labelled as an AI translation", "AI translation" in banner and "Portuguese" in banner and "Claude" in banner)
+    check("Portuguese labelled as an AI translation", "AI translation" in banner and "Portuguese" in banner)
     # Français works the same way
     btn = pg.query_selector('.langbar [data-act="setread"][data-v="fr"]')
     check("chapter page offers Français", bool(btn) and "Français" in btn.text_content())
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     body = pg.eval_on_selector('.ai-sec[lang="fr"]', "e => e.textContent") if pg.query_selector('.ai-sec[lang="fr"]') else ""
     check("French body shown with lang=fr", "fils de tsitsit" in body and "fr/21-01.js" in loaded)
     banner = pg.eval_on_selector("#reader .aibanner", "e => e.textContent")
-    check("French labelled as an AI translation", "AI translation" in banner and "French" in banner and "Claude" in banner)
+    check("French labelled as an AI translation", "AI translation" in banner and "French" in banner)
     # a chapter Har Bracha translated into Spanish itself: its text, labelled official, no AI marks
     pg.evaluate("PEARLS.setLang('es')"); pg.goto(url + "#ch-18-01"); pg.wait_for_timeout(700)
     body = pg.eval_on_selector('.ai-sec[lang="es"]', "e => e.textContent") if pg.query_selector('.ai-sec[lang="es"]') else ""
