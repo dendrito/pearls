@@ -7,6 +7,8 @@ FONTS = [  # (npm package, css files, family name used in app.css)
     ("@fontsource/instrument-serif", ["400.css", "400-italic.css"], "Instrument Serif"),
     ("@fontsource-variable/figtree", ["wght.css"], "Figtree"),
     ("@fontsource-variable/frank-ruhl-libre", ["wght.css"], "Frank Ruhl Libre"),
+    # Keter Shem Tob's own Hebrew default (its --heb: David Libre, then Taamey Frank CLM); offered here as the same choice
+    ("@fontsource/david-libre", ["400.css", "500.css", "700.css"], "David Libre"),
     ("@fontsource-variable/geist", ["wght.css"], "Geist"),
     ("@fontsource-variable/geist-mono", ["wght.css"], "Geist Mono"),
     ("@fontsource-variable/cormorant-garamond", ["wght.css", "wght-italic.css"], "Cormorant Garamond"),
