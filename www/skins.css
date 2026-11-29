@@ -322,3 +322,30 @@ body[data-skin="boneink"] .btn.ghost{background:transparent;border:1.5px solid v
 body[data-skin="mizrah"] .cover{border-radius:999px 999px 12px 12px}
 body[data-skin="mizrah"] .art,body[data-skin="mizrah"] .trk .art{border-radius:24px 24px 6px 6px}
 body[data-skin="cutpaper"] .hello em,body[data-skin="azulejo"] .hello em{font-style:normal}
+
+/* Night & Pearl (direction G): night and bone for reading and navigation, the volume's own colour only on covers and heroes,
+   a big serif English title with the Hebrew small beneath it. Flat: no gradients, blurs or shadows. */
+body[data-skin="nightpearl"]{--ink:#12110F;--ink-2:#1B1916;--ink-3:#24211D;--line:#2C2925;--hair:rgba(239,231,216,.10);--pearl:#EFE7D8;--text:#EFE7D8;--mist:#B3AB9C;--dim:#A29A8B;
+  --gold:#EFE7D8;--gold-2:#E2B65C;--on-gold:#12110F;--ok:#BFD9C7;--on-tint:#F4EEE2;
+  --f-display:"Frank Ruhl Libre",Georgia,serif;--f-body:"Instrument Sans",system-ui,sans-serif;--f-label:"Instrument Sans",system-ui,sans-serif;--f-read:"Frank Ruhl Libre",Georgia,serif;--f-cyr:"Noto Serif",serif;--f-ar:"Noto Naskh Arabic",serif;--dw:900;--dls:-.02em;
+  --r:20px;--r-hero:24px;
+  --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:#1B1916;--hero-line:rgba(239,231,216,.12);--hero-shadow:none;--shadow:none;--glow:none;--cover-filter:none;
+  --chip-on-bg:rgba(239,231,216,.08);--chip-on-line:rgba(239,231,216,.55);--glass:#24211D;--glass-line:#33302A;--float-shadow:none;--track:rgba(239,231,216,.14);
+  --ai-bg:rgba(239,231,216,.05);--ai-line:#3a352e;--ai-tag:#EFE7D8;--ai-fg:#12110F}
+body[data-skin="nightpearl"] .aura{display:none}
+body[data-skin="nightpearl"] .btn.gold,body[data-skin="nightpearl"] .mini .iconbtn.big,body[data-skin="nightpearl"] .np .play{background:#EFE7D8;color:#12110F}
+body[data-skin="nightpearl"] .trk .bar i,body[data-skin="nightpearl"] .mini .prog i{background:#EFE7D8}
+body[data-skin="nightpearl"] .eyebrow,body[data-skin="nightpearl"] .seglabel{letter-spacing:.14em}
+/* the hero: the volume's colour, a large title, the Hebrew small and quiet under it */
+body[data-skin="nightpearl"] .poster.tint{background:var(--c1);border-color:var(--c1);color:var(--on-tint-c);--pearl:var(--on-tint-c);--mist:color-mix(in srgb,var(--on-tint-c) 78%,transparent);--gold-2:var(--on-tint-c)}
+body[data-skin="nightpearl"] .poster .hello{font-size:40px;line-height:1.04}
+body[data-skin="nightpearl"] .poster .btn.ghost{background:rgba(255,255,255,.16);color:var(--on-tint-c);border-color:transparent}
+body[data-skin="nightpearl"] .poster .btn.gold{background:#EFE7D8;color:#12110F}
+body[data-skin="nightpearl"] .poster .eyebrow{color:#E2B65C}
+body[data-skin="nightpearl"] .hesub{display:block;font-family:var(--f-heb);font-size:22px;font-weight:400;opacity:.88;margin-top:-4px}
+body[data-skin="nightpearl"] .chhead{background:var(--c1);color:#F4EEE2;border-radius:var(--r-hero);padding:18px 18px 20px;--pearl:#F4EEE2;--mist:rgba(244,238,226,.78);--gold-2:#F4EEE2}
+body[data-skin="nightpearl"] .chhead h1{font-size:44px;line-height:1.02;font-weight:900;letter-spacing:-.02em}
+body[data-skin="nightpearl"] .chhead .eyebrow{color:#E2B65C}
+body[data-skin="nightpearl"] .chhead .hebtitle{font-size:22px;font-weight:400;opacity:.9}
+body[data-skin="nightpearl"] .chhead .btn.gold{background:#EFE7D8;color:#12110F}
+body[data-skin="nightpearl"] .chhead .iconbtn{background:rgba(255,255,255,.16);color:#F4EEE2;border-color:transparent}

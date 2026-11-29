@@ -172,6 +172,7 @@ const SKINS = [
   { id: "studio", name: "Studio", note: "dark and audio-first, lime accent", bg: "#0e0e10", acc: "#c6f36b", alt: "#f4f4f2" },
   { id: "daf", name: "Daf", note: "a printed page: black ink, Garamond, Hebrew and English side by side", bg: "#fbfaf7", acc: "#1d1b18", light: true, alt: "#121110" },
   { id: "clear", name: "Clear", note: "black and white, very large type and buttons", bg: "#ffffff", acc: "#ffd400", light: true, alt: "#000000" },
+  { id: "nightpearl", name: "Night & Pearl", note: "night and bone; each volume's colour on its hero, a big serif title with the Hebrew beneath", bg: "#12110F", acc: "#EFE7D8", alt: "#F6F1E7" },
   { id: "nacre", name: "Nacre", note: "warm ink and bone, a pearl's sheen on what's playing", bg: "#12110F", acc: "#E9E4EC", alt: "#F6F1E7" },
   { id: "folio", name: "Folio", note: "paper, black type and one vermilion; square and editorial", bg: "#F7F4EE", acc: "#C2311A", light: true, alt: "#111111" },
   { id: "sunlit", name: "Sunlit", note: "warm cream and terracotta, rounded and friendly", bg: "#FFF6E9", acc: "#C8461F", light: true, alt: "#1A1512" },
@@ -1527,7 +1528,7 @@ function posterCard(greet, hero) {
   const t = hero.t;
   return `<section class="poster tint" style="${coverStyle(t.vol)}"><div class="poster-art">${coverArt(t.vol)}</div>
     <div class="poster-body"><div class="eyebrow">${when}</div>
-      <h1 class="hello">${esc(R(t.title))}</h1>
+      <h1 class="hello">${esc(R(t.title))}</h1>${t.titleHe ? `<div class="hesub" lang="he" dir="rtl">${esc(t.titleHe)}</div>` : ""}
       <div class="why">${esc(hero.why || `${R(t.vol.title)} · chapter ${t.n}`)}${dur(t) ? ` · ${mins(dur(t))}` : ""}</div>
       <div class="row">${hasHe(t) || hasEn(t) ? `<button class="btn gold" data-act="play" data-id="${t.id}">${I.play}Listen</button>` : ""}
         <button class="btn ghost" data-act="chapter" data-id="${t.id}">${I.read}${t.vol.he && !t.translated ? "Read the Hebrew" : "Read"}</button></div></div></section>`;
@@ -1943,7 +1944,7 @@ function vChapter(id) {
   view.innerHTML = `<div class="view">
     <div class="chband tint" style="${coverStyle(t.vol)}"><div class="chband-art" aria-hidden="true">${coverArt(t.vol)}</div>
       <button class="chcrumb" data-act="vol" data-id="${t.vol.book}">${esc(R(t.vol.title))}</button><span class="chnum" aria-hidden="true">${t.n}</span></div>
-    <div class="chhead">
+    <div class="chhead" style="${coverStyle(t.vol)}">
       <div class="eyebrow">Chapter ${t.n} of ${volTracks(t.vol).length}${d ? ` · ${mins(d)}` : ""} ${kindTag(kindOf(t))}</div>
       <h1>${esc(R(t.title))}</h1>${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<div class="xltitle" lang="${xlOf(t)}">${esc(XL.ch[t.id][xlOf(t)].t)}</div>` : ""}${t.titleHe ? `<div class="hebtitle" lang="he" dir="rtl">${esc(t.titleHe)}</div>` : ""}
       <div class="chacts">
