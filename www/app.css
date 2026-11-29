@@ -663,3 +663,9 @@ details.chmore[open]>summary .more{opacity:.6}
 .langfab svg{width:18px;height:18px}
 .langfab b{font-weight:600;white-space:nowrap}
 body.has-mini .langfab{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10px + env(safe-area-inset-bottom,0px))}
+
+/* Home language switcher */
+.homelang{display:flex;gap:8px;align-items:stretch;margin:0 0 14px}
+.homelang .seg{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.homelang .seg button{min-height:44px;padding:0 12px;white-space:nowrap;flex:0 0 auto}
+.homelang .homeset{min-height:50px;padding:0 14px;gap:6px;flex:0 0 auto}
