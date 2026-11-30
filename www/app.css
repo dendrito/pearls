@@ -935,3 +935,7 @@ details.chmore>summary{padding:8px 0}
 .chmore-in{padding:2px 0 4px}
 .chmore-in[hidden]{display:none}
 details.lightfold>summary{padding:8px 0}
+.chmeta{height:34px;font-size:13px}
+.chhead .chip.chmeta{color:var(--on-tint-c);background:transparent;border-color:color-mix(in srgb,var(--on-tint-c) 30%,transparent)}
+@media (max-width:520px){.chacts .plang{display:none}.chacts{gap:6px}.chacts .chip,.langpill{padding:0 11px}}
+@media (max-width:520px){.chacts .iconbtn{width:36px;height:36px}.chicons{gap:4px}.chacts .chip.chmeta{padding:0 10px;font-size:12.5px}}

@@ -2162,17 +2162,17 @@ function vChapter(id) {
       <div class="chacts">
         ${playable(t) ? `<button class="btn gold" data-act="playch" data-id="${t.id}">${I.play}Listen<span class="plang"> · ${LANG_NAME[listenLang(t)]}</span></button>` : `<span class="note">No recording of this chapter</span>`}
         <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="Language: ${esc(langPillName())}. Change"><b>${esc(langPillName())}</b></button>
+        <button class="chip chmeta" data-act="spelling">Spelling · ${esc(SCHEMES[scheme].name)}</button>${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip chmeta">${esc(TOPIC_LABEL[g] || g)}</span>`).join("")}
         ${state.where && state.where.id === t.id && state.where.sec > 1 ? `<button class="chip chcont" data-act="jumpsec" data-sec="${state.where.sec}">Continue at section ${state.where.sec}</button>` : ""}
         <span class="chicons"><button class="iconbtn ${liked ? "on" : ""}" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button>
         <button class="iconbtn" data-act="addto" data-id="${t.id}" aria-label="Add to playlist">${I.plus}</button>
         <button class="iconbtn" data-act="print" data-id="${t.id}" aria-label="Print for Shabbat">${I.print}</button>
         ${dlButton(t)}</span>
-        <button class="chmorebtn" aria-expanded="${state.prefs.chMoreOpen ? "true" : "false"}">More</button></div>
+        ${FEATURES.meldar && sefRef(t, null) ? `<button class="chmorebtn" aria-expanded="${state.prefs.chMoreOpen ? "true" : "false"}">More</button>` : ""}</div>
       ${xlOfficial(t) ? `<div class="aiflag official"><b>Official translation</b> The ${esc(XL.langs[xlOf(t)].english)} below is Yeshivat Har Bracha's own translation of Rabbi Melamed's Hebrew.</div>`
         : xlOf(t) ? `<div class="aiflag"><b>AI translation</b> ${(state.prefs.read || "en") === "he" ? `You're reading Rabbi Melamed's Hebrew; the ${esc(XL.langs[xlOf(t)].english)} version is an AI translation.` : `The ${esc(XL.langs[xlOf(t)].english)} below is an AI translation of Rabbi Melamed's Hebrew, marked AI throughout.`}</div>`
         : t.vol.he ? `<div class="aiflag"><b>AI translation</b> This book has no official English edition. ${t.translated ? ((state.prefs.read || "en") === "he" ? "You're reading Rabbi Melamed's Hebrew; the English translation of it, if you switch back, is an AI translation." : "The English below is an AI translation of the Hebrew, marked AI throughout.") : "This chapter is in Hebrew until its AI translation is added."}</div>` : ""}
-      <div class="chmore-in"${state.prefs.chMoreOpen ? "" : " hidden"}>
-        <div class="chips"><button class="chip" data-act="spelling" style="height:32px;font-size:13px">Spelling · ${esc(SCHEMES[scheme].name)}</button>${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip" style="height:30px;font-size:13px">${esc(TOPIC_LABEL[g] || g)}</span>`).join("")}</div>
+      <div class="chmore-in"${FEATURES.meldar && state.prefs.chMoreOpen ? "" : " hidden"}>
         ${FEATURES.meldar && sefRef(t, null) ? `<div class="meldarrow"><a class="tool" href="https://meldar.pages.dev/?ref=${encodeURIComponent(sefRef(t, null))}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a>
           <a class="tool" href="https://meldar.pages.dev/?explain=${encodeURIComponent(sefRef(t, null))}&title=${encodeURIComponent(t.title)}" target="_blank" rel="noopener">${I.ext}<span>Explain it back in Meldar</span></a>
           ${t.vol.book === "19" ? `<a class="tool" href="https://meldar.pages.dev/?view=giyur" target="_blank" rel="noopener">${I.ext}<span>Meldar Giyur track</span></a>` : ""}</div>` : ""}</div>
