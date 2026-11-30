@@ -40,7 +40,7 @@ quotation inside a quotation. The apostrophe is **’** (D’s, Ya’akov), neve
 - Hebrew prose ה' → **HaShem**; אלוקים → **D’s**; הקב"ה → **el Santo Bendito Él**.
 - In a verse (whole or partial) the Name is also **HaShem**, as Har Bracha translates verses («Aleluyá, alabad a HaShem desde los
   cielos», «Erigió Noaj un altar para HaShem»): in their Spanish the quoted verses say HaShem or D’s, and "el Eterno" occurs
-  once inside a quotation. (Until 29 Nov 2026 this said "el Eterno"; see the audit in `docs/translation-rules-audit.md`.)
+  once inside a quotation. (Curió, 30 Nov 2026; until then this said "el Eterno". See `docs/translation-rules-audit.md`.)
 - A blessing formula quoted in the study text is given as Har Bracha gives it: the transliteration first, then the
   Spanish in parentheses: "Baruj Atá Ad-onai Eloh-einu Melej Haolám Boré Perí Hagafen" ("Bendito eres Tú, HaShem,
   nuestro D’s, Rey del universo, que creas el fruto de la vid"). A blessing quoted only by its ending, inside a longer

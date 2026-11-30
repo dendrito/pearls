@@ -38,7 +38,7 @@ the build.
 | es | Ha capitalised: HaMazón, HaMotzí, HaGafen | **Hamazón** (190 against 31), **Hamotzí**, **Haadamá**, **Haetz**, **Hagafen**; HaTov VeHameitiv and HaGomel keep the capital |
 | es | Iom Kipur | **Yom**, **Ya’akov**, **Ytzjak**, **Yehudá**, **Yovel** (initial Y throughout) |
 | es | Rambam in prose | **Rambám** (231), Rambán, Rashbá, Ramá for the Rema (152) |
-| es, pt | a verse says "el Eterno" / "o Eterno" | **HaShem** in translated verses («alabad a HaShem desde los cielos»); "el Eterno" once inside a quotation. **Curió decides this one** (below) |
+| es, pt | a verse says "el Eterno" / "o Eterno" | **HaShem** in translated verses («alabad a HaShem desde los cielos»); "el Eterno" once inside a quotation. Curió chose HaShem (30 Nov) |
 | en | Shemoneh Esrei | **Amida** (1,059 against 98) |
 | en | "blessing when generic" | **berakha** is the official volumes' usual word (1,793 against 560, in the eight volumes that spell kh) |
 
@@ -70,11 +70,10 @@ English official volumes are not the same chapters as ours, so the English figur
 reads Har Bracha's own forms (Rambám Hiljot, Shulján Aruj, Choul‘han ‘Aroukh, ‘Houlin 106a), so the prose rules above do not
 break links; the citation rules were left alone anyway.
 
-## The decision for Curió
+## Decided by Curió (30 Nov 2026)
 
-In Spanish and Portuguese, how should the Name be written inside a translated verse? The brief said "el Eterno" / "o
-Eterno". Har Bracha's Spanish writes **HaShem** there (and D’s for אלוקים); the 4 Nov rule "any verse = Adonai" was written
-for transliterated Hebrew. The corrected brief follows Har Bracha (HaShem) until Curió says otherwise.
+In Spanish and Portuguese the Name inside a translated verse is **HaShem**, as Har Bracha's Spanish writes it. The brief said
+"el Eterno" / "o Eterno" until this audit; the 4 Nov rule "any verse = Adonai" stays for transliterated Hebrew.
 
 ## What the corrected rules would change
 
@@ -102,7 +101,7 @@ items change wording and need the Hebrew beside them.
 | quotation marks « » (Har Bracha), not " " | 12,477 | one script |
 | apostrophe ’ (D’s, Ya’akov), not straight ' | 5,297 | one script |
 | sentence opening "Y …" (a calque of the Hebrew ו) | 9,418 | re-read each place |
-| ה' inside a translated verse → HaShem (your decision; the count is every "el/o Eterno", in verses or not) | up to 610 | re-read each place |
+| ה' inside a translated verse → HaShem (decided 30 Nov; the count is every "el/o Eterno", in verses or not) | up to 610 | re-read each place |
 | Melej Haolám (accent) in a quoted blessing | 27 | find and replace |
 
 ### Portuguese (all 180)
@@ -116,7 +115,7 @@ items change wording and need the Hebrew beside them.
 | זימון → Zimun (capital) | 366 | find and replace |
 | blessing names Ha+lower case: Hamazon, Hamotsí, Haadamá, Haets, Hagafen | 567 | find and replace |
 | sentence opening "E …" (a calque of the Hebrew ו) | 13,729 | re-read each place |
-| ה' inside a translated verse → HaShem (your decision; the count is every "el/o Eterno", in verses or not) | up to 748 | re-read each place |
+| ה' inside a translated verse → HaShem (decided 30 Nov; the count is every "el/o Eterno", in verses or not) | up to 748 | re-read each place |
 
 ### French (shipping AI chapters)
 

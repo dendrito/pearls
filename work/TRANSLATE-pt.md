@@ -35,8 +35,8 @@ curly forms, as every Har Bracha edition prints them; never straight " or '.
 ## The Divine Name
 - Hebrew prose ה' → **HaShem**; אלוקים → **D’us**; הקב"ה → **o Santo Bendito Seja**.
 - In a verse (whole or partial) the Name is also **HaShem**, as Har Bracha's Spanish translates verses ("alabad a HaShem desde los
-  cielos"); "el Eterno" occurs once inside a quotation there. (Until 29 Nov 2026 this said "o Eterno"; see
-  `docs/translation-rules-audit.md`.)
+  cielos"); "el Eterno" occurs once inside a quotation there. (Curió, 30 Nov 2026; until then this said "o Eterno".
+  See `docs/translation-rules-audit.md`.)
 - A blessing formula: "Bendito és Tu, HaShem, nosso D’us, Rei do universo …" when quoted in the study text (see below for the
   transliterated form).
 - Where the Names themselves are the subject, write them as the English does (Y-H-V-H, Ado-nai …).
