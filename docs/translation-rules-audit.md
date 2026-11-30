@@ -144,3 +144,27 @@ items change wording and need the Hebrew beside them.
 | ברכה → berakha (pl. berakhot) as the official volumes; blessing only generically | 4,404 | re-read each place |
 | sentence opening "And …" (a calque of the Hebrew ו) | 11,248 | re-read each place |
 | curly quotes and apostrophes “ ” ’ (every official volume), not " ' | 35,626 | one script |
+
+## What was applied (30 Nov 2026)
+
+Curió approved the whole list. Only our AI translations changed: Har Bracha's official chapters (64 Spanish, 18 French)
+and the official English were not touched. A name or title that a citation link reads keeps its house form, so every
+link still resolves: after each step the citation audit links as many refs as before in French, Portuguese and English,
+and in Spanish 8 refs moved, each now read correctly (Rashi on Deuteronomy, Zohar, Yerushalmi). `check.py` passes in
+every language.
+
+| Step | Changed |
+|---|---|
+| Mechanical spellings and terms (the "find and replace" rows above) | es 4,150 · pt 2,538 · fr 1,119 · en 2,880 |
+| Quotes and apostrophes as Har Bracha prints them (one script per language) | every straight quote and apostrophe outside citations |
+| Spanish a priori where the Hebrew has לכתחילה / revisar where it has בדיקה | 67 / 37 |
+| HaShem for the Name in translated verses | es 949 · pt 1,151 |
+| French Yossef for a person (works keep Yosef) / Séfer in prose | 236 / 106 |
+| English be-di’avad / le-khatḥila where the Hebrew has them, extra glosses removed | 241 / 213 |
+| English berakha for the blessing one recites; "blessing" kept where it is generic (God's blessing, a blessing on the land, "is a blessing"), in quotations, and in after-blessing, cup of blessing, Priestly Blessing | 3,768 changed, 788 kept |
+| Sentence-opening "And" re-read: dropped, or given its connective (So, Thus, Likewise, Also…) | about 10,100 (578 kept inside quotations) |
+| Sentence-opening Y / E / Et dropped (Portuguese keeps E before a clitic: "E lhe disse") | es 9,142 · pt 13,156 · fr 10,073 |
+| French “C’est pourquoi” → Par conséquent / Aussi with inversion (Aussi faut-il) / Dès lors after a Par conséquent | 1,122 / 221 / 1 (84 kept in quotations) |
+| French Soukot in prose (Soucca / Souccot stay in citations and titles) | 3 left over, fixed by hand |
+
+Not changed on purpose: quoted verses, Talmud and prayers keep their own "and"; citations keep the catalogue form.
