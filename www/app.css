@@ -913,3 +913,15 @@ details.gd-mel>.lc-srcs{margin-bottom:10px}
 .langpill::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7}
 .chhead .langpill{color:var(--on-tint-c);border-color:color-mix(in srgb,var(--on-tint-c) 30%,transparent)}
 details.chmore>summary{padding:8px 0}
+
+/* notes folded under each section, as on PH's own site */
+.fnfold{margin:6px 0 14px}
+.fnbtn{background:none;border:1px solid var(--line);color:var(--gold-2);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer}
+.fnbtn .fnn{font-weight:400;color:var(--mist)}
+.fnbtn:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
+.fnpanel{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+.fnpanel[hidden]{display:none}
+.fnpanel hr{display:none}
+.fnpanel li.flash,.fnpanel div.flash{background:var(--ink-2)}
+.reader sup{cursor:pointer}
+.fnpanel{font-size:14px;color:var(--mist)}
