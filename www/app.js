@@ -1535,7 +1535,6 @@ function vHome() {
   <div class="view">
     ${homeLang()}
     ${posterCard(greet, hero)}
-    ${CAL_NOW.some(o => o.id === "hanuka") ? lightCard() : ""}
     ${offlineCard()}
     ${jumpBack(readHere, resumeList, recs)}
     ${shabbatPrintCard()}
@@ -1582,15 +1581,18 @@ function lightCard() { return window.PEARLS_LIGHT && BYID["05-12"] ? PEARLS_LIGH
 function lightRedraw(b, animate) {   // a new night or "Show me": draw the card again and, when it moves, run its captions
   const old = b.closest(".lightcard"); if (!old) return;
   const c = lightCtx(animate), tmp = document.createElement("div"); tmp.innerHTML = PEARLS_LIGHT.html(c);
-  const card = tmp.firstElementChild, wasOpen = old.querySelector(".lc-before") && old.querySelector(".lc-before").open;
-  if (wasOpen) card.querySelector(".lc-before").open = true;
+  const card = tmp.firstElementChild, ob = old.querySelector(".lc-before"), nb = card.querySelector(".lc-before");
+  if (ob && nb) nb.open = ob.open;   // keep "Before you start" as the reader left it
   old.replaceWith(card);
   if (c.animate) PEARLS_LIGHT.run(card, c); else PEARLS_LIGHT.stop();
   const f = card.querySelector(b.dataset.act === "lightnight" ? `[data-act="lightnight"][data-n="${lightNight}"]` : ".lc-play"); if (f) f.focus({ preventScroll: true });
 }
 function vLight() {
   setTop("How to light"); setTab("home");
-  view.innerHTML = `<div class="view">${lightCard() || `<p class="note">Not available in this version.</p>`}</div>`;
+  if (!window.PEARLS_LIGHT || !BYID["05-12"]) { view.innerHTML = `<div class="view"><p class="note">Not available in this version.</p></div>`; return; }
+  const c = lightCtx(true);   // arriving here (from the ḥanukiya on Home) shows the lighting once
+  view.innerHTML = `<div class="view">${PEARLS_LIGHT.html(c)}</div>`;
+  if (c.animate) PEARLS_LIGHT.run(view.querySelector(".lightcard"), c); else PEARLS_LIGHT.stop();
 }
 /* 2.8 the poster at the top of Home: what's coming on the calendar, else the chapter Pearls recommends, drawn with its book's art */
 function posterCard(greet, hero) {
@@ -1598,7 +1600,11 @@ function posterCard(greet, hero) {
   const c = CAL_NOW.find(o => o.ids.some(id => BYID[id]));
   if (c) {
     const ids = c.ids.filter(id => BYID[id]), v = BYID[ids[0]].vol, d = plDur(ids);
-    return `<section class="poster tint" style="${coverStyle(v)}"><div class="poster-art">${festArt(c, v)}</div>
+    /* Ḥanuka: the ḥanukiya is the way in to "How to light" (#light) */
+    const art = c.id === "hanuka" && window.PEARLS_LIGHT
+      ? `<a class="poster-art poster-tap" href="#light" aria-label="How to light the ḥanukiya, night by night">${festArt(c, v)}<span class="poster-hint" aria-hidden="true">How to light ›</span></a>`
+      : `<div class="poster-art">${festArt(c, v)}</div>`;
+    return `<section class="poster tint" style="${coverStyle(v)}">${art}
       <div class="poster-body"><div class="eyebrow">${when}</div>
         <h1 class="hello">Get ready for ${esc(R(c.name))}</h1>
         <div class="row"><button class="btn gold" data-act="playpl" data-id="cal-${c.id}">${I.play}Play ${ids.length} chapter${ids.length > 1 ? "s" : ""}${mins(d) ? ` · ${mins(d)}` : ""}</button>

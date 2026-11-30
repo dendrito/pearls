@@ -1,4 +1,4 @@
-"""How to light the ḥanukiya (www/light.js): the card on Home during Ḥanuka (preview), the steps and captions in order,
+"""How to light the ḥanukiya (www/light.js): the Home ḥanukiya opening the page (preview), the steps and captions in order,
 the berakhot by night, the fold in the Ḥanuka chapters and its section links, Spanish, Portuguese and French with the AI
 label, reduced motion, and no overflow at phone width. Offline. Must end "light: N/N"."""
 import os, sys
@@ -28,12 +28,20 @@ with sync_playwright() as p:
 
     pg = page()
     onboard(pg, "?preview=hanuka&night=3")
-    check(pg.query_selector(".lightcard") is not None, "card on Home during Ḥanuka")
+    check(pg.query_selector(".lightcard") is None, "no How to light card on Home")
+    tap = pg.query_selector(".poster a.poster-tap[href='#light']")
+    check(tap is not None and "How to light" in (tap.get_attribute("aria-label") or ""), "the Home ḥanukiya is a labelled link to How to light")
+    check(pg.query_selector(".poster .poster-hint") is not None, "the ḥanukiya says it can be tapped")
+    pg.click(".poster a.poster-tap"); pg.wait_for_timeout(300)
+    check(pg.evaluate("location.hash") == "#light" and pg.query_selector("#view .lightcard") is not None, "tapping it opens How to light")
     check(pg.eval_on_selector(".lightcard", "e=>e.dataset.night") == "3", "starts at tonight's night (3)")
     check(pg.eval_on_selector_all(".lightcard .hbt", "l=>l.map(e=>e.textContent).join(',')") == "1,2,3", "three order badges, 1 on the left")
-    check(len(pg.query_selector_all(".lightcard .lc-art rect.mk[y='40']")) == 3, "only tonight's cups hold a wick")
+    check(len(pg.query_selector_all(".lightcard .lc-art [data-light]")) == 3, "only tonight's cups hold a wick")
     check(len(pg.query_selector_all(".lightcard .lc-b.off")) == 1, "night 3: She-heḥeyanu dimmed")
-    check(pg.evaluate("document.documentElement.scrollWidth") <= 390, "no horizontal overflow on Home")
+    bl = pg.eval_on_selector_all(".lightcard .lc-b", "l=>l.map(b=>!!b.querySelector('.lc-he[lang=he]') && !!b.querySelector('.lc-tl') && !!b.querySelector('.lc-tr') && !!b.querySelector('[data-act=lightsrc][data-sec=\"5\"]'))")
+    check(bl == [True, True, True], "each berakha: Hebrew, transliteration, translation and its Peninei Halakha link")
+    check(pg.evaluate("document.documentElement.scrollWidth") <= 390, "no horizontal overflow on How to light")
+    check(pg.evaluate("document.documentElement.scrollWidth") <= 390, "no horizontal overflow")
     # the poster and the card animate with their own names
     pg.click('.lightcard [data-act="lightnight"][data-n="1"]'); pg.wait_for_timeout(80)
     names = pg.evaluate("[...document.querySelectorAll('svg.cv style')].map(s=>(s.textContent.match(/@keyframes (h\\w+?)s\\{/)||[])[1]).filter(Boolean)")
@@ -55,8 +63,11 @@ with sync_playwright() as p:
     check(seen == ["place", "shamash", "bless", "first", "right", "back"], f"night 8 steps in order ({seen})")
     check(pg.eval_on_selector(".lightcard .lc-cap", "e=>e.textContent").startswith("Night 8: 8 lights"), "caption ends on tonight's summary")
     check(pg.evaluate("document.activeElement && document.activeElement.dataset.n") == "8", "focus stays on the night picked")
-    check(len(pg.query_selector_all('.lightcard .lc-hy a[href*="halachayomit.co.il"]')) == 4, "Halacha Yomit links")
-    pg.screenshot(path=f"{shots}/light-home.png")
+    check(len(pg.query_selector_all('.lightcard .lc-hy a[href*="halachayomit.co.il"]')) == 5, "Halacha Yomit links")
+    check("candle" not in pg.eval_on_selector(".lightcard .lc-steps", "e=>e.textContent.toLowerCase()") and "candle" not in pg.eval_on_selector(".lightcard .lc-cap", "e=>e.textContent.toLowerCase()"), "the steps and captions say lights, not candles")
+    what = pg.eval_on_selector(".lightcard .lc-before", "e=>e.open + '|' + e.textContent")
+    check(what.startswith("true|") and "Olive oil with a wick is best" in what and "Zemanim 12:7" in what, "What to light: olive oil first, open, linked to 12:7")
+    pg.screenshot(path=f"{shots}/light-page.png")
 
     # the fold in the Ḥanuka chapters, and a section link inside the chapter scrolls to it
     pg.goto(url + "?preview=hanuka&night=3#ch-05-12"); pg.wait_for_timeout(600)
@@ -86,11 +97,12 @@ with sync_playwright() as p:
     check(pg.query_selector(".lightcard .aitag") is None, "en: no AI label")
     pg.close()
 
-    # before Ḥanuka: the card shows in the run-up, with the Ḥanuka hero, starting at night 1
+    # before Ḥanuka: the Ḥanuka hero's ḥanukiya opens How to light at night 1
     pg = page()
     onboard(pg, "?preview=pre-hanuka")
-    check(pg.query_selector(".lightcard") is not None and "Ḥanuka" in pg.eval_on_selector(".poster .hello", "e=>e.textContent"), "before Ḥanuka: card on Home with the Ḥanuka hero")
-    check(pg.eval_on_selector(".lightcard", "e=>e.dataset.night") == "1", "before Ḥanuka: starts at night 1")
+    check(pg.query_selector(".lightcard") is None and "Ḥanuka" in pg.eval_on_selector(".poster .hello", "e=>e.textContent"), "before Ḥanuka: the Ḥanuka hero, no card on Home")
+    pg.click(".poster a.poster-tap"); pg.wait_for_timeout(300)
+    check(pg.eval_on_selector(".lightcard", "e=>e.dataset.night") == "1", "before Ḥanuka: tap opens night 1")
     pg.close()
 
     # reduced motion: no animation, no Show me, still pickable

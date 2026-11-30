@@ -789,3 +789,10 @@ details.lightfold>summary .more{margin-left:auto;color:var(--gold-2);font-size:1
 details.lightfold[open]>summary .more{opacity:.6}
 details.lightfold>.lightcard{margin-bottom:14px}
 @media (prefers-reduced-motion:reduce){.lc-art .cv *{animation:none!important}}
+
+/* 2.9 the Ḥanuka poster's ḥanukiya opens "How to light" */
+a.poster-tap{display:block;color:inherit;text-decoration:none;cursor:pointer}
+.poster-hint{position:absolute;left:12px;bottom:12px;z-index:2;background:var(--ink);color:var(--pearl);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;line-height:1.2;min-height:20px}
+a.poster-tap:hover .poster-hint{background:var(--gold);color:var(--ink)}
+a.poster-tap:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.lc-b>.lc-srcs{align-self:flex-start}
