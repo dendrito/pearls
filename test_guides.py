@@ -101,6 +101,10 @@ with sync_playwright() as p:
     pg.click('.melcard [data-act="guidecustom"][data-v="0"]'); pg.wait_for_timeout(100)
     m = pg.query_selector_all(".gd-mel")[6]; m.click(); pg.wait_for_timeout(100)
     check(pg.eval_on_selector_all(".gd-mel[open] .lc-src", "l=>l.length") >= 1, "a melakha opens with its sections")
+    check(len(pg.query_selector_all(".gd-mel summary .gd-mi svg")) == 39 and pg.eval_on_selector_all(".gd-mel .gd-mi .gd-mv", "l=>l.filter(e=>e.children.length).length") == 39, "every melakha has its own picture")
+    anim = pg.eval_on_selector(".gd-mel[open] .gd-big .gd-mv", "e=>getComputedStyle(e).animationName")
+    still = pg.eval_on_selector(".gd-mel:not([open]) .gd-mi .gd-mv", "e=>getComputedStyle(e).animationName")
+    check(anim.startswith("gm-") and still == "none", f"an opened melakha plays its animation ({anim}), closed ones stay still")
     check(wide(pg), "no overflow on the melakhot")
     pg.screenshot(path=os.path.join(shots, "guide-melakhot.png"))
 
@@ -139,6 +143,8 @@ with sync_playwright() as p:
     onboard(pg); go(pg, "#guide-shabbat-havdala")
     check(pg.query_selector(".guidecard .lc-play") is None, "reduced motion: no Show me")
     check(pg.eval_on_selector(".gd-art [data-k='flame']", "e=>e.dataset.s") == "on", "reduced motion: the drawing shows the finished rite")
+    go(pg, "#guide-shabbat-melakhot"); pg.query_selector_all(".gd-mel")[0].click(); pg.wait_for_timeout(100)
+    check(pg.eval_on_selector(".gd-mel[open] .gd-big .gd-mv", "e=>getComputedStyle(e).animationName") == "none", "reduced motion: an opened melakha's picture stays still")
     pg.close()
     b.close()
 

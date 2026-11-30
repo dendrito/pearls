@@ -237,6 +237,54 @@ const MEL = [
     ["Hotza’ah", "הוצאה", "Carrying", "Carrying between a private and a public domain. An eruv makes carrying possible.", [s(21, 1), s(21, 2), s(29, 1)]]
   ]]
 ];
+/* a small flat picture for each melakha, on a 40x40 grid, in the same order as MEL: [the still part, the part that moves, how it moves].
+   The moving part plays when the row is opened (CSS .gd-mv.k-<kind>); with reduced motion it stays still. */
+const MI = [
+  /* bread */
+  [m3('<rect x="0" y="29" width="40" height="11"/>') + m2('<rect x="27" y="19" width="2" height="10"/><ellipse cx="31.5" cy="19" rx="4" ry="2" transform="rotate(-30 31.5 19)"/><ellipse cx="24.5" cy="21" rx="4" ry="2" transform="rotate(30 24.5 21)"/>'), ink('<circle cx="11" cy="12" r="1.8"/><circle cx="15" cy="19" r="1.8"/><circle cx="20" cy="11" r="1.8"/>'), "fall"],
+  [m3('<rect x="0" y="29" width="40" height="11"/>') + m2('<rect x="22" y="32" width="18" height="2"/><rect x="22" y="36" width="18" height="2"/>'), ink('<path d="M8 22h14l-5 7h-6z"/><rect x="18" y="6" width="3" height="20" transform="rotate(35 19.5 16)"/>'), "push"],
+  [m2('<rect x="22" y="14" width="2" height="24"/><rect x="27" y="12" width="2" height="26"/><rect x="32" y="15" width="2" height="23"/><ellipse cx="23" cy="12" rx="2" ry="4"/><ellipse cx="28" cy="10" rx="2" ry="4"/><ellipse cx="33" cy="13" rx="2" ry="4"/>'), ink('<path d="M5 9a13 13 0 0 1 17 9l-3 1a10 10 0 0 0-13-7z"/><rect x="4" y="11" width="3" height="12" rx="1"/>'), "chop"],
+  [m2('<rect x="19" y="10" width="2" height="26" transform="rotate(-14 20 23)"/><rect x="19" y="10" width="2" height="26"/><rect x="19" y="10" width="2" height="26" transform="rotate(14 20 23)"/><ellipse cx="15" cy="9" rx="2" ry="4" transform="rotate(-14 15 9)"/><ellipse cx="20" cy="7" rx="2" ry="4"/><ellipse cx="25" cy="9" rx="2" ry="4" transform="rotate(14 25 9)"/>'), fl('<rect x="15" y="22" width="10" height="4" rx="1"/>'), "grow"],
+  [m2('<rect x="9" y="4" width="2" height="12"/><ellipse cx="10" cy="17" rx="4" ry="7"/>') + m3('<path d="M17 20l6-3 1 2-6 3z"/><path d="M26 24l6-2 .5 2-6 2z"/>'), fl('<circle cx="10" cy="29" r="1.6"/><circle cx="14" cy="33" r="1.6"/><circle cx="8" cy="35" r="1.6"/><circle cx="20" cy="31" r="1.6"/>'), "fall"],
+  [ink('<rect x="4" y="22" width="16" height="3" rx="1.5" transform="rotate(-25 12 23)"/><path d="M19 15l5-2 2 6-5 2z"/>') + fl('<circle cx="22" cy="30" r="1.6"/><circle cx="25" cy="35" r="1.6"/><circle cx="19" cy="36" r="1.6"/>'), m3('<rect x="26" y="8" width="10" height="2" rx="1"/><rect x="28" y="13" width="9" height="2" rx="1"/><circle cx="31" cy="20" r="1"/><circle cx="35" cy="24" r="1"/>'), "blow"],
+  [m3('<path d="M5 22h30c0 9-7 14-15 14s-15-5-15-14z"/>') + m2('<circle cx="13" cy="25" r="2"/><circle cx="22" cy="27" r="2"/><circle cx="28" cy="24" r="2"/>') + fl('<circle cx="18" cy="24" r="2"/><circle cx="25" cy="30" r="2"/>'), fl('<circle cx="20" cy="9" r="2.6"/>') + ink('<rect x="19" y="12" width="2" height="7"/><path d="M16 15l4 5 4-5z"/>'), "lift"],
+  [m2('<rect x="5" y="15" width="30" height="7"/><ellipse cx="20" cy="22" rx="15" ry="5"/>') + m3('<ellipse cx="20" cy="34" rx="12" ry="3"/>') + ink('<ellipse cx="20" cy="15" rx="15" ry="5"/>'), m1('<rect x="9" y="13.5" width="4" height="3"/>'), "turn"],
+  [ink('<circle cx="15" cy="24" r="1.3"/><circle cx="21" cy="28" r="1.3"/><circle cx="26" cy="23" r="1.3"/><circle cx="18" cy="33" r="1.3"/>'), ink('<ellipse cx="20" cy="14" rx="15" ry="5"/>') + m1('<ellipse cx="20" cy="14" rx="12" ry="3.5"/>') + m3('<rect x="9" y="12" width="22" height="1"/><rect x="9" y="15" width="22" height="1"/><rect x="15" y="11" width="1" height="6"/><rect x="24" y="11" width="1" height="6"/>'), "shake"],
+  [m2('<path d="M4 24h32l-4 12H8z"/>'), ink('<path d="M9 24c0-8 5-12 11-12s11 4 11 12z"/>') + m3('<rect x="15" y="17" width="2" height="5" rx="1"/><rect x="21" y="16" width="2" height="6" rx="1"/>'), "knead"],
+  [m2('<path d="M7 16h26v12a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6z"/><rect x="4" y="16" width="32" height="3" rx="1.5"/>') + ink('<rect x="17" y="10" width="6" height="3" rx="1.5"/>'), fl('<path d="M14 36c2 2 3 3 3 4h-6c0-1 1-2 3-4zM20 35c2 2 3 4 3 5h-6c0-1 1-3 3-5zM26 36c2 2 3 3 3 4h-6c0-1 1-2 3-4z"/>'), "flicker"],
+  /* cloth */
+  [m3('<circle cx="27" cy="25" r="7"/><circle cx="33" cy="21" r="5"/><circle cx="21" cy="30" r="5"/><circle cx="32" cy="30" r="5"/>'), ink('<circle cx="7" cy="13" r="3.5"/><circle cx="7" cy="23" r="3.5"/><path d="M9 12l14 7-2 2zM9 24l14-6 1 2z"/>') + m1('<circle cx="7" cy="13" r="1.5"/><circle cx="7" cy="23" r="1.5"/>'), "push"],
+  [m2('<path d="M4 20h32l-3 15H7z"/>') + m3('<rect x="4" y="20" width="32" height="3"/>'), ink('<path d="M12 10l4-3h8l4 3-2 4h-2v10H16V14h-2z"/>'), "dip"],
+  [m3('<circle cx="14" cy="28" r="7"/><circle cx="22" cy="31" r="6"/><circle cx="29" cy="28" r="6"/>'), ink('<rect x="8" y="9" width="24" height="5" rx="1"/><rect x="10" y="14" width="2" height="7"/><rect x="15" y="14" width="2" height="7"/><rect x="20" y="14" width="2" height="7"/><rect x="25" y="14" width="2" height="7"/><rect x="30" y="14" width="1.6" height="7"/>'), "push"],
+  [m2('<path d="M6 20h28v10a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z"/>') + fl('<rect x="8" y="20" width="24" height="3"/>'), ink('<rect x="16" y="5" width="8" height="19" rx="1"/>') + fl('<rect x="16" y="16" width="8" height="8"/>'), "dip"],
+  [fl('<path d="M21 6c6 2 10 5 13 10l-1 1c-3-5-7-8-12-9z"/>'), ink('<rect x="19" y="3" width="2" height="34"/><circle cx="20" cy="37" r="1.4"/>') + m2('<ellipse cx="20" cy="27" rx="7" ry="2.5"/>') + m3('<ellipse cx="20" cy="17" rx="4" ry="7"/>'), "twirl"],
+  [m2('<rect x="5" y="5" width="3" height="30"/><rect x="32" y="5" width="3" height="30"/><rect x="5" y="5" width="30" height="3"/><rect x="5" y="32" width="30" height="3"/>'), ink('<rect x="11" y="8" width="1.2" height="24"/><rect x="15" y="8" width="1.2" height="24"/><rect x="19" y="8" width="1.2" height="24"/><rect x="23" y="8" width="1.2" height="24"/><rect x="27" y="8" width="1.2" height="24"/>'), "grow"],
+  [ink('<rect x="13" y="4" width="1.4" height="32"/><rect x="26" y="4" width="1.4" height="32"/>') + m2('<rect x="5" y="18" width="30" height="2"/>'), fl('<ellipse cx="13.7" cy="19" rx="3" ry="4.5"/><ellipse cx="26.7" cy="19" rx="3" ry="4.5"/>') + m1('<ellipse cx="13.7" cy="19" rx="1.5" ry="3"/><ellipse cx="26.7" cy="19" rx="1.5" ry="3"/>'), "grow"],
+  [m2('<rect x="10" y="6" width="5" height="28"/><rect x="25" y="6" width="5" height="28"/>'), ink('<rect x="6" y="10" width="28" height="5"/><rect x="6" y="26" width="28" height="5"/>') + m2('<rect x="10" y="10" width="5" height="5"/><rect x="25" y="26" width="5" height="5"/>') + m3('<rect x="17" y="18" width="6" height="5"/>'), "grow"],
+  [ink('<path d="M4 12h14c4 0 6 4 10 6l8 2v2l-9-2c-4-1-6-5-9-5H4z"/>'), m2('<path d="M4 26h14c4 0 6-4 10-6l8-2v2l-9 2c-4 1-6 5-9 5H4z"/>'), "tug"],
+  [m2('<rect x="3" y="18" width="13" height="4" rx="2"/><rect x="24" y="18" width="13" height="4" rx="2"/>'), ink('<circle cx="20" cy="20" r="6"/>') + m1('<circle cx="20" cy="20" r="2.6"/>') + m2('<path d="M17 14c2-3 5-3 7 0l-2 1c-1-2-2-2-3 0z"/>'), "grow"],
+  [m2('<rect x="3" y="18" width="13" height="4" rx="2"/><path d="M16 18c3-6 7-6 9-2l-2 1c-2-3-4-2-5 2z"/>'), m2('<rect x="25" y="24" width="12" height="4" rx="2"/><path d="M25 24c-2 4-4 4-6 2l1-2c1 1 2 1 3-1z"/>'), "tug"],
+  [m3('<rect x="3" y="20" width="34" height="14"/>') + fl('<rect x="7" y="25" width="4" height="2"/><rect x="14" y="25" width="4" height="2"/><rect x="21" y="25" width="4" height="2"/>'), ink('<rect x="27" y="10" width="2" height="18" rx="1" transform="rotate(45 28 19)"/>') + m1('<circle cx="34" cy="13.5" r=".8"/>'), "stitch"],
+  [m3('<path d="M4 8h14l-3 6 4 5-4 5 3 5-3 6H4z"/>'), m3('<path d="M36 8H22l-3 6 4 5-4 5 3 5-3 6h17z"/>'), "tear"],
+  /* hides and writing */
+  [m2('<path d="M6 34V20a14 14 0 0 1 28 0v14z"/>') + m1('<path d="M9 34V20a11 11 0 0 1 22 0v14z"/>') + fl('<ellipse cx="20" cy="29" rx="4" ry="2.5"/>') + m2('<rect x="3" y="34" width="34" height="3"/>'), ink('<rect x="12" y="12" width="1.2" height="22"/><rect x="17" y="9" width="1.2" height="25"/><rect x="22" y="9" width="1.2" height="25"/><rect x="27" y="12" width="1.2" height="22"/>'), "drop"],
+  [m3('<rect x="3" y="32" width="34" height="3"/>'), ink('<path d="M5 26l22-8 2 4-22 7z"/><rect x="27" y="18" width="9" height="5" rx="2" transform="rotate(-20 31 20)"/>'), "chop"],
+  [m3('<path d="M12 6h16l3 6 5 2-3 6 3 6-5 2-3 6H12l-3-6-5-2 3-6-3-6 5-2z"/>'), m1('<path d="M15 12h10v16H15z"/>') + m3('<rect x="18" y="12" width="4" height="16"/>'), "peel"],
+  [m2('<rect x="4" y="4" width="32" height="2.5"/><rect x="4" y="33.5" width="32" height="2.5"/><rect x="4" y="4" width="2.5" height="32"/><rect x="33.5" y="4" width="2.5" height="32"/>') + m3('<path d="M11 9h18l2 5-2 6 2 6-2 5H11l-2-5 2-6-2-6z"/>'), ink('<circle cx="15" cy="15" r="1"/><circle cx="23" cy="13" r="1"/><circle cx="19" cy="21" r="1"/><circle cx="25" cy="25" r="1"/><circle cx="15" cy="27" r="1"/>'), "fall"],
+  [m3('<rect x="6" y="5" width="24" height="31"/>') + ink('<rect x="30" y="4" width="4" height="30" transform="rotate(8 32 19)"/>'), m2('<rect x="9" y="11" width="18" height="1.2"/><rect x="9" y="16" width="18" height="1.2"/><rect x="9" y="21" width="18" height="1.2"/><rect x="9" y="26" width="10" height="1.2"/>'), "draw"],
+  [m3('<rect x="3" y="26" width="34" height="9"/>') + m2('<rect x="5" y="29" width="7" height="1"/><rect x="28" y="29" width="7" height="1"/>'), ink('<path d="M10 14h18l2 10H8z"/><rect x="15" y="8" width="8" height="6" rx="2"/>'), "push"],
+  [m3('<rect x="4" y="12" width="32" height="20"/>') + m1('<rect x="4" y="22" width="32" height="1"/>') + fl('<rect x="6" y="21.5" width="3" height="2"/><rect x="11" y="21.5" width="3" height="2"/><rect x="16" y="21.5" width="3" height="2"/>'), ink('<path d="M20 22l12-14 3 2-11 13z"/>'), "push"],
+  [m3('<rect x="4" y="8" width="28" height="28"/>'), m2('<rect x="8" y="15" width="16" height="2"/><rect x="8" y="23" width="9" height="2"/>') + ink('<path d="M22 30l13-24 3 2-13 24-4 2z"/>'), "draw"],
+  [m3('<rect x="4" y="8" width="32" height="26"/>') + m2('<rect x="8" y="16" width="8" height="2"/><rect x="24" y="16" width="8" height="2"/>'), ink('<rect x="14" y="20" width="14" height="8" rx="2" transform="rotate(-20 21 24)"/>') + m2('<rect x="14" y="24" width="7" height="4" transform="rotate(-20 21 24)"/>'), "push"],
+  /* building and fire */
+  [m2('<rect x="4" y="28" width="15" height="7"/><rect x="21" y="28" width="15" height="7"/><rect x="12" y="20" width="15" height="7"/><rect x="4" y="20" width="7" height="7"/><rect x="28" y="20" width="8" height="7"/>'), m3('<rect x="8" y="12" width="15" height="7"/>'), "drop"],
+  [m2('<rect x="4" y="28" width="15" height="7"/><rect x="21" y="28" width="15" height="7"/><rect x="4" y="20" width="10" height="7"/>'), m3('<rect x="22" y="14" width="12" height="7" transform="rotate(25 28 17)"/><rect x="14" y="6" width="10" height="6" transform="rotate(-18 19 9)"/>'), "fall"],
+  [ink('<rect x="16" y="18" width="8" height="18"/>') + m2('<rect x="12" y="35" width="16" height="3"/>'), m3('<path d="M20 15c-3-3 2-5-1-9 4 2 5 5 2 8z"/><path d="M24 9c-2-2 1-4 0-6 3 2 3 4 1 6z"/>'), "rise"],
+  [ink('<rect x="16" y="20" width="8" height="16"/>') + m2('<rect x="12" y="35" width="16" height="3"/>'), fl('<path d="M20 4c5 5 7 9 7 12a7 7 0 0 1-14 0c0-3 2-7 7-12z"/>') + m1('<path d="M20 11c2 2 3 4 3 5.5a3 3 0 0 1-6 0c0-1.5 1-3.5 3-5.5z"/>'), "flicker"],
+  [m3('<rect x="4" y="30" width="32" height="6"/>') + ink('<rect x="22" y="22" width="2" height="8"/>') + fl('<path d="M27 21l3-2-1 3 3 1-3 1z"/>'), ink('<rect x="6" y="10" width="20" height="3" rx="1.5" transform="rotate(-30 16 11.5)"/><rect x="18" y="4" width="7" height="10" rx="1" transform="rotate(-30 21.5 9)"/>'), "chop"],
+  [m2('<path d="M3 34V16l11-9 11 9v18z"/>') + m1('<rect x="10" y="22" width="8" height="12"/>') + fl('<path d="M19 28h6v-3l4 4-4 4v-3h-6z"/>'), ink('<rect x="28" y="25" width="9" height="9" rx="1"/>'), "carry"]
+];
+const miSvg = i => { const m = MI[i]; return m ? `${m[0]}<g class="gd-mv k-${m[2]}">${m[1]}</g>` : ""; };
 const BEYOND = [
   ["The rabbinic prohibitions", "Acts the Sages forbade to guard the melakhot.", [s(9, 3)]],
   ["Muktzeh", "Things not to be moved on Shabbat.", [s(23, 1), s(23, 2)]],
@@ -298,9 +346,12 @@ function html(c) {
 }
 function melHTML(c, r, head, srcs) {
   const esc = c.esc, R = c.R, gsel = +c.custom || 0;
+  let n = 0;
+  const pic = (i, cls) => `<span class="${cls} tint" style="${c.style}" aria-hidden="true"><svg class="cv" viewBox="0 0 40 40" focusable="false"><rect class="m1" width="40" height="40"/>${miSvg(i)}</svg></span>`;
+  const icon = i => pic(i, "gd-mi");
   const groups = MEL.map(([gname, list], gi) => `<div class="gd-grp" data-g="${gi + 1}"><h3>${esc(gname)} <span class="gd-cnt">${list.length}</span></h3>
-    ${list.map(([name, he, what, today, src]) => `<details class="gd-mel"><summary><b>${esc(R(name))}</b><span class="gd-he" lang="he" dir="rtl">${esc(he)}</span><span class="gd-what">${esc(what)}</span></summary>
-      <p>${esc(R(today))}</p><span class="lc-srcs">${srcs(src)}</span></details>`).join("")}</div>`).join("");
+    ${list.map(([name, he, what, today, src]) => `<details class="gd-mel" data-i="${n}"><summary>${icon(n)}<b>${esc(R(name))}</b><span class="gd-he" lang="he" dir="rtl">${esc(he)}</span><span class="gd-what">${esc(what)}</span></summary>
+      ${pic(n++, "gd-big")}<p>${esc(R(today))}</p><span class="lc-srcs">${srcs(src)}</span></details>`).join("")}</div>`).join("");
   const segs = [["0", "All 39"]].concat(MEL.map(([n, l], i) => [String(i + 1), `${n} (${l.length})`]));
   return `<section class="panel lightcard guidecard melcard" data-gid="${c.gid}" data-rite="${r.id}" data-g="${gsel}">
     ${head}
@@ -341,5 +392,5 @@ function run(root, c) {
 function thumb(gid, rid) { const r = rite(gid, rid); return !r ? "" : r.list ? melArt() : ART[r.id] ? ART[r.id](lastState(r)) : ""; }
 /* which rite has a fold in a chapter */
 function forChapter(id) { for (const gd of GUIDES) for (const r of gd.rites) if ((r.ch || []).includes(id)) return { gid: gd.id, rid: r.id, name: r.name }; return null; }
-window.PEARLS_GUIDES = { GUIDES, MEL, html, run, stop, show, thumb, forChapter, guide, rite, stepsFor, STEP };
+window.PEARLS_GUIDES = { GUIDES, MEL, MI, html, run, stop, show, thumb, forChapter, guide, rite, stepsFor, STEP };
 })();
