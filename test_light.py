@@ -86,6 +86,13 @@ with sync_playwright() as p:
     check(pg.query_selector(".lightcard .aitag") is None, "en: no AI label")
     pg.close()
 
+    # before Ḥanuka: the card shows in the run-up, with the Ḥanuka hero, starting at night 1
+    pg = page()
+    onboard(pg, "?preview=pre-hanuka")
+    check(pg.query_selector(".lightcard") is not None and "Ḥanuka" in pg.eval_on_selector(".poster .hello", "e=>e.textContent"), "before Ḥanuka: card on Home with the Ḥanuka hero")
+    check(pg.eval_on_selector(".lightcard", "e=>e.dataset.night") == "1", "before Ḥanuka: starts at night 1")
+    pg.close()
+
     # reduced motion: no animation, no Show me, still pickable
     pg = page("reduce")
     onboard(pg, "?preview=hanuka&night=2")
