@@ -71,41 +71,46 @@ function hplan(lit, o = {}) {
 let hseq = 0;
 function hanukkiya(lit, animate, o = {}) {
   const xs = [14, 24, 34, 44, 56, 66, 76, 86], yc = 62, t = 1.2, first = 8 - lit;
-  /* four curved arms a side, nested U's off one stem; every arm ends in a small cup at the same height, so the eight
-     lights stand in one straight row, each with air round it; the shamash has its own cup on the stem, above them */
+  /* oil and wick, the ideal mitzva: four curved arms a side, nested U's off one stem; every arm ends in a small oil cup at the same
+     height, so the eight lights stand in one straight row, each with air round it; the shamash is a small lamp of its own on a stand
+     at the centre, above them */
   const arm = (x, i) => {
     const e = x < 50 ? x : 100 - x, r = (50 - e) / 2, cx = (50 + e) / 2, R = r + t, Ri = r - t;
-    const d = `<path d="M${e - t} 52V${yc}A${R} ${R} 0 0 0 ${cx + R} ${yc}H${cx + Ri}A${Ri} ${Ri} 0 0 1 ${e + t} ${yc}V52z"/><path d="M${e - 4.2} 47h8.4l-1.8 6h-4.8z"/>`;
+    const d = `<path d="M${e - t} 52V${yc}A${R} ${R} 0 0 0 ${cx + R} ${yc}H${cx + Ri}A${Ri} ${Ri} 0 0 1 ${e + t} ${yc}V52z"/><path d="M${e - 4.8} 45h9.6l-2 8h-5.6z"/>`;
     return x < 50 ? d : `<g transform="translate(100 0) scale(-1 1)">${d}</g>`;
   };
   /* every animated drawing gets its own names (u), so two on one page (Home's poster and the How to light card) keep their own timing */
   const u = "h" + (++hseq).toString(36);
+  const FY = 29.2;   // the flame tip of a light in the row; the shamash lamp's is at 11
   let sty = "", shOpen = "", shClose = "", on = (i, inner) => inner, put = (i, inner) => inner;
   if (animate && lit > 0) {
     const p = hplan(lit, o), D = p.end, pc = v => (+(v / D * 100).toFixed(2)) + "%";
-    const pose = i => { const x = xs[i], l = x < 50; return `transform:translate(${(l ? x - 34.3 : x - 65.7).toFixed(1)}px,11.1px) rotate(${l ? -38 : 38}deg)`; };
+    /* the shamash lamp is lifted off its stand and tilted so that its flame (19 above its base) meets the wick of the light it lights */
+    const ang = 35, dx = 19 * Math.sin(ang * Math.PI / 180), dy = 19 * Math.cos(ang * Math.PI / 180);
+    const pose = i => { const x = xs[i], l = x < 50; return `transform:translate(${(l ? x - (50 - dx) : x - (50 + dx)).toFixed(1)}px,${(FY + 6.3 - (36 - dy)).toFixed(1)}px) rotate(${l ? -ang : ang}deg)`; };
     let kf = `0%,${pc(p.lift - .35)}{transform:none}${pc(p.lift)}{transform:translate(0,-5px)}`;
     for (let k = 0; k < lit; k++) kf += `${pc(p.arr(k))},${pc(p.arr(k) + p.DW)}{${pose(first + k)}}`;
     kf += "100%{transform:none}";
     sty = `<style>@keyframes ${u}s{${kf}}@keyframes ${u}n{from{opacity:0;transform:scale(.2)}60%{opacity:1}to{opacity:1;transform:scale(1)}}` +
       `@keyframes ${u}p{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}` +
-      `.${u}s{transform-origin:50px 38px;animation:${u}s ${D.toFixed(2)}s ease-in-out both}` +
+      `.${u}s{transform-origin:50px 36px;animation:${u}s ${D.toFixed(2)}s ease-in-out both}` +
       `.${u}o{transform-box:fill-box;transform-origin:50% 100%;animation:${u}n .45s ease-out backwards}` +
       `.${u}p{animation:${u}p .3s ease-out backwards}</style>`;
     shOpen = `<g class="${u}s">`; shClose = "</g>";
     on = (i, inner) => `<g class="${u}o" style="animation-delay:${i < 0 ? p.shOn.toFixed(2) : (p.arr(i - first) + .08).toFixed(2)}s">${inner}</g>`;
     if (o.place) put = (i, inner) => `<g class="${u}p" style="animation-delay:${p.place(7 - i).toFixed(2)}s">${inner}</g>`;   // the rightmost first
   }
-  /* o.place: only tonight's candles stand in their cups (the others are empty); otherwise all eight are drawn, as on the poster */
-  const candles = xs.map((x, i) => !o.place || i >= first ? put(i, `<rect x="${x - 1.7}" y="34" width="3.4" height="14" rx="1.2"/>`) : "").join("");
+  /* o.place: only tonight's cups are filled with oil and given a wick (the others stand empty); otherwise all eight are, as on the poster */
+  const oil = xs.map((x, i) => !o.place || i >= first ? put(i, `<rect x="${x - 3.8}" y="45.6" width="7.6" height="1.8" rx=".6"/>`) : "").join("");
+  const wicks = xs.map((x, i) => !o.place || i >= first ? put(i, `<rect x="${x - .7}" y="40" width="1.4" height="6.2" rx=".5"/>`) : "").join("");
   /* o.badges: a numbered disc on each of tonight's candles, its place in the lighting (1 = the newest, on the left) */
   const badges = o.badges ? xs.map((x, i) => i >= first ? on(i, `<circle class="hb" cx="${x}" cy="41" r="3.6"/><text class="hbt" x="${x}" y="42.7" text-anchor="middle">${i - first + 1}</text>`) : "").join("") : "";
-  const lights = xs.map((x, i) => i >= first ? on(i, hflame(x, 21.5, 0)) : "").join(""), lcore = xs.map((x, i) => i >= first ? on(i, hcore(x, 21.5, 0)) : "").join("");
+  const lights = xs.map((x, i) => i >= first ? on(i, hflame(x, FY, 0)) : "").join(""), lcore = xs.map((x, i) => i >= first ? on(i, hcore(x, FY, 0)) : "").join("");
   return sty + m2(xs.map(arm).join("") + '<path d="M48.4 44h3.2l1 40h-5.2z"/><path d="M30 93C35 86 43 83.5 50 83.5S65 86 70 93z"/><circle cx="50" cy="63" r="3.4"/><circle cx="50" cy="76" r="2.6"/><path d="M44.4 36h11.2l-2.4 8.4h-6.4z"/>') +
-    ink(candles) + badges +
+    m3(oil) + ink(wicks) + badges +
     (lit > 0 ? fl(lights) + ink(lcore) : "") +
-    shOpen + ink('<rect x="48.3" y="19" width="3.4" height="19" rx="1.2"/>') +
-    (lit > 0 ? fl(on(-1, hflame(50, 6.5, 0))) + ink(on(-1, hcore(50, 6.5, 0))) : "") + shClose;
+    shOpen + m2('<path d="M45 28h10l-1.8 8h-6.4z"/>') + m3('<rect x="46.2" y="28.4" width="7.6" height="1.6" rx=".5"/>') + ink('<rect x="49.3" y="22" width="1.4" height="7" rx=".5"/>') +
+    (lit > 0 ? fl(on(-1, hflame(50, 11, 0))) + ink(on(-1, hcore(50, 11, 0))) : "") + shClose;
 }
 const E = {
   hanuka: (o = {}) => hanukkiya(o.lit == null ? 8 : o.lit, o.animate, o),

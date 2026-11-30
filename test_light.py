@@ -31,7 +31,7 @@ with sync_playwright() as p:
     check(pg.query_selector(".lightcard") is not None, "card on Home during Ḥanuka")
     check(pg.eval_on_selector(".lightcard", "e=>e.dataset.night") == "3", "starts at tonight's night (3)")
     check(pg.eval_on_selector_all(".lightcard .hbt", "l=>l.map(e=>e.textContent).join(',')") == "1,2,3", "three order badges, 1 on the left")
-    check(len(pg.query_selector_all(".lightcard .lc-art rect.mk[y='34']")) == 3, "only tonight's candles stand in the cups")
+    check(len(pg.query_selector_all(".lightcard .lc-art rect.mk[y='40']")) == 3, "only tonight's cups hold a wick")
     check(len(pg.query_selector_all(".lightcard .lc-b.off")) == 1, "night 3: She-heḥeyanu dimmed")
     check(pg.evaluate("document.documentElement.scrollWidth") <= 390, "no horizontal overflow on Home")
     # the poster and the card animate with their own names
