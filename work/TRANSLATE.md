@@ -38,6 +38,14 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
 - **Hebrew terms** — keep in transliteration where the official English Peninei Halakha does, following its conventions:
   ḥ for ח (Ḥazal, ḥametz, Shulḥan Arukh), kh for כ without dagesh (berakha, melakha, Birkat Ha-mazon), k for ק, v for ב without dagesh, tz for צ, no final -h on feminine -a (berakha, mitzva, Mishna, halakha, se'uda), Ha- prefix with hyphen (Birkat Ha-mazon, Ha-motzi). Capitalise names of blessings and prayers (Ha-motzi, Ha-gafen, Birkat Ha-mazon, Al Ha-miḥya, Borei Nefashot, Shehakol, Ha-tov Ve-hametiv, Ha-gomel, Amida). The prayer is **Amida** (official 1,059 against Shemoneh Esrei 98).
   Translate ordinary words (bread, wine, fruit). Gloss a rare term once in parentheses at first use in the chapter.
+  - **ḥ, not ĥ.** Har Bracha's own English is split (measured 30 Nov 2026 on all nine official volumes): ĥ in Shabbat,
+    Women's Prayer and Zemanim (4,478), ḥ in Pesach, Festivals, Sukkot, Simḥat Ha-bayit and Days of Awe (6,361), ch in
+    Prayer. Pearls follows the majority, ḥ, in every AI chapter. Never ĥ, ch or a bare h for ח.
+  - Festivals and prayers, as Har Bracha writes them (official counts): **Ḥanuka** (one k; 239, never Ḥanukka),
+    **Rosh Ha-shana** (362, against Rosh Ha-Shana 3), **Shavu’ot** (198, against Shavuot 8), **Ma’ariv** (375; never
+    Arvit), **Minḥa**, **Ḥol Ha-mo’ed**, **Erev Shabbat**, **Erev Pesaḥ**. The verb is **kasher** (kashered 134,
+    kashering 33; koshering 0). A tractate or a work's title inside a citation keeps its catalogue form
+    (Rosh Hashana 16b, Hilkhot Ḥanukka 3:1, Masekhet Shavuot).
   - ברכה, the blessing one recites, is **berakha** (pl. **berakhot**), the official volumes' usual word (1,793 berakha against
     560 blessing in the eight volumes that spell kh). Write "blessing" for blessing in the general sense (God's blessing, a
     blessing of wealth), inside translated verses and in a translated blessing formula.
