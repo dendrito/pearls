@@ -1541,6 +1541,7 @@ function vHome() {
     ${dailyCard()}
     ${todayCard()}
     ${calShelf()}
+    ${guidesShelf()}
     <section><div class="sec-h"><h2>Made for you</h2><button class="more" data-go="library">All playlists</button></div>
       <div class="shelf">${madeForYou().map(plCard).join("")}</div></section>
     <section><div class="sec-h"><h2>Recommended chapters</h2><button class="more" data-act="playrecs">${"Play all"}</button></div>
@@ -1589,10 +1590,72 @@ function lightRedraw(b, animate) {   // a new night or "Show me": draw the card 
 }
 function vLight() {
   setTop("How to light"); setTab("home");
+  if (!guidesOn()) return guidesOff();
   if (!window.PEARLS_LIGHT || !BYID["05-12"]) { view.innerHTML = `<div class="view"><p class="note">Not available in this version.</p></div>`; return; }
   const c = lightCtx(true);   // arriving here (from the ḥanukiya on Home) shows the lighting once
   view.innerHTML = `<div class="view">${PEARLS_LIGHT.html(c)}</div>`;
   if (c.animate) PEARLS_LIGHT.run(view.querySelector(".lightcard"), c); else PEARLS_LIGHT.stop();
+}
+/* 2.9 How-to guides (guides.js): Shabbat's rites step by step, and the 39 melakhot. A page per rite (#guide-shabbat-kiddush),
+   an index (#guides), a fold in each rite's chapters and a Home shelf. Settings → How-to guides (prefs.guides, on unless turned off)
+   hides all of them, the Ḥanuka card (light.js) included. */
+const guidesOn = () => state.prefs.guides !== false;
+const guideCustom = {};   // the custom picked per rite (berakha before or after lighting; a group of melakhot), this session
+function guideCtx(gid, rid, animate, fold) {
+  const G = window.PEARLS_GUIDES, gd = G && G.guide(gid), r = gd && G.rite(gid, rid); if (!r) return null;
+  const v = VOLS.find(x => x.book === gd.vol), L = langPref(), lang = isXl(L) ? L : isPaired() && isXl(pairLang()) ? pairLang() : "en";
+  const still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  return { gid, rid: r.id, custom: guideCustom[`${gid}-${r.id}`], lang, animate: animate && !still, still, fold: !!fold, R, esc, ext: I.ext, play: I.play,
+    style: v ? coverStyle(v) : "",
+    src: (id, sec) => { const t = BYID[id]; if (!t) return ""; const l = `${R(t.vol.short)} ${t.n}:${sec}`;
+      return `<button class="lc-src" data-act="lightsrc" data-id="${id}" data-sec="${sec}" aria-label="Read Peninei Halakha, ${esc(l)}">${esc(l)}</button>`; } };
+}
+function guideRedraw(card, animate, b) {   // a custom picked or "Show me": draw the card again and, when it moves, run its steps
+  const c = guideCtx(card.dataset.gid, card.dataset.rite, animate, !!card.closest(".lightfold")); if (!c) return;
+  const tmp = document.createElement("div"); tmp.innerHTML = PEARLS_GUIDES.html(c);
+  const nc = tmp.firstElementChild, ob = card.querySelector(".lc-before"), nb = nc.querySelector(".lc-before");
+  if (ob && nb && ob.tagName === "DETAILS") nb.open = ob.open;
+  card.replaceWith(nc);
+  if (c.animate) PEARLS_GUIDES.run(nc, c); else PEARLS_GUIDES.stop();
+  const f = nc.querySelector(b && b.dataset.act === "guidecustom" ? `[data-act="guidecustom"][data-v="${b.dataset.v}"]` : ".lc-play"); if (f) f.focus({ preventScroll: true });
+}
+function guideFold(t) {
+  const G = window.PEARLS_GUIDES, f = guidesOn() && G && G.forChapter(t.id); if (!f) return "";
+  return `<details class="lightfold guidefold"><summary><span>${esc(R(G.guide(f.gid).name))}: ${esc(R(f.name))}, step by step</span><span class="more">Open</span></summary>${G.html(guideCtx(f.gid, f.rid, false, true))}</details>`;
+}
+function guideTiles() {
+  const G = window.PEARLS_GUIDES; if (!G) return [];
+  const tiles = [];
+  G.GUIDES.forEach(gd => { const v = VOLS.find(x => x.book === gd.vol);
+    gd.rites.forEach(r => tiles.push({ href: `#guide-${gd.id}-${r.id}`, name: r.name, sub: gd.name, art: G.thumb(gd.id, r.id), style: v ? coverStyle(v) : "" })); });
+  if (window.PEARLS_LIGHT && BYID["05-12"]) tiles.push({ href: "#light", name: "Lighting the ḥanukiya", sub: "Ḥanuka", style: coverStyle(BYID["05-12"].vol),
+    art: (window.PEARLS_COVERS && PEARLS_COVERS.scene("hanuka", { lit: 8 })) || "" });
+  return tiles;
+}
+const guideTile = x => `<a class="gtile" href="${x.href}"><span class="gtile-art tint" style="${x.style}">${x.art}</span><span class="gtile-tx"><b>${esc(R(x.name))}</b><small>${esc(R(x.sub))}</small></span></a>`;
+function guidesShelf() {
+  if (!guidesOn()) return ""; const tiles = guideTiles(); if (!tiles.length) return "";
+  return `<section><div class="sec-h"><h2>How-to guides</h2><button class="more" data-go="guides">See all</button></div><div class="shelf">${tiles.map(guideTile).join("")}</div></section>`;
+}
+function guidesOff() {
+  view.innerHTML = `<div class="view"><section class="panel"><p style="margin:0 0 10px">How-to guides are turned off.</p><button class="btn gold" data-act="guideson">Turn them on</button></section></div>`;
+}
+function vGuides() {
+  setTop("How-to guides"); setTab("home");
+  if (!guidesOn()) return guidesOff();
+  view.innerHTML = `<div class="view"><p class="note" style="margin:0">Step by step, with the berakhot and the Peninei Halakha section behind each step.</p>
+    <div class="gtiles">${guideTiles().map(guideTile).join("")}</div>
+    <p class="note">You can hide the guides in Settings → How-to guides.</p></div>`;
+}
+function vGuide(path) {
+  const G = window.PEARLS_GUIDES, m = /^([a-z]+)(?:-([a-z0-9]+))?$/.exec(path || ""), gd = G && m && G.guide(m[1]);
+  if (!gd) return vGuides();
+  setTop(gd.name); setTab("home");
+  if (!guidesOn()) return guidesOff();
+  const r = G.rite(gd.id, m[2]), c = guideCtx(gd.id, r.id, true);
+  view.innerHTML = `<div class="view"><nav class="chips gd-tabs" aria-label="${esc(R(gd.name))} guides">${gd.rites.map(x => `<a class="chip${x.id === r.id ? " on" : ""}" href="#guide-${gd.id}-${x.id}"${x.id === r.id ? ' aria-current="page"' : ""}>${esc(R(x.name))}</a>`).join("")}</nav>
+    ${G.html(c)}<p class="note"><a href="#guides" style="color:var(--gold-2)">All how-to guides</a></p></div>`;
+  if (c.animate) G.run(view.querySelector(".guidecard"), c); else G.stop();
 }
 /* 2.8 the poster at the top of Home: what's coming on the calendar, else the chapter Pearls recommends, drawn with its book's art */
 function posterCard(greet, hero) {
@@ -1601,7 +1664,7 @@ function posterCard(greet, hero) {
   if (c) {
     const ids = c.ids.filter(id => BYID[id]), v = BYID[ids[0]].vol, d = plDur(ids);
     /* Ḥanuka: the ḥanukiya is the way in to "How to light" (#light) */
-    const art = c.id === "hanuka" && window.PEARLS_LIGHT
+    const art = c.id === "hanuka" && window.PEARLS_LIGHT && guidesOn()
       ? `<a class="poster-art poster-tap" href="#light" aria-label="How to light the ḥanukiya, night by night">${festArt(c, v)}<span class="poster-hint" aria-hidden="true">How to light ›</span></a>`
       : `<div class="poster-art">${festArt(c, v)}</div>`;
     return `<section class="poster tint" style="${coverStyle(v)}">${art}
@@ -2055,7 +2118,8 @@ function vChapter(id) {
           <a class="tool" href="https://meldar.pages.dev/?explain=${encodeURIComponent(sefRef(t, null))}&title=${encodeURIComponent(t.title)}" target="_blank" rel="noopener">${I.ext}<span>Explain it back in Meldar</span></a>
           ${t.vol.book === "19" ? `<a class="tool" href="https://meldar.pages.dev/?view=giyur" target="_blank" rel="noopener">${I.ext}<span>Meldar Giyur track</span></a>` : ""}</div>` : ""}</div></details>
     </div>
-    ${LIGHT_CH.includes(t.id) && window.PEARLS_LIGHT ? `<details class="lightfold"><summary><span>How to light, night by night</span><span class="more">Open</span></summary>${lightCard()}</details>` : ""}
+    ${guideFold(t)}
+    ${LIGHT_CH.includes(t.id) && window.PEARLS_LIGHT && guidesOn() ? `<details class="lightfold"><summary><span>How to light, night by night</span><span class="more">Open</span></summary>${lightCard()}</details>` : ""}
     <button class="langfab" data-act="langsheet" data-id="${t.id}" aria-label="Language: ${READ_LABEL[state.prefs.read || "en"] || "English"}. Change">${I.lang}<b>${langShort()}</b></button>
     <button class="nowbar" id="nowbar" data-act="tonowsec" hidden>${I.play}<span>Playing now · <span data-n></span></span><span class="go">Go there</span></button>
     ${t.sectionTitles.length > 1 ? `<nav class="toc secchips" aria-label="Sections in this chapter">${(xlOf(t) ? XL.ch[t.id][xlOf(t)].s : t.sectionTitles).map((s, i) => `<button data-sec="${i + 1}"><span>${i + 1}</span>${xlOf(t) ? `<span lang="${xlOf(t)}">${esc(s)}</span>` : `<span>${esc(R(s))}</span>`}</button>`).join("")}</nav>` : ""}
@@ -2431,7 +2495,7 @@ function shabbatPrintCard() {
   const sp = shabbatSpec(); if (!sp.ids.length) return "";
   return `<section class="panel ppcard"><div class="eyebrow">Shabbat · ${esc(gbDate(comingShabbat()))}</div>
     <div class="ppcard-row"><span class="ppcard-ic" aria-hidden="true">${I.print}</span><div><b>Print for Shabbat</b><p class="note" style="margin:2px 0 0">${sp.ids.map(x => esc(R(BYID[x].title))).slice(0, 3).join(" · ")}${sp.ids.length > 3 ? " …" : ""}</p></div></div>
-    <div class="row"><button class="btn gold" data-act="printshabbat">${I.print}Print</button></div></section>`;
+    <div class="row"><button class="btn gold" data-act="printshabbat">${I.print}Print</button>${guidesOn() && window.PEARLS_GUIDES ? `<a class="btn line" href="#guide-shabbat">Shabbat guide</a>` : ""}</div></section>`;
 }
 const hebCache = {};
 async function hebrewFor(t, sec) {           // official English books: the Hebrew original from ph.yhb.org.il (CC BY 4.0)
@@ -3138,6 +3202,7 @@ function settingsDialog() {
       <span class="note">One choice for both: English reads the translation and plays Har Bracha's English recording where there is one, and the AI voice everywhere else. Hebrew reads Rav Melamed's original and plays the Hebrew recording. Both shows the Hebrew under each section of the language you pick beside it (English unless you choose Español, Português or Français), and listens in English.${Object.keys(XL.langs).map(l => ` ${XL.langs[l].name} reads Yeshivat Har Bracha's own translation where it has one, else an AI translation from the Hebrew where a chapter has one, and English where it doesn't yet; listening stays as for English.`).join("")} ${NATIVE ? `A chapter's Hebrew text stays on the ${DEVICE} once it has loaded.` : ""}</span></div>
     ${voiceField()}
     <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
+    <button class="opt" data-guides><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals, with their berakhot: on Home, in the chapters and at the Ḥanuka poster. Turn off to hide them all.</span></span></button>
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     ${syncField()}
@@ -3161,6 +3226,8 @@ function settingsDialog() {
     s.querySelectorAll("[data-size]").forEach(b => b.onclick = () => { state.prefs.size = +b.dataset.size; save.prefs(); applyPrefs(); s.querySelectorAll("[data-size]").forEach(x => x.classList.toggle("on", x === b)); });
     $("[data-unplug]", s).onclick = () => { state.prefs.unplugPause = state.prefs.unplugPause === false; save.prefs();
       $("[data-unplug] .radio", s).classList.toggle("on", state.prefs.unplugPause); toast(state.prefs.unplugPause ? "Pauses when headphones disconnect" : "Keeps playing when headphones disconnect"); };
+    $("[data-guides]", s).onclick = () => { state.prefs.guides = !guidesOn(); save.prefs();
+      $("[data-guides] .radio", s).classList.toggle("on", guidesOn()); toast(guidesOn() ? "How-to guides on" : "How-to guides hidden"); };
     s.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => { const k = b.dataset.pref; state.prefs[k] = !state.prefs[k]; save.prefs(); applyPrefs(); b.querySelector(".radio").classList.toggle("on", state.prefs[k]); });
     $("[data-ok]", s).onclick = () => { { const m = $("#meldarTpl", s); if (m) state.prefs.meldar = m.value.trim(); } save.prefs(); close(); renderMini(); render(); };
   });
@@ -3640,6 +3707,14 @@ document.addEventListener("click", e => {
     case "resumeread": pendingSec = { id, sec: +b.dataset.sec }; go(`ch-${id}`); break;
     case "lightnight": lightNight = +b.dataset.n; lightRedraw(b, true); break;
     case "lightplay": lightRedraw(b, true); break;
+    case "guideplay": { const card = b.closest(".guidecard"); if (card) guideRedraw(card, true, b); break; }
+    case "guidestep": { const card = b.closest(".guidecard"); if (card) PEARLS_GUIDES.show(card, guideCtx(card.dataset.gid, card.dataset.rite, false), +b.dataset.i); break; }
+    case "guidecustom": { const card = b.closest(".guidecard"); if (!card) break;
+      guideCustom[`${card.dataset.gid}-${card.dataset.rite}`] = b.dataset.v;
+      if (card.classList.contains("melcard")) { card.dataset.g = b.dataset.v;   // a group of melakhot: filter in place, keep what's open
+        card.querySelectorAll('[data-act="guidecustom"]').forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); }
+      else guideRedraw(card, false, b); break; }
+    case "guideson": state.prefs.guides = true; save.prefs(); render(); break;
     case "lightsrc": { const sec = +b.dataset.sec;   // a section of the Ḥanuka chapters: scroll to it if it's this chapter, else open it there
       if (location.hash === `#ch-${id}`) { const el = document.getElementById(`sec-${sec}`); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }
       else goSection(id, sec); break; }
@@ -3725,6 +3800,7 @@ backBtn.onclick = () => history.length > 1 ? history.back() : go("");
 function go(h) { if (("#" + h) === location.hash || (!h && !location.hash)) render(); else location.hash = h; }
 function render() {
   closeNP(); document.querySelectorAll(".scrim, body > .langfab").forEach(s => s.remove());
+  if (window.PEARLS_GUIDES) PEARLS_GUIDES.stop();
   const h = location.hash.slice(1);
   if (h.startsWith("vol-")) vVol(h.slice(4));
   else if (h.startsWith("ch-")) vChapter(h.slice(3));
@@ -3740,6 +3816,8 @@ function render() {
   else if (h === "calendar") vCalendar();
   else if (h === "daily") vDaily();
   else if (h === "light") vLight();
+  else if (h === "guides") vGuides();
+  else if (h.startsWith("guide-")) vGuide(h.slice(6));
   else if (h === "downloads") vDownloads();
   else vHome();
   window.scrollTo(0, 0); refreshPlaying(); tagHebrew(document.body);
