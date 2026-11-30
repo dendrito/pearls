@@ -907,13 +907,195 @@ const KASHRUT = [
     ] }
 ];
 
+/* ---- the rest of the year ---- */
+const moon = (x, y, r) => ink(`<circle cx="${x}" cy="${y}" r="${r}"/>`) + m1(`<circle cx="${x + r * .45}" cy="${y - r * .2}" r="${r * .85}"/>`);
+const stars = (pts) => ink(pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2"/>`).join(""));
+Object.assign(ART, {
+  /* Shavu'ot night: the open book by the lamp, dawn, the tablets, milk and honey */
+  tikkun: st => wrap(
+    m2('<rect x="0" y="84" width="100" height="16"/>') +
+    g(st, "night", stars([[12, 12], [30, 20], [52, 10], [86, 16]])) +
+    g(st, "sun", fl('<circle cx="80" cy="30" r="9"/>')) +
+    ink('<path d="M10 74l20-6 20 6v4l-20-6-20 6z"/><path d="M50 74l20-6v4l-20 6z"/>') + m3('<path d="M12 72l18-5 18 5-18-3z"/>') +
+    g(st, "lamp", candle(56, 52, 16) + fl(tear(58.5, 40))) +
+    g(st, "tablets", ink('<path d="M66 56v-14a6 6 0 0 1 12 0v14z"/><path d="M80 56v-14a6 6 0 0 1 12 0v14z"/>') + m3('<rect x="69" y="46" width="6" height="1.4"/><rect x="69" y="50" width="6" height="1.4"/><rect x="83" y="46" width="6" height="1.4"/><rect x="83" y="50" width="6" height="1.4"/>')) +
+    g(st, "dairy", ink('<rect x="14" y="40" width="12" height="16" rx="2"/>') + fl('<path d="M32 46h12v10h-12z"/>') + m3('<rect x="32" y="44" width="12" height="3"/>'))),
+  /* a fast day: dawn to the stars */
+  fastday: st => wrap(
+    m2('<rect x="0" y="70" width="100" height="30"/>') +
+    g(st, "sun", fl('<path d="M30 70a12 12 0 0 1 24 0z"/>')) +
+    g(st, "stars", stars([[60, 16], [76, 26], [88, 12]]) + moon(20, 22, 7)) +
+    ink('<ellipse cx="50" cy="86" rx="20" ry="4"/>') + m1('<ellipse cx="50" cy="85" rx="14" ry="2.4"/>') +
+    g(st, "cup", cup(72, 52) + wine(72, 52))),
+  /* Tish'a B'Av: the low seat, Eikha by a dim light, the shoes put aside, the last meal */
+  tishabeav: st => wrap(
+    m2('<rect x="0" y="86" width="100" height="14"/>') +
+    g(st, "lamp", candle(80, 40, 22) + fl(tear(82.5, 28))) +
+    g(st, "meal", m3('<ellipse cx="18" cy="80" rx="12" ry="4"/>') + ink('<ellipse cx="14" cy="74" rx="5" ry="6"/>') + m3('<ellipse cx="24" cy="76" rx="5" ry="3.5"/>')) +
+    g(st, "shoes", ink('<path d="M64 80h10c4 0 6 2 6 6h-16z"/><path d="M82 80h8c4 0 6 2 6 6h-14z"/>')) +
+    g(st, "seat", ink('<rect x="36" y="70" width="24" height="4"/><rect x="38" y="74" width="3" height="12"/><rect x="55" y="74" width="3" height="12"/>')) +
+    g(st, "eikha", ink('<rect x="14" y="20" width="6" height="34" rx="3"/><rect x="40" y="20" width="6" height="34" rx="3"/>') + m3('<rect x="20" y="23" width="20" height="28"/>'))),
+  /* Rosh Ḥodesh: the new moon, the siddur, the festive table */
+  roshhodesh: st => wrap(
+    m2('<rect x="0" y="84" width="100" height="16"/>') +
+    g(st, "moon", moon(76, 24, 12)) +
+    g(st, "book", ink('<path d="M14 50l16-4 16 4v26l-16-4-16 4z"/>') + m3('<rect x="29" y="47" width="2" height="25"/>')) +
+    g(st, "meal", m3('<ellipse cx="72" cy="80" rx="18" ry="5"/>') + ink('<ellipse cx="72" cy="74" rx="10" ry="5"/>') + cup(52, 56) + wine(52, 56))),
+  /* the blessing of the moon: the night sky, a passing cloud, one standing */
+  levana: st => wrap(
+    m2('<rect x="0" y="86" width="100" height="14"/>') + stars([[14, 14], [40, 8], [56, 22], [90, 40]]) +
+    g(st, "moon", moon(70, 26, 13)) +
+    g(st, "cloud", m3('<rect x="50" y="24" width="40" height="12" rx="6"/><rect x="58" y="18" width="20" height="12" rx="6"/>')) +
+    g(st, "person", ink('<circle cx="28" cy="48" r="7"/><path d="M18 86v-24c0-5 4-8 10-8s10 3 10 8v24z"/>'))),
+  /* the berakhot over fruit: the seven species of the Land, then the rest */
+  fruits: st => wrap(
+    m2('<rect x="0" y="84" width="100" height="16"/>') + ink('<rect x="4" y="78" width="92" height="4" rx="2"/>') +
+    g(st, "olive", m3('<ellipse cx="12" cy="72" rx="4" ry="5.5"/>')) +
+    g(st, "date", fl('<ellipse cx="25" cy="70" rx="4" ry="7.5"/>')) +
+    g(st, "grape", m3('<circle cx="37" cy="64" r="3.2"/><circle cx="43" cy="64" r="3.2"/><circle cx="40" cy="69" r="3.2"/><circle cx="37" cy="74" r="3.2"/><circle cx="43" cy="74" r="3.2"/>')) +
+    g(st, "fig", m3('<path d="M56 62c6 4 8 8 8 11a8 8 0 0 1-16 0c0-3 2-7 8-11z"/>')) +
+    g(st, "pom", fl('<circle cx="72" cy="70" r="8"/>') + ink('<rect x="70" y="59" width="4" height="4"/>')) +
+    g(st, "apple", ink('<circle cx="88" cy="71" r="7"/>') + m3('<rect x="87.4" y="61" width="1.4" height="5"/>')))
+});
+const BR = (ch, sec) => s(ch, sec, "10");
+const ETZ = (src, label) => B("בּוֹרֵא פְּרִי הָעֵץ.", "borei peri ha-etz.", "Who creates the fruit of the tree.", src, label);
+
+const SHAVUOT = [
+  { id: "tikkun", name: "Shavu’ot night and day", eyebrow: "How to keep Shavu’ot night", ch: ["12-13"],
+    intro: "The night of the giving of the Torah, kept awake in study, and the day of the Ten Commandments.",
+    init: { night: "on", sun: "off", lamp: "off", tablets: "off", dairy: "off" },
+    steps: [
+      { id: "learn", t: "Many stay up all night studying Torah, as the Zohar tells of R. Shimon bar Yoḥai and his companions.", cap: "Learning all night", src: [FE(13, 8)], set: { lamp: "on" } },
+      { id: "what", t: "Study either the Tikkun Leil Shavu’ot of the kabbalists (the first and last verses of every parasha and book, mishnayot, the 613 mitzvot) or ordinary study. Both are fine.", cap: "What to study", src: [FE(13, 9)] },
+      { id: "dawn", t: "From dawn, eat and drink nothing but water; in the half hour before dawn, don't sit down to a meal.", cap: "Dawn", src: [FE(13, 10)], set: { night: "dim", sun: "dim" } },
+      { id: "berakhot", t: "Those awake all night still say Birkhot ha-shaḥar and, after dawn, Birkhot ha-Torah. The meticulous hear Birkhot ha-Torah, Elokai neshama and Ha-ma’avir sheina from someone who slept. Sephardim wash their hands without a berakha.", cap: "The morning berakhot", src: [FE(13, 10)] },
+      { id: "vatikin", t: "Begin Pesukei de-zimra 30 to 40 minutes before sunrise, so as to reach the Amida at sunrise.", cap: "Pray at sunrise", src: [FE(13, 10)], set: { night: "off", sun: "on", lamp: "off" } },
+      { id: "tablets", t: "The reading is the giving of the Torah and the Ten Commandments. Ashkenazim and some Sephardim stand for them.", cap: "The Ten Commandments", src: [FE(13, 11)], set: { tablets: "on" } },
+      { id: "rut", t: "The Book of Rut is read.", cap: "Megillat Rut", src: [FE(13, 12)] },
+      { id: "dairy", t: "Many eat dairy and honey. If meat follows, eat bread or brush your teeth, rinse your mouth, and clear the table.", cap: "Milk and honey", src: [FE(13, 14)], set: { dairy: "on" } }
+    ],
+    before: [
+      ["The days after", "The six days following Shavu’ot.", [FE(13, 15)]],
+      ["Decorating the synagogue", "Greenery and flowers.", [FE(13, 13)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: there is no need to stand for the Ten Commandments, and Rav Ovadia himself stayed seated.",
+      links: [["The night of Shavu’ot", HY(2536)], ["More on the night", HY(2538)], ["And the day", HY(2540)], ["Standing for the reading", HY(4451)]] } }
+];
+
+const FASTS = [
+  { id: "fastday", name: "A minor fast", eyebrow: "How to keep a minor fast", ch: ["05-07"],
+    intro: "The Tenth of Tevet, the Seventeenth of Tammuz and the Fast of Gedalya: no food or drink from dawn until the stars come out.",
+    init: { sun: "off", stars: "off", cup: "on" },
+    steps: [
+      { id: "when", t: "The fast runs from dawn to nightfall, and only eating and drinking are forbidden.", cap: "Dawn to the stars", src: [ZM(7, 2), ZM(7, 3)] },
+      { id: "before", t: "To eat if you wake before dawn, decide so before going to sleep. Drinking is more lenient.", cap: "Before dawn", src: [ZM(7, 4)] },
+      { id: "dawn", t: "From dawn, no food or drink.", cap: "The fast begins", src: [ZM(7, 3)], set: { sun: "on", cup: "dim" } },
+      { id: "mouth", t: "Don't rinse your mouth, unless it is unpleasant; then take care not to swallow.", cap: "Rinsing the mouth", src: [ZM(7, 5)] },
+      { id: "aneinu", t: "Add Aneinu in Shome’a tefilla at Shaḥarit and Minḥa (most Sephardim); the ḥazan says it as its own berakha in the repetition.", cap: "Aneinu", src: [ZM(7, 10)] },
+      { id: "exempt", t: "The sick, and pregnant and nursing women, do not fast.", cap: "Who does not fast", src: [ZM(7, 7), ZM(7, 8)] },
+      { id: "end", t: "The fast ends when three stars are out.", cap: "Three stars", src: [ZM(7, 3)], set: { sun: "off", stars: "on", cup: "on" } }
+    ],
+    before: [
+      ["Why we fast", "The four fasts for the Destruction.", [ZM(6, 1)]],
+      ["Forgot?", "One who ate by mistake.", [ZM(7, 6)]]
+    ],
+  },
+
+  { id: "tishabeav", name: "Tish’a B’Av", eyebrow: "How to keep Tish’a B’Av", ch: ["05-09", "05-10"],
+    intro: "The day of mourning for the Temple: a full fast, from sunset to the stars, with the five afflictions of Yom Kippur.",
+    init: { lamp: "on", meal: "off", shoes: "off", seat: "on", eikha: "off" },
+    steps: [
+      { id: "meal", t: "The last meal: one cooked dish, no meat or wine. Many eat a hard-boiled egg, or lentils, with bread, sitting on the floor and apart.", cap: "The last meal", src: [ZM(9, 1), ZM(9, 2), ZM(9, 3)], set: { meal: "on" } },
+      { id: "sunset", t: "At sunset five things are forbidden: eating and drinking, washing, anointing, leather shoes and marital relations.", cap: "Sunset", src: [ZM(10, 2), ZM(9, 3)], set: { meal: "off", shoes: "on" } },
+      { id: "sit", t: "Sit low, by custom: on the floor, a cushion or a low bench.", cap: "Sit low", src: [ZM(10, 13)], set: { seat: "dim" } },
+      { id: "eikha", t: "After Ma’ariv, Eikha is read in a darkened synagogue, the curtain taken off the ark. Sephardim read it without a berakha.", cap: "Eikha", src: [ZM(10, 15), ZM(10, 17)], set: { eikha: "on", lamp: "dim" } },
+      { id: "tefillin", t: "Shaḥarit without tallit and tefillin; they are put on at Minḥa.", cap: "Tefillin at Minḥa", src: [ZM(10, 17)], set: { eikha: "off", lamp: "on" } },
+      { id: "tenth", t: "On the tenth of Av, no meat or wine: Sephardim all day, Ashkenazim until midday.", cap: "The tenth of Av", src: [ZM(10, 19)], set: { shoes: "off", seat: "on" } }
+    ],
+    before: [
+      ["The Three Weeks", "Their customs.", [ZM(8, 1)]],
+      ["Pregnant, nursing and sick", "Who is exempt.", [ZM(10, 3), ZM(10, 4)]],
+      ["Torah study", "What may be studied.", [ZM(10, 10)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: the five afflictions begin at sunset on the eve; shoes of imitation leather may be worn, as they are too common to raise suspicion.",
+      links: [["Laws of Tish’a B’Av", HY(2668)], ["Leather shoes", HY(5363)], ["The tenth of Av", HY(2092)]] } }
+];
+
+const TUBISHVAT = [
+  { id: "fruits", name: "Berakhot over fruit", eyebrow: "How to bless over fruit", ch: ["10-08", "10-09"],
+    intro: "Tu bi-Shvat is a day for fruit. Which berakha comes first, and why the fruits the Land is praised for lead.",
+    init: { olive: "on", date: "on", grape: "on", fig: "on", pom: "on", apple: "on" },
+    steps: [
+      { id: "kinds", t: "Over fruit of a tree say borei peri ha-etz; over fruit of the ground, borei peri ha-adama.", cap: "Ha-etz, ha-adama", src: [BR(8, 1)] },
+      { id: "order", t: "With foods of different berakhot, the order is mezonot, wine, ha-etz, ha-adama, she-hakol.", cap: "The order of berakhot", src: [BR(9, 8)] },
+      { id: "seven", t: "With fruits of the same berakha, bless first over the seven species, in the order of the verse: olive, date, grape, fig, pomegranate. One berakha covers the rest.", cap: "Olive first", src: [BR(9, 10)], set: { olive: "up", date: "dim", grape: "dim", fig: "dim", pom: "dim", apple: "dim" } },
+      { id: "new", t: "A fruit new this season: she-heḥeyanu.", cap: "A new fruit", src: [BR(17, 14), BR(17, 15)], set: { olive: "on", date: "on", grape: "on", fig: "on", pom: "up", apple: "on" } },
+      { id: "after", t: "After eating: from the seven species, the me’ein shalosh berakha (al ha-etz); from other fruit, borei nefashot.", cap: "The berakha after", src: [BR(10, 2), BR(10, 4)], set: { pom: "on" } }
+    ],
+    bless: [
+      ETZ([BR(8, 1)], "Fruit of a tree"),
+      B("בּוֹרֵא פְּרִי הָאֲדָמָה.", "borei peri ha-adama.", "Who creates the fruit of the ground.", [BR(8, 1)], "Fruit of the ground"),
+      SHE([BR(17, 14)], "Over a new fruit")
+    ],
+    before: [
+      ["Peels and seeds", "Unripe fruit, juice, cooked fruit.", [BR(8, 5), BR(8, 14), BR(8, 15)]],
+      ["Same berakha, different fruit", "Precedence among identical berakhot.", [BR(9, 9)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, sets out the same order of precedence, and the customs of the day.",
+      links: [["Precedence of berakhot", HY(2884)], ["More on precedence", HY(2893)], ["Tu bi-Shvat customs", HY(1804)]] } }
+];
+
+const HODESH = [
+  { id: "roshhodesh", name: "Rosh Ḥodesh", eyebrow: "How to keep Rosh Ḥodesh", ch: ["05-01"],
+    intro: "The new month: added prayers, Hallel, a festive spirit.",
+    init: { moon: "on", book: "off", meal: "off" },
+    steps: [
+      { id: "yaaleh", t: "Say Ya’aleh ve-yavo in the Amida, in Retzeh. Forgot it at Shaḥarit or Minḥa? Repeat the Amida.", cap: "Ya’aleh ve-yavo", src: [ZM(1, 10)], set: { book: "on" } },
+      { id: "hallel", t: "Half Hallel. Sephardim of the Land of Israel say it without a berakha; Ashkenazim with one.", cap: "Half Hallel", src: [ZM(1, 12)] },
+      { id: "torah", t: "Four are called to the Torah, then Musaf.", cap: "Torah and Musaf", src: [ZM(1, 14)] },
+      { id: "meal", t: "It is a day to rejoice, not to fast: a festive meal is a merit, not an obligation.", cap: "A festive meal", src: [ZM(1, 6)], set: { book: "off", meal: "on" } },
+      { id: "mazon", t: "Ya’aleh ve-yavo in Birkat ha-mazon too; forgot it there, no need to repeat.", cap: "In Birkat ha-mazon", src: [ZM(1, 11)] }
+    ],
+    before: [
+      ["Women's custom", "Refraining from work.", [ZM(1, 7)]],
+      ["Yom Kippur Katan", "The eve of Rosh Ḥodesh.", [ZM(1, 9)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: Sephardim say Hallel on Rosh Ḥodesh without a berakha.",
+      links: [["Hallel on Rosh Ḥodesh", HY(2336)], ["Forgot Ya’aleh ve-yavo", HY(3146)]] } },
+
+  { id: "levana", name: "Blessing the moon", eyebrow: "How to bless the new moon", ch: ["05-01"],
+    intro: "Birkat ha-levana: once a month, standing under the new moon.",
+    init: { moon: "on", cloud: "off", person: "on" },
+    steps: [
+      { id: "when", t: "Sephardim from the seventh of the month, Ashkenazim after three days; the custom is a Saturday night, in good clothes.", cap: "From the seventh", src: [ZM(1, 18)] },
+      { id: "sky", t: "At night, when the moon gives light. Not when it is covered by cloud; a thin cloud you can see it through is fine.", cap: "When it gives light", src: [ZM(1, 17)], set: { cloud: "on", moon: "dim" } },
+      { id: "look", t: "Look at the moon for a moment first; don't look at it while blessing.", cap: "Look, then bless", src: [ZM(1, 17)], set: { cloud: "off", moon: "on" } },
+      { id: "stand", t: "Stand, preferably with a minyan or a group, and say the berakha.", cap: "Stand", src: [ZM(1, 16)], set: { person: "up" } },
+      { id: "last", t: "Missed it? Until the end of the night of the fifteenth.", cap: "Until the fifteenth", src: [ZM(1, 18)], set: { person: "on" } }
+    ],
+    bless: [
+      B("אֲשֶׁר בְּמַאֲמָרוֹ בָּרָא שְׁחָקִים וּבְרוּחַ פִּיו כָּל צְבָאָם, חֹק וּזְמַן נָתַן לָהֶם שֶׁלֹּא יְשַׁנּוּ אֶת תַּפְקִידָם. שָׂשִׂים וּשְׂמֵחִים לַעֲשׂוֹת רְצוֹן קוֹנָם, פּוֹעֵל אֱמֶת שֶׁפְּעֻלָּתוֹ אֱמֶת. וְלַלְּבָנָה אָמַר שֶׁתִּתְחַדֵּשׁ עֲטֶרֶת תִּפְאֶרֶת לַעֲמוּסֵי בָטֶן, שֶׁגַּם הֵם עֲתִידִים לְהִתְחַדֵּשׁ כְּמוֹתָהּ וּלְפָאֵר לְיוֹצְרָם עַל שֵׁם כְּבוֹד מַלְכוּתוֹ. בָּרוּךְ אַתָּה ה', מְחַדֵּשׁ חֳדָשִׁים.",
+        "asher be-ma’amaro bara sheḥakim u-ve-ruaḥ piv kol tzeva’am, ḥok u-zman natan lahem she-lo yeshanu et tafkidam. Sasim u-semeḥim la’asot retzon konam, po’el emet she-pe’ulato emet. Ve-la-levana amar she-titḥadesh, ateret tiferet la-amusei vaten, she-gam hem atidim lehitḥadesh kemotah u-lefa’er le-yotzram al shem kevod malkhuto. Barukh ata Adonai, meḥadesh ḥodashim.",
+        "Who by His word created the heavens, and by the breath of His mouth all their host; He gave them a law and a time, that they not change their task. They rejoice to do their Maker’s will, the Worker of truth whose work is truth. He told the moon to renew itself, a crown of glory for those borne from the womb, who will one day be renewed like it and glorify their Maker for the glory of His kingdom. Blessed are You, Lord, who renews the months.", [ZM(1, 15), ZM(1, 16)])
+    ],
+    nusach: "The siddur adds verses and greetings before and after the berakha.",
+    before: [
+      ["Why we bless", "The meaning of the berakha.", [ZM(1, 15)]]
+    ]
+  }
+];
+
 const GUIDES = [
   { id: "shabbat", name: "Shabbat", he: "שבת", vol: SH, rites: RITES },
   { id: "pesah", name: "Pesaḥ", he: "פסח", vol: "04", cal: ["pesach", "omer"], rites: PESAH },
+  { id: "shavuot", name: "Shavu’ot", he: "שבועות", vol: "12", cal: ["shavuot"], rites: SHAVUOT },
   { id: "sukkot", name: "Sukkot", he: "סוכות", vol: "13", cal: ["sukkot", "hoshana-rabba", "shemini-atzeret"], rites: SUKKOT },
   { id: "awe", name: "Rosh Ha-shana and Yom Kippur", he: "ימים נוראים", vol: "15", cal: ["elul", "rosh-hashana", "ten-days", "yom-kippur"], rites: AWE },
   { id: "purim", name: "Purim", he: "פורים", vol: "05", cal: ["adar", "taanit-esther", "purim"], rites: PURIM },
+  { id: "fasts", name: "Fast days", he: "תעניות", vol: "05", cal: ["asara-be-tevet", "tammuz", "tisha-beav"], rites: FASTS },
+  { id: "tubishvat", name: "Tu bi-Shvat", he: "ט״ו בשבט", vol: "10", cal: ["tu-bishvat"], rites: TUBISHVAT },
   { id: "yomtov", name: "Yom Tov", he: "יום טוב", vol: "12", cal: ["pesach", "shavuot", "rosh-hashana", "sukkot", "shemini-atzeret"], rites: YOMTOV },
+  { id: "hodesh", name: "Rosh Ḥodesh and the moon", he: "ראש חודש", vol: "05", cal: [], rites: HODESH },
   { id: "kashrut", name: "Kashrut", he: "כשרות", vol: "17", cal: [], rites: KASHRUT }
 ];
 
