@@ -820,11 +820,52 @@ a.poster-tap:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .gd-grp h3{margin:10px 0 4px;font-size:16px}
 .gd-cnt{font-size:12px;color:var(--dim);font-weight:600}
 details.gd-mel{border-top:1px solid var(--hair,var(--line))}
-details.gd-mel>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:9px 0;align-items:baseline}
+details.gd-mel>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;padding:9px 0;align-items:baseline}
 details.gd-mel>summary::-webkit-details-marker{display:none}
 .gd-mel summary b{font-size:15px}
-.gd-he{font-family:var(--f-heb);font-size:18px;grid-row:span 2;align-self:center}
-.gd-what{font-size:13px;color:var(--mist)}
+.gd-he{font-family:var(--f-heb);font-size:18px;grid-row:span 2;grid-column:3;align-self:center}
+.gd-what{font-size:13px;color:var(--mist);grid-column:2}
+.gd-mi{grid-row:span 2;align-self:center;width:44px;height:44px;border-radius:10px;overflow:hidden;display:block;position:relative;isolation:isolate}
+.gd-mi svg,.gd-big svg{display:block;width:100%;height:100%}
+.gd-big{display:block;width:132px;height:132px;border-radius:16px;overflow:hidden;margin:2px 0 10px;position:relative;isolation:isolate}
+/* each melakha's moving part plays while its row is open */
+.gd-mv{transform-box:fill-box;transform-origin:center}
+details[open].gd-mel .gd-mv{animation:1.6s ease-in-out infinite alternate}
+details[open].gd-mel .k-fall{animation-name:gm-fall;animation-direction:normal;animation-timing-function:ease-in}
+details[open].gd-mel .k-drop{animation-name:gm-drop;animation-direction:normal}
+details[open].gd-mel .k-push{animation-name:gm-push}
+details[open].gd-mel .k-carry{animation-name:gm-carry}
+details[open].gd-mel .k-chop{animation-name:gm-chop;transform-origin:20% 100%}
+details[open].gd-mel .k-grow,details[open].gd-mel .k-draw,details[open].gd-mel .k-stitch{animation-name:gm-grow;animation-direction:normal}
+details[open].gd-mel .k-draw{transform-origin:left center}
+details[open].gd-mel .k-stitch{animation-name:gm-push}
+details[open].gd-mel .k-blow{animation-name:gm-blow;animation-direction:normal}
+details[open].gd-mel .k-lift{animation-name:gm-lift}
+details[open].gd-mel .k-turn{animation-name:gm-turn;animation-timing-function:linear;animation-direction:normal;animation-duration:2.4s}
+details[open].gd-mel .k-shake{animation-name:gm-shake;animation-duration:.25s}
+details[open].gd-mel .k-knead{animation-name:gm-knead;animation-duration:.8s}
+details[open].gd-mel .k-flicker{animation-name:gm-flicker;animation-duration:.5s;transform-origin:center bottom}
+details[open].gd-mel .k-dip{animation-name:gm-dip}
+details[open].gd-mel .k-twirl{animation-name:gm-twirl;animation-duration:1s;animation-timing-function:linear;animation-direction:normal}
+details[open].gd-mel .k-tug,details[open].gd-mel .k-tear,details[open].gd-mel .k-peel{animation-name:gm-tug}
+details[open].gd-mel .k-rise{animation-name:gm-rise;animation-direction:normal;animation-timing-function:linear}
+@keyframes gm-fall{0%{transform:translateY(-6px);opacity:0}25%{opacity:1}100%{transform:translateY(6px);opacity:0}}
+@keyframes gm-drop{0%{transform:translateY(-10px)}60%,100%{transform:none}}
+@keyframes gm-push{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+@keyframes gm-carry{from{transform:translateX(-14px)}to{transform:none}}
+@keyframes gm-chop{from{transform:rotate(-14deg)}to{transform:rotate(10deg)}}
+@keyframes gm-grow{0%{transform:scale(0);opacity:0}50%,100%{transform:none;opacity:1}}
+@keyframes gm-blow{0%{transform:translate(-8px,4px);opacity:0}30%{opacity:1}100%{transform:translate(6px,-4px);opacity:0}}
+@keyframes gm-lift{from{transform:translateY(4px)}to{transform:translateY(-4px)}}
+@keyframes gm-turn{0%,100%{transform:none}50%{transform:translateX(18px)}}
+@keyframes gm-shake{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
+@keyframes gm-knead{from{transform:scale(1.06,.9)}to{transform:scale(.94,1.06)}}
+@keyframes gm-flicker{from{transform:scaleY(.85)}to{transform:scaleY(1.08)}}
+@keyframes gm-dip{from{transform:translateY(-5px)}to{transform:translateY(3px)}}
+@keyframes gm-twirl{to{transform:rotateY(360deg)}}
+@keyframes gm-tug{from{transform:none}to{transform:translateX(5px)}}
+@keyframes gm-rise{0%{transform:translateY(4px);opacity:0}30%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
+@media (prefers-reduced-motion:reduce){details[open].gd-mel .gd-mv{animation:none}}
 details.gd-mel>p{margin:0 0 6px;font-size:14px;line-height:1.5}
 details.gd-mel>.lc-srcs{margin-bottom:10px}
 .melcard[data-g="1"] .gd-grp:not([data-g="1"]),.melcard[data-g="2"] .gd-grp:not([data-g="2"]),.melcard[data-g="3"] .gd-grp:not([data-g="3"]),.melcard[data-g="4"] .gd-grp:not([data-g="4"]){display:none}
