@@ -47,17 +47,30 @@ const M = {
 /* ---- festival scenes (2.9): art for a time of the year rather than a book. Same grid, same classes, same flat rule.
    A calendar event (Home's poster) or a chapter that is about one festival draws its scene instead of the book's. ---- */
 const stalk = (a, x, y, l) => `<rect x="${x - 1.5}" y="${y - l}" width="3" height="${l}" transform="rotate(${a} ${x} ${y})"/>`;
-const fish = (cx, cy, d) => m2(`<ellipse cx="${cx}" cy="${cy}" rx="17" ry="10"/><polygon points="${cx - d * 14},${cy} ${cx - d * 28},${cy - 11} ${cx - d * 28},${cy + 11}"/>`) +
-  ink(`<circle cx="${cx + d * 9}" cy="${cy - 2}" r="2.4"/>`) + m3(`<rect x="${cx - 4}" y="${cy - 10}" width="3" height="20"/>`);
+const fish = (cx, cy, d) => m2(`<path d="M${cx + d * 19} ${cy}C${cx + d * 10} ${cy - 13} ${cx - d * 8} ${cy - 11} ${cx - d * 14} ${cy}C${cx - d * 8} ${cy + 11} ${cx + d * 10} ${cy + 13} ${cx + d * 19} ${cy}z"/><path d="M${cx - d * 12} ${cy}Q${cx - d * 20} ${cy - 3} ${cx - d * 28} ${cy - 12}Q${cx - d * 24} ${cy} ${cx - d * 28} ${cy + 12}Q${cx - d * 20} ${cy + 3} ${cx - d * 12} ${cy}z"/>`) +
+  m3(`<path d="M${cx + d * 2} ${cy - 11}Q${cx - d * 1} ${cy} ${cx + d * 2} ${cy + 11}l${d * 3} 0Q${cx + d * 1} ${cy} ${cx + d * 5} ${cy - 11}z"/>`) + ink(`<circle cx="${cx + d * 11}" cy="${cy - 2}" r="2.2"/>`);
 /* the ḥanukkiya as the Rambam and the Shulḥan Arukh (OḤ 671:4) describe it: eight lights in ONE straight row at one
    height, evenly apart, and the shamash set apart and higher. No branches. "lit": 0 = none yet, 1-8 = the lights that
    are lit (the newest, farthest left, first, so the rightmost `lit` of the row); the shamash burns whenever any do. */
-const slim = (x, y) => `<path d="M${x} ${y}c4 5 4 10 0 12c-4-2-4-7 0-12z"/>`;
+/* a teardrop flame whose tip is at (x, y), about 7 wide and 12 tall; `inner` adds the small bright core */
+const tear = (x, y, k = 1) => `<path d="M${x} ${y}c${2.6 * k} ${3.2 * k} ${3.6 * k} ${5.8 * k} ${3.6 * k} ${8 * k}a${3.6 * k} ${3.6 * k} 0 0 1 ${-7.2 * k} 0c0-${2.2 * k} ${1 * k}-${4.8 * k} ${3.6 * k}-${8 * k}z"/>`;
+const core = (x, y, k = 1) => tear(x, y + 5.4 * k, 0.42 * k);
+/* a flame that can be lit in order: --i is its place in the lighting (0 = the shamash, then the newest light first) */
+const hflame = (x, y, i) => tear(x, y).replace("<path ", `<path style="--i:${i}" `);
+const hcore = (x, y, i) => core(x, y).replace("<path ", `<path style="--i:${i}" `);
 function hanukkiya(lit) {
-  const xs = [14, 24, 34, 44, 56, 66, 76, 86];
-  return m2('<rect x="6" y="76" width="88" height="5"/><rect x="46" y="81" width="8" height="9"/><rect x="34" y="89" width="32" height="4"/>') +
-    ink(xs.map(x => `<rect x="${x - 2}" y="54" width="4" height="22"/>`).join("") + '<rect x="48" y="26" width="4" height="50"/>') +
-    (lit > 0 ? fl(xs.map((x, i) => i >= 8 - lit ? slim(x, 41) : "").join("") + slim(50, 13)) : "");
+  const xs = [14, 24, 34, 44, 56, 66, 76, 86], yc = 62, t = 1.2;
+  /* four curved arms a side, nested U's off one stem; every arm ends in a small cup at the same height, so the eight
+     lights stand in one straight row, each with air round it; the shamash has its own cup on the stem, above them */
+  const arm = (x, i) => {
+    const e = x < 50 ? x : 100 - x, r = (50 - e) / 2, cx = (50 + e) / 2, R = r + t, Ri = r - t;
+    const d = `<path d="M${e - t} 52V${yc}A${R} ${R} 0 0 0 ${cx + R} ${yc}H${cx + Ri}A${Ri} ${Ri} 0 0 1 ${e + t} ${yc}V52z"/><path d="M${e - 4.2} 47h8.4l-1.8 6h-4.8z"/>`;
+    return x < 50 ? d : `<g transform="translate(100 0) scale(-1 1)">${d}</g>`;
+  };
+  return m2(xs.map(arm).join("") + '<path d="M48.4 44h3.2l1 40h-5.2z"/><path d="M30 93C35 86 43 83.5 50 83.5S65 86 70 93z"/><circle cx="50" cy="63" r="3.4"/><circle cx="50" cy="76" r="2.6"/><path d="M44.4 36h11.2l-2.4 8.4h-6.4z"/>') +
+    ink(xs.map(x => `<rect x="${x - 1.7}" y="34" width="3.4" height="14" rx="1.2"/>`).join("") + '<rect x="48.3" y="19" width="3.4" height="19" rx="1.2"/>') +
+    (lit > 0 ? fl(xs.map((x, i) => i >= 8 - lit ? hflame(x, 21.5, i - (8 - lit) + 1) : "").join("") + hflame(50, 6.5, 0)) +
+      ink(xs.map((x, i) => i >= 8 - lit ? hcore(x, 21.5, i - (8 - lit) + 1) : "").join("") + hcore(50, 6.5, 0)) : "");
 }
 const E = {
   hanuka: (o = {}) => hanukkiya(o.lit == null ? 8 : o.lit),
@@ -69,13 +82,14 @@ const E = {
     ink('<rect x="62" y="68" width="3" height="24" transform="rotate(24 63 80)"/>') + m3('<rect x="52" y="86" width="40" height="4"/>'),
   fourspecies: () => m2(stalk(0, 50, 80, 70)) + m3(stalk(-9, 50, 80, 56) + stalk(9, 50, 80, 56)) + ink(stalk(-22, 50, 80, 44) + stalk(22, 50, 80, 44)) +
     fl('<ellipse cx="50" cy="84" rx="13" ry="9"/>') + m3('<rect x="38" y="68" width="24" height="4"/>'),
-  torah: () => ink('<rect x="20" y="24" width="7" height="58" rx="3.5"/><rect x="73" y="24" width="7" height="58" rx="3.5"/>') + m2('<rect x="27" y="30" width="46" height="46"/>') +
+  torah: () => ink('<rect x="20" y="26" width="7" height="58" rx="3.5"/><rect x="73" y="26" width="7" height="58" rx="3.5"/><circle cx="23.5" cy="22" r="4"/><circle cx="76.5" cy="22" r="4"/>') + m2('<rect x="27" y="32" width="46" height="46" rx="2"/>') +
     m3('<rect x="34" y="40" width="32" height="3"/><rect x="34" y="48" width="32" height="3"/><rect x="34" y="56" width="32" height="3"/><rect x="34" y="64" width="20" height="3"/>') +
-    fl('<polygon points="34,22 38,8 44,16 50,6 56,16 62,8 66,22"/>'),
-  shofar: () => m2('<path d="M14 86C8 56 20 30 46 24C60 21 74 26 86 38L80 44C70 36 58 34 48 38C34 44 28 62 34 86z"/>') +
-    ink('<path d="M82 34L92 26L96 36L86 44z"/>') + m3('<rect x="12" y="82" width="24" height="5"/>') + fl('<circle cx="60" cy="62" r="4"/>'),
-  kippur: () => m2('<rect x="32" y="46" width="36" height="44" rx="6"/>') + ink('<rect x="44" y="40" width="12" height="40"/>') + fl(flame(50, 20)) + m3('<rect x="32" y="84" width="36" height="6"/>'),
-  wall: () => ink(range(4, r => range(4, i => { const x = (r % 2 ? -7 : 6) + i * 26; return r === 0 && i === 2 ? "" : `<rect x="${Math.max(x, 0)}" y="${40 + r * 14}" width="${x < 0 ? 17 : 24}" height="12"/>`; }))) +
+    fl('<path d="M34 22L36 9L43 15L50 6L57 15L64 9L66 22z"/><circle cx="50" cy="4.5" r="2"/>'),
+  shofar: () => m2('<path d="M8 82C2 50 18 26 48 22C66 20 82 28 92 40L87 46C77 38 66 35 54 37C36 40 28 58 33 80C25 86 13 87 8 82z"/>') +
+    m3('<ellipse cx="20.5" cy="82" rx="12.5" ry="3.8" transform="rotate(-9 20.5 82)"/>') +
+    ink('<path d="M86 41L93 33a3.6 3.6 0 0 1 5 5L91 46z"/>'),
+  kippur: () => m2('<path d="M30 44h40l-4 46H34z"/>') + m3('<path d="M32 78h36l-1 12H33z"/>') + ink('<rect x="45" y="30" width="10" height="50" rx="3"/>') + fl(tear(50, 8, 1.35)) + ink(core(50, 8, 1.35)) + m1('<rect x="49.2" y="26" width="1.6" height="6" rx=".8"/>'),
+  wall: () => ink(range(4, r => range(4, i => { const x = (r % 2 ? -7 : 6) + i * 26; return r === 0 && i === 2 ? "" : `<rect x="${Math.max(x, 0)}" y="${40 + r * 14}" width="${x < 0 ? 17 : 24}" height="12" rx="2"/>`; }))) +
     m2('<circle cx="76" cy="20" r="10"/>') + m1('<circle cx="81" cy="17" r="9"/>'),
   omer: () => m2(range(7, i => stalk(-30 + i * 10, 50, 88, 64) + `<ellipse cx="50" cy="24" rx="4" ry="9" transform="rotate(${-30 + i * 10} 50 88)"/>`)) + ink('<rect x="36" y="64" width="28" height="6"/>'),
   fire: () => m2('<rect x="16" y="78" width="68" height="7" transform="rotate(-8 50 82)"/><rect x="16" y="78" width="68" height="7" transform="rotate(8 50 82)"/>') +
@@ -97,13 +111,13 @@ const CHAPTER = { "05-01": "moon", "05-02": "omer", "05-03": "omer", "05-05": "f
   "15-06": "kippur", "15-07": "kippur", "15-10": "kippur", "10-08": "tree" };
 /* the art for one volume, or "" for a slug with no drawing (the cover falls back to its old shapes) */
 /* "meet" for a festival scene, so its whole drawing shows even in a wide strip (the ground colour fills the rest) */
-const wrap = (body, fit = "slice") => `<svg class="cv" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid ${fit}" aria-hidden="true" focusable="false"><rect class="m1" width="100" height="100"/>${body}</svg>`;
+const wrap = (body, fit = "slice", at = "") => `<svg class="cv"${at} viewBox="0 0 100 100" preserveAspectRatio="xMidYMid ${fit}" aria-hidden="true" focusable="false"><rect class="m1" width="100" height="100"/>${body}</svg>`;
 function svg(slug) {
   const f = M[slug]; if (!f) return "";
   return wrap(f());
 }
 /* the scene for a calendar event ("hanuka"), with options (hanuka: {lit} = the lights lit tonight); "" when it has none */
-function scene(eventId, o) { const k = EVENT[eventId]; return k ? wrap(E[k](o), "meet") : ""; }
+function scene(eventId, o) { const k = EVENT[eventId]; return k ? wrap(E[k](o), "meet", o && o.animate ? " data-light=\"1\"" : "") : ""; }
 /* the scene for a chapter id ("05-12"), or "" */
 function chapter(id) { const k = CHAPTER[id]; return k ? wrap(E[k](), "meet") : ""; }
 window.PEARLS_COVERS = { svg, scene, chapter, has: slug => !!M[slug], slugs: Object.keys(M), events: Object.keys(EVENT), chapters: Object.keys(CHAPTER) };

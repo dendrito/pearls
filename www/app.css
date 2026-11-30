@@ -742,3 +742,8 @@ body.has-mini .reppill{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + en
 .seg button{min-width:44px;min-height:44px}
 /* audit 3: the small caps line on the Daily Pearl's tinted card takes the full ink of the tint (it was 64% of it, 2.8 to 3.0:1 in Riso and Sunlit) */
 .daily.tint .eyebrow{color:var(--on-tint-c)}
+
+/* 2.9 lighting the ḥanukkiya: the shamash first, then tonight's lights from the newest (left) to the right; once, never under reduced motion */
+@keyframes hlight{from{opacity:0;transform:scale(.2)}60%{opacity:1}to{opacity:1;transform:scale(1)}}
+.cv[data-light] .mf[style*="--i"],.cv[data-light] .mk[style*="--i"]{transform-box:fill-box;transform-origin:50% 100%;animation:hlight .45s ease-out both;animation-delay:calc(.35s + var(--i) * .3s)}
+@media (prefers-reduced-motion:reduce){.cv[data-light] .mf,.cv[data-light] .mk{animation:none}}
