@@ -45,6 +45,14 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
     for these words.
 - **Sources and citations** in parentheses: keep every one, expanded to standard English forms:
   שו"ע או"ח קסג, ב → (SA OḤ 163:2); מ"ב → MB; רמ"א → Rema; ברכות מט, א → (Berakhot 49a); רמב"ם ברכות ג, ב → (Rambam, Hilkhot Berakhot 3:2); בה"ל → BHL; שו"ת → Responsa; כה"ח → Kaf Ha-ḥayim; פנה"ל → Peninei Halakha; ירושלמי → Yerushalmi. Hebrew numerals → Arabic. Keep the author's cross-references ("as explained above, 3:4") as references.
+  - In a Peninei Halakha cross-reference, an Arabic numeral after the Hebrew chapter (and section) is a **footnote**:
+    פנה"ל כשרות ז, ו, 5 → (Peninei Halakha: Kashrut 7:6, note 5); פנה"ל ימים נוראים ט, 4 → (Days of Awe 9, note 4). Never
+    write it as one more section number ("7:6:5", "9:4"), which points somewhere else. Spanish and Portuguese write "nota",
+    French "note".
+  - When the Hebrew cites a place that plainly does not hold the words it quotes (a verse number off by one, a daf or siman
+    that is about something else), and the right place can be **verified** (open it on Sefaria), cite the verified place,
+    the same in every language, and add the slip to `work/corrections/for-har-bracha.md` so it can be sent to them. When
+    no place can be confirmed, keep the Hebrew's numbers and add [?]. Never "correct" a reference you have not opened.
 - **Quotations** of Bible, Talmud or liturgy: translate them; put the quoted words in double quotes; keep the source in parentheses. For blessing formulas, give the familiar English sense (e.g. "Blessed are You, Lord our God, King of the universe …").
 - **Ambiguity:** translate the most likely reading and add [?] directly after the uncertain words. Never guess silently.
 - Numbers, measures (kezayit, revi'it, kebeitza) — keep the Hebrew term, with the author's own conversions as given.

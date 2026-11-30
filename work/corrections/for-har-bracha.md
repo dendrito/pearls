@@ -1,0 +1,37 @@
+# Notes for Yeshivat Har Bracha
+
+Reader reports on Har Bracha's own text (English, Spanish, French, Hebrew), approved by the admin. We never change their text ourselves; these are to send them.
+
+## Source references in the Hebrew that point to the wrong place (found 30 Nov 2026)
+
+Found while checking the footnotes of our AI translations against the Hebrew (full audit of 29 Nov 2026). In each case
+the Hebrew quotes words that are not at the place it cites, and the right place was opened on Sefaria. Our translations
+cite the right place; the Hebrew on ph.yhb.org.il is unchanged. Numbering is the usual one (Sefaria, Koren).
+
+- **06-03 §13** and **16-05 §2**: (בראשית ט, יח) for "בַּיּוֹם הַהוּא כָּרַת ה' אֶת אַבְרָם בְּרִית… מִנְּהַר מִצְרַיִם" → **בראשית טו, יח** (Gen 15:18).
+- **08-01 §10**: (משלי כה, כו) for "כִּי יְחַנֵּן קוֹלוֹ אַל תַּאֲמֶן בּוֹ" → **משלי כו, כה** (Prov 26:25).
+- **08-02 §2**: (שמואל ב' טו, י) for Avshalom stealing the heart of Israel → **שמואל ב' טו, ו** (II Sam 15:6).
+- **08-04 §17**: (ויקרא כד, יד) for "אַל תּוֹנוּ אִישׁ אֶת אָחִיו" → **ויקרא כה, יד** (Lev 25:14).
+- **08-05 §2**: (כתובות נא, א) for not giving away more than a fifth, lest he come to need others → **כתובות נ, א** (Ketubot 50a).
+- **11-03 §9**: (שו"ע יו"ד רצב, א-ב) on a mourner marrying within the thirty days → **שו"ע יו"ד שצב, א-ב** (SA YD 392:1-2; siman 292 is about something else).
+- **11-01 §1**: (דברים ו, יג) for "אִישׁ אִמּוֹ וְאָבִיו תִּירָאוּ" → **ויקרא יט, ג** (Lev 19:3); the "ibid." that follows, "אֶת ה' אֱלֹהֶיךָ תִּירָא", is **דברים י, כ** (Deut 10:20).
+- **11-01 §9**: (שמות כ, יא) "כַּבֵּד אֶת אָבִיךָ" and (שם כ, יב) "לֹא תִּרְצָח" → **שמות כ, יב** and **כ, יג**.
+- **11-01 §23**: (שמות כ, יא; דברים ה, טו) "כַּבֵּד אֶת אָבִיךָ" → **שמות כ, יב; דברים ה, טז**.
+- **10-12 §1** (body and note 1, three times): (שמות כ, ו) "לֹא תִשָּׂא" → **שמות כ, ז**.
+- **20-01 §20**: (שמות כ, ד) "לֹא יִהְיֶה לְךָ אֱלֹהִים אֲחֵרִים" → **שמות כ, ג**.
+- **20-10 §1**: (שמות כ, יט) "לֹא תַעֲשׂוּן אִתִּי" → **שמות כ, כ**.
+- **21-11 §1** and **§4**: (שמות כ, כ) "בְּכָל הַמָּקוֹם אֲשֶׁר אַזְכִּיר אֶת שְׁמִי" → **שמות כ, כא**.
+- **20-05 §2**: (ויקרא כב, לא) "וְלֹא תְחַלְּלוּ אֶת שֵׁם קָדְשִׁי" → **ויקרא כב, לב**.
+- **20-14 §6**: (ע"ז סה, ב) Rava sending a gift to Bar Sheshakh on his festival → **ע"ז סה, א**.
+- **20-16 §11**, note 8: (יבמות צט, ב) → **יבמות צ, ב**.
+
+The Exodus 20 and Deuteronomy 5 references are one verse short, as in a printing that counts the first commandments as
+one verse. Peninei Halakha's other chapters use the usual numbering for the same verses ("כבד את אביך" as כ, יב six
+times in Family 1; "לא תעשון אתי" as כ, כ in 20-03 §4 and 20-15 §10; "לא יהיה לך" as כ, ג in 20-03), so these few look
+like slips rather than a convention.
+
+**One place we could not settle**, kept as written with [?] in our translations:
+
+- **11-05 §23**: (ירושלמי מו"ק י, ז) for the seven days of celebration being instituted by Moshe Rabbenu. Mo'ed Katan has
+  three chapters, so "י, ז" cannot be right as printed. Yerushalmi Mo'ed Katan 1:7 does not have these words; Yerushalmi
+  Ketubot 1:1 does ("משה התקין לישראל שבעת ימי המשתה"). Probably Ketubot 1:1, but that is for Har Bracha to confirm.

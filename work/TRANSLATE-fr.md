@@ -47,6 +47,9 @@ Two apostrophes, as Har Bracha prints them (14,028 ’ and 3,204 ‘ in their 18
 Keep the English house forms of `TRANSLATE.md` (SA OḤ 163:2, MB, Rema, Berakhot 49a, Rambam, Hilkhot Berakhot 3:2,
 Yabi'a Omer, Peninei Halakha 3:4). They are references, not prose, and the app links them; do not translate them.
 The series name is always **Peninei Halakha**, in prose and in citations. A note reference reads "note 4".
+A number after a Peninei Halakha chapter (and section) is a footnote: "Kashrut 7:6, note 5", never "7:6:5". When the
+Hebrew cites a place that plainly does not hold what it quotes, follow `TRANSLATE.md` (Sources and citations): the
+verified place, the same in every language, listed in `work/corrections/for-har-bracha.md`; otherwise the Hebrew's numbers with [?].
 **Names of works keep the house spelling of `TRANSLATE.md` too, wherever they appear**, because the app's citation links
 only recognise those forms: Arukh Ha-shulḥan (not Aroukh Hachoul'han), Kaf Ha-ḥayim (not Kaf Ha'hayim), Mishnah Berurah,
 Beur Halakha, Shulḥan Arukh, Halikhot Shlomo, Yabi'a Omer, Ben Ish Ḥai and so on. Check a helper (`work/es`, `work/pt`) to see
