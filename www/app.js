@@ -2097,6 +2097,45 @@ function cleanHeb(html) {
   d.querySelectorAll("[style]").forEach(e => e.removeAttribute("style"));
   return d.innerHTML;
 }
+/* Notes folded under each section (as on ph.yhb.org.il): a "Show notes" button ends the section and opens that section's own footnotes;
+   tapping a footnote marker opens the notes and goes to the note. Works on the three shapes the notes come in: <ol class="fn"> (our AI chapters,
+   English or Hebrew) and the official pages' <div><hr><div><a id="…ftnN">[N]</a>…</div></div>. Print never sees this: it builds from the data. */
+const NOTES_BTN = { en: ["Show notes", "Hide notes"], he: ["הצג הערות", "הסתר הערות"], es: ["Mostrar notas", "Ocultar notas"], pt: ["Mostrar notas", "Ocultar notas"], fr: ["Afficher les notes", "Masquer les notes"] };
+let fnSeq = 0;
+function foldNotes(root) {
+  if (!root) return;
+  const found = new Set();
+  root.querySelectorAll("ol.fn").forEach(o => found.add(o));
+  root.querySelectorAll("hr").forEach(h => { const p = h.parentElement; if (p && p.querySelector("a[id*='ftn']")) found.add(p); });
+  found.forEach(box => {
+    if (box.closest(".fnfold") || box.querySelector(".fnfold")) return;
+    const lang = (box.closest("[lang]") || {}).lang || "en", L = NOTES_BTN[lang] || NOTES_BTN.en, he = lang === "he";
+    const id = `fnp-${++fnSeq}`, n = box.matches("ol") ? box.children.length : box.querySelectorAll(":scope > div > a[id*='ftn']").length;
+    const wrap = document.createElement("div"); wrap.className = "fnfold"; if (he) wrap.dir = "rtl";
+    wrap.innerHTML = `<button type="button" class="fnbtn" aria-expanded="false" aria-controls="${id}" data-show="${L[0]}" data-hide="${L[1]}">${L[0]}${n ? ` <span class="fnn">(${n})</span>` : ""}</button>`;
+    box.before(wrap); const panel = document.createElement("div"); panel.className = "fnpanel"; panel.id = id; panel.hidden = true; panel.appendChild(box); wrap.appendChild(panel);
+  });
+}
+function fnOpen(wrap, on) {
+  const b = wrap.querySelector(".fnbtn"), p = wrap.querySelector(".fnpanel"); if (!b || !p) return;
+  p.hidden = !on; b.setAttribute("aria-expanded", String(on));
+  b.firstChild.nodeValue = (on ? b.dataset.hide : b.dataset.show) + (b.querySelector(".fnn") ? " " : "");
+}
+function fnClicks(root) {
+  if (!root || root.dataset.fnfold) return; root.dataset.fnfold = 1;
+  root.addEventListener("click", e => {
+    const b = e.target.closest(".fnbtn");
+    if (b && root.contains(b)) { const w = b.closest(".fnfold"), open = b.getAttribute("aria-expanded") !== "true"; fnOpen(w, open); if ((state.prefs.read || "en") === "side") { try { sideAlign(root); } catch (_) {} } return; }
+    const m = e.target.closest("sup"); if (!m || !root.contains(m)) return;
+    const a = m.querySelector("a"), num = (m.textContent.match(/\d+/) || [])[0]; if (!num) return;
+    const blk = m.closest(".ai-sec,.heb-orig,.en-body,.hebslot,section"); if (!blk) return;
+    let target = a && a.hash ? document.getElementById(decodeURIComponent(a.hash.slice(1)).replace(/^#/, "")) : null;
+    const wrap = target ? target.closest(".fnfold") : blk.querySelector(".fnfold"); if (!wrap) return;
+    if (!target) target = wrap.querySelector(`li[value="${num}"]`) || wrap.querySelector(`a[id$="ftn${num}"]`);
+    e.preventDefault(); fnOpen(wrap, true);
+    if (target) { const li = target.closest("li") || target.parentElement || target; li.scrollIntoView({ behavior: "smooth", block: "center" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); }
+  });
+}
 function cleanHTML(html, t) {
   const d = document.createElement("div"); d.innerHTML = html;
   d.querySelectorAll("script,style,iframe,form,img[src^='http:'],.epyt-video-wrapper,.epyt-facade,img[alt='YouTube player'],img[src*='ytimg.com']").forEach(e => e.remove());
@@ -2179,7 +2218,7 @@ function vChapter(id) {
     if (!posts.length) { r.innerHTML = `<p class="note">The English text for this chapter isn't published online yet. <a href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">Open the site</a></p>`; return; }
     r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}">${secTools(t, i, { hebrew: true })}<div class="en-body"><h3>${R(p.title.rendered)}</h3>${cleanHTML(p.content.rendered, t)}</div><div class="hebslot" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`).join("") +
       `<p class="foot">Source: <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">${esc(posts[0].link)}</a></p>`;
-    citeClicks(r); jumpPending(t);
+    foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
     applyReadLang(t, r);
     nowSecShown = null; paintNowSec();
   }).catch(() => {
@@ -2217,7 +2256,7 @@ function renderHebrewChapter(t, d, r) {
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${d.translated ? "Translated into English by AI (changes: translation; footnote markers kept)." : ""}</p>`;
   r.querySelectorAll('.heb-orig').forEach(h => hebDone(h, t));
-  citeClicks(r); jumpPending(t);
+  foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
   if (d.translated) applyReadLang(t, r);
   nowSecShown = null; paintNowSec();
   hebToggles(t, r);
@@ -2252,7 +2291,7 @@ function renderXlChapter(t, d, r) {
       return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">Hebrew source ↗</a>` })}<div class="ai-sec" lang="${l}"><h3>${esc(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. Translated into ${esc(x.english)} by AI from the Hebrew (changes: translation; footnote markers kept).</p>`;
-  citeClicks(r); jumpPending(t);
+  foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
   applyReadLang(t, r);
   nowSecShown = null; paintNowSec();
   hebToggles(t, r);
@@ -2268,7 +2307,7 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
       </div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${esc(x.english)} translation by Yeshivat Har Bracha, as published on ph.yhb.org.il.</p>`;
-  citeClicks(r); jumpPending(t);
+  foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
   applyReadLang(t, r);
   nowSecShown = null; paintNowSec();
   hebToggles(t, r);
@@ -2290,7 +2329,7 @@ function linkCites(root, t) {
   if (!window.PEARLS_CITE || !root || !t) return;
   try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "" }); } catch (e) { /* a page without links beats no page */ }
 }
-function hebDone(el, t) { linkCites(el, t); tintHebrew(el); citeClicks(el); }
+function hebDone(el, t) { linkCites(el, t); tintHebrew(el); foldNotes(el); citeClicks(el); }
 function citeClicks(root) {
   if (!root || root.dataset.cites) return; root.dataset.cites = 1;
   root.addEventListener("click", e => {
@@ -2841,7 +2880,7 @@ function sideAlign(r) {
     const en = sec.querySelector(":scope > .en-body, :scope > .ai-sec"), he = sec.querySelector(":scope > .hebslot, :scope > .heb-orig");
     sec.classList.remove("sbs-pair", "sbs-cols");
     if (!en || !he || he.hidden || !he.innerHTML.trim() || he.querySelector(":scope > .loading")) return;
-    const ea = [...en.children].filter(e => !e.matches(".secfoot")), ha = [...he.children].filter(e => !e.matches(".foot, .note"));
+    const ea = [...en.children].filter(e => !e.matches(".secfoot, .fnfold")), ha = [...he.children].filter(e => !e.matches(".foot, .note, .fnfold"));
     if (ea.length > 1 && ea.length === ha.length) {
       ea.forEach((e, i) => { e.style.setProperty("--sr", i + 1); e.style.setProperty("--so", 2 * i); });
       ha.forEach((e, i) => { e.style.setProperty("--sr", i + 1); e.style.setProperty("--so", 2 * i + 1); });
