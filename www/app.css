@@ -796,3 +796,48 @@ a.poster-tap{display:block;color:inherit;text-decoration:none;cursor:pointer}
 a.poster-tap:hover .poster-hint{background:var(--gold);color:var(--ink)}
 a.poster-tap:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .lc-b>.lc-srcs{align-self:flex-start}
+/* 2.9 how-to guides (guides.js): the lightcard layout, a drawing whose parts change state step by step, and the melakhot list */
+.gd-art [data-k]{transition:opacity .7s ease,transform .7s ease;transform-box:fill-box;transform-origin:center}
+.gd-art [data-s="off"]{opacity:0}
+.gd-art [data-s="dim"]{opacity:.35}
+.gd-art [data-s="up"]{transform:translateY(-8px)}
+.gd-art [data-s="tilt"]{transform:rotate(-38deg) translate(-2px,4px)}
+.gd-art [data-s="set"]{opacity:0;transform:translateY(10px)}
+@media (prefers-reduced-motion:reduce){.gd-art [data-k]{transition:none}}
+.gd-steps li::before{display:none}
+.gd-n{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--ink);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--mist);padding:0;cursor:pointer}
+.gd-steps li.now .gd-n{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.gd-custom{display:flex;flex-direction:column;gap:8px}
+.gd-custom .seg button{flex:1 1 0}
+.gd-alt{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px dashed var(--hair,var(--line))}
+.gd-alt:first-of-type{border-top:0}
+.gd-altl{font-size:12.5px;font-weight:700;color:var(--gold-2)}
+.gd-tabs{margin-bottom:2px}
+.gd-tabs a.chip{text-decoration:none}
+.gd-groups{flex-wrap:wrap}
+.gd-groups button{flex:1 1 auto;padding:0 10px}
+.gd-grp{display:flex;flex-direction:column}
+.gd-grp h3{margin:10px 0 4px;font-size:16px}
+.gd-cnt{font-size:12px;color:var(--dim);font-weight:600}
+details.gd-mel{border-top:1px solid var(--hair,var(--line))}
+details.gd-mel>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:9px 0;align-items:baseline}
+details.gd-mel>summary::-webkit-details-marker{display:none}
+.gd-mel summary b{font-size:15px}
+.gd-he{font-family:var(--f-heb);font-size:18px;grid-row:span 2;align-self:center}
+.gd-what{font-size:13px;color:var(--mist)}
+details.gd-mel>p{margin:0 0 6px;font-size:14px;line-height:1.5}
+details.gd-mel>.lc-srcs{margin-bottom:10px}
+.melcard[data-g="1"] .gd-grp:not([data-g="1"]),.melcard[data-g="2"] .gd-grp:not([data-g="2"]),.melcard[data-g="3"] .gd-grp:not([data-g="3"]),.melcard[data-g="4"] .gd-grp:not([data-g="4"]){display:none}
+.gd-art [data-tg]{transition:opacity .4s}
+.melcard[data-g="1"] [data-tg]:not([data-tg="1"]),.melcard[data-g="2"] [data-tg]:not([data-tg="2"]),.melcard[data-g="3"] [data-tg]:not([data-tg="3"]),.melcard[data-g="4"] [data-tg]:not([data-tg="4"]){opacity:.2}
+.gd-beyond{border-bottom:0}
+.gd-beyond h3{margin:10px 0 6px}
+.gtile{display:flex;flex-direction:column;gap:8px;width:150px;color:inherit;text-decoration:none}
+.gtile-art{position:relative;display:block;aspect-ratio:1/1;border-radius:var(--r);overflow:hidden;isolation:isolate;background:var(--c1)}
+.gtile-tx{display:flex;flex-direction:column;gap:2px}
+.gtile-tx b{font-size:14.5px;font-weight:600;line-height:1.25}
+.gtile-tx small{font-size:12.5px;color:var(--dim)}
+.gtile:focus-visible .gtile-art{outline:3px solid var(--gold);outline-offset:2px}
+.gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.gtiles .gtile{width:auto}
+.ppcard .row{display:flex;gap:10px;flex-wrap:wrap}
