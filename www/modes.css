@@ -180,3 +180,4 @@ body[data-skin="nightpearl"][data-alt] .btn.gold,body[data-skin="nightpearl"][da
 body[data-skin="nightpearl"][data-alt] :is(.poster,.chhead) .btn.gold{background:#EFE7D8;color:#12110F}
 /* audit 2: Nacre light, the caption on a pale cover was white on beige */
 body[data-skin="nacre"][data-alt] .cover .cap{color:#1D1B18}
+body[data-skin="nacre"][data-alt] .plart .badge{color:#1D1B18}

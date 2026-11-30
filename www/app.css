@@ -719,3 +719,19 @@ body.has-mini .reppill{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + en
 .repkinds{flex-wrap:wrap}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .dialog .btn svg{width:18px;height:18px}
+
+/* audit 3 (30 Nov): phone layout. The Home language strip wraps instead of hiding Português and Français behind a sideways scroll */
+@media (max-width:560px){
+  .homelang .seg{flex-wrap:wrap;overflow:visible;border-radius:24px;gap:2px}
+  .homelang .seg button{flex:1 1 auto;min-width:88px}
+}
+/* the section bar: Save, Share, Print and Report are icon-only on a phone (their labels stay for screen readers), so the row ends on a whole button, never half a word */
+@media (max-width:560px){
+  .sectools .tool[data-act="savesec"],.sectools .tool[data-act="sharesec"],.sectools .tool[data-act="printsec"],.sectools .tool[data-act="reportsec"]{width:44px;padding:0;justify-content:center}
+  .sectools .tool[data-act="savesec"] span,.sectools .tool[data-act="sharesec"] span,.sectools .tool[data-act="printsec"] span,.sectools .tool[data-act="reportsec"] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .sectools{gap:4px}
+}
+/* language buttons that were 41 to 43 px wide */
+.seg button{min-width:44px;min-height:44px}
+/* audit 3: the small caps line on the Daily Pearl's tinted card takes the full ink of the tint (it was 64% of it, 2.8 to 3.0:1 in Riso and Sunlit) */
+.daily.tint .eyebrow{color:var(--on-tint-c)}
