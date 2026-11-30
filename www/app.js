@@ -274,11 +274,18 @@ const SEASONS = {
   Av:       d => d <= 9 ? { label: "The Nine Days", tags: ["fasts"] } : { label: "Comfort & marriage", tags: ["marriage", "home"] },
   Elul:     () => ({ label: "Elul", tags: ["teshuva", "rosh-hashana", "high-holidays"] })
 };
-const HEB = hebToday();
+/* ?preview=hanuka&night=N (1-8): Home acts as that night of Ḥanuka, for looking at the lighting animation out of season.
+   It changes nothing stored, and without the parameter nothing here runs. */
+const PREVIEW = (() => { try {
+  const q = new URLSearchParams(location.search); if (q.get("preview") !== "hanuka" || !window.PH_CAL) return null;
+  const n = Math.min(8, Math.max(1, Math.round(+q.get("night")) || 1)), h = window.PH_CAL.upcoming().find(o => o.id === "hanuka"); if (!h) return null;
+  const d = new Date(h.date); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (2 - n)); return d;   // tonight's lights = night n
+} catch { return null; } })();
+const HEB = hebToday(PREVIEW || undefined);
 const SEASON = (HEB && SEASONS[HEB.month] ? SEASONS[HEB.month](HEB.day) : { label: "This week", tags: ["shabbat"] });
 /* the calendar (calendar.js): festivals and fasts with their chapters; an event is "in its study window" from `lead`
    days before (30 for the festivals) until it ends. It drives the "On the calendar" shelf, #calendar and recommend(). */
-const CAL = (window.PH_CAL ? (() => { try { return window.PH_CAL.upcoming(); } catch { return []; } })() : [])
+const CAL = (window.PH_CAL ? (() => { try { return window.PH_CAL.upcoming(PREVIEW || new Date()); } catch { return []; } })() : [])
   .map(o => ({ ...o, ids: [...new Set(o.ids)].filter(id => BYID[id]) })).filter(o => o.ids.length);
 const CAL_NOW = CAL.filter(o => o.inWindow);
 const calWhen = o => window.PH_CAL.when(o);
@@ -1553,12 +1560,12 @@ function festArt(c, v) {
   /* the first time Home opens during Ḥanuka the lights are lit in order: the shamash, then tonight's newest light (the leftmost) towards the right
      (Shulḥan Arukh OḤ 676:5). Once per app open, and never under reduced motion. */
   const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const animate = lit > 0 && !still && !window.PEARLS_LIT_PLAYED; if (animate) window.PEARLS_LIT_PLAYED = true;
+  const animate = lit > 0 && !still && (PREVIEW || !window.PEARLS_LIT_PLAYED); if (animate) window.PEARLS_LIT_PLAYED = true;
   return (window.PEARLS_COVERS && PEARLS_COVERS.scene(c.id, { lit, animate })) || coverArt(v);
 }
 /* 2.8 the poster at the top of Home: what's coming on the calendar, else the chapter Pearls recommends, drawn with its book's art */
 function posterCard(greet, hero) {
-  const when = `${HEB ? `<span class="hebdate">${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}</span> · ` : ""}${esc(CAL_NOW.length ? `${R(CAL_NOW[0].name)} ${calWhen(CAL_NOW[0])}` : SEASON.label)}`;
+  const when = `${HEB ? `<span class="hebdate">${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}</span> · ` : ""}${esc(CAL_NOW.length ? `${R(CAL_NOW[0].name)} ${calWhen(CAL_NOW[0])}` : SEASON.label)}${PREVIEW ? ' · preview' : ''}`;
   const c = CAL_NOW.find(o => o.ids.some(id => BYID[id]));
   if (c) {
     const ids = c.ids.filter(id => BYID[id]), v = BYID[ids[0]].vol, d = plDur(ids);
