@@ -1454,11 +1454,12 @@ const I = {
 /* ---------- small render helpers ---------- */
 const coverStyle = v => `--c1:${v.c1};--c2:${v.c2};--c3:${v.c3}`;
 /* covers.js draws a flat scene for each book; a book without one keeps the old circles */
-const coverArt = v => (window.PEARLS_COVERS && PEARLS_COVERS.svg(v.slug)) || "";
+/* a chapter that is about one festival draws that festival (covers.js, 2.9); otherwise its book's scene */
+const coverArt = (v, t) => (window.PEARLS_COVERS && ((t && PEARLS_COVERS.chapter(t.id)) || PEARLS_COVERS.svg(v.slug))) || "";
 const cover = (v, cls = "") => { const a = coverArt(v);
   return `<div class="cover ${a ? "drawn" : ""} ${cls}" style="${coverStyle(v)}">${a || '<div class="ring"></div>'}<div class="glyph">${v.glyph}</div><div class="cap">${esc(R(v.short))}</div></div>`; };
-const artVol = v => { const a = coverArt(v); return `<div class="art ${a ? "drawn" : ""}" style="${coverStyle(v)}">${a || `<span>${v.glyph}</span>`}</div>`; };
-const art = t => artVol(t.vol);
+const artVol = (v, t) => { const a = coverArt(v, t); return `<div class="art ${a ? "drawn" : ""}" style="${coverStyle(v)}">${a || `<span>${v.glyph}</span>`}</div>`; };
+const art = t => artVol(t.vol, t);
 /* ---------- what is translated: official English · AI translation · Hebrew only ---------- */
 const KINDS = [
   { id: "official", label: "Official English", tag: "Official", h: "Official English translation",
@@ -1546,13 +1547,18 @@ function vHome() {
     ${aboutFoot()}
   </div>`;
 }
+/* 2.9 the poster's art for a calendar event: its own scene (a ḥanukkiya lit for tonight, a seder plate, a shofar...), else the book's */
+function festArt(c, v) {
+  const lit = c.id === "hanuka" ? Math.max(0, Math.min(8, 2 - c.start)) : 0;   // lights lit tonight: the first night is the eve of the 25th
+  return (window.PEARLS_COVERS && PEARLS_COVERS.scene(c.id, { lit })) || coverArt(v);
+}
 /* 2.8 the poster at the top of Home: what's coming on the calendar, else the chapter Pearls recommends, drawn with its book's art */
 function posterCard(greet, hero) {
   const when = `${HEB ? `<span class="hebdate">${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}</span> · ` : ""}${esc(CAL_NOW.length ? `${R(CAL_NOW[0].name)} ${calWhen(CAL_NOW[0])}` : SEASON.label)}`;
   const c = CAL_NOW.find(o => o.ids.some(id => BYID[id]));
   if (c) {
     const ids = c.ids.filter(id => BYID[id]), v = BYID[ids[0]].vol, d = plDur(ids);
-    return `<section class="poster tint" style="${coverStyle(v)}"><div class="poster-art">${coverArt(v)}</div>
+    return `<section class="poster tint" style="${coverStyle(v)}"><div class="poster-art">${festArt(c, v)}</div>
       <div class="poster-body"><div class="eyebrow">${when}</div>
         <h1 class="hello">Get ready for ${esc(R(c.name))}</h1>
         <div class="row"><button class="btn gold" data-act="playpl" data-id="cal-${c.id}">${I.play}Play ${ids.length} chapter${ids.length > 1 ? "s" : ""}${mins(d) ? ` · ${mins(d)}` : ""}</button>
@@ -1560,7 +1566,7 @@ function posterCard(greet, hero) {
   }
   if (!hero) return `<section class="poster"><div class="poster-body"><div class="eyebrow">${when}</div><h1 class="hello">${greet}. <em>One pearl</em> at a time.</h1></div></section>`;
   const t = hero.t;
-  return `<section class="poster tint" style="${coverStyle(t.vol)}"><div class="poster-art">${coverArt(t.vol)}</div>
+  return `<section class="poster tint" style="${coverStyle(t.vol)}"><div class="poster-art">${coverArt(t.vol, t)}</div>
     <div class="poster-body"><div class="eyebrow">${when}</div>
       <h1 class="hello">${esc(R(t.title))}</h1>${t.titleHe ? `<div class="hesub" lang="he" dir="rtl">${esc(t.titleHe)}</div>` : ""}
       <div class="why">${esc(hero.why || `${R(t.vol.title)} · chapter ${t.n}`)}${dur(t) ? ` · ${mins(dur(t))}` : ""}</div>
@@ -1613,7 +1619,7 @@ function dailyCard() {
     <p class="note" style="margin:0">Peninei Halakha's daily study runs on a schedule they publish each year. Pearls has it up to ${esc(new Date(DAILY.last() + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }))}; the next one isn't in this version yet.${window.PEARLS_PROXY ? " Pearls looks for it on Peninei Halakha's site once a day and adds it when it's out." : ""}</p>
     <div><a class="btn line" href="${DAILY.page}" target="_blank" rel="noopener">${I.ext}The Daily Pearl on Peninei Halakha</a></div></section>`;
   const items = dpItems(d.parts), first = items.find(x => x.t), kinds = [...new Set(items.filter(x => x.t).map(x => kindOf(x.t)))];
-  const dv = first && first.t.vol, da = dv ? coverArt(dv) : "";
+  const dv = first && first.t.vol, da = dv ? coverArt(dv, first.t) : "";
   return `<section class="panel daily${da ? " tint" : ""}"${da ? ` style="${coverStyle(dv)}"` : ""}>${da ? `<div class="daily-art" aria-hidden="true">${da}</div>` : ""}<div class="sec-h"><div class="eyebrow">The Daily Pearl · <span lang="he" dir="rtl" style="white-space:nowrap">הפנינה היומית</span></div></div>
     <div class="dphead"><b>${esc(dpRef(d.parts))}</b><span class="kinds">${kinds.map(kindTag).join("")}</span></div>
     <div class="list">${items.map(dpRow).join("")}</div>
@@ -1981,7 +1987,7 @@ function vChapter(id) {
   const d = dur(t), liked = state.likes.has(t.id), sim = similar(t, 5);
   const prevT = BYID[`${t.vol.book}-${String(t.n - 1).padStart(2, "0")}`], nextT = BYID[`${t.vol.book}-${String(t.n + 1).padStart(2, "0")}`];
   view.innerHTML = `<div class="view">
-    <div class="chband tint" style="${coverStyle(t.vol)}"><div class="chband-art" aria-hidden="true">${coverArt(t.vol)}</div>
+    <div class="chband tint" style="${coverStyle(t.vol)}"><div class="chband-art" aria-hidden="true">${coverArt(t.vol, t)}</div>
       <button class="chcrumb" data-act="vol" data-id="${t.vol.book}">${esc(R(t.vol.title))}</button><span class="chnum" aria-hidden="true">${t.n}</span></div>
     <div class="chhead" style="${coverStyle(t.vol)}">
       <div class="eyebrow">Chapter ${t.n} of ${volTracks(t.vol).length}${d ? ` · ${mins(d)}` : ""} ${kindTag(kindOf(t))}</div>
