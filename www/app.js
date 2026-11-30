@@ -1550,7 +1550,11 @@ function vHome() {
 /* 2.9 the poster's art for a calendar event: its own scene (a ḥanukkiya lit for tonight, a seder plate, a shofar...), else the book's */
 function festArt(c, v) {
   const lit = c.id === "hanuka" ? Math.max(0, Math.min(8, 2 - c.start)) : 0;   // lights lit tonight: the first night is the eve of the 25th
-  return (window.PEARLS_COVERS && PEARLS_COVERS.scene(c.id, { lit })) || coverArt(v);
+  /* the first time Home opens during Ḥanuka the lights are lit in order: the shamash, then tonight's newest light (the leftmost) towards the right
+     (Shulḥan Arukh OḤ 676:5). Once per app open, and never under reduced motion. */
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const animate = lit > 0 && !still && !window.PEARLS_LIT_PLAYED; if (animate) window.PEARLS_LIT_PLAYED = true;
+  return (window.PEARLS_COVERS && PEARLS_COVERS.scene(c.id, { lit, animate })) || coverArt(v);
 }
 /* 2.8 the poster at the top of Home: what's coming on the calendar, else the chapter Pearls recommends, drawn with its book's art */
 function posterCard(greet, hero) {
