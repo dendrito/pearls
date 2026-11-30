@@ -32,10 +32,14 @@ with sync_playwright() as p:
     pg = page()
     onboard(pg)
     tiles = pg.eval_on_selector_all(".gtile", "l=>l.map(a=>a.getAttribute('href'))")
-    check(tiles[:5] == ["#guide-shabbat-candles", "#guide-shabbat-kiddush", "#guide-shabbat-meal", "#guide-shabbat-havdala", "#guide-shabbat-melakhot"] and "#light" in tiles,
-          f"Home shelf: the five Shabbat guides and Ḥanuka ({tiles})")
+    shab = ["#guide-shabbat-candles", "#guide-shabbat-kiddush", "#guide-shabbat-meal", "#guide-shabbat-havdala", "#guide-shabbat-melakhot"]
+    check(all(h in tiles for h in shab) and "#light" in tiles and any(h.startswith("#guide-") and not h.startswith("#guide-shabbat") for h in tiles),
+          f"Home shelf: the nearest festival's guides, the five Shabbat guides and Ḥanuka ({tiles})")
     go(pg, "#guides")
-    check(len(pg.query_selector_all(".gtiles .gtile")) == 6, "#guides lists six guides")
+    check(len(pg.query_selector_all(".gtiles .gtile")) == 19, "#guides lists all nineteen guides")
+    heads = pg.eval_on_selector_all(".gd-idx h2", "l=>l.map(e=>e.textContent)")
+    check(len(heads) == 7 and heads[0].startswith("Shabbat") and heads[-1].startswith("Ḥanuka"),
+          f"grouped by festival, Shabbat then the nearest ({heads})")
     check(wide(pg), "no overflow on #guides")
     pg.screenshot(path=os.path.join(shots, "guides-index.png"))
 
@@ -108,6 +112,35 @@ with sync_playwright() as p:
     check(wide(pg), "no overflow on the melakhot")
     pg.screenshot(path=os.path.join(shots, "guide-melakhot.png"))
 
+    # the festivals: every rite's page, its steps, its berakhot, no overflow
+    rites = pg.evaluate("PEARLS_GUIDES.GUIDES.slice(1).flatMap(g => g.rites.map(r => [g.id, r.id, r.steps.length, (r.bless||[]).length]))")
+    badpage = []
+    for gid, rid, ns, nb in rites:
+        go(pg, f"#guide-{gid}-{rid}")
+        if not (pg.query_selector(f".guidecard[data-rite='{rid}'] .gd-art svg") and len(pg.query_selector_all(".gd-steps li")) == ns
+                and len(pg.query_selector_all(".lc-b")) == nb and wide(pg)): badpage.append(rid)
+    check(len(rites) == 13 and badpage == [], f"thirteen festival pages, each with its drawing, steps and berakhot, no overflow ({badpage})")
+    go(pg, "#guide-pesah-seder")
+    check(pg.eval_on_selector_all(".gd-steps li", "l=>l.map(e=>e.dataset.step).join()") == "kadesh,urhatz,karpas,yahatz,magid,rahtza,matza,maror,korekh,shulhan,tzafun,barekh,hallel,nirtza", "the Seder: Kadesh to Nirtza")
+    pg.screenshot(path=os.path.join(shots, "guide-seder.png"), full_page=True)
+    go(pg, "#guide-sukkot-lulav")
+    pg.click('.gd-steps li[data-step="hold"] .gd-n'); pg.wait_for_timeout(100)
+    check(pg.eval_on_selector(".gd-art [data-k='etrog']", "e=>e.dataset.s") == "flip", "lulav: the etrog held upside down")
+    pg.click('.gd-steps li[data-step="shake"] .gd-n'); pg.wait_for_timeout(100)
+    check(pg.eval_on_selector(".gd-art [data-k='bundle']", "e=>getComputedStyle(e).animationName") == "gd-shake", "lulav: the bundle shakes")
+    pg.screenshot(path=os.path.join(shots, "guide-lulav.png"))
+    go(pg, "#guide-awe-shofar")
+    pg.click('.gd-steps li[data-step="tarat"] .gd-n'); pg.wait_for_timeout(100)
+    check(pg.eval_on_selector(".gd-art [data-k='tr']", "e=>getComputedStyle(e).animationName") == "gd-go" and pg.eval_on_selector(".gd-art [data-k='sh']", "e=>e.dataset.s") == "dim",
+          "shofar: tarat sounds teki'a and teru'a, shevarim dimmed")
+    check("לִשְׁמֹעַ קוֹל שׁוֹפָר" in pg.inner_text(".guidecard"), "shofar: lishmoa kol shofar")
+    pg.screenshot(path=os.path.join(shots, "guide-shofar.png"), full_page=True)
+    go(pg, "#guide-purim-megilla")
+    check(pg.eval_on_selector_all(".lc-b", "l=>l.length") == 3, "Megilla: three berakhot")
+    for ch, rid in [("04-16", "seder"), ("13-05", "lulav"), ("15-04", "shofar"), ("12-08", "eruv")]:
+        go(pg, f"#ch-{ch}"); pg.wait_for_timeout(200)
+        check(pg.query_selector(f"details.guidefold .guidecard[data-rite='{rid}']") is not None, f"chapter {ch} folds in the {rid} guide")
+
     # the chapter folds, and a section link from inside one
     for ch, rid in [("01-04", "candles"), ("01-06", "kiddush"), ("01-08", "havdala"), ("01-09", "melakhot")]:
         go(pg, f"#ch-{ch}"); pg.wait_for_timeout(200)
@@ -143,6 +176,8 @@ with sync_playwright() as p:
     onboard(pg); go(pg, "#guide-shabbat-havdala")
     check(pg.query_selector(".guidecard .lc-play") is None, "reduced motion: no Show me")
     check(pg.eval_on_selector(".gd-art [data-k='flame']", "e=>e.dataset.s") == "on", "reduced motion: the drawing shows the finished rite")
+    go(pg, "#guide-sukkot-lulav")
+    check(pg.eval_on_selector(".gd-art [data-k='bundle']", "e=>getComputedStyle(e).animationName") == "none", "reduced motion: the lulav does not shake")
     go(pg, "#guide-shabbat-melakhot"); pg.query_selector_all(".gd-mel")[0].click(); pg.wait_for_timeout(100)
     check(pg.eval_on_selector(".gd-mel[open] .gd-big .gd-mv", "e=>getComputedStyle(e).animationName") == "none", "reduced motion: an opened melakha's picture stays still")
     pg.close()

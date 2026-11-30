@@ -811,7 +811,12 @@ a.poster-tap:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .gd-art [data-s="up"]{transform:translateY(-8px)}
 .gd-art [data-s="tilt"]{transform:rotate(-38deg) translate(-2px,4px)}
 .gd-art [data-s="set"]{opacity:0;transform:translateY(10px)}
-@media (prefers-reduced-motion:reduce){.gd-art [data-k]{transition:none}}
+.gd-art [data-s="flip"]{transform-box:fill-box;transform-origin:center;transform:rotate(180deg)}
+.gd-art [data-s="go"]{animation:gd-go 1.1s steps(2,jump-none) infinite}
+.gd-art [data-s="shake"]{transform-box:fill-box;transform-origin:50% 90%;animation:gd-shake 1.6s ease-in-out infinite}
+@keyframes gd-go{0%{opacity:.3}100%{opacity:1}}
+@keyframes gd-shake{0%,100%{transform:none}25%{transform:translateX(-7px)}50%{transform:translateY(-6px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){.gd-art [data-k]{transition:none;animation:none!important}}
 .gd-steps li::before{display:none}
 .gd-n{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--ink);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--mist);padding:0;cursor:pointer}
 .gd-steps li.now .gd-n{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
@@ -889,6 +894,7 @@ details.gd-mel>.lc-srcs{margin-bottom:10px}
 .gtile:focus-visible .gtile-art{outline:3px solid var(--gold);outline-offset:2px}
 .gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
 .gtiles .gtile{width:auto}
+.gd-idx{margin:22px 0 0}.gd-idx h2{font-size:18px;margin:0 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.gd-ihe{font-family:var(--f-heb);font-weight:400;opacity:.75}
 .ppcard .row{display:flex;gap:10px;flex-wrap:wrap}
 
 /* Sections sidebar (30 Nov): from 1100px wide the chapter's sections stand in a column on the left, the one you are reading marked.

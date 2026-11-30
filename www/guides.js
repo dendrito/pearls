@@ -293,7 +293,422 @@ const BEYOND = [
   ["Asking a non-Jew", "When a non-Jew may do a melakha for you.", [s(25, 1)]],
   ["Teḥum Shabbat", "How far one may walk beyond a town.", [s(30, 1)]]
 ];
-const GUIDES = [{ id: "shabbat", name: "Shabbat", he: "שבת", vol: SH, rites: RITES }];
+/* ---------- the festivals (2.10) ---------- */
+const sheaf = (x, y) => m3(`<rect x="${x + 4}" y="${y}" width="2" height="20"/><rect x="${x}" y="${y + 2}" width="2" height="16" transform="rotate(-12 ${x + 1} ${y + 10})"/><rect x="${x + 8}" y="${y + 2}" width="2" height="16" transform="rotate(12 ${x + 9} ${y + 10})"/>`) + ink(`<rect x="${x + 1}" y="${y + 12}" width="8" height="2"/>`);
+const candle = (x, y, h = 20) => ink(`<rect x="${x}" y="${y}" width="5" height="${h}"/>`);
+const dots = (x, y, n, gap) => Array.from({ length: n }, (_, i) => `<circle cx="${x + i * gap}" cy="${y}" r="1.7"/>`).join("");
+Object.assign(ART, {
+  /* the search: a single-wick candle, the ten wrapped pieces, the bag */
+  bedika: st => wrap(
+    m2('<rect x="0" y="84" width="100" height="16"/>') + m3('<rect x="8" y="14" width="34" height="26"/>') + m1('<rect x="24" y="14" width="2" height="26"/><rect x="8" y="26" width="34" height="2"/>') +
+    g(st, "crumbs", m3('<rect x="12" y="78" width="7" height="5" rx="1"/><rect x="58" y="79" width="6" height="4" rx="1"/><rect x="80" y="62" width="7" height="5" rx="1"/><rect x="48" y="50" width="6" height="4" rx="1"/>')) +
+    g(st, "candle", candle(66, 40, 16) + ink('<rect x="62" y="56" width="13" height="4" rx="2"/>') + g(st, "flame", fl(tear(68.5, 28, 1.3)))) +
+    g(st, "bag", ink('<path d="M14 64h18l-2 20h-14z"/>') + m3('<rect x="20" y="60" width="6" height="5"/>'))),
+  /* the burning: a fire in a bin, the bread, and the morning sun */
+  biur: st => wrap(
+    m2('<rect x="0" y="86" width="100" height="14"/>') + g(st, "sun", fl('<circle cx="80" cy="20" r="8"/>')) +
+    ink('<path d="M30 62h40l-4 24h-32z"/>') + m1('<rect x="30" y="68" width="40" height="2"/>') +
+    g(st, "bread", m3('<ellipse cx="43" cy="58" rx="9" ry="5"/><ellipse cx="58" cy="57" rx="7" ry="4"/>')) +
+    g(st, "fire", fl(tear(41, 30, 2.2) + tear(53, 36, 1.6) + tear(60, 42, 1.1)))),
+  /* the Seder table: the plate and three matzot, the cup, karpas, maror, the afikoman, the door */
+  seder: st => wrap(
+    m2('<rect x="0" y="84" width="100" height="16"/>') +
+    g(st, "door", m3('<rect x="72" y="8" width="22" height="40"/>') + ink('<rect x="74" y="10" width="18" height="38"/>') + m1('<circle cx="89" cy="30" r="1.6"/>')) +
+    m3('<ellipse cx="52" cy="76" rx="28" ry="6"/>') +
+    g(st, "matzot", m1('<rect x="32" y="62" width="40" height="4"/>') + g(st, "mid", m1('<rect x="32" y="56" width="40" height="4"/>')) + m1('<rect x="32" y="50" width="40" height="4"/>') + ink(dots(36, 52, 6, 6.4) + dots(36, 64, 6, 6.4))) +
+    g(st, "karpas", m3('<path d="M38 74c2-8 8-8 10 0z"/>')) + g(st, "maror", m3('<path d="M58 74c0-7 4-9 6-9s6 2 6 9z"/>')) +
+    g(st, "afik", ink('<path d="M80 70l12-6v14l-12 6z"/>') + m1('<rect x="83" y="70" width="6" height="1.6"/>')) +
+    g(st, "water", m3('<circle cx="16" cy="44" r="1.6"/><circle cx="20" cy="48" r="1.6"/><circle cx="17" cy="52" r="1.6"/>')) +
+    g(st, "cup", cup(6, 52) + g(st, "wine", wine(6, 52)))),
+  /* counting the Omer: the moon, a sheaf, seven weeks of seven */
+  omer: st => wrap(
+    g(st, "moon", m3('<circle cx="18" cy="18" r="8"/>') + m1('<circle cx="22" cy="15" r="7"/>')) + sheaf(78, 8) +
+    m2('<rect x="16" y="38" width="68" height="54" rx="2"/>') +
+    ["w1", "w2", "w3", "w4", "w5", "w6", "w7"].map((w, i) => g(st, w, m3(Array.from({ length: 7 }, (_, j) => `<rect x="${20 + j * 9}" y="${42 + i * 7}" width="6" height="5"/>`).join("")))).join("")),
+  /* the sukka: walls, sekhakh, stars through it, the table and the lamp */
+  sukka: st => wrap(
+    m2('<rect x="0" y="88" width="100" height="12"/>') +
+    g(st, "stars", m3('<circle cx="20" cy="10" r="1.6"/><circle cx="46" cy="6" r="1.4"/><circle cx="70" cy="11" r="1.6"/><circle cx="88" cy="5" r="1.2"/>')) +
+    g(st, "walls", ink('<rect x="12" y="34" width="4" height="54"/><rect x="84" y="34" width="4" height="54"/>') + m3('<rect x="16" y="40" width="68" height="48"/>') + m1('<rect x="16" y="40" width="68" height="2"/>')) +
+    g(st, "sekhakh", m3('<rect x="8" y="26" width="84" height="5" rx="2"/>') + ink('<rect x="14" y="22" width="2" height="12" transform="rotate(30 15 28)"/><rect x="34" y="21" width="2" height="12" transform="rotate(-25 35 27)"/><rect x="56" y="22" width="2" height="12" transform="rotate(28 57 28)"/><rect x="76" y="21" width="2" height="12" transform="rotate(-30 77 27)"/>')) +
+    g(st, "lamp", fl(tear(48.5, 46, 1.1)) + ink('<rect x="47" y="56" width="5" height="4"/>')) +
+    g(st, "table", ink('<rect x="28" y="66" width="44" height="4"/><rect x="32" y="70" width="3" height="18"/><rect x="65" y="70" width="3" height="18"/>') + m1('<ellipse cx="42" cy="63" rx="7" ry="3"/>'))),
+  /* the four species: the lulav bundle and the etrog */
+  lulav: st => wrap(
+    m2('<rect x="0" y="90" width="100" height="10"/>') +
+    g(st, "bundle", ink('<rect x="44" y="8" width="5" height="82"/>') + m3('<rect x="38" y="44" width="4" height="34" rx="2"/><rect x="51" y="44" width="4" height="34" rx="2"/>') +
+      m2('<rect x="34" y="40" width="3" height="30" rx="1.5"/><rect x="56" y="40" width="3" height="30" rx="1.5"/>') + m1('<rect x="40" y="66" width="13" height="3"/><rect x="40" y="74" width="13" height="3"/>')) +
+    g(st, "etrog", fl('<ellipse cx="74" cy="66" rx="11" ry="9"/>') + ink('<rect x="72.5" y="54" width="3" height="4"/><rect x="73" y="75" width="2" height="3"/>'))),
+  /* the shofar and its three sounds: teki'a, shevarim, teru'a */
+  shofar: st => wrap(
+    ink('<path d="M8 70c12 2 30-4 44-18 6-6 14-10 24-10h8v14h-8c-8 0-14 4-20 10-16 14-36 20-48 16z"/>') + m3('<rect x="84" y="40" width="4" height="18" rx="2"/>') +
+    g(st, "tk", m3('<rect x="20" y="14" width="64" height="5" rx="2.5"/>')) +
+    g(st, "sh", m3('<rect x="20" y="24" width="16" height="5" rx="2.5"/><rect x="44" y="24" width="16" height="5" rx="2.5"/><rect x="68" y="24" width="16" height="5" rx="2.5"/>')) +
+    g(st, "tr", m3(dots(22, 37, 9, 7.7)))),
+  /* the simanim: the ḥalla with honey, dates, apple, pomegranate, a fish head */
+  simanim: st => wrap(
+    m2('<rect x="0" y="84" width="100" height="16"/>') + m3('<ellipse cx="50" cy="76" rx="40" ry="7"/>') +
+    g(st, "halla", m3('<ellipse cx="24" cy="66" rx="12" ry="7"/>') + m1('<rect x="18" y="62" width="1.5" height="8"/><rect x="26" y="62" width="1.5" height="8"/>')) +
+    g(st, "honey", ink('<rect x="38" y="54" width="12" height="16" rx="2"/>') + fl('<rect x="40" y="60" width="8" height="8"/>')) +
+    g(st, "dates", ink('<ellipse cx="58" cy="70" rx="3" ry="4.6"/><ellipse cx="64" cy="71" rx="3" ry="4.6"/>')) +
+    g(st, "apple", fl('<circle cx="76" cy="66" r="7"/>') + ink('<rect x="75" y="56" width="2" height="4"/>')) +
+    g(st, "pom", ink('<circle cx="88" cy="70" r="5"/>') + m3('<rect x="86.5" y="63" width="3" height="3"/>'))),
+  /* Yom Kippur: two lights, the shoes set aside, the gates of Ne'ila, the closing shofar */
+  kippur: st => wrap(
+    m2('<rect x="0" y="86" width="100" height="14"/>') +
+    g(st, "gates", m3('<rect x="58" y="10" width="34" height="50"/>') + ink('<rect x="60" y="12" width="14" height="48"/><rect x="76" y="12" width="14" height="48"/>')) +
+    candle(16, 58, 28) + candle(28, 58, 28) + g(st, "flames", fl(tear(18.5, 46) + tear(30.5, 46))) +
+    g(st, "shoes", ink('<path d="M50 80h16c4 0 6 2 6 6h-22z"/><path d="M74 80h14c4 0 6 2 6 6h-20z"/>')) +
+    g(st, "shofar", ink('<path d="M44 34c10 0 16-8 26-8h4v6h-4c-8 0-14 8-26 8z"/>'))),
+  /* the Megilla: the scroll unrolled */
+  megilla: st => wrap(
+    m2('<rect x="0" y="88" width="100" height="12"/>') +
+    ink('<rect x="12" y="20" width="10" height="60" rx="5"/>') +
+    g(st, "scroll", m3('<rect x="22" y="24" width="56" height="52"/>') + ink('<rect x="28" y="30" width="44" height="2"/><rect x="28" y="36" width="40" height="2"/><rect x="28" y="42" width="44" height="2"/><rect x="28" y="48" width="38" height="2"/><rect x="28" y="54" width="44" height="2"/>')) +
+    g(st, "sons", ink('<rect x="28" y="62" width="10" height="2"/><rect x="62" y="62" width="10" height="2"/><rect x="28" y="67" width="10" height="2"/><rect x="62" y="67" width="10" height="2"/>')) +
+    ink('<rect x="78" y="20" width="10" height="60" rx="5"/>')),
+  /* the day of Purim: a gift for the poor, a parcel of two foods, the meal */
+  purimday: st => wrap(
+    m2('<rect x="0" y="86" width="100" height="14"/>') +
+    g(st, "coins", fl('<circle cx="16" cy="30" r="6"/><circle cx="30" cy="34" r="6"/>') + ink('<rect x="14" y="28" width="4" height="4"/><rect x="28" y="32" width="4" height="4"/>')) +
+    g(st, "manot", ink('<rect x="54" y="20" width="34" height="24" rx="2"/>') + m3('<circle cx="64" cy="18" r="6"/><rect x="74" y="10" width="8" height="12" rx="2"/>')) +
+    g(st, "meal", m3('<ellipse cx="40" cy="76" rx="22" ry="6"/>') + ink('<ellipse cx="40" cy="72" rx="12" ry="5"/>') + cup(66, 54) + wine(66, 54))),
+  /* Yom Tov lights: two candles and the match set down to burn out */
+  ytcandles: st => wrap(
+    m2('<rect x="0" y="80" width="100" height="20"/>') + m3('<rect x="33" y="76" width="11" height="4"/><rect x="56" y="76" width="11" height="4"/>') +
+    candle(36, 54, 22) + candle(59, 54, 22) + g(st, "flames", fl(tear(38.5, 41.5) + tear(61.5, 41.5))) +
+    g(st, "match", ink('<rect x="12" y="60" width="16" height="2" transform="rotate(-20 20 61)"/>') + fl('<circle cx="12" cy="64" r="2.4"/>')) +
+    g(st, "cup", cup(74, 54) + wine(74, 54))),
+  /* eruv tavshilin: bread and a cooked egg, kept for Shabbat */
+  eruv: st => wrap(
+    m2('<rect x="0" y="84" width="100" height="16"/>') + m3('<ellipse cx="50" cy="78" rx="34" ry="6"/>') +
+    g(st, "food", m3('<ellipse cx="40" cy="68" rx="16" ry="9"/>') + m1('<rect x="32" y="62" width="1.6" height="10"/><rect x="40" y="61" width="1.6" height="12"/><rect x="48" y="62" width="1.6" height="10"/>') + fl('<ellipse cx="68" cy="68" rx="7" ry="9"/>')) +
+    g(st, "shabbat", candle(78, 22, 16) + candle(88, 22, 16) + fl(tear(80.5, 10) + tear(90.5, 10))))
+});
+const MH = "אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ ", MTL = "asher kiddeshanu be-mitzvotav ve-tzivanu ", MTR = "Who has sanctified us with His mitzvot and commanded us ";
+const B = (he, tl, tr, src, label) => ({ he: HE_HEAD + he, tl: HEAD + tl, tr: HEAD_T + tr, src, label });
+const BM = (he, tl, tr, src, label) => B(MH + he, MTL + tl, MTR + tr, src, label);
+const SHE = (src, label) => B("שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה.", "she-heḥeyanu ve-kiyemanu ve-higi’anu la-zeman ha-zeh.", "Who has given us life, sustained us and brought us to this time.", src, label);
+const PS = (ch, sec) => s(ch, sec, "04"), ZM = (ch, sec) => s(ch, sec, "05"), FE = (ch, sec) => s(ch, sec, "12"), SK = (ch, sec) => s(ch, sec, "13"), YN = (ch, sec) => s(ch, sec, "15");
+
+const PESAH = [
+  { id: "bedika", name: "The search for ḥametz", eyebrow: "How to search for ḥametz", ch: ["04-04"],
+    intro: "On the night of the 14th of Nisan, the night before Pesaḥ, search the home for ḥametz by the light of a candle.",
+    init: { crumbs: "off", candle: "on", flame: "off", bag: "off" },
+    steps: [
+      { id: "hide", t: "Before the search, many hide ten small pieces of bread, each one wrapped, for the search to find. The Arizal did so.", cap: "Ten pieces, hidden", src: [PS(4, 9)], set: { crumbs: "on" } },
+      { id: "light", t: "At nightfall, light a wax candle with a single wick. A torch of several wicks is not used; a flashlight is allowed.", cap: "A candle, one wick", src: [PS(4, 1), PS(4, 5)], set: { flame: "on" } },
+      { id: "bless", t: "Say the berakha al bi’ur ḥametz. Don't talk between the berakha and the start of the search.", cap: "Al bi’ur ḥametz", src: [PS(4, 3)] },
+      { id: "search", t: "Search everywhere ḥametz may have been brought: the kitchen, where you eat, rooms, porches and storage, the car, and children's pockets and closets.", cap: "Search every corner", src: [PS(4, 4)], set: { candle: "up" } },
+      { id: "keep", t: "Put what you find, with the ten pieces, in a bag to be burned in the morning.", cap: "Into the bag, for the morning", src: [PS(5, 4)], set: { crumbs: "off", bag: "on", candle: "on" } },
+      { id: "bitul", t: "Then say the first bitul, over the ḥametz you didn't find.", cap: "Bitul, for what you didn't find", src: [PS(5, 1)], set: { flame: "off" } }
+    ],
+    bless: [
+      BM("עַל בִּעוּר חָמֵץ.", "al bi’ur ḥametz.", "concerning the removal of ḥametz.", [PS(4, 3)]),
+      { label: "Bitul at night", text: true, he: "כָּל חֲמִירָא וַחֲמִיעָא דְּאִכָּא בִרְשׁוּתִי, דְּלָא חֲזִתֵּהּ וּדְלָא בִעַרְתֵּהּ, לִבָּטֵל וְלֶהֱוֵי הֶפְקֵר כְּעַפְרָא דְאַרְעָא.",
+        tl: "Kol ḥamira ve-ḥami’a de-ika bi-rshuti, de-lo ḥazitei u-delo bi’artei, li-vtil u-lehavi hefker ke-afra de-ar’a.",
+        tr: "All ḥametz and leaven in my possession that I have not seen and have not removed shall be nullified and become ownerless, like the dust of the earth.", src: [PS(5, 1)] }
+    ],
+    nusach: "The bitul is in the Aramaic Peninei Halakha gives (the Ashkenazi wording). It can also be said in Hebrew; the Sephardi wording names only ḥametz and only nullification.",
+    before: [
+      ["When", "At nightfall, the start of the 14th of Nisan. Some activities are not begun shortly before it.", [PS(4, 1), PS(4, 2)]],
+      ["The cleaning", "Rooms cleaned for Pesaḥ still need the search; what the cleaning covers.", [PS(4, 8)]],
+      ["Travelling", "If you will be away, how to search before you go.", [PS(4, 10)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, has the search by the light of a wax candle, a small flashlight if there is no candle, about twenty minutes after sunset, through every room that ḥametz may have reached, balconies and cars included. The bitul must be said in a language you understand.",
+      links: [["Searching for and renouncing ḥametz", HY(1930)]] } },
+
+  { id: "biur", name: "Burning the ḥametz", eyebrow: "How to burn and renounce ḥametz", ch: ["04-05"],
+    intro: "On the morning of the 14th, finish eating ḥametz, burn what is left, and renounce all of it, before the time runs out.",
+    init: { sun: "on", bread: "on", fire: "off" },
+    steps: [
+      { id: "eat", t: "Ḥametz may be eaten during the first four seasonal hours of the morning; from the fifth it may not be eaten.", cap: "Eat until the fifth hour", src: [PS(3, 6)] },
+      { id: "burn", t: "Burn the ḥametz from the night's search and whatever is left. Any way of destroying it fulfils the mitzva; burning is the custom.", cap: "Burn it", src: [PS(5, 4)], set: { fire: "on" } },
+      { id: "kezayit", t: "Once a kezayit has burned, the mitzva of burning is done.", cap: "A kezayit has burned", src: [PS(5, 4)], set: { bread: "off" } },
+      { id: "bitul", t: "Say the second bitul, over all your ḥametz, before the fifth seasonal hour ends.", cap: "The second bitul", src: [PS(5, 1)], set: { fire: "dim" } },
+      { id: "sixth", t: "From the sixth hour no benefit at all may be had from ḥametz.", cap: "From the sixth hour, no benefit", src: [PS(3, 6)], set: { fire: "off" } }
+    ],
+    bless: [
+      { label: "Bitul in the morning", text: true, he: "כָּל חֲמִירָא וַחֲמִיעָא דְּאִכָּא בִרְשׁוּתִי, דַּחֲזִתֵּהּ וּדְלָא חֲזִתֵּהּ, דְּבִעַרְתֵּהּ וּדְלָא בִעַרְתֵּהּ, לִבָּטֵל וְלֶהֱוֵי הֶפְקֵר כְּעַפְרָא דְאַרְעָא.",
+        tl: "Kol ḥamira ve-ḥami’a de-ika bi-rshuti, de-ḥazitei u-delo ḥazitei, de-bi’artei u-delo bi’artei, li-vtil u-lehavi hefker ke-afra de-ar’a.",
+        tr: "All ḥametz and leaven in my possession, whether I have seen it or not, whether I have removed it or not, shall be nullified and become ownerless, like the dust of the earth.", src: [PS(5, 1)] }
+    ],
+    nusach: "No berakha is said over the burning or the bitul; the berakha of the night's search covers them.",
+    before: [
+      ["The hours", "Seasonal hours divide the daylight into twelve; your calendar gives the times for eating and for burning.", [PS(3, 6)]],
+      ["Ḥametz in the bin", "Ḥametz thrown in the rubbish before the time.", [PS(5, 5)]],
+      ["Found later", "Ḥametz found after the prohibition has begun, or on Pesaḥ.", [PS(5, 6)]]
+    ] },
+
+  { id: "seder", name: "The Seder", eyebrow: "The fifteen steps of the Seder", ch: ["04-16"],
+    intro: "Kadesh, Urḥatz, Karpas, Yaḥatz, Magid, Raḥtza, Motzi, Matza, Maror, Korekh, Shulḥan orekh, Tzafun, Barekh, Hallel, Nirtza.",
+    init: { cup: "on", wine: "off", water: "off", matzot: "on", mid: "on", afik: "off", karpas: "on", maror: "on", door: "off" },
+    steps: [
+      { id: "kadesh", t: "Kadesh: fill everyone's cup and make Kiddush. Everyone drinks most of the cup, reclining to the left: the first of the four cups.", cap: "Kadesh: Kiddush, the first cup", src: [PS(16, 5), PS(16, 9), PS(16, 11)], set: { wine: "on", cup: "up" } },
+      { id: "urhatz", t: "Urḥatz: wash the hands from a cup, without a berakha.", cap: "Urḥatz: wash, no berakha", src: [PS(16, 14)], set: { cup: "on", water: "on" } },
+      { id: "karpas", t: "Karpas: dip a little vegetable, less than a kezayit, in salt water or vinegar. Say borei peri ha-adama, meaning it for the maror too. No need to recline.", cap: "Karpas", src: [PS(16, 15)], set: { water: "off", karpas: "up" } },
+      { id: "yahatz", t: "Yaḥatz: break the middle matza. Wrap the larger piece for the afikoman and put it away; the smaller goes back between the two whole matzot.", cap: "Yaḥatz: break the middle matza", src: [PS(16, 16)], set: { karpas: "off", mid: "dim", afik: "on" } },
+      { id: "magid", t: "Magid: lift the matzot for Ha laḥma anya, take the plate away, pour the second cup and tell the story, from Ma nishtana to the first part of Hallel. Drink the second cup.", cap: "Magid: tell the story", src: [PS(16, 17), PS(16, 18), PS(16, 21)], set: { matzot: "up", wine: "on" } },
+      { id: "rahtza", t: "Raḥtza: wash the hands again, now with the berakha al netilat yadayim.", cap: "Raḥtza: wash, with the berakha", src: [PS(16, 26)], set: { matzot: "on", water: "on" } },
+      { id: "matza", t: "Motzi, Matza: hold all three matzot and say ha-motzi; put down the bottom one and say al akhilat matza. Eat a kezayit from the top and one from the middle together, reclining.", cap: "Motzi, Matza", src: [PS(16, 26), PS(16, 23)], set: { water: "off", matzot: "up" } },
+      { id: "maror", t: "Maror: touch a kezayit of maror (lettuce is best) to the ḥaroset and shake it off. Say al akhilat maror and eat.", cap: "Maror", src: [PS(16, 27)], set: { matzot: "on", maror: "up" } },
+      { id: "korekh", t: "Korekh: a kezayit of maror in a kezayit of matza, dipped in ḥaroset. Say zekher le-Mikdash ke-Hillel and eat it reclining. Don't talk between the matza's berakha and korekh.", cap: "Korekh: Hillel's sandwich", src: [PS(16, 28)], set: { maror: "off" } },
+      { id: "shulhan", t: "Shulḥan orekh: the festive meal. Most Sephardim and all Ashkenazim eat no roasted meat tonight.", cap: "Shulḥan orekh: the meal", src: [PS(16, 32)] },
+      { id: "tzafun", t: "Tzafun: eat a kezayit of the afikoman, still wanting to eat, in one place, before midnight if you can. After it, only water.", cap: "Tzafun: the afikoman", src: [PS(16, 33), PS(16, 31)], set: { afik: "up" } },
+      { id: "barekh", t: "Barekh: fill the third cup, say Birkat ha-mazon over it, and drink.", cap: "Barekh: the third cup", src: [PS(16, 6)], set: { afik: "off", cup: "up" } },
+      { id: "hallel", t: "Hallel: pour the fourth cup. Say Shefokh ḥamatkha (some open the door), the rest of Hallel and the Great Hallel. Drink the fourth cup, then say al ha-gefen.", cap: "Hallel: the fourth cup", src: [PS(16, 35)], set: { door: "on" } },
+      { id: "nirtza", t: "Nirtza: the songs. Some drink the fourth cup only after a few of them; keep your family's custom.", cap: "Nirtza", src: [PS(16, 35)], set: { cup: "on", wine: "off" } }
+    ],
+    bless: [
+      B("בּוֹרֵא פְּרִי הָאֲדָמָה.", "borei peri ha-adama.", "Who creates the fruit of the earth.", [PS(16, 15)], "Over the karpas"),
+      BM("עַל נְטִילַת יָדָיִם.", "al netilat yadayim.", "concerning the washing of the hands.", [PS(16, 26)], "Raḥtza"),
+      B("הַמּוֹצִיא לֶחֶם מִן הָאָרֶץ.", "ha-motzi leḥem min ha-aretz.", "Who brings forth bread from the earth.", [PS(16, 26)], "Holding all three matzot"),
+      BM("עַל אֲכִילַת מַצָּה.", "al akhilat matza.", "concerning the eating of matza.", [PS(16, 26)], "The bottom matza put down"),
+      BM("עַל אֲכִילַת מָרוֹר.", "al akhilat maror.", "concerning the eating of maror.", [PS(16, 27)])
+    ],
+    nusach: "Kiddush, the Hagada and Hallel are in your Hagada. The berakhot here are in the Edot Ha-mizraḥ wording.",
+    before: [
+      ["The plate", "Three matzot, covered during Kiddush, with the foods of the Seder plate; how to arrange it.", [PS(16, 3), PS(16, 4)]],
+      ["Reclining", "Lean to the left, even if you are left-handed, for the matza, korekh, the afikoman and the four cups.", [PS(16, 10), PS(16, 11)]],
+      ["The cups", "A cup of at least a revi’it (75 ml); drink at least most of it.", [PS(16, 8), PS(16, 9)]],
+      ["By midnight", "Eat the matza and the maror before midnight, and if you can, the afikoman too.", [PS(16, 31)]],
+      ["Hard to eat matza?", "What to do if eating all that matza is hard.", [PS(16, 29)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, puts a kezayit of maror at about 27 g of lettuce, from the part that grew above the ground. For korekh the kezayit of matza is taken from the third matza. One reclines for the matza, korekh, the afikoman and the four cups, and three kezeitim of matza in all are the obligation.",
+      links: [["Maror, korekh, the meal and tzafun", HY(1939)], ["How much matza", HY(1941)], ["Reclining", HY(4711)]] } },
+
+  { id: "omer", name: "Counting the Omer", eyebrow: "How to count the Omer", ch: ["05-02"],
+    intro: "Forty-nine days from the second night of Pesaḥ to Shavu’ot, counted each night in days and in weeks.",
+    init: { moon: "off", w1: "dim", w2: "dim", w3: "dim", w4: "dim", w5: "dim", w6: "dim", w7: "dim" },
+    steps: [
+      { id: "night", t: "Count at night, from the second night of Pesaḥ (the 16th of Nisan). Best at the start of the night, after Ma’ariv.", cap: "At night", src: [ZM(2, 5)], set: { moon: "on" } },
+      { id: "stand", t: "Stand, say the berakha, and count.", cap: "Stand, say the berakha", src: [ZM(2, 3)], set: { w1: "on" } },
+      { id: "count", t: "Count the days and the weeks: on the tenth night, “Today is ten days, which are one week and three days, of the Omer.”", cap: "Days and weeks", src: [ZM(2, 3)], set: { w2: "on" } },
+      { id: "missed", t: "Missed a whole day? Keep counting on the nights after, without the berakha, and hear it from the ḥazan.", cap: "A missed day: count on, no berakha", src: [ZM(2, 7)], set: { w3: "on", w4: "off" } },
+      { id: "doubt", t: "Not sure whether you counted? Go on counting with the berakha.", cap: "In doubt, count with the berakha", src: [ZM(2, 8)], set: { w4: "on", w5: "on", w6: "on", w7: "on" } }
+    ],
+    bless: [
+      BM("עַל סְפִירַת הָעֹמֶר.", "al sefirat ha-omer.", "concerning the counting of the Omer.", [ZM(2, 3)]),
+      { label: "On the seventh night, for example", text: true, he: "הַיּוֹם שִׁבְעָה יָמִים לָעֹמֶר, שֶׁהֵם שָׁבוּעַ אֶחָד.", tl: "Ha-yom shiv’a yamim la-omer, she-hem shavu’a eḥad.", tr: "Today is seven days of the Omer, which are one week.", src: [ZM(2, 3)] }
+    ],
+    nusach: "Some say la-omer, some ba-omer, before or after the weeks; every version fulfils the mitzva.",
+    before: [
+      ["Until when", "Until when you can count, and counting by day.", [ZM(2, 6)]],
+      ["Women", "Women and the Omer count.", [ZM(2, 9)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: one who forgot to count at night counts by day without the berakha and goes on counting with the berakha. One who missed a whole day goes on without the berakha. One who is unsure goes on with the berakha.",
+      links: [["Counting the Omer", HY(2486)], ["Unsure whether you counted", HY(1947)]] } }
+];
+
+const SUKKOT = [
+  { id: "sukka", name: "The sukka", eyebrow: "How to build and dwell in a sukka", ch: ["13-02", "13-03"],
+    intro: "A temporary home: walls of anything, a roof of sekhakh, and your meals inside it for the seven days.",
+    init: { walls: "off", sekhakh: "off", stars: "off", table: "off", lamp: "off" },
+    steps: [
+      { id: "walls", t: "Put up the walls. Any material will do; three walls are enough, four are better.", cap: "Walls", src: [SK(2, 6), SK(2, 7)], set: { walls: "on" } },
+      { id: "sky", t: "Build it under the open sky, not under a tree, a balcony above or a roof.", cap: "Under the open sky", src: [SK(2, 9)] },
+      { id: "sekhakh", t: "Cover it with sekhakh: plant material, cut from the ground, that is not a utensil. Branches, reeds or mats made for sekhakh.", cap: "Sekhakh", src: [SK(2, 2), SK(2, 4)], set: { sekhakh: "on" } },
+      { id: "shade", t: "Lay enough that the shade is more than the sun; it is best if stars show through it.", cap: "More shade than sun", src: [SK(2, 3)], set: { stars: "on" } },
+      { id: "first", t: "On the first night, after nightfall and before midnight, eat bread in the sukka: at least half a kebeitza, and more than a kebeitza is admirable. Leishev ba-sukka is said in Kiddush.", cap: "The first night: bread in the sukka", src: [SK(3, 3), FE(2, 5)], set: { table: "on", lamp: "on" } },
+      { id: "week", t: "All week, eat your meals in the sukka. Say leishev ba-sukka when you eat a meal there.", cap: "Seven days: meals in the sukka", src: [SK(3, 4), SK(3, 5)] }
+    ],
+    bless: [BM("לֵישֵׁב בַּסֻּכָּה.", "leishev ba-sukka.", "to dwell in the sukka.", [SK(3, 5)])],
+    nusach: "Sephardim say it over a little more than a kebeitza of bread, or over other grain food eaten as a meal; Ashkenazim over smaller amounts too.",
+    before: [
+      ["Not well, or it rains?", "Who is exempt: one who is ill or uncomfortable in the sukka.", [SK(3, 8), SK(3, 9)]],
+      ["Decorations", "Decorations and what hangs under the sekhakh.", [SK(2, 10), SK(2, 15)]],
+      ["Sleeping", "Sleeping in the sukka.", [SK(3, 7), SK(3, 10)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, says leishev ba-sukka over a kebeitza of bread, about 54 g; over cake only when one eats a meal's worth. It is said before sitting down. One who sits in the sukka when exempt, as in the rain, does not say it.",
+      links: [["Eating in the sukka", HY(2722)], ["The first night", HY(2720)]] } },
+
+  { id: "lulav", name: "The four species", eyebrow: "How to take the lulav", ch: ["13-05"],
+    intro: "The lulav, three hadasim and two aravot bundled together, and the etrog beside them, taken and shaken each day of Sukkot but Shabbat.",
+    init: { bundle: "on", etrog: "on" },
+    steps: [
+      { id: "bind", t: "Bind the lulav with three hadasim and two aravot, its spine a tefaḥ above them. The etrog is not bound with them.", cap: "Bind the lulav", src: [SK(5, 2)] },
+      { id: "when", t: "Take them by day, from sunrise. The custom is just before Hallel.", cap: "By day, before Hallel", src: [SK(5, 1), SK(5, 3)] },
+      { id: "hold", t: "Stand. The lulav in your right hand, the etrog in your left, held as they grow; nothing between your hands and them. Hold the etrog upside down for now.", cap: "Lulav right, etrog upside down", src: [SK(5, 3)], set: { etrog: "flip" } },
+      { id: "bless", t: "Say al netilat lulav; on the first day add she-heḥeyanu.", cap: "Al netilat lulav", src: [SK(5, 3)] },
+      { id: "turn", t: "Turn the etrog the right way up and hold it next to the lulav.", cap: "Turn the etrog", src: [SK(5, 3)], set: { etrog: "on" } },
+      { id: "shake", t: "Shake toward each direction three times, out and back, the tip always up: Sephardim follow the Arizal, south, north, east, up, down, west.", cap: "Shake in six directions", src: [SK(5, 4)], set: { bundle: "shake" } },
+      { id: "hallel", t: "Shake again in Hallel, at Hodu and at Ana Adonai hoshi’a na.", cap: "Again in Hallel", src: [SK(5, 5)], set: { bundle: "on" } }
+    ],
+    bless: [BM("עַל נְטִילַת לוּלָב.", "al netilat lulav.", "concerning the taking of the lulav.", [SK(5, 3)]), SHE([SK(5, 3)], "The first day")],
+    nusach: "The berakhot are in the Edot Ha-mizraḥ wording.",
+    before: [
+      ["Kosher species", "What makes each of the four species unfit.", [SK(4, 4), SK(4, 5), SK(4, 8), SK(4, 9), SK(4, 11)]],
+      ["Women and children", "Women and children and the four species.", [SK(5, 6)]],
+      ["Hoshanot", "Circling with the lulav each day.", [SK(5, 10)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, has the species waved to the four directions and up and down, each time out from the chest and back, and when waving down the lulav is not turned over.",
+      links: [["Some laws of the four species", HY(2723)]] } }
+];
+
+const AWE = [
+  { id: "shofar", name: "The shofar", eyebrow: "How the shofar is blown", ch: ["15-04"],
+    intro: "On Rosh Ha-shana the mitzva is to hear the shofar: thirty blasts before Musaf, a hundred by the end.",
+    init: { tk: "dim", sh: "dim", tr: "dim" },
+    steps: [
+      { id: "bless", t: "The one who blows says lishmo’a kol shofar and she-heḥeyanu. Sephardim say she-heḥeyanu on the first day only.", cap: "The berakhot", src: [YN(4, 5)] },
+      { id: "intent", t: "Listen with the intent to fulfil the mitzva, and hear each blast from start to end.", cap: "Listen, with intent", src: [YN(4, 5), YN(4, 7)] },
+      { id: "tashrat", t: "Three times tashrat: teki’a, shevarim-teru’a, teki’a.", cap: "Teki’a, shevarim-teru’a, teki’a", src: [YN(4, 2)], set: { tk: "go", sh: "go", tr: "go" } },
+      { id: "tashat", t: "Three times tashat: teki’a, shevarim, teki’a.", cap: "Teki’a, shevarim, teki’a", src: [YN(4, 2)], set: { tr: "dim" } },
+      { id: "tarat", t: "Three times tarat: teki’a, teru’a, teki’a. Thirty blasts in all.", cap: "Teki’a, teru’a, teki’a", src: [YN(4, 2)], set: { sh: "dim", tr: "go" } },
+      { id: "silent", t: "No talking until all the blasts are done, those in Musaf too; the blasts bring the count to a hundred.", cap: "Silence, to a hundred", src: [YN(4, 7), YN(4, 4)], set: { tk: "on", sh: "on", tr: "on" } }
+    ],
+    bless: [BM("לִשְׁמֹעַ קוֹל שׁוֹפָר.", "lishmo’a kol shofar.", "to hear the sound of the shofar.", [YN(4, 5)]), SHE([YN(4, 5)], "Sephardim: the first day only")],
+    nusach: "The berakhot are in the Edot Ha-mizraḥ wording.",
+    before: [
+      ["Teki’a", "One long, smooth sound, as long as the teru’a of its set.", [YN(4, 12)]],
+      ["Shevarim", "Three medium blasts, like sighs.", [YN(4, 11)]],
+      ["Teru’a", "Nine short, broken sounds, like sobbing.", [YN(4, 11)]],
+      ["When", "By day; on Shabbat the shofar is not blown.", [YN(4, 6), YN(4, 10)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: by the Torah nine blasts would be enough; thirty are blown to remove every doubt. One may not talk between the sets. The mitzva can be fulfilled all day, from sunrise to sunset, and Sephardim say she-heḥeyanu only on the first day, which covers the second.",
+      links: [["Blowing the shofar", HY(2727)], ["Shofar blowing", HY(4816)]] } },
+
+  { id: "simanim", name: "The simanim", eyebrow: "The symbolic foods of Rosh Ha-shana", ch: ["15-03"],
+    intro: "Foods whose names or nature speak of a good year, each with a short prayer, at the Rosh Ha-shana meal.",
+    init: { halla: "on", honey: "on", dates: "on", apple: "on", pom: "on" },
+    steps: [
+      { id: "bread", t: "After Kiddush, wash and say ha-motzi over the ḥalla; many dip it in honey.", cap: "Ha-motzi, ḥalla in honey", src: [YN(3, 13)], set: { halla: "up" } },
+      { id: "dates", t: "Begin with the dates: say borei peri ha-etz over them, eat a little, then say the Yehi ratzon.", cap: "Dates first, ha-etz", src: [YN(3, 13)], set: { halla: "on", dates: "up" } },
+      { id: "each", t: "Then each food with its Yehi ratzon: one person says it aloud, everyone answers amen and eats. Leek, black-eyed peas, beet, pumpkin, apple in honey, pomegranate, the head of a fish.", cap: "Each with its Yehi ratzon", src: [YN(3, 12), YN(3, 13)], set: { dates: "on", apple: "up" } },
+      { id: "pray", t: "The foods are a prompt to pray and to return to God.", cap: "A prompt to pray", src: [YN(3, 12)], set: { apple: "on", pom: "up" } }
+    ],
+    bless: [
+      B("בּוֹרֵא פְּרִי הָעֵץ.", "borei peri ha-etz.", "Who creates the fruit of the tree.", [YN(3, 13)], "Over the dates; it covers the other fruit"),
+      { label: "Over the dates", text: true, he: "יְהִי רָצוֹן מִלְּפָנֶיךָ ה' אֱלֹהֵינוּ וֵאלֹהֵי אֲבוֹתֵינוּ שֶׁיִּתַּמּוּ אוֹיְבֵינוּ.", tl: "Yehi ratzon mi-lefanekha Adonai Eloheinu ve-Elohei avoteinu she-yitammu oyeveinu.", tr: "May it be Your will, Lord our God and God of our fathers, that our enemies come to an end.", src: [YN(3, 12)] }
+    ],
+    nusach: "Each community has its own list of foods and wording of the prayers; your maḥzor has them.",
+    before: [
+      ["Only the first night?", "Some eat the simanim on the first night only, many on both nights.", [YN(3, 13)]],
+      ["More customs", "Other symbolic customs of the day.", [YN(3, 14)]]
+    ] },
+
+  { id: "kippur", name: "Yom Kippur", eyebrow: "How Yom Kippur begins and ends", ch: ["15-07", "15-09"],
+    intro: "A full day without food or drink, washing, anointing, leather shoes or marital relations, from before sunset to nightfall.",
+    init: { flames: "off", shoes: "on", gates: "on", shofar: "off" },
+    steps: [
+      { id: "eat", t: "On Erev Yom Kippur eat well, above all at the last meal before the fast.", cap: "Eat well before", src: [YN(5, 9)] },
+      { id: "light", t: "Light candles in honour of the day, with the berakha lehadlik ner shel Yom Ha-kippurim.", cap: "Light the candles", src: [YN(7, 9)], set: { flames: "on" } },
+      { id: "accept", t: "Take on the day before sunset. Women usually take it on with the lighting and say she-heḥeyanu then; in the synagogue it is said with Kol Nidrei.", cap: "She-heḥeyanu: the day begins", src: [YN(7, 9), YN(7, 10)] },
+      { id: "shoes", t: "Take off leather shoes. From now: no eating or drinking, washing, anointing, leather shoes or marital relations.", cap: "Leather shoes off", src: [YN(9, 1), YN(9, 5)], set: { shoes: "off" } },
+      { id: "kolnidrei", t: "Kol Nidrei, then Ma’ariv. Vidui is said in every Amida of the day.", cap: "Kol Nidrei", src: [YN(7, 10), YN(7, 5)] },
+      { id: "neila", t: "Ne’ila closes the day. At its end, the declarations of faith and the shofar.", cap: "Ne’ila and the shofar", src: [YN(7, 17), YN(7, 18)], set: { gates: "dim", shofar: "on" } },
+      { id: "havdala", t: "After nightfall, Ma’ariv, then Havdala over wine and a flame that burned all through the day, without spices. Only then eat.", cap: "Havdala, then eat", src: [YN(7, 19), YN(7, 20)], set: { flames: "on", shoes: "on" } }
+    ],
+    bless: [
+      BM("לְהַדְלִיק נֵר שֶׁל יוֹם הַכִּפּוּרִים.", "lehadlik ner shel Yom Ha-kippurim.", "to light the lights of Yom Kippur.", [YN(7, 9)]),
+      SHE([YN(7, 9)], "After lighting")
+    ],
+    nusach: "On Shabbat the berakha ends lehadlik ner shel Shabbat ve-shel Yom Ha-kippurim.",
+    before: [
+      ["Ill, pregnant or nursing?", "Who must eat, and how: small amounts at intervals.", [YN(8, 2), YN(8, 3), YN(8, 5), YN(8, 8)]],
+      ["Children", "Children and the fast.", [YN(9, 8)]],
+      ["Before the day", "Asking forgiveness, and the annulment of vows.", [YN(5, 5), YN(5, 11)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, has the berakha before lighting; then the leather shoes come off, and only then she-heḥeyanu, since with it the day is taken on. The five deprivations begin before sunset.",
+      links: [["Erev Yom Kippur", HY(5410)], ["Some laws of Yom Kippur", HY(2726)]] } }
+];
+
+const PURIM = [
+  { id: "megilla", name: "The Megilla", eyebrow: "How to hear the Megilla", ch: ["05-15"],
+    intro: "The Megilla is read at night and again by day, from a kosher scroll, and every word must be heard.",
+    init: { scroll: "dim", sons: "dim" },
+    steps: [
+      { id: "when", t: "Hear it at night, after Ma’ariv, and again by day, after Shaḥarit. The day reading matters more. Don't eat beforehand.", cap: "Night and day", src: [ZM(15, 6)] },
+      { id: "bless", t: "Before the night reading, three berakhot: al mikra megilla, she-asa nisim, she-heḥeyanu. Sephardim don't repeat she-heḥeyanu by day.", cap: "Three berakhot", src: [ZM(15, 12)], set: { scroll: "on" } },
+      { id: "every", t: "Hear every word, from the scroll itself.", cap: "Every word", src: [ZM(15, 10), ZM(15, 11)] },
+      { id: "sons", t: "The ten sons of Haman are read in one breath.", cap: "Haman's sons, in one breath", src: [ZM(15, 13)], set: { sons: "on" } },
+      { id: "harav", t: "Roll the scroll back up; with ten present, say Ha-rav et rivenu.", cap: "Ha-rav et rivenu", src: [ZM(15, 12)], set: { scroll: "dim", sons: "dim" } }
+    ],
+    bless: [
+      BM("עַל מִקְרָא מְגִלָּה.", "al mikra megilla.", "concerning the reading of the Megilla.", [ZM(15, 12)]),
+      B("שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה.", "she-asa nisim la-avoteinu ba-yamim ha-hem ba-zeman ha-zeh.", "Who performed miracles for our ancestors in those days, at this time.", [ZM(15, 12)]),
+      SHE([ZM(15, 12)], "Have the day's other mitzvot in mind")
+    ],
+    nusach: "The berakhot are in the Edot Ha-mizraḥ wording.",
+    before: [
+      ["Women", "Women hear the Megilla too.", [ZM(15, 7)]],
+      ["Walled cities", "In Jerusalem Purim is a day later.", [ZM(15, 4), ZM(17, 2)]],
+      ["The scroll", "What makes a Megilla kosher.", [ZM(15, 9)]]
+    ] },
+
+  { id: "purimday", name: "The day of Purim", eyebrow: "The mitzvot of Purim day", ch: ["05-16"],
+    intro: "Gifts to the poor, food to a friend, and a festive meal, all by day.",
+    init: { coins: "off", manot: "off", meal: "off" },
+    steps: [
+      { id: "gifts", t: "Matanot la-evyonim: give at least one gift each to two poor people, money or food, enough for a simple meal.", cap: "Two gifts to two poor people", src: [ZM(16, 3)], set: { coins: "on" } },
+      { id: "manot", t: "Mishlo’aḥ manot: send two kinds of food to one friend.", cap: "Two foods to a friend", src: [ZM(16, 4), ZM(16, 5)], set: { manot: "on" } },
+      { id: "day", t: "Both by day, on Purim itself.", cap: "By day", src: [ZM(16, 7)] },
+      { id: "more", t: "Better to spend more on the poor than on mishlo’aḥ manot and the meal together.", cap: "More for the poor", src: [ZM(16, 8)], set: { coins: "up" } },
+      { id: "seuda", t: "The se’uda: a festive meal by day, with bread, meat if you can, and wine. Most begin after Minḥa, early enough to eat most of it in daylight.", cap: "The se’uda", src: [ZM(16, 9), ZM(16, 13)], set: { coins: "on", meal: "on" } }
+    ],
+    before: [
+      ["Who", "Who must give mishlo’aḥ manot and matanot la-evyonim.", [ZM(16, 6)]],
+      ["Drinking", "The mitzva to drink, and its limits.", [ZM(16, 10), ZM(16, 11)]],
+      ["Costumes", "Costumes on Purim.", [ZM(16, 16)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: mishlo’aḥ manot is two different foods, or a food and a drink, to one person, who must know who sent them; clothes don't count. Gifts to the poor may be money, and may be given anonymously.",
+      links: [["Mishlo’aḥ manot", HY(1899)], ["Matanot la-evyonim", HY(1900)]] } }
+];
+
+const YOMTOV = [
+  { id: "ytcandles", name: "Yom Tov lights and Kiddush", eyebrow: "How to light for Yom Tov", ch: ["12-02"],
+    intro: "As on Shabbat, lights in honour of the festival, and Kiddush over wine.",
+    init: { flames: "off", match: "off", cup: "on" },
+    steps: [
+      { id: "time", t: "Light before sunset, at the time on your calendar. On the second day, and the second day of Rosh Ha-shana, light only after nightfall, from a flame already burning.", cap: "Before sunset", src: [FE(2, 2)] },
+      { id: "bless", t: "On Yom Tov, say the berakha first, then light.", cap: "The berakha first", src: [FE(2, 2)], set: { match: "on" } },
+      { id: "light", t: "Light at least two. Don't blow the match out: put it down to burn out by itself.", cap: "Light; put the match down", src: [FE(2, 2)], set: { flames: "on", match: "dim" } },
+      { id: "kiddush", t: "Kiddush: ha-gefen, the berakha of the day, ending mekaddesh Yisrael ve-ha-zemanim, then she-heḥeyanu (except on the seventh day of Pesaḥ).", cap: "Kiddush", src: [FE(2, 5)], set: { match: "off", cup: "up" } }
+    ],
+    bless: [
+      BM("לְהַדְלִיק נֵר שֶׁל יוֹם טוֹב.", "lehadlik ner shel Yom Tov.", "to light the lights of Yom Tov.", [FE(2, 2)]),
+      SHE([FE(2, 5)], "At Kiddush")
+    ],
+    nusach: "When Yom Tov falls on Shabbat: lehadlik ner shel Shabbat ve-shel Yom Tov.",
+    before: [
+      ["Fire on Yom Tov", "A flame may be moved but not newly made.", [FE(5, 1), FE(5, 3)]],
+      ["Havdala", "Havdala at the end of Yom Tov.", [FE(2, 11)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, says the berakha lehadlik ner shel Yom Tov over the lights and prefers she-heḥeyanu not be added when lighting.",
+      links: [["Lighting for Yom Tov", HY(1998)]] } },
+
+  { id: "eruv", name: "Eruv tavshilin", eyebrow: "How to make an eruv tavshilin", ch: ["12-08"],
+    intro: "When Yom Tov runs into Shabbat, food set aside before Yom Tov lets you cook on Yom Tov for Shabbat.",
+    init: { food: "off", shabbat: "off" },
+    steps: [
+      { id: "when", t: "On the day before a Yom Tov that runs into Shabbat.", cap: "The day before Yom Tov", src: [FE(8, 1)] },
+      { id: "food", t: "Take a cooked food that is eaten with bread (a hard-boiled egg is common), at least a kezayit, and preferably a kebeitza of bread too.", cap: "An egg and bread", src: [FE(8, 2)], set: { food: "on" } },
+      { id: "bless", t: "Holding them, say al mitzvat eruv.", cap: "Al mitzvat eruv", src: [FE(8, 3)], set: { food: "up" } },
+      { id: "declare", t: "Then say the declaration, in Aramaic or in your own language.", cap: "The declaration", src: [FE(8, 3)] },
+      { id: "keep", t: "Keep them until Shabbat; many eat them at a Shabbat meal. Cooking for Shabbat should be done early enough on Friday.", cap: "Keep them for Shabbat", src: [FE(8, 2), FE(8, 1)], set: { food: "on", shabbat: "on" } }
+    ],
+    bless: [
+      BM("עַל מִצְוַת עֵרוּב.", "al mitzvat eruv.", "concerning the mitzva of eruv.", [FE(8, 3)]),
+      { label: "The declaration", text: true, he: "בְּדֵין עֵרוּבָא יְהֵא שָׁרֵא לָנָא לַאֲפוּיֵי וּלְבַשּׁוּלֵי וּלְאַטְמוּנֵי וּלְאַדְלוּקֵי שְׁרָגָא וּלְמֶעְבַּד כָּל צָרְכָּנָא מִיּוֹמָא טָבָא לְשַׁבְּתָא.",
+        tl: "Be-dein eruva yehei sharei lana la-afuyei u-levashulei u-le-atmunei u-le-adlukei shraga u-lme’bad kol tzorkana mi-yoma tava le-shabbeta.",
+        tr: "With this eruv it shall be permitted to us to bake, cook, keep food hot, light a flame and do all we need on Yom Tov for Shabbat.", src: [FE(8, 3)] }
+    ],
+    nusach: "The declaration is in the siddur in Aramaic; Peninei Halakha gives it in English too.",
+    before: [
+      ["Forgot?", "The local rabbi's eruv, and what to do without one.", [FE(8, 4), FE(8, 5)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: the custom is bread of about 54 g and a hard-boiled egg, with the berakha and then the declaration; they are kept and eaten on Shabbat. One who forgot may rely on the local rabbi's eruv.",
+      links: [["The eruv tavshilin", HY(2181)]] } }
+];
+
+const GUIDES = [
+  { id: "shabbat", name: "Shabbat", he: "שבת", vol: SH, rites: RITES },
+  { id: "pesah", name: "Pesaḥ", he: "פסח", vol: "04", cal: ["pesach", "omer"], rites: PESAH },
+  { id: "sukkot", name: "Sukkot", he: "סוכות", vol: "13", cal: ["sukkot", "hoshana-rabba", "shemini-atzeret"], rites: SUKKOT },
+  { id: "awe", name: "Rosh Ha-shana and Yom Kippur", he: "ימים נוראים", vol: "15", cal: ["elul", "rosh-hashana", "ten-days", "yom-kippur"], rites: AWE },
+  { id: "purim", name: "Purim", he: "פורים", vol: "05", cal: ["adar", "taanit-esther", "purim"], rites: PURIM },
+  { id: "yomtov", name: "Yom Tov", he: "יום טוב", vol: "12", cal: ["pesach", "shavuot", "rosh-hashana", "sukkot", "shemini-atzeret"], rites: YOMTOV }
+];
 
 const MARK = "Steps marked † are the usual practice; the sections linked here don't spell them out.";
 const FOOT = "A short guide drawn from Peninei Halakha, not Rabbi Melamed's own words. Tap a section to read him.";
