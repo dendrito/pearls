@@ -925,3 +925,13 @@ details.chmore>summary{padding:8px 0}
 .fnpanel li.flash,.fnpanel div.flash{background:var(--ink-2)}
 .reader sup{cursor:pointer}
 .fnpanel{font-size:14px;color:var(--mist)}
+/* 2.8.x compact chapter header: Listen, language, Continue, icons and More share one row; the rest folds away */
+.chacts{row-gap:6px}
+.chcont{height:34px;font-size:13px}
+.chmorebtn{margin-left:auto;background:none;border:0;color:var(--gold-2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:6px 2px}
+.chmorebtn::after{content:"";display:inline-block;width:5px;height:5px;margin-left:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.chmorebtn[aria-expanded="true"]::after{transform:translateY(1px) rotate(-135deg)}
+.chhead .chmorebtn{color:var(--on-tint-c)}
+.chmore-in{padding:2px 0 4px}
+.chmore-in[hidden]{display:none}
+details.lightfold>summary{padding:8px 0}
