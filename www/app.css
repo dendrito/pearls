@@ -743,3 +743,49 @@ body.has-mini .reppill{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + en
 /* audit 3: the small caps line on the Daily Pearl's tinted card takes the full ink of the tint (it was 64% of it, 2.8 to 3.0:1 in Riso and Sunlit) */
 .daily.tint .eyebrow{color:var(--on-tint-c)}
 
+
+/* 2.9 How to light the ḥanukiya (light.js): a night picker over the drawing, the steps with their sections, the berakhot */
+.lightcard{display:flex;flex-direction:column;gap:14px}
+.lc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lc-art{position:relative;height:clamp(170px,48vw,250px);border-radius:var(--r);overflow:hidden;isolation:isolate;background:var(--c1)}
+.cv .hb{fill:var(--c3)}.cv .hbt{fill:var(--cv-ink,#f4eee2);font-family:var(--f-body);font-size:4.6px;font-weight:700}
+.lc-cap{margin:0;font-family:var(--f-display);font-size:19px;line-height:1.25;min-height:2.5em}
+.lc-ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.lc-nl{flex:0 0 100%;font-family:var(--f-label);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.lc-nights{flex:1 1 100%}
+.lc-nights button{min-width:0;flex:1 1 0;padding:0;font-size:15px}
+.lc-play svg{width:18px;height:18px}
+.lc-steps{margin:0;padding:0;list-style:none;counter-reset:lc;display:flex;flex-direction:column;gap:6px}
+.lc-steps li{counter-increment:lc;display:grid;grid-template-columns:28px 1fr;gap:6px 10px;align-items:start;padding:8px 10px;border-radius:var(--r);border:1px solid transparent}
+.lc-steps li::before{content:counter(lc);grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--ink);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--mist)}
+.lc-steps li.now{border-color:var(--gold);background:var(--chip-on-bg)}
+.lc-steps li.now::before{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.lc-tx{line-height:1.45}
+.lc-srcs{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+.lc-src{height:30px;padding:0 10px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--ink);color:var(--mist);font-size:12.5px;font-weight:600;cursor:pointer}
+.lc-note,.lc-foot,.lc-tonight{margin:0;font-size:13.5px;line-height:1.5;color:var(--mist)}
+.lc-foot{font-size:12.5px;color:var(--dim)}
+.lightcard h3{margin:0 0 4px;font-size:17px}
+.lc-bless{display:flex;flex-direction:column;gap:8px}
+.lc-b{border-top:1px solid var(--hair,var(--line));padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.lc-b.off{opacity:.55}
+.lc-bn{display:flex;gap:8px;align-items:center}
+.lc-bn b{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px}
+.lc-only{font-family:var(--f-body);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-2)}
+.lc-he{margin:0;font-family:var(--f-heb);font-size:21px;line-height:1.75}
+.lc-tl{margin:0;font-size:14.5px;line-height:1.45}
+.lc-tr{margin:0;font-size:14px;line-height:1.45;color:var(--mist)}
+details.lc-before{border-top:1px solid var(--hair,var(--line));border-bottom:1px solid var(--hair,var(--line))}
+details.lc-before>summary{cursor:pointer;padding:10px 0;font-weight:600}
+.lc-before dl{margin:0 0 12px;display:flex;flex-direction:column;gap:10px}
+.lc-before dt{font-weight:700;font-size:14px}.lc-before dd{margin:2px 0 0;font-size:14px;line-height:1.5}
+.lc-ovadia{border-left:3px solid var(--gold);padding-left:12px}
+.lc-ovadia p{margin:0 0 8px;font-size:14px;line-height:1.5}
+.lc-hy{display:flex;flex-wrap:wrap;gap:6px}
+details.lightfold{border-bottom:1px solid var(--hair,var(--line))}
+details.lightfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 0;font-weight:600}
+details.lightfold>summary::-webkit-details-marker{display:none}
+details.lightfold>summary .more{margin-left:auto;color:var(--gold-2);font-size:13.5px}
+details.lightfold[open]>summary .more{opacity:.6}
+details.lightfold>.lightcard{margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){.lc-art .cv *{animation:none!important}}

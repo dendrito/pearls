@@ -1535,6 +1535,7 @@ function vHome() {
   <div class="view">
     ${homeLang()}
     ${posterCard(greet, hero)}
+    ${CAL_NOW.some(o => o.id === "hanuka") ? lightCard() : ""}
     ${offlineCard()}
     ${jumpBack(readHere, resumeList, recs)}
     ${shabbatPrintCard()}
@@ -1563,6 +1564,33 @@ function festArt(c, v) {
   const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const animate = lit > 0 && !still && (PREVIEW || !window.PEARLS_LIT_PLAYED); if (animate) window.PEARLS_LIT_PLAYED = true;
   return (window.PEARLS_COVERS && PEARLS_COVERS.scene(c.id, { lit, animate })) || coverArt(v);
+}
+/* 2.9 How to light the ḥanukiya (light.js): Home before and during Ḥanuka, a fold in the Ḥanuka chapters, and #light.
+   The night shown starts at tonight's during Ḥanuka (else the first); the card speaks the reading language where it has it. */
+const LIGHT_CH = ["05-11", "05-12", "05-13"];
+let lightNight = null;
+function lightCtx(animate) {
+  const h = CAL.find(o => o.id === "hanuka");
+  if (lightNight == null) lightNight = h && h.start <= 1 && h.end >= 0 ? Math.max(1, Math.min(8, 2 - h.start)) : 1;
+  const L = langPref(), lang = isXl(L) ? L : isPaired() && isXl(pairLang()) ? pairLang() : "en", t = BYID["05-12"];
+  const still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  return { night: lightNight, lang, animate: animate && !still, still, R, esc, ext: I.ext, play: I.play, vol: R(t.vol.short), style: coverStyle(t.vol),
+    svg: (n, o) => (window.PEARLS_COVERS && PEARLS_COVERS.scene("hanuka", { ...o, lit: n })) || "",
+    src: (ch, sec, label, aria) => `<button class="lc-src" data-act="lightsrc" data-id="05-${ch}" data-sec="${sec}" aria-label="${esc(aria)}">${esc(label)}</button>` };
+}
+function lightCard() { return window.PEARLS_LIGHT && BYID["05-12"] ? PEARLS_LIGHT.html(lightCtx(false)) : ""; }
+function lightRedraw(b, animate) {   // a new night or "Show me": draw the card again and, when it moves, run its captions
+  const old = b.closest(".lightcard"); if (!old) return;
+  const c = lightCtx(animate), tmp = document.createElement("div"); tmp.innerHTML = PEARLS_LIGHT.html(c);
+  const card = tmp.firstElementChild, wasOpen = old.querySelector(".lc-before") && old.querySelector(".lc-before").open;
+  if (wasOpen) card.querySelector(".lc-before").open = true;
+  old.replaceWith(card);
+  if (c.animate) PEARLS_LIGHT.run(card, c); else PEARLS_LIGHT.stop();
+  const f = card.querySelector(b.dataset.act === "lightnight" ? `[data-act="lightnight"][data-n="${lightNight}"]` : ".lc-play"); if (f) f.focus({ preventScroll: true });
+}
+function vLight() {
+  setTop("How to light"); setTab("home");
+  view.innerHTML = `<div class="view">${lightCard() || `<p class="note">Not available in this version.</p>`}</div>`;
 }
 /* 2.8 the poster at the top of Home: what's coming on the calendar, else the chapter Pearls recommends, drawn with its book's art */
 function posterCard(greet, hero) {
@@ -2021,6 +2049,7 @@ function vChapter(id) {
           <a class="tool" href="https://meldar.pages.dev/?explain=${encodeURIComponent(sefRef(t, null))}&title=${encodeURIComponent(t.title)}" target="_blank" rel="noopener">${I.ext}<span>Explain it back in Meldar</span></a>
           ${t.vol.book === "19" ? `<a class="tool" href="https://meldar.pages.dev/?view=giyur" target="_blank" rel="noopener">${I.ext}<span>Meldar Giyur track</span></a>` : ""}</div>` : ""}</div></details>
     </div>
+    ${LIGHT_CH.includes(t.id) && window.PEARLS_LIGHT ? `<details class="lightfold"><summary><span>How to light, night by night</span><span class="more">Open</span></summary>${lightCard()}</details>` : ""}
     <button class="langfab" data-act="langsheet" data-id="${t.id}" aria-label="Language: ${READ_LABEL[state.prefs.read || "en"] || "English"}. Change">${I.lang}<b>${langShort()}</b></button>
     <button class="nowbar" id="nowbar" data-act="tonowsec" hidden>${I.play}<span>Playing now · <span data-n></span></span><span class="go">Go there</span></button>
     ${t.sectionTitles.length > 1 ? `<nav class="toc secchips" aria-label="Sections in this chapter">${(xlOf(t) ? XL.ch[t.id][xlOf(t)].s : t.sectionTitles).map((s, i) => `<button data-sec="${i + 1}"><span>${i + 1}</span>${xlOf(t) ? `<span lang="${xlOf(t)}">${esc(s)}</span>` : `<span>${esc(R(s))}</span>`}</button>`).join("")}</nav>` : ""}
@@ -3603,6 +3632,11 @@ document.addEventListener("click", e => {
     case "recsince": REC.setShowSince(!REC.state().showSince); render(); break;
     case "exportlog": copyText(JSON.stringify(studyLog(), null, 1)); break;
     case "resumeread": pendingSec = { id, sec: +b.dataset.sec }; go(`ch-${id}`); break;
+    case "lightnight": lightNight = +b.dataset.n; lightRedraw(b, true); break;
+    case "lightplay": lightRedraw(b, true); break;
+    case "lightsrc": { const sec = +b.dataset.sec;   // a section of the Ḥanuka chapters: scroll to it if it's this chapter, else open it there
+      if (location.hash === `#ch-${id}`) { const el = document.getElementById(`sec-${sec}`); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }
+      else goSection(id, sec); break; }
     case "jumpsec": { const el = document.getElementById(`sec-${b.dataset.sec}`); if (el) el.scrollIntoView({ behavior: "smooth" }); break; }
     case "opensaved": { const s = state.saved[+b.dataset.i]; go(`ch-${s.ch}`); setTimeout(() => { const el = document.getElementById(`sec-${s.sec}`); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 700); break; }
     case "notesaved": { const s = state.saved[+b.dataset.i];
@@ -3699,6 +3733,7 @@ function render() {
   else if (h === "missing") vMissing();
   else if (h === "calendar") vCalendar();
   else if (h === "daily") vDaily();
+  else if (h === "light") vLight();
   else if (h === "downloads") vDownloads();
   else vHome();
   window.scrollTo(0, 0); refreshPlaying(); tagHebrew(document.body);
