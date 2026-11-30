@@ -1776,10 +1776,27 @@ function alongCard() {
       <b>${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${n}${st ? `: ${esc(R(st))}` : ""}</span></div>
     <button class="btn line" data-act="readalong" data-id="${t.id}">${I.read}Read along</button></section>`;
 }
+/* sections view (prefs.secView): "all" scrolls the whole chapter (the default); "one" shows a single section at a time, chosen from the sections list */
+function secMode() { return state.prefs.secView === "one" ? "one" : "all"; }
+function secShow(n) {
+  const r = $("#reader"); if (!r) return; n = +n; window._secOne = n;
+  const all = r.querySelectorAll(":scope > section[id^='sec-']"); if (!all.length) return;
+  r.classList.toggle("one", secMode() === "one");
+  all.forEach(x => x.classList.toggle("secon", x.id === `sec-${n}`));
+  const pg = $(".secpager"); if (pg) { pg.hidden = secMode() !== "one"; const pv = pg.querySelector("[data-d='-1']"), nx = pg.querySelector("[data-d='1']"); pv.disabled = n <= 1; nx.disabled = n >= all.length; }
+  document.querySelectorAll(".seclist button").forEach(b => { const on = b.dataset.sec === String(n); b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+}
+function secEl(n) { const s = document.getElementById(`sec-${n}`); if (s && secMode() === "one") secShow(n); return s; }
+function secApplyMode() {   // after the sections arrive, or the switch is flipped
+  const r = $("#reader"); if (!r) return; const one = secMode() === "one";
+  r.classList.toggle("one", one); document.querySelectorAll(".secmode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.secmode === secMode())));
+  const pg = $(".secpager"); if (pg) pg.hidden = !one;
+  if (one) secShow(window._secOne || 1); else r.querySelectorAll(":scope > section.secon").forEach(x => x.classList.remove("secon"));
+}
 function goSection(id, sec) {   // open a chapter and bring section `sec` (1-based) into view once its text has loaded
   const t = BYID[id]; if (!t) return;
   go(`ch-${id}`);
-  let n = 0; const seek = () => { const s = $(`#sec-${sec}`); if (s) { s.scrollIntoView({ behavior: "smooth", block: "start" }); s.classList.add("flash"); setTimeout(() => s.classList.remove("flash"), 1600); } else if (n++ < 60) setTimeout(seek, 100); };
+  let n = 0; const seek = () => { const s = secEl(sec); if (s) { s.scrollIntoView({ behavior: "smooth", block: "start" }); s.classList.add("flash"); setTimeout(() => s.classList.remove("flash"), 1600); } else if (n++ < 60) setTimeout(seek, 100); };
   setTimeout(seek, 50);
 }
 function readAlong() {   // from the player: the chapter playing, at the section playing
@@ -1804,7 +1821,7 @@ function paintNowSec() {
   if (!s.classList.contains("nowsec")) {
     s.classList.add("nowsec");
     const prev = was && was.startsWith(t.id + ":") ? $(`#sec-${was.split(":")[1]}`) : null;
-    if (prev && prev !== s) { const rc = prev.getBoundingClientRect(); if (rc.bottom > 0 && rc.top < innerHeight) s.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    if (prev && prev !== s) { const rc = prev.getBoundingClientRect(); if (rc.bottom > 0 && rc.top < innerHeight) { secEl(on); s.scrollIntoView({ behavior: "smooth", block: "start" }); } }
   }
 }
 function aboutFoot() {   // the short credit on Home; the full acknowledgement is the Credits page (#credits)
@@ -2122,8 +2139,9 @@ function vChapter(id) {
     ${LIGHT_CH.includes(t.id) && window.PEARLS_LIGHT && guidesOn() ? `<details class="lightfold"><summary><span>How to light, night by night</span><span class="more">Open</span></summary>${lightCard()}</details>` : ""}
     <button class="langfab" data-act="langsheet" data-id="${t.id}" aria-label="Language: ${READ_LABEL[state.prefs.read || "en"] || "English"}. Change">${I.lang}<b>${langShort()}</b></button>
     <button class="nowbar" id="nowbar" data-act="tonowsec" hidden>${I.play}<span>Playing now · <span data-n></span></span><span class="go">Go there</span></button>
-    ${t.sectionTitles.length > 1 ? `<nav class="toc secchips" aria-label="Sections in this chapter">${(xlOf(t) ? XL.ch[t.id][xlOf(t)].s : t.sectionTitles).map((s, i) => `<button data-sec="${i + 1}"><span>${i + 1}</span>${xlOf(t) ? `<span lang="${xlOf(t)}">${esc(s)}</span>` : `<span>${esc(R(s))}</span>`}</button>`).join("")}</nav>` : ""}
+    ${t.sectionTitles.length > 1 ? `<nav class="toc secchips" aria-label="Sections in this chapter"><div class="secwrap"><div class="secmode" role="group" aria-label="How sections show"><button data-secmode="all" aria-pressed="${secMode() === "all"}">All sections</button><button data-secmode="one" aria-pressed="${secMode() === "one"}">One at a time</button></div><div class="seclist">${(xlOf(t) ? XL.ch[t.id][xlOf(t)].s : t.sectionTitles).map((s, i) => `<button data-sec="${i + 1}"><span>${i + 1}</span>${xlOf(t) ? `<span lang="${xlOf(t)}">${esc(s)}</span>` : `<span>${esc(R(s))}</span>`}</button>`).join("")}</div></div></nav>` : ""}
     <article class="reader" id="reader"><div class="loading"><div class="spin"></div>Loading the English text…</div></article>
+    <div class="secpager" hidden><button class="btn line" data-act="secpage" data-d="-1">← Previous section</button><button class="btn line" data-act="secpage" data-d="1">Next section →</button></div>
     <div class="chend"><button class="btn ${isDone(t.id) ? "ghost" : "gold"}" data-act="markdone" data-id="${t.id}">${isDone(t.id) ? "✓ Done" : "Mark as done"}</button></div>
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
       ${prevT ? `<button class="btn line" data-act="chapter" data-id="${prevT.id}">← Ch. ${prevT.n}</button>` : "<span></span>"}
@@ -2135,8 +2153,23 @@ function vChapter(id) {
   if (window._fabScroll) removeEventListener("scroll", window._fabScroll);
   { let last = scrollY; { const f0 = document.querySelector("body > .langfab"); if (f0) f0.classList.add("away"); }   // starts tucked away so it never sits on the first lines; a scroll up brings it back
     window._fabScroll = () => { const f = document.querySelector("body > .langfab"); if (!f) return; const y = scrollY; if (Math.abs(y - last) < 8) return; f.classList.toggle("away", y > last); last = y; }; addEventListener("scroll", window._fabScroll, { passive: true }); }
+  /* the sections list follows the reader: the section at the top of the screen is marked, and the list keeps it in sight */
+  if (window._secScroll) removeEventListener("scroll", window._secScroll);
+  { const list = view.querySelector(".seclist");
+    if (list) { let raf = 0, shown = 0;
+      const paint = () => { raf = 0; if (secMode() === "one") return; const secs = document.querySelectorAll("#reader > section[id^='sec-']"); if (!secs.length) return;
+        let n = 1; secs.forEach((el, i) => { if (el.getBoundingClientRect().top <= 150) n = i + 1; });
+        if (n === shown) return; shown = n;
+        list.querySelectorAll("button").forEach(b => { const on = b.dataset.sec === String(n); b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+        const b = list.querySelector("button.cur"); if (b) { const wide = list.scrollHeight > list.clientHeight + 1, lr = list.getBoundingClientRect(), br = b.getBoundingClientRect();
+          if (wide) { if (br.top < lr.top || br.bottom > lr.bottom) list.scrollTop += br.top - lr.top - 40; } else if (list.scrollWidth > list.clientWidth) list.scrollLeft += br.left - lr.left - 16; } };
+      window._secScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
+      addEventListener("scroll", window._secScroll, { passive: true }); setTimeout(paint, 600); setTimeout(paint, 1800);
+      const rd = view.querySelector("#reader"); if (rd) { window._secOne = state.where && state.where.id === t.id && state.where.sec > 1 ? state.where.sec : 1;
+        new MutationObserver(() => { if (!window._secBusy) { window._secBusy = 1; secApplyMode(); setTimeout(() => window._secBusy = 0, 0); } }).observe(rd, { childList: true }); }
+      view.querySelectorAll(".secmode button").forEach(b => b.onclick = () => { state.prefs.secView = b.dataset.secmode === "one" ? "one" : "all"; save.prefs(); secApplyMode(); if (secMode() === "one") scrollTo({ top: 0 }); else { shown = 0; paint(); } }); } }
   const cm = view.querySelector("details.chmore"); if (cm) cm.ontoggle = () => { state.prefs.chMore = cm.open; save.prefs(); };
-  view.querySelectorAll(".toc button").forEach(b => b.onclick = () => { const s = $(`#sec-${b.dataset.sec}`); if (s) s.scrollIntoView({ behavior: "smooth" }); });
+  view.querySelectorAll(".toc .seclist button").forEach(b => b.onclick = () => { const s = secEl(b.dataset.sec); if (s) s.scrollIntoView({ behavior: "smooth", block: secMode() === "one" ? "start" : "nearest" }); });
   const xl = xlOf(t);
   (xl ? loadXl(t, xl) : fetchSections(t)).then(posts => {
     const r = $("#reader"); if (!r || !document.body.contains(r)) return;
@@ -2272,7 +2305,7 @@ function openPHRef(ref) {   // "Peninei Halakhah, Shabbat 21:8" -> that chapter 
   const t = b && BYID[`${b}-${String(+m[2]).padStart(2, "0")}`];
   if (!t) { window.open(sefUrl(ref), "_blank", "noopener"); return; }
   go(`ch-${t.id}`);
-  let n = 0; const seek = () => { const s = $(`#sec-${+m[3]}`); if (s) s.scrollIntoView({ behavior: "smooth" }); else if (n++ < 40) setTimeout(seek, 100); };
+  let n = 0; const seek = () => { const s = secEl(+m[3]); if (s) s.scrollIntoView({ behavior: "smooth" }); else if (n++ < 40) setTimeout(seek, 100); };
   setTimeout(seek, 50);
 }
 function citeSheet(h) {
@@ -3716,10 +3749,10 @@ document.addEventListener("click", e => {
       else guideRedraw(card, false, b); break; }
     case "guideson": state.prefs.guides = true; save.prefs(); render(); break;
     case "lightsrc": { const sec = +b.dataset.sec;   // a section of the Ḥanuka chapters: scroll to it if it's this chapter, else open it there
-      if (location.hash === `#ch-${id}`) { const el = document.getElementById(`sec-${sec}`); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }
+      if (location.hash === `#ch-${id}`) { const el = secEl(sec); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }
       else goSection(id, sec); break; }
-    case "jumpsec": { const el = document.getElementById(`sec-${b.dataset.sec}`); if (el) el.scrollIntoView({ behavior: "smooth" }); break; }
-    case "opensaved": { const s = state.saved[+b.dataset.i]; go(`ch-${s.ch}`); setTimeout(() => { const el = document.getElementById(`sec-${s.sec}`); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 700); break; }
+    case "jumpsec": { const el = secEl(b.dataset.sec); if (el) el.scrollIntoView({ behavior: "smooth" }); break; }
+    case "opensaved": { const s = state.saved[+b.dataset.i]; go(`ch-${s.ch}`); setTimeout(() => { const el = secEl(s.sec); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 700); break; }
     case "notesaved": { const s = state.saved[+b.dataset.i];
       dialog(`<h3>Note</h3><p class="note" style="margin:0">${esc(R(s.title))}</p><div class="field"><label for="noteTxt">Your note</label><textarea id="noteTxt" class="ta" rows="4">${esc(s.note)}</textarea></div>
         <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn line" data-del>Remove</button><button class="btn gold" data-ok>Save</button></div>`, (d, close) => {
@@ -3781,7 +3814,8 @@ document.addEventListener("click", e => {
     case "mshuffle": modeToggle(playMode() === "shuffle" ? "next" : "shuffle"); break;
     case "mrepeat": { const order = ["repeatAll", "repeat1", "repeatSec"], i = order.indexOf(playMode()); modeToggle(i === order.length - 1 ? "next" : order[i + 1]); break; }
     case "mbook": modeToggle(playMode() === "book" ? "next" : "book"); break;
-    case "tonowsec": { const s = cur() && $(`#sec-${P.part + 1}`); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); break; }
+    case "secpage": { const n = Math.max(1, (window._secOne || 1) + +b.dataset.d); const el = secEl(n); if (el) { const h = $(".chhead"); scrollTo({ top: Math.max(0, (h ? h.getBoundingClientRect().bottom + scrollY : 0) - 20) }); } break; }
+    case "tonowsec": { const s = cur() && secEl(P.part + 1); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); break; }
     case "readnp": closeNP(); history.replaceState(null, "", location.href); go(`ch-${id}`); break;
     case "speed": { const S = [.75, 1, 1.25, 1.5, 1.75, 2]; state.speed = S[(S.indexOf(state.speed) + 1) % S.length]; audio.playbackRate = state.speed; store.set("speed", state.speed); if (P.ctx) { state.speedBy[P.ctx] = state.speed; store.set("speedBy", state.speedBy); } b.textContent = state.speed + "×"; break; }
     case "sleep": {
