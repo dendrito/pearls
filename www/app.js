@@ -2120,6 +2120,7 @@ function vChapter(id) {
       <h1>${esc(R(t.title))}</h1>${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<div class="xltitle" lang="${xlOf(t)}">${esc(XL.ch[t.id][xlOf(t)].t)}</div>` : ""}${t.titleHe ? `<div class="hebtitle" lang="he" dir="rtl">${esc(t.titleHe)}</div>` : ""}
       <div class="chacts">
         ${playable(t) ? `<button class="btn gold" data-act="playch" data-id="${t.id}">${I.play}Listen<span class="plang"> · ${LANG_NAME[listenLang(t)]}</span></button>` : `<span class="note">No recording of this chapter</span>`}
+        <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="Language: ${esc(langPillName())}. Change"><b>${esc(langPillName())}</b></button>
         <span class="chicons"><button class="iconbtn ${liked ? "on" : ""}" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button>
         <button class="iconbtn" data-act="addto" data-id="${t.id}" aria-label="Add to playlist">${I.plus}</button>
         <button class="iconbtn" data-act="print" data-id="${t.id}" aria-label="Print for Shabbat">${I.print}</button>
@@ -2128,8 +2129,8 @@ function vChapter(id) {
       ${xlOfficial(t) ? `<div class="aiflag official"><b>Official translation</b> The ${esc(XL.langs[xlOf(t)].english)} below is Yeshivat Har Bracha's own translation of Rabbi Melamed's Hebrew.</div>`
         : xlOf(t) ? `<div class="aiflag"><b>AI translation</b> ${(state.prefs.read || "en") === "he" ? `You're reading Rabbi Melamed's Hebrew; the ${esc(XL.langs[xlOf(t)].english)} version is an AI translation.` : `The ${esc(XL.langs[xlOf(t)].english)} below is an AI translation of Rabbi Melamed's Hebrew, marked AI throughout.`}</div>`
         : t.vol.he ? `<div class="aiflag"><b>AI translation</b> This book has no official English edition. ${t.translated ? ((state.prefs.read || "en") === "he" ? "You're reading Rabbi Melamed's Hebrew; the English translation of it, if you switch back, is an AI translation." : "The English below is an AI translation of the Hebrew, marked AI throughout.") : "This chapter is in Hebrew until its AI translation is added."}</div>` : ""}
-      <details class="chmore"${state.prefs.chMore ? " open" : ""}><summary><span>Language · ${esc(READ_LABEL[state.prefs.read || "en"] || "English")}</span><span>Spelling · ${esc(SCHEMES[scheme].name)}</span><span class="more">More</span></summary>
-        <div class="chmore-in">${langBar(t)}
+      <details class="chmore"${state.prefs.chMore ? " open" : ""}><summary><span class="more">More</span></summary>
+        <div class="chmore-in">
         <div class="chips"><button class="chip" data-act="spelling" style="height:32px;font-size:13px">Spelling · ${esc(SCHEMES[scheme].name)}</button>${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip" style="height:30px;font-size:13px">${esc(TOPIC_LABEL[g] || g)}</span>`).join("")}</div>
         ${FEATURES.meldar && sefRef(t, null) ? `<div class="meldarrow"><a class="tool" href="https://meldar.pages.dev/?ref=${encodeURIComponent(sefRef(t, null))}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a>
           <a class="tool" href="https://meldar.pages.dev/?explain=${encodeURIComponent(sefRef(t, null))}&title=${encodeURIComponent(t.title)}" target="_blank" rel="noopener">${I.ext}<span>Explain it back in Meldar</span></a>
@@ -2579,6 +2580,7 @@ function setLang(v, pair) {   // pair: the language to put beside the Hebrew in 
   document.querySelectorAll("[data-pairset]").forEach(x => { x.hidden = !isPaired(); x.querySelectorAll("[data-pair]").forEach(c => c.classList.toggle("on", c.dataset.pair === pairLang())); });
   const m = location.hash.match(/^#ch-(\d\d-\d\d)/), rt = m && BYID[m[1]], r = $("#reader");
   if (r && rt) applyReadLang(rt, r);
+  document.querySelectorAll(".langpill b").forEach(x => { x.textContent = langPillName(); });
   document.querySelectorAll(".langfab b").forEach(x => { x.textContent = langShort(); });
   document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); });
   document.querySelectorAll('[data-act="playch"] .plang').forEach(pl => { const x = BYID[pl.parentNode.dataset.id]; if (x) pl.textContent = ` · ${LANG_NAME[listenLang(x)]}`; });
@@ -2799,6 +2801,7 @@ function langBar(t) {
 }
 const READ_LABEL = { en: "English", he: "Hebrew", get both() { return `${pairName(pairLang())} + Hebrew`; }, get side() { return `Side by side · ${pairName(pairLang())}`; } };
 /* 2.8 the language button that floats over the chapter: the reading language from anywhere in the text */
+const langPillName = () => { const m = state.prefs.read || "en"; return isXl(m) ? (XL.langs[m].name || m) : ({ en: "English", he: "עברית", both: "Both", side: "Side by side" })[m] || "English"; };
 const langShort = () => { const m = state.prefs.read || "en", p = pairLang().toUpperCase(); return ({ en: "EN", he: "עב", both: `${p}+עב`, side: `${p} | עב` })[m] || (isXl(m) ? m.toUpperCase() : "EN"); };
 function langSheet(t) {
   dialog(`<h3>Language</h3>${langBar(t)}<div style="display:flex;justify-content:flex-end"><button class="btn line" data-x>Done</button></div>`,

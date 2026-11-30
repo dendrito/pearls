@@ -907,3 +907,9 @@ details.gd-mel>.lc-srcs{margin-bottom:10px}
   .toc.secchips button.cur{box-shadow:inset 3px 0 0 var(--gold-2)}
   .toc.secchips button.nowsec{box-shadow:inset 3px 0 0 var(--gold-2)}
 }
+/* the one language control in the chapter header: a small menu button beside Listen (opens the Language sheet) */
+.langpill{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.langpill b{font-weight:600}
+.langpill::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7}
+.chhead .langpill{color:var(--on-tint-c);border-color:color-mix(in srgb,var(--on-tint-c) 30%,transparent)}
+details.chmore>summary{padding:8px 0}
