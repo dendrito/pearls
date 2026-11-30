@@ -1626,7 +1626,7 @@ function guideFold(t) {
 /* the guides, the festival nearest on the calendar first (Shabbat always first) */
 function guidesByDate() {
   const G = window.PEARLS_GUIDES; if (!G) return [];
-  const near = gd => { if (!gd.cal) return -1; const i = CAL.findIndex(o => gd.cal.includes(o.id)); return i < 0 ? 999 : i; };
+  const near = gd => { if (!gd.cal) return -1; if (!gd.cal.length) return 1000; const i = CAL.findIndex(o => gd.cal.includes(o.id)); return i < 0 ? 999 : i; };
   return G.GUIDES.slice().sort((a, b) => near(a) - near(b));
 }
 const riteTile = (gd, r) => { const v = VOLS.find(x => x.book === gd.vol);
@@ -1638,7 +1638,7 @@ function lightTile() {
 /* Home: the nearest festival's guides (Ḥanuka's when it is nearest), then Shabbat's */
 function guideTiles() {
   const G = window.PEARLS_GUIDES; if (!G) return [];
-  const all = guidesByDate(), shab = all.find(gd => !gd.cal), fest = all.find(gd => gd.cal), light = lightTile();
+  const all = guidesByDate(), shab = all.find(gd => !gd.cal), fest = all.find(gd => gd.cal && gd.cal.length), light = lightTile();
   const hi = CAL.findIndex(o => o.id === "hanuka"), fi = fest ? CAL.findIndex(o => fest.cal.includes(o.id)) : -1;
   const lightFirst = light && hi >= 0 && (fi < 0 || hi < fi);
   const tiles = [];

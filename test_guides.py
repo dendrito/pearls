@@ -36,9 +36,9 @@ with sync_playwright() as p:
     check(all(h in tiles for h in shab) and "#light" in tiles and any(h.startswith("#guide-") and not h.startswith("#guide-shabbat") for h in tiles),
           f"Home shelf: the nearest festival's guides, the five Shabbat guides and Ḥanuka ({tiles})")
     go(pg, "#guides")
-    check(len(pg.query_selector_all(".gtiles .gtile")) == 19, "#guides lists all nineteen guides")
+    check(len(pg.query_selector_all(".gtiles .gtile")) == 26, "#guides lists all twenty-six guides")
     heads = pg.eval_on_selector_all(".gd-idx h2", "l=>l.map(e=>e.textContent)")
-    check(len(heads) == 7 and heads[0].startswith("Shabbat") and heads[-1].startswith("Ḥanuka"),
+    check(len(heads) == 8 and heads[-2].startswith("Kashrut") and heads[0].startswith("Shabbat") and heads[-1].startswith("Ḥanuka"),
           f"grouped by festival, Shabbat then the nearest ({heads})")
     check(wide(pg), "no overflow on #guides")
     pg.screenshot(path=os.path.join(shots, "guides-index.png"))
@@ -119,7 +119,7 @@ with sync_playwright() as p:
         go(pg, f"#guide-{gid}-{rid}")
         if not (pg.query_selector(f".guidecard[data-rite='{rid}'] .gd-art svg") and len(pg.query_selector_all(".gd-steps li")) == ns
                 and len(pg.query_selector_all(".lc-b")) == nb and wide(pg)): badpage.append(rid)
-    check(len(rites) == 13 and badpage == [], f"thirteen festival pages, each with its drawing, steps and berakhot, no overflow ({badpage})")
+    check(len(rites) == 20 and badpage == [], f"twenty festival and kashrut pages, each with its drawing, steps and berakhot, no overflow ({badpage})")
     go(pg, "#guide-pesah-seder")
     check(pg.eval_on_selector_all(".gd-steps li", "l=>l.map(e=>e.dataset.step).join()") == "kadesh,urhatz,karpas,yahatz,magid,rahtza,matza,maror,korekh,shulhan,tzafun,barekh,hallel,nirtza", "the Seder: Kadesh to Nirtza")
     pg.screenshot(path=os.path.join(shots, "guide-seder.png"), full_page=True)
@@ -137,7 +137,18 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(shots, "guide-shofar.png"), full_page=True)
     go(pg, "#guide-purim-megilla")
     check(pg.eval_on_selector_all(".lc-b", "l=>l.length") == 3, "Megilla: three berakhot")
-    for ch, rid in [("04-16", "seder"), ("13-05", "lulav"), ("15-04", "shofar"), ("12-08", "eruv")]:
+    go(pg, "#guide-kashrut-meatmilk")
+    pg.click('.gd-steps li[data-step="wait"] .gd-n'); pg.wait_for_timeout(100)
+    check(pg.eval_on_selector(".gd-art [data-k='clock']", "e=>e.dataset.s") == "on" and "Six hours" in pg.inner_text(".guidecard .lc-cap"), "meat and milk: the six hours")
+    check(pg.query_selector(".lc-ovadia a[href*='2826']") is not None, "meat and milk: Rav Ovadia's six full hours, linked")
+    go(pg, "#guide-kashrut-tevila")
+    pg.click('.gd-steps li[data-step="dip"] .gd-n'); pg.wait_for_timeout(100)
+    check(pg.eval_on_selector(".gd-art [data-k='pot']", "e=>e.dataset.s") == "dip" and "טְבִילַת כֵּלִים" in pg.inner_text(".guidecard"), "tevilat kelim: into the mikveh, al tevilat kelim")
+    pg.screenshot(path=os.path.join(shots, "guide-tevila.png"), full_page=True)
+    go(pg, "#guide-kashrut-halla")
+    check("לְהַפְרִישׁ חַלָּה תְּרוּמָה" in pg.inner_text(".guidecard") and pg.query_selector(".lc-src[data-id='17-11'][data-sec='6']") is not None, "ḥalla: the Edot Ha-mizraḥ berakha and the measure")
+    pg.screenshot(path=os.path.join(shots, "guide-halla.png"), full_page=True)
+    for ch, rid in [("04-16", "seder"), ("13-05", "lulav"), ("15-04", "shofar"), ("12-08", "eruv"), ("17-26", "meatmilk"), ("17-31", "tevila")]:
         go(pg, f"#ch-{ch}"); pg.wait_for_timeout(200)
         check(pg.query_selector(f"details.guidefold .guidecard[data-rite='{rid}']") is not None, f"chapter {ch} folds in the {rid} guide")
 

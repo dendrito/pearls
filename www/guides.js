@@ -701,13 +701,220 @@ const YOMTOV = [
       links: [["The eruv tavshilin", HY(2181)]] } }
 ];
 
+/* ---- kashrut ---- */
+const clock = (x, y, r = 9) => ink(`<circle cx="${x}" cy="${y}" r="${r}"/>`) + m1(`<circle cx="${x}" cy="${y}" r="${r - 2}"/>`) + ink(`<rect x="${x - .8}" y="${y - r + 3}" width="1.6" height="${r - 3}"/><rect x="${x}" y="${y - .8}" width="${r - 4}" height="1.6"/>`);
+Object.assign(ART, {
+  /* meat and milk: a plate of meat, a glass of milk, a wall between them; the clock for the wait */
+  meatmilk: st => wrap(
+    m2('<rect x="0" y="84" width="100" height="16"/>') + ink('<rect x="49" y="44" width="2" height="40"/>') +
+    g(st, "meat", ink('<ellipse cx="26" cy="78" rx="20" ry="5"/>') + m3('<ellipse cx="22" cy="71" rx="10" ry="6"/>') + ink('<rect x="30" y="66" width="10" height="3" rx="1.5" transform="rotate(-25 35 67)"/>')) +
+    g(st, "milk", m3('<path d="M64 52h18l-2 30h-14z"/>') + ink('<path d="M65.6 58h14.8l-1.6 22h-11.6z"/>')) +
+    g(st, "bread", m3('<ellipse cx="50" cy="34" rx="9" ry="5"/>')) +
+    g(st, "clock", clock(50, 18, 10))),
+  /* kashering: the utensil into a boiling pot; a grill glowing over the fire */
+  kasher: st => wrap(
+    m2('<rect x="0" y="86" width="100" height="14"/>') +
+    g(st, "fire", fl(tear(28, 76, .8) + tear(38, 76, .8) + tear(48, 76, .8))) +
+    g(st, "spoon", ink('<rect x="36" y="10" width="3" height="26"/><ellipse cx="37.5" cy="38" rx="5" ry="7"/>')) +
+    m2('<rect x="20" y="52" width="36" height="6"/>') + ink('<path d="M18 50h40v22c0 3-2 5-5 5h-30c-3 0-5-2-5-5z"/><rect x="12" y="52" width="6" height="3"/><rect x="58" y="52" width="6" height="3"/>') +
+    g(st, "boil", m1('<circle cx="28" cy="55" r="2"/><circle cx="38" cy="54" r="2.4"/><circle cx="48" cy="55" r="2"/>')) +
+    g(st, "flame2", fl(tear(76, 70, .8) + tear(86, 70, .8))) +
+    g(st, "grill", ink('<rect x="68" y="62" width="26" height="2"/><rect x="68" y="58" width="26" height="2"/><rect x="68" y="54" width="26" height="2"/>')) +
+    g(st, "clock", clock(80, 22))),
+  /* checking produce: a leaf soaking, the tap, the lens */
+  bugs: st => wrap(
+    m2('<rect x="0" y="86" width="100" height="14"/>') +
+    ink('<rect x="10" y="8" width="26" height="5"/><rect x="31" y="8" width="5" height="12"/>') +
+    g(st, "stream", m2('<rect x="32" y="20" width="3" height="40"/>')) +
+    ink('<path d="M12 60h54v2c-2 13-13 20-27 20s-25-7-27-20z"/>') + m1('<path d="M16 63h46c-2 10-11 15-23 15s-21-5-23-15z"/>') +
+    g(st, "water", m2('<path d="M16 63h46c-2 10-11 15-23 15s-21-5-23-15z"/>')) +
+    g(st, "leaf", m3('<path d="M22 58c6-16 22-24 40-22-4 16-20 26-40 22z"/>') + ink('<rect x="26" y="52" width="30" height="1.4" transform="rotate(-22 41 52)"/>')) +
+    g(st, "bug", ink('<ellipse cx="44" cy="47" rx="1.8" ry="1.2"/>')) +
+    g(st, "lens", ink('<circle cx="76" cy="40" r="11"/><rect x="83" y="49" width="4" height="16" transform="rotate(-40 85 57)"/>') + m1('<circle cx="76" cy="40" r="8"/>'))),
+  /* ḥalla: the dough, a piece taken, the fire */
+  halla: st => wrap(
+    m2('<rect x="0" y="86" width="100" height="14"/>') +
+    g(st, "dough", m3('<ellipse cx="38" cy="62" rx="24" ry="10"/>')) +
+    ink('<path d="M10 62h56c0 14-12 22-28 22s-28-8-28-22z"/>') +
+    g(st, "piece", m3('<circle cx="44" cy="40" r="5"/>')) +
+    g(st, "fire", ink('<rect x="72" y="76" width="20" height="4"/>') + fl(tear(78, 60) + tear(86, 62, .8)))),
+  /* terumot and ma'asrot: the produce, the portion set apart, the coin, the bin */
+  terumot: st => wrap(
+    m2('<rect x="0" y="86" width="100" height="14"/>') + ink('<rect x="8" y="76" width="50" height="6" rx="2"/>') +
+    g(st, "pile", m3('<circle cx="18" cy="70" r="6"/><circle cx="30" cy="70" r="6"/><circle cx="42" cy="70" r="6"/><circle cx="24" cy="60" r="6"/><circle cx="36" cy="60" r="6"/>') + fl('<circle cx="30" cy="51" r="6"/>')) +
+    g(st, "part", m3('<circle cx="70" cy="70" r="4"/>')) +
+    g(st, "coin", fl('<circle cx="72" cy="30" r="7"/>') + ink('<rect x="70" y="28" width="4" height="4"/>')) +
+    g(st, "bin", ink('<path d="M80 60h14l-2 24h-10z"/><rect x="78" y="56" width="18" height="3"/>'))),
+  /* immersing a new vessel: the pot, its label, the mikveh */
+  tevila: st => wrap(
+    m2('<rect x="0" y="58" width="100" height="42"/>') + ink('<rect x="0" y="56" width="18" height="4"/><rect x="82" y="56" width="18" height="4"/>') +
+    g(st, "pot", ink('<path d="M34 22h32v20c0 3-2 5-5 5h-22c-3 0-5-2-5-5z"/><rect x="28" y="24" width="6" height="3"/><rect x="66" y="24" width="6" height="3"/>') +
+      g(st, "label", m3('<rect x="44" y="30" width="12" height="8"/>'))) +
+    m1('<rect x="22" y="70" width="56" height="2"/><rect x="30" y="80" width="40" height="2"/>')),
+  /* salting meat: the meat on a sloping board, salt, the blood running off, the rinse */
+  salting: st => wrap(
+    m2('<rect x="0" y="86" width="100" height="14"/>') +
+    g(st, "water", m2('<rect x="64" y="58" width="30" height="18"/>') + ink('<path d="M62 56h34v22h-34z" fill="none"/><rect x="62" y="56" width="2" height="22"/><rect x="94" y="56" width="2" height="22"/><rect x="62" y="76" width="34" height="2"/>')) +
+    ink('<polygon points="6,66 56,74 56,78 6,70"/><rect x="8" y="70" width="3" height="16"/><rect x="50" y="77" width="3" height="9"/>') +
+    g(st, "meat", m3('<ellipse cx="30" cy="62" rx="16" ry="7" transform="rotate(9 30 62)"/>')) +
+    g(st, "salt", ink('<circle cx="22" cy="58" r="1"/><circle cx="28" cy="56" r="1"/><circle cx="34" cy="58" r="1"/><circle cx="40" cy="60" r="1"/><circle cx="26" cy="62" r="1"/><circle cx="36" cy="64" r="1"/>')) +
+    g(st, "drip", m2('<circle cx="57" cy="80" r="1.6"/><circle cx="57" cy="84" r="1.2"/>')) +
+    g(st, "clock", clock(78, 24)))
+});
+const KS = (ch, sec) => s(ch, sec, "17");
+
+const KASHRUT = [
+  { id: "meatmilk", name: "Meat and milk", eyebrow: "How to keep meat and milk apart", ch: ["17-25", "17-26"],
+    intro: "Meat and milk are never cooked or eaten together; separate dishes, a clean table between meals, and a wait from meat to milk keep them apart.",
+    init: { meat: "on", milk: "on", bread: "off", clock: "off" },
+    steps: [
+      { id: "dishes", t: "Keep two sets of pots, plates and cutlery, one for meat and one for milk, looking different and kept in their own places.", cap: "Two sets of dishes", src: [KS(25, 7)] },
+      { id: "table", t: "Between a meat meal and a dairy one, clear the table of the other kind's remnants: wash a cloth tablecloth, wipe a plastic one.", cap: "A clean table", src: [KS(25, 6)], set: { meat: "off" } },
+      { id: "pareve", t: "Pareve food is best cooked in the pot of the meal it goes with. When needed, a clean metal or glass meat pot may cook pareve food for a dairy meal.", cap: "Pareve food", src: [KS(25, 8)] },
+      { id: "aftermilk", t: "Meat after milk: eat something firm, like bread, and drink to rinse the mouth (brushing the teeth is even better), and check your hands are clean.", cap: "Wipe, rinse, check your hands", src: [KS(26, 1)], set: { milk: "dim", bread: "on" } },
+      { id: "wait", t: "Milk after meat: wait six hours, counted from when you finished eating the meat. When needed, five and a half are enough.", cap: "Six hours", src: [KS(26, 2), KS(26, 3)], set: { milk: "off", bread: "off", meat: "on", clock: "on" } },
+      { id: "dish", t: "A dish cooked with meat, even with no meat in it, also needs the six hours. Food only served at a meat meal does not.", cap: "A dish cooked with meat", src: [KS(26, 5)], set: { meat: "dim" } },
+      { id: "cheese", t: "Hard cheese: by the law of most poskim no wait is needed before meat beyond that after ordinary cheese; the meticulous wait an hour.", cap: "Hard cheese", src: [KS(26, 6)], set: { clock: "off", meat: "on", milk: "on" } }
+    ],
+    before: [
+      ["Mistakes", "A spoon in the wrong pot, and what to do.", [KS(25, 11)]],
+      ["Sinks and dishwashers", "One sink, two sinks, one dishwasher.", [KS(25, 12)]],
+      ["Stoves and ovens", "Stovetops, ovens and microwaves.", [KS(25, 13), KS(25, 14), KS(25, 15)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: wait six full hours, after poultry too; in great need five and a half are enough. After a dish only cooked with meat the wait is the same.",
+      links: [["Waiting six hours", HY(2826)], ["Dairy after poultry", HY(2837)], ["More details", HY(4666)]] } },
+
+  { id: "kasher", name: "Kashering utensils", eyebrow: "How to kasher a utensil", ch: ["17-32", "17-33"],
+    intro: "As a utensil absorbed, so it expels: what was used cold is rinsed, what cooked is put in boiling water (hagala), what was used in fire is heated in fire (libun).",
+    init: { fire: "off", spoon: "on", boil: "off", flame2: "off", grill: "on", clock: "off" },
+    steps: [
+      { id: "rule", t: "Find how the utensil was used: cold food needs only a rinse, cooking needs hagala, use in fire needs libun.", cap: "As it absorbs, so it expels", src: [KS(33, 1), KS(33, 2)] },
+      { id: "what", t: "Metal can be kashered. Earthenware cannot. Glass is disputed: see below.", cap: "Metal, not earthenware", src: [KS(32, 4), KS(32, 5)] },
+      { id: "clean", t: "Clean it thoroughly first, handles too.", cap: "Clean it first", src: [KS(33, 4)] },
+      { id: "wait", t: "Don't use it for 24 hours before the hagala.", cap: "Wait a day", src: [KS(33, 5)], set: { clock: "on" } },
+      { id: "boil", t: "Bring water to the boil in a clean pot.", cap: "Boiling water", src: [KS(33, 6)], set: { clock: "off", fire: "on", boil: "go" } },
+      { id: "dip", t: "Put the utensil in the boiling water for about three seconds. If it stops boiling, wait for the bubbles to come back. A utensil too big may go in half at a time.", cap: "Into the boiling water", src: [KS(33, 6)], set: { spoon: "dip" } },
+      { id: "rinse", t: "Rinse it in cold water afterwards. That is the custom, not a requirement.", cap: "Rinse in cold water", src: [KS(33, 6)], set: { spoon: "on", fire: "off", boil: "off" } },
+      { id: "libun", t: "Skewers, grills and baking pans used in fire are kashered by libun: heated in the fire until they glow.", cap: "Libun: heat until it glows", src: [KS(33, 7)], set: { flame2: "on", grill: "go" } }
+    ],
+    before: [
+      ["A whole kitchen", "A guide to kashering a kitchen.", [KS(33, 10)]],
+      ["Pots in between", "Utensils between hagala and libun.", [KS(33, 8)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef and the Shulḥan Arukh: glass does not absorb, so Sephardim wash glassware well instead of kashering it, and one set of glasses may serve meat and milk.",
+      links: [["Glassware", HY(4336)], ["Glassware and Pyrex", HY(4337)]] } },
+
+  { id: "bugs", name: "Checking produce", eyebrow: "How to check produce for insects", ch: ["17-23"],
+    intro: "Insects the eye can see are forbidden; produce in which they are common is cleaned and checked before eating.",
+    init: { stream: "off", water: "off", leaf: "on", bug: "on", lens: "off" },
+    steps: [
+      { id: "know", t: "Food usually infested must be checked. Food often infested (a common minority) should be checked; if you can't, you may eat it. Food rarely infested needs no check.", cap: "What needs checking", src: [KS(23, 5)] },
+      { id: "soak", t: "Leafy vegetables: soak about four minutes in water with salt, vinegar or, better, soap.", cap: "Soak four minutes", src: [KS(23, 10)], set: { water: "on" } },
+      { id: "rinse", t: "Then rinse them under running water.", cap: "Rinse under the tap", src: [KS(23, 10)], set: { water: "off", stream: "on", bug: "off" } },
+      { id: "look", t: "Look at them with an ordinary eye, and remove any insect you see.", cap: "Look", src: [KS(23, 10)], set: { stream: "off", lens: "on" } },
+      { id: "florets", t: "Cauliflower and broccoli: by the law, rinse them well. The stringent eat only the stalks, or produce grown without insects.", cap: "Cauliflower and broccoli", src: [KS(23, 11)], set: { lens: "off" } },
+      { id: "grain", t: "Grain, rice and legumes of reliable companies from clean shops need no check, unless the bag looks wrong; then check a sample.", cap: "Grain and rice", src: [KS(23, 14)] }
+    ],
+    before: [
+      ["Fruit", "Fruits that raise a concern.", [KS(23, 13)]],
+      ["Corn, strawberries, green onions", "What to do with each.", [KS(23, 12)]],
+      ["Flour", "Sifting flour today.", [KS(23, 15), KS(23, 16)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, is stricter about leafy greens: use those grown free of insects, or checked by experts under good supervision. What the naked eye can see is forbidden; what only a microscope shows is not.",
+      links: [["Leafy greens", HY(3378)], ["Seen under a microscope", HY(2850)]] } },
+
+  { id: "halla", name: "Separating ḥalla", eyebrow: "How to separate ḥalla", ch: ["17-11"],
+    intro: "From a large dough of the five grains, a piece is set apart as ḥalla, the gift once given to the kohen.",
+    init: { dough: "off", piece: "off", fire: "off" },
+    steps: [
+      { id: "measure", t: "With a berakha only when there is enough flour: 2.16 litres, or by weight 1.550 kg of white flour or spelt (1.650 kg of wholewheat). From 1.250 kg of white flour, separate without a berakha.", cap: "Enough flour", src: [KS(11, 6)] },
+      { id: "knead", t: "Separate from the dough once flour and water are mixed, best when kneading is done; not from the flour.", cap: "The kneaded dough", src: [KS(11, 5)], set: { dough: "on" } },
+      { id: "bless", t: "Say the berakha.", cap: "The berakha", src: [KS(11, 5)] },
+      { id: "take", t: "Take a piece of any size. Many say harei zo ḥalla.", cap: "Take a piece", src: [KS(11, 5)], set: { piece: "up" } },
+      { id: "burn", t: "It may not be eaten: burn it, or wrap it and put it in the bin.", cap: "Burn it", src: [KS(11, 5)], set: { piece: "off", fire: "on" } },
+      { id: "forgot", t: "Forgot? Separate a piece from the baked bread.", cap: "If you forgot", src: [KS(11, 5)] }
+    ],
+    bless: [
+      BM("לְהַפְרִישׁ חַלָּה תְּרוּמָה.", "lehafrish ḥalla teruma.", "to separate ḥalla as teruma.", [KS(11, 5)]),
+      { label: "After taking it", text: true, he: "הֲרֵי זוֹ חַלָּה.", tl: "Harei zo ḥalla.", tr: "This is ḥalla.", src: [KS(11, 5)] }
+    ],
+    nusach: "Others say lehafrish ḥalla (Yemenite and some Ashkenazi communities) or lehafrish ḥalla min ha-isa (many Ashkenazi and North African communities).",
+    before: [
+      ["Which doughs", "Bread, cooked doughs and batters.", [KS(11, 10), KS(11, 11), KS(11, 12)]],
+      ["Doughs together", "When doughs and baked goods combine.", [KS(11, 7)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: separate with a berakha from 1,560 grams of flour, the Rambam's measure. Only the flour counts, not the other ingredients.",
+      links: [["How much flour", HY(6434)]] } },
+
+  { id: "terumot", name: "Terumot and ma’asrot", eyebrow: "How to separate terumot and ma’asrot", ch: ["17-10"],
+    intro: "Produce grown in the Land of Israel is not eaten until terumot and ma’asrot are separated from it.",
+    init: { pile: "on", part: "off", coin: "off", bin: "off" },
+    steps: [
+      { id: "when", t: "For produce of the Land of Israel from which they were not separated, or may not have been.", cap: "Produce of the Land", src: [KS(8, 1), KS(10, 1)] },
+      { id: "bless", t: "If it was certainly not separated, say the berakha; if in doubt, no berakha.", cap: "The berakha, if certain", src: [KS(10, 1)] },
+      { id: "take", t: "Take a little more than one percent and set it apart.", cap: "A little over one percent", src: [KS(10, 1)], set: { part: "on" } },
+      { id: "say", t: "Say the text, understanding it: it names terumah gedola, ma’aser rishon, terumat ma’aser and ma’aser sheni or ma’aser ani, each at a place on the produce. The full text is in Peninei Halakha.", cap: "Say the text", src: [KS(10, 1), KS(10, 3)], set: { part: "up" } },
+      { id: "redeem", t: "Redeem the ma’aser sheni on a peruta of a coin set aside for it, with its own berakha when certain.", cap: "Redeem on a coin", src: [KS(10, 1)], set: { coin: "on" } },
+      { id: "wrap", t: "Wrap the portion set apart and put it in the bin.", cap: "Wrap it and put it in the bin", src: [KS(10, 1)], set: { part: "off", bin: "on" } }
+    ],
+    bless: [
+      BM("לְהַפְרִישׁ תְּרוּמוֹת וּמַעַשְׂרוֹת.", "lehafrish terumot u-ma’asrot.", "to separate terumot and ma’asrot.", [KS(10, 1)]),
+      BM("לִפְדּוֹת מַעֲשֵׂר שֵׁנִי.", "lifdot ma’aser sheni.", "to redeem ma’aser sheni.", [KS(10, 1)], "Redeeming ma’aser sheni")
+    ],
+    before: [
+      ["Who may separate", "Who is fit, an agent, the mashgiaḥ.", [KS(10, 2), KS(10, 3)]],
+      ["Shabbat and Yom Tov", "Separating on Shabbat and Yom Tov.", [KS(10, 4)]]
+    ] },
+
+  { id: "tevila", name: "Immersing new utensils", eyebrow: "How to immerse a new utensil", ch: ["17-31"],
+    intro: "A food utensil of metal or glass bought from a non-Jew is immersed in a mikveh before it is used.",
+    init: { pot: "on", label: "on" },
+    steps: [
+      { id: "which", t: "Metal utensils by Torah law, glass by the Sages'. Earthenware, porcelain, stone, wood and plastic need none.", cap: "Metal and glass", src: [KS(31, 2), KS(31, 3)] },
+      { id: "prep", t: "Take off the price label and its glue, and anything stuck to it. If it also needs kashering, kasher it first.", cap: "Off with the label", src: [KS(31, 4)], set: { label: "off" } },
+      { id: "mikveh", t: "Take it to a kosher mikveh; many have one set aside for utensils.", cap: "A kosher mikveh", src: [KS(31, 4), KS(31, 5)] },
+      { id: "bless", t: "Say the berakha: al tevilat keli for one, al tevilat kelim for more.", cap: "The berakha", src: [KS(31, 5)] },
+      { id: "dip", t: "Put it all under at once, handle included; fill a bottle inside too. Loosen your grip for a moment, or wet your hand first, so the water reaches where you hold it.", cap: "All of it, at once", src: [KS(31, 4)], set: { pot: "dip" } },
+      { id: "use", t: "Now it may be used.", cap: "Ready to use", src: [KS(31, 1)], set: { pot: "on" } }
+    ],
+    bless: [
+      BM("עַל טְבִילַת כֵּלִים.", "al tevilat kelim.", "concerning the immersion of vessels.", [KS(31, 5)])
+    ],
+    nusach: "For one utensil: al tevilat keli (עַל טְבִילַת כְּלִי).",
+    before: [
+      ["Children and non-Jews", "Who may immerse.", [KS(31, 5)]],
+      ["Electrical appliances", "Kettles, toasters and the like.", [KS(31, 10)]],
+      ["Disposable", "Foil pans and disposables.", [KS(31, 9)]]
+    ],
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: earthenware glazed with glass on both sides, as china and many ceramic mugs are, is immersed with a berakha; glazed inside only, without one. Glass is immersed by rabbinic law, so in a doubt one may be lenient.",
+      links: [["Immersing vessels", HY(2868)], ["Which vessels", HY(2869)]] } },
+
+  { id: "salting", name: "Salting meat", eyebrow: "How to salt meat", ch: ["17-22"],
+    intro: "Blood is drawn from meat by salting: rinse, salt, rinse.",
+    init: { water: "off", meat: "on", salt: "off", drip: "off", clock: "off" },
+    steps: [
+      { id: "cut", t: "Salt within three days of the sheḥita. Cut open the large blood vessels first.", cap: "Within three days", src: [KS(22, 4)] },
+      { id: "soak", t: "Soak the meat in water for half an hour; when pressed, a good rinse.", cap: "Soak half an hour", src: [KS(22, 5)], set: { water: "on" } },
+      { id: "salt", t: "Cover every side with medium-coarse salt. A bird is salted inside too, its organs separately.", cap: "Salt every side", src: [KS(22, 6)], set: { water: "off", salt: "on" } },
+      { id: "drain", t: "Lay it on a perforated or sloping board so the blood runs off.", cap: "On a sloping board", src: [KS(22, 6)], set: { drip: "go" } },
+      { id: "wait", t: "Leave it an hour; when needed, eighteen minutes.", cap: "An hour", src: [KS(22, 6)], set: { clock: "on" } },
+      { id: "rinse", t: "Rinse it three times in fresh water, or under the tap until no blood or salt is left.", cap: "Rinse three times", src: [KS(22, 7)], set: { salt: "off", drip: "off", clock: "off", water: "on" } },
+      { id: "liver", t: "Liver is not salted: it is roasted.", cap: "Liver is roasted", src: [KS(22, 12)], set: { water: "off" } }
+    ],
+    before: [
+      ["Roasting", "Kashering by roasting.", [KS(22, 10), KS(22, 11)]],
+      ["Special organs", "Organs that need their own care.", [KS(22, 8)]]
+    ] }
+];
+
 const GUIDES = [
   { id: "shabbat", name: "Shabbat", he: "שבת", vol: SH, rites: RITES },
   { id: "pesah", name: "Pesaḥ", he: "פסח", vol: "04", cal: ["pesach", "omer"], rites: PESAH },
   { id: "sukkot", name: "Sukkot", he: "סוכות", vol: "13", cal: ["sukkot", "hoshana-rabba", "shemini-atzeret"], rites: SUKKOT },
   { id: "awe", name: "Rosh Ha-shana and Yom Kippur", he: "ימים נוראים", vol: "15", cal: ["elul", "rosh-hashana", "ten-days", "yom-kippur"], rites: AWE },
   { id: "purim", name: "Purim", he: "פורים", vol: "05", cal: ["adar", "taanit-esther", "purim"], rites: PURIM },
-  { id: "yomtov", name: "Yom Tov", he: "יום טוב", vol: "12", cal: ["pesach", "shavuot", "rosh-hashana", "sukkot", "shemini-atzeret"], rites: YOMTOV }
+  { id: "yomtov", name: "Yom Tov", he: "יום טוב", vol: "12", cal: ["pesach", "shavuot", "rosh-hashana", "sukkot", "shemini-atzeret"], rites: YOMTOV },
+  { id: "kashrut", name: "Kashrut", he: "כשרות", vol: "17", cal: [], rites: KASHRUT }
 ];
 
 const MARK = "Steps marked † are the usual practice; the sections linked here don't spell them out.";
