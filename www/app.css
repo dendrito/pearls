@@ -642,11 +642,19 @@ details.chmore>summary::-webkit-details-marker{display:none}
 details.chmore>summary .more{margin-left:auto;color:var(--gold-2);font-weight:600}
 details.chmore[open]>summary .more{opacity:.6}
 .chmore-in{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
-.toc.secchips{flex-direction:row;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin:4px 0 10px}
-.toc.secchips::-webkit-scrollbar{display:none}
+.toc.secchips{display:block;margin:4px 0 10px}
+.secmode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
+.secmode button{min-width:0;min-height:36px;padding:0 6px;border:1px solid var(--hair);border-radius:999px;font-size:12.5px;color:var(--mist);white-space:nowrap}
+.secmode button[aria-pressed="true"]{background:var(--ink-3);color:var(--text);border-color:var(--mist)}
+.reader.one > section:not(.secon){display:none}
+.secpager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.secpager[hidden]{display:none}.secpager .btn:disabled{opacity:.4}
+.toc.secchips .seclist{display:flex;flex-direction:row;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}
+.toc.secchips .seclist::-webkit-scrollbar{display:none}
 .toc.secchips button{flex:none;display:flex;gap:6px;grid-template-columns:none;padding:7px 12px;border:1px solid var(--hair);border-radius:999px;font-size:13px;max-width:240px}
 .toc.secchips button span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toc.secchips button.nowsec{border-color:var(--gold-2)}
+.toc.secchips button.cur{background:var(--ink-3);color:var(--text);border-color:var(--mist)}
+.toc.secchips button.cur span:first-child{color:inherit}
 .chend{display:flex;justify-content:center;margin:18px 0 8px}
 
 /* 2.8 Now Playing: the book's art on a stage of its own colour */
@@ -882,3 +890,20 @@ details.gd-mel>.lc-srcs{margin-bottom:10px}
 .gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
 .gtiles .gtile{width:auto}
 .ppcard .row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Sections sidebar (30 Nov): from 1100px wide the chapter's sections stand in a column on the left, the one you are reading marked.
+   The nav is a zero-height sticky anchor and its list hangs into the padding the chapter keeps free for it, so the text never moves.
+   Below 1100px, and on phones, it stays the scrolling row of numbered pills, with the current one marked and kept in view. */
+@media (min-width:1100px) and (min-height:500px){
+  main:has(.secchips){max-width:1320px}
+  .view:has(.secchips){padding-left:260px}
+  .toc.secchips{position:sticky;top:calc(env(safe-area-inset-top,0px) + 88px);height:0;margin:0;z-index:6}
+  .toc.secchips .secwrap{position:absolute;left:-260px;top:0;width:236px;border-right:1px solid var(--line);padding-right:4px}
+  .toc.secchips .seclist{flex-direction:column;gap:2px;overflow-x:hidden;overflow-y:auto;
+    max-height:calc(100vh - env(safe-area-inset-top,0px) - 88px - 230px);padding:0;scrollbar-width:thin}
+  .toc.secchips .seclist::-webkit-scrollbar{display:block;width:6px}
+  .toc.secchips button{display:grid;grid-template-columns:26px 1fr;gap:6px;width:100%;max-width:none;border:0;border-radius:var(--r,10px);padding:8px 10px;text-align:left;font-size:14px;line-height:1.3;min-height:44px;align-items:start}
+  .toc.secchips button span:last-child{white-space:normal;overflow:visible;text-overflow:clip}
+  .toc.secchips button.cur{box-shadow:inset 3px 0 0 var(--gold-2)}
+  .toc.secchips button.nowsec{box-shadow:inset 3px 0 0 var(--gold-2)}
+}
