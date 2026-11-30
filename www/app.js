@@ -274,12 +274,12 @@ const SEASONS = {
   Av:       d => d <= 9 ? { label: "The Nine Days", tags: ["fasts"] } : { label: "Comfort & marriage", tags: ["marriage", "home"] },
   Elul:     () => ({ label: "Elul", tags: ["teshuva", "rosh-hashana", "high-holidays"] })
 };
-/* ?preview=hanuka&night=N (1-8): Home acts as that night of Ḥanuka, for looking at the lighting animation out of season.
-   It changes nothing stored, and without the parameter nothing here runs. */
+/* ?preview=hanuka&night=N (1-8) acts as that night of Ḥanuka; ?preview=pre-hanuka acts as ten days before it. For looking at the
+   lighting animation out of season. It changes nothing stored, and without the parameter nothing here runs. */
 const PREVIEW = (() => { try {
-  const q = new URLSearchParams(location.search); if (q.get("preview") !== "hanuka" || !window.PH_CAL) return null;
+  const q = new URLSearchParams(location.search), mode = q.get("preview"); if ((mode !== "hanuka" && mode !== "pre-hanuka") || !window.PH_CAL) return null;
   const n = Math.min(8, Math.max(1, Math.round(+q.get("night")) || 1)), h = window.PH_CAL.upcoming().find(o => o.id === "hanuka"); if (!h) return null;
-  const d = new Date(h.date); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (2 - n)); return d;   // tonight's lights = night n
+  const d = new Date(h.date); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (mode === "pre-hanuka" ? 10 : 2 - n)); return d;   // tonight's lights = night n
 } catch { return null; } })();
 const HEB = hebToday(PREVIEW || undefined);
 const SEASON = (HEB && SEASONS[HEB.month] ? SEASONS[HEB.month](HEB.day) : { label: "This week", tags: ["shabbat"] });
@@ -1556,9 +1556,10 @@ function vHome() {
 }
 /* 2.9 the poster's art for a calendar event: its own scene (a ḥanukkiya lit for tonight, a seder plate, a shofar...), else the book's */
 function festArt(c, v) {
-  const lit = c.id === "hanuka" ? Math.max(0, Math.min(8, 2 - c.start)) : 0;   // lights lit tonight: the first night is the eve of the 25th
-  /* the first time Home opens during Ḥanuka the lights are lit in order: the shamash, then tonight's newest light (the leftmost) towards the right
-     (Shulḥan Arukh OḤ 676:5). Once per app open, and never under reduced motion. */
+  /* lights lit: tonight's count during Ḥanuka (the first night is the eve of the 25th); before it, all eight, as on the last night */
+  const lit = c.id === "hanuka" ? (c.start > 1 ? 8 : Math.max(0, Math.min(8, 2 - c.start))) : 0;
+  /* the first time Home opens the shamash is carried from light to light, the newest (the leftmost) first and on to the right (Shulḥan Arukh OḤ 676:5),
+     and the lights stay lit. Once per app open, and never under reduced motion, which shows the lit state. */
   const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const animate = lit > 0 && !still && (PREVIEW || !window.PEARLS_LIT_PLAYED); if (animate) window.PEARLS_LIT_PLAYED = true;
   return (window.PEARLS_COVERS && PEARLS_COVERS.scene(c.id, { lit, animate })) || coverArt(v);

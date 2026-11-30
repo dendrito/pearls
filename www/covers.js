@@ -58,8 +58,8 @@ const core = (x, y, k = 1) => tear(x, y + 5.4 * k, 0.42 * k);
 /* a flame that can be lit in order: --i is its place in the lighting (0 = the shamash, then the newest light first) */
 const hflame = (x, y, i) => tear(x, y).replace("<path ", `<path style="--i:${i}" `);
 const hcore = (x, y, i) => core(x, y).replace("<path ", `<path style="--i:${i}" `);
-function hanukkiya(lit) {
-  const xs = [14, 24, 34, 44, 56, 66, 76, 86], yc = 62, t = 1.2;
+function hanukkiya(lit, animate) {
+  const xs = [14, 24, 34, 44, 56, 66, 76, 86], yc = 62, t = 1.2, first = 8 - lit;
   /* four curved arms a side, nested U's off one stem; every arm ends in a small cup at the same height, so the eight
      lights stand in one straight row, each with air round it; the shamash has its own cup on the stem, above them */
   const arm = (x, i) => {
@@ -67,13 +67,31 @@ function hanukkiya(lit) {
     const d = `<path d="M${e - t} 52V${yc}A${R} ${R} 0 0 0 ${cx + R} ${yc}H${cx + Ri}A${Ri} ${Ri} 0 0 1 ${e + t} ${yc}V52z"/><path d="M${e - 4.2} 47h8.4l-1.8 6h-4.8z"/>`;
     return x < 50 ? d : `<g transform="translate(100 0) scale(-1 1)">${d}</g>`;
   };
-  return m2(xs.map(arm).join("") + '<path d="M48.4 44h3.2l1 40h-5.2z"/><path d="M30 93C35 86 43 83.5 50 83.5S65 86 70 93z"/><circle cx="50" cy="63" r="3.4"/><circle cx="50" cy="76" r="2.6"/><path d="M44.4 36h11.2l-2.4 8.4h-6.4z"/>') +
-    ink(xs.map(x => `<rect x="${x - 1.7}" y="34" width="3.4" height="14" rx="1.2"/>`).join("") + '<rect x="48.3" y="19" width="3.4" height="19" rx="1.2"/>') +
-    (lit > 0 ? fl(xs.map((x, i) => i >= 8 - lit ? hflame(x, 21.5, i - (8 - lit) + 1) : "").join("") + hflame(50, 6.5, 0)) +
-      ink(xs.map((x, i) => i >= 8 - lit ? hcore(x, 21.5, i - (8 - lit) + 1) : "").join("") + hcore(50, 6.5, 0)) : "");
+  /* lighting, the way a person does it (Shulhan Arukh OH 676:5): the shamash is lit first, lifted off its cup, carried to the
+     newest light (the leftmost of tonight's), tilted to it, then on to each one to its right, and set back. One timeline, in seconds. */
+  let sty = "", shOpen = "", shClose = "", on = i => "", lit8 = (x, i) => hflame(x, 21.5, i - first + 1);
+  if (animate && lit > 0) {
+    const STEP = .45, LIFT = .9, DW = .2, arr = k => LIFT + k * STEP + (STEP - DW);
+    const tail = arr(lit - 1) + DW, D = tail + .6, pc = v => (+(v / D * 100).toFixed(2)) + "%";
+    const pose = i => { const x = xs[i], l = x < 50; return `transform:translate(${(l ? x - 34.3 : x - 65.7).toFixed(1)}px,11.1px) rotate(${l ? -38 : 38}deg)`; };
+    let kf = `0%,${pc(.55)}{transform:none}${pc(LIFT)}{transform:translate(0,-5px)}`;
+    for (let k = 0; k < lit; k++) kf += `${pc(arr(k))},${pc(arr(k) + DW)}{${pose(first + k)}}`;
+    kf += "100%{transform:none}";
+    sty = `<style>@keyframes hs${lit}{${kf}}@keyframes hon{from{opacity:0;transform:scale(.2)}60%{opacity:1}to{opacity:1;transform:scale(1)}}` +
+      `.hsh{transform-origin:50px 38px;animation:hs${lit} ${D.toFixed(2)}s ease-in-out both}` +
+      `.hon{transform-box:fill-box;transform-origin:50% 100%;animation:hon .45s ease-out backwards}</style>`;
+    shOpen = '<g class="hsh">'; shClose = "</g>";
+    on = (i, inner) => `<g class="hon" style="animation-delay:${i < 0 ? .1 : (arr(i - first) + .08).toFixed(2)}s">${inner}</g>`;
+  } else on = (i, inner) => inner;
+  const lights = xs.map((x, i) => i >= first ? on(i, hflame(x, 21.5, 0)) : "").join(""), lcore = xs.map((x, i) => i >= first ? on(i, hcore(x, 21.5, 0)) : "").join("");
+  return sty + m2(xs.map(arm).join("") + '<path d="M48.4 44h3.2l1 40h-5.2z"/><path d="M30 93C35 86 43 83.5 50 83.5S65 86 70 93z"/><circle cx="50" cy="63" r="3.4"/><circle cx="50" cy="76" r="2.6"/><path d="M44.4 36h11.2l-2.4 8.4h-6.4z"/>') +
+    ink(xs.map(x => `<rect x="${x - 1.7}" y="34" width="3.4" height="14" rx="1.2"/>`).join("")) +
+    (lit > 0 ? fl(lights) + ink(lcore) : "") +
+    shOpen + ink('<rect x="48.3" y="19" width="3.4" height="19" rx="1.2"/>') +
+    (lit > 0 ? fl(on(-1, hflame(50, 6.5, 0))) + ink(on(-1, hcore(50, 6.5, 0))) : "") + shClose;
 }
 const E = {
-  hanuka: (o = {}) => hanukkiya(o.lit == null ? 8 : o.lit),
+  hanuka: (o = {}) => hanukkiya(o.lit == null ? 8 : o.lit, o.animate),
   purim: () => ink('<rect x="20" y="16" width="6" height="46" rx="3"/><rect x="74" y="16" width="6" height="46" rx="3"/>') + m2('<rect x="24" y="20" width="52" height="38"/>') +
     m3('<rect x="31" y="28" width="38" height="3"/><rect x="31" y="36" width="38" height="3"/><rect x="31" y="44" width="26" height="3"/>') + fl('<polygon points="26,70 74,70 50,92"/>'),
   seder: () => m2('<circle cx="50" cy="50" r="42"/>') + m3('<circle cx="50" cy="50" r="35"/>') +
@@ -117,7 +135,7 @@ function svg(slug) {
   return wrap(f());
 }
 /* the scene for a calendar event ("hanuka"), with options (hanuka: {lit} = the lights lit tonight); "" when it has none */
-function scene(eventId, o) { const k = EVENT[eventId]; return k ? wrap(E[k](o), "meet", o && o.animate ? " data-light=\"1\"" : "") : ""; }
+function scene(eventId, o) { const k = EVENT[eventId]; return k ? wrap(E[k](o), "meet") : ""; }
 /* the scene for a chapter id ("05-12"), or "" */
 function chapter(id) { const k = CHAPTER[id]; return k ? wrap(E[k](), "meet") : ""; }
 window.PEARLS_COVERS = { svg, scene, chapter, has: slug => !!M[slug], slugs: Object.keys(M), events: Object.keys(EVENT), chapters: Object.keys(CHAPTER) };
