@@ -28,9 +28,21 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
 ## How to translate
 - **Faithful and complete.** Translate every sentence. Do not summarise, merge, soften, modernise or add content. Do not add rulings, opinions, caveats or explanations of your own. If a sentence is long, keep it one sentence or split minimally.
 - **Register:** clear, natural English prose, as the official Har Bracha English translations read. Second person and "one" as the Hebrew uses them.
+  Measured against the official volumes (29 Nov 2026, `docs/translation-rules-audit.md`):
+  - **American spelling**, as every official volume: honor, fulfill, fulfillment, neighbor, color, judgment, practice (verb
+    and noun), center, favor, labor, recognize, realize, emphasize. The official volumes have none of honour, fulfil, practise.
+  - **Curly quotation marks and apostrophes** “ ” ’ (official: 11,758 ’ and 5,025 “, no straight ' or "), so be-di’avad, revi’it.
+  - Begin a sentence as English does, not with the Hebrew ו: the official volumes open 26 sentences with "And" per million
+    characters, our AI text 1,125. Join it to the previous sentence, or use Moreover, Furthermore, Thus, Therefore; keep "And"
+    where a quoted verse begins with it.
 - **Hebrew terms** — keep in transliteration where the official English Peninei Halakha does, following its conventions:
-  ḥ for ח (Ḥazal, ḥametz, Shulḥan Arukh), kh for כ without dagesh (berakha, melakha, Birkat Ha-mazon), k for ק, v for ב without dagesh, tz for צ, no final -h on feminine -a (berakha, mitzva, Mishna, halakha, se'uda), Ha- prefix with hyphen (Birkat Ha-mazon, Ha-motzi). Capitalise names of blessings and prayers (Ha-motzi, Ha-gafen, Birkat Ha-mazon, Al Ha-miḥya, Borei Nefashot, Shehakol, Ha-tov Ve-hametiv, Ha-gomel, Shemoneh Esrei).
-  Translate ordinary words (bread, wine, fruit, blessing when generic). Gloss a rare term once in parentheses at first use in the chapter.
+  ḥ for ח (Ḥazal, ḥametz, Shulḥan Arukh), kh for כ without dagesh (berakha, melakha, Birkat Ha-mazon), k for ק, v for ב without dagesh, tz for צ, no final -h on feminine -a (berakha, mitzva, Mishna, halakha, se'uda), Ha- prefix with hyphen (Birkat Ha-mazon, Ha-motzi). Capitalise names of blessings and prayers (Ha-motzi, Ha-gafen, Birkat Ha-mazon, Al Ha-miḥya, Borei Nefashot, Shehakol, Ha-tov Ve-hametiv, Ha-gomel, Amida). The prayer is **Amida** (official 1,059 against Shemoneh Esrei 98).
+  Translate ordinary words (bread, wine, fruit). Gloss a rare term once in parentheses at first use in the chapter.
+  - ברכה, the blessing one recites, is **berakha** (pl. **berakhot**), the official volumes' usual word (1,793 berakha against
+    560 blessing in the eight volumes that spell kh). Write "blessing" for blessing in the general sense (God's blessing, a
+    blessing of wealth), inside translated verses and in a translated blessing formula.
+  - לכתחילה → **le-khatḥila**, בדיעבד → **be-di’avad** (official 353 and 174), never "ab initio", "ideally" or "after the fact"
+    for these words.
 - **Sources and citations** in parentheses: keep every one, expanded to standard English forms:
   שו"ע או"ח קסג, ב → (SA OḤ 163:2); מ"ב → MB; רמ"א → Rema; ברכות מט, א → (Berakhot 49a); רמב"ם ברכות ג, ב → (Rambam, Hilkhot Berakhot 3:2); בה"ל → BHL; שו"ת → Responsa; כה"ח → Kaf Ha-ḥayim; פנה"ל → Peninei Halakha; ירושלמי → Yerushalmi. Hebrew numerals → Arabic. Keep the author's cross-references ("as explained above, 3:4") as references.
 - **Quotations** of Bible, Talmud or liturgy: translate them; put the quoted words in double quotes; keep the source in parentheses. For blessing formulas, give the familiar English sense (e.g. "Blessed are You, Lord our God, King of the universe …").

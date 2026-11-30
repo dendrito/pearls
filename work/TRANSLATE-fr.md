@@ -19,23 +19,28 @@ Done only when `python3 -I work/check.py --lang fr BB-CC` prints OK.
 Clear, natural French of France, as written in French Jewish study books. Impersonal where the Hebrew is impersonal
 ("on doit", "il faut", "la personne"); "vous" only where the Hebrew addresses the reader directly. Quotations in « … »
 with non-breaking spaces as French typography requires (a plain space is acceptable if it is consistent).
+Two apostrophes, as Har Bracha prints them (14,028 ’ and 3,204 ‘ in their 18 chapters, no straight '): **’** for an elision
+(l’homme, qu’il, aujourd’hui) and **‘** for ח and ע inside a Hebrew word (Pessa‘h, ‘Hanouka, Choul‘han ‘Aroukh, ‘Amida,
+‘Ovadia, ha‘olam, A‘haronim).
 
 ## Hebrew terms (the usage of French-speaking Jewish communities)
-- ח → **'h** (Pessa'h, 'Hanouka, 'Hazal), כ without dagesh → **kh** (berakha, halakha, Birkat).
-- ש → ch (Chabbat, Kiddouch), the u sound → ou (Kiddouch, Souccot), צ → ts (mitsva, matsa), ק → k, final ה not written.
-- Prefix ה written **Ha** joined, capitalised in names: Hamazon, Hamotsi, Haguefen.
-- Established forms: Chabbat, Kiddouch, Havdala, Pessa'h, Souccot, Roch Hachana, Yom Kippour, 'Hanouka, Pourim, Torah,
-  'Hazal, Guemara, Michna, Talmud, Rambam, Rachi, téfillines (always this form), cohen/Cohanim (as Har Bracha), Ḥullin, tsitsit, cacherout, cacher, mitsva/mitsvot,
+- ח → **‘h** (Pessa‘h, ‘Hanouka, Yits‘haq), כ without dagesh → **kh** (berakha, halakha, Birkat).
+- ש → ch (Chabbat, Qidouch), the u sound → ou (Qidouch, Soukot), צ → ts (mitsva, matsa), **ק → q** as Har Bracha writes it
+  (Yits‘haq, Aqiba, Ya‘aqov, miqvé, Qidouch, ‘iqar, Pisqé, Yalqout, Tsadiq; they write no k for ק), final ה not written.
+- Prefix ה written **Ha** joined, capitalised when it begins a name: Hamotsi, Haguéfen; after Birkat it is lower case, as Har
+  Bracha (Birkat hamazon 353, Birkat Hamazon 4; Birkat hagomel).
+- Established forms: Chabbat, Qidouch, Havdala, Pessa‘h, Soukot (Souka), Roch Hachana, Yom Kippour, ‘Hanouka, Pourim, Torah,
+  Guémara, Michna, Séfer, Talmud, Rambam, Rachi, téfillines (always this form), cohen/Cohanim (as Har Bracha), Ḥullin, tsitsit, cacherout, cacher, mitsva/mitsvot,
   halakha/halakhot, berakha/berakhot, mélakha/mélakhot.
 - Translate ordinary words (pain, vin, fruit, bénédiction when generic). Gloss a rare term once in parentheses.
 
 ## The Divine Name
 - Hebrew prose ה' → **Dieu** (as Har Bracha's French: Dieu 304, Hachem 28); אלוקים → **Dieu**; הקב"ה → **le Saint béni
   soit-Il** (no comma).
-- In a verse (whole or partial) the Name → **l'Éternel**.
+- In a verse (whole or partial) the Name → **l’Éternel**.
 - A blessing formula is quoted as Har Bracha quotes it: transliterated first, the French after it in brackets:
-  « Baroukh Ata, Ado-naï, Elo-hénou, Mélekh ha'olam, Boré péri haguéfen » (« Béni sois-Tu, Éternel, notre Dieu, Roi de
-  l'univers, qui crées le fruit de la vigne »). A long liturgical text (Birkat hamazon, the seven blessings) may stay in French.
+  « Baroukh Ata, Ado-naï, Elo-hénou, Mélekh ha‘olam, Boré péri haguéfen » (« Béni sois-Tu, Éternel, notre Dieu, Roi de
+  l’univers, qui crées le fruit de la vigne »). A long liturgical text (Birkat hamazon, the seven blessings) may stay in French.
 - Where the Names themselves are the subject, write them as the English does (Y-H-V-H, Ado-nai …).
 
 ## Citations
@@ -49,20 +54,33 @@ the form used. The same goes for tractates with a page (Pesaḥim 7a), Rishonim 
 and Tanakh books in a reference, by their Hebrew names (Bereshit, Shemot, Vayikra, Bamidbar, Devarim, Tehilim, Mishlei 3:6, Yeshayahu, Kohelet; never Genesis, Exodus, Exode, Psaumes). The French spelling rules above are for Hebrew words in running prose.
 
 ## Numbers and measures
-Arabic numerals; kazaït, revi'it, kebeitsa keep the Hebrew term, with the author's own conversions.
+Arabic numerals; **kazaït**, **revi‘it**, **kabeitsa** (Har Bracha's forms) keep the Hebrew term, with the author's own conversions.
 
 ## Settled in the first chapters (match these)
 - Cross-references: "plus haut 3:6", "plus loin 10, note 11".
-- Blessing names: Hamotsi, Mézonot, Al Ha-miḥya, Méein Chaloch, Boré Néfachot, Haguéfen, Chéhakol, Ha'ets, Ha'adama,
-  Hatov Vehamétiv.
+- Blessing names as Har Bracha writes them: Hamotsi, Mézonot, Al hami‘hia, Mé‘ein chaloch, Boré Néfachot, Haguéfen,
+  Chéhakol, Ha‘ets, Ha-adama, Hatov vé-hamétiv, Birkat hamazon, Birkat hagomel, Zimoun (with a capital, 307 against 1).
 - "a priori" / "a posteriori" for lekhatḥila / bediavad.
 - A person's name follows the French prose rules (Rav Mordekhaï Eliyahou); a book title keeps the house form.
 
+## Words and expressions, measured against Har Bracha's French (29 Nov 2026)
+Counted in their 18 official chapters (Berakhot) against our AI text; evidence and the places each rule would change are in
+`docs/translation-rules-audit.md`. Their Berakhot is one volume, so a form they never had occasion to write is not a rule.
+- **Guémara** (19, never Guemara).
+- ארץ ישראל → **terre d’Israël**, lower-case t (61, never Terre); חז"ל → **nos sages**, lower case mid-sentence.
+- A person named יוסף is **Yossef** (Rav Ovadia Yossef; 78, never Yosef); a work keeps its house form (Beit Yosef, Yalkut
+  Yosef, Birkei Yosef), so citations link.
+- **Séfer** in prose (26, never Sefer); a work's title in a reference keeps the house form (Sefer Ha-ḥinukh).
+- Begin a sentence as French does, not with the Hebrew ו: Har Bracha opens 89 sentences with "Et" per million characters,
+  our AI text 1,117. Join it to the previous sentence or use de plus, en outre, ainsi.
+- For "therefore" Har Bracha mostly writes **par conséquent**, **aussi**, **ainsi** (90, 108 and 181 per million characters)
+  and rarely **c’est pourquoi** (19); our AI text has c'est pourquoi 289 times per million. Vary it as they do.
+
 ## Har Bracha's own conventions (Curió, 17 Nov 2026: "do it the way PH does it")
-- God: **Dieu** or **l'Éternel** (as Har Bracha's French; not "D.ieu"); prose **Dieu**.
+- God: **Dieu** or **l’Éternel** (as Har Bracha's French; not "D.ieu"); prose **Dieu**.
 - A Name in transliteration is hyphenated: **Ado-naï**, **Elo-hénou** (never Adonaï, Elohénou).
-- Spellings: **Chabbat** (tractate citations stay "Shabbat 21a"), **Richonim**, **A'haronim**.
-- "Maran" is always followed by whom it means; in Rav Ovadia's school a bare "Maran" means the Choul'han 'Aroukh.
+- Spellings: **Chabbat** (tractate citations stay "Shabbat 21a"), **Richonim**, **A‘haronim**.
+- "Maran" is always followed by whom it means; in Rav Ovadia's school a bare "Maran" means the Choul‘han ‘Aroukh.
 
 ## Terms Har Bracha's French uses (Curió, 22 Nov 2026: "fully, terms too")
 Measured on Har Bracha's 18 French Berakhot chapters (`/mnt/project-files/pearls-languages/glossary-measured-es-fr.md`):

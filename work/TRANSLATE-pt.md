@@ -9,29 +9,35 @@ the Hebrew. Do not copy the Spanish's [?] marks without checking the Hebrew your
 ## Output
 Write `work/pt/BB-CC.json`, same shape with Portuguese field names:
 ```json
-{"book":"10","chapter":"04","chapter_pt":"Bircat HaMazon","sections":[
-  {"slug":"10-04-01","title_pt":"A mitsvá de Bircat HaMazon","body_pt":"<p>…</p>","notes_pt":[{"n":1,"pt":"…"}]}
+{"book":"10","chapter":"04","chapter_pt":"Bircat Hamazon","sections":[
+  {"slug":"10-04-01","title_pt":"A mitsvá de Bircat Hamazon","body_pt":"<p>…</p>","notes_pt":[{"n":1,"pt":"…"}]}
 ]}
 ```
 Done only when `python3 -I work/check.py --lang pt BB-CC` prints OK.
 
 ## Register
 Clear, natural Brazilian Portuguese, understood in Portugal too. Impersonal where the Hebrew is impersonal ("deve-se",
-"é preciso", "a pessoa"); "você" only where the Hebrew addresses the reader directly. Quotations in "…".
+"é preciso", "a pessoa"); "você" only where the Hebrew addresses the reader directly. Quotations in “…” and the apostrophe ’ (D’us), the
+curly forms, as every Har Bracha edition prints them; never straight " or '.
 
 ## Hebrew terms (the usage of Brazilian Jewish communities)
-- ח and כ without dagesh → **ch** (berachá, halachá, Bircat HaMazon, chamets, Shulchan Aruch, pikúach néfesh, melachá/melachot).
+- ח and כ without dagesh → **ch** (berachá, halachá, Bircat Hamazon, chamets, Shulchan Aruch, pikúach néfesh, melachá/melachot).
 - צ → ts (mitsvá, matsá), ק → k (kidush, kashrut), ש → sh (Shabat), final ה not written.
 - Accents by Portuguese rules for the Hebrew stress: Torá, Tefilá, berachá, halachá, mitsvá (only in fixed phrases, see below), Havdalá, Sucá, Pêssach.
-- Prefix ה written **Ha** joined, capitalised in names: HaMazon, HaMotsí, HaGafen.
+- Prefix ה written **Ha** joined. In the names of the blessings it is one word with a lower-case letter after Ha, as Har
+  Bracha's Spanish writes them (Birkat Hamazón 190 against HaMazón 31): **Bircat Hamazon**, **Hamotsí**, **Haadamá**, **Haets**,
+  **Hagafen**; **HaTov VeHametiv** and **HaGomel** keep the capital, as theirs do. Titles of books and works keep HaX
+  (Taharat HaMishpachá, Aruch HaShulchan, Kaf HaChayim).
 - Established forms: Shabat, Kidush, Havdalá, Pêssach, Sucot, Rosh Hashaná, Yom Kipur, Chanucá, Purim, Guemará,
   Mishná, Talmud, Shulchan Aruch, Rambam, Rashi, tefilin, tsitsit, kashrut, casher.
 - Translate ordinary words (pão, vinho, fruta, bênção when generic). Gloss a rare term once in parentheses.
 
 ## The Divine Name
-- Hebrew prose ה' → **HaShem**; אלוקים → **D'us**; הקב"ה → **o Santo Bendito Seja**.
-- In a verse (whole or partial) the Name → **o Eterno**.
-- A blessing formula: "Bendito és Tu, HaShem, nosso D'us, Rei do universo …" when quoted in the study text (see below for the
+- Hebrew prose ה' → **HaShem**; אלוקים → **D’us**; הקב"ה → **o Santo Bendito Seja**.
+- In a verse (whole or partial) the Name is also **HaShem**, as Har Bracha's Spanish translates verses ("alabad a HaShem desde los
+  cielos"); "el Eterno" occurs once inside a quotation there. (Until 29 Nov 2026 this said "o Eterno"; see
+  `docs/translation-rules-audit.md`.)
+- A blessing formula: "Bendito és Tu, HaShem, nosso D’us, Rei do universo …" when quoted in the study text (see below for the
   transliterated form).
 - Where the Names themselves are the subject, write them as the English does (Y-H-V-H, Ado-nai …).
 
@@ -41,10 +47,23 @@ Yabi'a Omer, Peninei Halakha 3:4). They are references, not prose, and the app l
 The series name is always **Peninei Halakha**, in prose and in citations.
 
 ## Numbers and measures
-Arabic numerals; kezait, reviit, kebeitsá keep the Hebrew term, with the author's own conversions.
+Arabic numerals; **kazait**, **reviít**, **kabeitsá** (Har Bracha's Spanish forms, respelled) keep the Hebrew term, with the author's own conversions.
+
+## Words and expressions, following Har Bracha's Spanish (29 Nov 2026)
+PH has no Portuguese, so these follow what was measured in Har Bracha's 67 Spanish chapters (`TRANSLATE-es.md`,
+`docs/translation-rules-audit.md`).
+- לכתחילה → **a priori**; בדיעבד → **a posteriori** (never lechatchilá, bediavad).
+- ארץ ישראל → **terra de Israel**, lower-case t, as theirs (tierra de Israel 234, never with a capital).
+- ראשונים → **os rishonim**, lower case, or **sábios medievais**; אחרונים → **Acharonim**.
+- בדיקה (checking for blood, insects, chamets) → **verificar / verificação** (their revisar), not examinar.
+- אכילה as a halakhic act → **ingerir / ingestão** (their ingerir 596) beside comer; keep comer in narrative and in verses.
+- נטילת ידיים → **ablução das mãos** (their ablución 148); the blessing keeps its name "Al Netilat Yadayim".
+- זימון → **Zimun** with a capital (theirs 191 against 6).
+- Begin a sentence as Portuguese does, not with the Hebrew ו: their Spanish opens 185 sentences with "Y" per million
+  characters, our Portuguese 1,428 with "E". Join it to the previous sentence or use além disso, por isso, assim.
 
 ## Har Bracha's own conventions (Curió, 17 Nov 2026: "do it the way PH does it"; PH has no Portuguese, so these follow its Spanish)
-- God: **D'us** (never "Deus"); prose **HaShem**; a translated verse may say **o Eterno**.
+- God: **D’us** (never "Deus"); **HaShem** in prose and in translated verses (see The Divine Name).
 - A Name in transliteration: **Ad-onai**, **Elokim**, **Elokênu** (never Adonai, Elohim).
 - Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **Rav Ovadia Yossef**.
 - "Maran" is always followed by whom it means; in Rav Ovadia's school a bare "Maran" means the Shulchan Aruch.
