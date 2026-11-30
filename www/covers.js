@@ -100,11 +100,11 @@ function hanukkiya(lit, animate, o = {}) {
     on = (i, inner) => `<g class="${u}o" style="animation-delay:${i < 0 ? p.shOn.toFixed(2) : (p.arr(i - first) + .08).toFixed(2)}s">${inner}</g>`;
     if (o.place) put = (i, inner) => `<g class="${u}p" style="animation-delay:${p.place(7 - i).toFixed(2)}s">${inner}</g>`;   // the rightmost first
   }
-  /* o.place: only tonight's cups are filled with oil and given a wick (the others stand empty); otherwise all eight are, as on the poster */
+  /* o.place: only tonight's cups are filled with oil and given a wick (the others stand empty); otherwise all eight are, as on the poster. Each wick carries data-light, which test_light.py counts */
   const oil = xs.map((x, i) => !o.place || i >= first ? put(i, `<rect x="${x - 3.8}" y="45.6" width="7.6" height="1.8" rx=".6"/>`) : "").join("");
-  const wicks = xs.map((x, i) => !o.place || i >= first ? put(i, `<rect x="${x - .7}" y="40" width="1.4" height="6.2" rx=".5"/>`) : "").join("");
-  /* o.badges: a numbered disc on each of tonight's candles, its place in the lighting (1 = the newest, on the left) */
-  const badges = o.badges ? xs.map((x, i) => i >= first ? on(i, `<circle class="hb" cx="${x}" cy="41" r="3.6"/><text class="hbt" x="${x}" y="42.7" text-anchor="middle">${i - first + 1}</text>`) : "").join("") : "";
+  const wicks = xs.map((x, i) => !o.place || i >= first ? put(i, `<rect data-light="${i}" x="${x - .7}" y="40" width="1.4" height="6.2" rx=".5"/>`) : "").join("");
+  /* o.badges: a numbered disc under each of tonight's cups, on its arm, its place in the lighting (1 = the newest, on the left) */
+  const badges = o.badges ? xs.map((x, i) => i >= first ? on(i, `<circle class="hb" cx="${x}" cy="57.5" r="3.6"/><text class="hbt" x="${x}" y="59.2" text-anchor="middle">${i - first + 1}</text>`) : "").join("") : "";
   const lights = xs.map((x, i) => i >= first ? on(i, hflame(x, FY, 0)) : "").join(""), lcore = xs.map((x, i) => i >= first ? on(i, hcore(x, FY, 0)) : "").join("");
   return sty + m2(xs.map(arm).join("") + '<path d="M48.4 44h3.2l1 40h-5.2z"/><path d="M30 93C35 86 43 83.5 50 83.5S65 86 70 93z"/><circle cx="50" cy="63" r="3.4"/><circle cx="50" cy="76" r="2.6"/><path d="M44.4 36h11.2l-2.4 8.4h-6.4z"/>') +
     m3(oil) + ink(wicks) + badges +
