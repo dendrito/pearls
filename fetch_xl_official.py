@@ -1,4 +1,4 @@
-"""Fetch Har Bracha's own Spanish and French translations (ph.yhb.org.il/es and /fr, CC BY 4.0) of the chapters
+"""Fetch Har Bracha's own Spanish, French and Russian translations (ph.yhb.org.il/es, /fr and /ru, CC BY 4.0) of the chapters
 Pearls has only in Hebrew, into src/<lang>/BB-CC.json: {"chapter": the site's chapter title, "posts": [...]}.
 A chapter the site doesn't have is written with no posts. make_xl_books.py ships a chapter as official only when
 every section is there.
@@ -6,6 +6,7 @@ every section is there.
 The cloud build machine can't reach ph.yhb.org.il, so run this where it can (a Mac):
     python3 fetch_xl_official.py            # es and fr; existing files are skipped
     python3 fetch_xl_official.py es --force
+    python3 fetch_xl_official.py ru         # Russian: for measuring their forms (work/TRANSLATE-ru.md)
 """
 import html, json, os, re, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,7 +36,7 @@ def main():
             chapter = ""
             if posts and posts[0].get("categories"):
                 c = get(f"{api}/categories/{posts[0]['categories'][0]}?_fields=name")
-                chapter = re.sub(r"^\s*(?:chapitre\s*)?\d{1,2}\s*[\.\)–—:-]\s*", "", html.unescape(c.get("name", "")), flags=re.I).strip()
+                chapter = re.sub(r"^\s*(?:chapitre\s*|глава\s*)?\d{1,2}\s*[\.\)–—:-]\s*", "", html.unescape(c.get("name", "")), flags=re.I).strip()
             json.dump({"chapter": chapter, "posts": posts}, open(path, "w"), ensure_ascii=False)
             print(lang, cid, f"{len(posts)} of {n} sections", chapter, flush=True)
             time.sleep(0.6)

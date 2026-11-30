@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate a translated chapter against its Hebrew source.
-Usage: check.py [--lang es|pt|fr] 10-04 [10-05 ...]  (or 'all'); default language en."""
+Usage: check.py [--lang es|pt|fr|ru] 10-04 [10-05 ...]  (or 'all'); default language en."""
 import json, os, re, sys, glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,8 @@ ALLOWED = {"p", "sup", "b", "i", "br", "blockquote", "span"}   # span: only <spa
 def words(h): return len(re.sub(r"<[^>]+>", " ", h or "").split())
 
 # Translated words per Hebrew word: below lo looks like an omission, above hi like padding.
-RATIO = {"en": (1.05, 2.6), "es": (1.15, 3.0), "pt": (1.1, 2.9), "fr": (1.2, 3.1)}
+RATIO = {"en": (1.05, 2.6), "es": (1.15, 3.0), "pt": (1.1, 2.9), "fr": (1.2, 3.1),
+         "ru": (1.0, 2.8)}   # ru: a first guess (30 Nov 2026); set it from Har Bracha's official Russian before translating
 L = "en"
 
 def check(cid):
