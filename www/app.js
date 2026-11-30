@@ -454,7 +454,19 @@ const langPref = () => state.prefs.read || "en";
    AI voice, else Hebrew), so for listenLang() an other language counts as English. Interface chrome stays English. */
 const XL = window.PH_XL || { langs: {}, ch: {} };
 const isXl = v => !!(v && XL.langs[v]);
-const xlLang = () => isXl(langPref()) ? langPref() : null;                       // the other language chosen, if any
+/* "Both" and "Side by side" put the Hebrew next to one translation: English unless the reader picked Español, Português
+   or Français beside it (prefs.pair, set from the small "Hebrew with" row under the language control). */
+const isPaired = () => langPref() === "both" || langPref() === "side";
+const pairLang = () => isXl(state.prefs.pair) ? state.prefs.pair : "en";
+const pairName = l => l === "en" ? "English" : (XL.langs[l] || { name: l }).name;
+/* the small "Hebrew with" row under a language control: always in the page, hidden unless Both or Side by side is on */
+function pairRow(opts) {   // opts: [[lang, name]] the translations to offer beside the Hebrew
+  if (opts.length < 2) return "";
+  const cur = opts.some(([v]) => v === pairLang()) ? pairLang() : "en";
+  return `<div class="segrow stack pairrow" data-pairrow ${isPaired() ? "" : "hidden"}><span class="seglabel">Hebrew with</span><div class="seg" role="radiogroup" aria-label="Which language goes beside the Hebrew">
+    ${opts.map(([v, l]) => `<button role="radio" aria-checked="${cur === v}" class="${cur === v ? "on" : ""}" data-act="setpair" data-v="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>`;
+}
+const xlLang = () => isXl(langPref()) ? langPref() : isPaired() && pairLang() !== "en" ? pairLang() : null;   // the other language in use, if any
 const xlOf = t => { const l = xlLang(); return l && t && XL.ch[t.id] && XL.ch[t.id][l] ? l : null; };   // ...and this chapter has it
 const xlOfficial = t => { const l = xlOf(t); return !!(l && XL.ch[t.id][l].o); };   // ...in Har Bracha's own translation, not ours
 const wantsEnglish = t => hasEn(t) && (!hasHe(t) || langPref() !== "he");
@@ -1497,11 +1509,11 @@ function setTab(name) { document.querySelectorAll(".tabs button").forEach(b => b
 
 /* Home: the reading and listening language as its own control, one tap, with Settings beside it for everything else */
 function homeLang() {
-  const r = state.prefs.read || "en";
+  const r = state.prefs.read || "en", pr = pairRow([["en", "English"]].concat(Object.entries(XL.langs).map(([l, x]) => [l, x.name])));
   const opts = [["en", "English"], ["he", "עברית"], ["both", "Both"]].concat(Object.entries(XL.langs).map(([l, x]) => [l, x.name]));
   return `<div class="homelang"><div class="seg" role="radiogroup" aria-label="Reading and listening language">
     ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v ? "on" : ""}" data-act="setread" data-v="${v}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
-    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>`;
+    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>${pr ? `<div class="homepair">${pr}</div>` : ""}`;
 }
 function vHome() {
   setTop(null); setTab("home");
@@ -2271,11 +2283,11 @@ async function printGather(spec, o) {
   const lang = o.lang, wantHe = lang === "both" || o.style === "sbs";
   const ts = spec.ids.map(id => BYID[id]).filter(Boolean), chapters = [], credits = new Set();
   for (const t of ts) {
-    try { const r = await printChapter(t, lang === "both" ? "en" : lang, wantHe, spec.secs && spec.secs[t.id]); if (r.ch.secs.length) { chapters.push(r.ch); r.credit.forEach(c => credits.add(c)); } }
+    try { const r = await printChapter(t, lang === "both" ? pairLang() : lang, wantHe, spec.secs && spec.secs[t.id]); if (r.ch.secs.length) { chapters.push(r.ch); r.credit.forEach(c => credits.add(c)); } }
     catch (e) { /* a chapter that can't be had offline is left out, and said so below */ chapters.push({ ...{ id: t.id, n: t.n, vol: t.vol, eyebrow: `${R(t.vol.title)} · Chapter ${t.n}`, title: R(t.title) }, secs: [{ n: 1, title: "", html: "<p>This chapter needs a connection the first time it is opened. Open it once online and print again.</p>" }] }); }
   }
   const v = (ts[0] || {}).vol || VOLS[0], sh = comingShabbat(), h = hebToday(sh);
-  const doc = { title: spec.title, heTitle: spec.heTitle || null, sub: spec.sub || `For Shabbat · ${gbDate(sh)}`, lang: lang === "both" ? "both" : lang,
+  const doc = { title: spec.title, heTitle: spec.heTitle || null, sub: spec.sub || `For Shabbat · ${gbDate(sh)}`, lang: lang === "both" ? "both" : lang, flow: lang === "both" ? pairLang() : null,
     vol: { ...v, short: R(v.short), title: R(v.title) }, chapters, credits: [...credits],
     dateLine: `Shabbat · ${gbDate(sh)}${h ? ` · ${h.day} ${h.month} ${h.year}` : ""}`, extras: {} };
   const dp = DAILY && DAILY.forDate(sh);
@@ -2311,7 +2323,7 @@ function shabbatSpec() {   // the Friday bundle: what you're on, the Daily Pearl
   return { key: "shabbat", label: `For Shabbat · ${ids.length} chapter${ids.length === 1 ? "" : "s"}`, ids, secs, title: "For Shabbat", heTitle: "לשבת קודש", sub: gbDate(sh) };
 }
 function printLangs(spec) {   // English, Hebrew, both, and the other reading languages any chapter here has
-  const out = [["en", "English"], ["he", "עברית"], ["both", "Both"]];
+  const out = [["en", "English"], ["he", "עברית"], ["both", pairLang() === "en" ? "Both" : `Hebrew + ${pairName(pairLang())}`]];
   for (const [l, x] of Object.entries(XL.langs)) if (spec.ids.some(id => XL.ch[id] && XL.ch[id][l])) out.push([l, x.name]);
   return out;
 }
@@ -2400,15 +2412,20 @@ async function fillNPText(t, part) {
   } catch { put(`<p class="note">Couldn't load the text. <button class="linkbtn" data-act="readalong">Open the chapter</button></p>`); }
 }
 /* One language for reading and listening, set from the chapter, the player or Settings */
-function setLang(v) {
-  const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), prev = langPref();
-  state.prefs.read = v; state.prefs.readSet = true; save.prefs();
-  if (t0 && v !== prev && $("#reader") && (was || xlOf(t0) || isXl(v) !== isXl(prev))) {   // the text itself changes language: redraw it where you were
+function setLang(v, pair) {   // pair: the language to put beside the Hebrew in Both and Side by side (optional)
+  const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), prev = langPref(), prevXl = xlLang();
+  state.prefs.read = v; state.prefs.readSet = true;
+  if (pair) state.prefs.pair = pair;
+  save.prefs();
+  if (t0 && (v !== prev || xlLang() !== prevXl) && $("#reader") && (was || xlOf(t0) || xlLang() !== prevXl || isXl(v) !== isXl(prev))) {   // the text itself changes language: redraw it where you were
     const secs = [...document.querySelectorAll("#reader section[id^='sec-']")], at = secs.find(x => x.getBoundingClientRect().bottom > 80);
     if (at && scrollY > 200) pendingSec = { id: t0.id, sec: +at.id.slice(4) };
     vChapter(t0.id);
   }
   document.querySelectorAll('[data-act="setread"]').forEach(x => { const on = x.dataset.v === v; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+  document.querySelectorAll("[data-pairrow]").forEach(x => { x.hidden = !isPaired(); });
+  document.querySelectorAll('[data-act="setpair"]').forEach(x => { const on = x.dataset.v === pairLang(); x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+  document.querySelectorAll("[data-pairset]").forEach(x => { x.hidden = !isPaired(); x.querySelectorAll("[data-pair]").forEach(c => c.classList.toggle("on", c.dataset.pair === pairLang())); });
   const m = location.hash.match(/^#ch-(\d\d-\d\d)/), rt = m && BYID[m[1]], r = $("#reader");
   if (r && rt) applyReadLang(rt, r);
   document.querySelectorAll(".langfab b").forEach(x => { x.textContent = langShort(); });
@@ -2626,11 +2643,12 @@ function langBar(t) {
   const opts = ((t.vol.he && !t.translated) ? [["he", "עברית"]] : [["en", t.vol.he ? "English (AI)" : "English"], ["he", "עברית"], ["both", "Both"], ["side", "Side by side"]]).concat(xls);
   return `<div class="langbar"><div class="segrow${opts.length > 4 ? " stack" : ""}"><span class="seglabel">Language</span><div class="seg" role="radiogroup" aria-label="Reading language">
     ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v || opts.length === 1 ? "on" : ""}" data-act="setread" data-v="${v}" data-id="${t.id}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
+    ${(t.vol.he && !t.translated) ? "" : pairRow([["en", t.vol.he ? "English (AI)" : "English"]].concat(xls))}
     <p class="note langnote" data-langnote="${t.id}">${audioNote(t)}</p></div>`;
 }
-const READ_LABEL = { en: "English", he: "Hebrew", both: "English + Hebrew", side: "Side by side" };
+const READ_LABEL = { en: "English", he: "Hebrew", get both() { return `${pairName(pairLang())} + Hebrew`; }, get side() { return `Side by side · ${pairName(pairLang())}`; } };
 /* 2.8 the language button that floats over the chapter: the reading language from anywhere in the text */
-const langShort = () => ({ en: "EN", he: "עב", both: "EN+עב", side: "EN | עב" })[state.prefs.read || "en"] || "EN";
+const langShort = () => { const m = state.prefs.read || "en", p = pairLang().toUpperCase(); return ({ en: "EN", he: "עב", both: `${p}+עב`, side: `${p} | עב` })[m] || (isXl(m) ? m.toUpperCase() : "EN"); };
 function langSheet(t) {
   dialog(`<h3>Language</h3>${langBar(t)}<div style="display:flex;justify-content:flex-end"><button class="btn line" data-x>Done</button></div>`,
     (s, close) => { $("[data-x]", s).onclick = close; });
@@ -2640,9 +2658,10 @@ function langSheet(t) {
 function applyReadLang(t, r) {
   const mode = state.prefs.read || "en";
   r.classList.toggle("read-he", mode === "he"); r.classList.toggle("read-both", mode === "both"); r.classList.toggle("read-side", mode === "side");
-  if (mode === "en" || isXl(mode)) { r.querySelectorAll(".hebslot").forEach(s => { if (!s.dataset.user) s.hidden = true; }); r.querySelectorAll(".heb-orig").forEach(h => { if (!h.dataset.user) h.hidden = true; }); return; }
+  if (mode === "en" || isXl(mode)) { r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Show Hebrew"; }); r.querySelectorAll(".hebslot").forEach(s => { if (!s.dataset.user) s.hidden = true; }); r.querySelectorAll(".heb-orig").forEach(h => { if (!h.dataset.user) h.hidden = true; }); return; }
   const slots = [...r.querySelectorAll(".hebslot, .heb-orig")];
   slots.forEach(s => { s.hidden = false; });
+  r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Hide Hebrew"; });   // the Hebrew is already showing
   const empty = slots.filter(s => !s.innerHTML.trim()); let missing = 0;
   r.querySelectorAll(".hebfail").forEach(x => x.remove());
   if (mode === "side") sideAlign(r);
@@ -3061,7 +3080,8 @@ function settingsDialog() {
     <div class="field"><label>Text size</label><div class="chips">${[[0.9, "Small"], [1, "Normal"], [1.15, "Large"], [1.3, "Larger"]].map(([v, l]) => `<button class="chip ${state.prefs.size === v ? "on" : ""}" data-size="${v}">${l}</button>`).join("")}</div></div>
     <div class="field"><label>Hebrew typeface</label><div class="hefonts">${HEB_FONTS.map(f => `<button class="hefont ${(state.prefs.hefont || "david") === f.id ? "on" : ""}" data-hefont="${f.id}" aria-pressed="${(state.prefs.hefont || "david") === f.id}"><span class="hs" lang="he" dir="rtl" style="font-family:${f.css.replace(/"/g, "&quot;")}">שְׁמַ֖ע יִשְׂרָאֵ֑ל</span><span><b>${f.name}</b><small>${f.note}</small></span></button>`).join("")}</div></div>
     <div class="field"><label>Language: reading and listening</label><div class="chips">${[["en", "English"], ["he", "Hebrew"], ["both", "Both"], ["side", "Side by side"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${langPref() === v ? "on" : ""}" data-read="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
-      <span class="note">One choice for both: English reads the translation and plays Har Bracha's English recording where there is one, and the AI voice everywhere else. Hebrew reads Rav Melamed's original and plays the Hebrew recording. Both shows the Hebrew under each English section and listens in English.${Object.keys(XL.langs).map(l => ` ${XL.langs[l].name} reads Yeshivat Har Bracha's own translation where it has one, else an AI translation from the Hebrew where a chapter has one, and English where it doesn't yet; listening stays as for English.`).join("")} ${NATIVE ? `A chapter's Hebrew text stays on the ${DEVICE} once it has loaded.` : ""}</span></div>
+      <div data-pairset ${isPaired() ? "" : "hidden"} style="margin-top:10px"><label>Hebrew with (Both and Side by side)</label><div class="chips">${[["en", "English"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${pairLang() === v ? "on" : ""}" data-pair="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
+      <span class="note">One choice for both: English reads the translation and plays Har Bracha's English recording where there is one, and the AI voice everywhere else. Hebrew reads Rav Melamed's original and plays the Hebrew recording. Both shows the Hebrew under each section of the language you pick beside it (English unless you choose Español, Português or Français), and listens in English.${Object.keys(XL.langs).map(l => ` ${XL.langs[l].name} reads Yeshivat Har Bracha's own translation where it has one, else an AI translation from the Hebrew where a chapter has one, and English where it doesn't yet; listening stays as for English.`).join("")} ${NATIVE ? `A chapter's Hebrew text stays on the ${DEVICE} once it has loaded.` : ""}</span></div>
     ${voiceField()}
     <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
@@ -3082,6 +3102,7 @@ function settingsDialog() {
     s.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.prefs.mode = b.dataset.mode; save.prefs(); applyPrefs(); s.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-hefont]").forEach(b => b.onclick = () => { state.prefs.hefont = b.dataset.hefont; save.prefs(); applyHebFont(); s.querySelectorAll("[data-hefont]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
     s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => { setLang(b.dataset.read); s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); });
+    s.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => setLang(langPref(), b.dataset.pair));
     wireVoiceField(s);
     s.querySelectorAll("[data-size]").forEach(b => b.onclick = () => { state.prefs.size = +b.dataset.size; save.prefs(); applyPrefs(); s.querySelectorAll("[data-size]").forEach(x => x.classList.toggle("on", x === b)); });
     $("[data-unplug]", s).onclick = () => { state.prefs.unplugPause = state.prefs.unplugPause === false; save.prefs();
@@ -3545,6 +3566,7 @@ document.addEventListener("click", e => {
     case "trackmenu": trackMenu(id); break;
     case "spelling": settingsDialog(); break;
     case "setread": setLang(b.dataset.v); break;
+    case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
     case "voice": voiceDialog(); break;
     case "playsec": { const t = BYID[id]; const ids = TRACKS.filter(x => x.vol === t.vol).map(x => x.id); playQueue(ids, ids.indexOf(id), t.vol.title, +b.dataset.sec - 1); break; }

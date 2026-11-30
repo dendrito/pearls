@@ -164,7 +164,7 @@
       this.root.appendChild(p); this.pages.push({ el: p, kind, ch: this.ch });
       return p;
     }
-    flowLang() { return this.doc.lang === "he" ? "he" : this.doc.lang === "es" || this.doc.lang === "pt" ? this.doc.lang : "en"; }
+    flowLang() { const l = this.doc.lang === "both" && this.doc.flow ? this.doc.flow : this.doc.lang; return l === "he" ? "he" : l === "es" || l === "pt" || l === "fr" ? l : "en"; }
     box(parent) { const b = el("div", "pp-box pp-flow"); b.lang = this.flowLang(); parent.appendChild(b); return b; }
     head(p) {
       const c = this.ch || {}, vol = (c.vol && c.vol.short) || "";
