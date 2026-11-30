@@ -24,7 +24,7 @@ Every push to `main` redeploys; other branches get preview URLs (`<branch>.pearl
 
 ## Sign-in (the site is private)
 
-Without a pass, every page (the app, its files and the proxy) shows a sign-in page. There are two ways in, and both
+Without a pass, every page (the app, its files and the proxy) shows a sign-in page. There are three ways in, and all
 give the same pass: a signed, HttpOnly cookie that lasts 90 days. The code is in `webauth/auth.js` and
 `functions/{_middleware,signin,signout}.js`, `functions/i/[token].js` and `functions/admin/index.js`. Run
 `WRANGLER=<path to wrangler> node test_webauth.mjs`, which must end "webauth: 23/23".
@@ -34,6 +34,12 @@ give the same pass: a signed, HttpOnly cookie that lasts 90 days. The code is in
 2. **Invite links.** The admin makes one per person on `/admin` (name and number of days) and sends it. Opening it
    sets the pass. Each link is stored in the KV namespace and can be cancelled on `/admin`, which also signs that
    person out within about a minute. Anyone holding a link gets in, so send each one to one person only.
+
+3. **One shared password.** Add the Secret `SITE_PASSWORD` (Pages project → Settings → Variables and secrets →
+   Production) and redeploy. The sign-in page then shows a password box first (`functions/password.js`); the right
+   password sets the pass for 90 days on that device. Eight wrong tries an hour per network address are refused
+   (needs the `INVITES` KV binding). Changing `SITE_PASSWORD` signs out everyone who got in with the old one; removing
+   it brings back the Google/email page. Share it with a person, not in a public place.
 
 ### One-time setup
 

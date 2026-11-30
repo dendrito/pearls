@@ -2,8 +2,9 @@
 // 1. noindex on everything, until Yeshivat Har Bracha agrees to a public Pearls (remove the header after that).
 // 2. The site is private: without a valid pass (see webauth/auth.js) only the sign-in routes answer.
 import { readPass, page } from "../webauth/auth.js";
+import { passwordForm } from "./password.js";
 
-const OPEN = [/^\/signin$/, /^\/signout$/, /^\/admin(\/|$)/, /^\/i\/[^/]+$/,
+const OPEN = [/^\/signin$/, /^\/signout$/, /^\/password$/, /^\/admin(\/|$)/, /^\/i\/[^/]+$/,
   /^\/api\/(sync|link|claim|devices|report)$/];   // the sync API checks the pass or a device token itself (webauth/sync.js);
                                                    // /api/report takes reports from the apps too, with its own limits (webauth/reports.js)
 
@@ -16,7 +17,9 @@ export async function onRequest({ request, env, next }) {
     const r = await next();
     res = new Response(r.body, r);
   } else {
-    res = page("Pearls · sign in", `<h1><span class="dot"></span>Pearls</h1>
+    res = env.SITE_PASSWORD
+      ? page("Pearls · sign in", passwordForm() + `<p style="font-size:14px">Invited another way? <a href="/signin" style="color:var(--ink)">Sign in with Google or email</a>. An invite link works as it always did: just open it.</p>`, 401)
+      : page("Pearls · sign in", `<h1><span class="dot"></span>Pearls</h1>
 <p>Pearls is private while we wait for permission from Yeshivat Har Bracha.</p>
 <p><a class="btn" href="/signin">Sign in with Google or email</a></p>
 <p>Were you sent an invite link? Open it and you're in.</p>`, 401);
