@@ -11,7 +11,7 @@ def words(h): return len(re.sub(r"<[^>]+>", " ", h or "").split())
 
 # Translated words per Hebrew word: below lo looks like an omission, above hi like padding.
 RATIO = {"en": (1.05, 2.6), "es": (1.15, 3.0), "pt": (1.1, 2.9), "fr": (1.2, 3.1),
-         "ru": (1.0, 2.8)}   # ru: a first guess (30 Nov 2026); set it from Har Bracha's official Russian before translating
+         "ru": (1.1, 2.6)}   # ru: Har Bracha's Russian runs 1.18-1.90 words per Hebrew word (5th-95th percentile, 911 sections)
 L = "en"
 
 def check(cid):
