@@ -1400,6 +1400,7 @@ function dlMany(ids) {
 
 /* ---------- icons ---------- */
 const I = {
+  flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
   print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v6.5H7z"/></svg>',
   lang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h10M8 3v2M5.5 5c.8 3.4 3 6 6.5 7.5M10.5 5c-.9 3.9-3.4 6.9-7 8.5M13 21l4-9 4 9M14.4 18h5.2"/></svg>',
   order: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>',
@@ -1740,6 +1741,8 @@ function vCredits() {
         <li>The typefaces, from ${ext("https://fonts.google.com/", "Google Fonts")} under the SIL Open Font License, including David Libre and Frank Ruhl Libre for the Hebrew.</li>
         <li>The Hebrew faces Shofar (in the style of Koren) and Keter YG, by Yoram Gnat of the ${ext("https://culmus.sourceforge.io/taamim/", "Culmus project")}, under the GNU GPL v2 with the font exception; included unmodified.</li>
       </ul></section>
+    <section><h3>Found a mistake?</h3><p>Every section has a Report button, and selecting words in a chapter offers “Report these words”. Someone reads each report before anything in the text changes.</p>
+      <button class="btn line" data-act="contact">${I.flag}Contact us or report a problem</button></section>
   </div>`;
 }
 /* Books not on Sefaria (#missing): the works Peninei Halakha cites that Sefaria does not hold, so their citations
@@ -2191,6 +2194,7 @@ function secTools(t, i, opts = {}) {
     <button class="tool ${saved ? "on" : ""}" data-act="savesec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Save this section">${saved ? I.bookOn : I.book}<span>${saved ? "Saved" : "Save"}</span></button>
     <button class="tool" data-act="sharesec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Share this section">${I.share}<span>Share</span></button>
     <button class="tool" data-act="printsec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Print this section">${I.print}<span>Print</span></button>
+    <button class="tool" data-act="reportsec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Report a problem in this section">${I.flag}<span>Report</span></button>
     ${opts.hebrew ? `<button class="tool" data-act="hebsec" data-id="${t.id}" data-sec="${i + 1}">${I.heb}<span>Hebrew</span></button>` : ""}
     ${ref ? `<a class="tool" href="${sefUrl(ref)}" target="_blank" rel="noopener">${I.ext}<span>Sefaria</span></a>` : ""}
     ${meldarUrl(ref) ? `<a class="tool" href="${meldarUrl(ref)}" target="_blank" rel="noopener">${I.ext}<span>Meldar</span></a>` : ""}
@@ -2681,7 +2685,7 @@ function toggleSave(t, sec) {
 }
 function shareSection(t, sec) {
   const el = document.getElementById(`sec-${sec}`);
-  const body = el ? (el.querySelector(".ai-sec") || el).innerText.replace(/\b(Save|Saved|Share|Hebrew|Sefaria|Meldar|Show Hebrew|Hide Hebrew|Hebrew source ↗)\b/g, "").trim() : "";
+  const body = el ? (el.querySelector(".ai-sec") || el).innerText.replace(/\b(Save|Saved|Share|Report|Hebrew|Sefaria|Meldar|Show Hebrew|Hide Hebrew|Hebrew source ↗)\b/g, "").trim() : "";
   const ref = sefRef(t, sec), excerpt = body.length > 700 ? body.slice(0, 700).replace(/\s+\S*$/, "") + "…" : body;
   const label = t.vol.he ? "AI translation of Peninei Halakha" : "Peninei Halakha";
   copyText(`${excerpt}\n\n— ${label}, ${R(t.vol.title)} ${t.n}:${sec}${ref ? `\n${sefUrl(ref)}` : ""}`);
@@ -3067,7 +3071,9 @@ function settingsDialog() {
       <span class="note">Use {ref} for the chapter’s Sefaria reference, such as Berakhot 4:2. Leave empty to hide the Meldar button.</span></div>` : ""}
     <p class="foot" style="margin:0">Neo-Classic S&amp;P re-spells ${LEX.length} recurring terms (${LEX.filter(e => e.st === "a").length} as Keter Shem Tob spells them, the rest derived by the same rules). Book and rabbi names keep their published spelling.</p>
     ${NATIVE ? `<a class="btn line" href="#downloads" data-credits>${DLI.get}Downloads &amp; offline</a>` : ""}
+    <button class="btn line" data-contact>${I.flag}Contact us or report a problem</button>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><a class="btn line" href="#credits" data-credits>Credits &amp; licence</a><button class="btn gold" data-ok>Done</button></div>`, (s, close) => {
+    $("[data-contact]", s).onclick = () => { close(); reportDialog(); };
     s.querySelectorAll("[data-credits]").forEach(a => a.onclick = () => close());
     syncWire(s);
     s.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { setScheme(b.dataset.s); s.querySelectorAll("[data-s] .radio").forEach(r => r.classList.toggle("on", r.parentNode.dataset.s === scheme)); });
@@ -3284,6 +3290,97 @@ function syncNP(full) {
   updateProgress();
 }
 
+/* ---------- reports: "this passage needs work" ----------
+   A reader picks Report on a section (or selects words, then taps "Report these words"), says what kind of problem it
+   is and, if they like, what it should say. The chapter, section, language, spelling and app version go with it on
+   their own. It goes to pearls.pages.dev/api/report (webauth/reports.js); without a connection it waits in an outbox
+   on the device and goes when there is one. Nothing changes in the text: Curió reads each report on /admin, and only
+   approved fixes are applied, later, in the repo (work/corrections/README.md). */
+const REPORT_KINDS = [["translation", "Translation"], ["spelling", "Spelling of a Hebrew word"], ["typo", "Typo or grammar"],
+  ["citation", "Citation link"], ["hebrew", "Hebrew text"], ["audio", "Audio or voice"], ["other", "Something else"]];
+const REPORT_BASE = window.PEARLS_REPORT_BASE != null ? window.PEARLS_REPORT_BASE
+  : /(^|\.)pearls\.pages\.dev$/.test(location.hostname) ? "" : store.get("syncBase", "https://pearls.pages.dev");
+const reportShell = () => window.PEARLS_SHELL || (window.PearlsNative ? "android" : "web");
+let repSel = null;   // the last words selected in the chapter: {id, sec, text, he, at}
+function reportText(t, he) {
+  if (!t) return "";
+  if (he) return "he";
+  if (xlOf(t)) return xlOfficial(t) ? "xl-official" : "xl-ai";
+  return kindOf(t);
+}
+function reportDialog(opts = {}) {
+  const t = opts.id ? BYID[opts.id] : null, sec = opts.sec || 0, general = !t;
+  const opened = Date.now();
+  const where = t ? `${esc(R(t.vol.title))} ${t.n}${sec ? ":" + sec : ""}` : "";
+  const ai = t && (kindOf(t) === "ai" || (xlOf(t) && !xlOfficial(t)));
+  const kind0 = opts.kind || (general ? "message" : "translation");
+  dialog(`<h3>${general ? "Contact us" : "Report a problem"}</h3>
+    <p class="note" style="margin:0">${general ? "A question, a mistake you noticed, an idea: it reaches the people who look after Pearls." : `${where}. ${ai ? "This is an AI translation, so your eyes help most. " : ""}Someone reads every report before anything in the text changes.`}</p>
+    ${general ? "" : `<div class="field"><label>What kind of problem?</label><div class="chips repkinds">${REPORT_KINDS.map(([k, l]) => `<button class="chip ${k === kind0 ? "on" : ""}" data-kind="${k}" aria-pressed="${k === kind0}">${l}</button>`).join("")}</div></div>
+    <div class="field"><label for="repQuote">The words</label><textarea id="repQuote" class="ta" rows="3" dir="auto" maxlength="1200" placeholder="Paste or type the words that need work">${esc(opts.quote || "")}</textarea></div>
+    <div class="field"><label for="repFix">What should it say? (optional)</label><textarea id="repFix" class="ta" rows="2" dir="auto" maxlength="1200"></textarea></div>`}
+    <div class="field"><label for="repNote">${general ? "Your message" : "Anything else? (optional)"}</label><textarea id="repNote" class="ta" rows="${general ? 5 : 2}" dir="auto" maxlength="2000"></textarea></div>
+    <div class="field"><label for="repContact">Email, if you'd like a reply (optional)</label><input id="repContact" type="email" maxlength="120" autocomplete="email" value="${esc(store.get("reportContact", ""))}"></div>
+    <div class="hp" aria-hidden="true"><label>Leave this empty<input id="repWebsite" tabindex="-1" autocomplete="off"></label></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn line" data-x>Cancel</button><button class="btn gold" data-ok>Send</button></div>`, (d, close) => {
+    let kind = kind0;
+    d.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { kind = b.dataset.kind; d.querySelectorAll("[data-kind]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
+    $("[data-x]", d).onclick = close;
+    setTimeout(() => { const f = $(general ? "#repNote" : opts.quote ? "#repFix" : "#repQuote", d); if (f) f.focus(); }, 50);
+    $("[data-ok]", d).onclick = () => {
+      const v = s => { const e = $(s, d); return e ? e.value.trim() : ""; };
+      const rep = { kind, ch: t ? t.id : "", sec, lang: langPref(), text: reportText(t, opts.he), scheme: t ? scheme : "",
+        quote: v("#repQuote"), fix: v("#repFix"), note: v("#repNote"), contact: v("#repContact"), website: v("#repWebsite"),
+        url: t ? `#ch-${t.id}` : "", app: { ver: window.PEARLS_VERSION || "", shell: reportShell() }, ms: Date.now() - opened };
+      if (!rep.quote && !rep.fix && !rep.note) { const f = $(general ? "#repNote" : "#repQuote", d); f.focus(); toast(general ? "Write your message first" : "Say which words need work, or add a note"); return; }
+      store.set("reportContact", rep.contact);
+      close(); reportSend(rep);
+    };
+  });
+}
+async function reportPost(rep) {
+  const r = await fetch(REPORT_BASE + "/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rep),
+    credentials: REPORT_BASE ? "omit" : "same-origin", cache: "no-store" });
+  let j = {}; try { j = await r.json(); } catch {}
+  return { ok: r.ok, status: r.status, error: j.error || "" };
+}
+async function reportSend(rep) {
+  try {
+    const r = await reportPost(rep);
+    if (r.ok) { toast("Thank you! Your report was sent"); return true; }
+    if (r.status >= 400 && r.status < 500 && r.status !== 408) { toast(r.error || "That report couldn't be sent"); return false; }
+  } catch {}
+  const box = store.get("reportOutbox", []); box.push(rep); store.set("reportOutbox", box.slice(-30));
+  toast("No connection: the report will be sent when you're online");
+  return false;
+}
+async function reportFlush() {
+  const box = store.get("reportOutbox", []); if (!box.length || reportFlush.busy) return;
+  reportFlush.busy = true;
+  const left = [];
+  for (const rep of box) { try { const r = await reportPost(rep); if (!r.ok && (r.status >= 500 || r.status === 408)) left.push(rep); } catch { left.push(rep); } }
+  store.set("reportOutbox", left); reportFlush.busy = false;
+  if (left.length < box.length) toast(`Sent ${box.length - left.length === 1 ? "your waiting report" : `${box.length - left.length} waiting reports`}. Thank you!`);
+}
+window.addEventListener("online", () => reportFlush());
+setTimeout(reportFlush, 4000);
+// Selecting words in a chapter offers "Report these words" (the system's own copy menu stays as it was).
+document.addEventListener("selectionchange", () => {
+  clearTimeout(repSel && repSel.t);
+  const s = window.getSelection(), txt = s && !s.isCollapsed ? String(s).trim() : "";
+  const node = s && s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement);
+  const secEl = node && node.closest && node.closest("#reader section[id^='sec-']");
+  const m = location.hash.match(/^#ch-(\d\d-\d\d)/);
+  let pill = document.querySelector(".reppill");
+  if (!txt || !secEl || !m || txt.length < 2) { if (pill) pill.hidden = true; return; }
+  repSel = { id: m[1], sec: +secEl.id.slice(4), text: txt.slice(0, 1200), he: !!node.closest('[lang^="he"]'), at: Date.now() };
+  if (!pill) { pill = document.createElement("button"); pill.className = "reppill"; pill.type = "button"; pill.innerHTML = `${I.flag}<span>Report these words</span>`;
+    pill.onpointerdown = e => e.preventDefault();   // keep the selection while tapping
+    pill.onclick = () => { pill.hidden = true; const r = repSel; if (r) reportDialog({ id: r.id, sec: r.sec, quote: r.text, he: r.he }); };
+    document.body.appendChild(pill); }
+  pill.hidden = false;
+});
+
 /* ---------- dialogs ---------- */
 function dialog(html, onMount) {
   const s = document.createElement("div"); s.className = "scrim"; s.innerHTML = `<div class="dialog" role="dialog">${html}</div>`;
@@ -3439,6 +3536,9 @@ document.addEventListener("click", e => {
     case "addto": addTo(id); break;
     case "print": printDialog("ch", id); break;
     case "printsec": printDialog("ch", id, b.dataset.sec); break;
+    case "reportsec": { const r = repSel && repSel.id === id && repSel.sec === +b.dataset.sec && Date.now() - repSel.at < 120000 ? repSel : null;
+      reportDialog({ id, sec: +b.dataset.sec, quote: r ? r.text : "", he: r ? r.he : false }); break; }
+    case "contact": reportDialog(); break;
     case "printvol": printDialog("vol", id); break;
     case "printpl": printDialog("pl", id); break;
     case "printshabbat": printDialog("shabbat"); break;

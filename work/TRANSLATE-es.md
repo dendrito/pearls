@@ -62,3 +62,7 @@ Arabic numerals; kezait, reviit, kebeitzá keep the Hebrew term, with the author
 - שחיטה → **faena**, glossed once per chapter: faena (<i>shejitá</i>). A translated word is never italicised.
 - Talmud Bavli → **Talmud Babilonio**; Yerushalmi → **Talmud Jerosolimitano**; Jerusalén → **Jerusalém**.
 - Avraham → **Abraham** in prose (Magen Avraham and the blessing's Avraham Avinu stay); Pésaj → **Pesaj**; kezait → **kazait**.
+
+## Lessons from readers
+
+Approved reader reports that apply beyond one place (work/corrections/README.md). Follow them like the rules above.

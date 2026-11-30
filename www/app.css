@@ -709,3 +709,13 @@ body.has-mini .toast{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + env(
 .chhead .langbar .chip{background:transparent;border-color:color-mix(in srgb,var(--on-tint-c) 30%,transparent)}
 .chhead .chmore-in .chip{color:var(--on-tint-c);background:transparent;border-color:color-mix(in srgb,var(--on-tint-c) 30%,transparent)}
 .swipehint{margin:0 0 6px}@media (min-width:768px){.swipehint{display:none}}
+
+/* reports: "Report these words" after a selection, and the honeypot field in the report form */
+.reppill{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(var(--tab-h) + 86px + env(safe-area-inset-bottom,0px));z-index:75;
+  display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:var(--r-pill);background:var(--pearl);color:var(--ink);border:0;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.reppill svg{width:18px;height:18px}
+.reppill[hidden]{display:none}
+body.has-mini .reppill{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + env(safe-area-inset-bottom,0px))}
+.repkinds{flex-wrap:wrap}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.dialog .btn svg{width:18px;height:18px}
