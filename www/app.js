@@ -55,12 +55,12 @@ const VOLS = CAT.volumes.filter(v => META[v.book]).map(v => ({ ...v, ...META[v.b
   .concat(((window.PH_CATALOG_HE || {}).volumes || []).filter(v => META[v.book]).map(v => ({ ...v, ...META[v.book], title: v.title, he: true })));
 const TRACKS = [];          // every chapter = one audio track
 const BYID = {};
-const TOPIC_LABEL = { shabbat:"Shabbat", prayer:"Prayer", women:"Women", pesach:"Pesach", festival:"Festivals", calendar:"Calendar",
+const TOPIC_LABEL = { shabbat:"Shabbat", prayer:"Prayer", women:"Women", pesach:"Pesaḥ", festival:"Festivals", calendar:"Calendar",
   sukkot:"Sukkot", home:"Home", marriage:"Marriage", "high-holidays":"High Holidays", teshuva:"Teshuva", candles:"Candles", kiddush:"Kiddush",
   havdala:"Havdala", food:"Food & eating", melakhot:"Melakhot", rain:"Rain", "torah-reading":"Torah reading", kohanim:"Birkat Kohanim",
-  chametz:"Chametz", seder:"Seder", kashering:"Kashering", omer:"Omer", hanukkah:"Ĥanuka", purim:"Purim", fasts:"Fast days",
-  "rosh-chodesh":"Rosh Chodesh", israel:"Israel", "yom-tov":"Yom Tov", sukkah:"Sukkah", "four-species":"Four species",
-  "simchat-torah":"Simchat Torah", blessings:"Blessings", kashrut:"Kashrut", "family-purity":"Family purity", giyur:"Giyur", emuna:"Emuna", shemitah:"Shemitah", "sacred-objects":"Sacred objects", "rosh-hashana":"Rosh Hashana", "yom-kippur":"Yom Kippur", family:"Family", foundations:"Foundations", health:"Illness & medicine" };
+  chametz:"Ḥametz", seder:"Seder", kashering:"Kashering", omer:"Omer", hanukkah:"Ḥanuka", purim:"Purim", fasts:"Fast days",
+  "rosh-chodesh":"Rosh Ḥodesh", israel:"Israel", "yom-tov":"Yom Tov", sukkah:"Sukkah", "four-species":"Four species",
+  "simchat-torah":"Simḥat Torah", blessings:"Blessings", kashrut:"Kashrut", "family-purity":"Family purity", giyur:"Giyur", emuna:"Emuna", shemitah:"Shemitah", "sacred-objects":"Sacred objects", "rosh-hashana":"Rosh Hashana", "yom-kippur":"Yom Kippur", family:"Family", foundations:"Foundations", health:"Illness & medicine" };
 for (const v of VOLS) {
   for (const c of v.chapters) {
     const id = `${v.book}-${String(c.n).padStart(2, "0")}`;
@@ -114,10 +114,11 @@ function phNameTree(root) {
   while ((n = w.nextNode())) { PH_NAME_RE.lastIndex = 0; if (PH_NAME_RE.test(n.nodeValue)) n.nodeValue = phName(n.nodeValue); }
 }
 const rcache = new Map();
-/* the catalogue itself writes Chanukah five ways (Chanukah, Hanuka, Ḥanuka, Ĥanuka...); Pearls shows one: Har Bracha's own, Ĥanuka */
+/* the catalogue itself writes Chanukah five ways (Chanukah, Hanuka, Ḥanuka, Ĥanuka...); Pearls shows one, Ḥanuka: Har Bracha's
+   own form with the ḥ that most of their books and all the AI chapters use (work/TRANSLATE.md) */
 const HANUKA_RE = /(?<![\p{L}\p{M}])[CcĤĥḤḥHh]{1,2}anuk{1,2}ah?(?![\p{L}\p{M}])/gu;
 function R(text) {
-  if (text && scheme === "source") return String(text).replace(HANUKA_RE, m => /^[a-zĥḥ]/.test(m) ? "ĥanuka" : "Ĥanuka");
+  if (text && scheme === "source") return String(text).replace(HANUKA_RE, m => /^[a-zĥḥ]/.test(m) ? "ḥanuka" : "Ḥanuka");
   if (!text || scheme === "source" || !LEXRE) return text;
   const k = scheme + (enWords ? "+en" : "") + "\u0001" + text; if (rcache.has(k)) return rcache.get(k);
   // House rule: names of works and citations keep their catalogue spelling, so they can be looked up.
@@ -260,13 +261,13 @@ function hebToday(d = new Date()) {
 const SEASONS = {
   Tishri:   d => d < 11 ? { label: "Days of Awe", tags: ["yom-kippur", "teshuva", "high-holidays"] } : { label: "Sukkot", tags: ["sukkah", "four-species", "simchat-torah", "sukkot"] },
   Heshvan:  () => ({ label: "Rainy season", tags: ["rain", "prayer"] }),
-  Kislev:   d => d > 15 ? { label: "Ĥanuka is coming", tags: ["hanukkah"] } : { label: "Rainy season", tags: ["rain", "prayer"] },
-  Tevet:    d => d < 3 ? { label: "Ĥanuka", tags: ["hanukkah"] } : { label: "Tenth of Tevet", tags: ["fasts"] },
+  Kislev:   d => d > 15 ? { label: "Ḥanuka is coming", tags: ["hanukkah"] } : { label: "Rainy season", tags: ["rain", "prayer"] },
+  Tevet:    d => d < 3 ? { label: "Ḥanuka", tags: ["hanukkah"] } : { label: "Tenth of Tevet", tags: ["fasts"] },
   Shevat:   () => ({ label: "Toward Adar", tags: ["calendar", "shabbat"] }),
-  Adar:     d => d < 15 ? { label: "Purim season", tags: ["purim"] } : { label: "Pesach prep begins", tags: ["chametz", "kashering", "pesach"] },
+  Adar:     d => d < 15 ? { label: "Purim season", tags: ["purim"] } : { label: "Pesaḥ prep begins", tags: ["chametz", "kashering", "pesach"] },
   "Adar I": () => ({ label: "Toward Purim", tags: ["purim"] }),
-  "Adar II":d => d < 15 ? { label: "Purim season", tags: ["purim"] } : { label: "Pesach prep begins", tags: ["chametz", "kashering", "pesach"] },
-  Nisan:    d => d < 22 ? { label: "Pesach", tags: ["seder", "chametz", "pesach", "yom-tov"] } : { label: "Counting the Omer", tags: ["omer"] },
+  "Adar II":d => d < 15 ? { label: "Purim season", tags: ["purim"] } : { label: "Pesaḥ prep begins", tags: ["chametz", "kashering", "pesach"] },
+  Nisan:    d => d < 22 ? { label: "Pesaḥ", tags: ["seder", "chametz", "pesach", "yom-tov"] } : { label: "Counting the Omer", tags: ["omer"] },
   Iyar:     () => ({ label: "Counting the Omer", tags: ["omer", "israel"] }),
   Sivan:    () => ({ label: "Shavuot", tags: ["yom-tov", "festival"] }),
   Tamuz:    d => d > 16 ? { label: "The Three Weeks", tags: ["fasts"] } : { label: "Summer Shabbatot", tags: ["shabbat", "melakhot"] },
@@ -420,7 +421,7 @@ function vCalendar() {
   view.innerHTML = `<div class="view">
     <div><div class="eyebrow">${HEB ? `${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}` : "The calendar"}</div>
       <h1 class="hello">Learn the laws <em>before</em> the day.</h1>
-      <p class="sub">"We ask and expound the laws of Pesach thirty days before Pesach" (Pesachim 6a; Shulchan Arukh, Orach Chayim 429:1). Pearls starts recommending each festival's chapters 30 days ahead, a week ahead for fast days, and a few days ahead for Rosh Ḥodesh and the smaller days. Dates follow the calendar in Israel; outside Israel, Pesaḥ, Shavu'ot and Sukkot have a second festival day (Laws of the Festivals, chapter 9). A Hebrew date begins at nightfall the evening before.</p></div>
+      <p class="sub">"We ask and expound the laws of Pesaḥ thirty days before Pesaḥ" (Pesachim 6a; Shulchan Arukh, Orach Chayim 429:1). Pearls starts recommending each festival's chapters 30 days ahead, a week ahead for fast days, and a few days ahead for Rosh Ḥodesh and the smaller days. Dates follow the calendar in Israel; outside Israel, Pesaḥ, Shavu'ot and Sukkot have a second festival day (Laws of the Festivals, chapter 9). A Hebrew date begins at nightfall the evening before.</p></div>
     ${byMonth.map(g => `<section><div class="sec-h"><h2>${esc(g.k)}</h2></div><div class="list">${g.list.map(o => {
       const done = o.ids.filter(isDone).length;
       return `<button class="calrow ${o.inWindow ? "now" : ""}" data-act="playlist" data-id="cal-${o.id}">
@@ -1048,7 +1049,7 @@ const PLAY_MODES = [
   ["shuffle", "Shuffle", "The rest of the queue in random order", "shuffle"],
   ["repeat1", "Repeat chapter", "Hear this chapter again and again", "repeat1"],
   ["repeatAll", "Repeat queue", "Back to the first chapter when the queue ends", "repeat"],
-  ["repeatSec", "Repeat section", "Loop the current section, to learn it by heart (chazara)", "repeat1"]
+  ["repeatSec", "Repeat section", "Loop the current section, to learn it by heart (ḥazara)", "repeat1"]
 ];
 const playMode = () => state.prefs.playMode || "book";   // default: through the book, then the next book
 function nextInOrder(t) {   // the next chapter with a recording, in book order; after a book's last chapter, the next book
@@ -3157,16 +3158,19 @@ function vSearch(q = "") {
     <div class="chips" id="topics">${Object.keys(TOPIC_LABEL).filter(g => TRACKS.some(t => t.tags.includes(g))).slice(0, 24).map(g => `<button class="chip" data-tag="${g}">${esc(TOPIC_LABEL[g])}</button>`).join("")}</div>
     <div class="list" id="results"></div></div>`;
   const run = () => {
-    const s = $("#q").value.trim().toLowerCase(), act = view.querySelector("#topics .chip.on");
+    // ח and כ are written ḥ, ĥ, ch, kh or h across the books, so search folds them (and doubled letters, a final -h) to one form
+    const fold = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'-]/g, "")
+      .replace(/[ck]h/g, "h").replace(/([a-z])\1/g, "$1").replace(/ah\b/g, "a");
+    const s = fold($("#q").value.trim()), act = view.querySelector("#topics .chip.on");
     const k = KIND[state.prefs.searchKind] ? state.prefs.searchKind : null, okKind = t => !k || kindOf(t) === k;
     let res = [];
-    if (s.length > 1) res = TRACKS.map(t => { const hay = `${t.title} ${R(t.title)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map(R).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`.toLowerCase();
-        const sc = ((t.title + " " + R(t.title)).toLowerCase().includes(s) ? 3 : 0) + (hay.includes(s) ? 1 : 0) + s.split(/\s+/).filter(w => hay.includes(w)).length * .5; return { t, sc }; })
+    if (s.length > 1) res = TRACKS.map(t => { const hay = fold(`${t.title} ${R(t.title)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map(R).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
+        const sc = (fold(t.title + " " + R(t.title)).includes(s) ? 3 : 0) + (hay.includes(s) ? 1 : 0) + s.split(/\s+/).filter(w => hay.includes(w)).length * .5; return { t, sc }; })
       .filter(r => r.sc > .4).sort((a, b) => b.sc - a.sc).map(r => r.t);
     else if (act) res = TRACKS.filter(t => t.tags.includes(act.dataset.tag));
     else if (k) res = TRACKS.slice();
     res = res.filter(okKind);
-    const sec = s.length > 1 ? TRACKS.flatMap(t => t.sectionTitles.map((x, i) => ({ t, x: R(x), i, raw: x })).filter(o => (o.x + ' ' + o.raw).toLowerCase().includes(s))).slice(0, 6) : [];
+    const sec = s.length > 1 ? TRACKS.flatMap(t => t.sectionTitles.map((x, i) => ({ t, x: R(x), i, raw: x })).filter(o => fold(o.x + ' ' + o.raw).includes(s))).slice(0, 6) : [];
     $("#results").innerHTML = res.length ? res.slice(0, s.length > 1 || act ? 40 : 400).map(t => trackRow(t, { why: sec.find(o => o.t === t) ? `§${sec.find(o => o.t === t).i + 1} ${sec.find(o => o.t === t).x}` : "" })).join("")
       : (s || act ? `<div class="empty">Nothing matches “${esc(s)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.</div>` : `<div class="empty"><div class="em-orb" aria-hidden="true">${I.plus}</div>Search ${TRACKS.length} chapters by title, section or topic.</div>`);
   };
