@@ -13,6 +13,8 @@ if [ ! -f signer/key.pem ] || [ ! -f signer/cert.pem ]; then
 fi
 python3 make_catalog.py
 python3 make_translit.py
+V=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' android/AndroidManifest.xml)   # the version reader reports carry
+printf '// The app version, written by build.sh from android/AndroidManifest.xml (sent with reader reports).\nwindow.PEARLS_VERSION = "%s";\n' "$V" > www/version.js
 [ -f www/fonts/web/fonts.css ] || python3 fetch_webfonts.py
 python3 make_xl_books.py                 # Spanish (and later more) AI translations -> www/xl; before the font check reads them
 python3 patch_webfonts.py >/dev/null      # adds ḥ ĥ ḳ ʿ ½ … where a face lacks them

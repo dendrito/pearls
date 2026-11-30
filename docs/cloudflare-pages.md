@@ -87,6 +87,25 @@ account, keyed by their email (or by the invite, for invite links). The code is 
 - **Tests:** `WRANGLER=… node test_sync.mjs` (merge rules plus the API; must end "sync: 30/30") and
   `WRANGLER=… node test_sync_app.mjs` (two browsers, one standing in for the app; must end "sync app: 15/15").
 
+## Reader reports
+
+Readers report a passage that needs work from the app, and send messages from Settings → Contact us. The inbox is
+**/admin?view=reports** (the admin page links to it), behind the same Access sign-in as /admin. Code:
+`functions/api/report.js`, `webauth/reports.js`; the whole loop, up to applying approved fixes, is in
+`work/corrections/README.md`.
+
+- **Nothing new to set up.** Reports use the same KV namespace as sync (`SYNC`, else `INVITES`), under `rep:`, `rl:`
+  and `rd:`. `/api/report` is open without a sign-in, because the apps aren't always signed in; a signed-in browser's
+  reports say who sent them.
+- **Spam:** a hidden form field, a 2.5-second floor, at most 12 reports a day from one network address (stored only
+  as a salted hash that changes daily) and 300 a day overall. Change the overall ceiling with `REPORTS_PER_DAY`.
+  Each report costs 3 KV writes.
+- **Optional: approvals as GitHub issues.** Add a Secret `GITHUB_TOKEN`: a fine-grained token for dendrito/pearls
+  only, with *Issues: Read and write*. Each approval then also becomes an issue labelled `reader-fix`, so "apply the
+  approved reports" needs no downloaded file. Without it, use *Download the approved fixes* in the inbox.
+  (`GITHUB_REPO` changes the repository.)
+- **Test:** `WRANGLER=… NODE_PATH=$(npm root -g) node test_reports.mjs` (must end "reports: 45/45").
+
 ## When a merge to main doesn't deploy
 
 The Deployments page should show a new row for each commit on main. If it keeps showing an old commit, Cloudflare has

@@ -92,3 +92,7 @@ Measured on Har Bracha's 18 French Berakhot chapters (`/mnt/project-files/pearls
 - **mitsva** stays: Har Bracha's French keeps it (with commandement where the Hebrew is ציווי).
 - Rambam, Rashi, Tosafot and the codes keep the house form even in prose, so citations link (Har Bracha writes Maïmonide,
   Rachi, Tossephot).
+
+## Lessons from readers
+
+Approved reader reports that apply beyond one place (work/corrections/README.md). Follow them like the rules above.
