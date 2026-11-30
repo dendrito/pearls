@@ -2007,7 +2007,8 @@ function vBooks(kind) {
       <p class="note kinddesc">${kindTag(k)} ${KIND[k].desc}</p>
       <div class="volgrid">${vs.map(v => volCard(v, k)).join("")}</div></section>`; };
   view.innerHTML = `<div class="view">
-    <div><h1 class="hello">The books</h1><p class="sub">${VOLS.length} volumes · ${TRACKS.length} chapters · ${Math.round(total / 3600)}+ hours of original Hebrew audio</p></div>
+    <div><h1 class="hello">The books</h1><p class="sub">${VOLS.length} volumes · ${TRACKS.length} chapters · ${Math.round(total / 3600)}+ hours of original Hebrew audio</p>
+      <p class="note" style="margin-top:10px"><a href="https://shop.yhb.org.il/en/" target="_blank" rel="noopener">${I.ext}Buy the printed books from Har Bracha</a></p></div>
     ${kindChips(on, counts)}
     ${(on === "all" ? KINDS.map(k => k.id) : [on]).filter(k => counts[k]).map(shelf).join("")}${aboutFoot()}</div>`;
   view.querySelector(".kindchips").onclick = e => { const b = e.target.closest("[data-kind]"); if (!b) return;
@@ -2028,7 +2029,8 @@ function vVol(book, kind) {
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn gold" data-act="playvol" data-id="${v.book}" data-start="${ts.indexOf(firstUnheard)}">${I.play}${heard ? "Continue" : "Play the book"}</button>
       <button class="btn ghost" data-act="savevol" data-id="${v.book}">${I.plus}Save as playlist</button>${dlManyButton(ts.map(t => t.id))}
-      <button class="btn line" data-act="printvol" data-id="${v.book}">${I.print}Print</button></div>
+      <button class="btn line" data-act="printvol" data-id="${v.book}">${I.print}Print</button>
+      <a class="btn line" href="https://shop.yhb.org.il/en/" target="_blank" rel="noopener">${I.ext}Buy the printed books</a></div>
     ${ks.length > 1 ? kindChips(only, kindCounts(ts), "vkind") : `<p class="note kinddesc" style="margin:0">${kindTag(ks[0])} ${KIND[ks[0]].desc}</p>`}
     <div class="list">${ts.filter(t => only === "all" || kindOf(t) === only).map(t => trackRow(t)).join("")}</div>
     ${v.book === "03" ? `<p class="note">Audio for this volume may not be available; the text is.</p>` : ""}
