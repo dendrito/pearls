@@ -8,6 +8,7 @@
 //   ACCESS_AUD      the Access application's Audience (AUD) tag
 //   ADMIN_EMAILS    comma-separated emails allowed on /admin
 //   ACCESS_CERTS_URL  (tests only) where to fetch Access's signing keys
+//   SITE_PASSWORD   secret, optional: one shared password (functions/password.js). Changing it signs out everyone who used the old one.
 //   INVITES         KV namespace binding (invite links; without it /admin cannot make links)
 export const PASS = "pearls_pass";
 export const PASS_DAYS = 90;
@@ -49,10 +50,27 @@ export async function passCookie(env, who) {
 }
 export const clearPass = `${PASS}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 
+// A short fingerprint of the shared password (keyed with SESSION_SECRET), so a pass dies when the password changes.
+export async function pwTag(env) {
+  const mac = await crypto.subtle.sign("HMAC", await hmacKey(env.SESSION_SECRET), enc.encode("pw:" + (env.SITE_PASSWORD || "")));
+  return b64u(mac).slice(0, 16);
+}
+// Constant-time-ish comparison of two strings, by comparing HMACs of both.
+export async function sameSecret(env, a, b) {
+  const k = await hmacKey(env.SESSION_SECRET);
+  const [x, y] = await Promise.all([crypto.subtle.sign("HMAC", k, enc.encode(a)), crypto.subtle.sign("HMAC", k, enc.encode(b))]);
+  const u = new Uint8Array(x), v = new Uint8Array(y);
+  let d = 0; for (let i = 0; i < u.length; i++) d |= u[i] ^ v[i];
+  return d === 0;
+}
+
 // The pass is valid if its signature holds and, for an invite, the invite is still in KV (revoking deletes it).
 export async function readPass(req, env) {
   const p = await unsign(env.SESSION_SECRET, cookie(req, PASS));
   if (!p) return null;
+  if (p.via === "password") {
+    if (!env.SITE_PASSWORD || p.pv !== await pwTag(env)) return null;
+  }
   if (p.via === "invite") {
     if (!env.INVITES) return null;
     const rec = await env.INVITES.get("inv:" + p.id, { cacheTtl: 60 });

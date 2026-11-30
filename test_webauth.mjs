@@ -14,7 +14,7 @@ async function jwt(email, { aud = "AUD1", iss = "https://team.cloudflareaccess.c
   const h = b64u(JSON.stringify({ alg: "RS256", kid: "k1" })), c = b64u(JSON.stringify({ email, aud: [aud], iss, exp }));
   return h + "." + c + "." + b64u(await C.subtle.sign("RSASSA-PKCS1-v1_5", key, Buffer.from(h + "." + c)));
 }
-const vars = { SESSION_SECRET: "test-secret-0123456789", ACCESS_TEAM: "team", ACCESS_AUD: "AUD1", ADMIN_EMAILS: "admin@x.org", ACCESS_CERTS_URL: `http://localhost:${CERTS}/` };
+const vars = { SITE_PASSWORD: "open-sesame", SESSION_SECRET: "test-secret-0123456789", ACCESS_TEAM: "team", ACCESS_AUD: "AUD1", ADMIN_EMAILS: "admin@x.org", ACCESS_CERTS_URL: `http://localhost:${CERTS}/` };
 const args = ["pages", "dev", "www", "--port", String(PORT), "--kv", "INVITES", ...Object.entries(vars).flatMap(([k, v]) => ["--binding", `${k}=${v}`])];
 const [cmd, ...pre] = W.split(" ");
 const dev = spawn(cmd, [...pre, ...args], { stdio: "ignore", env: { ...process.env, WRANGLER_SEND_METRICS: "false" } });
@@ -67,6 +67,21 @@ await fetch(base + "/admin", { method: "POST", headers: adm, body: new URLSearch
 ok((await get(link)).status === 403, "cancelled link refused");
 ok((await get("/", { Cookie: invPass })).status === 401, "cancelling also signs that person out");
 ok((await get("/", { Cookie: readerPass })).status === 200, "Access pass unaffected");
+
+// shared password
+r = await get("/");
+ok((await r.text()).includes('name="password"'), "gate shows the password form");
+const post = (pw, ip = "1.1.1.1") => fetch(base + "/password", { method: "POST", redirect: "manual", headers: { "CF-Connecting-IP": ip }, body: new URLSearchParams({ password: pw }) });
+r = await post("wrong");
+ok(r.status === 401 && !passOf(r), "wrong password refused");
+r = await post(" open-sesame ");
+const pwPass = passOf(r);
+ok(r.status === 303 && pwPass, "right password sets a pass");
+ok((await get("/", { Cookie: pwPass })).status === 200, "password pass opens the app");
+ok((await get("/app.js", { Cookie: pwPass })).status === 200, "password pass opens static files");
+let last; for (let i = 0; i < 9; i++) last = await post("bad" + i, "2.2.2.2");
+ok(last.status === 429, "too many wrong tries are limited");
+ok((await post("open-sesame", "2.2.2.2")).status === 429, "limit holds even for the right password");
 
 dev.kill(); certSrv.close();
 console.log(`webauth: ${pass}/${n}`);
