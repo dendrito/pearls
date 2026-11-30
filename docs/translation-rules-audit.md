@@ -168,3 +168,39 @@ every language.
 | French Soukot in prose (Soucca / Souccot stay in citations and titles) | 3 left over, fixed by hand |
 
 Not changed on purpose: quoted verses, Talmud and prayers keep their own "and"; citations keep the catalogue form.
+
+## Russian (30 Nov 2026)
+
+`work/TRANSLATE-ru.md` was written from Har Bracha's own Russian before any AI Russian exists, so there is nothing to
+correct yet: the counts are the evidence for each rule. Their Russian of our Hebrew-only chapters was fetched on Curió's
+Mac with `fetch_xl_official.py ru`: **73 complete chapters and 2 partial** (06: 9, 10 Berakhot: 18, 11 Family: 10,
+17 Kashrut: 38), 4.45 million characters of body and notes. Not on their Russian site: 07, 08, 16, 18, 19, 20, 21 and
+06-11. Their Russian of the nine official-English books was not fetched.
+
+Counted in that text (forms per 4.45 million characters):
+
+| Hebrew | Har Bracha's Russian | Other forms |
+|---|---|---|
+| ה' (prose) | Всевышний 527 | Б-г 5 and Г-сподь 5, all inside verses; Ѓа-Шем/Ѓашем 3 |
+| the Name in a verse | Господь 574 | |
+| blessing formula | «Благословен Ты, Господь, Бог наш, Царь мира, …» (*Барух Ата А-донай Элоѓейну Мелех ѓа-олам …*) | Барух 103, А-донай 58, Элоѓейну 39, Э-лоѓейну 15, Царь мира 73, Властитель мира 33 |
+| הלכה | Ѓалаха 721 (capital) | ѓалаха 4 (in Hebrew phrases), ѓалахический 243 |
+| שבת | суббота 409 | Шабат 127, the tractate and the volume only |
+| ברכה | благословение 3,374 | браха 27, in phrases |
+| מצוה | заповедь 3,026 | мицва/мицвот 131, in fixed phrases |
+| פוסקים | законоучители 984 | поским 2 |
+| ראשונים / אחרונים | ранние законоучители 116 / поздние законоучители 136 | |
+| לכתחילה / בדיעבד | изначально (*лехатхила*) 220 + *лехатхила* 100 / постфактум (*бедиавад*) 81 + *бедиавад* 108 | |
+| ארץ ישראל | Земля Израиля 1,315 | Эрец-Исраэль 17 |
+| כהן | коѓен 770 | |
+| מרן הרב קוק | наш великий наставник рав Кук 11 | наш великий учитель 2; Маран 0 |
+| quotation marks | « » 4,172 | „ “ 0, " 0 |
+| dash | – 4,385 | — 2 |
+| ё | 8 | |
+
+Sentences opening with «И»: 487 per million characters. Words per Hebrew word, section by section where their sections
+match ours (911 sections): median 1.52, 5th percentile 1.18, 95th 1.90; `check.py` uses 1.1 to 2.6 for Russian.
+
+Three chapters do not line up with our Hebrew and need a look before any official Russian ships: **06-09** has 14
+sections where our Hebrew has 12 (they added «Благословен восстанавливающий предел вдовы» and another), and **17-04**
+(3 of 8) and **17-05** (5 of 11) are partial.
