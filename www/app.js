@@ -81,7 +81,7 @@ const $ = (s, el = document) => el.querySelector(s);
 
 /* ---------- spelling schemes ----------
    The English text is published in the translators' own romanization (and it varies: Ĥametz / Ḥametz,
-   Minĥa / Minchah). A scheme re-spells the Hebrew terms it knows; everything else is left as published. */
+   Minĥa / Minchah; ĥ is always shown as ḥ, see phName). A scheme re-spells the Hebrew terms it knows; everything else is left as published. */
 const SCHEMES = {
   source: { name: "Original", sub: "Peninei Halakha's own spelling, as published: Ḥametz, Kiddush, Shabbat" },
   house:  { name: "Neo-Classic S&P", sub: "The London Spanish & Portuguese spelling of de Sola and Gaster, with ḥ and ḳ added: Ḥaméts, Ḳiddúsh, Shabbath" }
@@ -107,17 +107,20 @@ const WORKS = new RegExp(["Peninei Hala[kc]h(?:a|ah)", "Mishn(?:a|ah) Berur(?:a|
 // The series is spelled "Peninei Halakha" everywhere Pearls shows or says it, whatever spelling the source used
 // (some official chapters print "Peninei Halachah"; Sefaria's catalogue writes "Peninei Halakhah"). Display only:
 // Sefaria references keep Sefaria's spelling, because that is how they are looked up.
+// ח is shown as ḥ, never ĥ: Har Bracha's English writes ĥ in Shabbat, Women's Prayer and Zemanim and ḥ everywhere else (and
+// Sefaria shows the same text with ḥ). ĥ only ever stands for ח, so this cannot change a word. Display only, like the name.
 const PH_NAME_RE = /\bPeninei\s+Hala(?:kh|ch|k)(?:a|ah)\b/gi;
-const phName = s => String(s).replace(PH_NAME_RE, "Peninei Halakha");
+const phName = s => String(s).replace(PH_NAME_RE, "Peninei Halakha").replace(/ĥ/g, "ḥ").replace(/Ĥ/g, "Ḥ");
 function phNameTree(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { PH_NAME_RE.lastIndex = 0; if (PH_NAME_RE.test(n.nodeValue)) n.nodeValue = phName(n.nodeValue); }
+  while ((n = w.nextNode())) { PH_NAME_RE.lastIndex = 0; if (PH_NAME_RE.test(n.nodeValue) || /[ĥĤ]/.test(n.nodeValue)) n.nodeValue = phName(n.nodeValue); }
 }
 const rcache = new Map();
 /* the catalogue itself writes Chanukah five ways (Chanukah, Hanuka, Ḥanuka, Ĥanuka...); Pearls shows one, Ḥanuka: Har Bracha's
    own form with the ḥ that most of their books and all the AI chapters use (work/TRANSLATE.md) */
 const HANUKA_RE = /(?<![\p{L}\p{M}])[CcĤĥḤḥHh]{1,2}anuk{1,2}ah?(?![\p{L}\p{M}])/gu;
 function R(text) {
+  if (text && /[ĥĤ]/.test(text)) text = String(text).replace(/ĥ/g, "ḥ").replace(/Ĥ/g, "Ḥ");   // ĥ is shown as ḥ (see phName)
   if (text && scheme === "source") return String(text).replace(HANUKA_RE, m => /^[a-zĥḥ]/.test(m) ? "ḥanuka" : "Ḥanuka");
   if (!text || scheme === "source" || !LEXRE) return text;
   const k = scheme + (enWords ? "+en" : "") + "\u0001" + text; if (rcache.has(k)) return rcache.get(k);
@@ -1854,7 +1857,7 @@ function vCredits() {
 
     <section><div class="sec-h"><h2>What Pearls uses</h2></div>
       <ul class="credlist">
-        <li><b>English text</b>: the official English translation, published by Har Bracha and loaded from ${ext("https://ph.yhb.org.il/en/", "ph.yhb.org.il/en")}.</li>
+        <li><b>English text</b>: the official English translation, published by Har Bracha and loaded from ${ext("https://ph.yhb.org.il/en/", "ph.yhb.org.il/en")}. Zemanim comes from ${ext("https://www.sefaria.org/Peninei_Halakhah%2C_Zemanim?lang=en", "Sefaria")}, which carries Har Bracha's later edit of that volume (Sefaria lists it as CC BY-NC). Pearls shows the letter ĥ as ḥ throughout; the words are unchanged.</li>
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
@@ -1913,7 +1916,7 @@ function vMissing() {
 /* All spelling schemes, compared (#spelling). The same table Meldar shows; source: spelling/spelling-schemes.md in the
    Pearls project. Cells marked * are worked out from that scheme's rules, not seen printed. */
 const SCHEME_LIST = [
-  ["Original", "In Pearls", "Peninei Halakha's own English edition", "The spelling the book's translators used, mostly Ashkenazi and Israeli. It isn't rule-based and varies from book to book (Chodesh, Ĥodesh and Ḥodesh all appear)."],
+  ["Original", "In Pearls", "Peninei Halakha's own English edition", "The spelling the book's translators used, mostly Ashkenazi and Israeli. It isn't rule-based and varies from book to book (Chodesh and Ḥodesh both appear)."],
   ["Neo-Classic S&P", "In Pearls", "de Sola and Gaster's London Spanish & Portuguese spelling, as Shem Tob Gaguine wrote it", "The traditional S&P spelling, with ḥ, ḳ and ch added so the Hebrew letter behind the English can be read back."],
   ["de Sola–Gaster", "In Meldar", "Book of Prayer of the Spanish & Portuguese Jews' Congregation, London (de Sola 1836, rev. Gaster 1901)", "As printed: h for both ḥet and khaf, k for qof, ng for ayin, ph, th, and stress accents."],
   ["Modern London", "For reference", "The Heshaim siddur, 2011 and 2020", "The modern S&P siddur. It uses English for some words (Sabbath, Passover)."],
@@ -2219,7 +2222,8 @@ function vChapter(id) {
     if (t.vol.he) return renderHebrewChapter(t, posts, r);
     if (!posts.length) { r.innerHTML = `<p class="note">The English text for this chapter isn't published online yet. <a href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">Open the site</a></p>`; return; }
     r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}">${secTools(t, i, { hebrew: true })}<div class="en-body"><h3>${R(p.title.rendered)}</h3>${cleanHTML(p.content.rendered, t)}</div><div class="hebslot" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`).join("") +
-      `<p class="foot">Source: <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">${esc(posts[0].link)}</a></p>`;
+      (/sefaria\.org/.test(posts[0].link) ? `<p class="foot">Source: <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">Sefaria</a>, Yeshivat Har Bracha's English edition (their later edit of the text on ph.yhb.org.il).</p>`
+        : `<p class="foot">Source: <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">${esc(posts[0].link)}</a></p>`);
     foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
     applyReadLang(t, r);
     nowSecShown = null; paintNowSec();

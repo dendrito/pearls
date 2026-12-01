@@ -34,6 +34,11 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   Google's r8-releases bucket), then an aligned zip, then `signer/sign.mjs` (signature schemes v1, v2 and v3).
 - Text: all official English is bundled (`www/en/`, from `fetch_en_text.py` -> `src/en/` -> `make_en_books.py`), and so are
   the AI translations. Hebrew is fetched from ph.yhb.org.il and then kept on the phone.
+  - **Zemanim (05) comes from Sefaria**, not the PH site (`fetch_en_sefaria.py`; `fetch_en_text.py` skips it). Chapters 1–10
+    on ph.yhb.org.il/en are still the 2010 translation; Sefaria has Har Bracha's later edit of the whole volume. Curió's
+    choice, 1 Dec 2026 (pearls-audit/spelling-review-2026-12-01). The script changes markup only, never words.
+  - **ĥ is shown as ḥ** in every official chapter and title (`phName`, `R()`, `make_catalog.py`); `src/en` and
+    `catalog_en.json` keep the text as published. ĥ only ever stands for ח. Don't extend this to "ch", which can be ח or כ.
 - `./build.sh` also makes `dist/Pearls-<ver>.aab`, the Play upload. `android/build_aab.py` assembles it from aapt2's
   protobuf output and signs it with jarsigner. `tools/bundletool-all-1.17.2.jar` only validates it; it came from the
   npm package `bundletoolheavy`, because Google's own hosts aren't reachable from the build machine.
