@@ -84,7 +84,7 @@ const RITES = [
       { id: "pray", t: "Many women then pray, in their own words, for their children to grow up loving Torah.", cap: "A prayer, in your own words", src: [s(4, 1)] }
     ],
     bless: [{ he: HE_HEAD + "אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל שַׁבָּת.",
-      tl: HEAD + "asher kiddeshanu be-mitzvotav ve-tzivanu lehadlik ner shel Shabbat.",
+      tl: HEAD + "asher kideshanu be-mitzvotav ve-tzivanu lehadlik ner shel Shabbat.",
       tr: HEAD_T + "Who has sanctified us with His mitzvot and commanded us to light the Shabbat light.", src: [s(4, 4)] }],
     before: [
       ["When", "Before sunset. Shabbat begins at sunset (shki’a), and a woman usually takes Shabbat on when she lights and says the berakha.", [s(3, 1), s(3, 3)]],
@@ -99,7 +99,7 @@ const RITES = [
     intro: "Kiddush over a full cup of wine, at the table where you will eat, before eating anything.",
     init: { cover: "on", cup: "on", wine: "off" },
     steps: [
-      { id: "cover", t: "Cover the challot. They stay covered until after Kiddush.", cap: "Cover the challot", src: [s(6, 8)] },
+      { id: "cover", t: "Cover the ḥallot. They stay covered until after Kiddush.", cap: "Cover the ḥallot", src: [s(6, 8)] },
       { id: "fill", t: "Fill a whole, clean cup that holds a revi’it (75 ml) with wine, right to the top.", cap: "Fill the cup", src: [s(6, 5), s(6, 6)], set: { wine: "on" } },
       { id: "lift", t: "Take the cup in both hands, then hold it in your right hand, a tefaḥ (about 8 cm) above the table, and look at it.", cap: "Lift the cup", src: [s(6, 6)], set: { cup: "up" } },
       { id: "stand", t: "Sephardim stand for Kiddush (Shulḥan Arukh 271:10, following the Arizal); many Ashkenazim sit.", cap: "Stand", src: [s(6, 8)] },
@@ -113,7 +113,7 @@ const RITES = [
       { label: "Savri maranan", text: true, he: "סַבְרִי מָרָנָן. — לְחַיִּים!", tl: "Savri maranan. — Le-ḥayim!", tr: "With your attention, my masters. — To life! (The Sephardi wording; those listening answer.)" },
       { he: HE_HEAD + "בּוֹרֵא פְּרִי הַגֶּפֶן.", tl: HEAD + "borei peri ha-gefen.", tr: HEAD_T + "Who creates the fruit of the vine.", src: [s(6, 3)] },
       { he: HE_HEAD + "אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְרָצָה בָנוּ, וְשַׁבַּת קָדְשׁוֹ בְּאַהֲבָה וּבְרָצוֹן הִנְחִילָנוּ, זִכָּרוֹן לְמַעֲשֵׂה בְרֵאשִׁית. תְּחִלָּה לְמִקְרָאֵי קֹדֶשׁ, זֵכֶר לִיצִיאַת מִצְרָיִם. וְשַׁבַּת קָדְשְׁךָ בְּאַהֲבָה וּבְרָצוֹן הִנְחַלְתָּנוּ. בָּרוּךְ אַתָּה ה', מְקַדֵּשׁ הַשַּׁבָּת.",
-        tl: HEAD + "asher kiddeshanu be-mitzvotav ve-ratza vanu, ve-Shabbat kodsho be-ahava u-v-ratzon hinḥilanu, zikkaron le-ma’aseh vereshit. Teḥilla le-mikra’ei kodesh, zekher li-tziat Mitzrayim. Ve-Shabbat kodshekha be-ahava u-v-ratzon hinḥaltanu. Barukh ata Adonai, mekaddesh ha-Shabbat.",
+        tl: HEAD + "asher kideshanu be-mitzvotav ve-ratza vanu, ve-Shabbat kodsho be-ahava u-v-ratzon hinḥilanu, zikaron le-ma’aseh vereshit. Teḥilla le-mikra’ei kodesh, zekher li-tziat Mitzrayim. Ve-Shabbat kodshekha be-ahava u-v-ratzon hinḥaltanu. Barukh ata Adonai, mekaddesh ha-Shabbat.",
         tr: HEAD_T + "Who has sanctified us with His mitzvot and taken pleasure in us, and has given us His holy Shabbat as an inheritance, in love and favour, a remembrance of the work of creation. It is the first of the holy days, a remembrance of the Exodus from Egypt. And You have given us Your holy Shabbat as an inheritance, in love and favour. Blessed are You, Lord, Who sanctifies Shabbat.", src: [s(6, 1), s(6, 3)] }
     ],
     nusach: "The berakhot are in the Edot Ha-mizraḥ wording; your siddur may differ slightly.",
@@ -133,11 +133,11 @@ const RITES = [
       { id: "wash", t: "Pour on your right hand twice, then on your left hand twice, each time over the whole hand.", cap: "Right twice, left twice", src: [s(2, 11, "10")], set: { natla: "tilt", water: "on" } },
       { id: "bless", t: "Raise your hands and say the berakha al netilat yadayim, before drying them.", cap: "Al netilat yadayim", src: [s(2, 13, "10")], set: { natla: "on", water: "off" } },
       { id: "dry", t: "Dry your hands well. Don't talk until you have said ha-motzi and eaten.", cap: "Dry; no talking", src: [s(2, 13, "10"), s(2, 14, "10")], set: { towel: "dim" } },
-      { id: "hold", t: "Uncover the challot and hold both loaves (leḥem mishneh) as you say ha-motzi.", cap: "Two loaves, ha-motzi", src: [s(7, 3), s(3, 1, "10")], set: { challa: "up" } },
+      { id: "hold", t: "Uncover the ḥallot and hold both loaves (leḥem mishneh) as you say ha-motzi.", cap: "Two loaves, ha-motzi", src: [s(7, 3), s(3, 1, "10")], set: { challa: "up" } },
       { id: "cut", t: "Cut one loaf and eat at once. On Shabbat, don't cut into it before the berakha.", cap: "Cut and eat", src: [s(7, 3), s(3, 3, "10")], set: { challa: "on", knife: "on" } }
     ],
     bless: [
-      { he: HE_HEAD + "אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ עַל נְטִילַת יָדַיִם.", tl: HEAD + "asher kiddeshanu be-mitzvotav ve-tzivanu al netilat yadayim.",
+      { he: HE_HEAD + "אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ עַל נְטִילַת יָדַיִם.", tl: HEAD + "asher kideshanu be-mitzvotav ve-tzivanu al netilat yadayim.",
         tr: HEAD_T + "Who has sanctified us with His mitzvot and commanded us concerning washing the hands.", src: [s(2, 13, "10")] },
       { he: HE_HEAD + "הַמּוֹצִיא לֶחֶם מִן הָאָרֶץ.", tl: HEAD + "ha-motzi leḥem min ha-aretz.", tr: HEAD_T + "Who brings forth bread from the earth.", src: [s(3, 1, "10")] }
     ],
@@ -180,7 +180,7 @@ const RITES = [
       ["No wine?", "Which other drinks may be used.", [s(8, 4)]],
       ["How late", "The latest time to make Havdala.", [s(8, 7)]]
     ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: Sephardim say the berakha that fits the fragrance in hand, not minei besamim for everything. Strictly, the Shulḥan Arukh does not require you to go looking for fragrance or a flame, but it is better to have both; Rav Ovadia once used a lemon, with ha-noten rei’aḥ tov ba-peirot.",
+    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: Sephardim say the berakha that fits the fragrance in hand, not minei vesamim for everything. Strictly, the Shulḥan Arukh does not require you to go looking for fragrance or a flame, but it is better to have both; Rav Ovadia once used a lemon, with ha-noten rei’aḥ tov ba-peirot.",
       links: [["Berakhot on fragrance", HY(3047)], ["Havdala without fragrance or a flame", HY(4422)]] } },
 
   { id: "melakhot", name: "The 39 melakhot", eyebrow: "The 39 melakhot", ch: ["01-09"], list: true,
@@ -385,7 +385,7 @@ Object.assign(ART, {
     g(st, "food", m3('<ellipse cx="40" cy="68" rx="16" ry="9"/>') + m1('<rect x="32" y="62" width="1.6" height="10"/><rect x="40" y="61" width="1.6" height="12"/><rect x="48" y="62" width="1.6" height="10"/>') + fl('<ellipse cx="68" cy="68" rx="7" ry="9"/>')) +
     g(st, "shabbat", candle(78, 22, 16) + candle(88, 22, 16) + fl(tear(80.5, 10) + tear(90.5, 10))))
 });
-const MH = "אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ ", MTL = "asher kiddeshanu be-mitzvotav ve-tzivanu ", MTR = "Who has sanctified us with His mitzvot and commanded us ";
+const MH = "אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ ", MTL = "asher kideshanu be-mitzvotav ve-tzivanu ", MTR = "Who has sanctified us with His mitzvot and commanded us ";
 const B = (he, tl, tr, src, label) => ({ he: HE_HEAD + he, tl: HEAD + tl, tr: HEAD_T + tr, src, label });
 const BM = (he, tl, tr, src, label) => B(MH + he, MTL + tl, MTR + tr, src, label);
 const SHE = (src, label) => B("שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה.", "she-heḥeyanu ve-kiyemanu ve-higi’anu la-zeman ha-zeh.", "Who has given us life, sustained us and brought us to this time.", src, label);

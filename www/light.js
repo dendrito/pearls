@@ -151,7 +151,7 @@ const HEAD_T = { en: "Blessed are You, Lord our God, King of the universe, ", es
   pt: "Bendito és Tu, HaShem, nosso D’us, Rei do universo, ", fr: "Béni sois-Tu, Éternel, notre Dieu, Roi de l’univers, " };
 const BLESS = [
   { he: "בָּרוּךְ אַתָּה ה' אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר חֲנֻכָּה.",
-    tl: { en: "asher kiddeshanu be-mitzvotav ve-tzivanu lehadlik ner Ḥanuka.", es: "asher kideshanu bemitzvotav vetzivanu lehadlik ner Janucá.",
+    tl: { en: "asher kideshanu be-mitzvotav ve-tzivanu lehadlik ner Ḥanuka.", es: "asher kideshanu bemitzvotav vetzivanu lehadlik ner Janucá.",
       pt: "asher kideshánu bemitsvotav vetsivánu lehadlik ner Chanucá.", fr: "acher qidechanou bemitsvotav vetsivanou lehadliq ner ‘Hanouka." },
     tr: { en: "Who has sanctified us with His mitzvot and commanded us to light the Ḥanuka light.",
       es: "que nos santificaste con Tus preceptos y nos ordenaste encender la luz de Janucá.",

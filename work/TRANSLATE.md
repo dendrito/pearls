@@ -46,6 +46,10 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
     Arvit), **Minḥa**, **Ḥol Ha-mo’ed**, **Erev Shabbat**, **Erev Pesaḥ**. The verb is **kasher** (kashered 134,
     kashering 33; koshering 0). A tractate or a work's title inside a citation keeps its catalogue form
     (Rosh Hashana 16b, Hilkhot Ḥanukka 3:1, Masekhet Shavuot).
+  - Names and terms as Har Bracha writes them (unified in every AI chapter, 1 Dec 2026): **She-heḥeyanu** (hyphenated),
+    **ru’aḥ** (ru’aḥ ha-kodesh), the **Me’iri**, **Yaakov** (no apostrophe), **Mordechai** (the Rishon, Ma’amar
+    Mordechai and people alike; the citation links read Ma’amar Mordechai), **ḥazan** (one z), **Bacharach** (a surname
+    with a set spelling). A berakha quoted in the text is "Barukh ata Hashem Elokeinu", as Har Bracha writes it.
   - ברכה, the blessing one recites, is **berakha** (pl. **berakhot**), the official volumes' usual word (1,793 berakha against
     560 blessing in the eight volumes that spell kh). Write "blessing" for blessing in the general sense (God's blessing, a
     blessing of wealth), inside translated verses and in a translated blessing formula.
