@@ -1626,13 +1626,28 @@ function guideFold(t) {
   const G = window.PEARLS_GUIDES, f = guidesOn() && G && G.forChapter(t.id); if (!f) return "";
   return `<details class="lightfold guidefold"><summary><span>${esc(R(G.guide(f.gid).name))}: ${esc(R(f.name))}, step by step</span><span class="more">Open</span></summary>${G.html(guideCtx(f.gid, f.rid, false, true))}</details>`;
 }
+/* the guides, the festival nearest on the calendar first (Shabbat always first) */
+function guidesByDate() {
+  const G = window.PEARLS_GUIDES; if (!G) return [];
+  const near = gd => { if (!gd.cal) return -1; if (!gd.cal.length) return 1000; const i = CAL.findIndex(o => gd.cal.includes(o.id)); return i < 0 ? 999 : i; };
+  return G.GUIDES.slice().sort((a, b) => near(a) - near(b));
+}
+const riteTile = (gd, r) => { const v = VOLS.find(x => x.book === gd.vol);
+  return { href: `#guide-${gd.id}-${r.id}`, name: r.name, sub: gd.name, art: PEARLS_GUIDES.thumb(gd.id, r.id), style: v ? coverStyle(v) : "" }; };
+function lightTile() {
+  return window.PEARLS_LIGHT && BYID["05-12"] ? { href: "#light", name: "Lighting the ḥanukiya", sub: "Ḥanuka", style: coverStyle(BYID["05-12"].vol),
+    art: (window.PEARLS_COVERS && PEARLS_COVERS.scene("hanuka", { lit: 8 })) || "" } : null;
+}
+/* Home: the nearest festival's guides (Ḥanuka's when it is nearest), then Shabbat's */
 function guideTiles() {
   const G = window.PEARLS_GUIDES; if (!G) return [];
+  const all = guidesByDate(), shab = all.find(gd => !gd.cal), fest = all.find(gd => gd.cal && gd.cal.length), light = lightTile();
+  const hi = CAL.findIndex(o => o.id === "hanuka"), fi = fest ? CAL.findIndex(o => fest.cal.includes(o.id)) : -1;
+  const lightFirst = light && hi >= 0 && (fi < 0 || hi < fi);
   const tiles = [];
-  G.GUIDES.forEach(gd => { const v = VOLS.find(x => x.book === gd.vol);
-    gd.rites.forEach(r => tiles.push({ href: `#guide-${gd.id}-${r.id}`, name: r.name, sub: gd.name, art: G.thumb(gd.id, r.id), style: v ? coverStyle(v) : "" })); });
-  if (window.PEARLS_LIGHT && BYID["05-12"]) tiles.push({ href: "#light", name: "Lighting the ḥanukiya", sub: "Ḥanuka", style: coverStyle(BYID["05-12"].vol),
-    art: (window.PEARLS_COVERS && PEARLS_COVERS.scene("hanuka", { lit: 8 })) || "" });
+  if (lightFirst) tiles.push(light); else if (fest) fest.rites.forEach(r => tiles.push(riteTile(fest, r)));
+  if (shab) shab.rites.forEach(r => tiles.push(riteTile(shab, r)));
+  if (lightFirst && fest) fest.rites.forEach(r => tiles.push(riteTile(fest, r))); else if (light) tiles.push(light);
   return tiles;
 }
 const guideTile = x => `<a class="gtile" href="${x.href}"><span class="gtile-art tint" style="${x.style}">${x.art}</span><span class="gtile-tx"><b>${esc(R(x.name))}</b><small>${esc(R(x.sub))}</small></span></a>`;
@@ -1646,8 +1661,12 @@ function guidesOff() {
 function vGuides() {
   setTop("How-to guides"); setTab("home");
   if (!guidesOn()) return guidesOff();
-  view.innerHTML = `<div class="view"><p class="note" style="margin:0">Step by step, with the berakhot and the Peninei Halakha section behind each step.</p>
-    <div class="gtiles">${guideTiles().map(guideTile).join("")}</div>
+  const G = window.PEARLS_GUIDES, light = lightTile();
+  const groups = guidesByDate().map(gd => `<section class="gd-idx"><h2>${esc(R(gd.name))} <span class="gd-ihe" lang="he" dir="rtl">${esc(gd.he)}</span></h2>
+    <div class="gtiles">${gd.rites.map(r => guideTile(riteTile(gd, r))).join("")}</div></section>`);
+  if (light) groups.push(`<section class="gd-idx"><h2>Ḥanuka <span class="gd-ihe" lang="he" dir="rtl">חנוכה</span></h2><div class="gtiles">${guideTile(light)}</div></section>`);
+  view.innerHTML = `<div class="view"><p class="note" style="margin:0">Step by step, with the berakhot and the Peninei Halakha section behind each step. The festival nearest on the calendar comes first.</p>
+    ${groups.join("")}
     <p class="note">You can hide the guides in Settings → How-to guides.</p></div>`;
 }
 function vGuide(path) {
