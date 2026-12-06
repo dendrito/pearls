@@ -102,7 +102,7 @@ const RITES = [
       { id: "cover", t: "Cover the ḥallot. They stay covered until after Kiddush.", cap: "Cover the ḥallot", src: [s(6, 8)] },
       { id: "fill", t: "Fill a whole, clean cup that holds a revi’it (75 ml) with wine, right to the top.", cap: "Fill the cup", src: [s(6, 5), s(6, 6)], set: { wine: "on" } },
       { id: "lift", t: "Take the cup in both hands, then hold it in your right hand, a tefaḥ (about 8 cm) above the table, and look at it.", cap: "Lift the cup", src: [s(6, 6)], set: { cup: "up" } },
-      { id: "stand", t: "Sephardim stand for Kiddush (Shulḥan Arukh 271:10, following the Arizal); many Ashkenazim sit.", cap: "Stand", src: [s(6, 8)] },
+      { id: "stand", t: "Sephardim stand for Kiddush, following the Arizal; the Shulḥan Arukh (271:10) has Va-yekhulu said standing. Many Ashkenazim sit.", cap: "Stand", src: [s(6, 8)] },
       { id: "say", t: "Say Va-yekhulu, then the two berakhot. Everyone listening answers amen and says nothing until they have tasted the wine.", cap: "Va-yekhulu and the berakhot", src: [s(6, 2), s(6, 7)] },
       { id: "drink", t: "Sit and drink at least a cheekful (melo lugmav): most of a revi’it, about 50 ml.", cap: "Drink", src: [s(6, 5)], set: { cup: "on" } },
       { id: "share", t: "Give some to everyone at the table.", cap: "Share the wine", src: [s(6, 7)] }
