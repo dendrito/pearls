@@ -1503,7 +1503,7 @@ function trackRow(t, o = {}) {
     <button class="trk-play" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${art(t)}</button>
     <button class="txt" data-act="${o.openChapter === false ? "play" : "chapter"}" data-id="${t.id}" style="text-align:left">
       <div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${esc(R(t.title))}${dlBadge(t)}</div>
-      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${kindTag(kindOf(t))} ${esc(R(t.vol.short))} · ch. ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
+      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindOf(t))} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindOf(t))} ` : ""}${o.inBook ? "Chapter" : "ch."} ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
       ${pct ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </button>
     <div class="end">${o.end || `<button class="iconbtn" style="background:none" data-act="trackmenu" data-id="${t.id}" aria-label="More options">${I.more}</button>`}</div>
@@ -1535,7 +1535,7 @@ function homeLang() {
   const opts = [["en", "English"], ["he", "עברית"], ["both", "Both"]].concat(Object.entries(XL.langs).map(([l, x]) => [l, x.name]));
   return `<div class="homelang"><div class="seg" role="radiogroup" aria-label="Reading and listening language">
     ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v ? "on" : ""}" data-act="setread" data-v="${v}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
-    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>${pr ? `<div class="homepair">${pr}</div>` : ""}`;
+    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>${pr ? `<div class="homepair" data-pairrow ${isPaired() ? "" : "hidden"}>${pr}</div>` : ""}`;
 }
 function vHome() {
   setTop(null); setTab("home");
@@ -1913,7 +1913,7 @@ function vCredits() {
     <section><div class="sec-h"><h2>Thank you</h2></div>
       <p class="reader-p">To Rabbi Eliezer Melamed, for a lifetime of teaching halakha with clarity, warmth and love of Torah; to Yeshivat Har Bracha and the Har Bracha Institute, for the translators, editors and readers who made the books and recordings, and for the generosity of sharing them openly so that anyone can learn. May the learning bring blessing to all who take part in it.</p>
       <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn gold" href="https://shop.yhb.org.il/product-category/translated/peninei-halakha-en/" target="_blank" rel="noopener">${I.book}Buy the books</a>
+        <a class="btn gold" href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.book}Buy the books</a>
         <a class="btn line" href="https://ph.yhb.org.il/en/donations/" target="_blank" rel="noopener">Support Har Bracha</a>
         <a class="btn line" href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">${I.ext}Peninei Halakha online</a></div></section>
 
@@ -2046,7 +2046,7 @@ function vBooks(kind) {
       <div class="volgrid">${vs.map(v => volCard(v, k)).join("")}</div></section>`; };
   view.innerHTML = `<div class="view">
     <div><h1 class="hello">The books</h1><p class="sub">${VOLS.length} volumes · ${TRACKS.length} chapters · ${Math.round(total / 3600)}+ hours of original Hebrew audio</p>
-      <p class="note" style="margin-top:10px"><a href="https://shop.yhb.org.il/en/" target="_blank" rel="noopener">${I.ext}Buy the printed books from Har Bracha</a></p></div>
+      <p class="note" style="margin-top:10px"><a href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.ext}Buy the printed books from Har Bracha</a></p></div>
     ${kindChips(on, counts)}
     ${(on === "all" ? KINDS.map(k => k.id) : [on]).filter(k => counts[k]).map(shelf).join("")}${aboutFoot()}</div>`;
   view.querySelector(".kindchips").onclick = e => { const b = e.target.closest("[data-kind]"); if (!b) return;
@@ -2063,14 +2063,14 @@ function vVol(book, kind) {
   view.innerHTML = `<div class="view">
     <div class="vhead">${cover(v)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
       <div class="heb" lang="he" dir="rtl">${esc(v.heb)}</div><h1>${esc(R(v.title))}</h1>
-      <div class="stats"><span class="kinds">${ks.map(kindTag).join("")}</span><span>${ts.length} chapters</span>${total ? `<span>${ts.every(dur) ? "" : "≈ "}${(total / 3600).toFixed(1)} h of audio${ts.every(dur) ? "" : "+"}</span>` : ""}${heard ? `<span>${heard}/${ts.length} heard</span>` : ""}</div></div></div>
+      <div class="stats"><span class="kinds">${ks.map(kindTag).join("")}</span><span>${ts.length} chapters</span>${total ? `<span>${ts.every(dur) ? "" : "over "}${(total / 3600).toFixed(1)} h of audio</span>` : ""}${heard ? `<span>${heard}/${ts.length} heard</span>` : ""}</div></div></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn gold" data-act="playvol" data-id="${v.book}" data-start="${ts.indexOf(firstUnheard)}">${I.play}${heard ? "Continue" : "Play the book"}</button>
       <button class="btn ghost" data-act="savevol" data-id="${v.book}">${I.plus}Save as playlist</button>${dlManyButton(ts.map(t => t.id))}
       <button class="btn line" data-act="printvol" data-id="${v.book}">${I.print}Print</button>
-      <a class="btn line" href="https://shop.yhb.org.il/en/" target="_blank" rel="noopener">${I.ext}Buy the printed books</a></div>
+      <a class="btn line" href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.ext}Buy the printed books</a></div>
     ${ks.length > 1 ? kindChips(only, kindCounts(ts), "vkind") : `<p class="note kinddesc" style="margin:0">${kindTag(ks[0])} ${KIND[ks[0]].desc}</p>`}
-    <div class="list">${ts.filter(t => only === "all" || kindOf(t) === only).map(t => trackRow(t)).join("")}</div>
+    <div class="list">${ts.filter(t => only === "all" || kindOf(t) === only).map(t => trackRow(t, { inBook: true, mixed: ks.length > 1 && only === "all" })).join("")}</div>
     ${v.book === "03" ? `<p class="note">Audio for this volume may not be available; the text is.</p>` : ""}
   </div>`;
   const kc = view.querySelector(".kindchips"); if (kc) kc.onclick = e => { const b = e.target.closest("[data-vkind]"); if (!b) return;
@@ -2892,7 +2892,7 @@ function langSheet(t) {
 function applyReadLang(t, r) {
   const mode = state.prefs.read || "en";
   r.classList.toggle("read-he", mode === "he"); r.classList.toggle("read-both", mode === "both"); r.classList.toggle("read-side", mode === "side");
-  if (mode === "en" || isXl(mode)) { r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Show Hebrew"; }); r.querySelectorAll(".hebslot").forEach(s => { if (!s.dataset.user) s.hidden = true; }); r.querySelectorAll(".heb-orig").forEach(h => { if (!h.dataset.user) h.hidden = true; }); return; }
+  if (mode === "en" || isXl(mode)) { r.querySelectorAll(".hebfail").forEach(x => x.remove()); r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Show Hebrew"; }); r.querySelectorAll(".hebslot").forEach(s => { if (!s.dataset.user) s.hidden = true; }); r.querySelectorAll(".heb-orig").forEach(h => { if (!h.dataset.user) h.hidden = true; }); return; }
   const slots = [...r.querySelectorAll(".hebslot, .heb-orig")];
   slots.forEach(s => { s.hidden = false; });
   r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Hide Hebrew"; });   // the Hebrew is already showing
@@ -2909,6 +2909,7 @@ function applyReadLang(t, r) {
 /* one notice with one Retry, instead of the same sentence and button row under every section */
 function hebFail(r, msg) {
   r.querySelectorAll(".hebfail").forEach(x => x.remove());
+  const m = state.prefs.read || "en"; if (m === "en" || isXl(m)) return;   // the reader has gone back to one language meanwhile
   r.insertAdjacentHTML("afterbegin", `<div class="aiflag hebfail" role="status"><b>Hebrew not shown</b> ${esc(msg)} <button class="linkbtn" data-act="retryheb">Retry</button></div>`);
 }
 /* Side by side: pair each English block with its Hebrew one so they share a row. The translations keep the Hebrew's
