@@ -191,6 +191,9 @@ h1,h2,h3{margin:0;font-weight:var(--dw)}
 .reader blockquote,.reader p[style*="padding-left"]{border-left:2px solid var(--gold);padding-left:14px!important;color:var(--mist)}
 .reader sup a,.reader a{color:var(--gold-2)}
 .reader .fn,.reader ol li{font-size:14px;color:var(--mist)}
+.reader img{max-width:100%;height:auto;border-radius:6px}
+.reader table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+.reader table[width]{width:auto}
 .loading{display:flex;gap:10px;align-items:center;color:var(--mist);font-size:14px}
 .spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -946,3 +949,16 @@ details.lightfold>summary{padding:8px 0}
 .chhead .chip.chmeta{color:var(--on-tint-c);background:transparent;border-color:color-mix(in srgb,var(--on-tint-c) 30%,transparent)}
 @media (max-width:520px){.chacts .plang{display:none}.chacts{gap:6px}.chacts .chip,.langpill{padding:0 11px}}
 @media (max-width:520px){.chacts .iconbtn{width:36px;height:36px}.chicons{gap:4px}.chacts .chip.chmeta{padding:0 10px;font-size:12.5px}}
+
+/* audit 3 (6 Dec): the tucked-away language button no longer peeks over the tab bar; the section bar fits the screen;
+   44 px targets for the language pill, the round icon buttons, Show notes and the citation sheet's source chips */
+.langfab{transition:transform .2s,opacity .2s,visibility .2s}
+.langfab.away{opacity:0;visibility:hidden;pointer-events:none}
+.sectools{margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:768px) and (min-height:500px){.sectools{margin-left:-24px;margin-right:calc(-1 * max(24px,env(safe-area-inset-right,0px)));padding-left:24px;padding-right:max(24px,env(safe-area-inset-right,0px))}}
+/* a bigger hit area, same look: the compact chapter-head buttons, the language pill, Show notes and the source chips */
+:is(.chacts .iconbtn,.langpill,.fnbtn,.lc-src){position:relative}
+:is(.chacts .iconbtn,.langpill,.fnbtn)::before{content:"";position:absolute;inset:-4px}
+.lc-src::after{content:"";position:absolute;inset:-7px -2px}
+a.btn,a.btn:hover{text-decoration:none}
+.reader td,.reader th{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4;font-size:.92em}

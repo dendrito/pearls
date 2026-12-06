@@ -1120,6 +1120,7 @@ function playQueue(ids, start = 0, ctx = null, part = null) {
 }
 function load(autoplay, fresh) {
   const t = cur(); if (!t) return;
+  P.wants = !!autoplay; P.idleFail = false;
   const p = state.plays[t.id];
   if (fresh) { P.part = p && !p.done && p.part != null ? Math.min(p.part, nSections(t) - 1) : 0; P.fails = 0; P.fin = null; }
   if (fresh) { const L = state.lists.later.find(x => x.id === t.id); if (L && L.part && (!p || p.done || (p.part || 0) < L.part)) P.part = Math.min(L.part, nSections(t) - 1); }
@@ -1139,7 +1140,13 @@ function playLang(t) {                        // the language a chapter plays in
   const want = listenLang(t), e = DL.idx[t.id];
   return e && e.lang !== want && !online() && localSrc(t, 0, e.lang) ? e.lang : want;
 }
-function toggle() { if (!cur()) return; audio.paused ? audio.play().catch(() => {}) : audio.pause(); }
+function toggle() { if (!cur()) return; audio.paused ? resume() : audio.pause(); }
+/* Play from paused. A queue restored at start (or by sync) that failed to load is loaded again now, with the fallbacks
+   and skips that only make sense once the reader has asked for sound. */
+function resume() {
+  if (P.idleFail) { load(true); return; }
+  P.wants = true; audio.play().catch(() => {});
+}
 function nextTrack(skipped) {
   const t = cur(); if (t && skipped && audio.currentTime < 60 && P.part === 0) { state.skips[t.id] = (state.skips[t.id] || 0) + 1; save.skips(); }
   const m = playMode();
@@ -1168,6 +1175,7 @@ function prev() {
 let tick = 0;
 audio.addEventListener("timeupdate", () => {
   const t = cur(); if (!t) return;
+  if (!(audio.duration > 0)) { updateProgress(); return; }   // nothing loaded yet: a 0 here would overwrite the saved (or synced) place
   const p = state.plays[t.id] || (state.plays[t.id] = { sec: 0, pos: 0, part: 0, done: false, n: 0, last: Date.now() });
   const now = Date.now();
   if (!audio.paused && p._t) { const dt = Math.min(2, (now - p._t) / 1000); p.sec += dt * state.speed; if (tick % 8 === 0) logDay(dt * 8 / 60); }
@@ -1188,7 +1196,7 @@ window.PEARLS_MEDIA = cmd => {
   if (cmd === "noisy") {
     if (state.prefs.unplugPause !== false && !audio.paused) { audio.pause(); toast("Paused: headphones disconnected"); }
   } else if (cmd === "pause") audio.pause();
-  else if (cmd === "play") { if (cur()) audio.play().catch(() => {}); }
+  else if (cmd === "play") { if (cur()) resume(); }
   else if (cmd === "next") { if (cur()) next(true); }
   else if (cmd === "prev") { if (cur()) prev(); }
 };
@@ -1207,6 +1215,8 @@ audio.addEventListener("ended", () => {
 });
 audio.addEventListener("error", () => {
   const t = cur(); if (!t || !audio.getAttribute("src")) return;
+  /* a queue restored paused (at start, or from another device) that won't load: leave the place as it is and try again on Play */
+  if (!P.wants) { P.idleFail = true; renderMini(); return; }
   if (DL.dir && audio.src.startsWith(DL.dir)) {   // a downloaded file that won't play: stream it instead
     const n = dlName(t, P.part, P.lang); DL.files.delete(n);
     if (online()) { audio.src = partUrl(t, P.part, P.lang); audio.play().catch(() => {}); return; }
@@ -1234,7 +1244,7 @@ function mediaSession(t) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: R(t.title), artist: `Peninei Halakha · ${t.vol.short}`, album: t.vol.title,
       artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
     const ms = navigator.mediaSession;
-    ms.setActionHandler("play", () => audio.play()); ms.setActionHandler("pause", () => audio.pause());
+    ms.setActionHandler("play", resume); ms.setActionHandler("pause", () => audio.pause());
     ms.setActionHandler("nexttrack", () => next(true)); ms.setActionHandler("previoustrack", prev);
     ms.setActionHandler("seekbackward", () => audio.currentTime -= 15); ms.setActionHandler("seekforward", () => audio.currentTime += 30);
   } catch {}
@@ -1493,7 +1503,7 @@ function trackRow(t, o = {}) {
     <button class="trk-play" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${art(t)}</button>
     <button class="txt" data-act="${o.openChapter === false ? "play" : "chapter"}" data-id="${t.id}" style="text-align:left">
       <div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${esc(R(t.title))}${dlBadge(t)}</div>
-      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${kindTag(kindOf(t))} ${esc(R(t.vol.short))} · ch. ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
+      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindOf(t))} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindOf(t))} ` : ""}${o.inBook ? "Chapter" : "ch."} ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
       ${pct ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </button>
     <div class="end">${o.end || `<button class="iconbtn" style="background:none" data-act="trackmenu" data-id="${t.id}" aria-label="More options">${I.more}</button>`}</div>
@@ -1525,7 +1535,7 @@ function homeLang() {
   const opts = [["en", "English"], ["he", "עברית"], ["both", "Both"]].concat(Object.entries(XL.langs).map(([l, x]) => [l, x.name]));
   return `<div class="homelang"><div class="seg" role="radiogroup" aria-label="Reading and listening language">
     ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v ? "on" : ""}" data-act="setread" data-v="${v}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
-    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>${pr ? `<div class="homepair">${pr}</div>` : ""}`;
+    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>${pr ? `<div class="homepair" data-pairrow ${isPaired() ? "" : "hidden"}>${pr}</div>` : ""}`;
 }
 function vHome() {
   setTop(null); setTab("home");
@@ -1624,7 +1634,7 @@ function guideRedraw(card, animate, b) {   // a custom picked or "Show me": draw
 }
 function guideFold(t) {
   const G = window.PEARLS_GUIDES, f = guidesOn() && G && G.forChapter(t.id); if (!f) return "";
-  return `<details class="lightfold guidefold"><summary><span>${esc(R(G.guide(f.gid).name))}: ${esc(R(f.name))}, step by step</span><span class="more">Open</span></summary>${G.html(guideCtx(f.gid, f.rid, false, true))}</details>`;
+  return `<details class="lightfold guidefold"><summary><span>${esc(R(f.name.includes(G.guide(f.gid).name) ? f.name : `${G.guide(f.gid).name}: ${f.name}`))}, step by step</span><span class="more">Open</span></summary>${G.html(guideCtx(f.gid, f.rid, false, true))}</details>`;
 }
 /* the guides, the festival nearest on the calendar first (Shabbat always first) */
 function guidesByDate() {
@@ -1679,6 +1689,12 @@ function vGuide(path) {
     ${G.html(c)}<p class="note"><a href="#guides" style="color:var(--gold-2)">All how-to guides</a></p></div>`;
   if (c.animate) G.run(view.querySelector(".guidecard"), c); else G.stop();
 }
+/* The poster's headline: "Get ready for" only before the festival; during Ḥanuka, tonight's night (the first night is the eve of the 25th) */
+function posterHead(c) {
+  const name = R(c.name);
+  if (c.id === "hanuka" && c.start <= 1) { const n = 2 - c.start; return n <= 8 ? `${name}: night ${n} tonight` : `${name}: the last day`; }
+  return c.start > 0 ? `Get ready for ${name}` : name;
+}
 /* 2.8 the poster at the top of Home: what's coming on the calendar, else the chapter Pearls recommends, drawn with its book's art */
 function posterCard(greet, hero) {
   const when = `${HEB ? `<span class="hebdate">${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}</span> · ` : ""}${esc(CAL_NOW.length ? `${R(CAL_NOW[0].name)} ${calWhen(CAL_NOW[0])}` : SEASON.label)}${PREVIEW ? ' · preview' : ''}`;
@@ -1691,7 +1707,7 @@ function posterCard(greet, hero) {
       : `<div class="poster-art">${festArt(c, v)}</div>`;
     return `<section class="poster tint" style="${coverStyle(v)}">${art}
       <div class="poster-body"><div class="eyebrow">${when}</div>
-        <h1 class="hello">Get ready for ${esc(R(c.name))}</h1>
+        <h1 class="hello">${esc(posterHead(c))}</h1>
         <div class="row"><button class="btn gold" data-act="playpl" data-id="cal-${c.id}">${I.play}Play ${ids.length} chapter${ids.length > 1 ? "s" : ""}${mins(d) ? ` · ${mins(d)}` : ""}</button>
           <button class="btn ghost" data-act="playlist" data-id="cal-${c.id}">${I.read}Read</button></div></div></section>`;
   }
@@ -1897,7 +1913,7 @@ function vCredits() {
     <section><div class="sec-h"><h2>Thank you</h2></div>
       <p class="reader-p">To Rabbi Eliezer Melamed, for a lifetime of teaching halakha with clarity, warmth and love of Torah; to Yeshivat Har Bracha and the Har Bracha Institute, for the translators, editors and readers who made the books and recordings, and for the generosity of sharing them openly so that anyone can learn. May the learning bring blessing to all who take part in it.</p>
       <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn gold" href="https://shop.yhb.org.il/product-category/translated/peninei-halakha-en/" target="_blank" rel="noopener">${I.book}Buy the books</a>
+        <a class="btn gold" href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.book}Buy the books</a>
         <a class="btn line" href="https://ph.yhb.org.il/en/donations/" target="_blank" rel="noopener">Support Har Bracha</a>
         <a class="btn line" href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">${I.ext}Peninei Halakha online</a></div></section>
 
@@ -2030,7 +2046,7 @@ function vBooks(kind) {
       <div class="volgrid">${vs.map(v => volCard(v, k)).join("")}</div></section>`; };
   view.innerHTML = `<div class="view">
     <div><h1 class="hello">The books</h1><p class="sub">${VOLS.length} volumes · ${TRACKS.length} chapters · ${Math.round(total / 3600)}+ hours of original Hebrew audio</p>
-      <p class="note" style="margin-top:10px"><a href="https://shop.yhb.org.il/en/" target="_blank" rel="noopener">${I.ext}Buy the printed books from Har Bracha</a></p></div>
+      <p class="note" style="margin-top:10px"><a href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.ext}Buy the printed books from Har Bracha</a></p></div>
     ${kindChips(on, counts)}
     ${(on === "all" ? KINDS.map(k => k.id) : [on]).filter(k => counts[k]).map(shelf).join("")}${aboutFoot()}</div>`;
   view.querySelector(".kindchips").onclick = e => { const b = e.target.closest("[data-kind]"); if (!b) return;
@@ -2047,14 +2063,14 @@ function vVol(book, kind) {
   view.innerHTML = `<div class="view">
     <div class="vhead">${cover(v)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
       <div class="heb" lang="he" dir="rtl">${esc(v.heb)}</div><h1>${esc(R(v.title))}</h1>
-      <div class="stats"><span class="kinds">${ks.map(kindTag).join("")}</span><span>${ts.length} chapters</span>${total ? `<span>${ts.every(dur) ? "" : "≈ "}${(total / 3600).toFixed(1)} h of audio${ts.every(dur) ? "" : "+"}</span>` : ""}${heard ? `<span>${heard}/${ts.length} heard</span>` : ""}</div></div></div>
+      <div class="stats"><span class="kinds">${ks.map(kindTag).join("")}</span><span>${ts.length} chapters</span>${total ? `<span>${ts.every(dur) ? "" : "over "}${(total / 3600).toFixed(1)} h of audio</span>` : ""}${heard ? `<span>${heard}/${ts.length} heard</span>` : ""}</div></div></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn gold" data-act="playvol" data-id="${v.book}" data-start="${ts.indexOf(firstUnheard)}">${I.play}${heard ? "Continue" : "Play the book"}</button>
       <button class="btn ghost" data-act="savevol" data-id="${v.book}">${I.plus}Save as playlist</button>${dlManyButton(ts.map(t => t.id))}
       <button class="btn line" data-act="printvol" data-id="${v.book}">${I.print}Print</button>
-      <a class="btn line" href="https://shop.yhb.org.il/en/" target="_blank" rel="noopener">${I.ext}Buy the printed books</a></div>
+      <a class="btn line" href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.ext}Buy the printed books</a></div>
     ${ks.length > 1 ? kindChips(only, kindCounts(ts), "vkind") : `<p class="note kinddesc" style="margin:0">${kindTag(ks[0])} ${KIND[ks[0]].desc}</p>`}
-    <div class="list">${ts.filter(t => only === "all" || kindOf(t) === only).map(t => trackRow(t)).join("")}</div>
+    <div class="list">${ts.filter(t => only === "all" || kindOf(t) === only).map(t => trackRow(t, { inBook: true, mixed: ks.length > 1 && only === "all" })).join("")}</div>
     ${v.book === "03" ? `<p class="note">Audio for this volume may not be available; the text is.</p>` : ""}
   </div>`;
   const kc = view.querySelector(".kindchips"); if (kc) kc.onclick = e => { const b = e.target.closest("[data-vkind]"); if (!b) return;
@@ -2111,13 +2127,46 @@ async function fetchSections(t) {
   }
   textCache[t.id] = posts; return posts;
 }
+/* The site's footnote links, mended: some pages carry a stray second copy of a note (Shabbat 11's notes 11 and 21, an
+   older edit) and some pair a marker and its note by name= on one side and id= on the other (Spanish Kashrut 32, 33).
+   A copy whose twin works is dropped; a broken link is pointed at the marker or note with the same number. */
+function fixNoteLinks(d) {
+  d.querySelectorAll("a[name]:not([id])").forEach(a => { a.id = a.getAttribute("name"); });
+  const ids = () => new Set([...d.querySelectorAll("[id]")].map(e => e.id));
+  let have = ids();
+  const ok = a => { let h = (a.getAttribute("href") || "").slice(1); try { h = decodeURIComponent(h); } catch {} return !!h && have.has(h); };
+  const num = a => (a.textContent.match(/^\s*\[?(\d+)\]?\s*\.?\s*$/) || [])[1];
+  const all = [...d.querySelectorAll("a[href^='#']")].filter(a => /ftn/i.test(a.getAttribute("href")) && num(a));
+  const notes = all.filter(a => /ftnref/i.test(a.getAttribute("href"))), refs = all.filter(a => !/ftnref/i.test(a.getAttribute("href")));
+  notes.filter(a => !ok(a)).forEach(a => {
+    const n = num(a);
+    if (notes.some(b => b !== a && num(b) === n && d.contains(b) && ok(b))) {   // a stray copy of a note that is already there
+      const box = a.closest("div"), outer = box && box.parentElement && box.parentElement.querySelector(":scope > hr") ? box.parentElement : null;
+      (outer && outer !== d && outer.querySelectorAll("a[href^='#']").length === 1 ? outer : (a.closest("p") || box || a)).remove(); have = ids(); return;
+    }
+    const r = refs.find(b => num(b) === n && b.id); if (r) { a.setAttribute("href", "#" + r.id); return; }
+    /* no marker for it here, and its number comes before this section's first one: the previous section's last note,
+       copied in again (Shabbat 11:11 and 11:18). The original stays with its own section. */
+    const first = Math.min(...refs.map(b => +num(b)));
+    const para = a.closest("p");
+    if (refs.length && +n < first && para && para.firstElementChild === a && para.closest("div") && para.closest("div").parentElement && para.closest("div").parentElement.querySelector(":scope > hr")) {
+      const nx = [...para.querySelectorAll("a[href^='#']")].find(b => b !== a && num(b));
+      if (nx) { const rg = document.createRange(); rg.setStartBefore(a); rg.setEndBefore(nx); rg.deleteContents(); } else para.remove();
+      have = ids();
+    }
+  });
+  refs.filter(a => d.contains(a) && !ok(a)).forEach(a => {
+    const n = num(a), t = notes.find(b => d.contains(b) && num(b) === n && b.id); if (t) a.setAttribute("href", "#" + t.id);
+  });
+}
 function cleanHeb(html) {
   const d = document.createElement("div"); d.innerHTML = html;
   d.querySelectorAll("script,style,iframe,form,svg,noscript").forEach(e => e.remove());
   // ph.yhb.org.il embeds its YouTube shiurim as a still frame (Embed Plus "facade": a thumbnail from i.ytimg.com
   // plus a play button). It is not the text, plays nothing here, and Curió asked for it gone (5 Nov 2026).
   d.querySelectorAll(".epyt-video-wrapper,.epyt-facade,img[alt='YouTube player'],img[src*='ytimg.com'],button.epyt-facade-play,button[aria-label='Play']").forEach(e => e.remove());
-  d.querySelectorAll("a[href]").forEach(a => { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
+  fixNoteLinks(d);
+  d.querySelectorAll("a[href]").forEach(a => { if (a.getAttribute("href").startsWith("#")) return; a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
   d.querySelectorAll("[style]").forEach(e => e.removeAttribute("style"));
   return d.innerHTML;
 }
@@ -2163,7 +2212,8 @@ function fnClicks(root) {
 function cleanHTML(html, t) {
   const d = document.createElement("div"); d.innerHTML = html;
   d.querySelectorAll("script,style,iframe,form,img[src^='http:'],.epyt-video-wrapper,.epyt-facade,img[alt='YouTube player'],img[src*='ytimg.com']").forEach(e => e.remove());
-  d.querySelectorAll("a[href]").forEach(a => { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
+  fixNoteLinks(d);
+  d.querySelectorAll("a[href]").forEach(a => { if (a.getAttribute("href").startsWith("#")) return; a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
   d.querySelectorAll("[style]").forEach(e => { if (!/padding-left/.test(e.getAttribute("style"))) e.removeAttribute("style"); });
   phNameTree(d);
   if (t) linkCites(d, t);
@@ -2176,7 +2226,7 @@ function vChapter(id) {
   const d = dur(t), liked = state.likes.has(t.id), sim = similar(t, 5);
   const prevT = BYID[`${t.vol.book}-${String(t.n - 1).padStart(2, "0")}`], nextT = BYID[`${t.vol.book}-${String(t.n + 1).padStart(2, "0")}`];
   view.innerHTML = `<div class="view">
-    <div class="chband tint" style="${coverStyle(t.vol)}"><div class="chband-art" aria-hidden="true">${coverArt(t.vol, t)}</div>
+    <div class="chband tint" style="${coverStyle(t.vol)}"><div class="chband-art" aria-hidden="true">${coverArt(t.vol, t).replace("xMidYMid slice", "xMidYMid meet")}</div>
       <button class="chcrumb" data-act="vol" data-id="${t.vol.book}">${esc(R(t.vol.title))}</button><span class="chnum" aria-hidden="true">${t.n}</span></div>
     <div class="chhead" style="${coverStyle(t.vol)}">
       <div class="eyebrow">Chapter ${t.n} of ${volTracks(t.vol).length}${d ? ` · ${mins(d)}` : ""} ${kindTag(kindOf(t))}</div>
@@ -2340,7 +2390,8 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
 function cleanXlHTML(html) {   // the site's HTML, as cleanHTML treats the English: no scripts or inline styles, links open outside
   const d = document.createElement("div"); d.innerHTML = html;
   d.querySelectorAll("script,style,iframe,form,img[src^='http:']").forEach(e => e.remove());
-  d.querySelectorAll("a[href]").forEach(a => { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
+  fixNoteLinks(d);
+  d.querySelectorAll("a[href]").forEach(a => { if (a.getAttribute("href").startsWith("#")) return; a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
   d.querySelectorAll("[style]").forEach(e => { if (!/padding-left/.test(e.getAttribute("style"))) e.removeAttribute("style"); });
   return d.innerHTML;
 }
@@ -2876,7 +2927,7 @@ function langSheet(t) {
 function applyReadLang(t, r) {
   const mode = state.prefs.read || "en";
   r.classList.toggle("read-he", mode === "he"); r.classList.toggle("read-both", mode === "both"); r.classList.toggle("read-side", mode === "side");
-  if (mode === "en" || isXl(mode)) { r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Show Hebrew"; }); r.querySelectorAll(".hebslot").forEach(s => { if (!s.dataset.user) s.hidden = true; }); r.querySelectorAll(".heb-orig").forEach(h => { if (!h.dataset.user) h.hidden = true; }); return; }
+  if (mode === "en" || isXl(mode)) { r.querySelectorAll(".hebfail").forEach(x => x.remove()); r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Show Hebrew"; }); r.querySelectorAll(".hebslot").forEach(s => { if (!s.dataset.user) s.hidden = true; }); r.querySelectorAll(".heb-orig").forEach(h => { if (!h.dataset.user) h.hidden = true; }); return; }
   const slots = [...r.querySelectorAll(".hebslot, .heb-orig")];
   slots.forEach(s => { s.hidden = false; });
   r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Hide Hebrew"; });   // the Hebrew is already showing
@@ -2893,6 +2944,7 @@ function applyReadLang(t, r) {
 /* one notice with one Retry, instead of the same sentence and button row under every section */
 function hebFail(r, msg) {
   r.querySelectorAll(".hebfail").forEach(x => x.remove());
+  const m = state.prefs.read || "en"; if (m === "en" || isXl(m)) return;   // the reader has gone back to one language meanwhile
   r.insertAdjacentHTML("afterbegin", `<div class="aiflag hebfail" role="status"><b>Hebrew not shown</b> ${esc(msg)} <button class="linkbtn" data-act="retryheb">Retry</button></div>`);
 }
 /* Side by side: pair each English block with its Hebrew one so they share a row. The translations keep the Hebrew's
@@ -3949,7 +4001,7 @@ function restoreQueue() {
   if (!(state.lastQueue && state.lastQueue.ids && state.lastQueue.ids.length && !state.lastQueue.closed)) return;
   P.queue = state.lastQueue.ids.filter(id => BYID[id]); P.idx = Math.min(state.lastQueue.idx || 0, P.queue.length - 1); P.ctx = state.lastQueue.ctx;
   if (cur()) { const p = state.plays[cur().id] || {}; P.part = !p.done && p.part != null ? Math.min(p.part, nSections(cur()) - 1) : 0;
-    P.lang = playLang(cur()); audio.src = srcFor(cur(), P.part, P.lang);
+    P.wants = false; P.idleFail = false; P.lang = playLang(cur()); audio.src = srcFor(cur(), P.part, P.lang);
     if (p.pos && !p.done) audio.addEventListener("loadedmetadata", () => { audio.currentTime = p.pos; }, { once: true }); mediaSession(cur()); }
 }
 restoreQueue();
