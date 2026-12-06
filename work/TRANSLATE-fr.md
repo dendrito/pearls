@@ -82,7 +82,7 @@ Counted in their 18 official chapters (Berakhot) against our AI text; evidence a
 ## Har Bracha's own conventions (Curió, 17 Nov 2026: "do it the way PH does it")
 - God: **Dieu** or **l’Éternel** (as Har Bracha's French; not "D.ieu"); prose **Dieu**.
 - A Name in transliteration is hyphenated: **Ado-naï**, **Elo-hénou** (never Adonaï, Elohénou).
-- Spellings: **Chabbat** (tractate citations stay "Shabbat 21a"), **Richonim**, **A‘haronim**.
+- Spellings: **Chabbat** (tractate citations stay "Shabbat 21a"), **Richonim**, **A‘haronim**, **Rabbénou** (Rabbénou Tam), a person named יצחק is **Yits‘haq**, and the work is **Nimukei Yosef**.
 - "Maran" is always followed by whom it means; in Rav Ovadia's school a bare "Maran" means the Choul‘han ‘Aroukh.
 
 ## Terms Har Bracha's French uses (Curió, 22 Nov 2026: "fully, terms too")

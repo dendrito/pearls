@@ -80,7 +80,7 @@ change are in `docs/translation-rules-audit.md`.
 ## Har Bracha's own conventions (Curió, 17 Nov 2026: "do it the way PH does it")
 - God: **D’s** (never "Dios"); **HaShem** in prose and in translated verses (see The Divine Name).
 - A Name in transliteration is written hyphenated or with k: **Ad-onai**, **Elokim**, **Elokeinu** (never Adonai, Elohim).
-- Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **hefsek tahará**.
+- Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **hefsek tahará**, **Shehejeianu** (as Har Bracha; never Shehejeyanu).
 - "Maran" is always followed by whom it means (Maran HaRav Kook, Maran Rabí Yosef Karo); in Rav Ovadia's school a bare "Maran" means the Shulján Aruj.
 
 ## Terms Har Bracha translates (Curió, 22 Nov 2026: "fully, terms too"; measured against their Spanish edition)

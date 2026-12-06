@@ -1118,6 +1118,11 @@
       function (m) { return /^\W*sur\b/.test(m[1]) ? null : 'Rambam' + m[1] + m[2] + ':' + m[3]; }],
     // "Rambám Hiljot Shejitá 11:6" → "Rambam Hilkhot Shechita 11:6"
     [/\bRamb[aá]m\b/g, function () { return 'Rambam'; }],
+    // the Rishonim as the Spanish prose names them (Rambán, Rashbá, Ritbá, Rashí): "el Rambán (Shemot 18:1)"
+    [/\bRamb[aá]n\b/g, function () { return 'Ramban'; }],
+    [/\bRashb[aá](?![A-Za-zÀ-ÿ])/g, function () { return 'Rashba'; }],
+    [/\bRit[bv][aá](?![A-Za-zÀ-ÿ])/g, function () { return 'Ritva'; }],
+    [/\bRash[ií](?![A-Za-zÀ-ÿ])/g, function () { return 'Rashi'; }],
     [/\bHi(?:lj|jl)ot\s+([A-ZÁÉÍÓÚ][^\d,;()]{1,40}?)(?=\s*,?\s*\d{1,2}:\d)/g,
       function (m) { return 'Hilkhot ' + m[1].replace(/j/g, 'ch').replace(/J/g, 'Ch').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC'); }],
     // French Tanakh: "Dt 8, 10" · "Deutéronome 8, 10"
@@ -1273,8 +1278,8 @@
   function baseOf(h) { var r = h.base || h.ref || ''; var m = /^[A-Z][A-Za-z ]+? on ([A-Z][A-Za-z ]+ \d+[ab])$/.exec(r); return m ? m[1] : r; }
   // [Sefaria title, English pattern, Hebrew pattern, what it comments on: 'all' | 'torah' | 'nach' | 'tal']
   var COMMS = [
-    ['Rashi', 'Rashi', 'רש[״"]י', 'all'],
-    ['Ramban', 'Ramban|Nachmanides', 'רמב[״"]ן', 'torah'],
+    ['Rashi', 'Rash[ií]', 'רש[״"]י', 'all'],
+    ['Ramban', 'Ramb[aá]n|Nachmanides', 'רמב[״"]ן', 'torah'],
     ['Ibn Ezra', 'Ibn Ezra', 'אבן עזרא|ראב[״"]ע', 'torah'],
     ['Sforno', 'S(?:e)?forno', 'ספורנו', 'torah'],
     ['Or HaChaim', 'O(?:h)?r Ha-?(?:[Cc]h|ḥ|Ḥ)ay?(?:y)?im', 'אור החיים', 'torah'],
@@ -1745,6 +1750,7 @@
       ['Talmud Babilonio Tratado de Berajot 35(A)', '', ['Berakhot 35a']],
       ['Talmud Jerosolimitano Tratado de Nedarim 9:4', '', ['Jerusalem Talmud Nedarim 9:4']],
       ['Rambám Hiljot Shejitá 11:6; Rambám Mikvaot 1:9', '', ['Mishneh Torah, Ritual Slaughter 11:6', 'Mishneh Torah, Immersion Pools 1:9']],
+      ['según el Rambán (Shemot 18:1)', '', ['Ramban on Exodus 18:1']],
       ['Shulján Aruj Oraj Jaím 206:1', '', ['Shulchan Arukh, Orach Chayim 206:1']],
       ['Pninei Halajá Shabat 21:8', '', ['Peninei Halakhah, Shabbat 21:8']],
       ['Choul\u2018han \u2018Aroukh 206, 1, Michna Beroura 3', 'Peninei Halakhah, Berakhot 6',

@@ -46,6 +46,9 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
     Arvit), **Minḥa**, **Ḥol Ha-mo’ed**, **Erev Shabbat**, **Erev Pesaḥ**. The verb is **kasher** (kashered 134,
     kashering 33; koshering 0). A tractate or a work's title inside a citation keeps its catalogue form
     (Rosh Hashana 16b, Hilkhot Ḥanukka 3:1, Masekhet Shavuot).
+  - Also unified (6 Dec 2026): **Ge’onim** (official 56, against Geonim 20), **Tefilat** (Tefilat Ha-derekh, Tefilat
+    Nashim), **am ha-aretz** and every ha-aretz with a hyphen, **Ha-Levi** in names (Shevet Ha-Levi, R. Yehuda Ha-Levi),
+    **lo teḥonem**, and **Amida**, never Shemoneh Esreh. A citation of the tractate is **Rosh Hashana 16b**.
   - Names and terms as Har Bracha writes them (unified in every AI chapter, 1 Dec 2026): **She-heḥeyanu** (hyphenated),
     **ru’aḥ** (ru’aḥ ha-kodesh), the **Me’iri**, **Yaakov** (no apostrophe), **Mordechai** (the Rishon, Ma’amar
     Mordechai and people alike; the citation links read Ma’amar Mordechai), **ḥazan** (one z), **Bacharach** (a surname
