@@ -2127,13 +2127,46 @@ async function fetchSections(t) {
   }
   textCache[t.id] = posts; return posts;
 }
+/* The site's footnote links, mended: some pages carry a stray second copy of a note (Shabbat 11's notes 11 and 21, an
+   older edit) and some pair a marker and its note by name= on one side and id= on the other (Spanish Kashrut 32, 33).
+   A copy whose twin works is dropped; a broken link is pointed at the marker or note with the same number. */
+function fixNoteLinks(d) {
+  d.querySelectorAll("a[name]:not([id])").forEach(a => { a.id = a.getAttribute("name"); });
+  const ids = () => new Set([...d.querySelectorAll("[id]")].map(e => e.id));
+  let have = ids();
+  const ok = a => { let h = (a.getAttribute("href") || "").slice(1); try { h = decodeURIComponent(h); } catch {} return !!h && have.has(h); };
+  const num = a => (a.textContent.match(/^\s*\[?(\d+)\]?\s*\.?\s*$/) || [])[1];
+  const all = [...d.querySelectorAll("a[href^='#']")].filter(a => /ftn/i.test(a.getAttribute("href")) && num(a));
+  const notes = all.filter(a => /ftnref/i.test(a.getAttribute("href"))), refs = all.filter(a => !/ftnref/i.test(a.getAttribute("href")));
+  notes.filter(a => !ok(a)).forEach(a => {
+    const n = num(a);
+    if (notes.some(b => b !== a && num(b) === n && d.contains(b) && ok(b))) {   // a stray copy of a note that is already there
+      const box = a.closest("div"), outer = box && box.parentElement && box.parentElement.querySelector(":scope > hr") ? box.parentElement : null;
+      (outer && outer !== d && outer.querySelectorAll("a[href^='#']").length === 1 ? outer : (a.closest("p") || box || a)).remove(); have = ids(); return;
+    }
+    const r = refs.find(b => num(b) === n && b.id); if (r) { a.setAttribute("href", "#" + r.id); return; }
+    /* no marker for it here, and its number comes before this section's first one: the previous section's last note,
+       copied in again (Shabbat 11:11 and 11:18). The original stays with its own section. */
+    const first = Math.min(...refs.map(b => +num(b)));
+    const para = a.closest("p");
+    if (refs.length && +n < first && para && para.firstElementChild === a && para.closest("div") && para.closest("div").parentElement && para.closest("div").parentElement.querySelector(":scope > hr")) {
+      const nx = [...para.querySelectorAll("a[href^='#']")].find(b => b !== a && num(b));
+      if (nx) { const rg = document.createRange(); rg.setStartBefore(a); rg.setEndBefore(nx); rg.deleteContents(); } else para.remove();
+      have = ids();
+    }
+  });
+  refs.filter(a => d.contains(a) && !ok(a)).forEach(a => {
+    const n = num(a), t = notes.find(b => d.contains(b) && num(b) === n && b.id); if (t) a.setAttribute("href", "#" + t.id);
+  });
+}
 function cleanHeb(html) {
   const d = document.createElement("div"); d.innerHTML = html;
   d.querySelectorAll("script,style,iframe,form,svg,noscript").forEach(e => e.remove());
   // ph.yhb.org.il embeds its YouTube shiurim as a still frame (Embed Plus "facade": a thumbnail from i.ytimg.com
   // plus a play button). It is not the text, plays nothing here, and Curió asked for it gone (5 Nov 2026).
   d.querySelectorAll(".epyt-video-wrapper,.epyt-facade,img[alt='YouTube player'],img[src*='ytimg.com'],button.epyt-facade-play,button[aria-label='Play']").forEach(e => e.remove());
-  d.querySelectorAll("a[href]").forEach(a => { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
+  fixNoteLinks(d);
+  d.querySelectorAll("a[href]").forEach(a => { if (a.getAttribute("href").startsWith("#")) return; a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
   d.querySelectorAll("[style]").forEach(e => e.removeAttribute("style"));
   return d.innerHTML;
 }
@@ -2179,7 +2212,8 @@ function fnClicks(root) {
 function cleanHTML(html, t) {
   const d = document.createElement("div"); d.innerHTML = html;
   d.querySelectorAll("script,style,iframe,form,img[src^='http:'],.epyt-video-wrapper,.epyt-facade,img[alt='YouTube player'],img[src*='ytimg.com']").forEach(e => e.remove());
-  d.querySelectorAll("a[href]").forEach(a => { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
+  fixNoteLinks(d);
+  d.querySelectorAll("a[href]").forEach(a => { if (a.getAttribute("href").startsWith("#")) return; a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
   d.querySelectorAll("[style]").forEach(e => { if (!/padding-left/.test(e.getAttribute("style"))) e.removeAttribute("style"); });
   phNameTree(d);
   if (t) linkCites(d, t);
@@ -2356,7 +2390,8 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
 function cleanXlHTML(html) {   // the site's HTML, as cleanHTML treats the English: no scripts or inline styles, links open outside
   const d = document.createElement("div"); d.innerHTML = html;
   d.querySelectorAll("script,style,iframe,form,img[src^='http:']").forEach(e => e.remove());
-  d.querySelectorAll("a[href]").forEach(a => { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
+  fixNoteLinks(d);
+  d.querySelectorAll("a[href]").forEach(a => { if (a.getAttribute("href").startsWith("#")) return; a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
   d.querySelectorAll("[style]").forEach(e => { if (!/padding-left/.test(e.getAttribute("style"))) e.removeAttribute("style"); });
   return d.innerHTML;
 }
