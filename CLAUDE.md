@@ -53,12 +53,12 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     untouched. It must end "speech: 6/6".
   - `python3 test_xl.py`: other reading languages. Choosing Español, a Spanish chapter with its AI label and credit,
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
-    for 18-01, put back afterwards), and back to English. It must end "other languages: 25/25".
+    for 18-01, put back afterwards), and back to English. It must end "other languages: 28/28".
   - `python3 test_flat.py`: the flat rule (see Rules). It must end "flat: no soft gradients or blurs".
   - `python3 test_fonts.py`: the font hard rule (see Rules). It must end "fonts: all letters covered".
   - `python3 test_print.py`: Print for Shabbat. Every layout lays out with no line clipped and no links, a booklet comes
     out in folding order, AI stays marked AI, the credit and the Torah note close every printout, and Print hands
-    page-sized sheets to the printer. It must end "print: 31/31".
+    page-sized sheets to the printer. It must end "print: 32/32".
   - `python3 test_calendar.py`: calendar dates and postponements. It must end "calendar: 14/14".
   - `python3 test_light.py`: How to light the ḥanukiya. The Home ḥanukiya opening the page, the steps in order on nights 1
     and 8, oil and wick wording, the berakhot by night, the fold in Zemanim 11–13 and its section links, es/pt/fr with the AI label, reduced
@@ -69,7 +69,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - `python3 test_daily.py`: the Daily Pearl schedule against the catalogue, the Home card and `#daily`, and finding
     next year's bookmark by itself (a stand-in PDF from `make_test_bookmark.py`, served through a fake proxy). It must
     end "daily pearl: 26/26".
-  - `node test_cite_links.js`: citation links (the grammar plus Pearls' layer, offline). It must end "cite links: 77/77". After the grammar, `fixHits()` corrects short ranges, the Kitzur, Even HaEzer past siman 178 and “ad loc.” chains, and leaves unlinked any number Sefaria has no text for (`BOUNDS`, from Sefaria's own shapes; refresh with `node tools/make_cite_bounds.mjs`). `node tools/cite_audit.js` counts linked and missed citations across every chapter (`docs/citation-audit-hebrew.md`).
+  - `node test_cite_links.js`: citation links (the grammar plus Pearls' layer, offline). It must end "cite links: 85/85". After the grammar, `fixHits()` corrects short ranges, the Kitzur, Even HaEzer past siman 178 and “ad loc.” chains, and leaves unlinked any number Sefaria has no text for (`BOUNDS`, from Sefaria's own shapes; refresh with `node tools/make_cite_bounds.mjs`). `node tools/cite_audit.js` counts linked and missed citations across every chapter (`docs/citation-audit-hebrew.md`).
   - `python3 test_cite_offline.py`: a citation text opened once online opens offline afterwards (kept in IndexedDB
     `pearls-cite`). It must end "cite offline: 3/3".
   - `python3 test_android_shell.py`: the https app address, the data handover, the bundled fonts and the phone's own
@@ -274,7 +274,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
 | `src/` | Scraped source data: ph.yhb.org.il and Sefaria. |
 | `android/` | Manifest, res, `java/` (MainActivity, AppServer, PearlsBridge, PlaybackService), `build_apk.py`, `build_aab.py`, `make_icons.py`. |
 | Icon | "Glint A": a flat bone pearl with a quarter-arc glint on night (#EFE7D8 on #12110F). `python3 android/make_icons.py` redraws every size: Android PNGs, the adaptive and themed icons, the notification icon, the web icons, `store/play-icon-512.png` and the Apple set. The in-app header mark (`.brand .dot`) is the same shape in every skin: the pearl in `--logo` (default `--pearl`), the glint cut in `--ink`. |
-| `functions/`, `webauth/`, `docs/cloudflare-pages.md` | The web edition on Cloudflare Pages (pearls.pages.dev): output dir `www`, no build. `proxy.js` fetches ph.yhb.org.il text (only that host). The site is private: `_middleware.js` requires a pass, which comes from Cloudflare Access (Google or an email code, on `/signin`) or from an invite link made on `/admin` (stored in KV, can be cancelled). It also adds noindex. Setup steps are in the doc. Test: `WRANGLER=… node test_webauth.mjs`, which must end "webauth: 23/23". |
+| `functions/`, `webauth/`, `docs/cloudflare-pages.md` | The web edition on Cloudflare Pages (pearls.pages.dev): output dir `www`, no build. `proxy.js` fetches ph.yhb.org.il text (only that host). The site is private: `_middleware.js` requires a pass, which comes from Cloudflare Access (Google or an email code, on `/signin`) or from an invite link made on `/admin` (stored in KV, can be cancelled). It also adds noindex. Setup steps are in the doc. Test: `WRANGLER=… node test_webauth.mjs`, which must end "webauth: 30/30". |
 | `windows/` | Electron shell for Windows: `main.js`, `preload.js`, `build_windows.sh`, `README.md`. Icons from `android/make_icons.py`. |
 | `apple/` | Xcode project. One multiplatform target (iPhone, iPad, Mac). iOS starts from UIKit (status bar follows the skin, background downloads); the Mac from SwiftUI. The `pearls://` scheme handler serves www, proxies ph.yhb.org.il (duplicate CORS headers), serves downloads at `/dl/` with byte ranges and saved text at `/native/text/`. Run `apple/sync_www.sh` after changing www; `apple/build_ios.sh ipa` makes an App Store Connect build on a Mac. |
 | `www/wide.css` | The wide layout (2.7), from 768px: side rail instead of the tab bar, a wider column, centred dialogs, Now Playing side by side in landscape. Layout only, so every skin works unchanged. |

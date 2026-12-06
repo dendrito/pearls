@@ -1,4 +1,4 @@
-// node test_cite_links.js  -> must end "cite links: 73/73"
+// node test_cite_links.js  -> must end "cite links: 85/85"
 global.window = global;
 global.localStorage = {getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0};
 require('./www/meldar-cite.js');
