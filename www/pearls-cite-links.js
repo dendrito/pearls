@@ -876,15 +876,17 @@
         return b && c && h && c <= 30 ? linked('Mishneh Torah, ' + b + ' ' + c + ':' + h, 'Mishneh Torah') : null;
       }],
     // Tanakh in transliteration: "Yehoshua 1:8", "II Shmuel 7:12", "Divrei Ha-yamim I 29:11"
-    [new RegExp('\\b(?:(I{1,2}|[12])\\s+)?(' + TNK_EN_ALT + '|' + TNK_EN_P_ALT + ')(?:\\s+(I{1,2}|[12]|Alef|Bet))?\\s+(\\d{1,3}):(\\d{1,3})', 'g'),
+    [new RegExp('\\b(?:(I{1,2}|[12])\\s+)?(' + TNK_EN_ALT + '|' + TNK_EN_P_ALT + ')(?:\\s+(I{1,2}|[12]|Alef|Bet))?\\s+(\\d{1,3}):(\\d{1,3})(?:[-–](\\d{1,3})(?::(\\d{1,3}))?)?', 'g'),
       function (m) {
         if (NOT_TNK_BEFORE.test(m.input.slice(Math.max(0, m.index - 12), m.index))) return null;
         var k = foldTr(m[2]), c = +m[4], v = +m[5], one = TNK_EN[k], two = TNK_EN_P[k];
-        if (one) return !m[1] && !m[3] && c >= 1 && c <= one[1] && v ? linked(one[0] + ' ' + c + ':' + v, one[0]) : null;
+        // a range: "Bereishit 2:1-3" (verses) or "Yeshaya 58:13-59:2" (across chapters); fixHits checks it against Sefaria's shapes
+        var to = m[6] ? (m[7] ? (+m[6] > c ? '-' + m[6] + ':' + m[7] : '') : (+m[6] > v ? '-' + m[6] : '')) : '';
+        if (one) return !m[1] && !m[3] && c >= 1 && c <= one[1] && v ? linked(one[0] + ' ' + c + ':' + v + to, one[0]) : null;
         if (!two) return null;
         var p = m[1] || m[3]; if (!p) return null;
         var i = /^(?:I|1|Alef)$/.test(p) ? 0 : 1;
-        return c >= 1 && c <= two[1][i] && v ? linked(['I ', 'II '][i] + two[0] + ' ' + c + ':' + v, two[0]) : null;
+        return c >= 1 && c <= two[1][i] && v ? linked(['I ', 'II '][i] + two[0] + ' ' + c + ':' + v + to, two[0]) : null;
       }],
     // a Mishnah: "Mishna Shevi'it 9:2", "Mishnah Berakhot 1:1"
     [/\bMishnah?\s+([A-Z][A-Za-zḥĥḤĤ'’\-]+(?:\s+[A-Z][A-Za-zḥĥḤĤ'’\-]+)?)\s+(\d{1,2}):(\d{1,2})\b/g,
@@ -1752,6 +1754,7 @@
       ['3,648 km', '', []],                                                        // a number, not a citation
       // the checks after the grammar (fixHits), each from a ref Sefaria refused
       ['(Psalms 78:36-7)', '', ['Psalms 78:36-37']],                               // a range written short
+      ['(Bereishit 2:1-3)', '', ['Genesis 2:1-3']],                                // a transliterated book keeps its range
       ['(Devarim 11:32-12:1)', '', ['Deuteronomy 11:32-12:1']],                    // a range across chapters
       ['(Kitzur Shulḥan Arukh 129:20)', 'Peninei Halakhah, Days of Awe 3', ['Kitzur Shulchan Arukh 129:20']],
       ['(SA 240:11)', "Peninei Halakhah, Simchat Habayit U'Virkhato 2", ['Shulchan Arukh, Orach Chayim 240:11']],   // EH ends at 178

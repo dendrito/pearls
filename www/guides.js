@@ -440,7 +440,7 @@ const PESAH = [
       ["Found later", "Ḥametz found after the prohibition has begun, or on Pesaḥ.", [PS(5, 6)]]
     ] },
 
-  { id: "seder", name: "The Seder", eyebrow: "The fifteen steps of the Seder", ch: ["04-16"],
+  { id: "seder", name: "The Seder", eyebrow: "The order of the Seder, Kadesh to Nirtza", ch: ["04-16"],
     intro: "Kadesh, Urḥatz, Karpas, Yaḥatz, Magid, Raḥtza, Motzi, Matza, Maror, Korekh, Shulḥan orekh, Tzafun, Barekh, Hallel, Nirtza.",
     init: { cup: "on", wine: "off", water: "off", matzot: "on", mid: "on", afik: "off", karpas: "on", maror: "on", door: "off" },
     steps: [

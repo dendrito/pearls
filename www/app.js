@@ -1634,7 +1634,7 @@ function guideRedraw(card, animate, b) {   // a custom picked or "Show me": draw
 }
 function guideFold(t) {
   const G = window.PEARLS_GUIDES, f = guidesOn() && G && G.forChapter(t.id); if (!f) return "";
-  return `<details class="lightfold guidefold"><summary><span>${esc(R(G.guide(f.gid).name))}: ${esc(R(f.name))}, step by step</span><span class="more">Open</span></summary>${G.html(guideCtx(f.gid, f.rid, false, true))}</details>`;
+  return `<details class="lightfold guidefold"><summary><span>${esc(R(f.name.includes(G.guide(f.gid).name) ? f.name : `${G.guide(f.gid).name}: ${f.name}`))}, step by step</span><span class="more">Open</span></summary>${G.html(guideCtx(f.gid, f.rid, false, true))}</details>`;
 }
 /* the guides, the festival nearest on the calendar first (Shabbat always first) */
 function guidesByDate() {
@@ -2226,7 +2226,7 @@ function vChapter(id) {
   const d = dur(t), liked = state.likes.has(t.id), sim = similar(t, 5);
   const prevT = BYID[`${t.vol.book}-${String(t.n - 1).padStart(2, "0")}`], nextT = BYID[`${t.vol.book}-${String(t.n + 1).padStart(2, "0")}`];
   view.innerHTML = `<div class="view">
-    <div class="chband tint" style="${coverStyle(t.vol)}"><div class="chband-art" aria-hidden="true">${coverArt(t.vol, t)}</div>
+    <div class="chband tint" style="${coverStyle(t.vol)}"><div class="chband-art" aria-hidden="true">${coverArt(t.vol, t).replace("xMidYMid slice", "xMidYMid meet")}</div>
       <button class="chcrumb" data-act="vol" data-id="${t.vol.book}">${esc(R(t.vol.title))}</button><span class="chnum" aria-hidden="true">${t.n}</span></div>
     <div class="chhead" style="${coverStyle(t.vol)}">
       <div class="eyebrow">Chapter ${t.n} of ${volTracks(t.vol).length}${d ? ` · ${mins(d)}` : ""} ${kindTag(kindOf(t))}</div>
