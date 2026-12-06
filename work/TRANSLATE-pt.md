@@ -68,7 +68,7 @@ PH has no Portuguese, so these follow what was measured in Har Bracha's 67 Spani
 ## Har Bracha's own conventions (Curió, 17 Nov 2026: "do it the way PH does it"; PH has no Portuguese, so these follow its Spanish)
 - God: **D’us** (never "Deus"); **HaShem** in prose and in translated verses (see The Divine Name).
 - A Name in transliteration: **Ad-onai**, **Elokim**, **Elokênu** (never Adonai, Elohim).
-- Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **Rav Ovadia Yossef**.
+- Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **Rav Ovadia Yossef** (a person is Yossef; a work keeps Beit Yosef), **Pêssach** in prose, **Tosafot** (never Tossafot).
 - "Maran" is always followed by whom it means; in Rav Ovadia's school a bare "Maran" means the Shulchan Aruch.
 
 ## Terms translated as Har Bracha's Spanish translates them (Curió, 22 Nov 2026)
