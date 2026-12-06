@@ -191,6 +191,9 @@ h1,h2,h3{margin:0;font-weight:var(--dw)}
 .reader blockquote,.reader p[style*="padding-left"]{border-left:2px solid var(--gold);padding-left:14px!important;color:var(--mist)}
 .reader sup a,.reader a{color:var(--gold-2)}
 .reader .fn,.reader ol li{font-size:14px;color:var(--mist)}
+.reader img{max-width:100%;height:auto;border-radius:6px}
+.reader table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+.reader table[width]{width:auto}
 .loading{display:flex;gap:10px;align-items:center;color:var(--mist);font-size:14px}
 .spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}

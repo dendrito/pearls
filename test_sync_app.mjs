@@ -72,7 +72,7 @@ ok(!!code, "the browser shows a link code");
 const app = await device(appBase + "/", { base, token: true });
 await web.bringToFront();
 await app.waitForSelector(".hello");
-ok(!(await app.locator("text=Continue reading").count()), "before linking, the app knows nothing");
+ok(!(await app.locator('.jbgrid [data-act="resumeread"]').count()), "before linking, the app knows nothing");
 await app.click('[data-act="spelling"]');
 await app.fill("#syncCode", code.toLowerCase());
 await app.click("[data-synclink]");
@@ -80,13 +80,13 @@ await app.waitForSelector("[data-syncunlink]", { timeout: 10000 });
 ok((await app.textContent("[data-sync]")).includes("reader@x.org"), "the app is linked to the reader");
 await app.evaluate(() => document.querySelector("[data-sync]").scrollIntoView()); await shot(app, "app-linked.png");
 await app.click(".dialog [data-ok]");
-await app.waitForSelector("text=Continue reading", { timeout: 5000 }).catch(() => {});
-ok(await app.locator("text=Continue reading").count() > 0, "the app's Home offers to continue reading");
-await app.evaluate(() => document.querySelector('[data-act="resumeread"]').scrollIntoView({ block: "center" })); await shot(app, "app-continue-reading.png");
+await app.waitForSelector('.jbgrid [data-act="resumeread"]', { timeout: 5000 }).catch(() => {});
+ok(await app.locator('.jbgrid [data-act="resumeread"]').count() > 0, "the app's Home offers to continue reading");
+await app.evaluate(() => document.querySelector('.jbgrid [data-act="resumeread"]').scrollIntoView({ block: "center" })); await shot(app, "app-continue-reading.png");
 ok(await app.evaluate(() => PEARLS.state.likes.has("01-01")), "the like came across");
 
 // 4. Continue reading opens the chapter at that section.
-await app.click('[data-act="resumeread"]');
+await app.click('.jbgrid [data-act="resumeread"]');
 await app.waitForSelector("#sec-5", { timeout: 20000 });
 await sleep(600);
 const top = await app.evaluate(() => document.getElementById("sec-5").getBoundingClientRect().top);

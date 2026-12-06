@@ -1120,6 +1120,7 @@ function playQueue(ids, start = 0, ctx = null, part = null) {
 }
 function load(autoplay, fresh) {
   const t = cur(); if (!t) return;
+  P.wants = !!autoplay; P.idleFail = false;
   const p = state.plays[t.id];
   if (fresh) { P.part = p && !p.done && p.part != null ? Math.min(p.part, nSections(t) - 1) : 0; P.fails = 0; P.fin = null; }
   if (fresh) { const L = state.lists.later.find(x => x.id === t.id); if (L && L.part && (!p || p.done || (p.part || 0) < L.part)) P.part = Math.min(L.part, nSections(t) - 1); }
@@ -1139,7 +1140,13 @@ function playLang(t) {                        // the language a chapter plays in
   const want = listenLang(t), e = DL.idx[t.id];
   return e && e.lang !== want && !online() && localSrc(t, 0, e.lang) ? e.lang : want;
 }
-function toggle() { if (!cur()) return; audio.paused ? audio.play().catch(() => {}) : audio.pause(); }
+function toggle() { if (!cur()) return; audio.paused ? resume() : audio.pause(); }
+/* Play from paused. A queue restored at start (or by sync) that failed to load is loaded again now, with the fallbacks
+   and skips that only make sense once the reader has asked for sound. */
+function resume() {
+  if (P.idleFail) { load(true); return; }
+  P.wants = true; audio.play().catch(() => {});
+}
 function nextTrack(skipped) {
   const t = cur(); if (t && skipped && audio.currentTime < 60 && P.part === 0) { state.skips[t.id] = (state.skips[t.id] || 0) + 1; save.skips(); }
   const m = playMode();
@@ -1168,6 +1175,7 @@ function prev() {
 let tick = 0;
 audio.addEventListener("timeupdate", () => {
   const t = cur(); if (!t) return;
+  if (!(audio.duration > 0)) { updateProgress(); return; }   // nothing loaded yet: a 0 here would overwrite the saved (or synced) place
   const p = state.plays[t.id] || (state.plays[t.id] = { sec: 0, pos: 0, part: 0, done: false, n: 0, last: Date.now() });
   const now = Date.now();
   if (!audio.paused && p._t) { const dt = Math.min(2, (now - p._t) / 1000); p.sec += dt * state.speed; if (tick % 8 === 0) logDay(dt * 8 / 60); }
@@ -1188,7 +1196,7 @@ window.PEARLS_MEDIA = cmd => {
   if (cmd === "noisy") {
     if (state.prefs.unplugPause !== false && !audio.paused) { audio.pause(); toast("Paused: headphones disconnected"); }
   } else if (cmd === "pause") audio.pause();
-  else if (cmd === "play") { if (cur()) audio.play().catch(() => {}); }
+  else if (cmd === "play") { if (cur()) resume(); }
   else if (cmd === "next") { if (cur()) next(true); }
   else if (cmd === "prev") { if (cur()) prev(); }
 };
@@ -1207,6 +1215,8 @@ audio.addEventListener("ended", () => {
 });
 audio.addEventListener("error", () => {
   const t = cur(); if (!t || !audio.getAttribute("src")) return;
+  /* a queue restored paused (at start, or from another device) that won't load: leave the place as it is and try again on Play */
+  if (!P.wants) { P.idleFail = true; renderMini(); return; }
   if (DL.dir && audio.src.startsWith(DL.dir)) {   // a downloaded file that won't play: stream it instead
     const n = dlName(t, P.part, P.lang); DL.files.delete(n);
     if (online()) { audio.src = partUrl(t, P.part, P.lang); audio.play().catch(() => {}); return; }
@@ -1234,7 +1244,7 @@ function mediaSession(t) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: R(t.title), artist: `Peninei Halakha · ${t.vol.short}`, album: t.vol.title,
       artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
     const ms = navigator.mediaSession;
-    ms.setActionHandler("play", () => audio.play()); ms.setActionHandler("pause", () => audio.pause());
+    ms.setActionHandler("play", resume); ms.setActionHandler("pause", () => audio.pause());
     ms.setActionHandler("nexttrack", () => next(true)); ms.setActionHandler("previoustrack", prev);
     ms.setActionHandler("seekbackward", () => audio.currentTime -= 15); ms.setActionHandler("seekforward", () => audio.currentTime += 30);
   } catch {}
@@ -1679,6 +1689,12 @@ function vGuide(path) {
     ${G.html(c)}<p class="note"><a href="#guides" style="color:var(--gold-2)">All how-to guides</a></p></div>`;
   if (c.animate) G.run(view.querySelector(".guidecard"), c); else G.stop();
 }
+/* The poster's headline: "Get ready for" only before the festival; during Ḥanuka, tonight's night (the first night is the eve of the 25th) */
+function posterHead(c) {
+  const name = R(c.name);
+  if (c.id === "hanuka" && c.start <= 1) { const n = 2 - c.start; return n <= 8 ? `${name}: night ${n} tonight` : `${name}: the last day`; }
+  return c.start > 0 ? `Get ready for ${name}` : name;
+}
 /* 2.8 the poster at the top of Home: what's coming on the calendar, else the chapter Pearls recommends, drawn with its book's art */
 function posterCard(greet, hero) {
   const when = `${HEB ? `<span class="hebdate">${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}</span> · ` : ""}${esc(CAL_NOW.length ? `${R(CAL_NOW[0].name)} ${calWhen(CAL_NOW[0])}` : SEASON.label)}${PREVIEW ? ' · preview' : ''}`;
@@ -1691,7 +1707,7 @@ function posterCard(greet, hero) {
       : `<div class="poster-art">${festArt(c, v)}</div>`;
     return `<section class="poster tint" style="${coverStyle(v)}">${art}
       <div class="poster-body"><div class="eyebrow">${when}</div>
-        <h1 class="hello">Get ready for ${esc(R(c.name))}</h1>
+        <h1 class="hello">${esc(posterHead(c))}</h1>
         <div class="row"><button class="btn gold" data-act="playpl" data-id="cal-${c.id}">${I.play}Play ${ids.length} chapter${ids.length > 1 ? "s" : ""}${mins(d) ? ` · ${mins(d)}` : ""}</button>
           <button class="btn ghost" data-act="playlist" data-id="cal-${c.id}">${I.read}Read</button></div></div></section>`;
   }
@@ -3949,7 +3965,7 @@ function restoreQueue() {
   if (!(state.lastQueue && state.lastQueue.ids && state.lastQueue.ids.length && !state.lastQueue.closed)) return;
   P.queue = state.lastQueue.ids.filter(id => BYID[id]); P.idx = Math.min(state.lastQueue.idx || 0, P.queue.length - 1); P.ctx = state.lastQueue.ctx;
   if (cur()) { const p = state.plays[cur().id] || {}; P.part = !p.done && p.part != null ? Math.min(p.part, nSections(cur()) - 1) : 0;
-    P.lang = playLang(cur()); audio.src = srcFor(cur(), P.part, P.lang);
+    P.wants = false; P.idleFail = false; P.lang = playLang(cur()); audio.src = srcFor(cur(), P.part, P.lang);
     if (p.pos && !p.done) audio.addEventListener("loadedmetadata", () => { audio.currentTime = p.pos; }, { once: true }); mediaSession(cur()); }
 }
 restoreQueue();
