@@ -1,8 +1,7 @@
 // Every request to the web edition passes here.
-// Yeshivat Har Bracha gave permission on 8 Dec 2026, so the site is public: every page answers, and it can be indexed.
-// /admin keeps its own check (functions/admin/index.js: Cloudflare Access plus ADMIN_EMAILS), and the sync API checks
-// the pass or a device token itself. To make the site private again, set the plain variable SITE_PRIVATE to 1:
-// without a valid pass (see webauth/auth.js) only the sign-in routes answer, and everything is noindex.
+// The site is private again (8 Dec 2026) while Pearls meets the conditions Yeshivat Har Bracha set after the meeting:
+// noindex on everything, and without a valid pass (see webauth/auth.js) only the sign-in routes answer.
+// /admin has its own check as well. To open the site to everyone, set the plain variable SITE_PUBLIC to 1.
 import { readPass, page } from "../webauth/auth.js";
 import { passwordForm } from "./password.js";
 
@@ -13,7 +12,7 @@ const OPEN = [/^\/signin$/, /^\/signout$/, /^\/password$/, /^\/admin(\/|$)/, /^\
 export async function onRequest({ request, env, next }) {
   const path = new URL(request.url).pathname;
   let res;
-  if (!env.SITE_PRIVATE) {
+  if (env.SITE_PUBLIC) {
     return next();
   } else if (!env.SESSION_SECRET) {
     res = page("Pearls", `<h1><span class="dot"></span>Pearls</h1><p>This site isn't set up yet: the SESSION_SECRET setting is missing.</p>`, 503);
@@ -24,7 +23,7 @@ export async function onRequest({ request, env, next }) {
     res = env.SITE_PASSWORD
       ? page("Pearls · sign in", passwordForm() + `<p style="font-size:14px">Invited another way? <a href="/signin" style="color:var(--ink)">Sign in with Google or email</a>. An invite link works as it always did: just open it.</p>`, 401)
       : page("Pearls · sign in", `<h1><span class="dot"></span>Pearls</h1>
-<p>Pearls is private while we wait for permission from Yeshivat Har Bracha.</p>
+<p>Pearls is private for now, while we finish a few things with Yeshivat Har Bracha.</p>
 <p><a class="btn" href="/signin">Sign in with Google or email</a></p>
 <p>Were you sent an invite link? Open it and you're in.</p>`, 401);
   }

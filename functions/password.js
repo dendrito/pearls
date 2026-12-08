@@ -5,7 +5,7 @@ import { passCookie, pwTag, sameSecret, page, esc } from "../webauth/auth.js";
 const MAX_TRIES = 8, WINDOW = 3600;   // wrong passwords per address per hour
 
 export const passwordForm = (msg = "") => `<h1><span class="dot"></span>Pearls</h1>
-<p>Pearls is private while we wait for permission from Yeshivat Har Bracha. Enter the password you were given.</p>
+<p>Pearls is private for now, while we finish a few things with Yeshivat Har Bracha. Enter the password you were given.</p>
 ${msg ? `<p style="color:var(--ink)"><b>${esc(msg)}</b></p>` : ""}
 <form method="post" action="/password"><p><input type="password" name="password" autocomplete="current-password" autofocus required aria-label="Password"></p>
 <p><button type="submit">Open Pearls</button></p></form>`;
