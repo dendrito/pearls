@@ -1,6 +1,7 @@
 // Every request to the web edition passes here.
-// 1. noindex on everything, until Yeshivat Har Bracha agrees to a public Pearls (remove the header after that).
-// 2. The site is private: without a valid pass (see webauth/auth.js) only the sign-in routes answer.
+// The site is private again (8 Dec 2026) while Pearls meets the conditions Yeshivat Har Bracha set after the meeting:
+// noindex on everything, and without a valid pass (see webauth/auth.js) only the sign-in routes answer.
+// /admin has its own check as well. To open the site to everyone, set the plain variable SITE_PUBLIC to 1.
 import { readPass, page } from "../webauth/auth.js";
 import { passwordForm } from "./password.js";
 
@@ -11,7 +12,9 @@ const OPEN = [/^\/signin$/, /^\/signout$/, /^\/password$/, /^\/admin(\/|$)/, /^\
 export async function onRequest({ request, env, next }) {
   const path = new URL(request.url).pathname;
   let res;
-  if (!env.SESSION_SECRET) {
+  if (env.SITE_PUBLIC) {
+    return next();
+  } else if (!env.SESSION_SECRET) {
     res = page("Pearls", `<h1><span class="dot"></span>Pearls</h1><p>This site isn't set up yet: the SESSION_SECRET setting is missing.</p>`, 503);
   } else if (OPEN.some(r => r.test(path)) || await readPass(request, env)) {
     const r = await next();
@@ -20,7 +23,7 @@ export async function onRequest({ request, env, next }) {
     res = env.SITE_PASSWORD
       ? page("Pearls · sign in", passwordForm() + `<p style="font-size:14px">Invited another way? <a href="/signin" style="color:var(--ink)">Sign in with Google or email</a>. An invite link works as it always did: just open it.</p>`, 401)
       : page("Pearls · sign in", `<h1><span class="dot"></span>Pearls</h1>
-<p>Pearls is private while we wait for permission from Yeshivat Har Bracha.</p>
+<p>Pearls is private for now, while we finish a few things with Yeshivat Har Bracha.</p>
 <p><a class="btn" href="/signin">Sign in with Google or email</a></p>
 <p>Were you sent an invite link? Open it and you're in.</p>`, 401);
   }
