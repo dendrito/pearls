@@ -14,7 +14,7 @@ async function jwt(email, { aud = "AUD1", iss = "https://team.cloudflareaccess.c
   const h = b64u(JSON.stringify({ alg: "RS256", kid: "k1" })), c = b64u(JSON.stringify({ email, aud: [aud], iss, exp }));
   return h + "." + c + "." + b64u(await C.subtle.sign("RSASSA-PKCS1-v1_5", key, Buffer.from(h + "." + c)));
 }
-const vars = { SITE_PASSWORD: "open-sesame", SESSION_SECRET: "test-secret-0123456789", ACCESS_TEAM: "team", ACCESS_AUD: "AUD1", ADMIN_EMAILS: "admin@x.org", ACCESS_CERTS_URL: `http://localhost:${CERTS}/` };
+const vars = { SITE_PRIVATE: "1", SITE_PASSWORD: "open-sesame", SESSION_SECRET: "test-secret-0123456789", ACCESS_TEAM: "team", ACCESS_AUD: "AUD1", ADMIN_EMAILS: "admin@x.org", ACCESS_CERTS_URL: `http://localhost:${CERTS}/` };
 const args = ["pages", "dev", "www", "--port", String(PORT), "--kv", "INVITES", ...Object.entries(vars).flatMap(([k, v]) => ["--binding", `${k}=${v}`])];
 const [cmd, ...pre] = W.split(" ");
 const dev = spawn(cmd, [...pre, ...args], { stdio: "ignore", env: { ...process.env, WRANGLER_SEND_METRICS: "false" } });
