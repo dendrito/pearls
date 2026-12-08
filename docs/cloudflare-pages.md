@@ -5,10 +5,9 @@ The web app is `www/`, as committed: no build step is needed. `functions/` holds
 - `functions/proxy.js`: `/proxy?u=` fetches `https://ph.yhb.org.il/...` only (anything else is a 404). It is the web
   twin of the Android `AppServer` proxy and the Apple `pearls://` handler, because ph.yhb.org.il's CORS headers are
   malformed and a browser cannot read the Hebrew text directly. `www/index.html` switches it on for `*.pearls.pages.dev`.
-- `functions/_middleware.js`: the site is public (Yeshivat Har Bracha gave permission on 8 Dec 2026), so it lets every
-  request through and sends no noindex. `/admin` still checks Cloudflare Access plus `ADMIN_EMAILS` itself. To make the
-  site private again, add the plain variable `SITE_PRIVATE` = `1`: it then requires a sign-in (see below) and sends
-  `X-Robots-Tag: noindex, nofollow`.
+- `functions/_middleware.js`: requires a sign-in (see below) and sends `X-Robots-Tag: noindex, nofollow` on every
+  response. It was open to everyone for a few minutes on 8 Dec 2026 and is private again until Pearls meets the
+  conditions Yeshivat Har Bracha set. To open the site, add the plain variable `SITE_PUBLIC` = `1`.
 
 ## Cloudflare settings (Workers & Pages → Create → Pages → Connect to Git)
 
@@ -24,9 +23,9 @@ The web app is `www/`, as committed: no build step is needed. `functions/` holds
 
 Every push to `main` redeploys; other branches get preview URLs (`<branch>.pearls.pages.dev`).
 
-## Sign-in (only while `SITE_PRIVATE` is set)
+## Sign-in (the site is private unless `SITE_PUBLIC` is set)
 
-With `SITE_PRIVATE` set and without a pass, every page (the app, its files and the proxy) shows a sign-in page. There are three ways in, and all
+Without a pass, every page (the app, its files and the proxy) shows a sign-in page. There are three ways in, and all
 give the same pass: a signed, HttpOnly cookie that lasts 90 days. The code is in `webauth/auth.js` and
 `functions/{_middleware,signin,signout}.js`, `functions/i/[token].js` and `functions/admin/index.js`. Run
 `WRANGLER=<path to wrangler> node test_webauth.mjs`, which must end "webauth: 23/23".
