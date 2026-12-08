@@ -2,7 +2,12 @@
 
 work/he/BB-CC.json (Hebrew from ph.yhb.org.il, CC BY 4.0) + work/en/BB-CC.json (AI translation, if done and valid)
   -> www/books/BB-CC.js   (one file per chapter, loaded when the chapter is opened)
-  -> www/catalog_he.js    (volumes and chapters for the library)"""
+  -> www/catalog_he.js    (volumes and chapters for the library)
+
+Official always replaces AI: when Yeshivat Har Bracha publishes its own English of a chapter (src/en/BB-CC.json, fetched by
+tools/weekly_refresh.py from ph.yhb.org.il/en; titles in src/en_titles.json) and every Hebrew section has it, the chapter
+is marked "official" in the catalogue and the app reads it like any official English chapter (www/en/BB-CC.js, made by
+make_en_books.py), with no AI label. A chapter the site has only in part keeps its AI translation."""
 import glob, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +33,16 @@ def clean_en(h):
     h = re.sub(r"<p>(?:<i>)?\[Video\](?:</i>)?</p>", '<p class="ph-media"><i>[Video in the original Hebrew page]</i></p>', h)
     return h
 
+def official_en(cid, he):
+    """Har Bracha's English section titles for this chapter, or None unless every Hebrew section has its English."""
+    p = os.path.join(HERE, "src", "en", f"{cid}.json")
+    if not os.path.exists(p): return None
+    posts = {q["slug"]: q for q in json.load(open(p)) if (q.get("content") or {}).get("rendered", "").strip()}
+    if not he["sections"] or any(s["slug"] not in posts for s in he["sections"]): return None
+    import html
+    return [re.sub(r"^\s*\d{1,2}\s*[\.\)–—-]\s*", "", html.unescape(re.sub(r"<[^>]+>", "", posts[s["slug"]]["title"]["rendered"]))).strip()
+            for s in he["sections"]]
+
 def strip_num(t):  # "ד - ברכת המזון" -> "ברכת המזון"
     return re.sub(r"^\s*[א-ת\"׳״']{1,4}\s*[-–]\s*", "", t or "").strip()
 
@@ -35,6 +50,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(os.path.join(OUT, "*.js")): os.remove(f)
     vols, report = {}, []
+    tp = os.path.join(HERE, "src", "en_titles.json")
+    en_titles = json.load(open(tp)) if os.path.exists(tp) else {}
     for f in sorted(glob.glob(os.path.join(WORK, "he", "*.json"))):
         he = json.load(open(f)); b, cc = he["book"], he["chapter"]; cid = f"{b}-{cc}"
         enp = os.path.join(WORK, "en", f"{cid}.json")
@@ -53,11 +70,14 @@ def main():
         if LITE:   # app-size build: only translated chapters are bundled, English only; the Hebrew is read live
             for s in secs: s.pop("body_he"); s.pop("notes_he")
         data = {"id": cid, "translated": bool(en), "translator": "AI" if en else None, "sections": secs}
-        if en or not LITE: open(os.path.join(OUT, f"{cid}.js"), "w").write("window.PH_BOOK_LOAD(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n")
+        off = official_en(cid, he)
+        if (en or not LITE) and not off: open(os.path.join(OUT, f"{cid}.js"), "w").write("window.PH_BOOK_LOAD(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n")
         n = int(cc)
         ch = {"n": n, "titleHe": strip_num(he.get("chapter_he")) or None, "title": (en or {}).get("chapter_en"),
               "sections": len(secs), "sectionTitles": [s.get("title_en") or strip_num(s["title_he"]) for s in secs],
-              "translated": bool(en)}
+              "translated": bool(en or off)}
+        if off:
+            ch.update(official=True, sectionTitles=off, title=en_titles.get(cid) or ch["title"])
         if n == 0: ch["title"] = ch["title"] or "Preface"
         vols.setdefault(b, {"book": b, "title": VOLUMES.get(b, b), "titleHe": (he.get("volume_he") or [None])[0], "chapters": []})["chapters"].append(ch)
     out = [vols[b] for b in ORDER if b in vols]
@@ -65,7 +85,8 @@ def main():
     open(os.path.join(HERE, "www", "catalog_he.js"), "w").write(
         "window.PH_CATALOG_HE = " + json.dumps({"volumes": out}, ensure_ascii=False, separators=(",", ":")) + ";\n")
     done = sum(c["translated"] for v in out for c in v["chapters"]); tot = sum(len(v["chapters"]) for v in out)
-    print(f"{len(out)} volumes, {tot} chapters, {done} translated")
+    off = sum(bool(c.get("official")) for v in out for c in v["chapters"])
+    print(f"{len(out)} volumes, {tot} chapters, {done} translated, {off} of them in Har Bracha's own English")
     for r in report: print(r)
 
 if __name__ == "__main__":

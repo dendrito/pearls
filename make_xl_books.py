@@ -24,6 +24,20 @@ LANGS = {
     "fr": {"name": "Français", "short": "FR", "english": "French", "video": "[Vidéo sur la page originale en hébreu]"},
 }
 
+GREEK = re.compile(r"[\u0370-\u03FF]+(?:[ \u00A0]+[\u0370-\u03FF]+)*")
+def mark_scripts(h):
+    """Wrap Greek words in <span lang="el"> so app.css draws them in the bundled Noto (the fonts rule, test_fonts.py).
+    Markup only: the letters are untouched. Text already inside a lang span is left alone."""
+    if not h or not GREEK.search(h): return h
+    out, depth = [], 0
+    for part in re.split(r"(<[^>]+>)", h):
+        if part.startswith("<"):
+            if re.match(r'<span\b[^>]*\blang=', part): depth += 1
+            elif depth and part.startswith("</span"): depth -= 1
+            out.append(part)
+        else: out.append(part if depth else GREEK.sub(lambda m: f'<span lang="el">{m.group(0)}</span>', part))
+    return "".join(out)
+
 def valid(lang, cid):
     r = subprocess.run([sys.executable, "-I", os.path.join(WORK, "check.py"), "--lang", lang, cid], capture_output=True, text=True)
     return r.returncode == 0, r.stdout.strip()
@@ -50,7 +64,7 @@ def official(lang, cid, he):
         body = re.sub(r"(?is)<(script|style|iframe|form)\b.*?</\1>", "", q["content"]["rendered"])
         title = html.unescape(re.sub(r"<[^>]+>", "", q["title"]["rendered"])).strip()
         title = re.sub(r"^\d{1,2}\s*[\.\)–—-]\s*", "", title)   # the site numbers its section titles; the app numbers them itself
-        secs.append({"slug": s["slug"], "link": s["link"], "src": q.get("link") or "", "title": title, "body": body.strip(), "notes": []})
+        secs.append({"slug": s["slug"], "link": s["link"], "src": q.get("link") or "", "title": title, "body": mark_scripts(body.strip()), "notes": []})
     return secs
 
 def main():
@@ -65,8 +79,13 @@ def main():
         for cid in ids:
             f = os.path.join(WORK, lang, f"{cid}.json")
             hp = os.path.join(WORK, "he", f"{cid}.json")
-            if not os.path.exists(hp): report.append(f"{cid}: no Hebrew source"); continue
-            he = json.load(open(hp)); off = official(lang, cid, he)
+            if os.path.exists(hp): he = json.load(open(hp))
+            else:   # a volume with official English: Har Bracha's translation into this language can ship as official too
+                ep = os.path.join(HERE, "src", "en", f"{cid}.json")
+                if not os.path.exists(ep): report.append(f"{cid}: no Hebrew source"); continue
+                he = {"sections": [{"slug": q["slug"], "link": f"https://ph.yhb.org.il/{q['slug']}/"} for q in json.load(open(ep))
+                                   if (q.get("content") or {}).get("rendered", "").strip()]}
+            off = official(lang, cid, he)
             if off is False: report.append(f"{cid}: official translation lacks a section, AI kept")
             if off:
                 src = json.load(open(os.path.join(HERE, "src", lang, f"{cid}.json")))
@@ -75,7 +94,7 @@ def main():
                 open(os.path.join(d, f"{cid}.js"), "w").write("window.PH_BOOK_LOAD(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n")
                 index["ch"].setdefault(cid, {})[lang] = {"t": data["title"], "s": [s["title"] for s in off], "o": 1}
                 shipped += 1; n_off += 1; continue
-            if not os.path.exists(f): continue
+            if not os.path.exists(f) or not os.path.exists(hp): continue
             ok, msg = valid(lang, cid)
             if not ok: report.append(f"{cid}: failing checks, not shipped\n{msg}"); continue
             xl = json.load(open(f))

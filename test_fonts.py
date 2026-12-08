@@ -19,6 +19,7 @@ SYSTEM = {"system-ui", "sans-serif", "serif", "monospace", "ui-monospace", "Geor
 HEBREW_ONLY = {"Shofar", "Keter YG"}   # bundled in www/fonts/, Hebrew block only; Latin falls through to the next font
 # other scripts quoted inside the English: (code point ranges, the lang codes that mark them, the bundled faces that draw them)
 SCRIPTS = {"Cyrillic": ([(0x0400, 0x052F)], ("ru", "uk", "bg"), ("Noto Sans", "Noto Serif")),
+           "Greek": ([(0x0370, 0x03FF)], ("el",), ("Noto Sans", "Noto Serif")),
            "Arabic": ([(0x0600, 0x06FF), (0x0750, 0x077F), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF)], ("ar", "fa"), ("Noto Sans Arabic", "Noto Naskh Arabic"))}
 SCRIPT_ONLY = {f for _, _, fams in SCRIPTS.values() for f in fams}
 def script_of(ch): return next((n for n, (rs, _, _) in SCRIPTS.items() if any(a <= ord(ch) <= b for a, b in rs)), None)

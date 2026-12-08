@@ -34,6 +34,9 @@ FONTS = [  # (npm package, css files, family name used in app.css)
     # Only that script's subset is kept, so they never draw a Latin letter.
     ("@fontsource-variable/noto-sans", ["wght.css"], "Noto Sans", "cyrillic"),
     ("@fontsource-variable/noto-serif", ["wght.css"], "Noto Serif", "cyrillic"),
+    # Greek, quoted in Har Bracha's own Spanish and French (the letter gamma, Shabbat 30): <span lang="el">, drawn by --f-cyr's Noto
+    ("@fontsource-variable/noto-sans", ["wght.css"], "Noto Sans", "greek"),
+    ("@fontsource-variable/noto-serif", ["wght.css"], "Noto Serif", "greek"),
     ("@fontsource-variable/noto-sans-arabic", ["wght.css"], "Noto Sans Arabic", "arabic"),
     ("@fontsource-variable/noto-naskh-arabic", ["wght.css"], "Noto Naskh Arabic", "arabic"),
 ]

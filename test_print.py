@@ -96,7 +96,8 @@ with sync_playwright() as p:
     if xl:
         r = build([xl], {**base, "style": "classic", "format": "pages", "lang": "es"})
         check(r["ai"] > 0 and "Spanish" in r["text"], f"Español: {xl} prints in Spanish, marked AI")
-    r = build(["01-06"], {**base, "style": "classic", "format": "pages", "lang": "es"})
+    noes = pg.evaluate("PH_CATALOG.volumes.flatMap(v => v.chapters.map(c => v.book + '-' + String(c.n).padStart(2, '0'))).find(id => !(PH_XL.ch[id] && PH_XL.ch[id].es))")
+    r = build([noes], {**base, "style": "classic", "format": "pages", "lang": "es"})
     check("available for this chapter yet" in r["notes"], "a chapter without Spanish says so and prints in English")
 
     # 6. a section, a whole book in booklets, the Shabbat bundle
@@ -116,7 +117,7 @@ with sync_playwright() as p:
         pg.evaluate("PEARLS_PRINT.close()")
     # notes are gathered at the end of the chapter, never between two sections
     nb = pg.evaluate("""async () => { const o = { style: 'classic', lang: 'en', cover: 'none', paper: 'a4', ink: 'colour', format: 'pages' };
-      const doc = await PEARLS.printGather({ ids: ['17-15'], title: 'N' }, o); const r = await PEARLS_PRINT.build(doc, o);
+      const doc = await PEARLS.printGather({ ids: ['17-20'], title: 'N' }, o); const r = await PEARLS_PRINT.build(doc, o);
       const secs = [...r.root.querySelectorAll('.pp-sec')]; const inSec = secs.filter(s => s.querySelector('.pp-fn')).length;
       const out = { inSec, blocks: r.root.querySelectorAll('.pp-notes').length }; r.root.remove(); return out; }""")
     check(nb["inSec"] == 0 and nb["blocks"] >= 1, f"notes close the chapter in a Notes block, none left inside a section ({nb})")
