@@ -1,0 +1,85 @@
+# Once a week, bring in what Yeshivat Har Bracha changed on ph.yhb.org.il: revised and new translations, new recordings.
+# A plain script (tools/weekly_refresh.py): no AI, no paid service, just the free GitHub Actions minutes.
+# It commits to main, so Cloudflare Pages redeploys the site, and the apps pull the new files from the site (contentSync).
+# Runs Sunday morning, Israel time. Run it by hand: Actions -> Weekly refresh from Har Bracha -> Run workflow.
+# On a pull request that changes the refresh itself it runs as a dry run (fetch and report, commit nothing), to check the site
+# still answers from GitHub's machines.
+name: Weekly refresh from Har Bracha
+on:
+  schedule:
+    - cron: "17 5 * * 0"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/weekly_refresh.py
+      - .github/workflows/weekly-refresh.yml
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: weekly-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fonts check needs fonttools
+        run: pip install --quiet fonttools brotli
+      - name: Dry run (pull request)
+        if: github.event_name == 'pull_request'
+        run: python3 tools/weekly_refresh.py --dry-run
+      - name: Refresh
+        id: refresh
+        if: github.event_name != 'pull_request'
+        run: |
+          set +e
+          python3 tools/weekly_refresh.py
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" = 2 ]; then echo "::warning::Har Bracha's site refused the requests this week; nothing changed."; exit 0; fi
+          exit $code
+      - name: Every letter still has its typeface
+        if: github.event_name != 'pull_request' && steps.refresh.outputs.code == '0'
+        run: |
+          python3 patch_webfonts.py   # builds the few letters a face can make from its own glyphs (ḥ, ʼ, …)
+          python3 test_fonts.py       # anything else fails the run and nothing is committed
+      - name: Commit
+        if: github.event_name != 'pull_request' && steps.refresh.outputs.code == '0'
+        run: |
+          git config user.name "Pearls weekly refresh"
+          git config user.email "pearls-refresh@users.noreply.github.com"
+          git add -A src catalog_en.json www
+          if git diff --cached --quiet; then echo "Nothing changed on Har Bracha's site this week."; exit 0; fi
+          python3 - > /tmp/msg <<'PY'
+          import json
+          r = json.load(open("build/refresh-report.json"))
+          print("Weekly refresh from Har Bracha\n")
+          for i in r.get("items") or ["Bookkeeping only: Har Bracha touched pages Pearls doesn't show, or nothing reader-facing changed."]:
+              print("- " + i)
+          PY
+          git commit -q -F /tmp/msg
+          git push origin HEAD:main
+      - name: Issue when the Hebrew under an AI translation changed
+        if: github.event_name != 'pull_request' && steps.refresh.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          r = json.load(open("build/refresh-report.json"))
+          he, kept = r.get("he_changed_ai") or [], r.get("kept") or []
+          if not (he or kept): raise SystemExit(0)
+          body = []
+          if he:
+              body.append("Har Bracha revised the Hebrew of chapters that Pearls translates with AI. The AI translations were made "
+                          "from the earlier Hebrew (work/he is never changed by the weekly job). Worth comparing:\n\n" + ", ".join(he))
+          if kept:
+              body.append("The site returned less text than Pearls has, so Pearls kept its copy:\n\n" + "\n".join("- " + k for k in kept))
+          subprocess.run(["gh", "issue", "create", "--repo", os.environ["GITHUB_REPOSITORY"],
+                          "--title", "Weekly refresh: something to look at", "--body", "\n\n".join(body)], check=False)
+          PY

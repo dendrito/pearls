@@ -77,8 +77,13 @@ try:
       check("Español saved as the reading language", pg.evaluate("PEARLS.state.prefs.read") == "es")
       check("listening stays English", pg.evaluate("PEARLS.listenLang(PEARLS.BYID['21-01'])") in ("en", "tts", "he") and pg.evaluate("PEARLS.listenLang(PEARLS.BYID['01-06'])") == "en")
 
-      # an official-English chapter: English, with a note that Spanish isn't there yet
+      # an official-English chapter that Har Bracha publishes in Spanish too: their translation, labelled official
       pg.goto(url + "#ch-01-06"); pg.wait_for_timeout(600)
+      check("official-English chapter with Har Bracha's Spanish shows it as official",
+            bool(pg.query_selector(".aiflag.official")) and bool(pg.query_selector('#reader [lang="es"]')) and not pg.query_selector(".aitag:not(.off)"))
+      # an official-English chapter with no Spanish: English, with a note that Spanish isn't there yet
+      gap = pg.evaluate("PEARLS.TRACKS.find(t => !t.vol.he && !(PH_XL.ch[t.id] && PH_XL.ch[t.id].es)).id")
+      pg.goto(url + "#ch-" + gap); pg.wait_for_timeout(600)
       note = pg.query_selector("#reader .xlmissing")
       check("official chapter falls back to English with a note", bool(note) and "isn't available for this chapter yet" in note.text_content() and "English" in note.text_content())
       check("…and shows the English text", pg.evaluate("document.querySelectorAll('#reader .en-body').length") > 0 and not pg.query_selector('.ai-sec[lang="es"]'))
