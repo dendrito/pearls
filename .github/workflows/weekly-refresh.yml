@@ -45,7 +45,9 @@ jobs:
           exit $code
       - name: Every letter still has its typeface
         if: github.event_name != 'pull_request' && steps.refresh.outputs.code == '0'
-        run: python3 test_fonts.py
+        run: |
+          python3 patch_webfonts.py   # builds the few letters a face can make from its own glyphs (ḥ, ʼ, …)
+          python3 test_fonts.py       # anything else fails the run and nothing is committed
       - name: Commit
         if: github.event_name != 'pull_request' && steps.refresh.outputs.code == '0'
         run: |

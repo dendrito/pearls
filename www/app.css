@@ -183,7 +183,7 @@ h1,h2,h3{margin:0;font-weight:var(--dw)}
 .toc button{display:grid;grid-template-columns:28px 1fr;gap:10px;text-align:left;padding:8px 0;color:var(--mist);font-size:14.5px}
 .toc button span:first-child{font-variant-numeric:tabular-nums;color:var(--dim)}
 .reader{font-family:var(--f-read);font-size:17.5px;line-height:1.72;color:var(--text)}
-:lang(ru),:lang(uk),:lang(bg){font-family:var(--f-cyr)}
+:lang(ru),:lang(uk),:lang(bg),:lang(el){font-family:var(--f-cyr)}   /* the Noto pair also carries Greek */
 :lang(ar),:lang(fa){font-family:var(--f-ar)}
 .reader section{scroll-margin-top:80px;padding-top:6px}
 .reader h3{font-family:var(--f-display);font-size:25px;line-height:1.15;color:var(--pearl);margin:18px 0 8px}

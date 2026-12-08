@@ -7,7 +7,7 @@ chapters) and adds recordings. Once a week this script
      dates with src/ph-modified.json, so it fetches only the chapters Har Bracha touched;
   2. re-fetches those chapters (English, Spanish, French) and keeps the new text only when it really differs, and never when
      the site now returns less than we have (a half-published or failed page keeps our copy, and says so);
-  3. re-reads Zemanim's English from Sefaria (Curió's choice for that volume: fetch_en_sefaria.py);
+  3. re-reads Zemanim's English from Sefaria while fetch_en_text.py leaves that volume to fetch_en_sefaria.py;
   4. looks for new recordings on cdn1.yhb.org.il for chapters that had none;
   5. rebuilds the app's data (official always replaces AI: make_he_books.py and make_xl_books.py switch a chapter to Har Bracha's
      translation as soon as every section of it is published), writes www/content.js (what the apps compare to pull updates),
@@ -234,6 +234,7 @@ def flags():
     en = {f'{v["book"]}-{c["n"]:02d}' for v in he["volumes"] for c in v["chapters"] if c.get("official")}
     xl = open(os.path.join(HERE, "www", "xl", "index.js")).read(); xl = json.loads(xl[xl.index("{"): xl.rindex("}") + 1])
     off = {(l, c) for c, ls in xl["ch"].items() for l, v in ls.items() if v.get("o")}
+    flags.any = {(l, c) for c, ls in xl["ch"].items() for l in ls}   # every chapter Pearls has in that language, AI or official
     return en, off, {l: v["english"] for l, v in xl["langs"].items()}
 
 CONTENT_FILES = ["catalog.js", "catalog_he.js", "audio.js", "updates.js", "xl/index.js"]
@@ -255,7 +256,7 @@ def write_manifest():
 def add_update_entry(items):
     path = os.path.join(HERE, "www", "updates.js")
     if not os.path.exists(path): say("no www/updates.js yet: the What's new entry is in the log only"); return
-    t = open(path).read(); m = re.search(r"window\.PEARLS_UPDATES\s*=\s*\[\s*\n?", t)
+    t = open(path).read(); m = re.search(r"window\.PEARLS_UPDATES\s*=\s*\[[ \t]*\n", t)
     if not m: say("www/updates.js has an unexpected shape: entry skipped"); return
     entry = ("  { date: " + json.dumps(datetime.date.today().isoformat()) + ", title: \"New from Yeshivat Har Bracha\",\n    items: [\n"
              + ",\n".join("      " + json.dumps(i, ensure_ascii=False) for i in items) + "\n    ] },\n")
@@ -267,9 +268,11 @@ def main():
     report = {"kept": [], "notes": [], "he_changed_ai": []}
     state = jload(STATE, {}); new_state = dict(state)
     ids_he = he_ids(); HE_BOOKS.update(c[:2] for c in ids_he); cat = en_catalog()
-    en_ids = sorted(c for c in cat if not c.startswith("05-")) + ids_he   # Zemanim's English comes from Sefaria
+    # Zemanim's English: from Sefaria while fetch_en_text.py skips volume 05 (Curió's choice of 1 Dec), else from ph.yhb.org.il
+    zem_sefaria = 'v["book"] == "05": continue' in open(os.path.join(HERE, "fetch_en_text.py")).read()
+    en_ids = sorted(c for c in cat if not (zem_sefaria and c.startswith("05-"))) + ids_he
     all_ids = sorted(set(cat) | set(ids_he))
-    before_en, before_xl, _ = flags()
+    before_en, before_xl, _ = flags(); before_any = flags.any
     _, _, shown = flags()
     xl_langs = [l for l in PH_LANGS if l in shown]   # Har Bracha's languages that Pearls offers as reading languages
     written = {}
@@ -290,7 +293,7 @@ def main():
 
     # 3. Zemanim from Sefaria
     zem = {}
-    if not dry:
+    if not dry and zem_sefaria:
         before = {f: sha(f) for f in glob.glob(os.path.join(HERE, "src", "en", "05-*.json"))}
         try:
             run(sys.executable, "fetch_en_sefaria.py")
@@ -329,7 +332,9 @@ def main():
     if upd_en: items.append(f"Har Bracha's latest corrections to the English of {readable(upd_en)}.")
     for l in xl_langs:
         off = sorted(c for (ll, c) in after_xl - before_xl if ll == l)
-        if off: items.append(f"Har Bracha's own {lang_names.get(l, l)} translation now replaces the AI translation in {readable(off)}.")
+        swap = [c for c in off if (l, c) in before_any]; first = [c for c in off if (l, c) not in before_any]
+        if swap: items.append(f"Har Bracha's own {lang_names.get(l, l)} translation now replaces the AI translation in {readable(swap)}.")
+        if first: items.append(f"New in {lang_names.get(l, l)}, in Har Bracha's own translation: {readable(first)}.")
         upd = sorted(c for c in written.get(l, []) if (l, c) in after_xl and c not in off)
         if upd: items.append(f"Har Bracha's latest corrections to the {lang_names.get(l, l)} of {readable(upd)}.")
     if new_audio["en"]: items.append(f"New English recordings from Har Bracha: {readable(new_audio['en'])}.")

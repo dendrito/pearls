@@ -4,6 +4,13 @@
 // Plain words for readers; no names of tools or people who built it. Text from Peninei Halakha stays credited to
 // Rabbi Melamed and Yeshivat Har Bracha. (A weekly content update can append to this file; nothing else needs to change.)
 window.PEARLS_UPDATES = [
+  { date: "2026-12-08", title: "New from Yeshivat Har Bracha",
+    items: [
+      "Pearls now checks Yeshivat Har Bracha's site every week and brings in their latest corrections, translations and recordings. Their own translation always replaces an AI one.",
+      "Har Bracha's own English translation now replaces the AI translation in Kashrut 1–19.",
+      "New in Spanish, in Har Bracha's own translation: Shabbat 1–30; Prayer 1–26; Laws of Women's Prayer 1–4 and 6–24; Laws of Pesah 1–16; Zemanim 1–17; Laws of the Festivals 1–13; Sukkot 1–8; Simḥat Ha-bayit U-virkhato 1–9; Laws of the Days of Awe 1–10.",
+      "New in French, in Har Bracha's own translation: Shabbat 1–30; Prayer 1 and 3–26; Laws of Women's Prayer 1–24; Laws of Pesah 1–16; Zemanim 1–17; Laws of the Festivals 1–13; Sukkot 1–8; Simḥat Ha-bayit U-virkhato 1–9; Laws of the Days of Awe 1–10."
+    ] },
   { date: "2026-12-08", title: "Pearls is open to everyone (beta)",
     items: [
       "With the blessing of Yeshivat Har Bracha, Pearls no longer asks for a password. Anyone can read and listen.",
