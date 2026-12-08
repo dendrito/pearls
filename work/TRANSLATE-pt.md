@@ -69,7 +69,11 @@ PH has no Portuguese, so these follow what was measured in Har Bracha's 67 Spani
 - God: **D’us** (never "Deus"); **HaShem** in prose and in translated verses (see The Divine Name).
 - A Name in transliteration: **Ad-onai**, **Elokim**, **Elokênu** (never Adonai, Elohim).
 - Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **Rav Ovadia Yossef** (a person is Yossef; a work keeps Beit Yosef), **Pêssach** in prose, **Tosafot** (never Tossafot).
-- "Maran" is always followed by whom it means; in Rav Ovadia's school a bare "Maran" means the Shulchan Aruch.
+- **Never a bare "Maran"** (Curió, 8 Dec 2026), nor a bare "nosso mestre, o Rav": always say whom it means, decided from the Hebrew.
+  - In Peninei Halakha מרן / מרן הרב is almost always Rav Kook, even where the Hebrew writes only מרן הרב: **Maran HaRav Kook** or **nosso mestre, o Rav Kook**.
+  - Where it means Rav Yosef Karo: **Maran, o Shulchan Aruch** (or **Maran Rabi Yossef Karo**, **Maran, o Beit Yossef** when the Beit Yosef is meant). In Rav Ovadia's school a bare "Maran" means the Shulchan Aruch.
+  - Where it means someone else, name him, in brackets inside a quotation: Rav Yitschak Yossef's "מרן אאמו"ר" is **Maran, meu senhor pai e mestre [o Rav Ovadia Yossef]**.
+  - מר"ן can also be מ + ר"ן, "from the Ran": "וכן עולה מר"ן" beside the Rema 282:1 is **e assim se depreende do Ran**. Read the context before writing Maran.
 
 ## Terms translated as Har Bracha's Spanish translates them (Curió, 22 Nov 2026)
 PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRANSLATE-es.md`):

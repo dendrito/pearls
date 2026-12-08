@@ -83,7 +83,11 @@ Counted in their 18 official chapters (Berakhot) against our AI text; evidence a
 - God: **Dieu** or **l’Éternel** (as Har Bracha's French; not "D.ieu"); prose **Dieu**.
 - A Name in transliteration is hyphenated: **Ado-naï**, **Elo-hénou** (never Adonaï, Elohénou).
 - Spellings: **Chabbat** (tractate citations stay "Shabbat 21a"), **Richonim**, **A‘haronim**, **Rabbénou** (Rabbénou Tam), a person named יצחק is **Yits‘haq**, and the work is **Nimukei Yosef**.
-- "Maran" is always followed by whom it means; in Rav Ovadia's school a bare "Maran" means the Choul‘han ‘Aroukh.
+- **Never a bare "Maran"** (Curió, 8 Dec 2026), nor a bare « notre maître le Rav » : always say whom it means, decided from the Hebrew.
+  - In Peninei Halakha מרן / מרן הרב is almost always Rav Kook, even where the Hebrew writes only מרן הרב : **Maran HaRav Kook** or **notre maître le Rav Kook**.
+  - Where it means Rav Yosef Karo : **Maran, le Choul‘han ‘Aroukh** (or **Maran Rabbi Yossef Karo**, **Maran, le Beit Yosef** when the Beit Yosef is meant). In Rav Ovadia's school a bare "Maran" means the Choul‘han ‘Aroukh.
+  - Where it means someone else, name him, in brackets inside a quotation : Rav Yits‘haq Yossef's « מרן אאמו"ר » is **notre maître, mon père et maître [le Rav Ovadia Yossef]**.
+  - מר"ן can also be מ + ר"ן, "from the Ran" : « וכן עולה מר"ן » beside the Rema 282:1 is **c’est aussi ce qui ressort du Ran**. Read the context before writing Maran.
 
 ## Terms Har Bracha's French uses (Curió, 22 Nov 2026: "fully, terms too")
 Measured on Har Bracha's 18 French Berakhot chapters (`/mnt/project-files/pearls-languages/glossary-measured-es-fr.md`):

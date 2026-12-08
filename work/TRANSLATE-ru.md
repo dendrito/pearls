@@ -70,7 +70,10 @@ Clear, literary Russian, as Har Bracha's Russian reads. Impersonal where the Heb
   **Рама** for the Rema (387), **рабейну Там**, **рабби** for a Tanna or a medieval sage (рабби Акива, рабби Овадья из
   Бертиноро), **рав** lower case for a modern rabbi.
 - מרן הרב קוק → **наш великий наставник рав Кук** (11; наш великий учитель 2), with «благословенна память праведника» where the Hebrew has זצ"ל.
-  In Rav Ovadia's school a bare "Maran" means the Shulḥan Arukh: always say whom it means.
+  Never a bare "Maran" or a bare наш великий наставник рав (Curió, 8 Dec 2026): where the Hebrew writes only מרן הרב, it is
+  still Rav Kook, so write **рав Кук**. Where מרן means Rav Yosef Karo, say so: **Маран, *Шульхан арух*** (in Rav Ovadia's
+  school a bare "Maran" means the Shulḥan Arukh). Where it means someone else, name him, in brackets inside a quotation
+  (Rav Yitzḥak Yosef's מרן אאמו"ר = his father, [рав Овадья Йосеф]). מר"ן can also be מ + ר"ן, "from the Ran": read the context.
 - **рав Овадья Йосеф** (9). A person named יוסף is **Йосеф** (253).
 - Works in prose, italic: *Шульхан арух* (lower-case арух, 1,261), *Мишна брура*, *Биур Ѓалаха*, *Арух ѓа-шульхан*,
   *Каф ѓа-хаим*, *Маген Авраѓам*, *Турей заѓав*, *Сифтей коѓен*, *Бейт Йосеф*, *Игрот Моше*, *Ябиа омер*, *Бен Иш Хай*;
