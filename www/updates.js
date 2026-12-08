@@ -1,0 +1,41 @@
+// What's new in Pearls: the page at #updates. Newest first. To add an entry, put a new object at the TOP of the list:
+//   { date: "YYYY-MM-DD", title: "short headline", items: ["One plain sentence per change.", ...] }
+// (An optional `body` string is shown as a paragraph above the items.)
+// Plain words for readers; no names of tools or people who built it. Text from Peninei Halakha stays credited to
+// Rabbi Melamed and Yeshivat Har Bracha. (A weekly content update can append to this file; nothing else needs to change.)
+window.PEARLS_UPDATES = [
+  { date: "2026-12-08", title: "Pearls is open to everyone (beta)",
+    items: [
+      "With the blessing of Yeshivat Har Bracha, Pearls no longer asks for a password. Anyone can read and listen.",
+      "Pearls is still a beta. Things will keep changing, and a report button on every section lets you tell us what to fix.",
+      "A page for what is new (this one).",
+      "Corrected how the Rav's title \"Maran\" appears in AI translations."
+    ] },
+  { date: "2026-12-06", title: "Spelling and layout clean-up",
+    items: [
+      "AI English text now spells Hebrew words the way Peninei Halakha does.",
+      "Wide images and tables fit on a phone screen.",
+      "Broken footnote links are mended, and citation ranges in transliterated Tanakh work.",
+      "The Ḥanuka headline shows during the festival, and a synced listening place is kept."
+    ] },
+  { date: "2026-12-01", title: "How-to guides",
+    items: [
+      "Step-by-step guides with pictures for the festivals: Pesaḥ, Sukkot, Rosh Ha-shana, Yom Kippur, Purim, Shavu'ot, the fasts, Rosh Ḥodesh and Tu bi-Shvat.",
+      "Guides for kashrut: meat and milk, kashering, checking produce, ḥalla, and more.",
+      "Zemanim (volume 5) now uses the later edition of the English text.",
+      "A more compact chapter header: Continue, language and More on one row."
+    ] },
+  { date: "2026-11-30", title: "Ḥanuka, reports and languages",
+    items: [
+      "How to light the ḥanukiya: tap the ḥanukiya on Home and watch each night's lights set out and lit in order.",
+      "Reader reports: tap Report on a section, or select words, to send a correction.",
+      "Spelling: ḥ is used for ח everywhere, and Hebrew can be paired with any reading language.",
+      "French, Spanish and Brazilian Portuguese AI translations for the volumes that are Hebrew only, each marked as an AI translation."
+    ] },
+  { date: "2026-11-29", title: "A new look",
+    items: [
+      "The Night & Pearl skin is now the default.",
+      "A language strip on Home and a section bar that stays with you while reading.",
+      "David Libre is the Hebrew typeface, matching other Sephardic publications."
+    ] }
+];
