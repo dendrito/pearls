@@ -82,6 +82,12 @@ Run `python3 -I work/check.py BB-CC` and fix anything it reports (missing sectio
 פמ"ג = Pri Megadim · א"ר = Eliyahu Rabba · ב"ח = Baḥ · ב"י = Beit Yosef · חזו"א = Ḥazon Ish · כה"ח = Kaf Ha-ḥayim · בא"ח = Ben Ish Ḥai ·
 ערוה"ש = Arukh Ha-shulḥan · שעה"צ = Sha'ar Ha-tziyun · רמב"ן = Ramban · רשב"א = Rashba · ריטב"א = Ritva · רא"ש = Rosh · תוס' = Tosafot ·
 רי"ף = Rif · מהר"ל = Maharal · ראי"ה / הרב קוק = Rav Kook · הרצי"ה = Rav Tzvi Yehuda Kook · פנה"ל = Peninei Halakha (give volume and chapter:section).
+
+**Never a bare "Maran"** (Curió, 8 Dec 2026), nor a bare "our master the Rav": always say whom it means, decided from the Hebrew.
+- In Peninei Halakha מרן / מרן הרב is almost always Rav Kook, even where the Hebrew writes only מרן הרב: **Maran Ha-Rav Kook** (or **our master Rav Kook**).
+- Where it means Rav Yosef Karo: **Maran, the Shulḥan Arukh** (or **Maran Rabbi Yosef Karo**, **Maran, the Beit Yosef** when the Beit Yosef is meant). In Rav Ovadia's school a bare "Maran" means the Shulḥan Arukh.
+- Where it means someone else, name him, in brackets inside a quotation: Rav Yitzḥak Yosef's "מרן אאמו"ר" is **Maran my father and teacher [Rabbi Ovadia Yosef]**.
+- מר"ן can also be מ + ר"ן, "from the Ran": "וכן עולה מר"ן" beside the Rema 282:1 (chapter 21-15, note 3) is **and so it emerges from the Ran**, the view the Rema cites in the Ran's name. Read the context before writing Maran.
 ברכ"ה = Birkat Hashem (Rav Moshe Halevi, on the laws of blessings) — not Peninei Halakha Harḥavot.
 
 ## Lessons from readers

@@ -81,7 +81,11 @@ change are in `docs/translation-rules-audit.md`.
 - God: **D’s** (never "Dios"); **HaShem** in prose and in translated verses (see The Divine Name).
 - A Name in transliteration is written hyphenated or with k: **Ad-onai**, **Elokim**, **Elokeinu** (never Adonai, Elohim).
 - Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **hefsek tahará**, **Shehejeianu** (as Har Bracha; never Shehejeyanu).
-- "Maran" is always followed by whom it means (Maran HaRav Kook, Maran Rabí Yosef Karo); in Rav Ovadia's school a bare "Maran" means the Shulján Aruj.
+- **Never a bare "Maran"** (Curió, 8 Dec 2026), nor a bare "nuestro maestro el rav": always say whom it means, decided from the Hebrew.
+  - In Peninei Halakha מרן / מרן הרב is almost always Rav Kook, even where the Hebrew writes only מרן הרב: **nuestro maestro el rav Kook** or **Maran HaRav Kook**.
+  - Where it means Rav Yosef Karo: **Maran, el Shulján Aruj** (or **Maran Rabí Yosef Karo**, **Maran, el Beit Yosef** when the Beit Yosef is meant). In Rav Ovadia's school a bare "Maran" means the Shulján Aruj.
+  - Where it means someone else, name him, in brackets inside a quotation: Rav Yitzḥak Yosef's «מרן אאמו"ר» is **nuestro maestro, mi señor padre [el Rav Ovadiá Yosef]**.
+  - מר"ן can also be מ + ר"ן, "from the Ran": «וכן עולה מר"ן» beside the Rema 282:1 is **y así se desprende del Ran** (Rabenu Nisim). Read the context before writing Maran.
 
 ## Terms Har Bracha translates (Curió, 22 Nov 2026: "fully, terms too"; measured against their Spanish edition)
 - מצוה → **precepto** (masculine: el precepto, este precepto, los 613 preceptos). Keep **mitzvá** only in fixed Hebrew
