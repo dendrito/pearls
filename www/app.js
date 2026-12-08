@@ -1548,6 +1548,7 @@ function vHome() {
   <div class="view">
     ${homeLang()}
     ${posterCard(greet, hero)}
+    ${betaCard()}
     ${offlineCard()}
     ${jumpBack(readHere, resumeList, recs)}
     ${shabbatPrintCard()}
@@ -1862,12 +1863,27 @@ function paintNowSec() {
     if (prev && prev !== s) { const rc = prev.getBoundingClientRect(); if (rc.bottom > 0 && rc.top < innerHeight) { secEl(on); s.scrollIntoView({ behavior: "smooth", block: "start" }); } }
   }
 }
+function betaCard() {   // Pearls is a beta until it has its own address; the page of changes is #updates
+  const u = (window.PEARLS_UPDATES || [])[0];
+  return `<a class="betacard" href="#updates"><b>Pearls is in beta.</b> It is free and open to everyone, and it changes often as translations and audio are reviewed and added.${u ? ` <u>What's new (${esc(u.date)})</u>` : " <u>What's new</u>"}</a>`;
+}
+function vUpdates() {
+  setTop("What's new"); setTab("");
+  const list = window.PEARLS_UPDATES || [], fmt = d => { const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric" }); };
+  view.innerHTML = `<div class="view updates">
+    <div><div class="eyebrow">Beta</div>
+      <h1 class="hello">What's <em>new</em></h1>
+      <p class="sub">Pearls is a beta. The text and audio come from Yeshivat Har Bracha and are reviewed and added to all the time, so this page lists what changed, newest first. Something wrong? Tap <b>Report</b> on any section.</p></div>
+    ${list.length ? list.map(u => `<section class="panel"><div class="eyebrow">${esc(fmt(u.date))}</div><div class="ttl">${esc(u.title)}</div>
+      ${u.body ? `<p class="note">${esc(u.body)}</p>` : ""}<ul class="updlist">${(u.items || []).map(i => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("") : `<p class="note">Nothing listed yet.</p>`}
+    <p class="note"><a href="#credits">Credits and licence</a></p></div>`;
+}
 function aboutFoot() {   // the short credit on Home; the full acknowledgement is the Credits page (#credits)
   return `<a class="credit" href="#credits">
     <span class="credit-orb" aria-hidden="true"></span>
     <span><b><i>Peninei Halakha</i> by Rabbi Eliezer Melamed</b>
     <span lang="he">פניני הלכה · הרב אליעזר מלמד · מכון הר ברכה</span>
-    Text and audio from Yeshivat Har Bracha, CC BY 4.0. Pearls is an independent, free reader. <u>Credits, licence and thanks</u></span></a>`;
+    Text and audio from Yeshivat Har Bracha, CC BY 4.0. Pearls is an independent, free reader, still in beta. <u>Credits, licence and thanks</u></span></a>`;
 }
 function vCredits() {
   setTop("Credits"); setTab("");
@@ -3964,6 +3980,7 @@ function render() {
   else if (h === "progress") vProgress();
   else if (h === "search") vSearch();
   else if (h === "credits") vCredits();
+  else if (h === "updates") vUpdates();
   else if (h === "spelling") vSpelling();
   else if (h === "missing") vMissing();
   else if (h === "calendar") vCalendar();
