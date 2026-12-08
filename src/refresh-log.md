@@ -1,0 +1,9 @@
+# Weekly refresh of Har Bracha's content
+
+Newest first. Written by tools/weekly_refresh.py.
+
+## 2026-12-08
+- Har Bracha's own English translation now replaces the AI translation in Kashrut 1–19.
+- Har Bracha's own Spanish translation now replaces the AI translation in Shabbat 1–30, Prayer 1–26, Laws of Women's Prayer 1–4 and 6–24, Laws of Pesah 1–16, Zemanim 1–17, Laws of the Festivals 1–13, Sukkot 1–8, Simḥat Ha-bayit U-virkhato 1–9 and Laws of the Days of Awe 1–10.
+- Har Bracha's own French translation now replaces the AI translation in Shabbat 1–30, Prayer 1 and 3–26, Laws of Women's Prayer 1–24, Laws of Pesah 1–16, Zemanim 1–17, Laws of the Festivals 1–13, Sukkot 1–8, Simḥat Ha-bayit U-virkhato 1–9 and Laws of the Days of Awe 1–10.
+- Note: Recordings not checked this week: https://cdn1.yhb.org.il/mp3/03-01-01.mp3: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>

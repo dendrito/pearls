@@ -1,0 +1,19 @@
+# The apps (Android, Apple, Windows) pull Har Bracha's weekly updates from the site (contentSync in app.js): they read these
+# files from their own origin, so these answer to any origin. Everything here is the public text of the app.
+/content.js
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
+/catalog.js
+  Access-Control-Allow-Origin: *
+/catalog_he.js
+  Access-Control-Allow-Origin: *
+/audio.js
+  Access-Control-Allow-Origin: *
+/updates.js
+  Access-Control-Allow-Origin: *
+/en/*
+  Access-Control-Allow-Origin: *
+/books/*
+  Access-Control-Allow-Origin: *
+/xl/*
+  Access-Control-Allow-Origin: *

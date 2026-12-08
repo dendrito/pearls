@@ -65,8 +65,13 @@ def main():
         for cid in ids:
             f = os.path.join(WORK, lang, f"{cid}.json")
             hp = os.path.join(WORK, "he", f"{cid}.json")
-            if not os.path.exists(hp): report.append(f"{cid}: no Hebrew source"); continue
-            he = json.load(open(hp)); off = official(lang, cid, he)
+            if os.path.exists(hp): he = json.load(open(hp))
+            else:   # a volume with official English: Har Bracha's translation into this language can ship as official too
+                ep = os.path.join(HERE, "src", "en", f"{cid}.json")
+                if not os.path.exists(ep): report.append(f"{cid}: no Hebrew source"); continue
+                he = {"sections": [{"slug": q["slug"], "link": q.get("link", "")} for q in json.load(open(ep))
+                                   if (q.get("content") or {}).get("rendered", "").strip()]}
+            off = official(lang, cid, he)
             if off is False: report.append(f"{cid}: official translation lacks a section, AI kept")
             if off:
                 src = json.load(open(os.path.join(HERE, "src", lang, f"{cid}.json")))
@@ -75,7 +80,7 @@ def main():
                 open(os.path.join(d, f"{cid}.js"), "w").write("window.PH_BOOK_LOAD(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n")
                 index["ch"].setdefault(cid, {})[lang] = {"t": data["title"], "s": [s["title"] for s in off], "o": 1}
                 shipped += 1; n_off += 1; continue
-            if not os.path.exists(f): continue
+            if not os.path.exists(f) or not os.path.exists(hp): continue
             ok, msg = valid(lang, cid)
             if not ok: report.append(f"{cid}: failing checks, not shipped\n{msg}"); continue
             xl = json.load(open(f))

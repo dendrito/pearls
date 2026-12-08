@@ -67,11 +67,14 @@ for (const v of VOLS) {
     const tags = new Set(v.tags), secs = c.sectionTitles || [];
     for (const [re, tag, books, titleOnly] of window.PH_TAGRULES)
       if ((!books || books.includes(v.book)) && (re.test(c.title || "") || (!titleOnly && secs.filter(s => re.test(s)).length >= 2))) tags.add(tag);
-    const t = { id, vol: v, n: c.n, title: c.title || c.titleHe || `Chapter ${c.n}`, translated: c.translated !== false, titleHe: c.titleHe || null, sections: c.sections || 0, sectionTitles: c.sectionTitles || [],
+    const t = { id, vol: v, n: c.n, title: c.title || c.titleHe || `Chapter ${c.n}`, translated: c.translated !== false, official: !!c.official, titleHe: c.titleHe || null, sections: c.sections || 0, sectionTitles: c.sectionTitles || [],
       tags: [...tags] };
     TRACKS.push(t); BYID[id] = t;
   }
 }
+/* A chapter of a Hebrew-only book, read from books/ (AI translation, or Hebrew for now). When Har Bracha publishes its own
+   English of a chapter in such a book (catalog_he: official), that chapter reads like any official English chapter. */
+const heVol = t => !!t.vol.he && !t.official;
 const dur = t => DUR[t.id] || state.measured[t.id] || null;
 const fmt = s => { if (!s && s !== 0) return "–"; s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
@@ -497,7 +500,7 @@ const LANG_NAME = { en: "English", he: "Hebrew", tts: "English · AI voice" };
    parts of an <audio> element the player uses, and `audio` hands each call to whichever of the two is playing.
    Labelled "AI voice" everywhere, like the AI translations. Nothing leaves the device. */
 const canSpeak = () => typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance === "function";
-const enText = t => !!t && (!t.vol.he || !!t.translated);   // the chapter has English to read
+const enText = t => !!t && (!heVol(t) || !!t.translated);   // the chapter has English to read
 /* Apple's novelty and Eloquence character voices (Albert, Zarvox, Eddy, Grandpa…) sound robotic and are never offered */
 const NOVELTY_VOICE = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Deranged|Hysterical|Pipe Organ|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i;
 function voices() { return canSpeak() ? speechSynthesis.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang) && !NOVELTY_VOICE.test(v.name) && !/eloquence|speech\.synthesis/i.test(v.voiceURI || "")) : []; }
@@ -1257,7 +1260,15 @@ function mediaSession(t) {
 /* The word for the device in "saved on this phone" (SHELL_WORD, above: iPad, Mac, iPhone, PC, else phone). */
 const DEVICE = SHELL_WORD;
 const DESKTOP = window.PEARLS_SHELL === "windows";   // a computer: no mobile data, so no "Wi-Fi only"
-const NATIVE = window.PearlsNative || null;   // the Android app's bridge (android/java/.../PearlsBridge.java)
+const NATIVE = window.PearlsNative || null;
+/* Where the apps look for content updates (contentSync). Set window.PEARLS_SITE first to point them elsewhere. */
+const PEARLS_SITE = window.PEARLS_SITE || "https://pearls.pages.dev";
+const CONTENT_GLOBALS = ["catalog.js", "catalog_he.js", "audio.js", "updates.js", "xl/index.js"];   // applied at start (content-apply.js)
+const cuKey = p => "cu_" + p.replace(/\//g, "_");
+function keptFile(p) {
+  const u = window.PEARLS_CONTENT_UPD; if (!NATIVE || !u || !u.files || !u.files[p]) return null;
+  try { return NATIVE.readText(cuKey(p)) || null; } catch { return null; }
+}   // the Android app's bridge (android/java/.../PearlsBridge.java)
 const DL = {
   ok: false, dir: "", free: 0, files: new Map(), active: new Map(), timer: null,
   idx: store.get("dlIdx", {}),                 // chapter id -> { lang, auto, at }
@@ -1489,7 +1500,7 @@ const KINDS = [
   { id: "he", label: "Hebrew only", tag: "Hebrew", h: "Hebrew only",
     desc: "Not translated yet. The text is Rabbi Melamed's Hebrew." } ];
 const KIND = Object.fromEntries(KINDS.map(k => [k.id, k]));
-const kindOf = t => !t.vol.he ? "official" : t.translated ? "ai" : "he";
+const kindOf = t => !heVol(t) ? "official" : t.translated ? "ai" : "he";
 const volTracks = (v, k) => TRACKS.filter(x => x.vol === v && (!k || kindOf(x) === k));
 const volKinds = v => KINDS.map(k => k.id).filter(k => volTracks(v, k).length);
 const kindTag = k => `<span class="kindtag k-${k}">${KIND[k].tag}</span>`;
@@ -1718,7 +1729,7 @@ function posterCard(greet, hero) {
       <h1 class="hello">${esc(R(t.title))}</h1>${t.titleHe ? `<div class="hesub" lang="he" dir="rtl">${esc(t.titleHe)}</div>` : ""}
       <div class="why">${esc(hero.why || `${R(t.vol.title)} · chapter ${t.n}`)}${dur(t) ? ` · ${mins(dur(t))}` : ""}</div>
       <div class="row">${hasHe(t) || hasEn(t) ? `<button class="btn gold" data-act="play" data-id="${t.id}">${I.play}Listen</button>` : ""}
-        <button class="btn ghost" data-act="chapter" data-id="${t.id}">${I.read}${t.vol.he && !t.translated ? "Read the Hebrew" : "Read"}</button></div></div></section>`;
+        <button class="btn ghost" data-act="chapter" data-id="${t.id}">${I.read}${heVol(t) && !t.translated ? "Read the Hebrew" : "Read"}</button></div></div></section>`;
 }
 /* "Jump back in": what's in the player, where you stopped reading, what you were partway through, then recommendations */
 function jumpBack(readHere, resumeList, recs) {
@@ -2083,6 +2094,8 @@ let bookQueue = Promise.resolve();
 function loadBook(id, dir = "books") {   // one <script> at a time: each file calls PH_BOOK_LOAD(data)
   const job = bookQueue.then(() => new Promise((ok, bad) => {
     window.PH_BOOK_LOAD = d => ok(d);
+    const kept = keptFile(`${dir}/${id}.js`);   // a newer copy from the site (contentSync), kept on the device
+    if (kept) { let done = false; window.PH_BOOK_LOAD = d => { done = true; ok(d); }; try { (0, eval)(kept); } catch {} if (done) return; window.PH_BOOK_LOAD = d => ok(d); }
     const s = document.createElement("script"); s.src = `${dir}/${id}.js`; s.onerror = () => { s.remove(); bad(new Error("missing")); };
     s.onload = () => s.remove(); document.head.appendChild(s);
   }));
@@ -2100,19 +2113,33 @@ const hebPosts = {};
 async function hebrewPosts(t, opts = {}) {   // every Hebrew section of a chapter, one request, kept for offline
   if (hebPosts[t.id]) return hebPosts[t.id];
   let posts = textGet(`he-${t.id}.json`);
+  if (posts && !opts.cachedOnly) hebFreshen(t);   // Har Bracha revises its text: a kept copy is re-read now and then
   if (!posts) {
     if (opts.cachedOnly) return null;
     posts = (await getJSON(`https://ph.yhb.org.il/wp-json/wp/v2/posts?per_page=50&_fields=slug,title,content,link&slug=${slugList(t).join(",")}`))
       .sort((a, b) => a.slug.localeCompare(b.slug));
-    if (posts.length) textPut(`he-${t.id}.json`, posts);
+    if (posts.length) { textPut(`he-${t.id}.json`, posts); hebStamp(t.id); }
   }
   posts.forEach(p => { hebCache[p.slug] = p; });
   return (hebPosts[t.id] = posts);
 }
+/* The Hebrew kept on the device is re-read from ph.yhb.org.il once it is a week old, quietly, when online: the next time the
+   chapter opens it shows Har Bracha's latest. (The time each copy was read is in localStorage "pearls.heStamp".) */
+const HEB_FRESH = 7 * 864e5;
+const hebStamps = () => { try { return JSON.parse(localStorage.getItem("pearls.heStamp") || "{}"); } catch { return {}; } };
+function hebStamp(id) { const m = hebStamps(); m[id] = Date.now(); try { localStorage.setItem("pearls.heStamp", JSON.stringify(m)); } catch {} }
+const hebBusy = new Set();
+function hebFreshen(t) {
+  if (!NATIVE || navigator.onLine === false || hebBusy.has(t.id) || Date.now() - (hebStamps()[t.id] || 0) < HEB_FRESH) return;
+  hebBusy.add(t.id);
+  getJSON(`https://ph.yhb.org.il/wp-json/wp/v2/posts?per_page=50&_fields=slug,title,content,link&slug=${slugList(t).join(",")}`)
+    .then(posts => { if (Array.isArray(posts) && posts.length) { textPut(`he-${t.id}.json`, posts.sort((a, b) => a.slug.localeCompare(b.slug))); hebStamp(t.id); } })
+    .catch(() => {}).finally(() => hebBusy.delete(t.id));
+}
 async function fetchSections(t) {
   if (textCache[t.id]) return textCache[t.id];
-  if (t.vol.he && t.translated) { const d = await loadBook(t.id); textCache[t.id] = d; return d; }
-  if (t.vol.he) {   // Hebrew-only chapter not yet translated: the Hebrew from ph.yhb.org.il
+  if (heVol(t) && t.translated) { const d = await loadBook(t.id); textCache[t.id] = d; return d; }
+  if (heVol(t)) {   // Hebrew-only chapter not yet translated: the Hebrew from ph.yhb.org.il
     const posts = await hebrewPosts(t);
     const d = { id: t.id, translated: false, sections: posts.map(p => ({ slug: p.slug, link: p.link, title_he: p.title.rendered, body_he: cleanHeb(p.content.rendered) })) };
     textCache[t.id] = d; return d;
@@ -2243,7 +2270,7 @@ function vChapter(id) {
         ${FEATURES.meldar && sefRef(t, null) ? `<button class="chmorebtn" aria-expanded="${state.prefs.chMoreOpen ? "true" : "false"}">More</button>` : ""}</div>
       ${xlOfficial(t) ? `<div class="aiflag official"><b>Official translation</b> The ${esc(XL.langs[xlOf(t)].english)} below is Yeshivat Har Bracha's own translation of Rabbi Melamed's Hebrew.</div>`
         : xlOf(t) ? `<div class="aiflag"><b>AI translation</b> ${(state.prefs.read || "en") === "he" ? `You're reading Rabbi Melamed's Hebrew; the ${esc(XL.langs[xlOf(t)].english)} version is an AI translation.` : `The ${esc(XL.langs[xlOf(t)].english)} below is an AI translation of Rabbi Melamed's Hebrew, marked AI throughout.`}</div>`
-        : t.vol.he ? `<div class="aiflag"><b>AI translation</b> This book has no official English edition. ${t.translated ? ((state.prefs.read || "en") === "he" ? "You're reading Rabbi Melamed's Hebrew; the English translation of it, if you switch back, is an AI translation." : "The English below is an AI translation of the Hebrew, marked AI throughout.") : "This chapter is in Hebrew until its AI translation is added."}</div>` : ""}
+        : heVol(t) ? `<div class="aiflag"><b>AI translation</b> This book has no official English edition. ${t.translated ? ((state.prefs.read || "en") === "he" ? "You're reading Rabbi Melamed's Hebrew; the English translation of it, if you switch back, is an AI translation." : "The English below is an AI translation of the Hebrew, marked AI throughout.") : "This chapter is in Hebrew until its AI translation is added."}</div>` : ""}
       <div class="chmore-in"${FEATURES.meldar && state.prefs.chMoreOpen ? "" : " hidden"}>
         ${FEATURES.meldar && sefRef(t, null) ? `<div class="meldarrow"><a class="tool" href="https://meldar.pages.dev/?ref=${encodeURIComponent(sefRef(t, null))}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a>
           <a class="tool" href="https://meldar.pages.dev/?explain=${encodeURIComponent(sefRef(t, null))}&title=${encodeURIComponent(t.title)}" target="_blank" rel="noopener">${I.ext}<span>Explain it back in Meldar</span></a>
@@ -2288,7 +2315,7 @@ function vChapter(id) {
   (xl ? loadXl(t, xl) : fetchSections(t)).then(posts => {
     const r = $("#reader"); if (!r || !document.body.contains(r)) return;
     if (xl) return renderXlChapter(t, posts, r);
-    if (t.vol.he) return renderHebrewChapter(t, posts, r);
+    if (heVol(t)) return renderHebrewChapter(t, posts, r);
     if (!posts.length) { r.innerHTML = `<p class="note">The English text for this chapter isn't published online yet. <a href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">Open the site</a></p>`; return; }
     r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}">${secTools(t, i, { hebrew: true })}<div class="en-body"><h3>${R(p.title.rendered)}</h3>${cleanHTML(p.content.rendered, t)}</div><div class="hebslot" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`).join("") +
       (/sefaria\.org/.test(posts[0].link) ? `<p class="foot">Source: <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">Sefaria</a>, Yeshivat Har Bracha's English edition (their later edit of the text on ph.yhb.org.il).</p>`
@@ -2352,7 +2379,7 @@ const xlCache = {};
 function loadXl(t, l) { const k = `${l}:${t.id}`; return xlCache[k] ? Promise.resolve(xlCache[k]) : loadBook(t.id, `xl/${l}`).then(d => (xlCache[k] = d)); }
 function xlMissing(t) {   // the other language is chosen but this chapter isn't translated into it yet
   const l = xlLang(); if (!l || xlOf(t)) return "";
-  const x = XL.langs[l], shown = t.vol.he && !t.translated ? "Hebrew" : "English";
+  const x = XL.langs[l], shown = heVol(t) && !t.translated ? "Hebrew" : "English";
   return `<div class="aiflag xlmissing" role="note"><b lang="${l}">${esc(x.name)}</b> ${esc(x.english)} isn't available for this chapter yet, so it's shown in ${shown}.</div>`;
 }
 function renderXlChapter(t, d, r) {
@@ -2516,20 +2543,20 @@ async function printChapter(t, lang, wantHe, only) {
     if (off) credit.push(`${esc(L.english)} translation by Yeshivat Har Bracha, as published on ph.yhb.org.il.`);
     else { ch.note = esc(PRINT_AI_NOTE(L.english)); credit.push(`Translated into ${esc(L.english)} by AI from the Hebrew. Sections marked AI.`); }
   } else {
-    if (xl) ch.note = esc(`${(XL.langs[xl] || { english: xl }).english} isn't available for this chapter yet, so it prints in ${t.vol.he && !t.translated ? "Hebrew" : "English"}.`);
+    if (xl) ch.note = esc(`${(XL.langs[xl] || { english: xl }).english} isn't available for this chapter yet, so it prints in ${heVol(t) && !t.translated ? "Hebrew" : "English"}.`);
     d = await fetchSections(t);
-    if (lang === "he" || (t.vol.he && !t.translated)) {
-      he = await printHebrew(t, t.vol.he ? d : null);
+    if (lang === "he" || (heVol(t) && !t.translated)) {
+      he = await printHebrew(t, heVol(t) ? d : null);
       if (he) {
         ch.secs = he.map((h, i) => ({ n: i + 1, title: h.title, html: h.html, lang: "he", dir: "rtl" }));
         if (t.titleHe) { ch.title = t.titleHe; ch.titleHe = R(t.title); }
-        if (t.vol.he && !t.translated && lang !== "he") ch.note = (ch.note ? ch.note + " " : "") + "This chapter isn't translated yet, so it prints in Hebrew.";
+        if (heVol(t) && !t.translated && lang !== "he") ch.note = (ch.note ? ch.note + " " : "") + "This chapter isn't translated yet, so it prints in Hebrew.";
         ch.secs = ch.secs.filter(keep); return { ch, credit };
       }
-      if (!t.vol.he || t.translated) ch.note = (ch.note ? ch.note + " " : "") + "The Hebrew needs a connection the first time, so this chapter prints in English.";
+      if (!heVol(t) || t.translated) ch.note = (ch.note ? ch.note + " " : "") + "The Hebrew needs a connection the first time, so this chapter prints in English.";
       else throw new Error("offline");
     }
-    if (t.vol.he) {
+    if (heVol(t)) {
       ch.secs = d.sections.map((s, i) => ({ n: i + 1, title: esc(R(s.title_en || "")), ai: true, lang: "en", dir: "ltr", html: printClean((s.body_en || "") + notesHTML(s.notes_en), { en: true }) }));
       ch.note = (ch.note ? ch.note + " " : "") + esc(PRINT_AI_NOTE());
       credit.push("Translated into English by AI from Rabbi Melamed's Hebrew. Sections marked AI.");
@@ -2539,7 +2566,7 @@ async function printChapter(t, lang, wantHe, only) {
     }
   }
   if (wantHe) {
-    if (!he) he = await printHebrew(t, t.vol.he ? d || await fetchSections(t) : null);
+    if (!he) he = await printHebrew(t, heVol(t) ? d || await fetchSections(t) : null);
     if (he) ch.secs.forEach((s, i) => { if (he[i]) s.he = he[i]; });
     else ch.note = (ch.note ? ch.note + " " : "") + "The Hebrew needs a connection the first time, so it isn't printed beside this chapter.";
   }
@@ -2907,11 +2934,11 @@ function paintSpokenPara(p) {
 /* language picker: one segmented control on the chapter page and in the player */
 function langBar(t) {
   const r = state.prefs.read || "en";
-  const xls = Object.keys(XL.langs).filter(l => !(t.vol.he && !t.translated) || (XL.ch[t.id] && XL.ch[t.id][l])).map(l => [l, XL.langs[l].name]);
-  const opts = ((t.vol.he && !t.translated) ? [["he", "עברית"]] : [["en", t.vol.he ? "English (AI)" : "English"], ["he", "עברית"], ["both", "Both"], ["side", "Side by side"]]).concat(xls);
+  const xls = Object.keys(XL.langs).filter(l => !(heVol(t) && !t.translated) || (XL.ch[t.id] && XL.ch[t.id][l])).map(l => [l, XL.langs[l].name]);
+  const opts = ((heVol(t) && !t.translated) ? [["he", "עברית"]] : [["en", heVol(t) ? "English (AI)" : "English"], ["he", "עברית"], ["both", "Both"], ["side", "Side by side"]]).concat(xls);
   return `<div class="langbar"><div class="segrow${opts.length > 4 ? " stack" : ""}"><span class="seglabel">Language</span><div class="seg" role="radiogroup" aria-label="Reading language">
     ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v || opts.length === 1 ? "on" : ""}" data-act="setread" data-v="${v}" data-id="${t.id}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
-    ${(t.vol.he && !t.translated) ? "" : pairRow([["en", t.vol.he ? "English (AI)" : "English"]].concat(xls))}
+    ${(heVol(t) && !t.translated) ? "" : pairRow([["en", heVol(t) ? "English (AI)" : "English"]].concat(xls))}
     <p class="note langnote" data-langnote="${t.id}">${audioNote(t)}</p></div>`;
 }
 const READ_LABEL = { en: "English", he: "Hebrew", get both() { return `${pairName(pairLang())} + Hebrew`; }, get side() { return `Side by side · ${pairName(pairLang())}`; } };
@@ -2976,14 +3003,14 @@ function shareSection(t, sec) {
   const el = document.getElementById(`sec-${sec}`);
   const body = el ? (el.querySelector(".ai-sec") || el).innerText.replace(/\b(Save|Saved|Share|Report|Hebrew|Sefaria|Meldar|Show Hebrew|Hide Hebrew|Hebrew source ↗)\b/g, "").trim() : "";
   const ref = sefRef(t, sec), excerpt = body.length > 700 ? body.slice(0, 700).replace(/\s+\S*$/, "") + "…" : body;
-  const label = t.vol.he ? "AI translation of Peninei Halakha" : "Peninei Halakha";
+  const label = heVol(t) ? "AI translation of Peninei Halakha" : "Peninei Halakha";
   copyText(`${excerpt}\n\n— ${label}, ${R(t.vol.title)} ${t.n}:${sec}${ref ? `\n${sefUrl(ref)}` : ""}`);
 }
 
 /* ---------- Today (daily plan) ---------- */
 function planTrack() {
   const pl = state.plan; if (!pl) return [];
-  return TRACKS.filter(t => (pl.book === "all" ? !t.vol.he || t.translated : t.vol.book === pl.book) && t.n !== 0).map(t => t.id);
+  return TRACKS.filter(t => (pl.book === "all" ? !heVol(t) || t.translated : t.vol.book === pl.book) && t.n !== 0).map(t => t.id);
 }
 function todayItems() {
   const pl = state.plan; if (!pl) return [];
@@ -3052,7 +3079,7 @@ function vProgress() {
 function studyLog() {
   const chapters = TRACKS.filter(t => isDone(t.id) || (state.plays[t.id] || {}).sec > 60).map(t => {
     const p = state.plays[t.id] || {};
-    return { id: t.id, ref: sefRef(t, null), book: t.vol.title, title: t.title, ai: !!t.vol.he, heard: !!p.done, read: !!state.read[t.id],
+    return { id: t.id, ref: sefRef(t, null), book: t.vol.title, title: t.title, ai: !!heVol(t), heard: !!p.done, read: !!state.read[t.id],
       minutes: Math.round((p.sec || 0) / 6) / 10, last: p.last ? new Date(p.last).toISOString() : null };
   });
   return { schema: "pearls-study-log/1", source: "Pearls — Peninei Halakha reader", generated: new Date().toISOString(),
@@ -3093,7 +3120,7 @@ function vDownloads() {
   if (!NATIVE) { view.innerHTML = `<div class="view"><h1 class="hello">Downloads</h1><p class="note">Downloading audio for offline listening works in the Pearls app for Android, iPhone and iPad.</p></div>`; return; }
   dlRefresh();
   const p = DL.prefs, have = TRACKS.filter(isDownloaded), busy = TRACKS.filter(t => ["loading", "waiting"].includes(dlState(t).s));
-  const heb = hebSaved(), hebMB = heb.reduce((a, f) => a + f.s, 0), enN = TRACKS.filter(t => !t.vol.he).length, aiN = TRACKS.filter(t => t.vol.he && t.translated).length;
+  const heb = hebSaved(), hebMB = heb.reduce((a, f) => a + f.s, 0), enN = TRACKS.filter(t => !heVol(t)).length, aiN = TRACKS.filter(t => heVol(t) && t.translated).length;
   const sizeOf = t => { const e = DL.idx[t.id]; return e ? dlNames(t, e.lang).reduce((a, n) => a + (DL.files.get(n) || 0), 0) : 0; };
   const tog = (k, title, note) => `<button class="opt" data-dlpref="${k}"><span class="radio ${p[k] ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${title}</b><br><span class="note">${note}</span></span></button>`;
   view.innerHTML = `<div class="view">
@@ -3396,7 +3423,7 @@ function vLibrary() {
         <div class="txt"><div class="t">${pl.name}</div><div class="m">${pl.tracks.length ? `${pl.tracks.length} chapter${pl.tracks.length > 1 ? "s" : ""}${due ? ` · ${due} due today` : ""}` : k === "review" ? "Tap Review while listening" : k === "later" ? "Tap Study later while listening" : "Tap ♥ on any chapter"}</div></div><span class="dur">›</span></button>`; }).join("")}</div></section>
     <section><div class="sec-h"><h2>Saved passages</h2></div>
       ${state.saved.length ? `<div class="list">${state.saved.map((s, i) => { const t = BYID[s.ch]; return t ? `<div class="savedrow">
-        <button class="txt" data-act="opensaved" data-i="${i}" style="text-align:left"><b>${esc(R(s.title))}</b><span class="m">${esc(R(t.vol.short))} ${t.n}:${s.sec}${t.vol.he ? " · AI translation" : ""}</span>
+        <button class="txt" data-act="opensaved" data-i="${i}" style="text-align:left"><b>${esc(R(s.title))}</b><span class="m">${esc(R(t.vol.short))} ${t.n}:${s.sec}${heVol(t) ? " · AI translation" : ""}</span>
         ${s.note ? `<span class="savednote">${esc(s.note)}</span>` : ""}</button>
         <button class="iconbtn" style="background:none" data-act="notesaved" data-i="${i}" aria-label="Edit note">✎</button></div>` : ""; }).join("")}</div>`
         : `<p class="note">Tap Save under any section to keep it here, with your own note.</p>`}</section>
@@ -3559,7 +3586,7 @@ function syncNP(full) {
           <div class="vv">${esc(R(t.vol.title))} · chapter ${t.n} · <span lang="he" dir="rtl">${esc(t.vol.heb)}</span></div>
           <div class="vv" style="color:var(--gold-2)">Section ${P.part + 1} of ${nSections(t)}${t.sectionTitles[P.part] ? ` · ${esc(R(t.sectionTitles[P.part]))}` : ""}</div></div>
           <button class="iconbtn ${liked ? "on" : ""}" id="npLike" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button></div>
-        <button class="btn line readalong" data-act="readalong" data-id="${t.id}">${I.read}<span>Read along<small>${t.vol.he && !t.translated ? "The Hebrew text" : "The text"} of section ${P.part + 1}, where you are</small></span></button>
+        <button class="btn line readalong" data-act="readalong" data-id="${t.id}">${I.read}<span>Read along<small>${heVol(t) && !t.translated ? "The Hebrew text" : "The text"} of section ${P.part + 1}, where you are</small></span></button>
         <div><input type="range" class="seek" id="seek" min="0" step="1" aria-label="Seek"><div class="times"><span id="tCur">0:00</span><span id="tLeft">–</span></div></div>
         <div class="ctrls"><button class="sm" data-act="prev" aria-label="Previous">${I.prev}</button>
           <button class="skip" data-act="b15" aria-label="Back 15 seconds">${I.back15}</button>
@@ -3996,6 +4023,48 @@ if (NATIVE) {   // finish downloads that completed while the app was closed; rea
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { dlPoll(); smartSoon(); } });
   setTimeout(() => { dlPoll(); smartSoon(0); }, 3000);
 }
+/* ---------- content updates for the apps ----------
+   Har Bracha keeps revising its text and adding translations and recordings, and a weekly job (tools/weekly_refresh.py)
+   puts the new files on the site with a list of them (content.js: each file's hash and size). The apps can't be rebuilt
+   every week, so once a day, when online, they fetch the site's list, download the files that differ from theirs and keep
+   them on the device (NATIVE.writeText, "cu_" + path). Chapter files are used from then on (loadBook → keptFile); the
+   catalogue, recordings list, What's new and language index are applied at the next start by content-apply.js. A file is
+   kept only if its hash (or, without WebCrypto, its size) matches the list. When the app itself is updated to a newer
+   build, the kept files are dropped (content-apply.js). Text only: on a metered connection more than 3 MB waits for Wi-Fi. */
+async function contentSync(force) {
+  const C = window.PEARLS_CONTENT; if (!NATIVE || !C || navigator.onLine === false) return;
+  const CU = window.PEARLS_CONTENT_UPD, last = +(localStorage.getItem("pearls.contentCheck") || 0);
+  if (!force && Date.now() - last < 864e5) return;
+  let remote;
+  try { const r = await fetch(PEARLS_SITE + "/content.js", { cache: "no-store" }); if (!r.ok) return;
+    const t = await r.text(); remote = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch { return; }
+  if (!remote || !remote.v || !remote.files) return;
+  if (remote.v <= C.v || (CU && remote.v === CU.v && !CU.partial)) { localStorage.setItem("pearls.contentCheck", String(Date.now())); return; }
+  const have = Object.assign({}, C.files, CU ? CU.files : {});
+  const todo = Object.entries(remote.files).filter(([p, [h]]) => !have[p] || have[p][0] !== h);
+  const bytes = todo.reduce((a, [, [, n]]) => a + n, 0);
+  let metered = false; try { metered = !!JSON.parse(NATIVE.info()).metered; } catch {}
+  if (metered && bytes > 3e6) return;
+  const kept = Object.assign({}, CU ? CU.files : {}); let failed = 0;
+  for (const [p, [h, n]] of todo) {
+    try { const r = await fetch(`${PEARLS_SITE}/${p}`, { cache: "no-store" }); if (!r.ok) { failed++; continue; }
+      const t = await r.text(); if (!(await sameFile(t, h, n)) || NATIVE.writeText(cuKey(p), t) === false) { failed++; continue; }
+      if (C.files[p] && C.files[p][0] === h) delete kept[p]; else kept[p] = [h, n];
+    } catch { failed++; }
+  }
+  const u = { v: remote.v, files: kept, partial: failed > 0 };
+  try { localStorage.setItem("pearls.contentUpd", JSON.stringify(u)); localStorage.setItem("pearls.contentCheck", String(Date.now())); } catch {}
+  window.PEARLS_CONTENT_UPD = u;
+  if (todo.some(([p]) => CONTENT_GLOBALS.includes(p))) toast("New from Har Bracha: it shows the next time you open Pearls");
+}
+async function sameFile(t, h, n) {
+  const b = new TextEncoder().encode(t);
+  if (b.length !== n) return false;
+  if (!(window.crypto && crypto.subtle)) return true;
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", b));
+  return [...d].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, h.length) === h;
+}
+if (NATIVE) { setTimeout(() => contentSync(), 8000); window.addEventListener("online", () => setTimeout(() => contentSync(), 4000)); }
 /* restore the last queue (paused) so the mini player is ready; sync calls it again when another device was further on */
 function restoreQueue() {
   if (!(state.lastQueue && state.lastQueue.ids && state.lastQueue.ids.length && !state.lastQueue.closed)) return;
@@ -4011,5 +4080,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural };   // handy for debugging
+window.PEARLS = { printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync };   // handy for debugging
 })();
