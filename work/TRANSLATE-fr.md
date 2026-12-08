@@ -83,7 +83,7 @@ Counted in their 18 official chapters (Berakhot) against our AI text; evidence a
 - God: **Dieu** or **l’Éternel** (as Har Bracha's French; not "D.ieu"); prose **Dieu**.
 - A Name in transliteration is hyphenated: **Ado-naï**, **Elo-hénou** (never Adonaï, Elohénou).
 - Spellings: **Chabbat** (tractate citations stay "Shabbat 21a"), **Richonim**, **A‘haronim**, **Rabbénou** (Rabbénou Tam), a person named יצחק is **Yits‘haq**, and the work is **Nimukei Yosef**.
-- **Maran as the Hebrew has it** (Curió, 8 Dec 2026) : add no name the Hebrew does not write. מרן הרב קוק is **Maran HaRav Kook** ; a bare מרן הרב is **Maran HaRav** ; a bare מרן is **Maran** ; no name in brackets. מר"ן can be מ + ר"ן, "from the Ran" : « וכן עולה מר"ן » beside the Rema 282:1 is **c’est aussi ce qui ressort du Ran**.
+- **Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write. מרן הרב קוק and a bare מרן הרב are **le Rav Kook** (du Rav Kook, au Rav Kook), as Har Bracha's French writes it; « notre maître » only where they use it (Rav Tsvi Yehouda, Rav Avraham Shapira). A bare מרן is **Maran** ; no name in brackets. מר"ן can be מ + ר"ן, "from the Ran" : « וכן עולה מר"ן » beside the Rema 282:1 is **c’est aussi ce qui ressort du Ran**.
 
 ## Terms Har Bracha's French uses (Curió, 22 Nov 2026: "fully, terms too")
 Measured on Har Bracha's 18 French Berakhot chapters (`/mnt/project-files/pearls-languages/glossary-measured-es-fr.md`):

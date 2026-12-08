@@ -69,7 +69,7 @@ PH has no Portuguese, so these follow what was measured in Har Bracha's 67 Spani
 - God: **D’us** (never "Deus"); **HaShem** in prose and in translated verses (see The Divine Name).
 - A Name in transliteration: **Ad-onai**, **Elokim**, **Elokênu** (never Adonai, Elohim).
 - Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **Rav Ovadia Yossef** (a person is Yossef; a work keeps Beit Yosef), **Pêssach** in prose, **Tosafot** (never Tossafot).
-- **Maran as the Hebrew has it** (Curió, 8 Dec 2026): add no name the Hebrew does not write. מרן הרב קוק is **Maran HaRav Kook**; a bare מרן הרב is **Maran HaRav**; a bare מרן is **Maran**; no name in brackets. מר"ן can be מ + ר"ן, "from the Ran": "וכן עולה מר"ן" beside the Rema 282:1 is **e assim se depreende do Ran**.
+- **Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write. Har Bracha has no Portuguese, so follow their Spanish: מרן הרב קוק and a bare מרן הרב are **nosso mestre Rav Kook**. A bare מרן is **Maran**; no name in brackets. מר"ן can be מ + ר"ן, "from the Ran": "וכן עולה מר"ן" beside the Rema 282:1 is **e assim se depreende do Ran**.
 
 ## Terms translated as Har Bracha's Spanish translates them (Curió, 22 Nov 2026)
 PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRANSLATE-es.md`):

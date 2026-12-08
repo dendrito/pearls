@@ -1950,7 +1950,7 @@ function aboutFoot() {   // the short credit on Home; the full acknowledgement i
     <span class="credit-orb" aria-hidden="true"></span>
     <span><b><i>Peninei Halakha</i> by Rabbi Eliezer Melamed</b>
     <span lang="he">פניני הלכה · הרב אליעזר מלמד · מכון הר ברכה</span>
-    Text and audio from Yeshivat Har Bracha, CC BY 4.0. Pearls is an independent, free reader, still in beta. <u>Credits, licence and thanks</u></span></a>`;
+    Text and audio from Yeshivat Har Bracha, CC BY 4.0, used with their permission. Pearls is a free reader, still in beta. <u>Credits, licence and thanks</u></span></a>`;
 }
 function vCredits() {
   setTop("Credits"); setTab("");
@@ -1995,7 +1995,7 @@ function vCredits() {
           ${HB.print !== "full" ? `<li>${HB.print === "off" ? "Pearls does not print." : `Pearls prints a section, or up to ${PRINT_MAX} sections of a chapter, never a whole chapter or book.`} The complete books are ${ext(SHOP_URL, "sold by Har Bracha")}.</li>` : ""}
           ${HB.downloads !== "full" ? `<li>${HB.downloads === "off" ? "The recordings stream; Pearls does not download them." : "The recordings stream; for a poor connection you can keep one chapter's recordings on your device at a time."}</li>` : ""}
         </ul></div>
-      <p class="note">Pearls is free and is not sold. It is an independent project, not affiliated with or endorsed by Yeshivat Har Bracha or Rabbi Melamed. For questions of practical halakha, rely on the books themselves and on your rabbi.</p></section>
+      <p class="note">Pearls is free and is not sold. It uses Peninei Halakha's text and recordings with Yeshivat Har Bracha's permission. For questions of practical halakha, rely on the books themselves and on your rabbi.</p></section>
 
     <section><div class="sec-h"><h2>Thank you</h2></div>
       <p class="reader-p">To Rabbi Eliezer Melamed, for a lifetime of teaching halakha with clarity, warmth and love of Torah; to Yeshivat Har Bracha and the Har Bracha Institute, for the translators, editors and readers who made the books and recordings, and for the generosity of sharing them openly so that anyone can learn. May the learning bring blessing to all who take part in it.</p>
@@ -3481,7 +3481,7 @@ function settingsDialog() {
       <span class="note">One choice for both: English reads the translation and plays Har Bracha's English recording where there is one, and the AI voice everywhere else. Hebrew reads Rav Melamed's original and plays the Hebrew recording. Both shows the Hebrew under each section of the language you pick beside it (English unless you choose Español, Português or Français), and listens in English.${Object.keys(XL.langs).map(l => ` ${XL.langs[l].name} reads Yeshivat Har Bracha's own translation where it has one, else an AI translation from the Hebrew where a chapter has one, and English where it doesn't yet; listening stays as for English.`).join("")} ${NATIVE ? `A chapter's Hebrew text stays on the ${DEVICE} once it has loaded.` : ""}</span></div>
     ${voiceField()}
     <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
-    <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals, with their berakhot: on Home, in the chapters and at the Ḥanuka poster. Turn off to hide them all.</span></span></button>
+    <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ḥanuka poster. Turn off to hide them all.</span></span></button>
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     ${syncField()}

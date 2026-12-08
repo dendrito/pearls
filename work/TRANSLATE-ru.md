@@ -70,8 +70,8 @@ Clear, literary Russian, as Har Bracha's Russian reads. Impersonal where the Heb
   **Рама** for the Rema (387), **рабейну Там**, **рабби** for a Tanna or a medieval sage (рабби Акива, рабби Овадья из
   Бертиноро), **рав** lower case for a modern rabbi.
 - מרן הרב קוק → **наш великий наставник рав Кук** (11; наш великий учитель 2), with «благословенна память праведника» where the Hebrew has זצ"ל.
-  Maran as the Hebrew has it (Curió, 8 Dec 2026): add no name the Hebrew does not write (a bare מרן הרב stays without "Кук",
-  a bare מרן stays "Маран"), and no name in brackets. מר"ן can be מ + ר"ן, "from the Ran": read the context.
+  **Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write. A bare מרן הרב is written the same way, **наш великий наставник рав Кук**, as their English also names him ("Rav Kook").
+  A bare מרן stays "Маран", and no name in brackets. מר"ן can be מ + ר"ן, "from the Ran": read the context.
 - **рав Овадья Йосеф** (9). A person named יוסף is **Йосеф** (253).
 - Works in prose, italic: *Шульхан арух* (lower-case арух, 1,261), *Мишна брура*, *Биур Ѓалаха*, *Арух ѓа-шульхан*,
   *Каф ѓа-хаим*, *Маген Авраѓам*, *Турей заѓав*, *Сифтей коѓен*, *Бейт Йосеф*, *Игрот Моше*, *Ябиа омер*, *Бен Иш Хай*;

@@ -83,10 +83,8 @@ Run `python3 -I work/check.py BB-CC` and fix anything it reports (missing sectio
 ערוה"ש = Arukh Ha-shulḥan · שעה"צ = Sha'ar Ha-tziyun · רמב"ן = Ramban · רשב"א = Rashba · ריטב"א = Ritva · רא"ש = Rosh · תוס' = Tosafot ·
 רי"ף = Rif · מהר"ל = Maharal · ראי"ה / הרב קוק = Rav Kook · הרצי"ה = Rav Tzvi Yehuda Kook · פנה"ל = Peninei Halakha (give volume and chapter:section).
 
-**Maran as the Hebrew has it** (Curió, 8 Dec 2026, after Har Bracha asked for faithful translation): add no name the
-Hebrew does not write. מרן הרב קוק / מרן הראי"ה is **Maran Ha-Rav Kook**; a bare מרן הרב is **Maran Ha-Rav**; a bare מרן
-is **Maran**. No name in brackets (not "[Rabbi Ovadia Yosef]"). מר"ן can be מ + ר"ן, "from the Ran": "וכן עולה מר"ן"
-beside the Rema 282:1 (21-15, note 3) is **and so it emerges from the Ran**. Read the context before writing Maran.
+**Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write.
+מרן הרב קוק / מרן הראי"ה / a bare מרן הרב is **Rav Kook**, as Har Bracha's English writes it (not "Maran Rav Kook", not "our master Rav Kook"). מורנו ורבנו stays **our master and teacher**. A bare מרן with no name stays **Maran**. No name in brackets (not "[Rabbi Ovadia Yosef]"). מר"ן can be מ + ר"ן, "from the Ran": "וכן עולה מר"ן" beside the Rema 282:1 (21-15, note 3) is **and so it emerges from the Ran**. Read the context before writing Maran.
 ברכ"ה = Birkat Hashem (Rav Moshe Halevi, on the laws of blessings) — not Peninei Halakha Harḥavot.
 
 ## Lessons from readers
