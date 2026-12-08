@@ -2,8 +2,9 @@
    Pick a night (1-8) and the drawing (covers.js) sets tonight's lights out from the right, lights the shamash, holds for the
    berakhot, then carries the shamash to the newest light (the leftmost) and on to the right, with each light's place in the
    order on a numbered disc. One caption line follows the drawing; each step links to the Peninei Halakha section it comes from.
-   The rulings are Peninei Halakha's (Zemanim 12-13). Where Rav Ovadia Yosef's school is cited it is Halacha Yomit (which
-   follows his rulings), restated in our own words and linked, never quoted. Anything those sections don't say is marked †.
+   The rulings are Peninei Halakha's (Zemanim 12-13); anything those sections don't say is marked †. (The Rav Ovadia Yosef /
+   Halacha Yomit note was removed on 8 Dec 2026, with the other Sephardic additions.) Off by default (HB.ownHalakha in app.js)
+   until Yeshivat Har Bracha has reviewed it.
    The card speaks English, Spanish, Portuguese or French (the reading language); the three translations are AI and say so.
    app.js renders it (PEARLS_LIGHT.html) and starts the captions (PEARLS_LIGHT.run); nothing here is stored. */
 (() => {
@@ -18,9 +19,6 @@ const STEPS = [
   { id: "back", src: [[12, 11]] }
 ];
 const BEFORE = [{ id: "what", src: [[12, 7]] }, { id: "when", src: [[13, 4]] }, { id: "where", src: [[13, 1], [13, 2]] }, { id: "who", src: [[12, 3], [12, 4]] }];
-/* Halacha Yomit articles (halachayomit.co.il), each restated in the text, not quoted */
-const HY = id => `https://halachayomit.co.il/en/ReadHalacha.aspx?HalachaID=${id}`;
-const HY_LINKS = [["oil", 2330], ["order", 2329], ["who", 5187], ["time", 1695], ["women", 1692]];
 
 const S = {
   en: {
@@ -45,9 +43,6 @@ const S = {
     bless: "The berakhot", bless3: "Tonight: all three.", bless2: "Tonight: the first two. She-heḥeyanu is said on the first night only.",
     only1: "First night only",
     nusach: "Sephardim end the first berakha lehadlik ner Ḥanuka, as the Shulḥan Arukh writes (676:1); Ashkenazim say ner shel Ḥanuka.",
-    ovadia: "Rav Ovadia Yosef",
-    ovadiaT: "Halacha Yomit, which follows Rav Ovadia Yosef's rulings, gives the same order: one person lights for the home, the berakhot first (She-heḥeyanu on the first night only), the newest light first, each flame lit well. It prefers olive oil with cotton wicks; wax candles are valid when oil is costly. It puts nightfall at about 15 minutes after sunset. Women are obligated too; when the husband lights, his wife and daughters are included.",
-    hy: { oil: "Oil and wicks", order: "The order of lighting", who: "Who lights", time: "The time to light", women: "Women" },
     mark: "† Lighting the shamash first and lighting the others with it is the usual practice; the sections linked here don't spell that order out.",
     foot: "A short guide drawn from Peninei Halakha, not Rabbi Melamed's own words. Tap a section to read him.",
     ai: "", src: (v, ch, s) => `${v} ${ch}:${s}`, srcAria: (v, ch, s) => `Read Peninei Halakha, ${v} ${ch}:${s}`
@@ -73,10 +68,7 @@ const S = {
     bless: "Las bendiciones", bless3: "Esta noche: las tres.", bless2: "Esta noche: las dos primeras. Shehejeianu se dice solo la primera noche.",
     only1: "Solo la primera noche",
     nusach: "Los sefaradíes terminan la primera bendición lehadlik ner Janucá, como escribe el Shulján Aruj (676:1); los ashkenazíes dicen ner shel Janucá.",
-    ovadia: "Rav Ovadia Yosef",
-    ovadiaT: "Halacha Yomit, que sigue las decisiones de Rav Ovadia Yosef, da el mismo orden: una persona enciende por la casa, primero las bendiciones (Shehejeianu solo la primera noche), primero la luz nueva y cada llama bien encendida. Prefiere aceite de oliva con mechas de algodón; las velas de cera son válidas cuando el aceite es caro. Sitúa el anochecer unos 15 minutos después de la puesta del sol. Las mujeres también están obligadas; cuando el marido enciende, su esposa y sus hijas quedan incluidas.",
     whatT: "Lo mejor es aceite de oliva con mecha: su luz es clara y recuerda el milagro del aceite. Cualquier aceite y mecha que ardan media hora son válidos, y también las velas.",
-    hy: { oil: "Aceite y mechas", order: "El orden del encendido", who: "Quién enciende", time: "La hora de encender", women: "Las mujeres" },
     mark: "† Encender primero el shamash y encender con él las demás es la práctica habitual; las secciones enlazadas aquí no detallan ese orden.",
     foot: "Una guía breve basada en Peninei Halakha; no son palabras del propio Rav Melamed. Toca una sección para leerlo.",
     ai: "Guía traducida por IA.", src: (v, ch, s) => `${v} ${ch}:${s}`, srcAria: (v, ch, s) => `Leer Peninei Halakha, ${v} ${ch}:${s}`
@@ -102,10 +94,7 @@ const S = {
     bless: "As bênçãos", bless3: "Esta noite: as três.", bless2: "Esta noite: as duas primeiras. Shehecheyanu só se diz na primeira noite.",
     only1: "Só na primeira noite",
     nusach: "Os sefaradim terminam a primeira bênção com lehadlik ner Chanucá, como escreve o Shulchan Aruch (676:1); os ashkenazim dizem ner shel Chanucá.",
-    ovadia: "Rav Ovadia Yosef",
-    ovadiaT: "O Halacha Yomit, que segue as decisões do Rav Ovadia Yosef, dá a mesma ordem: uma pessoa acende pela casa, primeiro as bênçãos (Shehecheyanu só na primeira noite), primeiro a luz nova e cada chama bem acesa. Prefere azeite de oliva com pavios de algodão; velas de cera são válidas quando o azeite é caro. Situa o anoitecer cerca de 15 minutos após o pôr do sol. As mulheres também são obrigadas; quando o marido acende, a esposa e as filhas estão incluídas.",
     whatT: "O melhor é azeite de oliva com pavio: sua luz é clara e lembra o milagre do azeite. Qualquer óleo e pavio que queimem meia hora são válidos, e também as velas.",
-    hy: { oil: "Azeite e pavios", order: "A ordem do acendimento", who: "Quem acende", time: "A hora de acender", women: "As mulheres" },
     mark: "† Acender primeiro o shamash e acender as outras com ele é a prática comum; as seções indicadas aqui não detalham essa ordem.",
     foot: "Um guia breve baseado no Peninei Halakha; não são palavras do próprio Rav Melamed. Toque em uma seção para lê-lo.",
     ai: "Guia traduzido por IA.", src: (v, ch, s) => `${v} ${ch}:${s}`, srcAria: (v, ch, s) => `Ler Peninei Halakha, ${v} ${ch}:${s}`
@@ -131,10 +120,7 @@ const S = {
     bless: "Les bénédictions", bless3: `Ce soir${NB}: les trois.`, bless2: `Ce soir${NB}: les deux premières. Chéhé‘héyanou ne se dit que le premier soir.`,
     only1: "Le premier soir seulement",
     nusach: `Les Séfarades terminent la première bénédiction par lehadliq ner ‘Hanouka, comme l’écrit le Choul‘han ‘Aroukh (676:1)${NB}; les Ashkénazes disent ner chel ‘Hanouka.`,
-    ovadia: "Rav ‘Ovadia Yossef",
-    ovadiaT: `Halacha Yomit, qui suit les décisions de Rav ‘Ovadia Yossef, donne le même ordre${NB}: une seule personne allume pour la maison, d’abord les bénédictions (Chéhé‘héyanou le premier soir seulement), d’abord la nouvelle lumière, chaque flamme bien allumée. Il préfère l’huile d’olive avec des mèches de coton${NB}; les bougies de cire sont valables quand l’huile est chère. Il situe la tombée de la nuit environ 15 minutes après le coucher du soleil. Les femmes sont aussi obligées${NB}; quand le mari allume, son épouse et ses filles sont incluses.`,
     whatT: `Le mieux est l’huile d’olive avec une mèche${NB}: sa lumière est claire et elle rappelle le miracle de l’huile. Toute huile et toute mèche qui brûlent une demi-heure sont valables, de même que les bougies.`,
-    hy: { oil: "Huile et mèches", order: "L’ordre de l’allumage", who: "Qui allume", time: "L’heure de l’allumage", women: "Les femmes" },
     mark: `† Allumer d’abord le chamach et allumer les autres avec lui est l’usage courant${NB}; les sections indiquées ici ne précisent pas cet ordre.`,
     foot: "Un court guide tiré de Peninei Halakha, et non les mots de Rav Melamed lui-même. Touchez une section pour le lire.",
     ai: "Guide traduit par IA.", src: (v, ch, s) => `${v} ${ch}:${s}`, srcAria: (v, ch, s) => `Lire Peninei Halakha, ${v} ${ch}:${s}`
@@ -191,7 +177,6 @@ function html(c) {
       <p class="lc-tr">${esc(R(HEAD_T[L] + b.tr[L]))}</p>
       <span class="lc-srcs">${srcs([[12, 5]])}</span></div>`).join("");
   const nights = Array.from({ length: 8 }, (_, i) => i + 1).map(k => `<button role="radio" aria-checked="${k === n}" class="${k === n ? "on" : ""}" data-act="lightnight" data-n="${k}" aria-label="${esc(T.nightAria(k))}">${k}</button>`).join("");
-  const hy = HY_LINKS.map(([k, id]) => `<a class="tool" href="${HY(id)}" target="_blank" rel="noopener">${c.ext}<span>${esc(T.hy[k])}</span></a>`).join("");
   return `<section class="panel lightcard" data-night="${n}" data-lang="${L}"${L !== "en" ? ` lang="${L}"` : ""}>
     <div class="lc-head"><div class="eyebrow">${esc(R(T.eyebrow))}</div>${T.ai ? '<span class="aitag sm" lang="en">AI translation</span>' : ""}</div>
     <div class="lc-art tint" style="${c.style}" role="img" aria-label="${esc(R(T.tonight(n)))}">${c.svg(n, { animate: c.animate, place: true, badges: true, pause: PAUSE })}</div>
@@ -204,7 +189,6 @@ function html(c) {
     <div class="lc-bless"><h3>${esc(T.bless)}</h3><p class="lc-tonight">${esc(R(n === 1 ? T.bless3 : T.bless2))}</p>${bless}
       <p class="lc-note">${esc(R(T.nusach))} <span class="lc-srcs">${srcs([[12, 5]])}</span></p></div>
     <details class="lc-before" open><summary>${esc(T.before)}</summary><dl>${BEFORE.map(b => `<div><dt>${esc(T[b.id])}</dt><dd>${esc(R(T[b.id + "T"]))} <span class="lc-srcs">${srcs(b.src)}</span></dd></div>`).join("")}</dl></details>
-    <div class="lc-ovadia"><h3>${esc(T.ovadia)}</h3><p>${esc(R(T.ovadiaT))}</p><div class="lc-hy">${hy}</div></div>
     <p class="lc-foot">${esc(T.mark)}</p>
     <p class="lc-foot">${esc(T.foot)}${T.ai ? " " + esc(T.ai) : ""}</p>
   </section>`;

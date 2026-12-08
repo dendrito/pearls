@@ -17,6 +17,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
     def page(motion="no-preference"):
         pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1, reduced_motion=motion)
+        pg.add_init_script("window.PEARLS_HB = {ownHalakha:true};")   # this suite tests the switch turned on; test_hb.py tests the defaults
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.on("console", lambda m: m.type == "error" and "net::" not in m.text and "Failed to load resource" not in m.text and errors.append(m.text))
         pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
@@ -57,7 +58,7 @@ with sync_playwright() as p:
     card = ".guidecard"
     check(pg.query_selector(f"{card}[data-rite='candles']") is not None and pg.query_selector(".gd-tabs a.chip.on[href='#guide-shabbat-candles']") is not None, "the lights page, its tab marked")
     steps = lambda: pg.eval_on_selector_all(".gd-steps li", "l=>l.map(e=>e.dataset.step).join()")
-    check(steps() == "time,place,bless,light,pray", f"berakha first by default (Shulḥan Arukh, Rav Ovadia) ({steps()})")
+    check(steps() == "time,place,bless,light,pray", f"berakha first by default (Shulḥan Arukh) ({steps()})")
     seen = []
     for _ in range(64):
         st = pg.eval_on_selector_all(".gd-steps li.now", "l=>l.map(e=>e.dataset.step).join()")
@@ -74,7 +75,7 @@ with sync_playwright() as p:
     bl = pg.eval_on_selector_all(".guidecard .lc-b", "l=>l.map(b=>!!b.querySelector('.lc-he[lang=he]') && !!b.querySelector('.lc-tl') && !!b.querySelector('.lc-tr'))")
     check(bl == [True], "the berakha: Hebrew, transliteration, translation")
     check("לְהַדְלִיק נֵר שֶׁל שַׁבָּת" in pg.inner_text(".guidecard .lc-he") and "Adonai" in pg.inner_text(".guidecard .lc-tl"), "lehadlik ner shel Shabbat, Adonai in the transliteration")
-    check(pg.query_selector(".lc-ovadia a[href*='halachayomit.co.il']") is not None, "Rav Ovadia note links Halacha Yomit")
+    check(pg.query_selector(".lc-ovadia, a[href*='halachayomit.co.il']") is None, "no Rav Ovadia / Halacha Yomit note (removed 8 Dec 2026)")
     check(wide(pg), "no overflow on the lights page")
     pg.screenshot(path=os.path.join(shots, "guide-candles.png"), full_page=True)
 
@@ -140,7 +141,7 @@ with sync_playwright() as p:
     go(pg, "#guide-kashrut-meatmilk")
     pg.click('.gd-steps li[data-step="wait"] .gd-n'); pg.wait_for_timeout(100)
     check(pg.eval_on_selector(".gd-art [data-k='clock']", "e=>e.dataset.s") == "on" and "Six hours" in pg.inner_text(".guidecard .lc-cap"), "meat and milk: the six hours")
-    check(pg.query_selector(".lc-ovadia a[href*='2826']") is not None, "meat and milk: Rav Ovadia's six full hours, linked")
+    check(pg.query_selector(".lc-ovadia") is None, "meat and milk: no Rav Ovadia note")
     go(pg, "#guide-kashrut-tevila")
     pg.click('.gd-steps li[data-step="dip"] .gd-n'); pg.wait_for_timeout(100)
     check(pg.eval_on_selector(".gd-art [data-k='pot']", "e=>e.dataset.s") == "dip" and "טְבִילַת כֵּלִים" in pg.inner_text(".guidecard"), "tevilat kelim: into the mikveh, al tevilat kelim")
@@ -149,7 +150,7 @@ with sync_playwright() as p:
     check("לְהַפְרִישׁ חַלָּה תְּרוּמָה" in pg.inner_text(".guidecard") and pg.query_selector(".lc-src[data-id='17-11'][data-sec='6']") is not None, "ḥalla: the Edot Ha-mizraḥ berakha and the measure")
     pg.screenshot(path=os.path.join(shots, "guide-halla.png"), full_page=True)
     go(pg, "#guide-shavuot-tikkun")
-    check(pg.query_selector(".lc-ovadia a[href*='4451']") is not None and pg.query_selector(".lc-src[data-id='12-13'][data-sec='11']") is not None, "Shavu'ot: the Ten Commandments, and Rav Ovadia seated")
+    check(pg.query_selector(".lc-ovadia") is None and pg.query_selector(".lc-src[data-id='12-13'][data-sec='11']") is not None, "Shavu'ot: the Ten Commandments, no Rav Ovadia note")
     go(pg, "#guide-fasts-tishabeav")
     pg.click('.gd-steps li[data-step="eikha"] .gd-n'); pg.wait_for_timeout(100)
     check(pg.eval_on_selector(".gd-art [data-k='eikha']", "e=>e.dataset.s") == "on" and pg.eval_on_selector(".gd-art [data-k='lamp']", "e=>e.dataset.s") == "dim", "Tish'a B'Av: Eikha by a dimmed light")

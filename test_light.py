@@ -16,6 +16,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
     def page(motion="no-preference"):
         pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1, reduced_motion=motion)
+        pg.add_init_script("window.PEARLS_HB = {ownHalakha:true};")   # this suite tests the switch turned on; test_hb.py tests the defaults
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.on("console", lambda m: m.type == "error" and "net::" not in m.text and "Failed to load resource" not in m.text and errors.append(m.text))
         pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
@@ -63,7 +64,7 @@ with sync_playwright() as p:
     check(seen == ["place", "shamash", "bless", "first", "right", "back"], f"night 8 steps in order ({seen})")
     check(pg.eval_on_selector(".lightcard .lc-cap", "e=>e.textContent").startswith("Night 8: 8 lights"), "caption ends on tonight's summary")
     check(pg.evaluate("document.activeElement && document.activeElement.dataset.n") == "8", "focus stays on the night picked")
-    check(len(pg.query_selector_all('.lightcard .lc-hy a[href*="halachayomit.co.il"]')) == 5, "Halacha Yomit links")
+    check(not pg.query_selector_all('.lightcard a[href*="halachayomit.co.il"]'), "no Halacha Yomit links (removed 8 Dec 2026)")
     check("candle" not in pg.eval_on_selector(".lightcard .lc-steps", "e=>e.textContent.toLowerCase()") and "candle" not in pg.eval_on_selector(".lightcard .lc-cap", "e=>e.textContent.toLowerCase()"), "the steps and captions say lights, not candles")
     what = pg.eval_on_selector(".lightcard .lc-before", "e=>e.open + '|' + e.textContent")
     check(what.startswith("true|") and "Olive oil with a wick is best" in what and "Zemanim 12:7" in what, "What to light: olive oil first, open, linked to 12:7")

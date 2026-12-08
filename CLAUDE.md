@@ -18,6 +18,24 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
 ## Switches
 
 - **Meldar links are off.** `FEATURES.meldar` in `www/app.js` (near `meldarUrl`) gates every Meldar link: chapter More fold, section bar, citation sheet (also `pearls-cite-links.js`), Settings link pattern and the study-log link. Set it to `true` to bring them all back. Curió asks "turn Meldar back on".
+- **Har Bracha's conditions (8 Dec 2026).** `HB` (`window.PEARLS_HB`) near the top of `www/app.js` holds them, and the
+  app ships with all of them on. They are the publisher's terms, not user settings; only a test (or a shell) may set
+  `window.PEARLS_HB` before app.js loads.
+  - `asPublished: true`: official text exactly as Har Bracha publishes it. No respelling, no ĥ→ḥ, no "Peninei Halakha"
+    rewrite, no footnote mending (the faults go on `work/corrections/for-har-bracha.md`). Titles too (`OFFICIAL_TXT`).
+  - `spelling: false`: no spelling schemes anywhere (Settings, chapter chip, `#spelling`).
+  - `ownHalakha: false`: the guides and How to light stay in the code but are off. Their Rav Ovadia / Halacha Yomit
+    notes are gone; every step links its Peninei Halakha section in the app and on ph.yhb.org.il. They come back only
+    if Har Bracha agrees to review them.
+  - `print: "limited"`: a section, or up to `PRINT_MAX` (3) sections of one chapter, never a whole chapter, book or
+    playlist. `"full"` restores everything, `"off"` removes Print.
+  - `downloads: "one"`: one chapter's recordings on the device; downloading another replaces it; no smart downloads.
+    `"full"` restores smart downloads, `"off"` streams only.
+  - Credit + link back everywhere their text or recordings appear: `phCredit()` / `phPage()` (chapter page, section
+    tools, chapter foot, Now Playing, share, print, the media notification).
+  - AI translations stay, labelled AI, and give way to Har Bracha's own translations as they appear (the weekly refresh).
+    They cite exactly what the Hebrew says (slips go on the for-har-bracha list) and add no names (no "Maran" expansions).
+  - Test: `python3 test_hb.py`, which must end "har bracha: 27/27".
 - **No self-credit.** Curió doesn't want Claude named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
 ## Build and test
@@ -34,11 +52,8 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   Google's r8-releases bucket), then an aligned zip, then `signer/sign.mjs` (signature schemes v1, v2 and v3).
 - Text: all official English is bundled (`www/en/`, from `fetch_en_text.py` -> `src/en/` -> `make_en_books.py`), and so are
   the AI translations. Hebrew is fetched from ph.yhb.org.il and then kept on the phone.
-  - **Zemanim (05) comes from Sefaria**, not the PH site (`fetch_en_sefaria.py`; `fetch_en_text.py` skips it). Chapters 1–10
-    on ph.yhb.org.il/en are still the 2010 translation; Sefaria has Har Bracha's later edit of the whole volume. Curió's
-    choice, 1 Dec 2026 (pearls-audit/spelling-review-2026-12-01). The script changes markup only, never words.
-  - **ĥ is shown as ḥ** in every official chapter and title (`phName`, `R()`, `make_catalog.py`); `src/en` and
-    `catalog_en.json` keep the text as published. ĥ only ever stands for ח. Don't extend this to "ch", which can be ח or כ.
+  - **Zemanim (05) comes from ph.yhb.org.il** like every volume (8 Dec 2026, Har Bracha's condition 2). From 1 Dec it
+    came from Sefaria; `fetch_en_sefaria.py` is kept for reference only. Official text is shown as published, ĥ included.
 - `./build.sh` also makes `dist/Pearls-<ver>.aab`, the Play upload. `android/build_aab.py` assembles it from aapt2's
   protobuf output and signs it with jarsigner. `tools/bundletool-all-1.17.2.jar` only validates it; it came from the
   npm package `bundletoolheavy`, because Google's own hosts aren't reachable from the build machine.

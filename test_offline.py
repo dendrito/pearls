@@ -60,6 +60,7 @@ with sync_playwright() as p:
                           args=["--allow-file-access-from-files", "--autoplay-policy=no-user-gesture-required"])
     ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
     ctx.add_init_script(MOCK)
+    ctx.add_init_script('window.PEARLS_HB = {downloads:"full"};')   # tests the switch turned on; test_hb.py tests the defaults
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.on("console", lambda m: m.type == "error" and "net::" not in m.text and "Failed to load resource" not in m.text and errors.append(m.text))

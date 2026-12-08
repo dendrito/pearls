@@ -31,6 +31,7 @@ BUILD = """async ([ids, secs, o]) => {
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
     pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+    pg.add_init_script('window.PEARLS_HB = {print:"full"};')   # this suite tests the switch turned on; test_hb.py tests the defaults
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.on("console", lambda m: m.type == "error" and "net::" not in m.text and "Failed to load resource" not in m.text and errors.append(m.text))
     pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())  # offline

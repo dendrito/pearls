@@ -1,8 +1,9 @@
 /* How-to guides (2.9): step-by-step, drawn guides to the rites of Shabbat (and, in time, the festivals), each step linked to the
    Peninei Halakha section it comes from. One engine, many guides: a guide has rites; a rite has a flat drawing whose parts
    (<g data-k>) take a state per step (on, off, up, tilt, set, dim), steps, berakhot (Hebrew, transliteration, translation), a
-   "Before you start" list and, where his rulings differ or add something, a note on Rav Ovadia Yosef's view as Halacha Yomit
-   gives it, restated in our own words and linked, never quoted. Anything the linked sections don't say is marked †.
+   "Before you start" list. Anything the linked sections don't say is marked †. (The notes on Rav Ovadia Yosef's view from
+   Halacha Yomit were removed on 8 Dec 2026, with the other Sephardic additions: the guides keep to Peninei Halakha.)
+   Off by default (HB.ownHalakha in app.js) until Yeshivat Har Bracha has reviewed them.
    Ḥanuka keeps its own card (light.js); the index links to it. The 39 melakhot are a rite of their own: a list, not a drawing.
    app.js renders a rite (PEARLS_GUIDES.html), runs its steps (run) and shows one step when tapped (show); nothing is stored here.
    Berakhot follow the Edot Ha-mizraḥ siddur (Sefaria, Shaliehsaboo edition, CC0); the Name is ה' in Hebrew and Adonai in the
@@ -10,8 +11,6 @@
 (() => {
 const HEAD = "Barukh ata Adonai Eloheinu Melekh ha-olam, ", HEAD_T = "Blessed are You, Lord our God, King of the universe, ";
 const HE_HEAD = "בָּרוּךְ אַתָּה ה' אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, ";
-const HY = id => `https://halachayomit.co.il/en/ReadHalacha.aspx?HalachaID=${id}`;
-const HYPDF = id => `https://halachayomit.co.il/en/pdf/${id}.pdf`;
 
 /* ---- the drawings: 100x100, flat, coloured from the cover's own variables like covers.js (m1 ground, m2 motif, m3 shade,
    mk cream, mf flame). g(key) wraps a part the steps move. ---- */
@@ -70,8 +69,7 @@ const RITES = [
     intro: "Two lights for Shabbat, lit before sunset where you will eat, with one berakha.",
     custom: { label: "When is the berakha said?", def: "first",
       opts: [["first", "Before lighting"], ["after", "After lighting"]],
-      notes: { first: "The Shulḥan Arukh's ruling (263:5), kept by Rav Ovadia Yosef and many Sephardim.",
-        after: "The Rema's custom, kept by Ashkenazim and by Sephardim who follow the Ben Ish Ḥai (Baghdad, Morocco, Iraq)." } },
+      notes: { first: "The Shulḥan Arukh's ruling (263:5).", after: "The Rema's custom." } },
     init: { sun: "on", flames: "off", hands: "off" },
     steps: [
       { id: "time", t: "Light before sunset (shki’a). Lighting a little earlier adds a few minutes to Shabbat (tosefet Shabbat).", cap: "Before sunset", src: [s(3, 1), s(3, 2)] },
@@ -91,9 +89,7 @@ const RITES = [
       ["Who", "The wife lights for the household; a man who lives alone lights with the berakha himself.", [s(4, 2)]],
       ["With what", "Olive oil with a wick is best; candles are fine. Two lights is the custom, and some add more.", [s(4, 3)]],
       ["Only electric lights?", "Where there is no flame, electric lights can do, with conditions.", [s(4, 5)]]
-    ],
-    ovadia: { t: "Halacha Yomit, which follows Rav Ovadia Yosef's rulings, says the berakha comes first and then the lighting, as the Shulḥan Arukh rules and as most of the Rishonim held. A woman whose family blesses after lighting may keep her custom. It also says to switch on the electric lights you want before saying the berakha.",
-      links: [["The berakha before lighting", HYPDF(5486)], ["Electric lights before lighting", HY(3056)], ["Lighting as a guest", HY(4096)]] } },
+    ] },
 
   { id: "kiddush", name: "Kiddush", eyebrow: "How to make Kiddush on Friday night", ch: ["01-06"],
     intro: "Kiddush over a full cup of wine, at the table where you will eat, before eating anything.",
@@ -121,9 +117,7 @@ const RITES = [
       ["Not before Kiddush", "From sunset, eat and drink nothing, not even water, until you have heard Kiddush.", [s(6, 9)]],
       ["Where", "Make Kiddush where you are about to eat the meal.", [s(6, 10)]],
       ["The wine", "Wine or grape juice. Which wines are fit for Kiddush.", [s(6, 3), s(6, 4)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, puts a revi’it at 81 ml and has the cup rinsed inside and out. The cup is held in the right hand alone, a tefaḥ above the table; Kiddush is said standing, as the Sephardi custom is, and then one sits and drinks at least most of a revi’it (about 44 ml). The others at the table taste it too.",
-      links: [["Kiddush", HY(3057)]] } },
+    ] },
 
   { id: "meal", name: "Washing and ha-motzi", eyebrow: "Washing the hands and ha-motzi", ch: ["01-07"],
     intro: "Before eating bread, wash the hands from a vessel; then say ha-motzi over two whole loaves.",
@@ -179,9 +173,7 @@ const RITES = [
       ["Not before Havdala", "Once Shabbat is out, don't eat or do melakha until you have made Havdala (saying “barukh ha-mavdil” allows melakha).", [s(8, 8)]],
       ["No wine?", "Which other drinks may be used.", [s(8, 4)]],
       ["How late", "The latest time to make Havdala.", [s(8, 7)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: Sephardim say the berakha that fits the fragrance in hand, not minei vesamim for everything. Strictly, the Shulḥan Arukh does not require you to go looking for fragrance or a flame, but it is better to have both; Rav Ovadia once used a lemon, with ha-noten rei’aḥ tov ba-peirot.",
-      links: [["Berakhot on fragrance", HY(3047)], ["Havdala without fragrance or a flame", HY(4422)]] } },
+    ] },
 
   { id: "melakhot", name: "The 39 melakhot", eyebrow: "The 39 melakhot", ch: ["01-09"], list: true,
     intro: "The Torah forbids melakha on Shabbat. The Sages learned which acts count from the work of building the Mishkan: 39 kinds, listed in the Mishna (Shabbat 7:2). Tap one to see what it covers today.",
@@ -414,9 +406,7 @@ const PESAH = [
       ["When", "At nightfall, the start of the 14th of Nisan. Some activities are not begun shortly before it.", [PS(4, 1), PS(4, 2)]],
       ["The cleaning", "Rooms cleaned for Pesaḥ still need the search; what the cleaning covers.", [PS(4, 8)]],
       ["Travelling", "If you will be away, how to search before you go.", [PS(4, 10)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, has the search by the light of a wax candle, a small flashlight if there is no candle, about twenty minutes after sunset, through every room that ḥametz may have reached, balconies and cars included. The bitul must be said in a language you understand.",
-      links: [["Searching for and renouncing ḥametz", HY(1930)]] } },
+    ] },
 
   { id: "biur", name: "Burning the ḥametz", eyebrow: "How to burn and renounce ḥametz", ch: ["04-05"],
     intro: "On the morning of the 14th, finish eating ḥametz, burn what is left, and renounce all of it, before the time runs out.",
@@ -473,9 +463,7 @@ const PESAH = [
       ["The cups", "A cup of at least a revi’it (75 ml); drink at least most of it.", [PS(16, 8), PS(16, 9)]],
       ["By midnight", "Eat the matza and the maror before midnight, and if you can, the afikoman too.", [PS(16, 31)]],
       ["Hard to eat matza?", "What to do if eating all that matza is hard.", [PS(16, 29)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, puts a kezayit of maror at about 27 g of lettuce, from the part that grew above the ground. For korekh the kezayit of matza is taken from the third matza. One reclines for the matza, korekh, the afikoman and the four cups, and three kezeitim of matza in all are the obligation.",
-      links: [["Maror, korekh, the meal and tzafun", HY(1939)], ["How much matza", HY(1941)], ["Reclining", HY(4711)]] } },
+    ] },
 
   { id: "omer", name: "Counting the Omer", eyebrow: "How to count the Omer", ch: ["05-02"],
     intro: "Forty-nine days from the second night of Pesaḥ to Shavu’ot, counted each night in days and in weeks.",
@@ -495,9 +483,7 @@ const PESAH = [
     before: [
       ["Until when", "Until when you can count, and counting by day.", [ZM(2, 6)]],
       ["Women", "Women and the Omer count.", [ZM(2, 9)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: one who forgot to count at night counts by day without the berakha and goes on counting with the berakha. One who missed a whole day goes on without the berakha. One who is unsure goes on with the berakha.",
-      links: [["Counting the Omer", HY(2486)], ["Unsure whether you counted", HY(1947)]] } }
+    ] }
 ];
 
 const SUKKOT = [
@@ -518,9 +504,7 @@ const SUKKOT = [
       ["Not well, or it rains?", "Who is exempt: one who is ill or uncomfortable in the sukka.", [SK(3, 8), SK(3, 9)]],
       ["Decorations", "Decorations and what hangs under the sekhakh.", [SK(2, 10), SK(2, 15)]],
       ["Sleeping", "Sleeping in the sukka.", [SK(3, 7), SK(3, 10)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, says leishev ba-sukka over a kebeitza of bread, about 54 g; over cake only when one eats a meal's worth. It is said before sitting down. One who sits in the sukka when exempt, as in the rain, does not say it.",
-      links: [["Eating in the sukka", HY(2722)], ["The first night", HY(2720)]] } },
+    ] },
 
   { id: "lulav", name: "The four species", eyebrow: "How to take the lulav", ch: ["13-05"],
     intro: "The lulav, three hadasim and two aravot bundled together, and the etrog beside them, taken and shaken each day of Sukkot but Shabbat.",
@@ -540,9 +524,7 @@ const SUKKOT = [
       ["Kosher species", "What makes each of the four species unfit.", [SK(4, 4), SK(4, 5), SK(4, 8), SK(4, 9), SK(4, 11)]],
       ["Women and children", "Women and children and the four species.", [SK(5, 6)]],
       ["Hoshanot", "Circling with the lulav each day.", [SK(5, 10)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, has the species waved to the four directions and up and down, each time out from the chest and back, and when waving down the lulav is not turned over.",
-      links: [["Some laws of the four species", HY(2723)]] } }
+    ] }
 ];
 
 const AWE = [
@@ -564,9 +546,7 @@ const AWE = [
       ["Shevarim", "Three medium blasts, like sighs.", [YN(4, 11)]],
       ["Teru’a", "Nine short, broken sounds, like sobbing.", [YN(4, 11)]],
       ["When", "By day; on Shabbat the shofar is not blown.", [YN(4, 6), YN(4, 10)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: by the Torah nine blasts would be enough; thirty are blown to remove every doubt. One may not talk between the sets. The mitzva can be fulfilled all day, from sunrise to sunset, and Sephardim say she-heḥeyanu only on the first day, which covers the second.",
-      links: [["Blowing the shofar", HY(2727)], ["Shofar blowing", HY(4816)]] } },
+    ] },
 
   { id: "simanim", name: "The simanim", eyebrow: "The symbolic foods of Rosh Ha-shana", ch: ["15-03"],
     intro: "Foods whose names or nature speak of a good year, each with a short prayer, at the Rosh Ha-shana meal.",
@@ -608,9 +588,7 @@ const AWE = [
       ["Ill, pregnant or nursing?", "Who must eat, and how: small amounts at intervals.", [YN(8, 2), YN(8, 3), YN(8, 5), YN(8, 8)]],
       ["Children", "Children and the fast.", [YN(9, 8)]],
       ["Before the day", "Asking forgiveness, and the annulment of vows.", [YN(5, 5), YN(5, 11)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, has the berakha before lighting; then the leather shoes come off, and only then she-heḥeyanu, since with it the day is taken on. The five deprivations begin before sunset.",
-      links: [["Erev Yom Kippur", HY(5410)], ["Some laws of Yom Kippur", HY(2726)]] } }
+    ] }
 ];
 
 const PURIM = [
@@ -650,9 +628,7 @@ const PURIM = [
       ["Who", "Who must give mishlo’aḥ manot and matanot la-evyonim.", [ZM(16, 6)]],
       ["Drinking", "The mitzva to drink, and its limits.", [ZM(16, 10), ZM(16, 11)]],
       ["Costumes", "Costumes on Purim.", [ZM(16, 16)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: mishlo’aḥ manot is two different foods, or a food and a drink, to one person, who must know who sent them; clothes don't count. Gifts to the poor may be money, and may be given anonymously.",
-      links: [["Mishlo’aḥ manot", HY(1899)], ["Matanot la-evyonim", HY(1900)]] } }
+    ] }
 ];
 
 const YOMTOV = [
@@ -673,9 +649,7 @@ const YOMTOV = [
     before: [
       ["Fire on Yom Tov", "A flame may be moved but not newly made.", [FE(5, 1), FE(5, 3)]],
       ["Havdala", "Havdala at the end of Yom Tov.", [FE(2, 11)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, says the berakha lehadlik ner shel Yom Tov over the lights and prefers she-heḥeyanu not be added when lighting.",
-      links: [["Lighting for Yom Tov", HY(1998)]] } },
+    ] },
 
   { id: "eruv", name: "Eruv tavshilin", eyebrow: "How to make an eruv tavshilin", ch: ["12-08"],
     intro: "When Yom Tov runs into Shabbat, food set aside before Yom Tov lets you cook on Yom Tov for Shabbat.",
@@ -696,9 +670,7 @@ const YOMTOV = [
     nusach: "The declaration is in the siddur in Aramaic; Peninei Halakha gives it in English too.",
     before: [
       ["Forgot?", "The local rabbi's eruv, and what to do without one.", [FE(8, 4), FE(8, 5)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: the custom is bread of about 54 g and a hard-boiled egg, with the berakha and then the declaration; they are kept and eaten on Shabbat. One who forgot may rely on the local rabbi's eruv.",
-      links: [["The eruv tavshilin", HY(2181)]] } }
+    ] }
 ];
 
 /* ---- kashrut ---- */
@@ -780,9 +752,7 @@ const KASHRUT = [
       ["Mistakes", "A spoon in the wrong pot, and what to do.", [KS(25, 11)]],
       ["Sinks and dishwashers", "One sink, two sinks, one dishwasher.", [KS(25, 12)]],
       ["Stoves and ovens", "Stovetops, ovens and microwaves.", [KS(25, 13), KS(25, 14), KS(25, 15)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: wait six full hours, after poultry too; in great need five and a half are enough. After a dish only cooked with meat the wait is the same.",
-      links: [["Waiting six hours", HY(2826)], ["Dairy after poultry", HY(2837)], ["More details", HY(4666)]] } },
+    ] },
 
   { id: "kasher", name: "Kashering utensils", eyebrow: "How to kasher a utensil", ch: ["17-32", "17-33"],
     intro: "As a utensil absorbed, so it expels: what was used cold is rinsed, what cooked is put in boiling water (hagala), what was used in fire is heated in fire (libun).",
@@ -800,9 +770,7 @@ const KASHRUT = [
     before: [
       ["A whole kitchen", "A guide to kashering a kitchen.", [KS(33, 10)]],
       ["Pots in between", "Utensils between hagala and libun.", [KS(33, 8)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef and the Shulḥan Arukh: glass does not absorb, so Sephardim wash glassware well instead of kashering it, and one set of glasses may serve meat and milk.",
-      links: [["Glassware", HY(4336)], ["Glassware and Pyrex", HY(4337)]] } },
+    ] },
 
   { id: "bugs", name: "Checking produce", eyebrow: "How to check produce for insects", ch: ["17-23"],
     intro: "Insects the eye can see are forbidden; produce in which they are common is cleaned and checked before eating.",
@@ -819,9 +787,7 @@ const KASHRUT = [
       ["Fruit", "Fruits that raise a concern.", [KS(23, 13)]],
       ["Corn, strawberries, green onions", "What to do with each.", [KS(23, 12)]],
       ["Flour", "Sifting flour today.", [KS(23, 15), KS(23, 16)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, is stricter about leafy greens: use those grown free of insects, or checked by experts under good supervision. What the naked eye can see is forbidden; what only a microscope shows is not.",
-      links: [["Leafy greens", HY(3378)], ["Seen under a microscope", HY(2850)]] } },
+    ] },
 
   { id: "halla", name: "Separating ḥalla", eyebrow: "How to separate ḥalla", ch: ["17-11"],
     intro: "From a large dough of the five grains, a piece is set apart as ḥalla, the gift once given to the kohen.",
@@ -842,9 +808,7 @@ const KASHRUT = [
     before: [
       ["Which doughs", "Bread, cooked doughs and batters.", [KS(11, 10), KS(11, 11), KS(11, 12)]],
       ["Doughs together", "When doughs and baked goods combine.", [KS(11, 7)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: separate with a berakha from 1,560 grams of flour, the Rambam's measure. Only the flour counts, not the other ingredients.",
-      links: [["How much flour", HY(6434)]] } },
+    ] },
 
   { id: "terumot", name: "Terumot and ma’asrot", eyebrow: "How to separate terumot and ma’asrot", ch: ["17-10"],
     intro: "Produce grown in the Land of Israel is not eaten until terumot and ma’asrot are separated from it.",
@@ -885,9 +849,7 @@ const KASHRUT = [
       ["Children and non-Jews", "Who may immerse.", [KS(31, 5)]],
       ["Electrical appliances", "Kettles, toasters and the like.", [KS(31, 10)]],
       ["Disposable", "Foil pans and disposables.", [KS(31, 9)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: earthenware glazed with glass on both sides, as china and many ceramic mugs are, is immersed with a berakha; glazed inside only, without one. Glass is immersed by rabbinic law, so in a doubt one may be lenient.",
-      links: [["Immersing vessels", HY(2868)], ["Which vessels", HY(2869)]] } },
+    ] },
 
   { id: "salting", name: "Salting meat", eyebrow: "How to salt meat", ch: ["17-22"],
     intro: "Blood is drawn from meat by salting: rinse, salt, rinse.",
@@ -977,9 +939,7 @@ const SHAVUOT = [
     before: [
       ["The days after", "The six days following Shavu’ot.", [FE(13, 15)]],
       ["Decorating the synagogue", "Greenery and flowers.", [FE(13, 13)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: there is no need to stand for the Ten Commandments, and Rav Ovadia himself stayed seated.",
-      links: [["The night of Shavu’ot", HY(2536)], ["More on the night", HY(2538)], ["And the day", HY(2540)], ["Standing for the reading", HY(4451)]] } }
+    ] }
 ];
 
 const FASTS = [
@@ -1016,9 +976,7 @@ const FASTS = [
       ["The Three Weeks", "Their customs.", [ZM(8, 1)]],
       ["Pregnant, nursing and sick", "Who is exempt.", [ZM(10, 3), ZM(10, 4)]],
       ["Torah study", "What may be studied.", [ZM(10, 10)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: the five afflictions begin at sunset on the eve; shoes of imitation leather may be worn, as they are too common to raise suspicion.",
-      links: [["Laws of Tish’a B’Av", HY(2668)], ["Leather shoes", HY(5363)], ["The tenth of Av", HY(2092)]] } }
+    ] }
 ];
 
 const TUBISHVAT = [
@@ -1040,9 +998,7 @@ const TUBISHVAT = [
     before: [
       ["Peels and seeds", "Unripe fruit, juice, cooked fruit.", [BR(8, 5), BR(8, 14), BR(8, 15)]],
       ["Same berakha, different fruit", "Precedence among identical berakhot.", [BR(9, 9)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef, sets out the same order of precedence, and the customs of the day.",
-      links: [["Precedence of berakhot", HY(2884)], ["More on precedence", HY(2893)], ["Tu bi-Shvat customs", HY(1804)]] } }
+    ] }
 ];
 
 const HODESH = [
@@ -1059,9 +1015,7 @@ const HODESH = [
     before: [
       ["Women's custom", "Refraining from work.", [ZM(1, 7)]],
       ["Yom Kippur Katan", "The eve of Rosh Ḥodesh.", [ZM(1, 9)]]
-    ],
-    ovadia: { t: "Halacha Yomit, following Rav Ovadia Yosef: Sephardim say Hallel on Rosh Ḥodesh without a berakha.",
-      links: [["Hallel on Rosh Ḥodesh", HY(2336)], ["Forgot Ya’aleh ve-yavo", HY(3146)]] } },
+    ] },
 
   { id: "levana", name: "Blessing the moon", eyebrow: "How to bless the new moon", ch: ["05-01"],
     intro: "Birkat ha-levana: once a month, standing under the new moon.",
@@ -1133,7 +1087,6 @@ function html(c) {
     return `<div class="lc-b">${num}<p class="lc-he" lang="he" dir="rtl">${esc(b.he)}</p>${b.tl ? `<p class="lc-tl"><i>${esc(R(b.tl))}</i></p>` : ""}<p class="lc-tr">${esc(R(b.tr))}</p>${b.src ? `<span class="lc-srcs">${srcs(b.src)}</span>` : ""}</div>`;
   }).join("");
   const st = c.animate ? Object.assign({}, r.init || {}) : lastState(r, custom);
-  const ov = r.ovadia ? `<div class="lc-ovadia"><h3>Rav Ovadia Yosef</h3><p>${esc(R(r.ovadia.t))}</p><div class="lc-hy">${r.ovadia.links.map(([l, u]) => `<a class="tool" href="${u}" target="_blank" rel="noopener">${c.ext}<span>${esc(R(l))}</span></a>`).join("")}</div></div>` : "";
   return `<section class="panel lightcard guidecard" data-gid="${c.gid}" data-rite="${r.id}" data-custom="${custom || ""}">
     ${head}${notEn}
     <div class="lc-art tint gd-art" style="${c.style}" role="img" aria-label="${esc(R(r.intro))}">${ART[r.id] ? ART[r.id](st) : ""}</div>
@@ -1143,7 +1096,7 @@ function html(c) {
     <ol class="lc-steps gd-steps">${stepLis}</ol>
     ${bless ? `<div class="lc-bless"><h3>${r.bless.length > 1 ? "The berakhot" : "The berakha"}</h3>${bless}${r.nusach ? `<p class="lc-note">${esc(R(r.nusach))}</p>` : ""}</div>` : ""}
     ${r.before ? `<details class="lc-before"${c.fold ? "" : " open"}><summary>Before you start</summary><dl>${r.before.map(([h, t, src]) => `<div><dt>${esc(R(h))}</dt><dd>${esc(R(t))} <span class="lc-srcs">${srcs(src)}</span></dd></div>`).join("")}</dl></details>` : ""}
-    ${ov}
+
     ${steps.some(x => x.mark) ? `<p class="lc-foot">${esc(MARK)}</p>` : ""}
     <p class="lc-foot">${esc(FOOT)}</p>
   </section>`;

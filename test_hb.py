@@ -1,0 +1,115 @@
+"""Har Bracha's conditions (8 Dec 2026), as the app ships by default (window.PEARLS_HB not set):
+1. credit and a link back to the matching ph.yhb.org.il page wherever their text or recordings appear;
+2. their text exactly as published (no respelling, no ĥ shown as ḥ, no footnote mending, Zemanim from their site),
+   and none of our own halakhic content (guides, How to light);
+3. printing limited to a section or a few sections, and one chapter's recordings kept on the device at a time.
+Offline, with a stand-in for the Android bridge. Must end "har bracha: N/N"."""
+import json, os, re
+from playwright.sync_api import sync_playwright
+
+here = os.path.dirname(os.path.abspath(__file__))
+url = "file://" + os.path.join(here, "www", "index.html")
+ok, fails, errors = 0, [], []
+def check(cond, name, info=""):
+    global ok
+    if cond: ok += 1
+    else: fails.append(name); print("FAIL:", name, info)
+
+src_0103 = json.load(open(os.path.join(here, "src", "en", "01-03.json")))
+het_word = re.search(r"\w*ĥ\w*", src_0103[0]["content"]["rendered"]).group()   # a word Har Bracha spells with ĥ
+
+MOCK = """(() => {
+  const S = { files: {}, active: {}, text: {} }; window.__mock = S; window.__removed = [];
+  window.PearlsNative = {
+    info: () => JSON.stringify({ ok: true, dir: "file:///dl/", free: 5e9, online: true, metered: false }),
+    enqueue(json) { let n = 0; for (const j of JSON.parse(json)) { if (S.files[j.name]) continue; S.files[j.name] = 2e6; n++; } return n; },
+    status: () => JSON.stringify({ active: [], finished: [], failed: [] }),
+    list: () => JSON.stringify(Object.entries(S.files).map(([n, s]) => ({ n, s }))),
+    remove(json) { let k = 0; for (const n of JSON.parse(json)) { if (S.files[n]) { delete S.files[n]; k++; } window.__removed.push(n); } return k; },
+    cancelAll() {}, readText: k => S.text[k] || null, writeText(k, v) { S.text[k] = v; return true; },
+    textList: () => "[]", clearText: () => 0, setBars() {}, mediaState() {}
+  };
+})();"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
+    def page(native=False):
+        pg = b.new_page(viewport={"width": 390, "height": 844})
+        if native: pg.add_init_script(MOCK)
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
+        pg.goto(url); pg.wait_for_timeout(300)
+        if pg.query_selector("#onbGo"):
+            for tag in ["shabbat", "kiddush"]: pg.click(f'#onbChips [data-tag="{tag}"]')
+            pg.click("#onbGo"); pg.wait_for_timeout(300)
+        return pg
+    def go(pg, h): pg.evaluate(f"location.hash = '{h}'"); pg.wait_for_timeout(500)
+
+    pg = page()
+    hb = pg.evaluate("window.PEARLS_HB")
+    check(hb == {"asPublished": True, "spelling": False, "ownHalakha": False, "print": "limited", "downloads": "one"}, "the defaults are Har Bracha's terms", hb)
+
+    # 1 + 2: an official chapter, as published, credited and linked
+    go(pg, "#ch-01-03")
+    txt = pg.inner_text("#view")
+    check(het_word in txt, f"official text keeps Har Bracha's ĥ ({het_word})")
+    check(het_word.replace("ĥ", "ḥ") not in txt, "ĥ is not shown as ḥ")
+    check(src_0103[0]["title"]["rendered"].split(". ", 1)[-1] in txt, "section title as published")
+    cr = pg.query_selector("#view .phcredit a")
+    check(cr is not None and cr.get_attribute("href") == "https://ph.yhb.org.il/en/01-03-01/", "chapter credit links to its page on ph.yhb.org.il",
+          cr and cr.get_attribute("href"))
+    credit = pg.inner_text("#view .phcredit") if cr else ""
+    check("Rabbi Eliezer Melamed" in credit and "Yeshivat Har Bracha" in credit and "Peninei Halakha" in credit, "the credit names the book, the author and the yeshiva")
+    secl = pg.eval_on_selector_all("#view a.tool[href*='ph.yhb.org.il']", "l => l.map(a => a.getAttribute('href'))")
+    check(len(secl) >= 2 and "https://ph.yhb.org.il/en/01-03-02/" in secl, "every section links to its own page", secl[:3])
+    foot = pg.inner_text("#view .foot") if pg.query_selector("#view .foot") else ""
+    check("CC BY 4.0" in foot and "ph.yhb.org.il/en/01-03" in foot, "the chapter foot has the licence and the link", foot[:160])
+    check(not pg.query_selector("#view [data-act='spelling']") and "Neo-Classic" not in txt, "no spelling chip on an official chapter")
+    go(pg, "#spelling")
+    check("Neo-Classic" not in pg.inner_text("#view"), "the spelling page is off")
+
+    # Zemanim from ph.yhb.org.il, not Sefaria
+    go(pg, "#ch-05-01")
+    z = pg.inner_text("#view")
+    check("Sefaria" not in pg.inner_text("#view .foot") and "ph.yhb.org.il/en/05-01" in pg.inner_text("#view .foot"), "Zemanim names ph.yhb.org.il, not Sefaria")
+    check("Ĥodesh" in z or "Chodesh" in z, "Zemanim shows Har Bracha's own text (their spelling)")
+
+    # 2: none of our own halakhic content
+    go(pg, "")
+    check(not pg.query_selector("#view .guideshelf, #view .lightcard"), "no guides or How to light on Home")
+    for h in ("#guides", "#light", "#guide-shabbat-kiddush"):
+        go(pg, h)
+        check(not pg.query_selector("#view .lc-step, #view .lightcard, #view .guidecard"), f"{h} shows nothing of ours")
+    go(pg, "#settings")
+    gs = pg.query_selector("#view [data-guides]")
+    check(gs is None or not gs.is_visible(), "no guides switch in Settings")
+    check(pg.evaluate("document.body.innerHTML.includes('halachayomit')") is False, "no Halacha Yomit link anywhere on the page")
+
+    # 3: printing
+    specs = pg.evaluate("PEARLS.printSpecs('ch', '01-03', 2).map(s => [s.key, s.secs && s.secs['01-03']])")
+    check([s[0] for s in specs] == ["s1", "s2", "s3"] and specs[2][1] == [2, 3, 4], "print offers this section or a few from it", specs)
+    check(pg.evaluate("PEARLS.printSpecs('vol', '01').length") == 0 and pg.evaluate("PEARLS.printSpecs('pl', 'x').length") == 0, "no whole book or playlist printing")
+    doc = pg.evaluate("PEARLS.printGather({ ids: ['01-03'], title: 'x' }, { lang: 'en' }).then(d => d ? (d.chapters || d.parts || []).length : 0)")
+    check(not doc, "a whole chapter is not printed", doc)
+    sh = pg.evaluate("PEARLS.shabbatSpec()")
+    check(all(sh["secs"].get(i) for i in sh["ids"]), "the Shabbat printout holds sections, never whole chapters", sh)
+
+    # 3: downloads, one chapter at a time
+    pg = page(native=True)
+    check(pg.evaluate("PEARLS.downloadTrack(PEARLS.BYID['01-01'], { auto: true })") is False, "no smart (automatic) downloads")
+    pg.evaluate("PEARLS.downloadTrack(PEARLS.BYID['01-01'])")
+    check(list(pg.evaluate("Object.keys(PEARLS.DL.idx)")) == ["01-01"], "a chapter can be kept for offline")
+    pg.evaluate("PEARLS.downloadTrack(PEARLS.BYID['01-02'])"); pg.wait_for_timeout(200)
+    idx = pg.evaluate("Object.keys(PEARLS.DL.idx)")
+    files = pg.evaluate("Object.keys(__mock.files)")
+    check(idx == ["01-02"], "downloading another chapter replaces it", idx)
+    check(files and all(f.startswith("01-02-") for f in files), "the previous chapter's files are removed", files[:3])
+    go(pg, "#downloads")
+    d = pg.inner_text("#view")
+    check("listening offline" in d.lower() and "smart downloads" not in d.lower() and "shop.yhb.org.il" in pg.inner_html("#view"), "Downloads explains the one-chapter rule and links the shop")
+
+    b.close()
+
+if errors: print("errors:", errors[:5])
+total = ok + len(fails)
+print(f"har bracha: {ok}/{total}" + ("" if not errors else " (page errors)"))

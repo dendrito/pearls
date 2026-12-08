@@ -4,6 +4,14 @@
 // Plain words for readers; no names of tools or people who built it. Text from Peninei Halakha stays credited to
 // Rabbi Melamed and Yeshivat Har Bracha. (A weekly content update can append to this file; nothing else needs to change.)
 window.PEARLS_UPDATES = [
+  { date: "2026-12-08", title: "Following Yeshivat Har Bracha's guidance",
+    items: [
+      "Every chapter, section and recording now credits Peninei Halakha, Rabbi Eliezer Melamed and Yeshivat Har Bracha, with a link to the same page on their website.",
+      "Their English text is shown exactly as they publish it, Zemanim included. The spelling options are gone.",
+      "Print is for a section or a few sections at a time, and one chapter's recordings can be kept for listening offline. The full books are on Har Bracha's shop.",
+      "The how-to guides are put away for now.",
+      "AI translations cite sources exactly as the Hebrew does, and give \"Maran\" as the Hebrew does."
+    ] },
   { date: "2026-12-08", title: "Pearls is open to everyone (beta)",
     items: [
       "With the blessing of Yeshivat Har Bracha, Pearls no longer asks for a password. Anyone can read and listen.",
