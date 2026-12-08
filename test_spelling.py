@@ -8,6 +8,7 @@ def check(name, cond, info=""):
     global ok, n; n += 1; ok += bool(cond); print(("PASS " if cond else "FAIL ") + name, "" if cond else info)
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 390, "height": 844})
+    pg.add_init_script("window.PEARLS_HB = {asPublished:false, spelling:true};")   # this suite tests the switch turned on; test_hb.py tests the defaults
     pg.route("https://**", lambda r: r.abort()); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(500)
     E = lambda js: pg.evaluate(js)

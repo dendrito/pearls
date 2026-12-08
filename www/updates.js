@@ -11,6 +11,14 @@ window.PEARLS_UPDATES = [
       "New in Spanish, in Har Bracha's own translation: Shabbat 1–30; Prayer 1–26; Laws of Women's Prayer 1–4 and 6–24; Laws of Pesah 1–16; Zemanim 1–17; Laws of the Festivals 1–13; Sukkot 1–8; Simḥat Ha-bayit U-virkhato 1–9; Laws of the Days of Awe 1–10.",
       "New in French, in Har Bracha's own translation: Shabbat 1–30; Prayer 1 and 3–26; Laws of Women's Prayer 1–24; Laws of Pesah 1–16; Zemanim 1–17; Laws of the Festivals 1–13; Sukkot 1–8; Simḥat Ha-bayit U-virkhato 1–9; Laws of the Days of Awe 1–10."
     ] },
+  { date: "2026-12-08", title: "Following Yeshivat Har Bracha's guidance",
+    items: [
+      "Every chapter, section and recording now credits Peninei Halakha, Rabbi Eliezer Melamed and Yeshivat Har Bracha, with a link to the same page on their website.",
+      "Their English text is shown exactly as they publish it, Zemanim included. The spelling options are gone.",
+      "Print is for a section or a few sections at a time, and one chapter's recordings can be kept for listening offline. The full books are on Har Bracha's shop.",
+      "The how-to guides are put away for now.",
+      "AI translations cite sources exactly as the Hebrew does, and name Rav Kook as Har Bracha's own translations do."
+    ] },
   { date: "2026-12-08", title: "Pearls is open to everyone (beta)",
     items: [
       "With the blessing of Yeshivat Har Bracha, Pearls no longer asks for a password. Anyone can read and listen.",

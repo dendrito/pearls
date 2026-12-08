@@ -51,8 +51,8 @@ quotation inside a quotation. The apostrophe is **’** (D’s, Ya’akov), neve
 Keep the English house forms of `TRANSLATE.md` (SA OḤ 163:2, MB, Rema, Berakhot 49a, Rambam, Hilkhot Berakhot 3:2,
 Yabi'a Omer, Peninei Halakha 3:4). They are references, not prose, and the app links them; do not hispanise them.
 A number after a Peninei Halakha chapter (and section) is a footnote: "Kashrut 7:6, nota 5", never "7:6:5". When the
-Hebrew cites a place that plainly does not hold what it quotes, follow `TRANSLATE.md` (Sources and citations): the
-verified place, the same in every language, listed in `work/corrections/for-har-bracha.md`; otherwise the Hebrew's numbers with [?].
+Hebrew cites a place that plainly does not hold what it quotes, follow `TRANSLATE.md` (Sources and citations):
+keep the Hebrew's numbers and list the slip in `work/corrections/for-har-bracha.md`.
 The series name is always **Peninei Halakha**, in prose and in citations, never "Peninei Halajá" or "Pninei Halajá".
 
 ## Numbers and measures
@@ -81,11 +81,7 @@ change are in `docs/translation-rules-audit.md`.
 - God: **D’s** (never "Dios"); **HaShem** in prose and in translated verses (see The Divine Name).
 - A Name in transliteration is written hyphenated or with k: **Ad-onai**, **Elokim**, **Elokeinu** (never Adonai, Elohim).
 - Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **hefsek tahará**, **Shehejeianu** (as Har Bracha; never Shehejeyanu).
-- **Never a bare "Maran"** (Curió, 8 Dec 2026), nor a bare "nuestro maestro el rav": always say whom it means, decided from the Hebrew.
-  - In Peninei Halakha מרן / מרן הרב is almost always Rav Kook, even where the Hebrew writes only מרן הרב: **nuestro maestro el rav Kook** or **Maran HaRav Kook**.
-  - Where it means Rav Yosef Karo: **Maran, el Shulján Aruj** (or **Maran Rabí Yosef Karo**, **Maran, el Beit Yosef** when the Beit Yosef is meant). In Rav Ovadia's school a bare "Maran" means the Shulján Aruj.
-  - Where it means someone else, name him, in brackets inside a quotation: Rav Yitzḥak Yosef's «מרן אאמו"ר» is **nuestro maestro, mi señor padre [el Rav Ovadiá Yosef]**.
-  - מר"ן can also be מ + ר"ן, "from the Ran": «וכן עולה מר"ן» beside the Rema 282:1 is **y así se desprende del Ran** (Rabenu Nisim). Read the context before writing Maran.
+- **Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write. מרן הרב קוק and a bare מרן הרב are **nuestro maestro el Rav Kuk**, as Har Bracha's Spanish writes it (Kuk, not Kook). A bare מרן is **Maran**; no name in brackets. מר"ן can be מ + ר"ן, "from the Ran": «וכן עולה מר"ן» beside the Rema 282:1 is **y así se desprende del Ran**.
 
 ## Terms Har Bracha translates (Curió, 22 Nov 2026: "fully, terms too"; measured against their Spanish edition)
 - מצוה → **precepto** (masculine: el precepto, este precepto, los 613 preceptos). Keep **mitzvá** only in fixed Hebrew

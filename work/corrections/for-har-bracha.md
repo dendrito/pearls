@@ -5,8 +5,9 @@ Reader reports on Har Bracha's own text (English, Spanish, French, Hebrew), appr
 ## Source references in the Hebrew that point to the wrong place (found 30 Nov 2026)
 
 Found while checking the footnotes of our AI translations against the Hebrew (full audit of 29 Nov 2026). In each case
-the Hebrew quotes words that are not at the place it cites, and the right place was opened on Sefaria. Our translations
-cite the right place; the Hebrew on ph.yhb.org.il is unchanged. Numbering is the usual one (Sefaria, Koren).
+the Hebrew quotes words that are not at the place it cites, and the right place was opened on Sefaria. Since 8 Dec 2026
+our translations cite these exactly as the Hebrew does (Har Bracha asked for faithful translation); the right place is
+given here so they can correct it. Numbering is the usual one (Sefaria, Koren).
 
 - **06-03 §13** and **16-05 §2**: (בראשית ט, יח) for "בַּיּוֹם הַהוּא כָּרַת ה' אֶת אַבְרָם בְּרִית… מִנְּהַר מִצְרַיִם" → **בראשית טו, יח** (Gen 15:18).
 - **08-01 §10**: (משלי כה, כו) for "כִּי יְחַנֵּן קוֹלוֹ אַל תַּאֲמֶן בּוֹ" → **משלי כו, כה** (Prov 26:25).
@@ -30,8 +31,20 @@ one verse. Peninei Halakha's other chapters use the usual numbering for the same
 times in Family 1; "לא תעשון אתי" as כ, כ in 20-03 §4 and 20-15 §10; "לא יהיה לך" as כ, ג in 20-03), so these few look
 like slips rather than a convention.
 
-**One place we could not settle**, kept as written with [?] in our translations:
+**One place we could not settle**, kept as written in our translations:
 
 - **11-05 §23**: (ירושלמי מו"ק י, ז) for the seven days of celebration being instituted by Moshe Rabbenu. Mo'ed Katan has
   three chapters, so "י, ז" cannot be right as printed. Yerushalmi Mo'ed Katan 1:7 does not have these words; Yerushalmi
   Ketubot 1:1 does ("משה התקין לישראל שבעת ימי המשתה"). Probably Ketubot 1:1, but that is for Har Bracha to confirm.
+
+## Footnote links on ph.yhb.org.il that do not work (found Nov 2026)
+
+Pearls used to mend these on screen; since 8 Dec 2026 it shows the notes exactly as the site has them, so they are
+listed here instead.
+
+- **English Shabbat 11 (01-11)**: notes **11** and **21** appear twice, an older copy beside the current one. The older
+  copy's link goes nowhere.
+- **English Shabbat 11:11 and 11:18**: the previous section's last note is copied again at the start of the section's
+  notes, with no marker for it in the section.
+- **Spanish Kashrut 32 and 33**: markers and notes are paired by `name=` on one side and `id=` on the other, so the
+  links between a marker and its note do not work in every browser.

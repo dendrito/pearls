@@ -1,4 +1,7 @@
-"""Zemanim's English from Sefaria, into src/en/05-CC.json in the same shape fetch_en_text.py writes (WordPress posts).
+"""NOT USED since 8 Dec 2026: Har Bracha asked that Pearls show their text as published on ph.yhb.org.il, so Zemanim's
+English comes from their site like every other volume (fetch_en_text.py). Kept for reference only; do not run it.
+
+Zemanim's English from Sefaria, into src/en/05-CC.json in the same shape fetch_en_text.py writes (WordPress posts).
 
 Why Sefaria for this one volume: chapters 1-10 on ph.yhb.org.il/en are still the 2010 translation (Chodesh, Tish'a B'Av,
 lower-case "sa 390:5"), while Sefaria holds Har Bracha's later edit of the whole volume in the house style the other

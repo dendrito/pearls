@@ -4,9 +4,10 @@ here = os.path.dirname(os.path.abspath(__file__))
 cat = json.load(open(os.path.join(here, "catalog_en.json")))
 order = ["01", "02", "03", "04", "05", "12", "13", "14", "15"]
 vols = sorted(cat["volumes"], key=lambda v: order.index(v["book"]) if v["book"] in order else 99)
-# Titles show ḥ for ח, never ĥ: the site spells it ĥ in three volumes and ḥ in the rest (spelling review, 1 Dec 2026).
-# ĥ only ever stands for ח, so this cannot change a word; catalog_en.json keeps the titles as published.
-het = lambda s: s.replace("ĥ", "ḥ").replace("Ĥ", "Ḥ") if isinstance(s, str) else s
+# Titles stay as Har Bracha publishes them, ĥ included (their condition, 8 Dec 2026: the official text as published).
+# The app shows ĥ as ḥ only if HB.asPublished is turned off (www/app.js); set AS_PUBLISHED = False to bake that in here.
+AS_PUBLISHED = True
+het = (lambda s: s) if AS_PUBLISHED else (lambda s: s.replace("ĥ", "ḥ").replace("Ĥ", "Ḥ") if isinstance(s, str) else s)
 for v in vols:
     v["title"] = v["title"].split("–")[-1].strip()
     v["title"] = het({"Shabbat": "Laws of Shabbat", "Prayer": "Laws of Prayer", "Zemanim": "Zemanim", "Sukkot": "Laws of Sukkot"}.get(v["title"], v["title"]))

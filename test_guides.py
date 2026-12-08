@@ -17,6 +17,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
     def page(motion="no-preference"):
         pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1, reduced_motion=motion)
+        pg.add_init_script("window.PEARLS_HB = {ownHalakha:true};")   # this suite tests the switch turned on; test_hb.py tests the defaults
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.on("console", lambda m: m.type == "error" and "net::" not in m.text and "Failed to load resource" not in m.text and errors.append(m.text))
         pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
@@ -48,7 +49,7 @@ with sync_playwright() as p:
       [window.PH_CATALOG, window.PH_CATALOG_HE].forEach(c => ((c || {}).volumes || []).forEach(v => v.chapters.forEach(ch => { BYID[v.book + '-' + String(ch.n).padStart(2, '0')] = ch; })));
       const chk = (l, where) => (l || []).forEach(([id, sec]) => { const t = BYID[id]; if (!t || !(sec >= 1 && sec <= t.sectionTitles.length)) out.push(where + ' ' + id + ':' + sec); });
       G.GUIDES.forEach(gd => gd.rites.forEach(r => { chk(r.src, r.id); (r.steps || []).forEach(x => chk(x.src, r.id + '/' + x.id));
-        (r.bless || []).forEach(x => chk(x.src, r.id + ' berakha')); (r.before || []).forEach(x => chk(x[2], r.id + ' before')); }));
+        (r.before || []).forEach(x => chk(x[2], r.id + ' before')); }));
       G.MEL.forEach(([g, l]) => l.forEach(m => chk(m[4], m[0]))); return out; }""")
     check(bad == [], f"every section link is a real section ({bad})")
 
@@ -57,7 +58,7 @@ with sync_playwright() as p:
     card = ".guidecard"
     check(pg.query_selector(f"{card}[data-rite='candles']") is not None and pg.query_selector(".gd-tabs a.chip.on[href='#guide-shabbat-candles']") is not None, "the lights page, its tab marked")
     steps = lambda: pg.eval_on_selector_all(".gd-steps li", "l=>l.map(e=>e.dataset.step).join()")
-    check(steps() == "time,place,bless,light,pray", f"berakha first by default (Shulḥan Arukh, Rav Ovadia) ({steps()})")
+    check(steps() == "time,place,bless,light,pray", f"berakha first by default ({steps()})")
     seen = []
     for _ in range(64):
         st = pg.eval_on_selector_all(".gd-steps li.now", "l=>l.map(e=>e.dataset.step).join()")
@@ -71,17 +72,16 @@ with sync_playwright() as p:
     check(pg.eval_on_selector(".gd-art [data-k='hands']", "e=>e.dataset.s") == "on" and pg.eval_on_selector(".gd-steps li.now", "e=>e.dataset.step") == "cover",
           "tapping a step shows it: hands over the eyes")
     check("Cover your eyes" in pg.inner_text(".guidecard .lc-cap"), "and its caption")
-    bl = pg.eval_on_selector_all(".guidecard .lc-b", "l=>l.map(b=>!!b.querySelector('.lc-he[lang=he]') && !!b.querySelector('.lc-tl') && !!b.querySelector('.lc-tr'))")
-    check(bl == [True], "the berakha: Hebrew, transliteration, translation")
-    check("לְהַדְלִיק נֵר שֶׁל שַׁבָּת" in pg.inner_text(".guidecard .lc-he") and "Adonai" in pg.inner_text(".guidecard .lc-tl"), "lehadlik ner shel Shabbat, Adonai in the transliteration")
-    check(pg.query_selector(".lc-ovadia a[href*='halachayomit.co.il']") is not None, "Rav Ovadia note links Halacha Yomit")
+    check(pg.query_selector(".guidecard .lc-b, .guidecard .lc-he, .guidecard .lc-bless") is None, "no berakha texts from a siddur (trimmed 8 Dec 2026)")
+    check("lehadlik ner shel Shabbat" in pg.inner_text(".gd-steps") and pg.query_selector(".gd-steps li[data-step='cover'] .lc-src[data-id='01-04'][data-sec='4']") is not None, "the step names the berakha and links Shabbat 4:4")
+    check(pg.query_selector(".lc-ovadia, a[href*='halachayomit.co.il']") is None, "no Rav Ovadia / Halacha Yomit note (removed 8 Dec 2026)")
     check(wide(pg), "no overflow on the lights page")
     pg.screenshot(path=os.path.join(shots, "guide-candles.png"), full_page=True)
 
     # Kiddush, washing, Havdala: the berakhot and the drawings
     go(pg, "#guide-shabbat-kiddush")
-    he = pg.eval_on_selector_all(".lc-b .lc-he", "l=>l.map(e=>e.textContent)")
-    check(len(he) == 4 and "וַיְכֻלּוּ" in he[0] and "הַגֶּפֶן" in he[2] and "מְקַדֵּשׁ הַשַּׁבָּת" in he[3], "Kiddush: Va-yekhulu, savri, ha-gefen, mekaddesh ha-Shabbat")
+    txt = pg.inner_text(".guidecard")
+    check("Sephardi" not in txt and "Ashkenaz" not in txt and "Savri" not in txt and pg.query_selector(".lc-he") is None, "Kiddush: no Sephardi/Ashkenazi notes, no siddur texts")
     pg.click('.gd-steps li[data-step="lift"] .gd-n'); pg.wait_for_timeout(100)
     check(pg.eval_on_selector(".gd-art [data-k='cup']", "e=>e.dataset.s") == "up" and pg.eval_on_selector(".gd-art [data-k='wine']", "e=>e.dataset.s") == "on", "Kiddush: the full cup lifted")
     check(wide(pg), "no overflow on Kiddush")
@@ -91,7 +91,7 @@ with sync_playwright() as p:
     pg.click('.gd-steps li[data-step="wash"] .gd-n'); pg.wait_for_timeout(100)
     check(pg.eval_on_selector(".gd-art [data-k='natla']", "e=>e.dataset.s") == "tilt", "washing: the cup pours")
     go(pg, "#guide-shabbat-havdala")
-    check(pg.eval_on_selector_all(".lc-b", "l=>l.length") == 4 and pg.eval_on_selector_all(".gd-alt", "l=>l.length") == 4, "Havdala: four berakhot, four fragrance wordings")
+    check(pg.eval_on_selector_all(".lc-b, .gd-alt", "l=>l.length") == 0 and "berakha on fragrance" in pg.inner_text(".gd-steps"), "Havdala: the berakhot named in the steps, no siddur texts")
     check(pg.eval_on_selector_all(".gd-steps li", "l=>l.map(e=>e.dataset.step).join()") == "fill,light,verses,gafen,spice,fire,mavdil,drink", "Havdala: the order")
     pg.screenshot(path=os.path.join(shots, "guide-havdala.png"), full_page=True)
 
@@ -118,8 +118,8 @@ with sync_playwright() as p:
     for gid, rid, ns, nb in rites:
         go(pg, f"#guide-{gid}-{rid}")
         if not (pg.query_selector(f".guidecard[data-rite='{rid}'] .gd-art svg") and len(pg.query_selector_all(".gd-steps li")) == ns
-                and len(pg.query_selector_all(".lc-b")) == nb and wide(pg)): badpage.append(rid)
-    check(len(rites) == 26 and badpage == [], f"twenty-six festival, fast, month and kashrut pages, each with its drawing, steps and berakhot, no overflow ({badpage})")
+                and len(pg.query_selector_all(".lc-b")) == nb == 0 and "Sephardi" not in pg.inner_text(".guidecard") and wide(pg)): badpage.append(rid)
+    check(len(rites) == 26 and badpage == [], f"twenty-six festival, fast, month and kashrut pages, each with its drawing and steps, no siddur texts or Sephardi notes, no overflow ({badpage})")
     go(pg, "#guide-pesah-seder")
     check(pg.eval_on_selector_all(".gd-steps li", "l=>l.map(e=>e.dataset.step).join()") == "kadesh,urhatz,karpas,yahatz,magid,rahtza,matza,maror,korekh,shulhan,tzafun,barekh,hallel,nirtza", "the Seder: Kadesh to Nirtza")
     pg.screenshot(path=os.path.join(shots, "guide-seder.png"), full_page=True)
@@ -133,32 +133,32 @@ with sync_playwright() as p:
     pg.click('.gd-steps li[data-step="tarat"] .gd-n'); pg.wait_for_timeout(100)
     check(pg.eval_on_selector(".gd-art [data-k='tr']", "e=>getComputedStyle(e).animationName") == "gd-go" and pg.eval_on_selector(".gd-art [data-k='sh']", "e=>e.dataset.s") == "dim",
           "shofar: tarat sounds teki'a and teru'a, shevarim dimmed")
-    check("לִשְׁמֹעַ קוֹל שׁוֹפָר" in pg.inner_text(".guidecard"), "shofar: lishmoa kol shofar")
+    check("lishmo’a kol shofar" in pg.inner_text(".gd-steps"), "shofar: the step names lishmo’a kol shofar")
     pg.screenshot(path=os.path.join(shots, "guide-shofar.png"), full_page=True)
     go(pg, "#guide-purim-megilla")
-    check(pg.eval_on_selector_all(".lc-b", "l=>l.length") == 3, "Megilla: three berakhot")
+    check("three berakhot" in pg.inner_text(".gd-steps") and pg.query_selector(".lc-b") is None, "Megilla: the three berakhot named in the steps")
     go(pg, "#guide-kashrut-meatmilk")
     pg.click('.gd-steps li[data-step="wait"] .gd-n'); pg.wait_for_timeout(100)
     check(pg.eval_on_selector(".gd-art [data-k='clock']", "e=>e.dataset.s") == "on" and "Six hours" in pg.inner_text(".guidecard .lc-cap"), "meat and milk: the six hours")
-    check(pg.query_selector(".lc-ovadia a[href*='2826']") is not None, "meat and milk: Rav Ovadia's six full hours, linked")
+    check(pg.query_selector(".lc-ovadia") is None, "meat and milk: no Rav Ovadia note")
     go(pg, "#guide-kashrut-tevila")
     pg.click('.gd-steps li[data-step="dip"] .gd-n'); pg.wait_for_timeout(100)
-    check(pg.eval_on_selector(".gd-art [data-k='pot']", "e=>e.dataset.s") == "dip" and "טְבִילַת כֵּלִים" in pg.inner_text(".guidecard"), "tevilat kelim: into the mikveh, al tevilat kelim")
+    check(pg.eval_on_selector(".gd-art [data-k='pot']", "e=>e.dataset.s") == "dip" and "al tevilat kelim" in pg.inner_text(".gd-steps"), "tevilat kelim: into the mikveh, al tevilat kelim")
     pg.screenshot(path=os.path.join(shots, "guide-tevila.png"), full_page=True)
     go(pg, "#guide-kashrut-halla")
-    check("לְהַפְרִישׁ חַלָּה תְּרוּמָה" in pg.inner_text(".guidecard") and pg.query_selector(".lc-src[data-id='17-11'][data-sec='6']") is not None, "ḥalla: the Edot Ha-mizraḥ berakha and the measure")
+    check("Edot" not in pg.inner_text(".guidecard") and pg.query_selector(".lc-src[data-id='17-11'][data-sec='6']") is not None, "ḥalla: no Edot Ha-mizraḥ wording, the measure linked")
     pg.screenshot(path=os.path.join(shots, "guide-halla.png"), full_page=True)
     go(pg, "#guide-shavuot-tikkun")
-    check(pg.query_selector(".lc-ovadia a[href*='4451']") is not None and pg.query_selector(".lc-src[data-id='12-13'][data-sec='11']") is not None, "Shavu'ot: the Ten Commandments, and Rav Ovadia seated")
+    check(pg.query_selector(".lc-ovadia") is None and pg.query_selector(".lc-src[data-id='12-13'][data-sec='11']") is not None, "Shavu'ot: the Ten Commandments, no Rav Ovadia note")
     go(pg, "#guide-fasts-tishabeav")
     pg.click('.gd-steps li[data-step="eikha"] .gd-n'); pg.wait_for_timeout(100)
     check(pg.eval_on_selector(".gd-art [data-k='eikha']", "e=>e.dataset.s") == "on" and pg.eval_on_selector(".gd-art [data-k='lamp']", "e=>e.dataset.s") == "dim", "Tish'a B'Av: Eikha by a dimmed light")
     pg.screenshot(path=os.path.join(shots, "guide-tishabeav.png"), full_page=True)
     go(pg, "#guide-hodesh-levana")
-    check("מְחַדֵּשׁ חֳדָשִׁים" in pg.inner_text(".guidecard") and pg.query_selector(".lc-src[data-id='05-01'][data-sec='17']") is not None, "the moon: mekhadesh ḥodashim, and seeing it clearly")
+    check(pg.query_selector(".lc-he") is None and pg.query_selector(".lc-src[data-id='05-01'][data-sec='17']") is not None, "the moon: no siddur text, seeing it clearly linked")
     go(pg, "#guide-tubishvat-fruits")
     pg.click('.gd-steps li[data-step="seven"] .gd-n'); pg.wait_for_timeout(100)
-    check(pg.eval_on_selector(".gd-art [data-k='olive']", "e=>e.dataset.s") == "up" and "הָעֵץ" in pg.inner_text(".guidecard"), "Tu bi-Shvat: the olive first, borei peri ha-etz")
+    check(pg.eval_on_selector(".gd-art [data-k='olive']", "e=>e.dataset.s") == "up" and "seven species" in pg.inner_text(".gd-steps"), "Tu bi-Shvat: the olive first, the seven species")
     pg.screenshot(path=os.path.join(shots, "guide-fruits.png"), full_page=True)
     for ch, rid in [("04-16", "seder"), ("13-05", "lulav"), ("15-04", "shofar"), ("12-08", "eruv"), ("17-26", "meatmilk"), ("17-31", "tevila"), ("12-13", "tikkun"), ("05-10", "tishabeav"), ("05-01", "roshhodesh")]:
         go(pg, f"#ch-{ch}"); pg.wait_for_timeout(200)

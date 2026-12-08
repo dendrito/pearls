@@ -969,3 +969,8 @@ a.btn,a.btn:hover{text-decoration:none}
 .betacard u{display:block;margin-top:4px;color:var(--dim)}
 .updlist{margin:8px 0 0;padding-left:20px;line-height:1.5}
 .updlist li{margin:4px 0}
+/* Har Bracha's condition 1: the credit and link back to ph.yhb.org.il, on every chapter and on Now Playing */
+.phcredit{font-size:13px;line-height:1.5;color:var(--mist);margin:8px 0 0}
+.phcredit a{color:var(--gold-2);text-decoration:underline;text-underline-offset:2px}
+.np .phcredit{margin:2px 0 0;font-size:12.5px}
+.lc-ph{font-size:12px;color:var(--gold-2);margin:0 6px 0 2px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}

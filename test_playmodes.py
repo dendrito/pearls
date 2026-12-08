@@ -13,6 +13,7 @@ def check(name, cond, info=""):
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
     c = b.new_context(); c.add_init_script(NATIVE)
+    c.add_init_script('window.PEARLS_HB = {downloads:"full"};')   # tests the switch turned on; test_hb.py tests the defaults
     c.add_init_script("localStorage.setItem('pearls:interests','[\"shabbat\"]'); localStorage.setItem('pearls:dlPrefs', JSON.stringify({wifiOnly:false,smart:true,ahead:2,autoDelete:true,limitMB:0}))")
     pg = c.new_page(); pg.route("https://**", lambda r: r.abort()); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(600)

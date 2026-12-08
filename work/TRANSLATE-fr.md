@@ -48,8 +48,8 @@ Keep the English house forms of `TRANSLATE.md` (SA OḤ 163:2, MB, Rema, Berakho
 Yabi'a Omer, Peninei Halakha 3:4). They are references, not prose, and the app links them; do not translate them.
 The series name is always **Peninei Halakha**, in prose and in citations. A note reference reads "note 4".
 A number after a Peninei Halakha chapter (and section) is a footnote: "Kashrut 7:6, note 5", never "7:6:5". When the
-Hebrew cites a place that plainly does not hold what it quotes, follow `TRANSLATE.md` (Sources and citations): the
-verified place, the same in every language, listed in `work/corrections/for-har-bracha.md`; otherwise the Hebrew's numbers with [?].
+Hebrew cites a place that plainly does not hold what it quotes, follow `TRANSLATE.md` (Sources and citations):
+keep the Hebrew's numbers and list the slip in `work/corrections/for-har-bracha.md`.
 **Names of works keep the house spelling of `TRANSLATE.md` too, wherever they appear**, because the app's citation links
 only recognise those forms: Arukh Ha-shulḥan (not Aroukh Hachoul'han), Kaf Ha-ḥayim (not Kaf Ha'hayim), Mishnah Berurah,
 Beur Halakha, Shulḥan Arukh, Halikhot Shlomo, Yabi'a Omer, Ben Ish Ḥai and so on. Check a helper (`work/es`, `work/pt`) to see
@@ -83,11 +83,7 @@ Counted in their 18 official chapters (Berakhot) against our AI text; evidence a
 - God: **Dieu** or **l’Éternel** (as Har Bracha's French; not "D.ieu"); prose **Dieu**.
 - A Name in transliteration is hyphenated: **Ado-naï**, **Elo-hénou** (never Adonaï, Elohénou).
 - Spellings: **Chabbat** (tractate citations stay "Shabbat 21a"), **Richonim**, **A‘haronim**, **Rabbénou** (Rabbénou Tam), a person named יצחק is **Yits‘haq**, and the work is **Nimukei Yosef**.
-- **Never a bare "Maran"** (Curió, 8 Dec 2026), nor a bare « notre maître le Rav » : always say whom it means, decided from the Hebrew.
-  - In Peninei Halakha מרן / מרן הרב is almost always Rav Kook, even where the Hebrew writes only מרן הרב : **Maran HaRav Kook** or **notre maître le Rav Kook**.
-  - Where it means Rav Yosef Karo : **Maran, le Choul‘han ‘Aroukh** (or **Maran Rabbi Yossef Karo**, **Maran, le Beit Yosef** when the Beit Yosef is meant). In Rav Ovadia's school a bare "Maran" means the Choul‘han ‘Aroukh.
-  - Where it means someone else, name him, in brackets inside a quotation : Rav Yits‘haq Yossef's « מרן אאמו"ר » is **notre maître, mon père et maître [le Rav Ovadia Yossef]**.
-  - מר"ן can also be מ + ר"ן, "from the Ran" : « וכן עולה מר"ן » beside the Rema 282:1 is **c’est aussi ce qui ressort du Ran**. Read the context before writing Maran.
+- **Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write. מרן הרב קוק and a bare מרן הרב are **le Rav Kook** (du Rav Kook, au Rav Kook), as Har Bracha's French writes it; « notre maître » only where they use it (Rav Tsvi Yehouda, Rav Avraham Shapira). A bare מרן is **Maran** ; no name in brackets. מר"ן can be מ + ר"ן, "from the Ran" : « וכן עולה מר"ן » beside the Rema 282:1 is **c’est aussi ce qui ressort du Ran**.
 
 ## Terms Har Bracha's French uses (Curió, 22 Nov 2026: "fully, terms too")
 Measured on Har Bracha's 18 French Berakhot chapters (`/mnt/project-files/pearls-languages/glossary-measured-es-fr.md`):

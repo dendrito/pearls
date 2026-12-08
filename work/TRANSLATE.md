@@ -64,10 +64,10 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
     פנה"ל כשרות ז, ו, 5 → (Peninei Halakha: Kashrut 7:6, note 5); פנה"ל ימים נוראים ט, 4 → (Days of Awe 9, note 4). Never
     write it as one more section number ("7:6:5", "9:4"), which points somewhere else. Spanish and Portuguese write "nota",
     French "note".
-  - When the Hebrew cites a place that plainly does not hold the words it quotes (a verse number off by one, a daf or siman
-    that is about something else), and the right place can be **verified** (open it on Sefaria), cite the verified place,
-    the same in every language, and add the slip to `work/corrections/for-har-bracha.md` so it can be sent to them. When
-    no place can be confirmed, keep the Hebrew's numbers and add [?]. Never "correct" a reference you have not opened.
+  - **Cite exactly what the Hebrew says** (Curió, 8 Dec 2026, after Har Bracha asked for faithful translation). When the
+    Hebrew cites a place that plainly does not hold the words it quotes (a verse number off by one, a daf or siman that is
+    about something else), keep the Hebrew's numbers, add nothing, and put the slip on `work/corrections/for-har-bracha.md`
+    so it can be sent to them. Only a slip of ours (we copied the Hebrew's number wrong) is ours to fix.
 - **Quotations** of Bible, Talmud or liturgy: translate them; put the quoted words in double quotes; keep the source in parentheses. For blessing formulas, give the familiar English sense (e.g. "Blessed are You, Lord our God, King of the universe …").
 - **Ambiguity:** translate the most likely reading and add [?] directly after the uncertain words. Never guess silently.
 - Numbers, measures (kezayit, revi'it, kebeitza) — keep the Hebrew term, with the author's own conversions as given.
@@ -83,11 +83,8 @@ Run `python3 -I work/check.py BB-CC` and fix anything it reports (missing sectio
 ערוה"ש = Arukh Ha-shulḥan · שעה"צ = Sha'ar Ha-tziyun · רמב"ן = Ramban · רשב"א = Rashba · ריטב"א = Ritva · רא"ש = Rosh · תוס' = Tosafot ·
 רי"ף = Rif · מהר"ל = Maharal · ראי"ה / הרב קוק = Rav Kook · הרצי"ה = Rav Tzvi Yehuda Kook · פנה"ל = Peninei Halakha (give volume and chapter:section).
 
-**Never a bare "Maran"** (Curió, 8 Dec 2026), nor a bare "our master the Rav": always say whom it means, decided from the Hebrew.
-- In Peninei Halakha מרן / מרן הרב is almost always Rav Kook, even where the Hebrew writes only מרן הרב: **Maran Ha-Rav Kook** (or **our master Rav Kook**).
-- Where it means Rav Yosef Karo: **Maran, the Shulḥan Arukh** (or **Maran Rabbi Yosef Karo**, **Maran, the Beit Yosef** when the Beit Yosef is meant). In Rav Ovadia's school a bare "Maran" means the Shulḥan Arukh.
-- Where it means someone else, name him, in brackets inside a quotation: Rav Yitzḥak Yosef's "מרן אאמו"ר" is **Maran my father and teacher [Rabbi Ovadia Yosef]**.
-- מר"ן can also be מ + ר"ן, "from the Ran": "וכן עולה מר"ן" beside the Rema 282:1 (chapter 21-15, note 3) is **and so it emerges from the Ran**, the view the Rema cites in the Ran's name. Read the context before writing Maran.
+**Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write.
+מרן הרב קוק / מרן הראי"ה / a bare מרן הרב is **Rav Kook**, as Har Bracha's English writes it (not "Maran Rav Kook", not "our master Rav Kook"). מורנו ורבנו stays **our master and teacher**. A bare מרן with no name stays **Maran**. No name in brackets (not "[Rabbi Ovadia Yosef]"). מר"ן can be מ + ר"ן, "from the Ran": "וכן עולה מר"ן" beside the Rema 282:1 (21-15, note 3) is **and so it emerges from the Ran**. Read the context before writing Maran.
 ברכ"ה = Birkat Hashem (Rav Moshe Halevi, on the laws of blessings) — not Peninei Halakha Harḥavot.
 
 ## Lessons from readers

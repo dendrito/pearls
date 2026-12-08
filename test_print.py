@@ -31,6 +31,7 @@ BUILD = """async ([ids, secs, o]) => {
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
     pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+    pg.add_init_script('window.PEARLS_HB = {print:"full"};')   # this suite tests the switch turned on; test_hb.py tests the defaults
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.on("console", lambda m: m.type == "error" and "net::" not in m.text and "Failed to load resource" not in m.text and errors.append(m.text))
     pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())  # offline
@@ -95,7 +96,8 @@ with sync_playwright() as p:
     if xl:
         r = build([xl], {**base, "style": "classic", "format": "pages", "lang": "es"})
         check(r["ai"] > 0 and "Spanish" in r["text"], f"Español: {xl} prints in Spanish, marked AI")
-    r = build(["01-06"], {**base, "style": "classic", "format": "pages", "lang": "es"})
+    noes = pg.evaluate("PH_CATALOG.volumes.flatMap(v => v.chapters.map(c => v.book + '-' + String(c.n).padStart(2, '0'))).find(id => !(PH_XL.ch[id] && PH_XL.ch[id].es))")
+    r = build([noes], {**base, "style": "classic", "format": "pages", "lang": "es"})
     check("available for this chapter yet" in r["notes"], "a chapter without Spanish says so and prints in English")
 
     # 6. a section, a whole book in booklets, the Shabbat bundle
@@ -115,7 +117,7 @@ with sync_playwright() as p:
         pg.evaluate("PEARLS_PRINT.close()")
     # notes are gathered at the end of the chapter, never between two sections
     nb = pg.evaluate("""async () => { const o = { style: 'classic', lang: 'en', cover: 'none', paper: 'a4', ink: 'colour', format: 'pages' };
-      const doc = await PEARLS.printGather({ ids: ['17-15'], title: 'N' }, o); const r = await PEARLS_PRINT.build(doc, o);
+      const doc = await PEARLS.printGather({ ids: ['17-20'], title: 'N' }, o); const r = await PEARLS_PRINT.build(doc, o);
       const secs = [...r.root.querySelectorAll('.pp-sec')]; const inSec = secs.filter(s => s.querySelector('.pp-fn')).length;
       const out = { inSec, blocks: r.root.querySelectorAll('.pp-notes').length }; r.root.remove(); return out; }""")
     check(nb["inSec"] == 0 and nb["blocks"] >= 1, f"notes close the chapter in a Notes block, none left inside a section ({nb})")
