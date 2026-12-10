@@ -974,3 +974,15 @@ a.btn,a.btn:hover{text-decoration:none}
 .phcredit a{color:var(--gold-2);text-decoration:underline;text-underline-offset:2px}
 .np .phcredit{margin:2px 0 0;font-size:12.5px}
 .lc-ph{font-size:12px;color:var(--gold-2);margin:0 6px 0 2px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+
+/* Home's "Hey Pearl!" card (sayingCard): flat, like every panel */
+.saying{display:flex;flex-direction:column;gap:12px}
+.say-hi{display:flex;flex-direction:column;gap:2px}
+.say-hey{font-family:var(--f-display);font-size:30px;line-height:1.1;font-weight:var(--dw);letter-spacing:var(--dls);color:var(--pearl)}
+.say-sub{font-size:14px;color:var(--mist)}
+.say-q{margin:0;padding:0}
+.say-q p{margin:0;font-family:var(--f-read);font-size:19px;line-height:1.55;max-width:60ch}
+.say-src{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--gold-2)}
+.saying .row{display:flex;gap:8px;flex-wrap:wrap}
+.saying .row .btn{padding:8px 14px;min-height:40px;font-size:14px}
+.saying .phcredit{margin:0}

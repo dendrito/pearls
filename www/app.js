@@ -1613,6 +1613,43 @@ function homeLang() {
     ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v ? "on" : ""}" data-act="setread" data-v="${v}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
     <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>${pr ? `<div class="homepair" data-pairrow ${isPaired() ? "" : "hidden"}>${pr}</div>` : ""}`;
 }
+/* ---------- Home's "Hey Pearl!" card: a saying from Peninei Halakha, one per app open (sayings.js) ----------
+   Every text is copied word for word from a section Pearls carries, in the reading language where we have it (Español,
+   Português, Français; English otherwise, Hebrew readers included, since the Hebrew isn't bundled). AI stays marked AI,
+   and the credit and link back are on the card (Har Bracha's conditions). It picks once per open and avoids the ones
+   shown lately (kept on this device only). */
+const SAY = window.PEARLS_SAYINGS || {};
+const SAY_HI = {
+  en: ["Hey Pearl!", "Every learner is a pearl, unique and beautiful, like every halakha."],
+  es: ["¡Hola, Perla!", "Cada estudiante es una perla, única y hermosa, como cada halajá."],
+  pt: ["Olá, Pérola!", "Cada estudante é uma pérola, única e bela, como cada halachá."],
+  fr: ["Salut, Perle !", "Chaque élève est une perle, unique et belle, comme chaque halakha."] };
+const sayLang = () => { const r = langPref(), l = isXl(r) ? r : isPaired() ? pairLang() : "en"; return SAY[l] && SAY[l].length ? l : "en"; };
+const sayPicked = {};   // lang -> index, for this app open
+function sayPick(l, fresh) {
+  const list = SAY[l] || [];
+  if (!list.length) return -1;
+  if (!fresh && sayPicked[l] != null) return sayPicked[l];
+  const seen = store.get("sayseen", {}), recent = (seen[l] || []).filter(i => i < list.length);
+  const keep = Math.min(recent.length, Math.floor(list.length * 0.6)), skip = new Set(recent.slice(-keep));
+  if (sayPicked[l] != null) skip.add(sayPicked[l]);
+  const pool = list.map((_, i) => i).filter(i => !skip.has(i)), i = pool.length ? pool[Math.floor(Math.random() * pool.length)] : 0;
+  seen[l] = recent.filter(x => x !== i).concat(i).slice(-120); store.set("sayseen", seen);
+  return (sayPicked[l] = i);
+}
+function sayingCard() {
+  const l = sayLang(), i = sayPick(l), e = i >= 0 && SAY[l][i], t = e && BYID[e[0]];
+  if (!t) return "";
+  const [, sec, text, by] = e, ai = by === "a", hi = SAY_HI[l] || SAY_HI.en;
+  const phl = ai ? "he" : l;   // Har Bracha's own text links to their page in that language; AI to the Hebrew behind it
+  const tag = ai ? `<span class="kindtag k-ai">AI translation</span>` : l === "en" ? "" : `<span class="kindtag k-official">Official translation</span>`;
+  return `<section class="panel saying" aria-label="A saying from Peninei Halakha">
+    <div class="say-hi" lang="${l}"><b class="say-hey">${esc(hi[0])}</b><span class="say-sub">${esc(hi[1])}</span></div>
+    <blockquote class="say-q" lang="${l}" dir="ltr"><p>${esc(text)}</p></blockquote>
+    <div class="say-src"><span class="say-ref">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))}</span>${tag}</div>
+    <div class="row"><button class="btn line" data-act="resumeread" data-id="${t.id}" data-sec="${sec}">${I.read}Read it</button><button class="btn line" data-act="saynext">Another one</button></div>
+    ${phCredit(t, sec, phl)}</section>`;
+}
 function vHome() {
   setTop(null); setTab("home");
   if (!state.interests) return vOnboard();
@@ -1622,6 +1659,7 @@ function vHome() {
   const hr = new Date().getHours(), greet = hr < 12 ? "Boker tov" : hr < 18 ? "Good afternoon" : "Erev tov";
   view.innerHTML = `
   <div class="view">
+    ${sayingCard()}
     ${homeLang()}
     ${posterCard(greet, hero)}
     ${betaCard()}
@@ -4011,6 +4049,8 @@ document.addEventListener("click", e => {
     case "recno": case "recoff": REC.setChoice("off"); render(); break;
     case "recsince": REC.setShowSince(!REC.state().showSince); render(); break;
     case "exportlog": copyText(JSON.stringify(studyLog(), null, 1)); break;
+    case "saynext": { const l = sayLang(); sayPick(l, true); const c = b.closest(".saying");
+      if (c) { c.outerHTML = sayingCard(); const n = $(".saying [data-act=saynext]"); if (n) n.focus(); } break; }
     case "resumeread": pendingSec = { id, sec: +b.dataset.sec }; go(`ch-${id}`); break;
     case "lightnight": lightNight = +b.dataset.n; lightRedraw(b, true); break;
     case "lightplay": lightRedraw(b, true); break;
