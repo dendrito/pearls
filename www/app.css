@@ -202,6 +202,12 @@ h1,h2,h3{margin:0;font-weight:var(--dw)}
 .mini{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--tab-h) + 8px + env(safe-area-inset-bottom,0px));z-index:35;
   max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:4px;padding:10px 12px 8px;border-radius:18px;
   background:var(--glass);border:var(--bw) solid var(--glass-line);box-shadow:var(--float-shadow)}
+.mini{transform:translate(var(--mini-dx,0px),var(--mini-dy,0px))}
+.mini .mgrip{display:flex;justify-content:center;align-items:center;height:16px;margin:-8px 0 -2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.mini .mgrip i{width:36px;height:4px;border-radius:2px;background:var(--line)}
+.mini .mgrip:hover i,.mini .mgrip:focus-visible i{background:var(--gold-2)}
+.mini.dragging .mgrip{cursor:grabbing}.mini.dragging .mgrip i{background:var(--gold-2)}
+@media (pointer:coarse){.mini .mgrip{height:24px;margin:-10px 0 -4px}}
 .mini .mrow{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center}
 .mini .mclose{width:36px;height:36px;background:none;color:var(--mist)}
 .mini .mclose svg{width:18px;height:18px}
