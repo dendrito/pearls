@@ -61,6 +61,28 @@ const TOPIC_LABEL = { shabbat:"Shabbat", prayer:"Prayer", women:"Women", pesach:
   chametz:"Ḥametz", seder:"Seder", kashering:"Kashering", omer:"Omer", hanukkah:"Ḥanuka", purim:"Purim", fasts:"Fast days",
   "rosh-chodesh":"Rosh Ḥodesh", israel:"Israel", "yom-tov":"Yom Tov", sukkah:"Sukkah", "four-species":"Four species",
   "simchat-torah":"Simḥat Torah", blessings:"Blessings", kashrut:"Kashrut", "family-purity":"Family purity", giyur:"Giyur", emuna:"Emuna", shemitah:"Shemitah", "sacred-objects":"Sacred objects", "rosh-hashana":"Rosh Hashana", "yom-kippur":"Yom Kippur", family:"Family", foundations:"Foundations", health:"Illness & medicine" };
+/* ח in Pearls' own words follows the book they stand next to, spelled as Har Bracha spell it there (Curió, 11 Dec 2026;
+   measured in docs/har-bracha-het-spelling.md): ĥ in Shabbat, Women's Prayer and Zemanim 8 and 11–17; ch in Prayer and
+   Zemanim 1–7, 9 and 10 (their older translation); ḥ in every other book and in our AI translations, as in Har Bracha's
+   newer English. A label over chapters spelled more than one way (a mixed topic playlist, Search, onboarding) keeps ḥ. Their own text and titles are never touched. */
+const HET_CH = { "Ḥanuka": "Chanukah", "Pesaḥ": "Pesach", "Ḥametz": "Chametz", "Rosh Ḥodesh": "Rosh Chodesh", "Seliḥot": "Selichot",
+  "Simḥat Torah": "Simchat Torah", "Ḥol Ha-mo’ed": "Chol HaMo’ed" };   // the forms those chapters use
+function hetOf(t) {
+  if (!t || !t.official && t.vol.he) return "ḥ";
+  const b = t.id.slice(0, 2), n = +t.id.slice(3);
+  if (b === "01" || b === "03") return "ĥ";
+  if (b === "02") return "ch";
+  if (b === "05") return [1, 2, 3, 4, 5, 6, 7, 9, 10].includes(n) ? "ch" : "ĥ";
+  return "ḥ";
+}
+function hetLabel(s, t) {
+  if (!s) return s;
+  s = String(s).replace(/ĥ/g, "ḥ").replace(/Ĥ/g, "Ḥ");
+  const h = hetOf(t); if (h === "ḥ") return s;
+  if (h === "ĥ") return String(s).replace(/ḥ/g, "ĥ").replace(/Ḥ/g, "Ĥ");
+  return Object.entries(HET_CH).reduce((a, [k, v]) => a.split(k).join(v), String(s)).replace(/ḥ/g, "ch").replace(/Ḥ/g, "Ch");
+}
+const topicFor = (g, t) => hetLabel(TOPIC_LABEL[g] || g, t);
 for (const v of VOLS) {
   for (const c of v.chapters) {
     const id = `${v.book}-${String(c.n).padStart(2, "0")}`;
@@ -128,7 +150,7 @@ function phCredit(t, sec, lang) {
 
 /* ---------- spelling schemes ----------
    The English text is published in the translators' own romanization (and it varies: Ĥametz / Ḥametz,
-   Minĥa / Minchah; ĥ is always shown as ḥ, see phName). A scheme re-spells the Hebrew terms it knows; everything else is left as published. */
+   Minĥa / Minchah; each book spells ח its own way and it is shown as published). A scheme re-spells the Hebrew terms it knows; everything else is left as published. */
 const SCHEMES = {
   source: { name: "Original", sub: "Peninei Halakha's own spelling, as published: Ḥametz, Kiddush, Shabbat" },
   house:  { name: "Neo-Classic S&P", sub: "The London Spanish & Portuguese spelling of de Sola and Gaster, with ḥ and ḳ added: Ḥaméts, Ḳiddúsh, Shabbath" }
@@ -154,22 +176,15 @@ const WORKS = new RegExp(["Peninei Hala[kc]h(?:a|ah)", "Mishn(?:a|ah) Berur(?:a|
 // The series is spelled "Peninei Halakha" everywhere Pearls shows or says it, whatever spelling the source used
 // (some official chapters print "Peninei Halachah"; Sefaria's catalogue writes "Peninei Halakhah"). Display only:
 // Sefaria references keep Sefaria's spelling, because that is how they are looked up.
-// ח is shown as ḥ, never ĥ: Har Bracha's English writes ĥ in Shabbat, Women's Prayer and Zemanim and ḥ everywhere else (and
-// Sefaria shows the same text with ḥ). ĥ only ever stands for ח, so this cannot change a word. Display only, like the name.
 const PH_NAME_RE = /\bPeninei\s+Hala(?:kh|ch|k)(?:a|ah)\b/gi;
-const phName = s => String(s).replace(PH_NAME_RE, "Peninei Halakha").replace(/ĥ/g, "ḥ").replace(/Ĥ/g, "Ḥ");
+const phName = s => String(s).replace(PH_NAME_RE, "Peninei Halakha");
 function phNameTree(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { PH_NAME_RE.lastIndex = 0; if (PH_NAME_RE.test(n.nodeValue) || /[ĥĤ]/.test(n.nodeValue)) n.nodeValue = phName(n.nodeValue); }
+  while ((n = w.nextNode())) { PH_NAME_RE.lastIndex = 0; if (PH_NAME_RE.test(n.nodeValue)) n.nodeValue = phName(n.nodeValue); }
 }
 const rcache = new Map();
-/* the catalogue itself writes Chanukah five ways (Chanukah, Hanuka, Ḥanuka, Ĥanuka...); Pearls shows one, Ḥanuka: Har Bracha's
-   own form with the ḥ that most of their books and all the AI chapters use (work/TRANSLATE.md) */
-const HANUKA_RE = /(?<![\p{L}\p{M}])[CcĤĥḤḥHh]{1,2}anuk{1,2}ah?(?![\p{L}\p{M}])/gu;
 function R(text) {
   if (HB.asPublished && text && OFFICIAL_TXT.has(text)) return text;   // Har Bracha's own titles stay as published
-  if (text && /[ĥĤ]/.test(text)) text = String(text).replace(/ĥ/g, "ḥ").replace(/Ĥ/g, "Ḥ");   // ĥ is shown as ḥ (see phName)
-  if (text && scheme === "source") return String(text).replace(HANUKA_RE, m => /^[a-zĥḥ]/.test(m) ? "ḥanuka" : "Ḥanuka");
   if (!text || scheme === "source" || !LEXRE) return text;
   const k = scheme + (enWords ? "+en" : "") + "\u0001" + text; if (rcache.has(k)) return rcache.get(k);
   // House rule: names of works and citations keep their catalogue spelling, so they can be looked up.
@@ -313,8 +328,8 @@ function hebToday(d = new Date()) {
 const SEASONS = {
   Tishri:   d => d < 11 ? { label: "Days of Awe", tags: ["yom-kippur", "teshuva", "high-holidays"] } : { label: "Sukkot", tags: ["sukkah", "four-species", "simchat-torah", "sukkot"] },
   Heshvan:  () => ({ label: "Rainy season", tags: ["rain", "prayer"] }),
-  Kislev:   d => d > 15 ? { label: "Ḥanuka is coming", tags: ["hanukkah"] } : { label: "Rainy season", tags: ["rain", "prayer"] },
-  Tevet:    d => d < 3 ? { label: "Ḥanuka", tags: ["hanukkah"] } : { label: "Tenth of Tevet", tags: ["fasts"] },
+  Kislev:   d => d > 15 ? { label: "Ĥanuka is coming", tags: ["hanukkah"] } : { label: "Rainy season", tags: ["rain", "prayer"] },
+  Tevet:    d => d < 3 ? { label: "Ĥanuka", tags: ["hanukkah"] } : { label: "Tenth of Tevet", tags: ["fasts"] },
   Shevat:   () => ({ label: "Toward Adar", tags: ["calendar", "shabbat"] }),
   Adar:     d => d < 15 ? { label: "Purim season", tags: ["purim"] } : { label: "Pesaḥ prep begins", tags: ["chametz", "kashering", "pesach"] },
   "Adar I": () => ({ label: "Toward Purim", tags: ["purim"] }),
@@ -388,11 +403,11 @@ function recommend(limit = 12, opts = {}) {
   const scored = TRACKS.filter(t => !opts.exclude || !opts.exclude.has(t.id)).map(t => {
     const p = state.plays[t.id] || {}; const reasons = [];
     let s = cosine(w, t.tags) * 1.4;
-    if (s > .35) { const top = t.tags.filter(g => w[g] > 0).sort((a, b) => w[b] - w[a])[0]; if (top) reasons.push(["taste", `More ${TOPIC_LABEL[top] || top}`]); }
+    if (s > .35) { const top = t.tags.filter(g => w[g] > 0).sort((a, b) => w[b] - w[a])[0]; if (top) reasons.push(["taste", `More ${topicFor(top, t)}`]); }
     if (nextUp[t.id]) { s += .9; reasons.unshift(["next", `Next after “${nextUp[t.id].from.title}”`]); }
     const ce = CAL_TRACK[t.id];
     if (ce) { s += .75 + (ce.start <= 7 ? .25 : 0); reasons.unshift(["season", `${ce.name} ${calWhen(ce)}`]); }
-    else if (!CAL_NOW.length && t.tags.some(g => SEASON.tags.includes(g))) { s += .55; reasons.push(["season", `In season · ${SEASON.label}`]); }
+    else if (!CAL_NOW.length && t.tags.some(g => SEASON.tags.includes(g))) { s += .55; reasons.push(["season", `In season · ${hetLabel(SEASON.label, t)}`]); }
     const d = dur(t);
     if (sess && d) { const fit = Math.exp(-Math.pow(Math.log(d / sess), 2) / .5); s += .3 * fit; if (fit > .8) reasons.push(["fit", `Fits your ~${mins(sess)} sessions`]); }
     if (state.likes.has(t.id)) s -= .3;
@@ -412,7 +427,7 @@ function similar(t, limit = 6) {
     let s = 0; const shared = x.tags.filter(g => t.tags.includes(g) && !x.vol.tags.includes(g));
     s += shared.length * .5 + (x.vol === t.vol ? .3 : 0) + (x.vol === t.vol && Math.abs(x.n - t.n) === 1 ? .6 : 0);
     if ((state.plays[x.id] || {}).done) s -= .4;
-    return { t: x, s, why: shared[0] ? `Also about ${TOPIC_LABEL[shared[0]] || shared[0]}` : (x.vol === t.vol ? `Same book · ch. ${x.n}` : "") };
+    return { t: x, s, why: shared[0] ? `Also about ${topicFor(shared[0], x)}` : (x.vol === t.vol ? `Same book · ch. ${x.n}` : "") };
   }).sort((a, b) => b.s - a.s).slice(0, limit);
 }
 
@@ -435,8 +450,9 @@ const bookPls = () => VOLS.map(v => ({ id: `book-${v.book}`, kind: "preset", gro
   tracks: volTracks(v).map(t => t.id) })).filter(p => p.tracks.length);
 const topicPls = () => Object.keys(TOPIC_LABEL).map(g => {
   const ts = TRACKS.filter(t => t.tags.includes(g) && !t.vol.tags.includes(g)), books = new Set(ts.map(t => t.vol.book)).size;
-  return { id: `topic-${g}`, kind: "preset", group: "topic", tag: g, name: TOPIC_LABEL[g],
-    blurb: books > 1 ? `The chapters on ${TOPIC_LABEL[g].toLowerCase()} from ${books} books, in the order of the books.` : `The chapters on ${TOPIC_LABEL[g].toLowerCase()}, in order.`,
+  const hs = new Set(ts.map(hetOf)), name = hs.size === 1 ? topicFor(g, ts[0]) : TOPIC_LABEL[g];   // one spelling among its chapters: theirs
+  return { id: `topic-${g}`, kind: "preset", group: "topic", tag: g, name,
+    blurb: books > 1 ? `The chapters on ${name.toLowerCase()} from ${books} books, in the order of the books.` : `The chapters on ${name.toLowerCase()}, in order.`,
     tracks: ts.map(t => t.id) };
 }).filter(p => p.tracks.length >= 3).sort((a, b) => b.tracks.length - a.tracks.length);
 function madeForYou() {
@@ -480,7 +496,7 @@ function vCalendar() {
   view.innerHTML = `<div class="view">
     <div><div class="eyebrow">${HEB ? `${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}` : "The calendar"}</div>
       <h1 class="hello">Learn the laws <em>before</em> the day.</h1>
-      <p class="sub">"We ask and expound the laws of Pesaḥ thirty days before Pesaḥ" (Pesachim 6a; Shulchan Arukh, Orach Chayim 429:1). Pearls starts recommending each festival's chapters 30 days ahead, a week ahead for fast days, and a few days ahead for Rosh Ḥodesh and the smaller days. Dates follow the calendar in Israel; outside Israel, Pesaḥ, Shavu'ot and Sukkot have a second festival day (Laws of the Festivals, chapter 9). A Hebrew date begins at nightfall the evening before.</p></div>
+      <p class="sub">"We ask and expound the laws of Pesaḥ thirty days before Pesaḥ" (Pesachim 6a; Shulchan Arukh, Orach Chayim 429:1). Pearls starts recommending each festival's chapters 30 days ahead, a week ahead for fast days, and a few days ahead for Rosh Chodesh and the smaller days. Dates follow the calendar in Israel; outside Israel, Pesaḥ, Shavu'ot and Sukkot have a second festival day (Laws of the Festivals, chapter 9). A Hebrew date begins at nightfall the evening before.</p></div>
     ${byMonth.map(g => `<section><div class="sec-h"><h2>${esc(g.k)}</h2></div><div class="list">${g.list.map(o => {
       const done = o.ids.filter(isDone).length;
       return `<button class="calrow ${o.inWindow ? "now" : ""}" data-act="playlist" data-id="cal-${o.id}">
@@ -1763,7 +1779,7 @@ function guidesByDate() {
 const riteTile = (gd, r) => { const v = VOLS.find(x => x.book === gd.vol);
   return { href: `#guide-${gd.id}-${r.id}`, name: r.name, sub: gd.name, art: PEARLS_GUIDES.thumb(gd.id, r.id), style: v ? coverStyle(v) : "" }; };
 function lightTile() {
-  return window.PEARLS_LIGHT && BYID["05-12"] ? { href: "#light", name: "Lighting the ḥanukiya", sub: "Ḥanuka", style: coverStyle(BYID["05-12"].vol),
+  return window.PEARLS_LIGHT && BYID["05-12"] ? { href: "#light", name: "Lighting the ĥanukiya", sub: "Ĥanuka", style: coverStyle(BYID["05-12"].vol),
     art: (window.PEARLS_COVERS && PEARLS_COVERS.scene("hanuka", { lit: 8 })) || "" } : null;
 }
 /* Home: the nearest festival's guides (Ḥanuka's when it is nearest), then Shabbat's */
@@ -1793,7 +1809,7 @@ function vGuides() {
   const G = window.PEARLS_GUIDES, light = lightTile();
   const groups = guidesByDate().map(gd => `<section class="gd-idx"><h2>${esc(R(gd.name))} <span class="gd-ihe" lang="he" dir="rtl">${esc(gd.he)}</span></h2>
     <div class="gtiles">${gd.rites.map(r => guideTile(riteTile(gd, r))).join("")}</div></section>`);
-  if (light) groups.push(`<section class="gd-idx"><h2>Ḥanuka <span class="gd-ihe" lang="he" dir="rtl">חנוכה</span></h2><div class="gtiles">${guideTile(light)}</div></section>`);
+  if (light) groups.push(`<section class="gd-idx"><h2>Ĥanuka <span class="gd-ihe" lang="he" dir="rtl">חנוכה</span></h2><div class="gtiles">${guideTile(light)}</div></section>`);
   view.innerHTML = `<div class="view"><p class="note" style="margin:0">Step by step, with the berakhot and the Peninei Halakha section behind each step. The festival nearest on the calendar comes first.</p>
     ${groups.join("")}
     <p class="note">You can hide the guides in Settings → How-to guides.</p></div>`;
@@ -1822,7 +1838,7 @@ function posterCard(greet, hero) {
     const ids = c.ids.filter(id => BYID[id]), v = BYID[ids[0]].vol, d = plDur(ids);
     /* Ḥanuka: the ḥanukiya is the way in to "How to light" (#light) */
     const art = c.id === "hanuka" && window.PEARLS_LIGHT && guidesOn()
-      ? `<a class="poster-art poster-tap" href="#light" aria-label="How to light the ḥanukiya, night by night">${festArt(c, v)}<span class="poster-hint" aria-hidden="true">How to light ›</span></a>`
+      ? `<a class="poster-art poster-tap" href="#light" aria-label="How to light the ĥanukiya, night by night">${festArt(c, v)}<span class="poster-hint" aria-hidden="true">How to light ›</span></a>`
       : `<div class="poster-art">${festArt(c, v)}</div>`;
     return `<section class="poster tint" style="${coverStyle(v)}">${art}
       <div class="poster-body"><div class="eyebrow">${when}</div>
@@ -2445,7 +2461,7 @@ function vChapter(id) {
       <div class="chacts">
         ${playable(t) ? `<button class="btn gold" data-act="playch" data-id="${t.id}">${I.play}Listen<span class="plang"> · ${LANG_NAME[listenLang(t)]}</span></button>` : `<span class="note">No recording of this chapter</span>`}
         <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="Language: ${esc(langPillName())}. Change"><b>${esc(langPillName())}</b></button>
-        ${!HB.spelling || (HB.asPublished && kindOf(t) === "official") ? "" : `<button class="chip chmeta" data-act="spelling">Spelling · ${esc(SCHEMES[scheme].name)}</button>`}${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip chmeta">${esc(TOPIC_LABEL[g] || g)}</span>`).join("")}
+        ${!HB.spelling || (HB.asPublished && kindOf(t) === "official") ? "" : `<button class="chip chmeta" data-act="spelling">Spelling · ${esc(SCHEMES[scheme].name)}</button>`}${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip chmeta">${esc(topicFor(g, t))}</span>`).join("")}
         ${state.where && state.where.id === t.id && state.where.sec > 1 ? `<button class="chip chcont" data-act="jumpsec" data-sec="${state.where.sec}">Continue at section ${state.where.sec}</button>` : ""}
         <span class="chicons"><button class="iconbtn ${liked ? "on" : ""}" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button>
         <button class="iconbtn" data-act="addto" data-id="${t.id}" aria-label="Add to playlist">${I.plus}</button>
@@ -3602,7 +3618,7 @@ function settingsDialog() {
       <span class="note">One choice for both: English reads the translation and plays Har Bracha's English recording where there is one, and the AI voice everywhere else. Hebrew reads Rav Melamed's original and plays the Hebrew recording. Both shows the Hebrew under each section of the language you pick beside it (English unless you choose Español, Português or Français), and listens in English.${Object.keys(XL.langs).map(l => ` ${XL.langs[l].name} reads Yeshivat Har Bracha's own translation where it has one, else an AI translation from the Hebrew where a chapter has one, and English where it doesn't yet; listening stays as for English.`).join("")} ${NATIVE ? `A chapter's Hebrew text stays on the ${DEVICE} once it has loaded.` : ""}</span></div>
     ${voiceField()}
     <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
-    <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ḥanuka poster. Turn off to hide them all.</span></span></button>
+    <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     ${syncField()}

@@ -101,7 +101,7 @@ with sync_playwright() as p:
     # before Ḥanuka: the Ḥanuka hero's ḥanukiya opens How to light at night 1
     pg = page()
     onboard(pg, "?preview=pre-hanuka")
-    check(pg.query_selector(".lightcard") is None and "Ḥanuka" in pg.eval_on_selector(".poster .hello", "e=>e.textContent"), "before Ḥanuka: the Ḥanuka hero, no card on Home")
+    check(pg.query_selector(".lightcard") is None and "Ĥanuka" in pg.eval_on_selector(".poster .hello", "e=>e.textContent"), "before Ḥanuka: the Ḥanuka hero, no card on Home")
     pg.click(".poster a.poster-tap"); pg.wait_for_timeout(300)
     check(pg.eval_on_selector(".lightcard", "e=>e.dataset.night") == "1", "before Ḥanuka: tap opens night 1")
     pg.close()

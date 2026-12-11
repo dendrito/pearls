@@ -5,11 +5,11 @@ window.PH_META = {
   "01": { slug: "shabbat",   short: "Shabbat",          heb: "שבת",            glyph: "ש", c1: "#2a2f7a", c2: "#7a6cf0", c3: "#1c6f8a", tags: ["shabbat"] },
   "02": { slug: "prayer",    short: "Prayer",           heb: "תפילה",          glyph: "ת", c1: "#173d5e", c2: "#3fa6c9", c3: "#1d2a52", tags: ["prayer"] },
   "03": { slug: "womens-prayer", short: "Women's Prayer", heb: "תפילת נשים",   glyph: "נ", c1: "#5a2350", c2: "#e07aa8", c3: "#2b1f55", tags: ["prayer", "women"] },
-  "04": { slug: "pesach",    short: "Pesach",           heb: "פסח",            glyph: "פ", c1: "#6b2a1d", c2: "#f0a35a", c3: "#3b1c3a", tags: ["pesach", "festival"] },
+  "04": { slug: "pesach",    short: "Pesaḥ",            heb: "פסח",            glyph: "פ", c1: "#6b2a1d", c2: "#f0a35a", c3: "#3b1c3a", tags: ["pesach", "festival"] },
   "05": { slug: "zemanim",   short: "Zemanim",          heb: "זמנים",          glyph: "ז", c1: "#2c4a2e", c2: "#9ccf6b", c3: "#1f3550", tags: ["calendar"] },
   "12": { slug: "festivals", short: "Festivals",        heb: "מועדים",         glyph: "מ", c1: "#5c3a12", c2: "#e2b65c", c3: "#2a2550", tags: ["festival"] },
   "13": { slug: "sukkot",    short: "Sukkot",           heb: "סוכות",          glyph: "ס", c1: "#1f4d3f", c2: "#d7c46a", c3: "#16304a", tags: ["sukkot", "festival"] },
-  "14": { slug: "simchat-habayit", short: "Simchat Ha-bayit", heb: "שמחת הבית וברכתו", glyph: "ה", c1: "#5a1f2e", c2: "#f08a7a", c3: "#2d2150", tags: ["home", "marriage"] },
+  "14": { slug: "simchat-habayit", short: "Simḥat Ha-bayit", heb: "שמחת הבית וברכתו", glyph: "ה", c1: "#5a1f2e", c2: "#f08a7a", c3: "#2d2150", tags: ["home", "marriage"] },
   "15": { slug: "yamim-noraim", short: "Days of Awe",   heb: "ימים נוראים",    glyph: "י", c1: "#20203f", c2: "#c9b8ff", c3: "#3e2a14", tags: ["high-holidays", "teshuva"] }
 };
 
@@ -74,11 +74,11 @@ window.PH_PRESETS = [
     pick: { book: "15", all: true } },
   { id: "sukkah-season", name: "Into the Sukkah", blurb: "Meaning of the festival, building the sukka, the four species and the joy of the water-drawing.",
     pick: { book: "13", all: true } },
-  { id: "pesach-countdown", name: "Pesach Countdown", blurb: "Chametz, kashering, the search and the seder, in the order you need them.",
+  { id: "pesach-countdown", name: "Pesaḥ Countdown", blurb: "Ḥametz, kashering, the search and the seder, in the order you need them.",
     pick: { book: "04", all: true } },
   { id: "prayer-foundations", name: "Prayer, From the Ground Up", blurb: "What prayer is, minyan, place, preparation and kavana before the details of each service.",
     pick: { book: "02", chapters: [1, 2, 3, 4, 5, 6] } },
-  { id: "the-calendar-year", name: "The Jewish Year", blurb: "Rosh Ḥodesh, the Omer, fast days, Ḥanuka and Purim — the rhythm between the big festivals.",
+  { id: "the-calendar-year", name: "The Jewish Year", blurb: "Rosh Chodesh, the Omer, fast days, Ĥanuka and Purim — the rhythm between the big festivals.",
     pick: { book: "05", all: true } },
   { id: "home-and-love", name: "The Joyful Home", blurb: "Rav Melamed's volume on marriage, intimacy and family life.",
     pick: { book: "14", all: true } },
