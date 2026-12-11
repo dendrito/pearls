@@ -1393,7 +1393,6 @@
     while ((m = re.exec(text))) {
       var s = m.index + m[1].length, e = m.index + m[0].length;
       if (all.some(function (h) { return s < h.end && e > h.start; })) continue;
-      if (!IBID_OK_BEFORE.test(text.slice(Math.max(0, s - 20), s))) continue;
       // read by context and search ahead of time (www/ibid-map.js): only entries a person can trust
       var mp = window.PEARLS_IBID_MAP && opts && window.PEARLS_IBID_MAP[opts.ref], mk;
       if (mp) {
@@ -1404,6 +1403,7 @@
           add.push(mh); all.push(mh); continue;
         }
       }
+      if (!IBID_OK_BEFORE.test(text.slice(Math.max(0, s - 20), s))) continue;
       // "ídem 118(B)": the number carries its own amud in brackets, which this reading does not follow
       if (m[3] && /^\s*\(/.test(text.slice(e, e + 3))) continue;
       // "ídem Tratado de Shabbat 118b", "ídem Ketuvot 6": it names its own place, which is not the one before
