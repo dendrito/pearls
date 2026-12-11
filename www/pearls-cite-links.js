@@ -1414,7 +1414,9 @@
       if (a && NAMED_BEFORE.test(text.slice(Math.max(0, a.start - 30), a.start))) continue;
       if (!a || !a.resolved || a.internal || !a.ref || COMMENTARY_REF.test(a.ref) || a.base) continue;
       var between = text.slice(a.end, s);
-      if (between.length > 600 || /\([^()]*\d[^()]*\)/.test(between)) continue;
+      // a long quotation may sit between a verse and the "(ibid. 8:3)" that follows it: a verse with a place of its own reaches further
+      var reach = TNK_RE.test(a.ref.replace(/ \d+(?::\d+)?(?:-\d+(?::\d+)?)?$/, '')) && m[3] ? 1800 : 600;
+      if (between.length > reach || /\([^()]*\d[^()]*\)/.test(between)) continue;
       var open = between.lastIndexOf('(');
       if (open >= 0 && between.indexOf(')', open) < 0 && /\d/.test(between.slice(open))) continue;
       var ref = ibidRef(a.ref, m[3] || '');

@@ -2,10 +2,10 @@
 
 English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `node tools/ibid_map.js`.
 
-- Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): 244
-- Linked by context and search (`www/ibid-map.js`): 170
-- Listed below, not linked: 292
-- Of those, carried to es / pt / fr by position: {"es":22,"pt":35,"fr":37}
+- Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): 256
+- Linked by context and search (`www/ibid-map.js`): 139
+- Listed below, not linked: 290
+- Of those, carried to es / pt / fr by position: {"es":17,"pt":27,"fr":29}
 
 ## Counts by reason
 
@@ -82,16 +82,16 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - after a name we do not follow: Ḥai: 1
 - after a name we do not follow: Ḥana David: 1
 - after a name we do not follow: Ḥovot Ha-levavot: 1
-- chosen by the quoted words: 42
+- chosen by the quoted words: 35
 - chosen by the topic words: 4
 - earlier citation could not be read: 19
 - earlier citation is a commentary: 3
 - inside another link: 26
-- linked by rule: 244
+- linked by rule: 256
 - linked: PH page: 21
-- linked: chosen by the quoted words: 42
+- linked: chosen by the quoted words: 35
 - linked: chosen by the topic words: 4
-- linked: only reading, only antecedent: 9
+- linked: only reading, only antecedent: 6
 - names a section or note we do not read: 8
 - names an author or a commentary; the nearest page is not his: 5
 - no candidate exists on Sefaria: 7
@@ -127,11 +127,11 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - number cannot be applied to Sukkah 55b: 1
 - number cannot be applied to Taanit 30a: 2
 - one reading, nothing confirms it: 65
-- only reading, only antecedent: 9
-- quoted words not found in the only reading: 9
+- only reading, only antecedent: 6
+- quoted words not found in the only reading: 7
 - review (weak): names an author or a commentary; the nearest page is not his: 5
 - review (weak): one reading, nothing confirms it: 65
-- review (weak): quoted words not found in the only reading: 9
+- review (weak): quoted words not found in the only reading: 7
 - review (weak): se'if reading, text does not decide: 17
 - se'if reading, text does not decide: 17
 
@@ -192,7 +192,6 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **06-02** Peninei Halakhah, The Nation and the Land 2 — … afterwards “and folds for your sheep” (ibid. 24).… → Numbers 32:24 (quoted words not found in the only reading)
 - **06-02** Peninei Halakhah, The Nation and the Land 2 — …omron, and destroyed the altars of God (ibid. 16). When the prophets of God stood up to … → I Kings 21:16 (one reading, nothing confirms it)
 - **06-02** Peninei Halakhah, The Nation and the Land 2 — …ained alone of all the prophets of God (ibid. 19:10). Then a harsh and terrible decree was… → I Kings 19:10 (one reading, nothing confirms it)
-- **06-04** Peninei Halakhah, The Nation and the Land 4 — … me, and brings down peoples under me” (ibid. 22:48).… → II Samuel 22:48 (quoted words not found in the only reading)
 - **07-01** Peninei Halakhah, Likkutim I 1 — …ut it is good to show him hiddur (Rema, ibid.). However, it seems that it is proper t… → Shulchan Arukh, Yoreh De'ah 244:8 (one reading, nothing confirms it)
 - **07-02** Peninei Halakhah, Likkutim I 2 — …ah well by about the age of twenty (see ibid. 1:6).… → Pirkei Avot 1:6 (one reading, nothing confirms it)
 - **07-12** Peninei Halakhah, Likkutim I 12 — …ct, and may the Lord be with the good” (ibid. II 19:11). Likewise, in the days of Yos… → I Chronicles 26:29 (quoted words not found in the only reading)
@@ -220,7 +219,6 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **19-01** Peninei Halakhah, Giyur 1 — …raud him of his wages, as it is stated (ibid. 24:14): “You shall not defraud a hired worke… → Deuteronomy 24:14 (one reading, nothing confirms it)
 - **19-01** Peninei Halakhah, Giyur 1 — …nded for them as well, as it is stated (ibid. 24:19-22): “When you reap your harvest in yo… → Deuteronomy 24:19-22 (one reading, nothing confirms it)
 - **19-01** Peninei Halakhah, Giyur 1 — …ion is for the sake of Heaven (Tosafot, ibid.).7… → Tosafot on Yevamot 109b (one reading, nothing confirms it)
-- **19-03** Peninei Halakhah, Giyur 3 — …ould be no remnant nor any to escape?” (ibid. 12-14).… → Ezra 9:12-14 (quoted words not found in the only reading)
 - **19-04** Peninei Halakhah, Giyur 4 — …r verse was cited by Rashi and Tosafot (ibid. 46b, s.v. “mishpat”) as a source for this: … → Tosafot on Sanhedrin 46b (one reading, nothing confirms it)
 - **19-09** Peninei Halakhah, Giyur 9 — …Algazi in Gufei Halakhot on the Rambam, ibid., it is possible that through his conver… → Mishneh Torah, Kings and Wars 10:4 (quoted words not found in the only reading)
 - **19-09** Peninei Halakhah, Giyur 9 — …Paltiel on Devarim 17:15; Tosafot Sota, ibid., in explaining Rashi’s view). According… → Tosafot on Yevamot 45b (one reading, nothing confirms it)
