@@ -3689,7 +3689,7 @@ function renderMini() {
   requestAnimationFrame(() => document.body.style.setProperty("--mini-h", mini.offsetHeight + "px"));
   mini.classList.toggle("compact", !full); mini.classList.add("tint"); mini.setAttribute("style", coverStyle(t.vol));
   const both = hasHe(t) && (hasEn(t) || (enText(t) && aiVoiceOn()));
-  mini.innerHTML = `<div class="mrow">${art(t)}<button class="txtbtn" data-act="np" aria-label="Open player"><div class="t">${esc(R(t.title))}</div><div class="m">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${nSections(t)}</div></button>
+  mini.innerHTML = `<div class="mgrip" role="slider" tabindex="0" aria-valuetext="Arrow keys move the player" aria-label="Drag to move the player. Double-tap to put it back." title="Drag to move the player"><i></i></div><div class="mrow">${art(t)}<button class="txtbtn" data-act="np" aria-label="Open player"><div class="t">${esc(R(t.title))}</div><div class="m">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${nSections(t)}</div></button>
       <span class="mwide">${mTools(t)}</span>
       <button class="langpill ${both ? "" : "fixed"}" ${both ? 'data-act="audiolang"' : "disabled"} aria-label="Language: reading and listening">${P.lang === "he" ? "עב" : "EN"}</button>${P.lang === "tts" ? `<button class="aipill" data-act="voice" title="AI voice: ${esc(voiceLabel(pickVoice()))}. Tap to change">AI voice</button>` : ""}
       <button class="iconbtn mplay" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}</button>
@@ -3709,8 +3709,46 @@ function renderMini() {
   const ms = $("#miniSeek", mini);
   ms.oninput = () => { ms._drag = true; $("#mCur").textContent = fmt(+ms.value); };
   ms.onchange = () => { audio.currentTime = +ms.value; ms._drag = false; };
-  updateProgress();
+  updateProgress(); miniClamp();
 }
+/* Drag the mini player: the grip moves it, the offset is kept on this device (not synced), and it is pulled back on screen after a resize or rotation. */
+const MINI_POS = "pearls:miniPos";
+let miniOff = (() => { try { const o = JSON.parse(localStorage.getItem(MINI_POS)); return o && isFinite(o.x) && isFinite(o.y) ? { x: +o.x, y: +o.y } : { x: 0, y: 0 }; } catch { return { x: 0, y: 0 }; } })();
+function miniApply() {
+  document.body.style.setProperty("--mini-dx", miniOff.x + "px"); document.body.style.setProperty("--mini-dy", miniOff.y + "px");
+  document.body.classList.toggle("mini-moved", !!(miniOff.x || miniOff.y));
+}
+function miniSave() { try { if (miniOff.x || miniOff.y) localStorage.setItem(MINI_POS, JSON.stringify(miniOff)); else localStorage.removeItem(MINI_POS); } catch {} }
+function miniClamp(save) {
+  if (mini.hidden) return;
+  const r = mini.getBoundingClientRect(); if (!r.width) return;
+  const bx = r.left - miniOff.x, by = r.top - miniOff.y, m = 6, vw = innerWidth, vh = innerHeight;
+  const nx = Math.min(Math.max(miniOff.x, m - bx), Math.max(m - bx, vw - m - (bx + r.width)));
+  const ny = Math.min(Math.max(miniOff.y, m - by), Math.max(m - by, vh - m - (by + r.height)));
+  if (nx !== miniOff.x || ny !== miniOff.y) { miniOff = { x: nx, y: ny }; if (save !== false) miniSave(); }
+  miniApply();
+}
+(function miniDrag() {
+  let d = null;
+  mini.addEventListener("pointerdown", e => {
+    const g = e.target.closest(".mgrip"); if (!g || (e.pointerType === "mouse" && e.button !== 0)) return;
+    d = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: miniOff.x, oy: miniOff.y };
+    try { g.setPointerCapture(e.pointerId); } catch {} mini.classList.add("dragging"); e.preventDefault();
+  });
+  mini.addEventListener("pointermove", e => {
+    if (!d || e.pointerId !== d.id) return;
+    miniOff = { x: d.ox + e.clientX - d.sx, y: d.oy + e.clientY - d.sy }; miniApply(); miniClamp(false);
+  });
+  const end = e => { if (!d || e.pointerId !== d.id) return; d = null; mini.classList.remove("dragging"); miniClamp(); miniSave(); };
+  mini.addEventListener("pointerup", end); mini.addEventListener("pointercancel", end);
+  mini.addEventListener("dblclick", e => { if (e.target.closest(".mgrip")) { miniOff = { x: 0, y: 0 }; miniApply(); miniSave(); } });
+  mini.addEventListener("keydown", e => {
+    if (!e.target.closest(".mgrip")) return; const k = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[e.key]; if (!k) return;
+    e.preventDefault(); miniOff = { x: miniOff.x + k[0], y: miniOff.y + k[1] }; miniClamp(); miniSave();
+  });
+  addEventListener("resize", () => miniClamp()); addEventListener("orientationchange", () => setTimeout(miniClamp, 250));
+  miniApply();
+})();
 function updateProgress() {
   const pct = audio.duration ? audio.currentTime / audio.duration * 100 : 0;
   const ms = $("#miniSeek"); if (ms && !ms._drag) { ms.max = audio.duration || 0; ms.value = audio.currentTime; ms.style.setProperty("--p", pct + "%"); }
