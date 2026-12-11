@@ -4090,6 +4090,7 @@ const IN_APP = /; wv\)/.test(navigator.userAgent);   // Android WebView shell
 document.addEventListener("click", e => {
   const ext = e.target.closest('a[href^="http"]');
   if (ext && IN_APP) { e.preventDefault(); location.href = ext.href; return; }   // the shell hands this to the browser
+  if (e.target.closest("[data-shop]")) { if (IN_APP) location.href = SHOP_URL; else window.open(SHOP_URL, "_blank", "noopener"); return; }
   const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const a = b.dataset.act, id = b.dataset.id;

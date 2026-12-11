@@ -235,7 +235,7 @@ body.has-mini main{padding-bottom:calc(var(--tab-h) + 200px + env(safe-area-inse
 body.hc .mini .mctl .iconbtn.big{background:#fff;color:#000}
 
 /* tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:34;display:grid;grid-template-columns:repeat(4,1fr);
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:34;display:grid;grid-template-columns:repeat(5,1fr);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
   background:var(--tabs-bg);border-top:var(--bw) solid var(--hair)}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;height:52px;justify-content:center;font-size:11px;letter-spacing:.04em;color:var(--dim)}
@@ -998,3 +998,6 @@ a.btn,a.btn:hover{text-decoration:none}
 .quiz .qopt.on{border-color:var(--gold,currentColor);font-weight:600}
 .quiz .row{display:flex;gap:8px;flex-wrap:wrap}
 .quiz .phcredit{margin:0}
+
+/* external-link icon inside plain text links: never let it grow to the SVG default */
+.note a>svg{width:1em;height:1em;vertical-align:-.15em;margin-right:.35em;flex:none}
