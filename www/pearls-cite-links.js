@@ -1345,7 +1345,74 @@
     return out.sort(function (a, b) { return a.start - b.start; });
   }
 
-  function find(text, opts) { return commentaries(fixHits(findNorm(text, opts).map(mishnahBound), String(text || '')), String(text || ''), isHebrew(text)); }
+  function find(text, opts) {
+    var t = String(text || ''), he = isHebrew(t);
+    return ibids(commentaries(fixHits(findNorm(text, opts).map(mishnahBound), t), t, he), t, he);
+  }
+
+  /* ── "ibid." (ibíd., там же) ──────────────────────────────────────────────────────────────────────
+   * A display-only link: the text is never touched, the link points where the author's "ibid." points.
+   * It resolves to the nearest citation before it in the same block (one footnote or paragraph), and
+   * only when nothing makes that antecedent doubtful:
+   *   - the ibid. stands on its own ("(ibid. 29)", "; ibid.", "(see ibid.)"), not after a name ("Rashi
+   *     ibid.", "MB ibid.": those belong to the commentary rules above and are left alone here);
+   *   - the nearest citation before it is a resolved, ordinary one (not "Rashi on…", not a Peninei
+   *     Halakha page, not one we could only name), and the stretch between holds no other parenthesis
+   *     with a number in it that we did not link (a citation we could not read may be the real antecedent);
+   *   - what follows can be applied to that work: a verse or range inside the same chapter, or
+   *     "chapter:verse", for a verse; a folio for a Talmud tractate; "siman:se'if" for the Shulḥan Arukh
+   *     and its commentaries; nothing at all (the very same passage) for any of them.
+   * A bare number after the Shulḥan Arukh or a Mishnah is a siman in one footnote and a se'if in the next,
+   * so it stays unlinked. The result must also lie inside the work (inBounds). Hebrew שם is read by the
+   * Hebrew grammar already and is not touched here. */
+  var IBID_RE = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
+  var IBID_OK_BEFORE = /(?:^|[(;\[“‘"'—–]|\b(?:see|See|cf|Cf|and|And|also|Also|voir|Voir|véase|Véase|cf)\.?)\s*$/;
+  var TNK_RE = new RegExp('^(?:' + TNK + ')$');
+  function ibidRef(ref, loc) {
+    var m;
+    if (!loc) return ref;
+    loc = loc.replace(/\s*[-–]\s*/, '-');
+    // a Talmud folio: "Shabbat 6a" + "86b" -> "Shabbat 86b"
+    if ((m = /^([A-Z][A-Za-z' ]+?) \d+[ab]$/.exec(ref)) && !/^Mishnah /.test(ref) && !VERSE.test(ref)) {
+      return /^\d+[ab](?:-\d+[ab]?)?$/.test(loc) ? m[1] + ' ' + loc : '';
+    }
+    // a verse: "Isaiah 40:28" + "29" or "3-5" -> same chapter; + "20:2" -> that chapter
+    if ((m = /^(.+?) (\d+):\d+(?:-\d+)?$/.exec(ref)) && TNK_RE.test(m[1])) {
+      if (/^\d+(?:-\d+)?$/.test(loc)) return m[1] + ' ' + m[2] + ':' + loc;
+      if (/^\d+:\d+(?:-\d+)?$/.test(loc)) return m[1] + ' ' + loc;
+      return '';
+    }
+    // siman:se'if of the Shulḥan Arukh and its commentaries, a Mishnah, the Mishneh Torah: only "x:y" is unambiguous
+    if ((m = /^(.+?) \d+:\d+(?:-\d+)?$/.exec(ref)) && /^\d+:\d+(?:-\d+)?$/.test(loc)) return m[1] + ' ' + loc;
+    return '';
+  }
+  function ibids(hits, text, he) {
+    if (he) return hits;
+    var re = new RegExp(IBID_RE.source, 'gi'), m, add = [], all = hits.slice();
+    var NAMED_BEFORE = new RegExp('(?:\\bon|\\bto|' + COMMS.map(function (c) { return c[1]; }).join('|') + ')[\\s,]*\\(?$');
+    while ((m = re.exec(text))) {
+      var s = m.index + m[1].length, e = m.index + m[0].length;
+      if (all.some(function (h) { return s < h.end && e > h.start; })) continue;
+      if (!IBID_OK_BEFORE.test(text.slice(Math.max(0, s - 12), s))) continue;
+      var a = null;
+      all.forEach(function (h) { if (h.end <= s && (!a || h.end >= a.end)) a = h; });
+      // a citation that is itself a commentator's ("Rashi, Shabbat 6a") is not the work's
+      if (a && NAMED_BEFORE.test(text.slice(Math.max(0, a.start - 30), a.start))) continue;
+      if (!a || !a.resolved || a.internal || !a.ref || COMMENTARY_REF.test(a.ref) || a.base) continue;
+      var between = text.slice(a.end, s);
+      if (between.length > 600 || /\([^()]*\d[^()]*\)/.test(between)) continue;
+      var open = between.lastIndexOf('(');
+      if (open >= 0 && between.indexOf(')', open) < 0 && /\d/.test(between.slice(open))) continue;
+      var ref = ibidRef(a.ref, m[3] || '');
+      if (!ref || !inBounds(ref)) continue;
+      var h = {resolved: true, ref: ref, work: a.work, why: '', start: s, end: e, text: text.slice(s, e), ibid: true};
+      if (a.sec) h.sec = a.sec;
+      if (a.secBy) h.secBy = a.secBy;
+      add.push(h); all.push(h);
+    }
+    return add.length ? hits.concat(add).sort(function (x, y) { return x.start - y.start; }) : hits;
+  }
+  var COMMENTARY_REF = / on /;
   function findNorm(text, opts) {
     opts = opts || {};
     var orig = String(text || ''), he = isHebrew(orig);
@@ -1718,6 +1785,15 @@
       ['תשב"ץ ח"ד א', '', ['']],                                                       // part IV: Sefaria has no siman form
       ['שו"ע או"ח קלה, א; ב"י יג', 'Peninei Halakhah, Kashrut 3',
         ['Shulchan Arukh, Orach Chayim 135:1', 'Beit Yosef, Orach Chayim 13']],         // the section named just before wins
+      // "ibid." goes to the nearest citation before it, and is left alone when that is doubtful
+      ['“He never grows faint” (Yeshayahu 40:28): “He gives strength” (ibid. 29).', '', ['Isaiah 40:28', 'Isaiah 40:29']],
+      ['(Shabbat 119a). The Sages also state (ibid. 118a).', '', ['Shabbat 119a', 'Shabbat 118a']],
+      ['(Shemot 13:7; ibid. 12:19; ibid.)', '', ['Exodus 13:7', 'Exodus 12:19', 'Exodus 12:19']],
+      ['(SA 340:2; ibid. 5)', 'Peninei Halakhah, Shabbat 21', ["Shulchan Arukh, Orach Chayim 340:2"]],            // a bare number after the SA: siman or se'if?
+      ['(Rashi on Shabbat 6a; ibid. 7a)', '', ['Shabbat 6a']],                      // after a commentator, ibid. is not the work's: left alone
+      ['(Berakhot 6b; Shabbat 12a). The Rav said (see Beitza 5a (and more); ibid.)', '', ['Berakhot 6b', 'Shabbat 12a', 'Beitzah 5a', 'Beitzah 5a']],
+      ['“text” (Mekhilta Yitro 3). He also says (ibid.)', '', ['']],                     // the antecedent was not a citation we could read
+      ['Ramban ibid. and (Shemot 20:8)', '', ['Exodus 20:8']],
       ['כמבואר לעיל ג, ב', 'Peninei Halakhah, Kashrut 3', ['Peninei Halakhah, Kashrut 3:2']],
       // a bare number after the MB, Taz or MA is a se'if katan on the siman just cited, never a siman of its own
       ['SA 135:1; Magen Avraham 2; Taz 2; MB 3', 'Peninei Halakhah, Shabbat 21',
