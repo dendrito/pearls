@@ -38,9 +38,12 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
 - **Hebrew terms** — keep in transliteration where the official English Peninei Halakha does, following its conventions:
   ḥ for ח (Ḥazal, ḥametz, Shulḥan Arukh), kh for כ without dagesh (berakha, melakha, Birkat Ha-mazon), k for ק, v for ב without dagesh, tz for צ, no final -h on feminine -a (berakha, mitzva, Mishna, halakha, se'uda), Ha- prefix with hyphen (Birkat Ha-mazon, Ha-motzi). Capitalise names of blessings and prayers (Ha-motzi, Ha-gafen, Birkat Ha-mazon, Al Ha-miḥya, Borei Nefashot, Shehakol, Ha-tov Ve-hametiv, Ha-gomel, Amida). The prayer is **Amida** (official 1,059 against Shemoneh Esrei 98).
   Translate ordinary words (bread, wine, fruit). Gloss a rare term once in parentheses at first use in the chapter.
-  - **ḥ, not ĥ.** Har Bracha's own English is split (measured 30 Nov 2026 on all nine official volumes): ĥ in Shabbat,
-    Women's Prayer and Zemanim (4,478), ḥ in Pesach, Festivals, Sukkot, Simḥat Ha-bayit and Days of Awe (6,361), ch in
-    Prayer. Pearls follows the majority, ḥ, in every AI chapter. Never ĥ, ch or a bare h for ח.
+  - **ḥ, not ĥ, in an AI chapter.** Har Bracha's own English is split by book (measured 11 Dec 2026 on the site,
+    docs/har-bracha-het-spelling.md): ĥ in Shabbat, Women's Prayer and Zemanim 8 and 11–17; ch in Prayer and Zemanim
+    1–7, 9 and 10; ḥ in Pesach, Festivals, Sukkot, Simḥat Ha-bayit, Days of Awe and Kashrut I, their newer English.
+    Every AI chapter is a book they have not translated, so it takes that newer form, ḥ. Never ĥ, ch or a bare h for ח
+    in an AI chapter. Pearls' own labels beside an official chapter follow that book's spelling (`hetOf()` in
+    www/app.js; Curió, 11 Dec 2026), and their text and titles are never respelled.
   - Festivals and prayers, as Har Bracha writes them (official counts): **Ḥanuka** (one k; 239, never Ḥanukka),
     **Rosh Ha-shana** (362, against Rosh Ha-Shana 3), **Shavu’ot** (198, against Shavuot 8), **Ma’ariv** (375; never
     Arvit), **Minḥa**, **Ḥol Ha-mo’ed**, **Erev Shabbat**, **Erev Pesaḥ**. The verb is **kasher** (kashered 134,

@@ -39,7 +39,7 @@ with sync_playwright() as p:
     go(pg, "#guides")
     check(len(pg.query_selector_all(".gtiles .gtile")) == 32, "#guides lists all thirty-two guides")
     heads = pg.eval_on_selector_all(".gd-idx h2", "l=>l.map(e=>e.textContent)")
-    check(len(heads) == 12 and heads[-2].startswith("Kashrut") and heads[0].startswith("Shabbat") and heads[-1].startswith("Ḥanuka"),
+    check(len(heads) == 12 and heads[-2].startswith("Kashrut") and heads[0].startswith("Shabbat") and heads[-1].startswith("Ĥanuka"),
           f"grouped by festival, Shabbat then the nearest ({heads})")
     check(wide(pg), "no overflow on #guides")
     pg.screenshot(path=os.path.join(shots, "guides-index.png"))

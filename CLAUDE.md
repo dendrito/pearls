@@ -35,7 +35,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     tools, chapter foot, Now Playing, share, print, the media notification).
   - AI translations stay, labelled AI, and give way to Har Bracha's own translations as they appear (the weekly refresh).
     They cite exactly what the Hebrew says (slips go on the for-har-bracha list) and add no names (no "Maran" expansions).
-  - Test: `python3 test_hb.py`, which must end "har bracha: 30/30".
+  - Test: `python3 test_hb.py`, which must end "har bracha: 36/36".
 - **No self-credit.** Curió doesn't want Claude named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
 ## Build and test

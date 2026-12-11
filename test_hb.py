@@ -74,6 +74,17 @@ with sync_playwright() as p:
     check("Sefaria" not in pg.inner_text("#view .foot") and "ph.yhb.org.il/en/05-01" in pg.inner_text("#view .foot"), "Zemanim names ph.yhb.org.il, not Sefaria")
     check("Ĥodesh" in z or "Chodesh" in z, "Zemanim shows Har Bracha's own text (their spelling)")
 
+    # Pearls' own labels spell ח as the book beside them does: ĥ (Shabbat, Women's Prayer, Zemanim 8, 11-17), ch (Prayer,
+    # Zemanim 1-7, 9, 10), ḥ elsewhere (docs/har-bracha-het-spelling.md)
+    chips = lambda: pg.eval_on_selector_all("#view span.chip.chmeta", "l => l.map(e => e.textContent)")
+    go(pg, "#ch-05-01"); check("Rosh Chodesh" in chips(), "a Zemanim 1 chip says Rosh Chodesh, as that chapter does", chips())
+    go(pg, "#ch-05-14"); check("Rosh Ĥodesh" in chips(), "a Zemanim 14 chip says Rosh Ĥodesh, as that chapter does", chips())
+    go(pg, "#ch-04-02"); check("Ḥametz" in chips(), "a Pesach chip says Ḥametz, as that book does", chips())
+    names = pg.evaluate("(PEARLS.PRESETS || []).map(p => p.name)")
+    check("Pesaḥ Countdown" in names, "the Pesach playlist is spelled as the book spells it", names)
+    check(pg.evaluate("PEARLS.VOLS.find(v => v.book === '14').short") == "Simḥat Ha-bayit", "the short name of Simḥat Ha-bayit as Har Bracha spell it")
+    check(pg.evaluate("PH_CAL.EVENTS.find(e => e.id === 'hanuka').name") == "Ĥanuka", "the calendar's Ĥanuka is spelled as Zemanim 11-13 spell it")
+
     # titles exactly as the site publishes them: their spelling may differ from the body (Chanukah here, Ĥanuka there)
     go(pg, "#ch-05-12")
     z = pg.inner_text("#view")
