@@ -122,7 +122,19 @@ if (args.includes('--ords')) {         // every ibid. of every section in this l
   const dump = {};
   loadChapters().forEach(ch => ch.sections.forEach((blocks, si) => {
     let o = 0; const list = [];
-    blocks.forEach(text => { const re = new RegExp(IBID.source, 'gi'); let m; while ((m = re.exec(text))) { const at = m.index + m[1].length; list.push({ o: o++, loc: (m[3] || '').replace(/\s+/g, ''), key: norm(text.slice(Math.max(0, at - 60), at)).slice(-36) + '|' + norm(m[0].slice(m[1].length)) }); } });
+    let seen = [];                      // every citation so far in the section: the antecedent is the nearest one before the ibid.
+    blocks.forEach(text => {
+      const hits = PEARLS_CITE.find(text, { ref: ch.chapRef });
+      const re = new RegExp(IBID.source, 'gi'); let m;
+      while ((m = re.exec(text))) {
+        const at = m.index + m[1].length, end = m.index + m[0].length;
+        const me = hits.find(h => h.ibid && h.start <= at && h.end >= end - 1);
+        const ante = [...hits.filter(h => h.resolved && h.end <= at && !h.ibid), ...seen.slice(-1)].filter(h => h.end <= at || true).slice(-1)[0];
+        const prevH = hits.filter(h => h.resolved && h.end <= at && !h.ibid).slice(-1)[0] || seen[seen.length - 1];
+        list.push({ o: o++, loc: (m[3] || '').replace(/\s+/g, ''), key: norm(text.slice(Math.max(0, at - 60), at)).slice(-36) + '|' + norm(m[0].slice(m[1].length)), ante: prevH ? prevH.ref : '', linked: me ? me.ref : '' });
+      }
+      const last = hits.filter(h => h.resolved && !h.ibid).slice(-1)[0]; if (last) seen.push(last);
+    });
     if (list.length) (dump[ch.chapRef] = dump[ch.chapRef] || {})[si + 1] = list;
   }));
   fs.writeFileSync('/tmp/ibid-ords-' + LANG + '.json', JSON.stringify(dump)); process.exit(0);

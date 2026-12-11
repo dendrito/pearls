@@ -47,6 +47,7 @@ Yabi'a Omer, Peninei Halakha 3:4). They are references, not prose, and the app l
 A number after a Peninei Halakha chapter (and section) is a footnote: "Kashrut 7:6, nota 5", never "7:6:5". When the
 Hebrew cites a place that plainly does not hold what it quotes, follow `TRANSLATE.md` (Sources and citations):
 keep the Hebrew's numbers and list the slip in `work/corrections/for-har-bracha.md`.
+Portuguese keeps the Latin academic terms: שם is **ibid.** ("ibid. 15", "Rambam, ibid."), never ídem, ib., idem or "o mesmo" (Curió, 11 Dec 2026). The app links "ibid." to the citation before it.
 The series name is always **Peninei Halakha**, in prose and in citations.
 
 ## Numbers and measures
