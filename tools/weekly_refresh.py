@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The weekly refresh of Har Bracha's own content. A plain script: no AI, nothing paid. Run by .github/workflows/weekly-refresh.yml.
+"""The daily refresh of Har Bracha's own content. A plain script: no AI, nothing paid. Run by .github/workflows/weekly-refresh.yml.
 
 Yeshivat Har Bracha keeps improving ph.yhb.org.il: it reviews translations, adds new ones (English Kashrut, Spanish and French
-chapters) and adds recordings. Once a week this script
+chapters) and adds recordings. Once a day (GitHub Actions, free) this script
   1. lists every post on each language site with its "modified" date (about 80 small requests in all), and compares the
      dates with src/ph-modified.json, so it fetches only the chapters Har Bracha touched;
   2. re-fetches those chapters (English, Spanish, French) and keeps the new text only when it really differs, and never when
@@ -12,6 +12,8 @@ chapters) and adds recordings. Once a week this script
   5. rebuilds the app's data (official always replaces AI: make_he_books.py and make_xl_books.py switch a chapter to Har Bracha's
      translation as soon as every section of it is published), writes www/content.js (what the apps compare to pull updates),
      adds a plain-language entry to the What's new page (www/updates.js) and a line to src/refresh-log.md.
+A day with nothing new writes nothing at all: no log line, no new manifest timestamp, no audio or What's new entry, so the
+workflow finds no diff and makes no commit (and Cloudflare Pages does not redeploy).
 The Hebrew of chapters we translated with AI is never changed here (work/ is only edited by hand); when Har Bracha revises it,
 the chapters are listed in the log and in a GitHub issue so the translation can be looked at.
 
@@ -268,8 +270,14 @@ def write_manifest():
         f = os.path.join(HERE, "www", p)
         if not os.path.exists(f): continue
         b = open(f, "rb").read(); files[p.replace(os.sep, "/")] = [hashlib.sha256(b).hexdigest()[:16], len(b)]
+    out = os.path.join(HERE, "www", "content.js")
+    old = open(out).read() if os.path.exists(out) else ""
+    m = re.search(r"window\.PEARLS_CONTENT = (\{.*\});", old, re.S)
+    try:
+        if m and json.loads(m.group(1)).get("files") == files: return   # nothing changed: keep the file (and its timestamp) as it is
+    except ValueError: pass
     v = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    open(os.path.join(HERE, "www", "content.js"), "w").write(
+    open(out, "w").write(
         "/* The content files the apps can refresh from the site (tools/weekly_refresh.py; app.js contentSync). */\n"
         "window.PEARLS_CONTENT = " + json.dumps({"v": v, "files": files}, separators=(",", ":")) + ";\n")
 
@@ -367,10 +375,10 @@ def main():
           ([f"- Hebrew revised by Har Bracha in chapters we translated with AI: {', '.join(report['he_changed_ai'])} "
             "(our translations were made from the earlier Hebrew; work/he is left as it was)"] if report["he_changed_ai"] else []) + \
           [f"- Kept our copy: {k}" for k in report["kept"]] + [f"- Note: {n}" for n in report["notes"]]
-    if len(log) == 1: log.append("- Nothing new on Har Bracha's site this week.")
-    old_log = open(LOG).read() if os.path.exists(LOG) else "# Weekly refresh of Har Bracha's content\n\nNewest first. Written by tools/weekly_refresh.py.\n\n"
-    head, _, rest = old_log.partition("\n## ")
-    open(LOG, "w").write(head.rstrip("\n") + "\n\n" + "\n".join(log) + "\n" + ("\n## " + rest if rest else ""))
+    if items or report["he_changed_ai"] or report["kept"]:   # a day with nothing for readers writes no log line
+        old_log = open(LOG).read() if os.path.exists(LOG) else "# Daily refresh of Har Bracha's content\n\nNewest first. Written by tools/weekly_refresh.py.\n\n"
+        head, _, rest = old_log.partition("\n## ")
+        open(LOG, "w").write(head.rstrip("\n") + "\n\n" + "\n".join(log) + "\n" + ("\n## " + rest if rest else ""))
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
     json.dump({"items": items, "written": written, "zemanim": zem, "audio": new_audio, **report}, open(REPORT, "w"), ensure_ascii=False, indent=1)
     say("\n".join(log))

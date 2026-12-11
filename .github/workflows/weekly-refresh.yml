@@ -1,13 +1,14 @@
-# Once a week, bring in what Yeshivat Har Bracha changed on ph.yhb.org.il: revised and new translations, new recordings.
+# Once a day, bring in what Yeshivat Har Bracha changed on ph.yhb.org.il: revised and new translations, new recordings.
 # A plain script (tools/weekly_refresh.py): no AI, no paid service, just the free GitHub Actions minutes.
 # It commits to main, so Cloudflare Pages redeploys the site, and the apps pull the new files from the site (contentSync).
-# Runs Sunday morning, Israel time. Run it by hand: Actions -> Weekly refresh from Har Bracha -> Run workflow.
+# Runs every morning (05:17 UTC, about 08:00 in Israel). On a day with nothing new it commits nothing and does not redeploy.
+# Run it by hand: Actions -> Daily refresh from Har Bracha -> Run workflow.
 # On a pull request that changes the refresh itself it runs as a dry run (fetch and report, commit nothing), to check the site
 # still answers from GitHub's machines.
-name: Weekly refresh from Har Bracha
+name: Daily refresh from Har Bracha
 on:
   schedule:
-    - cron: "17 5 * * 0"
+    - cron: "17 5 * * *"
   workflow_dispatch:
   pull_request:
     paths:
@@ -17,7 +18,7 @@ permissions:
   contents: write
   issues: write
 concurrency:
-  group: weekly-refresh
+  group: daily-refresh
   cancel-in-progress: false
 jobs:
   refresh:
@@ -58,7 +59,7 @@ jobs:
           python3 - > /tmp/msg <<'PY'
           import json
           r = json.load(open("build/refresh-report.json"))
-          print("Weekly refresh from Har Bracha\n")
+          print("Daily refresh from Har Bracha\n")
           for i in r.get("items") or ["Bookkeeping only: Har Bracha touched pages Pearls doesn't show, or nothing reader-facing changed."]:
               print("- " + i)
           PY
@@ -74,6 +75,11 @@ jobs:
           r = json.load(open("build/refresh-report.json"))
           he, kept = r.get("he_changed_ai") or [], r.get("kept") or []
           if not (he or kept): raise SystemExit(0)
+          # a daily run must not open the same issue again while the last one is still open
+          open_ = subprocess.run(["gh", "issue", "list", "--repo", os.environ["GITHUB_REPOSITORY"], "--state", "open",
+                                  "--search", 'in:title "Weekly refresh: something to look at"', "--json", "number"],
+                                 capture_output=True, text=True).stdout.strip()
+          if open_ not in ("", "[]"): raise SystemExit(0)
           body = []
           if he:
               body.append("Har Bracha revised the Hebrew of chapters that Pearls translates with AI. The AI translations were made "
