@@ -3,9 +3,9 @@
 English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `node tools/ibid_map.js`.
 
 - Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): 260
-- Linked by context and search (`www/ibid-map.js`): 153
-- Listed below, not linked: 280
-- Of those, carried to es / pt / fr by position: {"es":18,"pt":30,"fr":33}
+- Linked by context and search (`www/ibid-map.js`): 161
+- Listed below, not linked: 277
+- Of those, carried to es / pt / fr by position: {"es":18,"pt":33,"fr":35}
 
 ## Counts by reason
 
@@ -31,7 +31,6 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - after a name we do not follow: Ha’amek Davar: 2
 - after a name we do not follow: Kashrut: 1
 - after a name we do not follow: Ketuvot: 1
-- after a name we do not follow: Mekhilta: 3
 - after a name we do not follow: Mishna Berura: 1
 - after a name we do not follow: Perishah: 1
 - after a name we do not follow: Pesaḥim: 1
@@ -51,9 +50,7 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - after a name we do not follow: She’elat David: 1
 - after a name we do not follow: Shlah: 1
 - after a name we do not follow: Shmuel Mohilever: 1
-- after a name we do not follow: Sifra: 5
 - after a name we do not follow: Sifrei Zuta: 1
-- after a name we do not follow: Sifrei: 2
 - after a name we do not follow: Ta’anit: 2
 - after a name we do not follow: Temple: 1
 - after a name we do not follow: The SA: 1
@@ -74,8 +71,10 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - after a name we do not follow: Ḥovot Ha-levavot: 1
 - chosen by the quoted words: 35
 - chosen by the topic words: 4
+- commentary chosen by the quoted words: 2
+- commentary chosen by the topic words: 1
 - commentary: no English text to search: 4
-- commentary: nothing confirms a place: 2
+- commentary: nothing confirms a place: 6
 - earlier citation could not be read: 19
 - earlier citation is a commentary: 3
 - inside another link: 26
@@ -84,6 +83,8 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - linked: chosen by the Hebrew original: 3
 - linked: chosen by the quoted words: 35
 - linked: chosen by the topic words: 4
+- linked: commentary chosen by the quoted words: 2
+- linked: commentary chosen by the topic words: 1
 - linked: only reading, only antecedent: 9
 - names a section or note we do not read: 9
 - names an author or a commentary; the nearest page is not his: 9
@@ -102,7 +103,9 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - number cannot be applied to Deuteronomy 14:22–23: 1
 - number cannot be applied to Deuteronomy 14:26–27: 1
 - number cannot be applied to Eruvin 18a: 1
+- number cannot be applied to Exodus 19:10: 1
 - number cannot be applied to Exodus 20:11: 1
+- number cannot be applied to Exodus 20:20: 2
 - number cannot be applied to Genesis 18: 2
 - number cannot be applied to Genesis 2:18: 1
 - number cannot be applied to Leviticus 11:4–6: 1
@@ -122,7 +125,7 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - one reading, nothing confirms it: 60
 - only reading, only antecedent: 9
 - quoted words not found in the only reading: 7
-- review (weak): commentary: nothing confirms a place: 1
+- review (weak): commentary: nothing confirms a place: 5
 - review (weak): names an author or a commentary; the nearest page is not his: 9
 - review (weak): one reading, nothing confirms it: 60
 - review (weak): quoted words not found in the only reading: 7
@@ -193,6 +196,8 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **10-07** Peninei Halakhah, Berakhot 7 — …destitute) …” And it is further stated (ibid. 29-30): “Who has woe, who has sorrow (who ha… → Isaiah 28:29-30 (one reading, nothing confirms it)
 - **10-07** Peninei Halakhah, Berakhot 7 — …of wine (Berakhot 59b; Tosafot and Rosh ibid.).… → Berakhot 59b (names an author or a commentary; the nearest page is not his)
 - **10-13** Peninei Halakhah, Berakhot 13 — …box, it is permitted to sit on the box (ibid. 2).… → Shulchan Arukh, Orach Chayim 171:2 (se'if reading, text does not decide)
+- **11-02** Peninei Halakhah, Family 2 — …“a great principle of the Torah” (Sifra ibid.). For only between spouses is love fulf… → Sifra, Kedoshim, Chapter 4 12 (commentary: nothing confirms a place)
+- **11-02** Peninei Halakhah, Family 2 — …“a great principle of the Torah” (Sifra ibid.).… → Sifra, Kedoshim, Chapter 4 12 (commentary: nothing confirms a place)
 - **11-02** Peninei Halakhah, Family 2 — …ter He warned against murder, He added (ibid. 7): “And you, be fruitful and multiply; s… → Genesis 1:7 (quoted words not found in the only reading)
 - **17-21** Peninei Halakhah, Kashrut 21 — …they draw from them. As the Sages said (ibid.), there are five places that have threa… → Chullin 93a (one reading, nothing confirms it)
 - **17-21** Peninei Halakhah, Kashrut 21 — … to dig out the fats inside the kidney (ibid. 12).… → Shulchan Arukh, Yoreh De'ah 64:12 (se'if reading, text does not decide)
@@ -209,6 +214,7 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **18-09** Peninei Halakhah, Family Purity 9 — …ore the birth. According to the Rambam (ibid. 7:7), if she had already managed to count s… → Mishneh Torah, Forbidden Intercourse 7:7 (one reading, nothing confirms it)
 - **19-01** Peninei Halakhah, Giyur 1 — …raud him of his wages, as it is stated (ibid. 24:14): “You shall not defraud a hired worke… → Deuteronomy 24:14 (one reading, nothing confirms it)
 - **19-01** Peninei Halakhah, Giyur 1 — …nded for them as well, as it is stated (ibid. 24:19-22): “When you reap your harvest in yo… → Deuteronomy 24:19-22 (one reading, nothing confirms it)
+- **19-01** Peninei Halakhah, Giyur 1 — …le, as Avraham our father did” (Sifrei, ibid.). Their devotion to this also stemmed f… → Sifrei Devarim 32:2 (commentary: nothing confirms a place)
 - **19-04** Peninei Halakhah, Giyur 4 — …needed (Gittin 88b). Tosafot explained (ibid., s.v. “be-milta”) that conversion is co… → Gittin 88b (names an author or a commentary; the nearest page is not his)
 - **19-09** Peninei Halakhah, Giyur 9 — …Algazi in Gufei Halakhot on the Rambam, ibid., it is possible that through his conver… → Mishneh Torah, Kings and Wars 10:4 (quoted words not found in the only reading)
 - **19-09** Peninei Halakhah, Giyur 9 — …Paltiel on Devarim 17:15; Tosafot Sota, ibid., in explaining Rashi’s view). According… → Tosafot on Yevamot 45b (one reading, nothing confirms it)
@@ -217,6 +223,7 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **20-03** Peninei Halakhah, Emunah Umitzvoteha 3 — …m Ḥayim by the Pri Ḥadash on the Rambam ibid.; Ḥazon Ish, Sanhedrin 24:14.The Sages s… → Mishneh Torah, Foreign Worship and Customs of the Nations 4:4 (quoted words not found in the only reading)
 - **20-03** Peninei Halakhah, Emunah Umitzvoteha 3 — …ut it is permitted to grow fruit trees (ibid. 4:8).… → Proverbs 4:8 (one reading, nothing confirms it)
 - **20-03** Peninei Halakhah, Emunah Umitzvoteha 3 — …ality. The Nimukei Yosef further wrote (ibid. 15b) that when one knows the gentile and kn… → Avodah Zarah 15b (names an author or a commentary; the nearest page is not his)
+- **20-04** Peninei Halakhah, Emunah Umitzvoteha 4 — …; I am the Lord.” The Sages said (Sifra ibid.): “On a condition I brought you out of … → Sifra, Emor, Chapter 9 3 (commentary: nothing confirms a place)
 - **20-10** Peninei Halakhah, Emunah Umitzvoteha 10 — …honim inferred this to be Rashi’s view (ibid., s.v. “Stam”). On the other hand, accor… → Avodah Zarah 53a (quoted words not found in the only reading)
 - **20-12** Peninei Halakhah, Emunah Umitzvoteha 12 — …ly abhor it, for it is a banned thing” (ibid. 7:26), and it is stated: “You shall tear dow… → Deuteronomy 7:26 (one reading, nothing confirms it)
 - **20-17** Peninei Halakhah, Emunah Umitzvoteha 17 — …dance with them.The Ḥida further wrote (ibid., and Birkei Yosef OḤ 32:4) that althoug… → Mishneh Torah, Foundations of the Torah 9:4 (names an author or a commentary; the nearest page is not his)
@@ -314,13 +321,10 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **07-03** …ecomes a complete partner in his study (ibid.). It seems that with a large and fixed … — earlier citation could not be read
 - **07-12** … scribes and officers and gatekeepers” (ibid. 34:13). Likewise, they said (Yevamot 86b): “… — no candidate exists on Sefaria
 - **08-14** …iable to the judgment of Heaven, Rambam ibid. halakha 8. The reason for this is that … — names a section or note we do not read
-- **08-15** …thout having any benefit from it (Sifra ibid.). Likewise, one should not say to him: … — after a name we do not follow: Sifra
 - **08-16** …hward and eastward and westward” (Rashi ibid., based on Tanḥuma Vayetze 10). Then Avr… — commentary: no English text to search
 - **10-07** …ality and physicality together (Ein Aya ibid.). So it is said in the Zohar (vol. 3, 1… — after a name we do not follow: Ein Aya
 - **10-08** …ecited over the grapefruit (Ben Ish Ḥai ibid.).13… — after a name we do not follow: Ḥai
 - **10-10** …z they estimated an egg at about 46 cc (ibid. 13:5, based on the father of the Shela, the … — earlier citation could not be read
-- **11-02** …“a great principle of the Torah” (Sifra ibid.). For only between spouses is love fulf… — after a name we do not follow: Sifra
-- **11-02** …“a great principle of the Torah” (Sifra ibid.).… — after a name we do not follow: Sifra
 - **11-02** …a of being fruitful and multiplying (PH ibid. 5:8).… — no earlier ph citation to stand for
 - **11-02** …st make great efforts to fulfill it (PH ibid. 5:13-15; 6:1-4). b) An obligation from the w… — no earlier ph citation to stand for
 - **11-02** …the court would compel him to marry (PH ibid. 5:8).… — no earlier ph citation to stand for
@@ -350,16 +354,14 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **19-01** …o look down on converts (Ha’amek Davar, ibid.). Moreover, the land was apportioned to… — after a name we do not follow: Ha’amek Davar
 - **19-01** …ith acts of kindness (Rav S. R. Hirsch, ibid.; see below, section 4).… — after a name we do not follow: R. Hirsch
 - **19-01** …l love him as yourself” (Ha’amek Davar, ibid.). Thus we find that when King Shaul har… — after a name we do not follow: Ha’amek Davar
-- **19-01** …le, as Avraham our father did” (Sifrei, ibid.). Their devotion to this also stemmed f… — after a name we do not follow: Sifrei
 - **19-01** …ion is for the sake of Heaven (Tosafot, ibid.).7… — commentary: no English text to search
 - **19-02** …neration after generation (Sifrei Zuta, ibid.; Mekhilta De-Rashbi, Shemot 18; Rashi).… — after a name we do not follow: Sifrei Zuta
-- **19-02** …ple of the Torah” (Vayikra 19:18, Sifra ibid.), he gave strength of spirit to all of … — after a name we do not follow: Sifra
 - **19-04** …r verse was cited by Rashi and Tosafot (ibid. 46b, s.v. “mishpat”) as a source for this: … — commentary: no English text to search
 - **19-04** …te the Mordechai, Rosh, Agudah (Yevamot ibid.), Maharam of Rothenburg (ibid. 46b) and… — after a name we do not follow: Yevamot
 - **19-04** …(Yevamot ibid.), Maharam of Rothenburg (ibid. 46b) and Ran (Kiddushin 26a in the Rif’s pa… — after a name we do not follow: Rothenburg
 - **19-04** …(Ramban, Rashba, Ritva, Tosafot Ha-Rosh ibid., and others). According to Rashi, mumḥi… — after a name we do not follow: Tosafot Ha-Rosh
 - **19-04** …y are all converts.” The Kesef Mishneh (ibid., halakha 15) understood from his words … — names a section or note we do not read
-- **19-05** … would be sprinkled upon them (Mekhilta ibid.; Yevamot 46b; Keritot 9a). Through imme… — after a name we do not follow: Mekhilta
+- **19-05** … would be sprinkled upon them (Mekhilta ibid.; Yevamot 46b; Keritot 9a). Through imme… — number cannot be applied to Exodus 19:10
 - **19-05** … will mistakenly cook for him (Harḥavot ibid. 6).… — after a name we do not follow: Harḥavot
 - **19-05** …to his Jewish father (Kiryat Ḥana David ibid.; Igrot Moshe YD 1:194).… — after a name we do not follow: Ḥana David
 - **19-05** …kei Rid (Yevamot 47b); Ra’avan (Yevamot ibid.); Agudah, and others.On the other hand,… — after a name we do not follow: Yevamot
@@ -371,14 +373,13 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **19-09** …re also purified and elevated with him (ibid. 6).5… — PH page (no chapter:section given)
 - **19-09** … and on the time for Birkhot Ha-shaḥar, ibid. 9:4. Regarding Purim, in the Yerushalmi Meg… — after a name we do not follow: Birkhot Ha-shaḥar
 - **19-09** …ning days with a berakha (Birkei Yosef, ibid.; Kaf Ha-ḥayim, ibid., 95).… — after a name we do not follow: Birkei Yosef
-- **19-09** …and not from outside the Land” (Sifrei, ibid.). 3) The king must be respected and acc… — after a name we do not follow: Sifrei
 - **19-09** …f Israel. So wrote the Tosafot Yom Tov, ibid., and so wrote the author of the Noda Bi… — after a name we do not follow: he Tosafot Yom Tov,
 - **20-01** …is more precious to them than anything (ibid. 1:5-6). But outwardly, Divine governance is … — PH page (no chapter:section given)
 - **20-01** …or the repair of man and the world (see ibid. 1:5-7).… — PH page (no chapter:section given)
 - **20-01** … the following wrote: Ḥovot Ha-levavot, ibid.; Moreh Nevukhim 2:22. On human consciou… — after a name we do not follow: Ḥovot Ha-levavot
 - **20-02** …an, Devarim 4:19; 18:9; Rabbeinu Baḥya, ibid. 18:10; Sefer Ha-ikkarim 3:8; Ran, Derashot 4… — after a name we do not follow: Rabbeinu Baḥya
-- **20-03** … likeness and bow down to it” (Mekhilta ibid.). Indeed, the Torah commanded that two … — after a name we do not follow: Mekhilta
-- **20-03** …on of making a statue for God (Mekhilta ibid.).… — after a name we do not follow: Mekhilta
+- **20-03** … likeness and bow down to it” (Mekhilta ibid.). Indeed, the Torah commanded that two … — number cannot be applied to Exodus 20:20
+- **20-03** …on of making a statue for God (Mekhilta ibid.).… — number cannot be applied to Exodus 20:20
 - **20-03** … to Rabbi Shimon bar Yoḥai in Sanhedrin ibid.: “Whoever associates the name of Heaven… — after a name we do not follow: Sanhedrin
 - **20-03** …g to the Maharsha and the Arukh La-ner (ibid. 67a), even according to Rabbi Shimon bar Yo… — after a name we do not follow: Arukh La-ner
 - **20-03** … begins his execution. As it is stated (ibid. 13:10-12): “But you shall surely kill him; y… — no candidate exists on Sefaria
@@ -388,7 +389,6 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **20-03** …rship and is permitted to Noahides; and ibid. 9, on the view of those who hold that ido… — earlier citation is a commentary
 - **20-03** …tianity, are forbidden to Noahides; and ibid. 12-13, on the view of those who hold that Ch… — earlier citation is a commentary
 - **20-03** …ancement.” The Baḥ (267:8) and the Taz (ibid. 5) cited him, and even added in his name … — number cannot be applied to Magen Avraham 326:8
-- **20-04** …; I am the Lord.” The Sages said (Sifra ibid.): “On a condition I brought you out of … — after a name we do not follow: Sifra
 - **20-04** … to fulfill the mitzva (Ramban, Shabbat ibid.; Nimukei Yosef and Ran on Sanhedrin and… — after a name we do not follow: va (Ramban, Shabbat
 - **20-04** …s they changed their position (Ya’avetz ibid., and others).Rambam did not write that … — after a name we do not follow: Ya’avetz
 - **20-05** … they worship idols. It is also stated (ibid. 17:8): “Any man of the house of Israel, or o… — number cannot be applied to Chullin 5a

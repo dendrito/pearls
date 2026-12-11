@@ -116,13 +116,26 @@ const NAMEFAM = /\b(Peninei Halakha|Peninei Halachah|PH|Rambam|Rema|Rama|Shakh|T
 // An authority's own comment on the place cited just before: the base text is not what he wrote, so these are searched
 // (every candidate fetched and scored against the sentence) and never linked to the base. Only works Sefaria holds in
 // English, because the quoted words are English; the others stay unlinked.
+const TORAH_VERSE = /^(?:Genesis|Exodus|Leviticus|Numbers|Deuteronomy) \d+:\d+/;
+function sefLinks(ref) {
+  const k = 'links:' + ref; if (k in cache) return cache[k];
+  if (!FETCH) return [];
+  let out = [];
+  try { const j = JSON.parse(cp.execFileSync('curl', ['-s', '-m', '30', 'https://www.sefaria.org/api/links/' + ref.replace(/^(.+) (\d+):(\d+).*$/, '$1.$2.$3').replace(/ /g, '_') + '?with_text=0'], { maxBuffer: 1 << 26 }).toString()); out = Array.isArray(j) ? j.map(l => l.ref) : []; } catch (e) { return []; }
+  cache[k] = out; return out;
+}
 const COMM = [
   { re: /^(?:Rashi|Rash"i)$/, host: /^[A-Z][A-Za-z' ]+ \d+[ab]$/, kind: 'folio', title: 'Rashi' },
   { re: /^Tosafot$/, host: /^[A-Z][A-Za-z' ]+ \d+[ab]$/, kind: 'folio', title: 'Tosafot' },
+  // a midrash on the verse cited before: the places Sefaria links to that verse from the work
+  { re: /^Sifra$/, host: TORAH_VERSE, kind: 'verse', title: /^Sifra, /, max: 6 },
+  { re: /^Sifrei$/, host: TORAH_VERSE, kind: 'verse', title: /^Sifrei (?:Devarim|Bamidbar) /, max: 6 },
+  { re: /^Mekhilta$/, host: TORAH_VERSE, kind: 'verse', title: /^Mekhilta d'Rabbi Yishmael, /, max: 6 },
   { re: /^(?:Kesef Mishneh|Kessef Mishneh|Kesef Mishne)$/, host: /^Mishneh Torah, .+ \d+:\d+(?:-\d+)?$/, kind: 'mt', title: 'Kessef Mishneh' },
 ];
 const commFor = n => COMM.find(c => c.re.test(String(n).trim()));
 function commCands(c, hostRef, loc) {
+  if (c.kind === 'verse') return Array.from(new Set(sefLinks(hostRef).filter(r => c.title.test(r)))).slice(0, c.max);
   if (c.kind === 'folio') {
     const m = /^(.+) (\d+)([ab])$/.exec(hostRef); if (!m) return [];
     const d = +m[2], am = m[3], out = [m[1] + ' ' + d + am];
