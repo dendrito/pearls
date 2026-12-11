@@ -199,7 +199,7 @@ export async function reportsPage(env, origin, email, tab, flash) {
 ${flash ? `<p><b>${esc(flash)}</b></p>` : ""}
 <div class="tabs">${STATUS.map(([k, l]) => `<a href="/admin?view=reports&amp;tab=${k}" class="${k === tab ? "on" : ""}">${l} (${counts[k]})</a>`).join("")}</div>
 ${nApproved ? `<p><a class="btn" href="/admin?view=reports&amp;export=approved">Download the approved fixes (${nApproved})</a></p>
-<p>Then give the file to Claude with “apply the approved reports”.${env.GITHUB_TOKEN ? " Each approval is also filed as a GitHub issue labelled reader-fix, so the words alone are enough." : ""} Once Claude's fixes are merged, mark them applied so this list only holds what is still waiting.</p>
+<p>Then hand the file over with “apply the approved reports”.${env.GITHUB_TOKEN ? " Each approval is also filed as a GitHub issue labelled reader-fix, so the words alone are enough." : ""} Once the fixes are merged, mark them applied so this list only holds what is still waiting.</p>
 <form method="post" action="/admin?view=reports"><input type="hidden" name="act" value="applied-all"><button class="ghost">Mark all approved as applied</button></form>` : ""}
 ${show.map(r => card(r, origin)).join("") || `<p>No ${tab === "all" ? "" : esc((STATUS.find(s => s[0] === tab) || [])[1] || "").toLowerCase() + " "}reports.</p>`}
 <p><a href="/admin">Invite links</a> · <a href="/">Back to Pearls</a> · <a href="/signout">Sign out</a></p>`);

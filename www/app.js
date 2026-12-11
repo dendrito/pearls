@@ -3396,7 +3396,7 @@ var SYNC = (() => {
   if (/(^|\.)pearls\.pages\.dev$/.test(location.hostname)) return { base: "", token: false };                         // the web edition: the pass cookie
   if (window.PearlsNative || location.protocol === "pearls:" || location.host === "appassets.androidplatform.net")
     return { base: store.get("syncBase", "https://pearls.pages.dev"), token: true };                                // the apps: a device token
-  return null;                                                                                                       // elsewhere (the claude.ai artifact): no sync
+  return null;                                                                                                       // elsewhere (the web artifact): no sync
 })();
 var syncInfo = store.get("syncInfo", { who: "", last: 0, err: "" });
 function syncTouched(k) {
