@@ -3,9 +3,9 @@
 English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `node tools/ibid_map.js`.
 
 - Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): 260
-- Linked by context and search (`www/ibid-map.js`): 177
-- Listed below, not linked: 277
-- Of those, carried to es / pt / fr by position: {"es":31,"pt":33,"fr":38}
+- Linked by context and search (`www/ibid-map.js`): 179
+- Listed below, not linked: 276
+- Of those, carried to es / pt / fr by position: {"es":31,"pt":34,"fr":38}
 
 ## Counts by reason
 
@@ -81,6 +81,7 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - linked by rule: 260
 - linked: PH page: 21
 - linked: chosen by the Hebrew original: 3
+- linked: chosen by the quoted words, from an earlier citation in the section: 1
 - linked: chosen by the quoted words: 35
 - linked: chosen by the topic words: 4
 - linked: commentary chosen by the quoted words: 2
@@ -127,7 +128,7 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - quoted words not found in the only reading: 7
 - review (weak): commentary: nothing confirms a place: 6
 - review (weak): names an author or a commentary; the nearest page is not his: 9
-- review (weak): one reading, nothing confirms it: 60
+- review (weak): one reading, nothing confirms it: 59
 - review (weak): quoted words not found in the only reading: 7
 - review (weak): se'if reading, text does not decide: 14
 - se'if reading, text does not decide: 17
@@ -191,7 +192,6 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **07-01** Peninei Halakhah, Likkutim I 1 — …ut it is good to show him hiddur (Rema, ibid.). However, it seems that it is proper t… → Shulchan Arukh, Yoreh De'ah 244:8 (one reading, nothing confirms it)
 - **07-02** Peninei Halakhah, Likkutim I 2 — …ah well by about the age of twenty (see ibid. 1:6).… → Pirkei Avot 1:6 (one reading, nothing confirms it)
 - **07-12** Peninei Halakhah, Likkutim I 12 — …ct, and may the Lord be with the good” (ibid. II 19:11). Likewise, in the days of Yos… → I Chronicles 26:29 (quoted words not found in the only reading)
-- **08-15** Peninei Halakhah, Likkutim II 15 — …ul in his eulogy. The Sages said (ibid.): “Whoever is lax in the eulogy of a sa… → Shabbat 153a (one reading, nothing confirms it)
 - **10-07** Peninei Halakhah, Berakhot 7 — …destitute) …” And it is further stated (ibid. 29-30): “Who has woe, who has sorrow (who ha… → Isaiah 28:29-30 (one reading, nothing confirms it)
 - **10-07** Peninei Halakhah, Berakhot 7 — …of wine (Berakhot 59b; Tosafot and Rosh ibid.).… → Berakhot 59b (names an author or a commentary; the nearest page is not his)
 - **10-13** Peninei Halakhah, Berakhot 13 — …box, it is permitted to sit on the box (ibid. 2).… → Shulchan Arukh, Orach Chayim 171:2 (se'if reading, text does not decide)

@@ -228,6 +228,7 @@ loadChapters().forEach(ch => {
         let quote = quoteBefore(text, s);
         const qa = /^[)\]]?\s*[:,.]?\s*[“"‘]([^”"’]{25,500})[”"’]/.exec(text.slice(e));
         if (qa) quote = qa[1];
+        rec._real = !!(qa || /[“"]([^”"]{25,600})[”"][^“”"]*$/.test(text.slice(0, s)));
         const lastSent = text.slice(0, s).split(/(?<=[.!?])\s+/).slice(-2).join(' ');
         rec.name = nm; rec.fam = fam; rec.loc = loc; rec.quote = quote.slice(0, 120);
         const fin = (cat, why, cand) => { rec.cat = cat; rec.why = why; if (cand) Object.assign(rec, cand); (cand && cand.ref ? results : review).push(rec); bump(cat); };
@@ -262,6 +263,9 @@ loadChapters().forEach(ch => {
         if (pool) { a = pool[pool.length - 1] || null; rec.rivals = Array.from(new Set(pool.map(h => h.ref.replace(/:\d+(?:-\d+)?$/, '')))).length; }
         if (!a) { fin('no earlier ' + (fam || 'plain') + ' citation to stand for', ''); continue; }
         if (!a.resolved) { fin('earlier citation could not be read', a.text); continue; }
+        // every other earlier citation of the same kind in this section (for the widened search below)
+        rec._q = quote; rec._a = a.ref; rec._b = before.slice(-60) + ' ' + text.slice(e, e + 14);
+        rec._ants = Array.from(new Set(before_h.map(p => p.h).filter(h => h.resolved && !h.internal && !/ on /.test(h.ref) && !h.base && !/^Mishnah /.test(h.ref)).map(h => h.ref).reverse())).slice(0, 8);
         if (a.internal) {
           const mm = /^(Peninei Halakhah, .+?) (\d+):(\d+)$/.exec(a.ref);
           if (mm && /^\d+:\d+$/.test(loc)) { fin('PH page', 'same book', { ref: mm[1] + ' ' + loc, internal: true, how: 'PH book', score: 1 }); continue; }
@@ -318,6 +322,29 @@ loadChapters().forEach(ch => {
     });
   });
 });
+
+// ── Widened search ─────────────────────────────────────────────────────────────────────────────────
+// Where the nearest earlier citation gave nothing sure, read the number against every earlier citation of the section
+// (nearest first, at most 8) and take a reading only when its quoted words are found (>= 0.5) and beat every other reading
+// from every antecedent by 0.2. The quote is the one evidence that does not depend on distance, so a far antecedent cannot win
+// on position alone. Tested first on the links already decided by their quote: how often would the widened search agree?
+function widen(rec) {
+  // only a real quotation (in quotation marks) counts, never a sentence of Pearls' own, and never after a named author or "wrote"
+  if (!rec._ants || !rec._q || !rec._real || words(rec._q).length < 5 || /\b(?:Rema|Ḥida|Rashi|Ramban|Rambam|Rosh|Rashba|Ran|Ritva|Tosafot|Magen Avraham|Mishnah Berurah|wrote|writes|ruled|rules|explained)\b/.test(rec._b || '')) return null;
+  const all = [];
+  rec._ants.forEach((ar, i) => readings(ar, rec.loc).forEach(c => { if (!all.find(x => x.ref === c)) { const t = (FETCH || (c in cache)) ? sefGet(c) : undefined; if (t && !t.err && t.en && (FOLIO.test(c) || TNKRE.test(c) || SIMANWORK.test(c) && /^(?:Shulchan Arukh|Mishneh Torah)/.test(c))) all.push({ ref: c, ant: i, score: score(rec._q, t.en) }); } }));
+  const by = all.sort((p, q) => q.score - p.score);
+  if (by.length && by[0].score >= 0.5 && (by.length === 1 || by[0].score - by[1].score >= 0.2)) return by[0];
+  return null;
+}
+const WSTAT = { fired: 0, agree: 0, differ: 0, took: 0, farTook: 0 };
+results.filter(r => !r.weak && r.how === 'quote' && r._ants).forEach(r => { const w = widen(r); if (w) { WSTAT.fired++; w.ref === r.ref ? WSTAT.agree++ : WSTAT.differ++; } });
+[...results, ...review].filter(r => r.weak && r.ref !== undefined || r.cat === 'readings tie').forEach(r => {
+  if (!r.weak) return; const w = widen(r);
+  if (w && (!r.ref || w.ref === r.ref || w.ant > 0)) { r.ref = w.ref; r.how = 'back'; r.weak = false; r.score = w.score; r.cat = 'chosen by the quoted words, from ' + (w.ant ? 'an earlier citation in the section' : 'the nearest citation'); WSTAT.took++; if (w.ant) WSTAT.farTook++; }
+});
+for (let i = review.length - 1; i >= 0; i--) if (review[i].how === 'back') results.push(review.splice(i, 1)[0]);
+console.log('Widened search', JSON.stringify(WSTAT));
 
 // ── Hebrew pass ─────────────────────────────────────────────────────────────────────────────────────
 // Where Pearls holds the Hebrew original (work/he: the Hebrew-only volumes), the footnote the ibid. sits in has a Hebrew
@@ -379,3 +406,4 @@ try { fs.writeFileSync(CACHE_FILE, JSON.stringify(cache)); } catch (e) {}
 fs.writeFileSync('/tmp/ibid-results-' + LANG + '.json', JSON.stringify({ results, review, stats }, null, 1));
 console.log(JSON.stringify(stats, null, 1));
 console.log('resolved candidates', results.length, 'for review', review.length);
+if (process.env.WDEBUG) { const ws = [...results, ...review].filter(r => r.weak && r._ants); console.log('weak with antecedents', ws.length, 'with quote>=5 words', ws.filter(r => words(r._q || '').length >= 5).length, 'with >1 antecedent', ws.filter(r => r._ants.length > 1).length); }
