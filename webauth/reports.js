@@ -11,9 +11,10 @@
 // A report:
 //   { id, at, status: "new"|"approved"|"rejected"|"applied",
 //     kind, ch: "BB-CC", sec, lang, text: "official"|"ai"|"he"|"xl-ai"|"xl-official", scheme,
-//     quote (the words as the reader saw them), fix (what they think it should say), note, contact,
-//     who (the sign-in, when there is one), app: {ver, shell}, url,
-//     review: { by, at, find, fix, rule, target, reason, issue } }
+//     quote (the words as the reader saw them), fix (what they think it should say), note,
+//     app: {ver, shell}, url,
+//     review: { at, find, fix, rule, target, reason, issue } }
+// No name or email is kept (Curió, 11 Dec 2026): the reply-to email and the sender's sign-in were dropped.
 import { esc, page } from "./auth.js";
 import { kv, json } from "./sync.js";
 
@@ -46,7 +47,7 @@ export function defaultTarget(r) {
 }
 
 export const DAY_PER_ADDRESS = 12, DAY_TOTAL_DEFAULT = 300;
-const LIM = { quote: 1200, fix: 1200, note: 2000, contact: 120, url: 300, scheme: 20, ver: 20, shell: 20 };
+const LIM = { quote: 1200, fix: 1200, note: 2000, url: 300, scheme: 20, ver: 20, shell: 20 };
 const cut = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, n);
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -65,12 +66,12 @@ export function validate(b) {
     lang: /^(en|he|es|pt|fr|both|side)$/.test(b.lang || "") ? b.lang : "",
     text: /^(official|ai|he|xl-ai|xl-official)$/.test(b.text || "") ? b.text : "",
     scheme: cut(b.scheme, LIM.scheme), quote: cut(b.quote, LIM.quote), fix: cut(b.fix, LIM.fix), note: cut(b.note, LIM.note),
-    contact: cut(b.contact, LIM.contact), url: cut(b.url, LIM.url),
+    url: cut(b.url, LIM.url),
     app: { ver: cut(b.app && b.app.ver, LIM.ver), shell: cut(b.app && b.app.shell, LIM.shell) },
   };
   if (!rec.quote && !rec.fix && !rec.note) return { error: "Say what needs work: the words, a correction or a note.", status: 400 };
   if (kind !== "message" && !rec.ch) return { error: "Which chapter? Send the report from the chapter.", status: 400 };
-  const links = (rec.note + " " + rec.fix + " " + rec.contact).match(/https?:\/\//g) || [];
+  const links = (rec.note + " " + rec.fix).match(/https?:\/\//g) || [];
   if (links.length > 2) return { spam: true };
   return { rec };
 }
@@ -82,7 +83,7 @@ async function hashAddr(env, ip) {
 }
 
 // Store one report, after the limits. Returns a Response.
-export async function receive(request, env, who) {
+export async function receive(request, env) {
   const store = kv(env);
   if (!store) return json({ error: "Reports aren't set up: add a KV binding called SYNC (or INVITES)." }, 503);
   if ((request.headers.get("Content-Length") | 0) > 16000) return json({ error: "That report is too long." }, 413);
@@ -98,7 +99,7 @@ export async function receive(request, env, who) {
   if ((mine | 0) >= DAY_PER_ADDRESS) return json({ error: "Thank you! That's a lot of reports for one day: please send the rest tomorrow." }, 429);
   if ((all | 0) >= cap) return json({ error: "We've had many reports today. Please try again tomorrow." }, 429);
   const id = newId();
-  const rec = { id, at: Date.now(), status: "new", ...v.rec, who: who || "" };
+  const rec = { id, at: Date.now(), status: "new", ...v.rec };
   await store.put("rep:" + id, JSON.stringify(rec));
   await Promise.all([store.put(rl, String((mine | 0) + 1), { expirationTtl: 86400 }), store.put(dk, String((all | 0) + 1), { expirationTtl: 172800 })]);
   return json({ ok: true, id });
@@ -121,7 +122,7 @@ export function exportShape(r) {
   return { id: r.id, at: new Date(r.at).toISOString(), kind: r.kind, target: rv.target || defaultTarget(r),
     ch: r.ch, sec: r.sec, lang: r.lang, text: r.text, scheme: r.scheme,
     find: rv.find != null ? rv.find : r.quote, fix: rv.fix != null ? rv.fix : r.fix, rule: rv.rule || "",
-    reader: { quote: r.quote, fix: r.fix, note: r.note }, approved: { by: rv.by || "", at: rv.at ? new Date(rv.at).toISOString() : "" },
+    reader: { quote: r.quote, fix: r.fix, note: r.note }, approved: { at: rv.at ? new Date(rv.at).toISOString() : "" },
     issue: rv.issue || "" };
 }
 
@@ -164,14 +165,13 @@ function card(r, origin) {
   const rv = r.review || {}, tgt = rv.target || defaultTarget(r);
   const where = r.ch ? `<a href="${esc(origin)}/#ch-${esc(r.ch)}" target="_blank">${esc(r.ch)}${r.sec ? " §" + r.sec : ""}</a>` : "No chapter";
   const meta = [when(r.at), TEXT_LABEL[r.text] || "", r.lang && r.lang !== "en" ? "reading " + r.lang : "", r.scheme ? "spelling: " + (SCHEME_LABEL[r.scheme] || r.scheme) : "",
-    r.app && r.app.shell ? r.app.shell + (r.app.ver ? " " + r.app.ver : "") : "", r.who ? "from " + r.who : ""].filter(Boolean).map(esc).join(" · ");
+    r.app && r.app.shell ? r.app.shell + (r.app.ver ? " " + r.app.ver : "") : ""].filter(Boolean).map(esc).join(" · ");
   return `<div class="rep" id="r-${esc(r.id)}">
 <h2>${where} · ${esc(KINDS[r.kind] || r.kind)} ${r.status !== "new" ? `<span class="pill">${esc(r.status === "rejected" ? "set aside" : r.status)}</span>` : ""}</h2>
 <div class="meta">${meta}</div>
 ${r.quote ? `<div class="lbl">The words</div><div class="q" dir="auto">${esc(r.quote)}</div>` : ""}
 ${r.fix ? `<div class="lbl">The reader suggests</div><div class="q fix" dir="auto">${esc(r.fix)}</div>` : ""}
 ${r.note ? `<div class="lbl">Note</div><div class="q" dir="auto">${esc(r.note)}</div>` : ""}
-${r.contact ? `<div class="meta">Reply to: ${esc(r.contact)}</div>` : ""}
 ${rv.at ? `<div class="meta">${esc(r.status === "rejected" ? "Set aside" : "Approved")} ${when(rv.at)}${rv.reason ? ": " + esc(rv.reason) : ""}${rv.issue ? ` · <a href="${esc(rv.issue)}" target="_blank">issue</a>` : ""}</div>` : ""}
 <form method="post" action="/admin?view=reports">
 <input type="hidden" name="id" value="${esc(r.id)}">
@@ -195,11 +195,11 @@ export async function reportsPage(env, origin, email, tab, flash) {
   const show = tab === "all" ? all : all.filter(r => r.status === tab);
   const nApproved = counts.approved;
   return page("Pearls · reports", `${CSS}<h1><span class="dot"></span>Reader reports</h1>
-<p>Signed in as ${esc(email)}. Readers send these from a chapter (Report on a section, or after selecting words). Nothing changes in the text until you approve a report here and the approved list is applied.</p>
+<p>Readers send these from a chapter (Report on a section, or after selecting words). Nothing changes in the text until you approve a report here and the approved list is applied.</p>
 ${flash ? `<p><b>${esc(flash)}</b></p>` : ""}
 <div class="tabs">${STATUS.map(([k, l]) => `<a href="/admin?view=reports&amp;tab=${k}" class="${k === tab ? "on" : ""}">${l} (${counts[k]})</a>`).join("")}</div>
 ${nApproved ? `<p><a class="btn" href="/admin?view=reports&amp;export=approved">Download the approved fixes (${nApproved})</a></p>
-<p>Then give the file to Claude with “apply the approved reports”.${env.GITHUB_TOKEN ? " Each approval is also filed as a GitHub issue labelled reader-fix, so the words alone are enough." : ""} Once Claude's fixes are merged, mark them applied so this list only holds what is still waiting.</p>
+<p>Then hand the file over with “apply the approved reports”.${env.GITHUB_TOKEN ? " Each approval is also filed as a GitHub issue labelled reader-fix, so the words alone are enough." : ""} Once the fixes are merged, mark them applied so this list only holds what is still waiting.</p>
 <form method="post" action="/admin?view=reports"><input type="hidden" name="act" value="applied-all"><button class="ghost">Mark all approved as applied</button></form>` : ""}
 ${show.map(r => card(r, origin)).join("") || `<p>No ${tab === "all" ? "" : esc((STATUS.find(s => s[0] === tab) || [])[1] || "").toLowerCase() + " "}reports.</p>`}
 <p><a href="/admin">Invite links</a> · <a href="/">Back to Pearls</a> · <a href="/signout">Sign out</a></p>`);
@@ -235,10 +235,10 @@ export async function reportsPost(request, env, email) {
   const t = g("target"); if (t && TARGETS[t]) rv.target = t;
   let flash = "";
   if (act === "approve") {
-    r.status = "approved"; rv.by = email; rv.at = Date.now(); r.review = rv;
+    r.status = "approved"; rv.at = Date.now(); r.review = rv;
     if (!rv.issue) rv.issue = await fileIssue(env, r);
     flash = "Approved." + (rv.issue ? " Filed as a GitHub issue." : "");
-  } else if (act === "reject") { r.status = "rejected"; rv.by = email; rv.at = Date.now(); flash = "Set aside."; }
+  } else if (act === "reject") { r.status = "rejected"; rv.at = Date.now(); flash = "Set aside."; }
   else if (act === "reopen") { r.status = "new"; flash = "Back in New."; }
   else if (act === "applied") { r.status = "applied"; rv.applied = Date.now(); flash = "Marked applied."; }
   r.review = rv;

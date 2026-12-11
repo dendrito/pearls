@@ -14,11 +14,11 @@ English, Spanish, French, and the Hebrew) is never changed by us: an approved fi
 2. **Approve** (or **Set aside**). To adjust first, open *Edit the fix before approving*: the wrong text exactly as in
    the book, the correct text, where the fix goes, and, if the same mistake could happen elsewhere, *a rule to
    remember* (for example "Translate עירוב as eruv, never as 'mixture'").
-3. When some are approved, tap **Download the approved fixes** and give the file to Claude with
+3. When some are approved, tap **Download the approved fixes** and hand the file over with
    **“apply the approved reports”**. (If `GITHUB_TOKEN` is set on the Pages project, each approval is also filed as a
    GitHub issue labelled `reader-fix`, and the words alone are enough: no file to pass around.)
 
-## For Claude: “apply the approved reports”
+## For the session applying them: “apply the approved reports”
 
 1. Get the approved list: the file Curió gave (format `pearls-reports/1`), or the open issues labelled `reader-fix`
    on dendrito/pearls (each holds one report as a JSON block; save them one per line in a file).

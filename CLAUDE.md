@@ -1,4 +1,4 @@
-# Pearls: notes for Claude Code
+# Pearls: notes for the coding sessions
 
 Pearls is an English *Peninei Halakha* (Rabbi Eliezer Melamed, Yeshivat Har Bracha) reader and listener. One web app (`www/`)
 ships four ways:
@@ -6,9 +6,9 @@ ships four ways:
 - an Android APK, built without the Android SDK;
 - an iPad / iPhone / Mac app (`apple/`, WKWebView);
 - a Windows app (`windows/`, Electron);
-- a web artifact on claude.ai.
+- a web artifact.
 
-Pearls is its own project, with its own claude.ai project "Pearls". Meldar (meldar.pages.dev) is a separate product.
+Pearls is its own project, with its own project "Pearls". Meldar (meldar.pages.dev) is a separate product.
 Pearls links to it in three places: the "Open in Meldar" button, the `pearls-study-log/1` export, and the shared S&P
 (KTS) spelling rules. Meldar's own work, such as its font fix, lives with Meldar, not here.
 
@@ -36,7 +36,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - AI translations stay, labelled AI, and give way to Har Bracha's own translations as they appear (the weekly refresh).
     They cite exactly what the Hebrew says (slips go on the for-har-bracha list) and add no names (no "Maran" expansions).
   - Test: `python3 test_hb.py`, which must end "har bracha: 30/30".
-- **No self-credit.** Curió doesn't want Claude named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
+- **No self-credit.** Curió doesn't want the AI model or tool named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
 ## Build and test
 
@@ -166,7 +166,7 @@ remembered in `prefs.booksKind` / `prefs.searchKind`.
 
 ## Other languages
 
-Spanish and Brazilian Portuguese are reading languages for chapters that have an AI translation into them (Claude, from
+Spanish and Brazilian Portuguese are reading languages for chapters that have an AI translation into them (AI, from
 the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 180 Hebrew-only chapters (French: `work/TRANSLATE-fr.md`, live since 27 Nov 2026).
 
 - `work/<lang>/BB-CC.json` holds the translation, in the English shape with `_<lang>` field names. Only chapters that
@@ -176,7 +176,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
   section titles. **To add a language, add it to `LANGS` in `make_xl_books.py`**; the app reads the list from the index.
 - In `app.js` the language is just another `prefs.read` value (`es`), set by `setLang()` from Settings, the chapter
   page and the mini player's pill (EN → עב → ES → PT → EN). `xlOf(t)` says whether a chapter has the chosen language;
-  `renderXlChapter()` shows it under an AI banner that names Claude and the Hebrew source, with "AI" on every section,
+  `renderXlChapter()` shows it under an AI banner that names the Hebrew source, with "AI" on every section,
   `lang="es"` on the text, Show Hebrew per section and the Rabbi Melamed / Har Bracha credit. A chapter without it is
   shown in English (or Hebrew, if it has no English either) with a note saying so (`xlMissing()`).
 - Citation links run on the translation; respelling and Hebrew tints don't. Listening is unchanged: an other language

@@ -10,7 +10,7 @@ file of the JSON blocks from GitHub issues labelled reader-fix (one object per l
 Only reports a person approved are in that file; this script never decides anything itself. For each report:
   target "ai"         replace the approved wrong text with the correct text in our AI translation, work/<lang>/BB-CC.json,
                       in the reported section, only where the wrong text occurs exactly once there. Anything else is
-                      listed for a person (or the Claude session doing the pass) to place by hand.
+                      listed for a person (or the session doing the pass) to place by hand.
   target "harbracha"  their text, not ours: appended to work/corrections/for-har-bracha.md, to send them.
   target "spelling", "cite", "app"
                       listed: these are changes to rules or code, made in the same pass and tested.
