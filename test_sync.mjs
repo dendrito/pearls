@@ -29,6 +29,16 @@ ok(!ab.whole.bogus, "unknown keys are dropped");
 let big = false; try { M.clean({ measured: Object.fromEntries(Array.from({ length: 60000 }, (_, i) => ["x" + i, 123456])) }); } catch { big = true; }
 ok(big, "oversize documents are refused");
 
+/* ---- no email in storage (Curió, 11 Dec 2026) ---- */
+const S = await import("./webauth/sync.js"), Au = await import("./webauth/auth.js");
+const mem = new Map(), fake = { get: async (k, o) => { const v = mem.get(k); return v == null ? null : (o && o.type === "json" ? JSON.parse(v) : v); },
+  put: async (k, v) => { mem.set(k, v); }, delete: async k => { mem.delete(k); } };
+mem.set("sync:e:old@x.org", JSON.stringify(A));
+const hOld = await Au.emailCode("Old@X.org ");
+ok(/^[0-9a-f]{32}$/.test(hOld) && hOld === await Au.emailCode("old@x.org"), "the sync key is a one-way code of the email");
+await S.moveLegacy({ SYNC: fake }, "Old@x.org", hOld);
+ok(!mem.has("sync:e:old@x.org") && JSON.parse(mem.get("sync:h:" + hOld) || "{}").plays?.["01-01"]?.pos === 40, "an old email-keyed copy moves to the coded key");
+
 /* ---- the API ---- */
 const W = process.env.WRANGLER || "npx wrangler";
 const PORT = 8796, CERTS = 8795, base = `http://localhost:${PORT}`;
@@ -56,7 +66,10 @@ ok((await call("/api/sync")).status === 401, "no pass: sync refused");
 ok((await call("/api/sync", { token: "junk.junk" })).status === 401, "bad token refused");
 const cookie = passOf(await fetch(base + "/signin", { headers: { "Cf-Access-Jwt-Assertion": await jwt("Reader@x.org") }, redirect: "manual" }));
 let r = await call("/api/sync", { method: "POST", cookie, body: { doc: A } }), j = await r.json();
-ok(r.status === 200 && j.who === "reader@x.org" && j.doc.plays["01-01"].pos === 40 && j.changed, "browser pushes its progress");
+ok(r.status === 200 && j.who === "" && j.doc.plays["01-01"].pos === 40 && j.changed, "browser pushes its progress, and no email comes back");
+ok(!Buffer.from(cookie.split("=")[1].split(".")[0], "base64url").toString().includes("reader"), "the pass holds no email");
+const legacy = "pearls_pass=" + await Au.sign(vars.SESSION_SECRET, { via: "access", who: "reader@x.org", exp: Date.now() + 864e5 });
+ok((await (await call("/api/sync", { cookie: legacy })).json()).doc.plays["01-01"]?.pos === 40, "a pass from before still finds the same copy");
 j = await (await call("/api/sync", { method: "POST", cookie, body: { doc: A } })).json();
 ok(j.changed === false, "an unchanged push writes nothing");
 
@@ -67,7 +80,7 @@ ok(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code), "browser gets a link code");
 ok((await call("/api/claim", { method: "POST", body: { code: "AAAA-AAAA" } })).status === 404, "wrong code refused");
 r = await call("/api/claim", { method: "POST", body: { code: code.toLowerCase().replace("-", " "), device: "Android app" } }); j = await r.json();
 const token = j.token;
-ok(r.status === 200 && token && j.who === "reader@x.org", "app trades the code for a device token (typed loosely)");
+ok(r.status === 200 && token && j.who === "" && !Buffer.from(token.split(".")[0], "base64url").toString().includes("reader"), "app trades the code for a device token (typed loosely), with no email in it");
 ok((await call("/api/claim", { method: "POST", body: { code } })).status === 404, "a code works once");
 const pf = await fetch(base + "/api/sync", { method: "OPTIONS", headers: { Origin: "https://appassets.androidplatform.net", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type" } });
 ok(pf.status === 204 && pf.headers.get("access-control-allow-headers")?.includes("Authorization"), "CORS preflight for the apps");

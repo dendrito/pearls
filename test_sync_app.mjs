@@ -60,7 +60,7 @@ ok(await web.evaluate(() => PEARLS.syncNow()), "the browser syncs");
 // 2. Settings → Sync shows the sign-in, and makes a code for the app.
 await web.click('[data-act="spelling"]');
 await web.waitForSelector("[data-sync]");
-ok((await web.textContent("[data-sync]")).includes("reader@x.org"), "Settings says who is signed in");
+ok(!(await web.textContent("[data-sync]")).includes("reader@x.org") && (await web.textContent("[data-sync]")).includes("signed in"), "Settings says you're signed in, without the email");
 await web.click("[data-synccode]");
 await web.waitForSelector("text=Link the app >> xpath=..");
 const shot = async (pg, name) => { if (!process.env.SHOTS) return; await sleep(800); await pg.evaluate(() => document.querySelectorAll(".toast").forEach(t => t.remove())); await pg.screenshot({ path: path.join(process.env.SHOTS, name) }); };   // SHOTS=dir saves screenshots
@@ -77,7 +77,7 @@ await app.click('[data-act="spelling"]');
 await app.fill("#syncCode", code.toLowerCase());
 await app.click("[data-synclink]");
 await app.waitForSelector("[data-syncunlink]", { timeout: 10000 });
-ok((await app.textContent("[data-sync]")).includes("reader@x.org"), "the app is linked to the reader");
+ok((await app.textContent("[data-sync]")).includes("in sync with your Pearls") && !(await app.textContent("[data-sync]")).includes("reader@x.org"), "the app is linked to the reader, without the email");
 await app.evaluate(() => document.querySelector("[data-sync]").scrollIntoView()); await shot(app, "app-linked.png");
 await app.click(".dialog [data-ok]");
 await app.waitForSelector('.jbgrid [data-act="resumeread"]', { timeout: 5000 }).catch(() => {});

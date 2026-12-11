@@ -63,7 +63,7 @@ ok(!page0.includes("BUY NOW") && !page0.includes("too quick"), "spam is not in t
 ok((await fetch(base + "/admin?view=reports")).status === 403, "the inbox is the admin's only");
 ok((await fetch(base + "/admin?view=reports", { headers: { "Cf-Access-Jwt-Assertion": await jwt("someone@x.org") } })).status === 403, "not for other signed-in readers either");
 ok(page0.includes("equal to all the mitzvot") && page0.includes("Closer to the Hebrew") && page0.includes("android 2.6.5"), "the inbox shows the words, the note and the app");
-ok(page0.includes("Thank you for Pearls!") && page0.includes("Reply to: reader@x.org"), "messages show with their reply address");
+ok(page0.includes("Thank you for Pearls!") && !page0.includes("reader@x.org"), "messages show, and a reply address sent anyway is not kept");
 const ids = [...page0.matchAll(/name="id" value="([^"]+)"/g)].map(m => m[1]);
 const idOf = txt => { const i = page0.indexOf(txt); return [...page0.slice(0, i).matchAll(/id="r-([^"]+)"/g)].pop()[1]; };
 const repId = idOf("Closer to the Hebrew"), msgId = idOf("Thank you for Pearls!");
@@ -83,8 +83,8 @@ ok(approvedTab.includes("Download the approved fixes (1)"), "the inbox offers th
 r = await fetch(base + "/admin?view=reports&export=approved", { headers: adm });
 const exp = await r.json();
 ok(/attachment; filename="pearls-approved-reports-/.test(r.headers.get("content-disposition") || ""), "the list downloads as a file");
-ok(exp.format === "pearls-reports/1" && exp.reports.length === 1 && exp.reports[0].fix === "equivalent to all the mitzvot" && exp.reports[0].rule.includes("שקולה") && exp.reports[0].approved.by === "admin@x.org",
-  "the file holds the approved fix, its rule and who approved it");
+ok(exp.format === "pearls-reports/1" && exp.reports.length === 1 && exp.reports[0].fix === "equivalent to all the mitzvot" && exp.reports[0].rule.includes("שקולה") && !JSON.stringify(exp).includes("@x.org"),
+  "the file holds the approved fix and its rule, and no email");
 ok((await fetch(base + "/admin?view=reports&export=approved")).status === 403, "the file is the admin's only");
 await post({ act: "applied-all" });
 ok((await inbox("applied")).includes("Closer to the Hebrew") && !(await inbox("approved")).includes("Closer to the Hebrew"), "Mark all approved as applied empties the waiting list");
@@ -124,7 +124,7 @@ await page.click(".dialog [data-ok]");
 await page.waitForSelector(".toast", { timeout: 5000 });
 ok((await page.textContent(".toast")).includes("Thank you"), "the reader is thanked");
 const after = await inbox();
-ok(after.includes("Seen on my phone") && after.includes("from reader@x.org") && after.includes("06-01 §2") && after.includes("Typo"), "it arrives with its chapter, section, kind and who sent it");
+ok(after.includes("Seen on my phone") && !after.includes("reader@x.org") && after.includes("06-01 §2") && after.includes("Typo"), "it arrives with its chapter, section and kind, and no name or email");
 
 // offline: the report waits on the device and goes when the connection is back
 await ctx.setOffline(true);
@@ -144,7 +144,7 @@ ok(await page.evaluate(() => JSON.parse(localStorage.getItem("pearls:reportOutbo
 await page.click('[data-act="spelling"]');
 await page.click("[data-contact]");
 await page.waitForSelector("#repNote");
-ok(!(await page.$("#repQuote")) && (await page.textContent(".dialog h3")) === "Contact us", "Settings → Contact us asks only for a message");
+ok(!(await page.$("#repQuote")) && !(await page.$("#repContact")) && (await page.textContent(".dialog h3")) === "Contact us", "Settings → Contact us asks only for a message, and no email");
 await page.fill("#repNote", "A general question");
 await shot("report-contact.png");
 await page.click(".dialog [data-x]");

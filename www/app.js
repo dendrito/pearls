@@ -3398,7 +3398,10 @@ var SYNC = (() => {
     return { base: store.get("syncBase", "https://pearls.pages.dev"), token: true };                                // the apps: a device token
   return null;                                                                                                       // elsewhere (the web artifact): no sync
 })();
+/* No name or email is kept on the device (Curió, 11 Dec 2026): drop what older versions saved. */
+try { localStorage.removeItem("pearls:reportContact"); } catch {}
 var syncInfo = store.get("syncInfo", { who: "", last: 0, err: "" });
+if (syncInfo.who) { syncInfo.who = ""; try { localStorage.setItem("pearls:syncInfo", JSON.stringify(syncInfo)); } catch {} }
 function syncTouched(k) {
   if (syncApplying || !SM) return;
   if (SM.WHOLE.includes(k)) { syncAt[k] = Date.now(); try { localStorage.setItem("pearls:syncAt", JSON.stringify(syncAt)); } catch {} }
@@ -3460,7 +3463,7 @@ async function syncCall(method, doc, keepalive) {
     syncNote({ err: "Not signed in" }); return null;
   }
   if (!r.ok) { syncNote({ err: `Sync failed (${r.status})` }); return null; }
-  const j = await r.json(); syncNote({ who: j.who || syncInfo.who, last: Date.now(), err: "" }); return j;
+  const j = await r.json(); syncNote({ who: "", last: Date.now(), err: "" }); return j;
 }
 function syncSoon(ms) {
   if (!syncOn() || syncApplying) return;
@@ -3533,11 +3536,11 @@ function syncField() {
   if (!SYNC) return "";
   const linked = syncOn();
   return `<div class="field" data-sync><label>Sync across devices</label>${SYNC.token ? (linked
-    ? `<span class="note">This device keeps its place in sync with ${syncInfo.who ? `<b>${esc(syncInfo.who)}</b>'s` : "your"} Pearls on every other device: where you stopped reading and listening, finished chapters, lists, playlists, saved passages and settings. <span data-syncnote>${esc(syncStatus())}</span></span>
+    ? `<span class="note">This device keeps its place in sync with your Pearls on every other device: where you stopped reading and listening, finished chapters, lists, playlists, saved passages and settings. <span data-syncnote>${esc(syncStatus())}</span></span>
        <div class="chips"><button class="chip" data-syncnow>Sync now</button><button class="chip" data-syncunlink>Unlink this device</button></div>`
     : `<span class="note">Pick up where you stopped on any device. On a computer or phone browser, sign in at <b>pearls.pages.dev</b>, open Settings → Sync and tap <b>Link the app</b>. Type the code it shows here.</span>
        <div style="display:flex;gap:8px"><input id="syncCode" maxlength="9" autocapitalize="characters" autocomplete="off" placeholder="ABCD-EFGH" style="flex:1"><button class="btn gold" data-synclink>Link</button></div>`)
-    : `<span class="note">You're signed in${syncInfo.who ? ` as <b>${esc(syncInfo.who)}</b>` : ""}, so Pearls keeps your place on every browser you sign in on: where you stopped reading and listening, finished chapters, lists, playlists, saved passages and settings. <span data-syncnote>${esc(syncStatus())}</span></span>
+    : `<span class="note">You're signed in, so Pearls keeps your place on every browser you sign in on: where you stopped reading and listening, finished chapters, lists, playlists, saved passages and settings. <span data-syncnote>${esc(syncStatus())}</span></span>
        <div class="chips"><button class="chip" data-syncnow>Sync now</button><button class="chip" data-synccode>Link the Android or Apple app</button></div>
        <div data-syncdevs></div>`}</div>`;
 }
@@ -3551,7 +3554,7 @@ function syncWire(s) {
         body: JSON.stringify({ code, device: location.protocol === "pearls:" ? (window.PEARLS_SHELL === "ipad" ? "iPad app" : window.PEARLS_SHELL === "mac" ? "Mac app" : "iPhone app") : window.PEARLS_SHELL === "windows" ? "Windows app" : window.PearlsNative ? "Android app" : "Pearls app" }) });
       const j = await r.json();
       if (!r.ok) { toast(j.error || "That code didn't work"); return; }
-      store.set("syncToken", j.token); syncNote({ who: j.who || "", err: "" });
+      store.set("syncToken", j.token); syncNote({ who: "", err: "" });
       await syncPull(); await syncNow();
       toast("Linked: this device now syncs"); s.remove(); settingsDialog();
     } catch { toast("Couldn't reach pearls.pages.dev. Check the connection."); }
@@ -3906,7 +3909,7 @@ function reportDialog(opts = {}) {
     <div class="field"><label for="repQuote">The words</label><textarea id="repQuote" class="ta" rows="3" dir="auto" maxlength="1200" placeholder="Paste or type the words that need work">${esc(opts.quote || "")}</textarea></div>
     <div class="field"><label for="repFix">What should it say? (optional)</label><textarea id="repFix" class="ta" rows="2" dir="auto" maxlength="1200"></textarea></div>`}
     <div class="field"><label for="repNote">${general ? "Your message" : "Anything else? (optional)"}</label><textarea id="repNote" class="ta" rows="${general ? 5 : 2}" dir="auto" maxlength="2000"></textarea></div>
-    <div class="field"><label for="repContact">Email, if you'd like a reply (optional)</label><input id="repContact" type="email" maxlength="120" autocomplete="email" value="${esc(store.get("reportContact", ""))}"></div>
+    <p class="note" style="margin:0">Pearls keeps no name or email with what you send.</p>
     <div class="hp" aria-hidden="true"><label>Leave this empty<input id="repWebsite" tabindex="-1" autocomplete="off"></label></div>
     <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn line" data-x>Cancel</button><button class="btn gold" data-ok>Send</button></div>`, (d, close) => {
     let kind = kind0;
@@ -3916,10 +3919,9 @@ function reportDialog(opts = {}) {
     $("[data-ok]", d).onclick = () => {
       const v = s => { const e = $(s, d); return e ? e.value.trim() : ""; };
       const rep = { kind, ch: t ? t.id : "", sec, lang: langPref(), text: reportText(t, opts.he), scheme: t ? scheme : "",
-        quote: v("#repQuote"), fix: v("#repFix"), note: v("#repNote"), contact: v("#repContact"), website: v("#repWebsite"),
+        quote: v("#repQuote"), fix: v("#repFix"), note: v("#repNote"), website: v("#repWebsite"),
         url: t ? `#ch-${t.id}` : "", app: { ver: window.PEARLS_VERSION || "", shell: reportShell() }, ms: Date.now() - opened };
       if (!rep.quote && !rep.fix && !rep.note) { const f = $(general ? "#repNote" : "#repQuote", d); f.focus(); toast(general ? "Write your message first" : "Say which words need work, or add a note"); return; }
-      store.set("reportContact", rep.contact);
       close(); reportSend(rep);
     };
   });

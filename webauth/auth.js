@@ -39,6 +39,13 @@ export async function unsign(secret, tok) {
   } catch { return null; }
 }
 
+// A reader's sync records are filed under a one-way code of their sign-in email, never the email itself
+// (Curió, 11 Dec 2026). It is a plain SHA-256, so it survives a new SESSION_SECRET.
+export async function emailCode(email) {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode("pearls|" + String(email || "").trim().toLowerCase())));
+  return [...h.slice(0, 16)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
 export function cookie(req, name) {
   const m = (req.headers.get("Cookie") || "").match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
   return m ? decodeURIComponent(m[1]) : null;

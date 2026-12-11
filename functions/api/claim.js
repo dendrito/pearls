@@ -14,5 +14,5 @@ export async function onRequestPost({ request, env }) {
   const id = crypto.randomUUID();
   const name = String(body.device || "A device").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 60) || "A device";
   await kv(env).put(`dev:${rec.uid}:${id}`, JSON.stringify({ id, name, made: Date.now(), last: Date.now() }));
-  return json({ token: await deviceToken(env, rec.uid, rec.who, id), who: rec.who });
+  return json({ token: await deviceToken(env, rec.uid, id), who: "" });
 }
