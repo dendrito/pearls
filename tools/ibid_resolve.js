@@ -1,0 +1,243 @@
+// node tools/ibid_resolve.js [--fetch] [--lang en|es|pt|fr] [--only 01-05]
+//
+// Contextual citation search for "ibid." (ibíd.). The in-app rule (`ibids()` in www/pearls-cite-links.js) links an
+// ibid. only when the antecedent is plain. This tool takes the ones it leaves, and for each one:
+//   1. collects the candidate places the author could mean: the citations before it in the same section (across
+//      paragraphs), read in each way a bare number can be read (siman or se'if, folio or verse, a commentator's own
+//      comment on the place);
+//   2. looks each candidate up on Sefaria and scores its text against the words the author quotes or discusses
+//      just before the ibid.;
+//   3. keeps it only when one candidate clearly wins ("high": the quoted words are in that text and in no rival's).
+//      Everything else goes to docs/ibid-review.md for a person to look at. Nothing is guessed.
+// The result is www/ibid-map.js: chapter -> [context, ref, how, score]. The page's text is never touched; the map
+// only says where a link goes. A line whose context no longer matches (text updated) simply stays unlinked.
+'use strict';
+global.window = global;
+global.localStorage = { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const fs = require('fs'), path = require('path'), cp = require('child_process');
+const R = path.join(__dirname, '..', 'www') + '/';
+const args = process.argv.slice(2);
+const FETCH = args.includes('--fetch');
+const LANG = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : 'en';
+const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
+require(R + 'meldar-cite.js'); require(R + 'ibid-map.js'); require(R + 'pearls-cite-links.js'); require(R + 'sefaria.js');
+const CACHE_FILE = process.env.IBID_CACHE || '/tmp/ibid-sefaria-cache.json';
+let cache = {}; try { cache = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')); } catch (e) {}
+
+const plain = h => h.replace(/<\/(p|li|div|blockquote|h\d)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#8217;/g, '’');
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9à-ɏЀ-ӿ]/g, '');
+const IBID = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
+const OK_BEFORE = /(?:^|[(;\[“‘"'—–]|\b(?:see|See|cf|Cf|and|And|also|Also)\.?)\s*$/;
+
+// ── Sefaria ─────────────────────────────────────────────────────────────────────────────────────────
+function sefGet(ref) {
+  if (ref in cache) return cache[ref];
+  if (!FETCH) return undefined;
+  let out;
+  try {
+    const u = 'https://www.sefaria.org/api/texts/' + encodeURIComponent(ref).replace(/%20/g, '_') + '?context=0&commentary=0&pad=0';
+    const j = JSON.parse(cp.execFileSync('curl', ['-s', '-m', '25', u], { maxBuffer: 1 << 24 }).toString());
+    const flat = x => Array.isArray(x) ? x.map(flat).join(' ') : String(x || '');
+    out = j.error ? { err: j.error } : { en: flat(j.text).replace(/<[^>]+>/g, ' '), he: flat(j.he).replace(/<[^>]+>/g, ' '), ref: j.ref };
+  } catch (e) { out = { err: String(e.message).slice(0, 80) }; }
+  cache[ref] = out;
+  return out;
+}
+const STOP = new Set('that this with from they them their there which would should shall have were been when than then also into only even such what will must does said says each other these those about because however while both whether where upon over under after before'.split(' '));
+const words = s => (String(s).toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !STOP.has(w));
+const stem = w => w.replace(/(ing|ed|es|s)$/, '');
+function score(quote, target) {
+  const q = Array.from(new Set(words(quote).map(stem)));
+  if (q.length < 4) return null;
+  const t = new Set(words(target).map(stem));
+  let n = 0; q.forEach(w => { if (t.has(w)) n++; });
+  return n / q.length;
+}
+
+// ── sources: one list of sections per chapter, each section a list of blocks ───────────────────
+function loadChapters() {
+  const dirs = LANG === 'en' ? ['en', 'books'] : ['xl/' + LANG];
+  const out = [];
+  let cur; global.PH_BOOK_LOAD = d => { cur = d; };
+  dirs.forEach(dir => fs.readdirSync(R + dir).filter(f => /^\d\d-\d\d\.js$/.test(f)).forEach(f => {
+    const id = f.slice(0, -3);
+    if (ONLY && id !== ONLY) return;
+    cur = null; (0, eval)(fs.readFileSync(R + dir + '/' + f, 'utf8'));
+    const d = cur; if (!d) return;
+    const sec = window.PH_SEFARIA[id.slice(0, 2)]; if (!sec) return;
+    const chapRef = 'Peninei Halakhah, ' + sec.t + ' ' + (+id.slice(3));
+    let sections;
+    if (Array.isArray(d)) sections = d.map(x => plain(x.content.rendered).split('\n'));
+    else sections = (d.sections || []).map(s => (plain(s.body_en || s.body || '') + '\n' + (s.notes_en || s.notes || []).map(n => plain(n.t || n.en || '')).join('\n')).split('\n'));
+    out.push({ id, chapRef, sections });
+  }));
+  return out;
+}
+
+// ── helpers on refs ─────────────────────────────────────────────────────────────────────────────────
+const TNKRE = /^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|I Samuel|II Samuel|I Kings|II Kings|Isaiah|Jeremiah|Ezekiel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Psalms|Proverbs|Job|Song of Songs|Ruth|Lamentations|Ecclesiastes|Esther|Daniel|Ezra|Nehemiah|I Chronicles|II Chronicles) (\d+):(\d+)(?:-\d+)?$/;
+const FOLIO = /^([A-Z][A-Za-z' ]+?) (\d+)[ab]$/;
+const SIMANWORK = /^(.+?) (\d+):(\d+)(?:-\d+)?$/;          // work siman:se'if
+const SIMANONLY = /^((?:Tur|Beit Yosef|Bach|Shulchan Arukh|Arukh HaShulchan|Mishnah Berurah)[^\d]*) (\d+)$/;
+// every way a bare "ibid. N" or "ibid. x:y" can be read on top of an antecedent ref
+function readings(ref, loc) {
+  const r = []; let m;
+  loc = (loc || '').replace(/\s*[-–]\s*/, '-');
+  if (!loc) return [ref];
+  if ((m = TNKRE.exec(ref))) {
+    const book = ref.replace(/ \d+:.*$/, '');
+    if (/^\d+(?:-\d+)?$/.test(loc)) r.push(book + ' ' + m[2] + ':' + loc);
+    if (/^\d+:\d+(?:-\d+)?$/.test(loc)) r.push(book + ' ' + loc);
+    return r;
+  }
+  if ((m = FOLIO.exec(ref)) && !/^Mishnah /.test(ref)) {
+    if (/^\d+[ab](?:-\d+[ab]?)?$/.test(loc)) r.push(m[1] + ' ' + loc);
+    return r;
+  }
+  if ((m = SIMANWORK.exec(ref)) || (m = SIMANONLY.exec(ref) && [0, SIMANONLY.exec(ref)[1], SIMANONLY.exec(ref)[2]])) {
+    const work = m[1], siman = m[2];
+    if (/^\d+:\d+(?:-\d+)?$/.test(loc)) r.push(work + ' ' + loc);
+    else if (/^\d+(?:-\d+)?$/.test(loc)) { r.push(work + ' ' + siman + ':' + loc); r.push(work + ' ' + loc); }   // se'if of this siman, or another siman
+  }
+  return r;
+}
+// the words the author quotes or discusses just before the ibid.
+function quoteBefore(text, at) {
+  const before = text.slice(0, at);
+  const q = /[“"]([^”"]{25,600})[”"][^“”"]*$/.exec(before);
+  if (q) return q[1];
+  const sent = before.slice(Math.max(0, before.lastIndexOf('. ', at - 1) + 1));
+  return sent.length > 40 ? sent : '';
+}
+
+// ── main ────────────────────────────────────────────────────────────────────────────────────────────
+const NAMEFAM = /\b(Peninei Halakha|Peninei Halachah|PH|Rambam|Rema|Rama|Shakh|Taz|Mishnah Berurah|MB|M\.B\.|Magen Avraham|MA|Beit Yosef|Bach|Kaf Ha-ḥayim|Kaf HaChaim|Rashi|Tosafot|Ritva|Ran|Rosh|Rashba|Meiri|Rif|Ramban|Ha-Rosh|Ha-Rambam)\b/;
+function famOf(n) { return /Peninei|^PH$/.test(n) ? 'ph' : /Rambam/.test(n) ? 'mt' : /Rema|Rama|Shakh|Taz|Berurah|^MB|M\.B|Magen|^MA$|Beit Yosef|Bach|Kaf/.test(n) ? 'code' : 'folio'; }
+const NAMES = /\b(Rema|Rambam|Ramban|Ritva|Ran|Rosh|Rashba|Meiri|Rif|Rashi|Tosafot|Shakh|Taz|MB|MA|Magen Avraham|Mishnah Berurah|Beit Yosef|Bach|Tur|Rabbeinu Yonah|Kaf Ha-ḥayim|Ḥida|Birkei Yosef|Pitchei Teshuvah|PH|Peninei Halakha|Halakha|Halachah)\b/;
+const results = [], review = [], stats = {};
+const bump = k => { stats[k] = (stats[k] || 0) + 1; };
+
+loadChapters().forEach(ch => {
+  ch.sections.forEach((blocks, si) => {
+    const prior = [];                     // [{h, bi}] every citation so far in this section, in order
+    blocks.forEach((text, bi) => {
+      if (!text.trim()) return;
+      // spellings the grammar does not know are read as their usual form, same length-agnostic: only used to find the
+      // antecedent, never written back to the page
+      const readable = text.replace(/\bRama\b/g, 'Rema').replace(/\bMishna Berura\b/g, 'Mishnah Berurah').replace(/\bM\.B\./g, 'MB').replace(/\bS\.A\./g, 'SA').replace(/\bO\.C\./g, 'OC').replace(/\bY\.D\./g, 'YD').replace(/\bShulchan Aruch\b/g, 'Shulchan Arukh').replace(/\bB\.H\./g, 'BHL').replace(/\bPirkei Avot\b/g, 'Avot');
+      const hits = PEARLS_CITE.find(text, { ref: ch.chapRef });
+      const hitsR = readable === text ? hits : PEARLS_CITE.find(readable, { ref: ch.chapRef });
+      hitsR.forEach(h => prior.push({ h, bi }));
+      let m; const re = new RegExp(IBID.source, 'gi');
+      while ((m = re.exec(text))) {
+        const s = m.index + m[1].length, e = m.index + m[0].length, loc = m[3] || '';
+        if (hits.some(h => h.ibid && h.start <= s && h.end >= e - 1)) { bump('linked by rule'); continue; }
+        if (hits.some(h => s < h.end && e > h.start)) { bump('inside another link'); continue; }
+        const rec = { id: ch.id, chapRef: ch.chapRef, sec: si + 1, ctx: text.slice(Math.max(0, s - 100), e + 40).replace(/\s+/g, ' '), key: norm(text.slice(Math.max(0, s - 60), s)).slice(-36) + '|' + norm(m[0].slice(m[1].length)) };
+        // what stands in front of it: a name ("the Rema wrote (ibid.", "Rambam, ibid.") or nothing but a bracket
+        const before = text.slice(Math.max(0, s - 14), s);
+        // the word right in front of it decides: a known authority ("Rambam ibid."), an unknown name ("Perishah (ibid. 1)"),
+        // or nothing at all ("(ibid. 5)", "; ibid.")
+        const lead = text.slice(Math.max(0, s - 40), s).replace(/[\s,(;:]+$/, '');
+        const dm = /(?:^|[\s(“‘"])((?:[A-ZḤ][\w’'ḥĥ.\-]*)(?:\s+(?:Ha-|Ha |Be-)?[A-Zḥ][\w’'ḥĥ.\-]*)?)$/.exec(lead);
+        let fam = '', nm = '', unk = null;
+        if (dm && OK_BEFORE.test(before) === false || (dm && /[A-Za-zḥĥ’']$/.test(lead))) {
+          const full = dm[1], parts = full.split(/\s+/);
+          const last = parts[parts.length - 1], one = NAMEFAM.exec(last) || NAMEFAM.exec(full);
+          const prevWord = /([A-Za-zḥĥ’'\-]+)\s+$/.exec(lead.slice(0, lead.length - last.length));
+          if (one && one.index === full.indexOf(one[1]) + 0 || (one && full.endsWith(one[1]))) {
+            nm = one[1]; fam = famOf(nm);
+            // "Tosafot Ha-Rosh", "Gaon Rambam": a compound name is another work
+            if (parts.length > 1 && !/^(?:the|and|of|on|by)$/i.test(parts[0]) && NAMEFAM.exec(parts[0]) === null) { unk = full; fam = ''; }
+            else if (parts.length > 1 && NAMEFAM.exec(parts[0]) && parts[0] !== nm) { unk = full; fam = ''; }
+          } else if (!/^(?:See|Cf|And|Also|The|In|On|As|If|But|This|Thus|It|He|She)\.?$/.test(last)) unk = full;
+        }
+        if (!unk && /\b(?:[A-Z]\.){1,3}[A-Z]?\.?[,\s]*\($/.test(before.trimEnd().replace(/\s+$/,''))) unk = 'abbreviated name';
+        const unknownName = unk && [0, unk];
+        const named = !OK_BEFORE.test(before) || !!fam;
+        const after = text.slice(e, e + 14);
+        // nearest earlier citations (this paragraph first, then the paragraphs before it in the section)
+        const before_h = prior.filter(p => p.bi < bi || (p.bi === bi && p.h.end <= s + (readable.length - text.length)));
+        const near = before_h.slice(-1)[0];
+        let quote = quoteBefore(text, s);
+        const qa = /^[)\]]?\s*[:,.]?\s*[“"‘]([^”"’]{25,500})[”"’]/.exec(text.slice(e));
+        if (qa) quote = qa[1];
+        const lastSent = text.slice(0, s).split(/(?<=[.!?])\s+/).slice(-2).join(' ');
+        rec.name = nm; rec.fam = fam; rec.loc = loc; rec.quote = quote.slice(0, 120);
+        const fin = (cat, why, cand) => { rec.cat = cat; rec.why = why; if (cand) Object.assign(rec, cand); (cand && cand.ref ? results : review).push(rec); bump(cat); };
+        const ctxText = quote + ' ' + lastSent;
+        if (unknownName) { fin('after a name we do not follow: ' + unknownName[1], ''); continue; }
+
+        if (/^[\s,]*(§|n\.|nn\.|ch\.|chap|part\b|vol\b|sec\b|siman\b|halakha|halacha)/i.test(after)) { fin('names a section or note we do not read', after.trim()); continue; }
+        if (!near) { fin('no earlier citation in this section', ''); continue; }
+
+        // which earlier citation does it stand for?
+        let a = null, pool = null;
+        if (fam === 'ph') {
+          a = [...before_h].reverse().map(p => p.h).find(h => h.internal);
+        } else if (fam === 'mt') {
+          pool = before_h.map(p => p.h).filter(h => h.resolved && /^Mishneh Torah, /.test(h.ref));
+        } else if (fam === 'code') {
+          pool = before_h.map(p => p.h).filter(h => h.resolved && /^(?:Shulchan Arukh|Shulchan Arukh HaRav|Tur|Beit Yosef|Mishnah Berurah|Magen Avraham|Turei Zahav|Arukh HaShulchan|Kaf HaChaim)\b.* \d+(?::\d+)?(?:-\d+)?$/.test(h.ref) && !/ on Shulchan/.test(h.ref) || h.resolved && /Shulchan Arukh,/.test(h.ref));
+        } else if (fam === 'folio') {
+          pool = before_h.map(p => p.h).filter(h => h.resolved && FOLIO.test(h.ref) && !/^Mishnah /.test(h.ref));
+        } else if (named) {
+          fin('after a name we do not follow: ' + (nm || before.trim()), ''); continue;
+        } else a = near.h;
+        if (pool) { a = pool[pool.length - 1] || null; rec.rivals = Array.from(new Set(pool.map(h => h.ref.replace(/:\d+(?:-\d+)?$/, '')))).length; }
+        if (!a) { fin('no earlier ' + (fam || 'plain') + ' citation to stand for', ''); continue; }
+        if (!a.resolved) { fin('earlier citation could not be read', a.text); continue; }
+        if (a.internal) {
+          const mm = /^(Peninei Halakhah, .+?) (\d+):(\d+)$/.exec(a.ref);
+          if (mm && /^\d+:\d+$/.test(loc)) { fin('PH page', 'same book', { ref: mm[1] + ' ' + loc, internal: true, how: 'PH book', score: 1 }); continue; }
+          fin('PH page (no chapter:section given)', a.ref); continue;
+        }
+        if (!fam && (/ on /.test(a.ref) || a.base)) { fin('earlier citation is a commentary', a.ref); continue; }
+
+        // every way the number can be read, as refs
+        let cands = [];
+        if (fam === 'code' || fam === 'folio') {
+          const place = fam === 'code' ? (/(\d+)(?::\d+)?(?:-\d+)?$/.exec(a.ref) || [])[1] : a.ref;
+          let synth;
+          if (fam === 'code') synth = loc ? (/:/.test(loc) ? [nm + ' ' + loc] : [nm + ' ' + place + ':' + loc, nm + ' ' + loc]) : [nm + ' ' + (/\d+:\d+/.test(a.ref) ? a.ref.replace(/^.*? (\d+:\d+(?:-\d+)?)$/, '$1') : place)];
+          else synth = [nm + ' ' + (loc && /^\d+[ab]/.test(loc) ? a.ref.replace(/ \d+[ab]$/, '') + ' ' + loc : a.ref)];
+          synth.forEach(t => { const hh = PEARLS_CITE.find(t, { ref: ch.chapRef }).filter(h => h.resolved && !h.internal); if (hh[0]) cands.push(hh[0].ref); });
+        } else cands = readings(a.ref, loc);
+        cands = Array.from(new Set(cands));
+        if (!cands.length) { fin('number cannot be applied to ' + a.ref, loc); continue; }
+        const sameBlock = near.bi === bi;
+        const sc = cands.map(c => {
+          const t = FETCH || (c in cache) ? sefGet(c) : undefined;
+          if (!t || t.err || !(t.en || t.he)) return { ref: c, ok: t ? false : null, score: null, shared: 0 };
+          const tw = new Set(words(t.en).map(stem)); const cw = Array.from(new Set(words(ctxText).map(stem)));
+          const sh = cw.filter(w => tw.has(w)).length; return { ref: c, ok: true, score: score(quote, t.en), shared: sh, cos: sh / Math.sqrt(Math.max(1, tw.size) * Math.max(1, cw.length)), tv: tw.size, en: !!t.en };
+        });
+        rec.cands = sc.map(x => x.ref + ' q=' + (x.score == null ? '-' : x.score.toFixed(2)) + ' shared=' + x.shared + '/' + (x.tv || 0) + ' cos=' + (x.cos || 0).toFixed(2) + (x.ok === false ? ' (no text)' : ''));
+        const live = sc.filter(x => x.ok !== false);
+        if (!live.length) { fin('no candidate exists on Sefaria', ''); continue; }
+        const byCos = [...live].sort((p, q) => q.cos - p.cos);
+        const byQuote = live.filter(x => x.score != null).sort((p, q) => q.score - p.score);
+        const quoteOk = byQuote.length && byQuote[0].score >= 0.5 && (byQuote.length === 1 || byQuote[0].score - byQuote[1].score >= 0.2);
+        const topicOk = live.length > 1 && byCos[0].shared >= 3 && byCos[0].cos >= 0.12 && byCos[0].cos >= 2 * byCos[1].cos;
+        const rival = live.length > 1 ? byCos[1] : null;
+        const lone = live.length === 1 && cands.length === 1 && (fam ? rec.rivals === 1 : sameBlock);
+        // a bare number after a Shulchan Arukh siman:se'if is the se'if of that siman in every case the text decides (see
+        // docs/ibid-review.md); where it does not decide, that reading is kept as "medium" and not linked unless asked
+        const seif = live.find(x => /:\d+(?:-\d+)?$/.test(x.ref) && live.length > 1);
+        if (quoteOk && (live.length === 1 || byQuote[0].ref === byCos[0].ref || !topicOk)) fin('chosen by the quoted words', '', { ref: byQuote[0].ref, how: 'quote', score: byQuote[0].score });
+        else if (topicOk) fin('chosen by the topic words', '', { ref: byCos[0].ref, how: 'topic', score: byCos[0].cos });
+        else if (lone && quote && words(quote).length >= 4 && live[0].score != null && live[0].score < 0.25 && live[0].en) fin('quoted words not found in the only reading', '', { ref: live[0].ref, how: 'rejected', weak: true });
+        else if (lone && /\b(?:Rema|Ḥida|Rashi|Ramban|Tosafot|Ritva|Rosh|Rashba|Ran|wrote|writes|s\.v\.)/.test(before.slice(-50) + ' ' + text.slice(e, e + 14))) fin('names an author or a commentary; the nearest page is not his', '', { ref: live[0].ref, how: 'structure', weak: true });
+        else if (lone && (fam === 'folio' || fam === 'mt' && /\bon the\b|Ḥida|Rema|Pri/.test(before.slice(-60)))) fin('names a commentator; the base text is only the nearest page', '', { ref: live[0].ref, how: 'structure', weak: true });
+        else if (lone) fin('only reading, only antecedent', '', { ref: live[0].ref, how: 'structure', score: live[0].score });
+        else if (seif && !(rival && rival.cos > seif.cos * 1.5 && rival.shared >= 3)) fin('se\'if reading, text does not decide', '', { ref: seif.ref, how: 'convention', weak: true });
+        else if (live.length === 1) fin('one reading, nothing confirms it', '', { ref: live[0].ref, how: 'weak', weak: true });
+        else fin('readings tie', '', { weak: true });
+      }
+    });
+  });
+});
+try { fs.writeFileSync(CACHE_FILE, JSON.stringify(cache)); } catch (e) {}
+fs.writeFileSync('/tmp/ibid-results-' + LANG + '.json', JSON.stringify({ results, review, stats }, null, 1));
+console.log(JSON.stringify(stats, null, 1));
+console.log('resolved candidates', results.length, 'for review', review.length);

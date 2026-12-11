@@ -1347,7 +1347,7 @@
 
   function find(text, opts) {
     var t = String(text || ''), he = isHebrew(t);
-    return ibids(commentaries(fixHits(findNorm(text, opts).map(mishnahBound), t), t, he), t, he);
+    return ibids(commentaries(fixHits(findNorm(text, opts).map(mishnahBound), t), t, he), t, he, opts);
   }
 
   /* ── "ibid." (ibíd., там же) ──────────────────────────────────────────────────────────────────────
@@ -1386,7 +1386,7 @@
     if ((m = /^(.+?) \d+:\d+(?:-\d+)?$/.exec(ref)) && /^\d+:\d+(?:-\d+)?$/.test(loc)) return m[1] + ' ' + loc;
     return '';
   }
-  function ibids(hits, text, he) {
+  function ibids(hits, text, he, opts) {
     if (he) return hits;
     var re = new RegExp(IBID_RE.source, 'gi'), m, add = [], all = hits.slice();
     var NAMED_BEFORE = new RegExp('(?:\\bon|\\bto|' + COMMS.map(function (c) { return c[1]; }).join('|') + ')[\\s,]*\\(?$');
@@ -1394,6 +1394,16 @@
       var s = m.index + m[1].length, e = m.index + m[0].length;
       if (all.some(function (h) { return s < h.end && e > h.start; })) continue;
       if (!IBID_OK_BEFORE.test(text.slice(Math.max(0, s - 12), s))) continue;
+      // read by context and search ahead of time (www/ibid-map.js): only entries a person can trust
+      var mp = window.PEARLS_IBID_MAP && opts && window.PEARLS_IBID_MAP[opts.ref], mk;
+      if (mp) {
+        mk = text.slice(Math.max(0, s - 60), s).toLowerCase().replace(/[^a-z0-9\u00e0-\u024f\u0400-\u04ff]/g, '').slice(-36) + '|' + text.slice(s, e).toLowerCase().replace(/[^a-z0-9\u00e0-\u024f\u0400-\u04ff]/g, '');
+        if (mp[mk]) {
+          var mh = {resolved: true, ref: mp[mk][0], work: mp[mk][1] ? 'Peninei Halakha' : '', why: '', start: s, end: e, text: text.slice(s, e), ibid: true};
+          if (mp[mk][1]) mh.internal = true;
+          add.push(mh); all.push(mh); continue;
+        }
+      }
       var a = null;
       all.forEach(function (h) { if (h.end <= s && (!a || h.end >= a.end)) a = h; });
       // a citation that is itself a commentator's ("Rashi, Shabbat 6a") is not the work's
