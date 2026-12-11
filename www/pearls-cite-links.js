@@ -1365,8 +1365,8 @@
    * A bare number after the Shulḥan Arukh or a Mishnah is a siman in one footnote and a se'if in the next,
    * so it stays unlinked. The result must also lie inside the work (inBounds). Hebrew שם is read by the
    * Hebrew grammar already and is not touched here. */
-  var IBID_RE = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
-  var IBID_OK_BEFORE = /(?:^|[(;\[“‘"'—–]|\b(?:see|See|cf|Cf|and|And|also|Also|voir|Voir|véase|Véase|cf)\.?)\s*$/;
+  var IBID_RE = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|ídem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
+  var IBID_OK_BEFORE = /(?:^|[(;\[“‘"'—–«]|\b(?:see|See|cf|Cf|and|And|also|Also|voir|Voir|véase|Véase|vea|ver|veja|y|e|et|también|também|aussi|likewise|similarly|igualmente|asimismo|análogamente|de même|ainsi|\d+\))\.?)\s*$/;
   var TNK_RE = new RegExp('^(?:' + TNK + ')$');
   function ibidRef(ref, loc) {
     var m;
@@ -1393,7 +1393,6 @@
     while ((m = re.exec(text))) {
       var s = m.index + m[1].length, e = m.index + m[0].length;
       if (all.some(function (h) { return s < h.end && e > h.start; })) continue;
-      if (!IBID_OK_BEFORE.test(text.slice(Math.max(0, s - 12), s))) continue;
       // read by context and search ahead of time (www/ibid-map.js): only entries a person can trust
       var mp = window.PEARLS_IBID_MAP && opts && window.PEARLS_IBID_MAP[opts.ref], mk;
       if (mp) {
@@ -1404,13 +1403,22 @@
           add.push(mh); all.push(mh); continue;
         }
       }
+      if (!IBID_OK_BEFORE.test(text.slice(Math.max(0, s - 20), s))) continue;
+      // "ídem 118(B)": the number carries its own amud in brackets, which this reading does not follow
+      if (m[3] && /^\s*\(/.test(text.slice(e, e + 3))) continue;
+      // "ídem Tratado de Shabbat 118b", "ídem Ketuvot 6": it names its own place, which is not the one before
+      if (!m[3] && /^,?\s+(?:Tratado|Tractate|Trait[eé]|[A-ZÀ-ÝḤ][A-Za-zÀ-ÿ’'ḥ]+(?:\s+[A-Za-zÀ-ÿ’'ḥ]+)?\s+\d)/.test(text.slice(e, e + 40))) continue;
+      // "the Rambam wrote (ibid. 12:2)", "Nimukei Yosef explained (ibid. 15b)": the author's own work, not the page cited before
+      if (/\b[A-Z\u1e24][\w\u2019'\u1e25-]+(?: [A-Z\u1e24][\w\u2019'\u1e25-]+)?,? (?:further |also |likewise |similarly |too )?(?:wrote|writes|explained|explains|ruled|rules|held|holds|said|says|escribi\u00f3|explic\u00f3|escreveu|explicou|a \u00e9crit|explique)(?: similarly)?,? ?\($/.test(text.slice(Math.max(0, s - 60), s)) && !/\b(?:Sages|Sage|Torah|Talmud|Gemara|Mishna|Mishnah|Lord|God|Scripture|Bible|It|He|She|They|Tosefta|Midrash)(?: \w+)? ?(?:wrote|writes|explained|explains|ruled|rules|held|holds|said|says)/.test(text.slice(Math.max(0, s - 40), s))) continue;
       var a = null;
       all.forEach(function (h) { if (h.end <= s && (!a || h.end >= a.end)) a = h; });
       // a citation that is itself a commentator's ("Rashi, Shabbat 6a") is not the work's
       if (a && NAMED_BEFORE.test(text.slice(Math.max(0, a.start - 30), a.start))) continue;
       if (!a || !a.resolved || a.internal || !a.ref || COMMENTARY_REF.test(a.ref) || a.base) continue;
       var between = text.slice(a.end, s);
-      if (between.length > 600 || /\([^()]*\d[^()]*\)/.test(between)) continue;
+      // a long quotation may sit between a verse and the "(ibid. 8:3)" that follows it: a verse with a place of its own reaches further
+      var reach = TNK_RE.test(a.ref.replace(/ \d+(?::\d+)?(?:-\d+(?::\d+)?)?$/, '')) && m[3] ? 1800 : 600;
+      if (between.length > reach || /\([^()]*\d[^()]*\)/.test(between)) continue;
       var open = between.lastIndexOf('(');
       if (open >= 0 && between.indexOf(')', open) < 0 && /\d/.test(between.slice(open))) continue;
       var ref = ibidRef(a.ref, m[3] || '');
@@ -1799,6 +1807,8 @@
       ['“He never grows faint” (Yeshayahu 40:28): “He gives strength” (ibid. 29).', '', ['Isaiah 40:28', 'Isaiah 40:29']],
       ['(Shabbat 119a). The Sages also state (ibid. 118a).', '', ['Shabbat 119a', 'Shabbat 118a']],
       ['(Shemot 13:7; ibid. 12:19; ibid.)', '', ['Exodus 13:7', 'Exodus 12:19', 'Exodus 12:19']],
+      ['(Shemot 13:7; ídem 12:19; ídem)', '', ['Exodus 13:7', 'Exodus 12:19', 'Exodus 12:19']],
+      ['(Shabbat 118b; ídem 119(B))', '', ['Shabbat 118b']],
       ['(SA 340:2; ibid. 5)', 'Peninei Halakhah, Shabbat 21', ["Shulchan Arukh, Orach Chayim 340:2"]],            // a bare number after the SA: siman or se'if?
       ['(Rashi on Shabbat 6a; ibid. 7a)', '', ['Shabbat 6a']],                      // after a commentator, ibid. is not the work's: left alone
       ['(Berakhot 6b; Shabbat 12a). The Rav said (see Beitza 5a (and more); ibid.)', '', ['Berakhot 6b', 'Shabbat 12a', 'Beitzah 5a', 'Beitzah 5a']],
