@@ -1668,6 +1668,7 @@ function vHome() {
     ${shabbatPrintCard()}
     ${dailyCard()}
     ${radioCard()}
+    ${quizCard()}
     ${todayCard()}
     ${calShelf()}
     ${guidesShelf()}
@@ -1904,6 +1905,46 @@ function radioCard() {
   return `<section class="panel fmcard"><div class="eyebrow">Pearls FM</div>
     <p class="note" style="margin:0">Press play and listen: today's Daily Pearl first, then the book carries on, chapter after chapter.</p>
     <div class="row"><button class="btn gold" data-act="radio">${I.play}Tune in</button></div></section>`;
+}
+/* Quiz (quiz.js): questions written for Pearls, answers Peninei Halakha's own sentences word for word, shown with their
+   credit and link. Nothing is scored, counted or kept. A "case" is only a case Peninei Halakha itself describes. */
+const QZ_TYPE = { what: "What", when: "When", howmany: "How many", why: "Why", how: "How", case: "A case from the book" };
+let quizS = null;
+function quizCard() {
+  if (!window.PEARLS_QUIZ || !PEARLS_QUIZ.length) return "";
+  return `<section class="panel fmcard"><div class="eyebrow">Quiz</div>
+    <p class="note" style="margin:0">A few questions on what Peninei Halakha says: what, when, how many, why and how. Each answer is the book's own sentence.</p>
+    <div class="row"><button class="btn line" data-go="quiz">Start a quiz</button></div></section>`;
+}
+function quizNew() {
+  const ids = PEARLS_QUIZ.map((_, i) => i).filter(i => BYID[PEARLS_QUIZ[i][0]]);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  quizS = { ids: ids.slice(0, 8), i: 0, done: false, pick: null };
+}
+function vQuiz() {
+  setTop("Quiz"); setTab("");
+  if (!quizS) quizNew();
+  const S = quizS, n = S.ids.length;
+  if (S.i >= n) {
+    view.innerHTML = `<div class="view"><section class="panel quiz"><div class="eyebrow">Quiz</div><h2 style="margin:0">That's the set.</h2>
+      <p class="note" style="margin:0">Nothing is scored or kept. Every answer above is Peninei Halakha's own text; the chapters are one tap away.</p>
+      <div class="row"><button class="btn gold" data-act="qagain">Another set</button><button class="btn line" data-go="home">Back to Home</button></div></section></div>`; return;
+  }
+  const [ch, sec, ty, q, opts, ans, quote] = PEARLS_QUIZ[S.ids[S.i]], t = BYID[ch];
+  const answered = S.done, right = answered && opts && S.pick === ans;
+  const body = !opts
+    ? (answered ? "" : `<div class="row"><button class="btn gold" data-act="qreveal">Show what the book says</button></div><p class="note" style="margin:0">Think of your own answer first.</p>`)
+    : `<div class="qopts">${opts.map((o, i) => `<button class="opt qopt${answered && i === ans ? " on" : ""}" data-act="qpick" data-i="${i}" ${answered ? "disabled" : ""}><span style="flex:1">${esc(o)}</span></button>`).join("")}</div>`;
+  view.innerHTML = `<div class="view"><section class="panel quiz">
+    <div class="eyebrow">Quiz · Question ${S.i + 1} of ${n} · ${esc(QZ_TYPE[ty] || "")}</div>
+    <h2 style="margin:0" dir="auto">${esc(q)}</h2>${body}
+    ${answered ? `<p class="note" style="margin:0">${!opts ? "Here is the book's answer:" : right ? "That's it. In the book's words:" : "Not quite. Here is what the book says:"}</p>
+      <blockquote class="say-q q-quote" dir="ltr"><p>${esc(quote)}</p></blockquote>
+      <div class="say-src"><span class="say-ref">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))}</span></div>
+      ${phCredit(t, sec, "en")}
+      <div class="row"><button class="btn gold" data-act="qnext">${S.i + 1 >= n ? "Finish" : "Next question"}</button><button class="btn line" data-act="resumeread" data-id="${t.id}" data-sec="${sec}">${I.read}Read it</button></div>` : ""}
+    <p class="note" style="margin:0">Questions are written for Pearls. The answers are Peninei Halakha's own words, never a ruling of ours; ask your rav about practice.</p>
+  </section></div>`;
 }
 function vDaily() {
   setTop("The Daily Pearl"); setTab("");
@@ -4105,6 +4146,10 @@ document.addEventListener("click", e => {
     case "saynext": { const l = sayLang(); sayPick(l, true); const c = b.closest(".saying");
       if (c) { c.outerHTML = sayingCard(); const n = $(".saying [data-act=saynext]"); if (n) n.focus(); } break; }
     case "radio": radioStart(); break;
+    case "qagain": quizNew(); vQuiz(); break;
+    case "qnext": quizS.i++; quizS.done = false; quizS.pick = null; vQuiz(); window.scrollTo(0, 0); break;
+    case "qpick": quizS.pick = +b.dataset.i; quizS.done = true; vQuiz(); break;
+    case "qreveal": quizS.done = true; vQuiz(); break;
     case "resumeread": pendingSec = { id, sec: +b.dataset.sec }; go(`ch-${id}`); break;
     case "lightnight": lightNight = +b.dataset.n; lightRedraw(b, true); break;
     case "lightplay": lightRedraw(b, true); break;
@@ -4218,6 +4263,7 @@ function render() {
   else if (h === "missing") vMissing();
   else if (h === "calendar") vCalendar();
   else if (h === "daily") vDaily();
+  else if (h === "quiz") vQuiz();
   else if (h === "light") vLight();
   else if (h === "guides") vGuides();
   else if (h.startsWith("guide-")) vGuide(h.slice(6));
