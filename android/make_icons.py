@@ -1,4 +1,4 @@
-"""Draws the Pearls icon, "glint A": a flat bone pearl with one quarter-arc glint, on night.
+"""Draws the Pearls icon, "glint A": a flat light-tekhelet pearl with one quarter-arc glint, on night.
 
 Geometry, in a 100-unit square around the pearl: the disc has radius 50; the glint is a ring segment
 (outer radius 36, inner 26) from 9 o'clock to 12 o'clock, cut out of the disc. The same shape is used for
@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 NIGHT = (18, 17, 15, 255)      # #12110F
-BONE = (239, 231, 216, 255)    # #EFE7D8
+BONE = (88, 168, 230, 255)    # #58A8E6 light tekhelet
 SS = 4                         # supersampling
 
 def glyph(d, cx, cy, size, fg, bg):
@@ -72,7 +72,7 @@ def main():
     os.makedirs(os.path.join(res, "mipmap-anydpi-v26"), exist_ok=True)
     # 108dp canvas, about 72dp visible after masking: a 36dp pearl, like the 50% pearl in the PNGs
     open(os.path.join(res, "drawable", "ic_launcher_fg.xml"), "w").write(
-        vector(108, 36, 0.36, "#FFEFE7D8", "Launcher foreground and themed-icon layer: the pearl, glint A"))
+        vector(108, 36, 0.36, "#FF58A8E6", "Launcher foreground and themed-icon layer: the pearl, glint A"))
     open(os.path.join(res, "drawable", "ic_stat.xml"), "w").write(
         vector(24, 2, 0.20, "#FFFFFFFF", "Notification icon: the pearl, glint A, white on transparent"))
     open(os.path.join(res, "mipmap-anydpi-v26", "ic_launcher.xml"), "w").write("""<?xml version="1.0" encoding="utf-8"?>

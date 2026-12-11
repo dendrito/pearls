@@ -30,7 +30,7 @@ body[data-skin="mint"][data-alt]{--ink:#eef6f2;--ink-2:#f8fcfa;--ink-3:#e0ece6;-
 
 /* Tekhelet: sea light */
 body[data-skin="tekhelet"][data-alt]{--ink:#eef5fb;--ink-2:#f7fbfe;--ink-3:#dde9f4;--line:#c3d6e8;--hair:#d3e2ef;--pearl:#06213a;--mist:#2f4b66;--dim:#4d6883;
-  --gold:#1f74c4;--gold-2:#155a9c;--on-gold:#fff;--text:#0b2540;--logo:#1f74c4;
+  --gold:#1f74c4;--gold-2:#155a9c;--on-gold:#fff;--text:#0b2540;
   --top-bg:var(--ink);--tabs-bg:var(--ink);
   --hero-bg:#d6e8f8;--hero-line:#b5d0ea;--hero-shadow:none;
   --glow:none;--chip-on-bg:rgba(31,116,196,.1);--chip-on-line:rgba(31,116,196,.5);
@@ -123,7 +123,7 @@ body[data-skin="clear"][data-alt] :is(.btn.gold,.ctrls .play){background:#ffd400
 
 /* Folio: the night edition; the player turns to paper */
 body[data-skin="folio"][data-alt]{--ink:#111111;--ink-2:#1a1a1a;--ink-3:#222222;--line:#3a3732;--hair:#2a2824;--pearl:#F7F4EE;--text:#F7F4EE;--mist:#C9C3B8;--dim:#9E978B;
-  --gold:#F7F4EE;--gold-2:#FF6A50;--on-gold:#111111;--ok:#6FC495;--logo:#E0472D;
+  --gold:#F7F4EE;--gold-2:#FF6A50;--on-gold:#111111;--ok:#6FC495;
   --chip-on-bg:#F7F4EE;--chip-on-line:#F7F4EE;--glass:#F7F4EE;--glass-line:#F7F4EE;--track:rgba(17,17,17,.2);
   --ai-bg:#1a1a1a;--ai-line:#F7F4EE;--ai-tag:#F7F4EE;--ai-fg:#111111}
 body[data-skin="folio"][data-alt] .hello em{color:#FF6A50}
@@ -138,7 +138,7 @@ body[data-skin="folio"][data-alt] .plart>i:nth-child(2){background:#C2311A!impor
 
 /* Sunlit: dusk; terracotta stays, the player turns to cream */
 body[data-skin="sunlit"][data-alt]{--ink:#1A1512;--ink-2:#241D18;--ink-3:#2E251F;--line:#3D332B;--hair:#2F2721;--pearl:#FFF6E9;--text:#FFF6E9;--mist:#D9CDBE;--dim:#B3A797;
-  --gold:#E8683D;--gold-2:#FF9B73;--on-gold:#1A1512;--ok:#6FC495;--logo:#E8683D;
+  --gold:#E8683D;--gold-2:#FF9B73;--on-gold:#1A1512;--ok:#6FC495;
   --chip-on-bg:#FFF6E9;--chip-on-line:#FFF6E9;--glass:#FFF6E9;--glass-line:#FFF6E9;--track:rgba(26,21,18,.2);
   --ai-bg:#241D18;--ai-line:#3D332B;--ai-tag:#FFF6E9;--ai-fg:#1A1512}
 body[data-skin="sunlit"][data-alt] .hello em{color:#FF9B73}
@@ -147,7 +147,7 @@ body[data-skin="sunlit"][data-alt] .mini{--pearl:#1A1A1A;--mist:#5C554C;--dim:#5
 
 /* Ner: stone at night, olive light, the candle still gold */
 body[data-skin="ner"][data-alt]{--ink:#1C1A15;--ink-2:#25221C;--ink-3:#2F2B23;--line:#4A4335;--hair:#37322A;--pearl:#EDE4D1;--text:#EDE4D1;--mist:#CFC4AC;--dim:#A89E87;
-  --gold:#A9BC84;--gold-2:#C9D6A8;--on-gold:#1C1A15;--ok:#A9BC84;--logo:#A9BC84;
+  --gold:#A9BC84;--gold-2:#C9D6A8;--on-gold:#1C1A15;--ok:#A9BC84;
   --hero-bg:#2E3822;--hero-line:#3D4A2C;--chip-on-bg:#A9BC84;--chip-on-line:#A9BC84;--glass:#2E3822;--glass-line:#3D4A2C;
   --ai-bg:#25221C;--ai-line:#4A4335;--ai-tag:#A9BC84;--ai-fg:#1C1A15}
 body[data-skin="ner"][data-alt] .chip.on{color:#1C1A15}
@@ -155,17 +155,17 @@ body[data-skin="ner"][data-alt] .chip.on{color:#1C1A15}
 /* light tints follow the effective mode (body.light), so dark versions of light skins use the bright tints */
 
 /* ========== Flat skins (2.6), dark version ========== */
-body[data-skin="azulejo"][data-alt]{--scheme:dark;--ink:#0E1A30;--ink-2:#16264A;--ink-3:#1D3058;--line:#2A3D66;--hair:#22355A;--pearl:#EEF1F7;--text:#EEF1F7;--mist:#B4C0D8;--dim:#94A3C0;--gold:#6F9BE8;--gold-2:#9DBBF0;--on-gold:#0E1A30;--logo:#6F9BE8;
+body[data-skin="azulejo"][data-alt]{--scheme:dark;--ink:#0E1A30;--ink-2:#16264A;--ink-3:#1D3058;--line:#2A3D66;--hair:#22355A;--pearl:#EEF1F7;--text:#EEF1F7;--mist:#B4C0D8;--dim:#94A3C0;--gold:#6F9BE8;--gold-2:#9DBBF0;--on-gold:#0E1A30;
   --hero-bg:var(--ink-2);--glass:#16264A;--ai-fg:#0E1A30;--hero-art:url(art/azulejo-dark.svg);--fc1:#1F4FA0;--fc2:#2E63BF;--fc3:#B8902F}
-body[data-skin="cutpaper"][data-alt]{--scheme:dark;--ink:#1C1A17;--ink-2:#29251F;--ink-3:#332E27;--line:#3A342C;--hair:#302B24;--pearl:#F1E8D8;--text:#F1E8D8;--mist:#CDBFA8;--dim:#A99B85;--gold:#D9775E;--gold-2:#E8957F;--on-gold:#1C1A17;--logo:#D9775E;
+body[data-skin="cutpaper"][data-alt]{--scheme:dark;--ink:#1C1A17;--ink-2:#29251F;--ink-3:#332E27;--line:#3A342C;--hair:#302B24;--pearl:#F1E8D8;--text:#F1E8D8;--mist:#CDBFA8;--dim:#A99B85;--gold:#D9775E;--gold-2:#E8957F;--on-gold:#1C1A17;
   --hero-bg:var(--ink-2);--glass:#29251F;--ai-fg:#1C1A17;--hero-art:url(art/cutpaper-dark.svg);--fc1:#2F4A5A;--fc2:#A84A34;--fc3:#5C4F3E}
-body[data-skin="riso"][data-alt]{--scheme:dark;--ink:#141414;--ink-2:#1F1F1F;--ink-3:#2A2A2A;--line:#333333;--hair:#2A2A2A;--pearl:#F6F2EA;--text:#F6F2EA;--mist:#C9C3B9;--dim:#A39D94;--gold:#FF6B9A;--gold-2:#FF8FB3;--on-gold:#141414;--logo:#FF6B9A;
+body[data-skin="riso"][data-alt]{--scheme:dark;--ink:#141414;--ink-2:#1F1F1F;--ink-3:#2A2A2A;--line:#333333;--hair:#2A2A2A;--pearl:#F6F2EA;--text:#F6F2EA;--mist:#C9C3B9;--dim:#A39D94;--gold:#FF6B9A;--gold-2:#FF8FB3;--on-gold:#141414;
   --hero-bg:var(--ink-2);--glass:#1F1F1F;--ai-fg:#141414;--hero-art:url(art/riso-dark.svg);--fc1:#0F7B7B;--fc2:#D02F67;--fc3:#333333}
-body[data-skin="boneink"][data-alt]{--scheme:dark;--ink:#12110F;--ink-2:#1A1916;--ink-3:#24221E;--line:#EFE7D8;--hair:#3A362F;--pearl:#EFE7D8;--text:#EFE7D8;--mist:#C4BBAA;--dim:#A39A8A;--gold:#EFE7D8;--gold-2:#EFE7D8;--on-gold:#12110F;--logo:#EFE7D8;
+body[data-skin="boneink"][data-alt]{--scheme:dark;--ink:#12110F;--ink-2:#1A1916;--ink-3:#24221E;--line:#EFE7D8;--hair:#3A362F;--pearl:#EFE7D8;--text:#EFE7D8;--mist:#C4BBAA;--dim:#A39A8A;--gold:#EFE7D8;--gold-2:#EFE7D8;--on-gold:#12110F;
   --hero-bg:var(--ink-2);--glass:#1A1916;--ai-fg:#12110F;--hero-art:url(art/boneink-dark.svg);--fc1:#2A2722;--fc2:#3A362F;--fc3:#2A2722}
-body[data-skin="mizrah"][data-alt]{--scheme:dark;--ink:#171A12;--ink-2:#22261A;--ink-3:#2C3122;--line:#3A4130;--hair:#2F3426;--pearl:#F1EBD8;--text:#F1EBD8;--mist:#CCC8B0;--dim:#A8A58E;--gold:#A9B86A;--gold-2:#C3D088;--on-gold:#171A12;--logo:#A9B86A;
+body[data-skin="mizrah"][data-alt]{--scheme:dark;--ink:#171A12;--ink-2:#22261A;--ink-3:#2C3122;--line:#3A4130;--hair:#2F3426;--pearl:#F1EBD8;--text:#F1EBD8;--mist:#CCC8B0;--dim:#A8A58E;--gold:#A9B86A;--gold-2:#C3D088;--on-gold:#171A12;
   --hero-bg:var(--ink-2);--glass:#22261A;--ai-fg:#171A12;--hero-art:url(art/mizrah-dark.svg);--fc1:#4F5B2E;--fc2:#A8721C;--fc3:#3B4422}
-body[data-skin="thread"][data-alt]{--scheme:dark;--ink:#0B1826;--ink-2:#12253A;--ink-3:#1A3049;--line:#22384F;--hair:#1B2F44;--pearl:#EAF1F8;--text:#EAF1F8;--mist:#B3C3D4;--dim:#8EA2B8;--gold:#7FB2E0;--gold-2:#A5CAEC;--on-gold:#0B1826;--logo:#7FB2E0;
+body[data-skin="thread"][data-alt]{--scheme:dark;--ink:#0B1826;--ink-2:#12253A;--ink-3:#1A3049;--line:#22384F;--hair:#1B2F44;--pearl:#EAF1F8;--text:#EAF1F8;--mist:#B3C3D4;--dim:#8EA2B8;--gold:#7FB2E0;--gold-2:#A5CAEC;--on-gold:#0B1826;
   --hero-bg:var(--ink-2);--glass:#12253A;--ai-fg:#0B1826;--hero-art:url(art/thread-dark.svg);--fc1:#2B5D8C;--fc2:#3E6F9E;--fc3:#12253A}
 body[data-skin="riso"][data-alt] .hello em{color:#3CC6C0}
 
