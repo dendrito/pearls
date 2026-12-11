@@ -3,9 +3,9 @@
 English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `node tools/ibid_map.js`.
 
 - Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): 260
-- Linked by context and search (`www/ibid-map.js`): 161
+- Linked by context and search (`www/ibid-map.js`): 177
 - Listed below, not linked: 277
-- Of those, carried to es / pt / fr by position: {"es":18,"pt":33,"fr":35}
+- Of those, carried to es / pt / fr by position: {"es":31,"pt":33,"fr":38}
 
 ## Counts by reason
 
@@ -125,11 +125,11 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - one reading, nothing confirms it: 60
 - only reading, only antecedent: 9
 - quoted words not found in the only reading: 7
-- review (weak): commentary: nothing confirms a place: 5
+- review (weak): commentary: nothing confirms a place: 6
 - review (weak): names an author or a commentary; the nearest page is not his: 9
 - review (weak): one reading, nothing confirms it: 60
 - review (weak): quoted words not found in the only reading: 7
-- review (weak): se'if reading, text does not decide: 16
+- review (weak): se'if reading, text does not decide: 14
 - se'if reading, text does not decide: 17
 
 ## Readings that were found but are not linked (weak)
@@ -153,7 +153,6 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **04-16** Peninei Halakhah, Pesach 16 — … you as an inheritance; I am the Lord” (ibid. 8). Since this verse does not address the… → Exodus 6:8 (one reading, nothing confirms it)
 - **04-16** Peninei Halakhah, Pesach 16 — …zva to begin the story with a question (ibid. 3-4). We also learned that the story must b… → Shulchan Arukh, Orach Chayim 473:3-4 (se'if reading, text does not decide)
 - **04-16** Peninei Halakhah, Pesach 16 — …bility and understanding of each child (ibid. 5) and that when telling the story, one m… → Shulchan Arukh, Orach Chayim 473:5 (se'if reading, text does not decide)
-- **04-16** Peninei Halakhah, Pesach 16 — …gin with indignity and end with praise (ibid. 7). The general purpose of the Seder is t… → Shulchan Arukh, Orach Chayim 473:7 (se'if reading, text does not decide)
 - **04-16** Peninei Halakhah, Pesach 16 — …d to earn divine blessing and goodness (ibid. 6).… → Shulchan Arukh, Orach Chayim 473:6 (se'if reading, text does not decide)
 - **05-01** Peninei Halakhah, Zemanim 1 — … one may not fast on the day (ibid. 418:1). Anyone who refrains from eating on Ro… → Shulchan Arukh, Orach Chayim 418:1 (one reading, nothing confirms it)
 - **05-03** Peninei Halakhah, Zemanim 3 — …that people do so prior to the holiday (ibid. 531:2).… → Shulchan Arukh, Orach Chayim 531:2 (quoted words not found in the only reading)
@@ -208,8 +207,8 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **17-34** Peninei Halakhah, Kashrut 34 — …en substance – the food is kosher (Rema ibid.). This rule is called: “zeh ve-zeh gore… → Shulchan Arukh, Yoreh De'ah 87:11 (one reading, nothing confirms it)
 - **17-35** Peninei Halakhah, Kashrut 35 — …y, throughout. However, the Rema wrote (ibid.) that since it is difficult to distingu… → Mishneh Torah, Forbidden Foods 15:34 (names an author or a commentary; the nearest page is not his)
 - **17-38** Peninei Halakhah, Kashrut 38 — … testify about the kashrut of his food (ibid. 1). Likewise, one who desecrates Shabbat … → Shulchan Arukh, Yoreh De'ah 119:1 (se'if reading, text does not decide)
-- **17-38** Peninei Halakhah, Kashrut 38 — …ot trusted to testify about any mitzva (ibid. 7). Seemingly, according to this, one can… → Shulchan Arukh, Yoreh De'ah 119:7 (se'if reading, text does not decide)
 - **18-01** Peninei Halakhah, Family Purity 1 — … she always count seven clean days (Ran ibid.).Since a menstrual period of less than … → Berakhot 21b (one reading, nothing confirms it)
+- **18-01** Peninei Halakhah, Family Purity 1 — …rote something similar; and see Tosafot ibid.).In a similar vein we learn that the de… → Tosafot on Bava Batra 60b (commentary: nothing confirms a place)
 - **18-04** Peninei Halakhah, Family Purity 4 — … throughout the seven clean days (Rema, ibid.). One can also fulfill this proper cust… → Shulchan Arukh, Yoreh De'ah 196:3 (names an author or a commentary; the nearest page is not his)
 - **18-09** Peninei Halakhah, Family Purity 9 — …ore the birth. According to the Rambam (ibid. 7:7), if she had already managed to count s… → Mishneh Torah, Forbidden Intercourse 7:7 (one reading, nothing confirms it)
 - **19-01** Peninei Halakhah, Giyur 1 — …raud him of his wages, as it is stated (ibid. 24:14): “You shall not defraud a hired worke… → Deuteronomy 24:14 (one reading, nothing confirms it)
@@ -394,6 +393,7 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **20-05** … they worship idols. It is also stated (ibid. 17:8): “Any man of the house of Israel, or o… — number cannot be applied to Chullin 5a
 - **20-10** … he intends to benefit (Rabbenu Yeruḥam ibid.; Shakh 142:34). The law of enjoying mus… — after a name we do not follow: Rabbenu Yeruḥam
 - **20-10** … YD 142:15; and the Rosh Yosef (Pesaḥim ibid.) explained that regarding avoda zara to… — after a name we do not follow: Pesaḥim
+- **20-10** …hi (Temura 29a, s.v. “Ad”) and Tosafot (ibid., s.v. “Ela”) adopted this version.The P… — commentary: no English text to search
 - **20-11** … the idolatry. Rabbi Yoḥanan explained (ibid. 12b-13a) that this is because one thereby gi… — number cannot be applied to Avodah Zarah 47a-b
 - **20-11** …o their houses. According to the Shakh (ibid. 17), even when gentiles do customarily bri… — number cannot be applied to Shulchan Arukh, Yoreh De'ah 151:10
 - **20-12** …he Me’iri and those who agree with him (ibid. 5:13). But according to most poskim, since t… — earlier citation could not be read

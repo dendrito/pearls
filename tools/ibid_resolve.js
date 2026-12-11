@@ -332,14 +332,31 @@ function hebrewPass(list) {
   const pre = w => w.replace(/^(?:ו|ה|ב|ל|מ|ש|כ|וה|וב|ול|שה|מה|לה)(?=[א-ת]{3,})/, '');
   const HE = {}, df = {}; let N = 0;
   fs.readdirSync(hedir).forEach(f => { const j = JSON.parse(fs.readFileSync(path.join(hedir, f), 'utf8')); HE[f.slice(0, -5)] = j; j.sections.forEach(sx => (sx.notes_he || []).forEach(n => { N++; new Set(toks(n.he).map(pre)).forEach(w => df[w] = (df[w] || 0) + 1); })); });
-  let took = 0;
+  // official-English volumes: Hebrew footnotes by post slug and number (tools/ph_notes_he.py -> src/yhb-notes)
+  const ynDir = path.join(__dirname, '..', 'src', 'yhb-notes'), YN = {};
+  if (fs.existsSync(ynDir)) fs.readdirSync(ynDir).forEach(f => { const j = JSON.parse(fs.readFileSync(path.join(ynDir, f), 'utf8')); YN[f.slice(0, -5)] = j; Object.values(j).forEach(po => Object.values(po.notes).concat(po.paras).forEach(t => { N++; new Set(toks(t).map(pre)).forEach(w => df[w] = (df[w] || 0) + 1); })); });
+  const enNotes = html => { const m = html.match(/<hr[^>]*\/?>/); if (!m) return []; const parts = html.slice(m.index + m[0].length).split(/\[(\d+)\]<\/a>\.?/), o = []; for (let i = 1; i < parts.length - 1; i += 2) o.push({ n: parts[i], t: plain(parts[i + 1]).replace(/\s+/g, ' ') }); return o; };
+  let took = 0, tookOff = 0, body = 0;
   list.forEach(x => {
-    if (!x.cands || x.cands.length < 2 || (x.ref && !x.weak) || !HE[x.id] || !fs.existsSync(path.join(endir, x.id + '.json'))) return;
-    const en = JSON.parse(fs.readFileSync(path.join(endir, x.id + '.json'), 'utf8')), key = x.ctx.replace(/\s+/g, ' ').slice(40, 75);
-    let note = null, sec = null;
-    en.sections.forEach(sx => (sx.notes_en || []).forEach(n => { if (n.en.replace(/\s+/g, ' ').includes(key)) { note = n; sec = sx.slug; } }));
-    if (!note) return;
-    const hs = HE[x.id].sections.find(sx => sx.slug === sec), hn = hs && (hs.notes_he || []).find(n => n.n === note.n);
+    if (!x.cands || x.cands.length < 2 || (x.ref && !x.weak)) return;
+    const key = x.ctx.replace(/\s+/g, ' ').slice(40, 75);
+    let hn = null, off = false;
+    if (HE[x.id] && fs.existsSync(path.join(endir, x.id + '.json'))) {
+      const en = JSON.parse(fs.readFileSync(path.join(endir, x.id + '.json'), 'utf8'));
+      let note = null, sec = null;
+      en.sections.forEach(sx => (sx.notes_en || []).forEach(n => { if (n.en.replace(/\s+/g, ' ').includes(key)) { note = n; sec = sx.slug; } }));
+      if (!note) return;
+      const hs = HE[x.id].sections.find(sx => sx.slug === sec); hn = hs && (hs.notes_he || []).find(n => n.n === note.n);
+    } else if (YN[x.id] && fs.existsSync(path.join(__dirname, '..', 'src', 'en', x.id + '.json'))) {
+      off = true;
+      JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'en', x.id + '.json'), 'utf8')).forEach(po => {
+        const he = YN[x.id][po.slug]; if (!he) return;
+        enNotes(po.content.rendered).forEach(n => { if (n.t.includes(key) && he.notes[n.n]) hn = { he: he.notes[n.n] }; });
+        const h = po.content.rendered, m = h.match(/<hr[^>]*\/?>/), ps = (h.slice(0, m ? m.index : h.length).match(/<p[^>]*>[\s\S]*?<\/p>/g) || []).map(q => plain(q).replace(/\s+/g, ' ').trim()).filter(Boolean);
+        const i = ps.findIndex(q => q.includes(key));
+        if (i >= 0 && ps.length === he.paras.length) { hn = { he: he.paras[i] }; body++; }
+      });
+    }
     if (!hn) return;
     const hw = Array.from(new Set(toks(hn.he).map(pre))).filter(w => (df[w] || 0) <= Math.max(8, N * 0.004));
     const sc = x.cands.map(c => {
@@ -349,9 +366,10 @@ function hebrewPass(list) {
       return { ref, sh, s: sh / Math.sqrt(tw.size || 1) };
     }).sort((a, b) => b.s - a.s);
     if (sc[0].sh >= 3 && sc[0].s >= 2 * (sc[1] ? sc[1].s : 0) && (!x.ref || x.ref === sc[0].ref)) {
-      x.ref = sc[0].ref; x.how = 'hebrew'; x.weak = false; x.score = sc[0].s; x.cat = 'chosen by the Hebrew original'; took++;
+      x.ref = sc[0].ref; x.how = 'hebrew'; x.weak = false; x.score = sc[0].s; x.cat = 'chosen by the Hebrew original'; took++; if (off) tookOff++;
     }
   });
+  console.log('  of which on official-English volumes', tookOff, '(aligned by paragraph:', body, ')');
   return took;
 }
 const heTook = hebrewPass([...results, ...review]);

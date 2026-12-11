@@ -11,15 +11,34 @@ results.filter(r => !r.weak).forEach(r => {
 // the other languages: the same chapter and section, the same ibid. in the same order with the same number, so the same ref.
 // (Sefaria's text is English and Hebrew, so a Spanish, Portuguese or French quotation cannot be searched; this carries the English decision over)
 const ords = l => { try { return JSON.parse(fs.readFileSync('/tmp/ibid-ords-' + l + '.json', 'utf8')); } catch (e) { return {}; } };
+// Align a section's ibid. tokens in two languages (the same section says the same things in the same order, but one language may
+// write a few more or fewer ibid.s, or place a citation in a note where another keeps it in the text). Longest common subsequence
+// on the number. A pair is kept when its number is explicit (the same number in the same order), or, for a bare "ibid.", only
+// when the pair sits in a run of agreeing neighbours (the previous and next tokens pair up too), so a bare one is never guessed.
+const norm2 = x => x.loc.replace(/[–-]/g, '-');
+function align(a, b) {
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = norm2(a[i]) === norm2(b[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = {}; let i = 0, j = 0; const pr = [];
+  while (i < n && j < m) { if (norm2(a[i]) === norm2(b[j])) { pr.push([i, j]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  pr.forEach(([i, j], k) => {
+    if (norm2(a[i])) { out[i] = j; return; }
+    const pv = pr[k - 1], nx = pr[k + 1];
+    const okp = !pv ? (i === 0 && j === 0) : (pv[0] === i - 1 && pv[1] === j - 1), okn = !nx ? (i === n - 1 && j === m - 1) : (nx[0] === i + 1 && nx[1] === j + 1);
+    if (okp && okn) out[i] = j;
+  });
+  return out;
+}
 const en = ords('en'), carried = {};
 ['es', 'pt', 'fr'].forEach(l => {
   const t = ords(l); carried[l] = 0;
   results.filter(r => !r.weak && r.ord != null).forEach(r => {
     const a = (en[r.chapRef] || {})[r.sec] || [], b = (t[r.chapRef] || {})[r.sec] || [];
-    const norm2 = x => x.loc.replace(/[–-]/g, '-');
-    if (!a.length || a.length !== b.length || !a.every((x, i) => norm2(x) === norm2(b[i]))) return;
+    if (!a.length || !b.length) return;
+    const pair = align(a, b)[r.ord];
+    if (pair == null) return;
     const m = map[r.chapRef] = map[r.chapRef] || {};
-    const v = r.internal ? [r.ref, 1] : [r.ref], k = b[r.ord].key;
+    const v = r.internal ? [r.ref, 1] : [r.ref], k = b[pair].key;
     if (m[k] && m[k][0] !== v[0]) { clash.add(r.chapRef + '|' + k); return; }
     if (!m[k]) { m[k] = v; carried[l]++; }
   });
