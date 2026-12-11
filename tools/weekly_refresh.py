@@ -177,12 +177,32 @@ def refresh_lang(lang, listing, old_state, ids, report, dry):
             if cid_[:2] in HE_BOOKS and posts and posts[0].get("categories"):
                 titles = jload(EN_TITLES, {}); titles[cid_] = category_name("en", posts[0]["categories"][0])
                 json.dump(dict(sorted(titles.items())), open(EN_TITLES, "w"), ensure_ascii=False, indent=0)
+            elif posts: catalog_titles(cid_, posts)
         else:
             chapter = category_name(lang, posts[0]["categories"][0]) if posts and posts[0].get("categories") else ""
             if not chapter and isinstance(have, dict): chapter = have.get("chapter", "")
             json.dump({"chapter": chapter,
                        "posts": [dict(slim(p), categories=p.get("categories", [])) for p in posts]}, open(path, "w"), ensure_ascii=False)
     return written
+
+def catalog_titles(cid_, posts):
+    """A volume with official English keeps its titles in catalog_en.json: set them to the site's own, word for word
+    (their spelling and apostrophes; Har Bracha's condition 2). A chapter whose section count changed is left alone."""
+    path = os.path.join(HERE, "catalog_en.json"); cat = jload(path)
+    ch = next((c for v in cat["volumes"] for c in v["chapters"] if f'{v["book"]}-{c["n"]:02d}' == cid_), None)
+    if not ch: return
+    changed = False
+    if posts[0].get("categories"):
+        name = category_name("en", posts[0]["categories"][0])
+        if name and name != ch.get("title"): ch["title"] = name; changed = True
+    st = ch.get("sectionTitles") or []
+    site = [re.sub(r"^\d{1,2}\s*[\.\)–—-]\s*", "", html.unescape(re.sub(r"<[^>]+>", "", (p.get("title") or {}).get("rendered", "")))).strip()
+            for p in posts if full(p)]
+    if len(site) == len(st):
+        for i, t in enumerate(site):
+            # the site's own HTML slips ("[1]" from a note marker, a half-tag "em>") are not titles: keep the clean form
+            if t and t != st[i] and not re.search(r"\[\d+\]|^\w+>", t): st[i] = t; changed = True
+    if changed: open(path, "w").write(json.dumps(cat, ensure_ascii=False, indent=1))
 
 HE_BOOKS = set()
 PH_LANGS = ["es", "fr", "ru"]   # the other languages ph.yhb.org.il publishes (no Portuguese)
