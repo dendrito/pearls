@@ -20,13 +20,13 @@ const args = process.argv.slice(2);
 const FETCH = args.includes('--fetch');
 const LANG = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : 'en';
 const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
-require(R + 'meldar-cite.js'); require(R + 'ibid-map.js'); require(R + 'pearls-cite-links.js'); require(R + 'sefaria.js');
+require(R + 'meldar-cite.js'); if (!process.env.NOMAP) require(R + 'ibid-map.js'); require(R + 'pearls-cite-links.js'); require(R + 'sefaria.js');
 const CACHE_FILE = process.env.IBID_CACHE || '/tmp/ibid-sefaria-cache.json';
 let cache = {}; try { cache = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')); } catch (e) {}
 
 const plain = h => h.replace(/<\/(p|li|div|blockquote|h\d)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#8217;/g, '’');
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9à-ɏЀ-ӿ]/g, '');
-const IBID = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
+const IBID = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|ídem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
 const OK_BEFORE = /(?:^|[(;\[“‘"'—–]|\b(?:see|See|cf|Cf|and|And|also|Also)\.?)\s*$/;
 
 // ── Sefaria ─────────────────────────────────────────────────────────────────────────────────────────
@@ -111,14 +111,25 @@ function quoteBefore(text, at) {
 }
 
 // ── main ────────────────────────────────────────────────────────────────────────────────────────────
+const NOUNS = /^(?:Shabbat|Yom Tov|Shabbat Amida|Amida|Pesaḥ|Lord|God|Jews|Shema|Minḥa|Minĥa|Pesukei De-zimra|Torah|Israel|Halakha|Rosh Ha-shana|Yom Kippur|Sukkot|Shavu’ot|Ḥanuka|Purim|Hashem|Gemara|Mishna)$/;
 const NAMEFAM = /\b(Peninei Halakha|Peninei Halachah|PH|Rambam|Rema|Rama|Shakh|Taz|Mishnah Berurah|MB|M\.B\.|Magen Avraham|MA|Beit Yosef|Bach|Kaf Ha-ḥayim|Kaf HaChaim|Rashi|Tosafot|Ritva|Ran|Rosh|Rashba|Meiri|Rif|Ramban|Ha-Rosh|Ha-Rambam)\b/;
 function famOf(n) { return /Peninei|^PH$/.test(n) ? 'ph' : /Rambam/.test(n) ? 'mt' : /Rema|Rama|Shakh|Taz|Berurah|^MB|M\.B|Magen|^MA$|Beit Yosef|Bach|Kaf/.test(n) ? 'code' : 'folio'; }
 const NAMES = /\b(Rema|Rambam|Ramban|Ritva|Ran|Rosh|Rashba|Meiri|Rif|Rashi|Tosafot|Shakh|Taz|MB|MA|Magen Avraham|Mishnah Berurah|Beit Yosef|Bach|Tur|Rabbeinu Yonah|Kaf Ha-ḥayim|Ḥida|Birkei Yosef|Pitchei Teshuvah|PH|Peninei Halakha|Halakha|Halachah)\b/;
 const results = [], review = [], stats = {};
 const bump = k => { stats[k] = (stats[k] || 0) + 1; };
 
+if (args.includes('--ords')) {         // every ibid. of every section in this language, in order: used to carry decisions across languages
+  const dump = {};
+  loadChapters().forEach(ch => ch.sections.forEach((blocks, si) => {
+    let o = 0; const list = [];
+    blocks.forEach(text => { const re = new RegExp(IBID.source, 'gi'); let m; while ((m = re.exec(text))) { const at = m.index + m[1].length; list.push({ o: o++, loc: (m[3] || '').replace(/\s+/g, ''), key: norm(text.slice(Math.max(0, at - 60), at)).slice(-36) + '|' + norm(m[0].slice(m[1].length)) }); } });
+    if (list.length) (dump[ch.chapRef] = dump[ch.chapRef] || {})[si + 1] = list;
+  }));
+  fs.writeFileSync('/tmp/ibid-ords-' + LANG + '.json', JSON.stringify(dump)); process.exit(0);
+}
 loadChapters().forEach(ch => {
   ch.sections.forEach((blocks, si) => {
+    let ordN = 0;
     const prior = [];                     // [{h, bi}] every citation so far in this section, in order
     blocks.forEach((text, bi) => {
       if (!text.trim()) return;
@@ -130,10 +141,11 @@ loadChapters().forEach(ch => {
       hitsR.forEach(h => prior.push({ h, bi }));
       let m; const re = new RegExp(IBID.source, 'gi');
       while ((m = re.exec(text))) {
+        const ord = ordN++;
         const s = m.index + m[1].length, e = m.index + m[0].length, loc = m[3] || '';
-        if (hits.some(h => h.ibid && h.start <= s && h.end >= e - 1)) { bump('linked by rule'); continue; }
+        if (hits.some(h => h.ibid && h.start <= s && h.end >= e - 1)) { bump('linked by rule'); if (args.includes('--linked')) { const hh = hits.find(h => h.ibid && h.start <= s && h.end >= e - 1); console.log(ch.id, '|', text.slice(Math.max(0, s - 70), e + 10).replace(/\s+/g, ' '), '=>', hh.ref); } continue; }
         if (hits.some(h => s < h.end && e > h.start)) { bump('inside another link'); continue; }
-        const rec = { id: ch.id, chapRef: ch.chapRef, sec: si + 1, ctx: text.slice(Math.max(0, s - 100), e + 40).replace(/\s+/g, ' '), key: norm(text.slice(Math.max(0, s - 60), s)).slice(-36) + '|' + norm(m[0].slice(m[1].length)) };
+        const rec = { id: ch.id, chapRef: ch.chapRef, sec: si + 1, ord, ctx: text.slice(Math.max(0, s - 100), e + 40).replace(/\s+/g, ' '), key: norm(text.slice(Math.max(0, s - 60), s)).slice(-36) + '|' + norm(m[0].slice(m[1].length)) };
         // what stands in front of it: a name ("the Rema wrote (ibid.", "Rambam, ibid.") or nothing but a bracket
         const before = text.slice(Math.max(0, s - 14), s);
         // the word right in front of it decides: a known authority ("Rambam ibid."), an unknown name ("Perishah (ibid. 1)"),
@@ -150,7 +162,13 @@ loadChapters().forEach(ch => {
             // "Tosafot Ha-Rosh", "Gaon Rambam": a compound name is another work
             if (parts.length > 1 && !/^(?:the|and|of|on|by)$/i.test(parts[0]) && NAMEFAM.exec(parts[0]) === null) { unk = full; fam = ''; }
             else if (parts.length > 1 && NAMEFAM.exec(parts[0]) && parts[0] !== nm) { unk = full; fam = ''; }
-          } else if (!/^(?:See|Cf|And|Also|The|In|On|As|If|But|This|Thus|It|He|She)\.?$/.test(last)) unk = full;
+          } else if (!/^(?:See|Cf|And|Also|The|In|On|As|If|But|This|Thus|It|He|She)\.?$/.test(last) && !NOUNS.test(full)) unk = full;
+        }
+        // "(Megilla, ibid.)": a tractate named on its own stands for the page of that tractate cited earlier
+        let tractName = '';
+        if (unk && /(?:^|[(;.]\s*)$/.test(lead.slice(0, lead.length - unk.length)) && !/^\s*,?\s*s\.v\./.test(text.slice(e)) && !/[A-ZḤ][\w’'ḥ.\-]*\s*\($/.test(lead.slice(0, lead.length - unk.length))) {
+          const tn = PEARLS_CITE.find(unk + ' 2a', {}).filter(h => h.resolved && FOLIO.test(h.ref) && h.text.replace(/ 2a$/, '') === unk);
+          if (tn[0]) { tractName = tn[0].ref.replace(/ \d+[ab]$/, ''); unk = null; }
         }
         if (!unk && /\b(?:[A-Z]\.){1,3}[A-Z]?\.?[,\s]*\($/.test(before.trimEnd().replace(/\s+$/,''))) unk = 'abbreviated name';
         const unknownName = unk && [0, unk];
@@ -181,6 +199,8 @@ loadChapters().forEach(ch => {
           pool = before_h.map(p => p.h).filter(h => h.resolved && /^(?:Shulchan Arukh|Shulchan Arukh HaRav|Tur|Beit Yosef|Mishnah Berurah|Magen Avraham|Turei Zahav|Arukh HaShulchan|Kaf HaChaim)\b.* \d+(?::\d+)?(?:-\d+)?$/.test(h.ref) && !/ on Shulchan/.test(h.ref) || h.resolved && /Shulchan Arukh,/.test(h.ref));
         } else if (fam === 'folio') {
           pool = before_h.map(p => p.h).filter(h => h.resolved && FOLIO.test(h.ref) && !/^Mishnah /.test(h.ref));
+        } else if (tractName) {
+          a = [...before_h].reverse().map(p => p.h).find(h => h.resolved && h.ref.startsWith(tractName + ' ') && FOLIO.test(h.ref));
         } else if (named) {
           fin('after a name we do not follow: ' + (nm || before.trim()), ''); continue;
         } else a = near.h;

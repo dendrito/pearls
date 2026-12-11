@@ -1365,8 +1365,8 @@
    * A bare number after the Shulḥan Arukh or a Mishnah is a siman in one footnote and a se'if in the next,
    * so it stays unlinked. The result must also lie inside the work (inBounds). Hebrew שם is read by the
    * Hebrew grammar already and is not touched here. */
-  var IBID_RE = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
-  var IBID_OK_BEFORE = /(?:^|[(;\[“‘"'—–]|\b(?:see|See|cf|Cf|and|And|also|Also|voir|Voir|véase|Véase|cf)\.?)\s*$/;
+  var IBID_RE = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|ídem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
+  var IBID_OK_BEFORE = /(?:^|[(;\[“‘"'—–«]|\b(?:see|See|cf|Cf|and|And|also|Also|voir|Voir|véase|Véase|vea|ver|veja|y|e|et|también|também|aussi)\.?)\s*$/;
   var TNK_RE = new RegExp('^(?:' + TNK + ')$');
   function ibidRef(ref, loc) {
     var m;
@@ -1404,6 +1404,10 @@
           add.push(mh); all.push(mh); continue;
         }
       }
+      // "ídem 118(B)": the number carries its own amud in brackets, which this reading does not follow
+      if (m[3] && /^\s*\(/.test(text.slice(e, e + 3))) continue;
+      // "ídem Tratado de Shabbat 118b", "ídem Ketuvot 6": it names its own place, which is not the one before
+      if (!m[3] && /^,?\s+(?:Tratado|Tractate|Trait[eé]|[A-ZÀ-ÝḤ][A-Za-zÀ-ÿ’'ḥ]+(?:\s+[A-Za-zÀ-ÿ’'ḥ]+)?\s+\d)/.test(text.slice(e, e + 40))) continue;
       var a = null;
       all.forEach(function (h) { if (h.end <= s && (!a || h.end >= a.end)) a = h; });
       // a citation that is itself a commentator's ("Rashi, Shabbat 6a") is not the work's
@@ -1799,6 +1803,8 @@
       ['“He never grows faint” (Yeshayahu 40:28): “He gives strength” (ibid. 29).', '', ['Isaiah 40:28', 'Isaiah 40:29']],
       ['(Shabbat 119a). The Sages also state (ibid. 118a).', '', ['Shabbat 119a', 'Shabbat 118a']],
       ['(Shemot 13:7; ibid. 12:19; ibid.)', '', ['Exodus 13:7', 'Exodus 12:19', 'Exodus 12:19']],
+      ['(Shemot 13:7; ídem 12:19; ídem)', '', ['Exodus 13:7', 'Exodus 12:19', 'Exodus 12:19']],
+      ['(Shabbat 118b; ídem 119(B))', '', ['Shabbat 118b']],
       ['(SA 340:2; ibid. 5)', 'Peninei Halakhah, Shabbat 21', ["Shulchan Arukh, Orach Chayim 340:2"]],            // a bare number after the SA: siman or se'if?
       ['(Rashi on Shabbat 6a; ibid. 7a)', '', ['Shabbat 6a']],                      // after a commentator, ibid. is not the work's: left alone
       ['(Berakhot 6b; Shabbat 12a). The Rav said (see Beitza 5a (and more); ibid.)', '', ['Berakhot 6b', 'Shabbat 12a', 'Beitzah 5a', 'Beitzah 5a']],

@@ -8,13 +8,31 @@ results.filter(r => !r.weak).forEach(r => {
   const v = r.internal ? [r.ref, 1] : [r.ref];
   if (m[r.key] && m[r.key][0] !== v[0]) clash.add(r.chapRef + '|' + r.key); else m[r.key] = v;
 });
+// the other languages: the same chapter and section, the same ibid. in the same order with the same number, so the same ref.
+// (Sefaria's text is English and Hebrew, so a Spanish, Portuguese or French quotation cannot be searched; this carries the English decision over)
+const ords = l => { try { return JSON.parse(fs.readFileSync('/tmp/ibid-ords-' + l + '.json', 'utf8')); } catch (e) { return {}; } };
+const en = ords('en'), carried = {};
+['es', 'pt', 'fr'].forEach(l => {
+  const t = ords(l); carried[l] = 0;
+  results.filter(r => !r.weak && r.ord != null).forEach(r => {
+    const a = (en[r.chapRef] || {})[r.sec] || [], b = (t[r.chapRef] || {})[r.sec] || [];
+    const norm2 = x => x.loc.replace(/[–-]/g, '-');
+    if (!a.length || a.length !== b.length || !a.every((x, i) => norm2(x) === norm2(b[i]))) return;
+    const m = map[r.chapRef] = map[r.chapRef] || {};
+    const v = r.internal ? [r.ref, 1] : [r.ref], k = b[r.ord].key;
+    if (m[k] && m[k][0] !== v[0]) { clash.add(r.chapRef + '|' + k); return; }
+    if (!m[k]) { m[k] = v; carried[l]++; }
+  });
+});
+console.log('carried to other languages', JSON.stringify(carried));
 clash.forEach(k => { const [c, key] = k.split('|'); delete map[c][key + (k.split('|')[2] ? '' : '')]; });
 clash.forEach(k => { const i = k.indexOf('|'); delete (map[k.slice(0, i)] || {})[k.slice(i + 1)]; });
 let n = 0; Object.values(map).forEach(m => n += Object.keys(m).length);
 fs.writeFileSync('www/ibid-map.js', '// "ibid." links read by context and search (tools/ibid_resolve.js, tools/ibid_map.js). Display only: the text is never changed.\n// chapter ref -> { words before + "|" + ibid and number -> [ref, 1 if a Peninei Halakha page] }. Only high-confidence entries.\nwindow.PEARLS_IBID_MAP = ' + JSON.stringify(map) + ';\n');
 const by = {}; results.forEach(r => { const k = (r.weak ? 'review (weak): ' : 'linked: ') + r.cat; by[k] = (by[k] || 0) + 1; });
+const carriedNote = JSON.stringify(carried);
 let md = '# “ibid.” citations read by context\n\nEnglish chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `node tools/ibid_map.js`.\n\n';
-md += '- Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): ' + (stats['linked by rule'] || 0) + '\n- Linked by context and search (`www/ibid-map.js`): ' + n + '\n- Listed below, not linked: ' + (review.length + results.filter(r => r.weak).length) + '\n\n## Counts by reason\n\n';
+md += '- Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): ' + (stats['linked by rule'] || 0) + '\n- Linked by context and search (`www/ibid-map.js`): ' + n + '\n- Listed below, not linked: ' + (review.length + results.filter(r => r.weak).length) + '\n- Of those, carried to es / pt / fr by position: ' + carriedNote + '\n\n## Counts by reason\n\n';
 Object.entries(Object.assign({}, stats, by)).sort().forEach(([k, v]) => md += '- ' + k + ': ' + v + '\n');
 md += '\n## Readings that were found but are not linked (weak)\n\nA bare number after a Shulḥan Arukh siman is, wherever the text decides, the se’if of that siman, but where it does not decide the link is left out.\n\n';
 results.filter(r => r.weak).forEach(r => md += '- **' + r.id + '** ' + r.chapRef + ' — …' + r.ctx.slice(60, 150) + '… → ' + r.ref + ' (' + r.cat + ')\n');
