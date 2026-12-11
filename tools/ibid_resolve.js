@@ -27,7 +27,7 @@ let cache = {}; try { cache = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')); }
 const plain = h => h.replace(/<\/(p|li|div|blockquote|h\d)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#8217;/g, '’');
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9à-ɏЀ-ӿ]/g, '');
 const IBID = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|ídem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
-const OK_BEFORE = /(?:^|[(;\[“‘"'—–]|\b(?:see|See|cf|Cf|and|And|also|Also)\.?)\s*$/;
+const OK_BEFORE = /(?:^|[(;\[“‘"'—–]|\b(?:see|See|cf|Cf|and|And|also|Also|voir|Voir|véase|Véase|vea|ver|veja|y|e|et|también|também|aussi|likewise|similarly|igualmente|asimismo|análogamente|de même|ainsi|\d+\))\.?)\s*$/;
 
 // ── Sefaria ─────────────────────────────────────────────────────────────────────────────────────────
 function sefGet(ref) {
@@ -182,7 +182,7 @@ loadChapters().forEach(ch => {
         if (hits.some(h => s < h.end && e > h.start)) { bump('inside another link'); continue; }
         const rec = { id: ch.id, chapRef: ch.chapRef, sec: si + 1, ord, ctx: text.slice(Math.max(0, s - 100), e + 40).replace(/\s+/g, ' '), key: norm(text.slice(Math.max(0, s - 60), s)).slice(-36) + '|' + norm(m[0].slice(m[1].length)) };
         // what stands in front of it: a name ("the Rema wrote (ibid.", "Rambam, ibid.") or nothing but a bracket
-        const before = text.slice(Math.max(0, s - 14), s);
+        const before = text.slice(Math.max(0, s - 20), s);
         // the word right in front of it decides: a known authority ("Rambam ibid."), an unknown name ("Perishah (ibid. 1)"),
         // or nothing at all ("(ibid. 5)", "; ibid.")
         const lead = text.slice(Math.max(0, s - 40), s).replace(/[\s,(;:]+$/, '');
@@ -195,7 +195,7 @@ loadChapters().forEach(ch => {
           if (one && one.index === full.indexOf(one[1]) + 0 || (one && full.endsWith(one[1]))) {
             nm = one[1]; fam = famOf(nm);
             // "Tosafot Ha-Rosh", "Gaon Rambam": a compound name is another work
-            if (parts.length > 1 && !/^(?:the|and|of|on|by)$/i.test(parts[0]) && NAMEFAM.exec(parts[0]) === null) { unk = full; fam = ''; }
+            if (parts.length > 1 && full !== nm && !/^(?:the|and|of|on|by)$/i.test(parts[0]) && NAMEFAM.exec(parts[0]) === null) { unk = full; fam = ''; }
             else if (parts.length > 1 && NAMEFAM.exec(parts[0]) && parts[0] !== nm) { unk = full; fam = ''; }
           } else if (!/^(?:See|Cf|And|Also|The|In|On|As|If|But|This|Thus|It|He|She)\.?$/.test(last) && !NOUNS.test(full)) unk = full;
         }

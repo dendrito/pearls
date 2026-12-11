@@ -1366,7 +1366,7 @@
    * so it stays unlinked. The result must also lie inside the work (inBounds). Hebrew שם is read by the
    * Hebrew grammar already and is not touched here. */
   var IBID_RE = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|ídem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
-  var IBID_OK_BEFORE = /(?:^|[(;\[“‘"'—–«]|\b(?:see|See|cf|Cf|and|And|also|Also|voir|Voir|véase|Véase|vea|ver|veja|y|e|et|también|também|aussi)\.?)\s*$/;
+  var IBID_OK_BEFORE = /(?:^|[(;\[“‘"'—–«]|\b(?:see|See|cf|Cf|and|And|also|Also|voir|Voir|véase|Véase|vea|ver|veja|y|e|et|también|também|aussi|likewise|similarly|igualmente|asimismo|análogamente|de même|ainsi|\d+\))\.?)\s*$/;
   var TNK_RE = new RegExp('^(?:' + TNK + ')$');
   function ibidRef(ref, loc) {
     var m;
@@ -1393,7 +1393,7 @@
     while ((m = re.exec(text))) {
       var s = m.index + m[1].length, e = m.index + m[0].length;
       if (all.some(function (h) { return s < h.end && e > h.start; })) continue;
-      if (!IBID_OK_BEFORE.test(text.slice(Math.max(0, s - 12), s))) continue;
+      if (!IBID_OK_BEFORE.test(text.slice(Math.max(0, s - 20), s))) continue;
       // read by context and search ahead of time (www/ibid-map.js): only entries a person can trust
       var mp = window.PEARLS_IBID_MAP && opts && window.PEARLS_IBID_MAP[opts.ref], mk;
       if (mp) {
@@ -1408,6 +1408,8 @@
       if (m[3] && /^\s*\(/.test(text.slice(e, e + 3))) continue;
       // "ídem Tratado de Shabbat 118b", "ídem Ketuvot 6": it names its own place, which is not the one before
       if (!m[3] && /^,?\s+(?:Tratado|Tractate|Trait[eé]|[A-ZÀ-ÝḤ][A-Za-zÀ-ÿ’'ḥ]+(?:\s+[A-Za-zÀ-ÿ’'ḥ]+)?\s+\d)/.test(text.slice(e, e + 40))) continue;
+      // "the Rambam wrote (ibid. 12:2)", "Nimukei Yosef explained (ibid. 15b)": the author's own work, not the page cited before
+      if (/\b[A-Z\u1e24][\w\u2019'\u1e25-]+(?: [A-Z\u1e24][\w\u2019'\u1e25-]+)?,? (?:further |also |likewise |similarly |too )?(?:wrote|writes|explained|explains|ruled|rules|held|holds|said|says|escribi\u00f3|explic\u00f3|escreveu|explicou|a \u00e9crit|explique)(?: similarly)?,? ?\($/.test(text.slice(Math.max(0, s - 60), s)) && !/\b(?:Sages|Sage|Torah|Talmud|Gemara|Mishna|Mishnah|Lord|God|Scripture|Bible|It|He|She|They|Tosefta|Midrash)(?: \w+)? ?(?:wrote|writes|explained|explains|ruled|rules|held|holds|said|says)/.test(text.slice(Math.max(0, s - 40), s))) continue;
       var a = null;
       all.forEach(function (h) { if (h.end <= s && (!a || h.end >= a.end)) a = h; });
       // a citation that is itself a commentator's ("Rashi, Shabbat 6a") is not the work's
