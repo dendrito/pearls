@@ -1,0 +1,69 @@
+{
+  "_note": "ibid. links read by a person (11 Dec 2026). Each was checked against the Hebrew original or the quoted words. tools/ibid_map.js merges these into www/ibid-map.js and they win over its own entries.",
+  "Peninei Halakhah, Shabbat 5": {
+    "isagreewhetherthiscountsasonereading|ibid2": ["Mishnah Berurah 285:2"]
+  },
+  "Peninei Halakhah, Women's Prayer 7": {
+    "epeatbirkhothatorahafterregularsleep|ibid106": ["Peninei Halakhah, Prayer 10:6", 1]
+  },
+  "Peninei Halakhah, Women's Prayer 13": {
+    "sheomittedsuchimportantwordsofpraise|ibid5": ["Shulchan Arukh, Orach Chayim 114:5"],
+    "eatstheamidaproperlyfromthebeginning|ibid1173": ["Shulchan Arukh, Orach Chayim 117:3"],
+    "tmustberepeatedproperlyinitsentirety|ibid45": ["Shulchan Arukh, Orach Chayim 117:4-5"]
+  },
+  "Peninei Halakhah, Pesach 16": {
+    "upsandonemustdrinkallfourcupsatnight|ibid4721": ["Shulchan Arukh, Orach Chayim 472:1"]
+  },
+  "Peninei Halakhah, Zemanim 1": {
+    "rdingtotherama5731andthemishnaberura|ibid9": ["Mishnah Berurah 573:9"],
+    "nroshchodeshandonemaynotfastontheday|ibid4181": ["Shulchan Arukh, Orach Chayim 418:1"]
+  },
+  "Peninei Halakhah, Zemanim 6": {
+    "tthemandthelordiswithusdonotfearthem|ibid1479": ["Numbers 14:7-9"]
+  },
+  "Peninei Halakhah, Zemanim 9": {
+    "eketbutoneneednotremovehisorhershoes|ibid5527": ["Shulchan Arukh, Orach Chayim 552:7"],
+    "eferablenottositinonesregularseatsee|ibid38": ["Kaf HaChaim 552:38"]
+  },
+  "Peninei Halakhah, Zemanim 15": {
+    "anhestirredhiswrathagainstallthejews|ibid326": ["Esther 3:2-6"]
+  },
+  "Peninei Halakhah, Family Purity 9": {
+    "ontraçõesdopartoécontadocomodialimpo|ibid710": ["Mishneh Torah, Forbidden Intercourse 7:10"]
+  },
+  "Peninei Halakhah, Emunah Umitzvoteha 3": {
+    "maisrelèventdelinterditgénéralrambam|ibid36": ["Mishneh Torah, Foreign Worship and Customs of the Nations 3:6"],
+    "laachetéeencourtlaflagellationrambam|ibid39": ["Mishneh Torah, Foreign Worship and Customs of the Nations 3:9"]
+  },
+  "Peninei Halakhah, Emunah Umitzvoteha 26": {
+    "ourantquecetespritmauvaisnuisedemême|ibid367": ["Peninei Halakhah, Kashrut 36:7", 1]
+  },
+  "Peninei Halakhah, Days of Awe 7": {
+    "ieranfielesasupactolapersonaproclama|ídem25": ["Psalms 25:1"]
+  },
+  "Peninei Halakhah, The Nation and the Land 11": {
+    "israelaloshijosdeshemcomoestáescrito|ibid106": ["Genesis 10:6"],
+    "oyajetyalyebuseoalemoreoyalguirgashí|ibid1516": ["Genesis 10:15-16"],
+    "iónasedomamoráadmáytzevoímhastalesha|ibid19": ["Genesis 10:19"],
+    "iólatierraentresushijoscomoestádicho|ibid1418": ["Genesis 14:18"],
+    "llaparaloshijosdeshemcomoestáescrito|ibid1445": ["Genesis 14:4-5"],
+    "sísedesprendedelversículomásadelante|ibid1417": ["Genesis 14:17"],
+    "rlaómerysuscompañeroscomoestáescrito|ibid1411": ["Genesis 14:11"],
+    "iciendoatudescendenciahedadolatierra|ibid1518": ["Genesis 15:18"],
+    "ejlejá19sobreelversículonotemasavram|ibid151": ["Genesis 15:1"],
+    "israelaosfilhosdeshemcomoestáescrito|ibid106": ["Genesis 10:6"],
+    "toecheteojebuseueoamorreueoguirgaseu|ibid1516": ["Genesis 10:15-16"],
+    "ãoasodomagomorraadmáetseboimatélasha|ibid19": ["Genesis 10:19"],
+    "iuaterraentreosseusfilhoscomofoidito|ibid1418": ["Genesis 14:18"],
+    "elaparaosfilhosdeshemcomoestáescrito|ibid1445": ["Genesis 14:4-5"],
+    "simsedepreendedoversículomaisadiante|ibid1417": ["Genesis 14:17"],
+    "nheirostinhamsaqueadocomoestáescrito|ibid1411": ["Genesis 14:11"],
+    "vramdizendoàtuadescendênciadeiaterra|ibid1518": ["Genesis 15:18"],
+    "hlechá19sobreoversículonãotemasavram|ibid151": ["Genesis 15:1"],
+    "ealaterreentresesfilsainsiquilestdit|ibid1418": ["Genesis 14:18"],
+    "rlesdescendantsdechemcommeilestécrit|ibid1445": ["Genesis 14:4-5"],
+    "estcequiressortaussiduversetplusloin|ibid1417": ["Genesis 14:17"],
+    "mpagnonsavaientpilléscommeilestécrit|ibid1411": ["Genesis 14:11"],
+    "endisantàtadescendancejaidonnécepays|ibid1518": ["Genesis 15:18"]
+  }
+}

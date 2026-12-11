@@ -46,6 +46,9 @@ const en = ords('en'), carried = {};
 console.log('carried to other languages', JSON.stringify(carried));
 clash.forEach(k => { const [c, key] = k.split('|'); delete map[c][key + (k.split('|')[2] ? '' : '')]; });
 clash.forEach(k => { const i = k.indexOf('|'); delete (map[k.slice(0, i)] || {})[k.slice(i + 1)]; });
+// entries a person read (tools/ibid-hand.json): they win over the search's own
+const hand = JSON.parse(fs.readFileSync(__dirname + '/ibid-hand.json', 'utf8'));
+Object.keys(hand).filter(c => c[0] !== '_').forEach(c => { map[c] = Object.assign(map[c] || {}, hand[c]); });
 let n = 0; Object.values(map).forEach(m => n += Object.keys(m).length);
 fs.writeFileSync('www/ibid-map.js', '// "ibid." links read by context and search (tools/ibid_resolve.js, tools/ibid_map.js). Display only: the text is never changed.\n// chapter ref -> { words before + "|" + ibid and number -> [ref, 1 if a Peninei Halakha page] }. Only high-confidence entries.\nwindow.PEARLS_IBID_MAP = ' + JSON.stringify(map) + ';\n');
 const by = {}; results.forEach(r => { const k = (r.weak ? 'review (weak): ' : 'linked: ') + r.cat; by[k] = (by[k] || 0) + 1; });

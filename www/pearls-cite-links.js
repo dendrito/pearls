@@ -1404,10 +1404,21 @@
         }
       }
       if (!IBID_OK_BEFORE.test(text.slice(Math.max(0, s - 20), s))) continue;
+      var loc = m[3] || '', after = text.slice(e, e + 60), x;
+      // "(ibid. 20, 10)": chapter, then verse (or siman, then se'if), the way Har Bracha's French writes every citation
+      if (/^\d+$/.test(loc) && (x = /^,\s*(\d+(?:\s*[-–]\s*\d+)?)(?![\d:,]|\s*[-–]?\s*\d)/.exec(after))) { loc = loc + ':' + x[1]; e += x[0].length; after = text.slice(e, e + 60); }
+      // "(ibid., verset 17)", "(ídem versículo 19)": a verse of the same chapter, named in words
+      else if (!loc && (x = /^,?\s*(?:versets?|vers[íi]culos?|vers\.|verses?)\s*(\d+(?:\s*[-–]\s*\d+)?)(?![\d:])/i.exec(after))) { loc = x[1]; e += x[0].length; after = text.slice(e, e + 60); }
+      // "ibid. in the Sifrei", "(ibid., dans le Sifrei)", "(ibid. 16b, dans le Rif)", "ídem Sifrei": it names a work of its own
+      if (/^,?\s*(?:(?:in|en|dans|no|na|em|sur|on)\s+(?:the |el |la |le |les |l[’']|o |a |los |las |del |do |da )?\s*[A-ZÀ-ÝḤĤ]|(?:Sifr|Sifra|Mekhil|Mejil|Mechil|Midrash|Tan[ḥhcj]|Tosefta|Yerushalmi|Rif\b|Rosh\b|Zohar|Targum|Onkel))/.test(after)) continue;
+      // "(ídem B)": an amud with no folio, which this reading does not follow
+      if (!loc && /^\s*\(?[AB]\)?(?![\w\u00c0-\u024f])/.test(after)) continue;
+      // "a écrit Rashi (ibid. 14:18)", "Así escribió Rashi (ibid. 12:6)": the commentator's own words, not the page cited before
+      if (/(?:a écrit|écrit|a expliqué|explique|a dit|escribió|explicó|escreveu|explicou|wrote|writes|explained)\s+(?:le |la |l[’']|o |a |el |the )?[A-ZÀ-ÝḤĤ][\w\u00c0-\u024f\u1e24\u1e25’'-]+(?:\s+[A-ZÀ-ÝḤĤ][\w\u00c0-\u024f\u1e24\u1e25’'-]+)?\s*,?\s*\($/.test(text.slice(Math.max(0, s - 60), s))) continue;
       // "ídem 118(B)": the number carries its own amud in brackets, which this reading does not follow
       if (m[3] && /^\s*\(/.test(text.slice(e, e + 3))) continue;
       // "ídem Tratado de Shabbat 118b", "ídem Ketuvot 6": it names its own place, which is not the one before
-      if (!m[3] && /^,?\s+(?:Tratado|Tractate|Trait[eé]|[A-ZÀ-ÝḤ][A-Za-zÀ-ÿ’'ḥ]+(?:\s+[A-Za-zÀ-ÿ’'ḥ]+)?\s+\d)/.test(text.slice(e, e + 40))) continue;
+      if (!loc && /^,?\s+(?:Tratado|Tractate|Trait[eé]|[A-ZÀ-ÝḤ][A-Za-zÀ-ÿ’'ḥ]+(?:\s+[A-Za-zÀ-ÿ’'ḥ]+)?\s+\d)/.test(text.slice(e, e + 40))) continue;
       // "the Rambam wrote (ibid. 12:2)", "Nimukei Yosef explained (ibid. 15b)": the author's own work, not the page cited before
       if (/\b[A-Z\u1e24][\w\u2019'\u1e25-]+(?: [A-Z\u1e24][\w\u2019'\u1e25-]+)?,? (?:further |also |likewise |similarly |too )?(?:wrote|writes|explained|explains|ruled|rules|held|holds|said|says|escribi\u00f3|explic\u00f3|escreveu|explicou|a \u00e9crit|explique)(?: similarly)?,? ?\($/.test(text.slice(Math.max(0, s - 60), s)) && !/\b(?:Sages|Sage|Torah|Talmud|Gemara|Mishna|Mishnah|Lord|God|Scripture|Bible|It|He|She|They|Tosefta|Midrash)(?: \w+)? ?(?:wrote|writes|explained|explains|ruled|rules|held|holds|said|says)/.test(text.slice(Math.max(0, s - 40), s))) continue;
       var a = null;
@@ -1419,9 +1430,11 @@
       // a long quotation may sit between a verse and the "(ibid. 8:3)" that follows it: a verse with a place of its own reaches further
       var reach = TNK_RE.test(a.ref.replace(/ \d+(?::\d+)?(?:-\d+(?::\d+)?)?$/, '')) && m[3] ? 1800 : 600;
       if (between.length > reach || /\([^()]*\d[^()]*\)/.test(between)) continue;
+      // "See Sefer Rosh Chodesh 14:19. In footnote 39 (ibid.)": a place we could not read stands between, and may be the one meant
+      if (/[A-Z\u00c0-\u00dd\u1e24][\w\u00c0-\u024f\u1e25’'-]+ \d+:\d+/.test(between)) continue;
       var open = between.lastIndexOf('(');
       if (open >= 0 && between.indexOf(')', open) < 0 && /\d/.test(between.slice(open))) continue;
-      var ref = ibidRef(a.ref, m[3] || '');
+      var ref = ibidRef(a.ref, loc);
       if (!ref || !inBounds(ref)) continue;
       var h = {resolved: true, ref: ref, work: a.work, why: '', start: s, end: e, text: text.slice(s, e), ibid: true};
       if (a.sec) h.sec = a.sec;
@@ -1814,6 +1827,13 @@
       ['(Berakhot 6b; Shabbat 12a). The Rav said (see Beitza 5a (and more); ibid.)', '', ['Berakhot 6b', 'Shabbat 12a', 'Beitzah 5a', 'Beitzah 5a']],
       ['“text” (Mekhilta Yitro 3). He also says (ibid.)', '', ['']],                     // the antecedent was not a citation we could read
       ['Ramban ibid. and (Shemot 20:8)', '', ['Exodus 20:8']],
+      ['(Shemot 23:20). « Tu n’y feras aucun travail » (ibid. 20, 10).', '', ['Exodus 23:20', 'Exodus 20:10']],   // French: chapter, verse
+      ['(SA 365:3) et de pain (ibid. 365, 1).', 'Peninei Halakhah, Shabbat 21', ['Shulchan Arukh, Orach Chayim 365:3', 'Shulchan Arukh, Orach Chayim 365:1']],
+      ['(Devarim 25:17). Souviens-toi (ibid., verset 19).', '', ['Deuteronomy 25:17', 'Deuteronomy 25:19']],       // a verse named in words
+      ['(Devarim 6:5). The Sages said (ibid. in the Sifrei).', '', ['Deuteronomy 6:5']],              // it names a work of its own
+      ['(Yevamot 62b). « paz » (ídem B).', '', ['Yevamot 62b']],                                       // an amud with no folio
+      ['(Bereshit 12:7). Así escribió Rashi (ibid. 12:6).', '', ['Genesis 12:7']],                      // the commentator's words, not the verse
+      ['(Yerushalmi Nedarim 3:9; Torah study – Peah 1:1; acts of kindness – ibid.).', '', ['Jerusalem Talmud Nedarim 3:9']],   // an unread place between
       ['כמבואר לעיל ג, ב', 'Peninei Halakhah, Kashrut 3', ['Peninei Halakhah, Kashrut 3:2']],
       // a bare number after the MB, Taz or MA is a se'if katan on the siman just cited, never a siman of its own
       ['SA 135:1; Magen Avraham 2; Taz 2; MB 3', 'Peninei Halakhah, Shabbat 21',
