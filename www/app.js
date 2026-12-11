@@ -1667,6 +1667,7 @@ function vHome() {
     ${jumpBack(readHere, resumeList, recs)}
     ${shabbatPrintCard()}
     ${dailyCard()}
+    ${radioCard()}
     ${todayCard()}
     ${calShelf()}
     ${guidesShelf()}
@@ -1889,6 +1890,20 @@ function dailyCard() {
     <div class="list">${items.map(dpRow).join("")}</div>
     ${first ? `<div class="row"><button class="btn gold" data-act="resumeread" data-id="${first.t.id}" data-sec="${first.sec}">${I.read}${kindOf(first.t) === "he" ? "Read the Hebrew" : "Read today's halakhot"}</button><button class="btn line" data-go="daily">This week</button></div>` : `<div class="row"><button class="btn line" data-go="daily">This week</button></div>`}
     <p class="note" style="margin:0">Two halakhot a day, the order Peninei Halakha's own study follows.</p></section>`;
+}
+/* Pearls FM: one tap, nothing to choose. Today's Daily Pearl chapters first, then the book on in order ("Continue the book").
+   Plays the recordings from Har Bracha's site as everywhere else; nothing is rebroadcast. */
+function radioStart() {
+  const d = DAILY && DAILY.forDate(new Date()), ids = [];
+  if (d) for (const it of dpItems(d.parts)) if (it.t && playable(it.t) && !ids.includes(it.t.id)) ids.push(it.t.id);
+  if (!ids.length) { const f = TRACKS.filter(playable).sort((a, b) => VOLS.indexOf(a.vol) - VOLS.indexOf(b.vol) || a.n - b.n).find(t => !(state.plays[t.id] || {}).done); if (f) ids.push(f.id); }
+  if (!ids.length) { toast("No recording to play yet."); return; }
+  setPlayMode("book"); playQueue(ids, 0, "radio");
+}
+function radioCard() {
+  return `<section class="panel fmcard"><div class="eyebrow">Pearls FM</div>
+    <p class="note" style="margin:0">Press play and listen: today's Daily Pearl first, then the book carries on, chapter after chapter.</p>
+    <div class="row"><button class="btn gold" data-act="radio">${I.play}Tune in</button></div></section>`;
 }
 function vDaily() {
   setTop("The Daily Pearl"); setTab("");
@@ -4089,6 +4104,7 @@ document.addEventListener("click", e => {
     case "exportlog": copyText(JSON.stringify(studyLog(), null, 1)); break;
     case "saynext": { const l = sayLang(); sayPick(l, true); const c = b.closest(".saying");
       if (c) { c.outerHTML = sayingCard(); const n = $(".saying [data-act=saynext]"); if (n) n.focus(); } break; }
+    case "radio": radioStart(); break;
     case "resumeread": pendingSec = { id, sec: +b.dataset.sec }; go(`ch-${id}`); break;
     case "lightnight": lightNight = +b.dataset.n; lightRedraw(b, true); break;
     case "lightplay": lightRedraw(b, true); break;
