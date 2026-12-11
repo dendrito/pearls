@@ -3,9 +3,9 @@
 English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `node tools/ibid_map.js`.
 
 - Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): 260
-- Linked by context and search (`www/ibid-map.js`): 179
-- Listed below, not linked: 276
-- Of those, carried to es / pt / fr by position: {"es":31,"pt":34,"fr":38}
+- Linked by context and search (`www/ibid-map.js`): 182
+- Listed below, not linked: 275
+- Of those, carried to es / pt / fr by position: {"es":31,"pt":35,"fr":39}
 
 ## Counts by reason
 
@@ -86,7 +86,9 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - linked: chosen by the topic words: 4
 - linked: commentary chosen by the quoted words: 2
 - linked: commentary chosen by the topic words: 1
+- linked: confirmed by the Hebrew original: 1
 - linked: only reading, only antecedent: 9
+- names a commentary on a tractate of its own: Tosafot Sota: 1
 - names a section or note we do not read: 9
 - names an author or a commentary; the nearest page is not his: 9
 - no candidate exists on Sefaria: 7
@@ -123,12 +125,12 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - number cannot be applied to Sotah 45b: 1
 - number cannot be applied to Sukkah 55b: 1
 - number cannot be applied to Taanit 30a: 2
-- one reading, nothing confirms it: 60
+- one reading, nothing confirms it: 59
 - only reading, only antecedent: 9
 - quoted words not found in the only reading: 7
 - review (weak): commentary: nothing confirms a place: 6
 - review (weak): names an author or a commentary; the nearest page is not his: 9
-- review (weak): one reading, nothing confirms it: 59
+- review (weak): one reading, nothing confirms it: 57
 - review (weak): quoted words not found in the only reading: 7
 - review (weak): se'if reading, text does not decide: 14
 - se'if reading, text does not decide: 17
@@ -210,13 +212,11 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **18-01** Peninei Halakhah, Family Purity 1 — … she always count seven clean days (Ran ibid.).Since a menstrual period of less than … → Berakhot 21b (one reading, nothing confirms it)
 - **18-01** Peninei Halakhah, Family Purity 1 — …rote something similar; and see Tosafot ibid.).In a similar vein we learn that the de… → Tosafot on Bava Batra 60b (commentary: nothing confirms a place)
 - **18-04** Peninei Halakhah, Family Purity 4 — … throughout the seven clean days (Rema, ibid.). One can also fulfill this proper cust… → Shulchan Arukh, Yoreh De'ah 196:3 (names an author or a commentary; the nearest page is not his)
-- **18-09** Peninei Halakhah, Family Purity 9 — …ore the birth. According to the Rambam (ibid. 7:7), if she had already managed to count s… → Mishneh Torah, Forbidden Intercourse 7:7 (one reading, nothing confirms it)
 - **19-01** Peninei Halakhah, Giyur 1 — …raud him of his wages, as it is stated (ibid. 24:14): “You shall not defraud a hired worke… → Deuteronomy 24:14 (one reading, nothing confirms it)
 - **19-01** Peninei Halakhah, Giyur 1 — …nded for them as well, as it is stated (ibid. 24:19-22): “When you reap your harvest in yo… → Deuteronomy 24:19-22 (one reading, nothing confirms it)
 - **19-01** Peninei Halakhah, Giyur 1 — …le, as Avraham our father did” (Sifrei, ibid.). Their devotion to this also stemmed f… → Sifrei Devarim 32:2 (commentary: nothing confirms a place)
 - **19-04** Peninei Halakhah, Giyur 4 — …needed (Gittin 88b). Tosafot explained (ibid., s.v. “be-milta”) that conversion is co… → Gittin 88b (names an author or a commentary; the nearest page is not his)
 - **19-09** Peninei Halakhah, Giyur 9 — …Algazi in Gufei Halakhot on the Rambam, ibid., it is possible that through his conver… → Mishneh Torah, Kings and Wars 10:4 (quoted words not found in the only reading)
-- **19-09** Peninei Halakhah, Giyur 9 — …Paltiel on Devarim 17:15; Tosafot Sota, ibid., in explaining Rashi’s view). According… → Tosafot on Yevamot 45b (one reading, nothing confirms it)
 - **20-02** Peninei Halakhah, Emunah Umitzvoteha 2 — … idolatry in our p… → Avodah Zarah 55a (one reading, nothing confirms it)
 - **20-03** Peninei Halakhah, Emunah Umitzvoteha 3 — …o appears to be the view of the Ramban, ibid.)… → Moed Katan 28a (one reading, nothing confirms it)
 - **20-03** Peninei Halakhah, Emunah Umitzvoteha 3 — …m Ḥayim by the Pri Ḥadash on the Rambam ibid.; Ḥazon Ish, Sanhedrin 24:14.The Sages s… → Mishneh Torah, Foreign Worship and Customs of the Nations 4:4 (quoted words not found in the only reading)
@@ -372,6 +372,7 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **19-09** …re also purified and elevated with him (ibid. 6).5… — PH page (no chapter:section given)
 - **19-09** … and on the time for Birkhot Ha-shaḥar, ibid. 9:4. Regarding Purim, in the Yerushalmi Meg… — after a name we do not follow: Birkhot Ha-shaḥar
 - **19-09** …ning days with a berakha (Birkei Yosef, ibid.; Kaf Ha-ḥayim, ibid., 95).… — after a name we do not follow: Birkei Yosef
+- **19-09** …Paltiel on Devarim 17:15; Tosafot Sota, ibid., in explaining Rashi’s view). According… — names a commentary on a tractate of its own: Tosafot Sota
 - **19-09** …f Israel. So wrote the Tosafot Yom Tov, ibid., and so wrote the author of the Noda Bi… — after a name we do not follow: he Tosafot Yom Tov,
 - **20-01** …is more precious to them than anything (ibid. 1:5-6). But outwardly, Divine governance is … — PH page (no chapter:section given)
 - **20-01** …or the repair of man and the world (see ibid. 1:5-7).… — PH page (no chapter:section given)

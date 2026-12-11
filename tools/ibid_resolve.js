@@ -237,7 +237,7 @@ loadChapters().forEach(ch => {
         if (unknownName && !cm) { fin('after a name we do not follow: ' + unknownName[1], ''); continue; }
         if (cm && !nm) nm = unknownName[1];
         // "Tosafot Sota, ibid." names a tractate of its own: the place cited before is not the one meant
-        if (cm && dm && dm[1].trim() !== nm.trim()) cm = null;
+        if (cm && dm && dm[1].trim() !== nm.trim()) { fin('names a commentary on a tractate of its own: ' + dm[1].trim(), ''); continue; }
 
         if (/^[\s,]*(§|n\.|nn\.|ch\.|chap|part\b|vol\b|sec\b|siman\b|halakha|halacha)/i.test(after)) { fin('names a section or note we do not read', after.trim()); continue; }
         if (!near) { fin('no earlier citation in this section', ''); continue; }
@@ -351,6 +351,7 @@ console.log('Widened search', JSON.stringify(WSTAT));
 // twin with the same number. Its words are scored against Sefaria's Hebrew for each candidate, which decides readings the
 // English could not (a commentary Sefaria holds only in Hebrew, a reading nothing in the English confirms). A candidate
 // is taken only when it shares >= 3 of the note's rarer words and at least twice the runner-up's rate.
+const PROBE = process.env.HPROBE ? [] : null, HCONF = +(process.env.HCONF || 5);
 function hebrewPass(list) {
   const hedir = path.join(__dirname, '..', 'work', 'he'), endir = path.join(__dirname, '..', 'work', 'en');
   if (LANG !== 'en' || !fs.existsSync(hedir)) return 0;
@@ -365,7 +366,8 @@ function hebrewPass(list) {
   const enNotes = html => { const m = html.match(/<hr[^>]*\/?>/); if (!m) return []; const parts = html.slice(m.index + m[0].length).split(/\[(\d+)\]<\/a>\.?/), o = []; for (let i = 1; i < parts.length - 1; i += 2) o.push({ n: parts[i], t: plain(parts[i + 1]).replace(/\s+/g, ' ') }); return o; };
   let took = 0, tookOff = 0, body = 0;
   list.forEach(x => {
-    if (!x.cands || x.cands.length < 2 || (x.ref && !x.weak)) return;
+    const elig = x.cands && x.cands.length >= 2 && !(x.ref && !x.weak), single = x.cands && x.cands.length === 1 && x.weak && !!x.ref;
+    if (!elig && !single && !(PROBE && x.cands && x.cands.length)) return;
     const key = x.ctx.replace(/\s+/g, ' ').slice(40, 75);
     let hn = null, off = false;
     if (HE[x.id] && fs.existsSync(path.join(endir, x.id + '.json'))) {
@@ -386,6 +388,21 @@ function hebrewPass(list) {
     }
     if (!hn) return;
     const hw = Array.from(new Set(toks(hn.he).map(pre))).filter(w => (df[w] || 0) <= Math.max(8, N * 0.004));
+    const hebSh = ref => { const t = cache[ref]; if (!t || !t.he) return 0; const tw = new Set(toks(t.he).map(pre)); return hw.filter(w => tw.has(w)).length; };
+    if (PROBE) {
+      // control: the same Hebrew note against a candidate that belongs to a different ibid. of the same chapter
+      const other = list.filter(y => y !== x && y.id === x.id && y.cands && y.cands.length).map(y => y.cands[0].replace(/ q=.*$/, '')).filter(r => !x.cands.some(c => c.startsWith(r + ' q=')));
+      PROBE.push({ st: x.weak ? 'weak' : (x.ref ? 'strong' : 'none'), nc: x.cands.length, hw: hw.length, sh: Math.max(...x.cands.map(c => hebSh(c.replace(/ q=.*$/, '')))), ctrl: other.length ? Math.max(...other.map(hebSh)) : null });
+      if (!elig && !single) return;
+    }
+    if (single && !elig) {
+      // one reading, nothing confirms it in English: the Hebrew words of the note must be found in that passage
+      const ref = x.cands[0].replace(/ q=.*$/, ''), sh = hebSh(ref);
+      // and clearly more than the same note's best score against another place cited in this chapter
+      const oth = list.filter(y => y !== x && y.id === x.id && y.cands && y.cands.length).map(y => hebSh(y.cands[0].replace(/ q=.*$/, ''))), ctrl = oth.length ? Math.max(...oth) : 0;
+      if ((x.how === 'weak' || x.how === 'convention') && sh >= HCONF && sh >= ctrl + 4 && ref === x.ref) { x.how = 'hebrew'; x.weak = false; x.score = sh; x.cat = 'confirmed by the Hebrew original'; took++; if (off) tookOff++; }
+      return;
+    }
     const sc = x.cands.map(c => {
       const ref = c.replace(/ q=.*$/, ''), t = cache[ref];
       if (!t || !t.he) return { ref, sh: 0, s: 0 };
@@ -402,6 +419,7 @@ function hebrewPass(list) {
 const heTook = hebrewPass([...results, ...review]);
 for (let i = review.length - 1; i >= 0; i--) if (review[i].how === 'hebrew') results.push(review.splice(i, 1)[0]);
 console.log('Hebrew pass took', heTook);
+if (PROBE) fs.writeFileSync('/tmp/hprobe.json', JSON.stringify(PROBE));
 try { fs.writeFileSync(CACHE_FILE, JSON.stringify(cache)); } catch (e) {}
 fs.writeFileSync('/tmp/ibid-results-' + LANG + '.json', JSON.stringify({ results, review, stats }, null, 1));
 console.log(JSON.stringify(stats, null, 1));
