@@ -74,6 +74,16 @@ with sync_playwright() as p:
     check("Sefaria" not in pg.inner_text("#view .foot") and "ph.yhb.org.il/en/05-01" in pg.inner_text("#view .foot"), "Zemanim names ph.yhb.org.il, not Sefaria")
     check("Ĥodesh" in z or "Chodesh" in z, "Zemanim shows Har Bracha's own text (their spelling)")
 
+    # titles exactly as the site publishes them: their spelling may differ from the body (Chanukah here, Ĥanuka there)
+    go(pg, "#ch-05-12")
+    z = pg.inner_text("#view")
+    check("Lighting the Chanukah Candles" in z and "Ĥanuka" in z, "a chapter title keeps its own spelling, the text its own (Zemanim 12)")
+    go(pg, "#ch-04-08")
+    z = pg.inner_text("#view")
+    check("Laws of Kashrut on Pesaḥ" in z and "Pesaĥ Kashrut" not in z, "Pesach chapter titles are the site's current ones")
+    st = pg.evaluate("PH_CATALOG.volumes.find(v => v.book === '05').chapters.find(c => c.n === 16).sectionTitles[3]")
+    check(st == "Mishlo’aĥ Manot", "section titles keep the site's apostrophes", st)
+
     # 2: none of our own halakhic content
     go(pg, "")
     check(not pg.query_selector("#view .guideshelf, #view .lightcard"), "no guides or How to light on Home")
