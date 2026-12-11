@@ -281,7 +281,7 @@ loadChapters().forEach(ch => {
         } else cands = readings(a.ref, loc);
         cands = Array.from(new Set(cands));
         if (!cands.length) { fin('number cannot be applied to ' + a.ref, loc); continue; }
-        const sameBlock = near.bi === bi;
+        const sameBlock = near.bi === bi; rec.same = sameBlock; rec.nc = cands.length; rec.dist = text.length ? (near.bi === bi ? s - near.h.end : -1) : 0;
         const sc = cands.map(c => {
           const t = FETCH || (c in cache) ? sefGet(c) : undefined;
           if (!t || t.err || !(t.en || t.he)) return { ref: c, ok: t ? false : null, score: null, shared: 0 };
