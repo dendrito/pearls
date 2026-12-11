@@ -2,19 +2,17 @@
 
 English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `node tools/ibid_map.js`.
 
-- Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): 256
-- Linked by context and search (`www/ibid-map.js`): 139
-- Listed below, not linked: 290
-- Of those, carried to es / pt / fr by position: {"es":17,"pt":27,"fr":29}
+- Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): 314
+- Linked by context and search (`www/ibid-map.js`): 19
+- Listed below, not linked: 289
+- Of those, carried to es / pt / fr by position: {"es":0,"pt":5,"fr":5}
 
 ## Counts by reason
 
 - PH page (no chapter:section given): 16
-- PH page: 21
 - after a name we do not follow: (and likewise: 5
 - after a name we do not follow: 8; similarly,: 1
 - after a name we do not follow: Akiva Eiger: 1
-- after a name we do not follow: Aram: 1
 - after a name we do not follow: Arukh Ha-Rav: 3
 - after a name we do not follow: Arukh La-ner: 1
 - after a name we do not follow: B.H.: 1
@@ -82,16 +80,15 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - after a name we do not follow: Ḥai: 1
 - after a name we do not follow: Ḥana David: 1
 - after a name we do not follow: Ḥovot Ha-levavot: 1
-- chosen by the quoted words: 35
-- chosen by the topic words: 4
+- chosen by the quoted words: 6
+- chosen by the topic words: 1
 - earlier citation could not be read: 19
 - earlier citation is a commentary: 3
 - inside another link: 26
-- linked by rule: 256
-- linked: PH page: 21
-- linked: chosen by the quoted words: 35
-- linked: chosen by the topic words: 4
-- linked: only reading, only antecedent: 6
+- linked by rule: 314
+- linked: chosen by the quoted words: 6
+- linked: chosen by the topic words: 1
+- linked: only reading, only antecedent: 2
 - names a section or note we do not read: 8
 - names an author or a commentary; the nearest page is not his: 5
 - no candidate exists on Sefaria: 7
@@ -127,7 +124,7 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - number cannot be applied to Sukkah 55b: 1
 - number cannot be applied to Taanit 30a: 2
 - one reading, nothing confirms it: 65
-- only reading, only antecedent: 6
+- only reading, only antecedent: 2
 - quoted words not found in the only reading: 7
 - review (weak): names an author or a commentary; the nearest page is not his: 5
 - review (weak): one reading, nothing confirms it: 65
@@ -311,7 +308,6 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **06-01** …g you back to this land…” (and likewise ibid. 35:12; 46:4).… — after a name we do not follow: (and likewise
 - **06-01** … heritage; I am the Lord” (and likewise ibid. 3:8; 3:17; 13:5; 13:11).… — after a name we do not follow: (and likewise
 - **06-02** …they are divided, what is said of them (ibid. 10:2)? Their heart is divided; now they shal… — number cannot be applied to Sifrei Bamidbar 42
-- **06-02** …ḥav was killed in the war against Aram (ibid. 22:34-38).… — after a name we do not follow: Aram
 - **06-04** …ainst thoughts of ervah, as it is said (ibid. 15): “that He see no unseemly thing in you… — number cannot be applied to Avodah Zarah 20b
 - **06-07** … blood, neither have our eyes seen it” (ibid. 6-7). Their words are shocking: is it conce… — earlier citation could not be read
 - **06-07** … and the blood shall be forgiven them” (ibid. 8).… — number cannot be applied to Sotah 45b

@@ -131,12 +131,14 @@ if (args.includes('--ords')) {         // every ibid. of every section in this l
         const me = hits.find(h => h.ibid && h.start <= at && h.end >= end - 1);
         const ante = [...hits.filter(h => h.resolved && h.end <= at && !h.ibid), ...seen.slice(-1)].filter(h => h.end <= at || true).slice(-1)[0];
         const prevH = hits.filter(h => h.resolved && h.end <= at && !h.ibid).slice(-1)[0] || seen[seen.length - 1];
-        list.push({ o: o++, loc: (m[3] || '').replace(/\s+/g, ''), key: norm(text.slice(Math.max(0, at - 60), at)).slice(-36) + '|' + norm(m[0].slice(m[1].length)), ante: prevH ? prevH.ref : '', linked: me ? me.ref : '' });
+        list.push({ o: o++, loc: (m[3] || '').replace(/\s+/g, ''), key: norm(text.slice(Math.max(0, at - 60), at)).slice(-36) + '|' + norm(m[0].slice(m[1].length)), ante: prevH ? prevH.ref : '', linked: me ? me.ref : '', pre: text.slice(Math.max(0, at - 30), at), post: text.slice(end, end + 40) });
       }
       const last = hits.filter(h => h.resolved && !h.ibid).slice(-1)[0]; if (last) seen.push(last);
     });
     if (list.length) (dump[ch.chapRef] = dump[ch.chapRef] || {})[si + 1] = list;
   }));
+  const ids = {}; loadChapters().forEach(c => { ids[c.chapRef] = c.id; });
+  fs.writeFileSync('/tmp/ibid-ids-' + LANG + '.json', JSON.stringify(ids));
   fs.writeFileSync('/tmp/ibid-ords-' + LANG + '.json', JSON.stringify(dump)); process.exit(0);
 }
 loadChapters().forEach(ch => {
