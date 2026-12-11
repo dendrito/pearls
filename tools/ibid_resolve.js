@@ -222,6 +222,8 @@ loadChapters().forEach(ch => {
         let cm = fam ? commFor(nm) : (unknownName ? commFor(unknownName[1]) : null);
         if (unknownName && !cm) { fin('after a name we do not follow: ' + unknownName[1], ''); continue; }
         if (cm && !nm) nm = unknownName[1];
+        // "Tosafot Sota, ibid." names a tractate of its own: the place cited before is not the one meant
+        if (cm && dm && dm[1].trim() !== nm.trim()) cm = null;
 
         if (/^[\s,]*(§|n\.|nn\.|ch\.|chap|part\b|vol\b|sec\b|siman\b|halakha|halacha)/i.test(after)) { fin('names a section or note we do not read', after.trim()); continue; }
         if (!near) { fin('no earlier citation in this section', ''); continue; }
@@ -303,6 +305,45 @@ loadChapters().forEach(ch => {
     });
   });
 });
+
+// ── Hebrew pass ─────────────────────────────────────────────────────────────────────────────────────
+// Where Pearls holds the Hebrew original (work/he: the Hebrew-only volumes), the footnote the ibid. sits in has a Hebrew
+// twin with the same number. Its words are scored against Sefaria's Hebrew for each candidate, which decides readings the
+// English could not (a commentary Sefaria holds only in Hebrew, a reading nothing in the English confirms). A candidate
+// is taken only when it shares >= 3 of the note's rarer words and at least twice the runner-up's rate.
+function hebrewPass(list) {
+  const hedir = path.join(__dirname, '..', 'work', 'he'), endir = path.join(__dirname, '..', 'work', 'en');
+  if (LANG !== 'en' || !fs.existsSync(hedir)) return 0;
+  const strip = t => t.replace(/[֑-ׇ]/g, '').replace(/[׳'"״]/g, '');
+  const toks = t => strip(t).match(/[א-ת]{3,}/g) || [];
+  const pre = w => w.replace(/^(?:ו|ה|ב|ל|מ|ש|כ|וה|וב|ול|שה|מה|לה)(?=[א-ת]{3,})/, '');
+  const HE = {}, df = {}; let N = 0;
+  fs.readdirSync(hedir).forEach(f => { const j = JSON.parse(fs.readFileSync(path.join(hedir, f), 'utf8')); HE[f.slice(0, -5)] = j; j.sections.forEach(sx => (sx.notes_he || []).forEach(n => { N++; new Set(toks(n.he).map(pre)).forEach(w => df[w] = (df[w] || 0) + 1); })); });
+  let took = 0;
+  list.forEach(x => {
+    if (!x.cands || x.cands.length < 2 || (x.ref && !x.weak) || !HE[x.id] || !fs.existsSync(path.join(endir, x.id + '.json'))) return;
+    const en = JSON.parse(fs.readFileSync(path.join(endir, x.id + '.json'), 'utf8')), key = x.ctx.replace(/\s+/g, ' ').slice(40, 75);
+    let note = null, sec = null;
+    en.sections.forEach(sx => (sx.notes_en || []).forEach(n => { if (n.en.replace(/\s+/g, ' ').includes(key)) { note = n; sec = sx.slug; } }));
+    if (!note) return;
+    const hs = HE[x.id].sections.find(sx => sx.slug === sec), hn = hs && (hs.notes_he || []).find(n => n.n === note.n);
+    if (!hn) return;
+    const hw = Array.from(new Set(toks(hn.he).map(pre))).filter(w => (df[w] || 0) <= Math.max(8, N * 0.004));
+    const sc = x.cands.map(c => {
+      const ref = c.replace(/ q=.*$/, ''), t = cache[ref];
+      if (!t || !t.he) return { ref, sh: 0, s: 0 };
+      const tw = new Set(toks(t.he).map(pre)), sh = hw.filter(w => tw.has(w)).length;
+      return { ref, sh, s: sh / Math.sqrt(tw.size || 1) };
+    }).sort((a, b) => b.s - a.s);
+    if (sc[0].sh >= 3 && sc[0].s >= 2 * (sc[1] ? sc[1].s : 0) && (!x.ref || x.ref === sc[0].ref)) {
+      x.ref = sc[0].ref; x.how = 'hebrew'; x.weak = false; x.score = sc[0].s; x.cat = 'chosen by the Hebrew original'; took++;
+    }
+  });
+  return took;
+}
+const heTook = hebrewPass([...results, ...review]);
+for (let i = review.length - 1; i >= 0; i--) if (review[i].how === 'hebrew') results.push(review.splice(i, 1)[0]);
+console.log('Hebrew pass took', heTook);
 try { fs.writeFileSync(CACHE_FILE, JSON.stringify(cache)); } catch (e) {}
 fs.writeFileSync('/tmp/ibid-results-' + LANG + '.json', JSON.stringify({ results, review, stats }, null, 1));
 console.log(JSON.stringify(stats, null, 1));

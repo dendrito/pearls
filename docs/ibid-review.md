@@ -3,9 +3,9 @@
 English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `node tools/ibid_map.js`.
 
 - Linked by the plain rule (`ibids()` in `www/pearls-cite-links.js`): 256
-- Linked by context and search (`www/ibid-map.js`): 139
-- Listed below, not linked: 290
-- Of those, carried to es / pt / fr by position: {"es":17,"pt":27,"fr":29}
+- Linked by context and search (`www/ibid-map.js`): 146
+- Listed below, not linked: 287
+- Of those, carried to es / pt / fr by position: {"es":17,"pt":29,"fr":31}
 
 ## Counts by reason
 
@@ -83,13 +83,14 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - after a name we do not follow: Ḥovot Ha-levavot: 1
 - chosen by the quoted words: 35
 - chosen by the topic words: 4
-- commentary: no English text to search: 5
+- commentary: no English text to search: 4
 - commentary: nothing confirms a place: 2
 - earlier citation could not be read: 19
 - earlier citation is a commentary: 3
 - inside another link: 26
 - linked by rule: 256
 - linked: PH page: 21
+- linked: chosen by the Hebrew original: 3
 - linked: chosen by the quoted words: 35
 - linked: chosen by the topic words: 4
 - linked: only reading, only antecedent: 6
@@ -127,14 +128,14 @@ English chapters, official and AI. `node tools/ibid_resolve.js --fetch` then `no
 - number cannot be applied to Sotah 45b: 1
 - number cannot be applied to Sukkah 55b: 1
 - number cannot be applied to Taanit 30a: 2
-- one reading, nothing confirms it: 59
+- one reading, nothing confirms it: 60
 - only reading, only antecedent: 6
 - quoted words not found in the only reading: 7
-- review (weak): commentary: nothing confirms a place: 2
+- review (weak): commentary: nothing confirms a place: 1
 - review (weak): names an author or a commentary; the nearest page is not his: 5
-- review (weak): one reading, nothing confirms it: 59
+- review (weak): one reading, nothing confirms it: 60
 - review (weak): quoted words not found in the only reading: 7
-- review (weak): se'if reading, text does not decide: 17
+- review (weak): se'if reading, text does not decide: 16
 - se'if reading, text does not decide: 17
 
 ## Readings that were found but are not linked (weak)
@@ -203,7 +204,6 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **10-13** Peninei Halakhah, Berakhot 13 — …box, it is permitted to sit on the box (ibid. 2).… → Shulchan Arukh, Orach Chayim 171:2 (se'if reading, text does not decide)
 - **11-02** Peninei Halakhah, Family 2 — …ter He warned against murder, He added (ibid. 7): “And you, be fruitful and multiply; s… → Genesis 1:7 (quoted words not found in the only reading)
 - **17-21** Peninei Halakhah, Kashrut 21 — …they draw from them. As the Sages said (ibid.), there are five places that have threa… → Chullin 93a (one reading, nothing confirms it)
-- **17-21** Peninei Halakhah, Kashrut 21 — …e spleen on the side that is not thick (ibid. 10); the lower membrane attached to the ki… → Shulchan Arukh, Yoreh De'ah 64:10 (se'if reading, text does not decide)
 - **17-21** Peninei Halakhah, Kashrut 21 — … to dig out the fats inside the kidney (ibid. 12).… → Shulchan Arukh, Yoreh De'ah 64:12 (se'if reading, text does not decide)
 - **17-26** Peninei Halakhah, Kashrut 26 — …ck to them – one must wash them (Ḥullin ibid.; SA ibid.).1… → Chullin 104b (one reading, nothing confirms it)
 - **17-28** Peninei Halakhah, Kashrut 28 — …bi Yehuda Nesia… → Avodah Zarah 37a (one reading, nothing confirms it)
@@ -214,12 +214,12 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **17-38** Peninei Halakhah, Kashrut 38 — … testify about the kashrut of his food (ibid. 1). Likewise, one who desecrates Shabbat … → Shulchan Arukh, Yoreh De'ah 119:1 (se'if reading, text does not decide)
 - **17-38** Peninei Halakhah, Kashrut 38 — …ot trusted to testify about any mitzva (ibid. 7). Seemingly, according to this, one can… → Shulchan Arukh, Yoreh De'ah 119:7 (se'if reading, text does not decide)
 - **18-01** Peninei Halakhah, Family Purity 1 — … she always count seven clean days (Ran ibid.).Since a menstrual period of less than … → Berakhot 21b (one reading, nothing confirms it)
-- **18-01** Peninei Halakhah, Family Purity 1 — …rote something similar; and see Tosafot ibid.).In a similar vein we learn that the de… → Tosafot on Bava Batra 60b (commentary: nothing confirms a place)
 - **18-04** Peninei Halakhah, Family Purity 4 — … throughout the seven clean days (Rema, ibid.). One can also fulfill this proper cust… → Shulchan Arukh, Yoreh De'ah 196:3 (names an author or a commentary; the nearest page is not his)
 - **18-09** Peninei Halakhah, Family Purity 9 — …ore the birth. According to the Rambam (ibid. 7:7), if she had already managed to count s… → Mishneh Torah, Forbidden Intercourse 7:7 (one reading, nothing confirms it)
 - **19-01** Peninei Halakhah, Giyur 1 — …raud him of his wages, as it is stated (ibid. 24:14): “You shall not defraud a hired worke… → Deuteronomy 24:14 (one reading, nothing confirms it)
 - **19-01** Peninei Halakhah, Giyur 1 — …nded for them as well, as it is stated (ibid. 24:19-22): “When you reap your harvest in yo… → Deuteronomy 24:19-22 (one reading, nothing confirms it)
 - **19-09** Peninei Halakhah, Giyur 9 — …Algazi in Gufei Halakhot on the Rambam, ibid., it is possible that through his conver… → Mishneh Torah, Kings and Wars 10:4 (quoted words not found in the only reading)
+- **19-09** Peninei Halakhah, Giyur 9 — …Paltiel on Devarim 17:15; Tosafot Sota, ibid., in explaining Rashi’s view). According… → Tosafot on Yevamot 45b (one reading, nothing confirms it)
 - **20-02** Peninei Halakhah, Emunah Umitzvoteha 2 — … idolatry in our p… → Avodah Zarah 55a (one reading, nothing confirms it)
 - **20-03** Peninei Halakhah, Emunah Umitzvoteha 3 — …o appears to be the view of the Ramban, ibid.)… → Moed Katan 28a (one reading, nothing confirms it)
 - **20-03** Peninei Halakhah, Emunah Umitzvoteha 3 — …m Ḥayim by the Pri Ḥadash on the Rambam ibid.; Ḥazon Ish, Sanhedrin 24:14.The Sages s… → Mishneh Torah, Foreign Worship and Customs of the Nations 4:4 (quoted words not found in the only reading)
@@ -387,7 +387,6 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **19-09** … and on the time for Birkhot Ha-shaḥar, ibid. 9:4. Regarding Purim, in the Yerushalmi Meg… — after a name we do not follow: Birkhot Ha-shaḥar
 - **19-09** …ning days with a berakha (Birkei Yosef, ibid.; Kaf Ha-ḥayim, ibid., 95).… — after a name we do not follow: Birkei Yosef
 - **19-09** …and not from outside the Land” (Sifrei, ibid.). 3) The king must be respected and acc… — after a name we do not follow: Sifrei
-- **19-09** …Paltiel on Devarim 17:15; Tosafot Sota, ibid., in explaining Rashi’s view). According… — commentary: no English text to search
 - **19-09** …f Israel. So wrote the Tosafot Yom Tov, ibid., and so wrote the author of the Noda Bi… — after a name we do not follow: afot Yom Tov,
 - **20-01** …is more precious to them than anything (ibid. 1:5-6). But outwardly, Divine governance is … — PH page (no chapter:section given)
 - **20-01** …or the repair of man and the world (see ibid. 1:5-7).… — PH page (no chapter:section given)
@@ -411,7 +410,6 @@ A bare number after a Shulḥan Arukh siman is, wherever the text decides, the s
 - **20-05** … they worship idols. It is also stated (ibid. 17:8): “Any man of the house of Israel, or o… — number cannot be applied to Chullin 5a
 - **20-10** … he intends to benefit (Rabbenu Yeruḥam ibid.; Shakh 142:34). The law of enjoying mus… — after a name we do not follow: Rabbenu Yeruḥam
 - **20-10** … YD 142:15; and the Rosh Yosef (Pesaḥim ibid.) explained that regarding avoda zara to… — after a name we do not follow: Pesaḥim
-- **20-10** …hi (Temura 29a, s.v. “Ad”) and Tosafot (ibid., s.v. “Ela”) adopted this version.The P… — commentary: no English text to search
 - **20-11** … the idolatry. Rabbi Yoḥanan explained (ibid. 12b-13a) that this is because one thereby gi… — number cannot be applied to Avodah Zarah 47a-b
 - **20-11** …o their houses. According to the Shakh (ibid. 17), even when gentiles do customarily bri… — number cannot be applied to Shulchan Arukh, Yoreh De'ah 151:10
 - **20-12** …he Me’iri and those who agree with him (ibid. 5:13). But according to most poskim, since t… — earlier citation could not be read
