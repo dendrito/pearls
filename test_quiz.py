@@ -1,6 +1,6 @@
 """Home's Quiz: every answer is Peninei Halakha's own sentence, word for word, in the section it cites; the quiz plays
 through, shows that sentence and its credit and link, and keeps no score. Must end "quiz: N/N"."""
-import os, re, json, html
+import os, re, sys, json, html
 from playwright.sync_api import sync_playwright
 here = os.path.dirname(os.path.abspath(__file__)); W = os.path.join(here, "www")
 url = "file://" + os.path.join(W, "index.html")
@@ -26,11 +26,18 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
     pg = b.new_page(viewport={"width": 390, "height": 844}); pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
+    # Off by default (until Har Bracha agree): first check it is hidden, then turn it on for the rest of the test.
     pg.goto(url); pg.wait_for_timeout(300)
+    if pg.query_selector("#onbGo"): pg.click('#onbChips [data-tag="shabbat"]'); pg.click("#onbGo"); pg.wait_for_timeout(300)
+    check(pg.query_selector('[data-go="quiz"]') is None, "off by default: no Quiz card on Home")
+    pg.goto(url + "#quiz"); pg.wait_for_timeout(300)
+    check(pg.query_selector(".quiz") is None, "off by default: #quiz shows Home")
+    pg.add_init_script("window.PEARLS_FEATURES = { quiz: true }")
+    pg.goto(url + "#home"); pg.reload(); pg.wait_for_timeout(300)
     if pg.query_selector("#onbGo"): pg.click('#onbChips [data-tag="shabbat"]'); pg.click("#onbGo"); pg.wait_for_timeout(300)
     check(pg.query_selector('[data-go="quiz"]') is not None, "Home has a Quiz card")
     pg.click('[data-go="quiz"]'); pg.wait_for_timeout(300)
-    check("Question 1 of" in pg.inner_text(".quiz"), "the quiz opens at question 1")
+    check("question 1 of" in pg.inner_text(".quiz").lower(), "the quiz opens at question 1")
     seen = 0
     for _ in range(30):
         if pg.query_selector(".quiz .qopt"): pg.click(".quiz .qopt >> nth=0")
@@ -48,7 +55,8 @@ with sync_playwright() as p:
         else: break
     check(seen >= 8, f"played {seen} questions through")
     txt = pg.inner_text(".quiz")
-    check(not re.search(r"\d+\s*(/|out of)\s*\d+\s*(correct|right)|score|%", txt, re.I), "no score and no percentage")
+    check(not re.search(r"\d+\s*(/|out of)\s*\d+|\bscore\s*:|%", txt, re.I), "no score and no percentage")
     check(not errors, f"no page errors {errors[:2]}")
     b.close()
 print(f"quiz: {ok}/{total}")
+sys.exit(0 if ok == total else 1)

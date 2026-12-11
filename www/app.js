@@ -206,7 +206,8 @@ function sefRef(t, sec) {           // sec: 1-based section number or null
 const sefUrl = ref => ref ? "https://www.sefaria.org/" + encodeURIComponent(ref.replace(/ (?=\d)/, ".").replace(/:/g, ".").replace(/ /g, "_")).replace(/%2C/g, ",") : null;
 /* ONE switch for every Meldar link in the app (chapter More fold, section bar, citation sheet, Settings, study log).
    Off for now; to bring them back set meldar:true. */
-const FEATURES = window.PEARLS_FEATURES = { meldar: false };
+/* quiz: off until Har Bracha agree to it (Curió, 11 Dec 2026); the code stays. A test may set window.PEARLS_FEATURES first. */
+const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: false }, window.PEARLS_FEATURES);
 const meldarUrl = ref => FEATURES.meldar && ref && state.prefs.meldar ? state.prefs.meldar.replace("{ref}", encodeURIComponent(ref)).replace("{sefaria}", encodeURIComponent(ref.replace(/ /g, "_"))) : null;
 function copyText(text) {
   const done = () => toast("Copied");
@@ -1911,6 +1912,7 @@ function radioCard() {
 const QZ_TYPE = { what: "What", when: "When", howmany: "How many", why: "Why", how: "How", case: "A case from the book" };
 let quizS = null;
 function quizCard() {
+  if (!FEATURES.quiz) return "";
   if (!window.PEARLS_QUIZ || !PEARLS_QUIZ.length) return "";
   return `<section class="panel fmcard"><div class="eyebrow">Quiz</div>
     <p class="note" style="margin:0">A few questions on what Peninei Halakha says: what, when, how many, why and how. Each answer is the book's own sentence.</p>
@@ -4264,7 +4266,7 @@ function render() {
   else if (h === "missing") vMissing();
   else if (h === "calendar") vCalendar();
   else if (h === "daily") vDaily();
-  else if (h === "quiz") vQuiz();
+  else if (h === "quiz" && FEATURES.quiz) vQuiz();
   else if (h === "light") vLight();
   else if (h === "guides") vGuides();
   else if (h.startsWith("guide-")) vGuide(h.slice(6));
