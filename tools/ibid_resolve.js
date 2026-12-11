@@ -113,6 +113,27 @@ function quoteBefore(text, at) {
 // ── main ────────────────────────────────────────────────────────────────────────────────────────────
 const NOUNS = /^(?:Shabbat|Yom Tov|Shabbat Amida|Amida|Pesaḥ|Lord|God|Jews|Shema|Minḥa|Minĥa|Pesukei De-zimra|Torah|Israel|Halakha|Rosh Ha-shana|Yom Kippur|Sukkot|Shavu’ot|Ḥanuka|Purim|Hashem|Gemara|Mishna)$/;
 const NAMEFAM = /\b(Peninei Halakha|Peninei Halachah|PH|Rambam|Rema|Rama|Shakh|Taz|Mishnah Berurah|MB|M\.B\.|Magen Avraham|MA|Beit Yosef|Bach|Kaf Ha-ḥayim|Kaf HaChaim|Rashi|Tosafot|Ritva|Ran|Rosh|Rashba|Meiri|Rif|Ramban|Ha-Rosh|Ha-Rambam)\b/;
+// An authority's own comment on the place cited just before: the base text is not what he wrote, so these are searched
+// (every candidate fetched and scored against the sentence) and never linked to the base. Only works Sefaria holds in
+// English, because the quoted words are English; the others stay unlinked.
+const COMM = [
+  { re: /^(?:Rashi|Rash"i)$/, host: /^[A-Z][A-Za-z' ]+ \d+[ab]$/, kind: 'folio', title: 'Rashi' },
+  { re: /^Tosafot$/, host: /^[A-Z][A-Za-z' ]+ \d+[ab]$/, kind: 'folio', title: 'Tosafot' },
+  { re: /^(?:Kesef Mishneh|Kessef Mishneh|Kesef Mishne)$/, host: /^Mishneh Torah, .+ \d+:\d+(?:-\d+)?$/, kind: 'mt', title: 'Kessef Mishneh' },
+];
+const commFor = n => COMM.find(c => c.re.test(String(n).trim()));
+function commCands(c, hostRef, loc) {
+  if (c.kind === 'folio') {
+    const m = /^(.+) (\d+)([ab])$/.exec(hostRef); if (!m) return [];
+    const d = +m[2], am = m[3], out = [m[1] + ' ' + d + am];
+    out.push(m[1] + ' ' + d + (am === 'a' ? 'b' : 'a'));
+    if (am === 'b') out.push(m[1] + ' ' + (d + 1) + 'a'); else if (d > 2) out.push(m[1] + ' ' + (d - 1) + 'b');
+    return out.map(x => c.title + ' on ' + x);
+  }
+  const m = /^(Mishneh Torah, .+) (\d+):(\d+)(?:-\d+)?$/.exec(hostRef); if (!m) return [];
+  const h = +m[3], out = [m[2] + ':' + h, m[2] + ':' + (h + 1)]; if (h > 1) out.push(m[2] + ':' + (h - 1));
+  return out.map(x => c.title + ' on ' + m[1] + ' ' + x);
+}
 function famOf(n) { return /Peninei|^PH$/.test(n) ? 'ph' : /Rambam/.test(n) ? 'mt' : /Rema|Rama|Shakh|Taz|Berurah|^MB|M\.B|Magen|^MA$|Beit Yosef|Bach|Kaf/.test(n) ? 'code' : 'folio'; }
 const NAMES = /\b(Rema|Rambam|Ramban|Ritva|Ran|Rosh|Rashba|Meiri|Rif|Rashi|Tosafot|Shakh|Taz|MB|MA|Magen Avraham|Mishnah Berurah|Beit Yosef|Bach|Tur|Rabbeinu Yonah|Kaf Ha-ḥayim|Ḥida|Birkei Yosef|Pitchei Teshuvah|PH|Peninei Halakha|Halakha|Halachah)\b/;
 const results = [], review = [], stats = {};
@@ -198,14 +219,19 @@ loadChapters().forEach(ch => {
         rec.name = nm; rec.fam = fam; rec.loc = loc; rec.quote = quote.slice(0, 120);
         const fin = (cat, why, cand) => { rec.cat = cat; rec.why = why; if (cand) Object.assign(rec, cand); (cand && cand.ref ? results : review).push(rec); bump(cat); };
         const ctxText = quote + ' ' + lastSent;
-        if (unknownName) { fin('after a name we do not follow: ' + unknownName[1], ''); continue; }
+        let cm = fam ? commFor(nm) : (unknownName ? commFor(unknownName[1]) : null);
+        if (unknownName && !cm) { fin('after a name we do not follow: ' + unknownName[1], ''); continue; }
+        if (cm && !nm) nm = unknownName[1];
 
         if (/^[\s,]*(§|n\.|nn\.|ch\.|chap|part\b|vol\b|sec\b|siman\b|halakha|halacha)/i.test(after)) { fin('names a section or note we do not read', after.trim()); continue; }
         if (!near) { fin('no earlier citation in this section', ''); continue; }
 
         // which earlier citation does it stand for?
         let a = null, pool = null;
-        if (fam === 'ph') {
+        if (cm) {
+          a = [...before_h].reverse().map(p => p.h).find(h => h.resolved && !h.internal && cm.host.test(h.ref));
+          if (!a) { fin('commentary: no earlier ' + cm.kind + ' place to search', ''); continue; }
+        } else if (fam === 'ph') {
           a = [...before_h].reverse().map(p => p.h).find(h => h.internal);
         } else if (fam === 'mt') {
           pool = before_h.map(p => p.h).filter(h => h.resolved && /^Mishneh Torah, /.test(h.ref));
@@ -226,11 +252,12 @@ loadChapters().forEach(ch => {
           if (mm && /^\d+:\d+$/.test(loc)) { fin('PH page', 'same book', { ref: mm[1] + ' ' + loc, internal: true, how: 'PH book', score: 1 }); continue; }
           fin('PH page (no chapter:section given)', a.ref); continue;
         }
-        if (!fam && (/ on /.test(a.ref) || a.base)) { fin('earlier citation is a commentary', a.ref); continue; }
+        if (!cm && !fam && (/ on /.test(a.ref) || a.base)) { fin('earlier citation is a commentary', a.ref); continue; }
 
         // every way the number can be read, as refs
         let cands = [];
-        if (fam === 'code' || fam === 'folio') {
+        if (cm) cands = commCands(cm, a.ref, loc);
+        else if (fam === 'code' || fam === 'folio') {
           const place = fam === 'code' ? (/(\d+)(?::\d+)?(?:-\d+)?$/.exec(a.ref) || [])[1] : a.ref;
           let synth;
           if (fam === 'code') synth = loc ? (/:/.test(loc) ? [nm + ' ' + loc] : [nm + ' ' + place + ':' + loc, nm + ' ' + loc]) : [nm + ' ' + (/\d+:\d+/.test(a.ref) ? a.ref.replace(/^.*? (\d+:\d+(?:-\d+)?)$/, '$1') : place)];
@@ -247,8 +274,8 @@ loadChapters().forEach(ch => {
           const sh = cw.filter(w => tw.has(w)).length; return { ref: c, ok: true, score: score(quote, t.en), shared: sh, cos: sh / Math.sqrt(Math.max(1, tw.size) * Math.max(1, cw.length)), tv: tw.size, en: !!t.en };
         });
         rec.cands = sc.map(x => x.ref + ' q=' + (x.score == null ? '-' : x.score.toFixed(2)) + ' shared=' + x.shared + '/' + (x.tv || 0) + ' cos=' + (x.cos || 0).toFixed(2) + (x.ok === false ? ' (no text)' : ''));
-        const live = sc.filter(x => x.ok !== false);
-        if (!live.length) { fin('no candidate exists on Sefaria', ''); continue; }
+        const live = sc.filter(x => x.ok !== false && (!cm || x.en));
+        if (!live.length) { fin(cm ? 'commentary: no English text to search' : 'no candidate exists on Sefaria', ''); continue; }
         const byCos = [...live].sort((p, q) => q.cos - p.cos);
         const byQuote = live.filter(x => x.score != null).sort((p, q) => q.score - p.score);
         const quoteOk = byQuote.length && byQuote[0].score >= 0.5 && (byQuote.length === 1 || byQuote[0].score - byQuote[1].score >= 0.2);
@@ -258,7 +285,12 @@ loadChapters().forEach(ch => {
         // a bare number after a Shulchan Arukh siman:se'if is the se'if of that siman in every case the text decides (see
         // docs/ibid-review.md); where it does not decide, that reading is kept as "medium" and not linked unless asked
         const seif = live.find(x => /:\d+(?:-\d+)?$/.test(x.ref) && live.length > 1);
-        if (quoteOk && (live.length === 1 || byQuote[0].ref === byCos[0].ref || !topicOk)) fin('chosen by the quoted words', '', { ref: byQuote[0].ref, how: 'quote', score: byQuote[0].score });
+        if (cm) {
+          if (quoteOk) fin('commentary chosen by the quoted words', '', { ref: byQuote[0].ref, how: 'quote', score: byQuote[0].score });
+          else if (topicOk) fin('commentary chosen by the topic words', '', { ref: byCos[0].ref, how: 'topic', score: byCos[0].cos });
+          else fin('commentary: nothing confirms a place', '', { ref: byCos[0].ref, how: 'weak', weak: true });
+        }
+        else if (quoteOk && (live.length === 1 || byQuote[0].ref === byCos[0].ref || !topicOk)) fin('chosen by the quoted words', '', { ref: byQuote[0].ref, how: 'quote', score: byQuote[0].score });
         else if (topicOk) fin('chosen by the topic words', '', { ref: byCos[0].ref, how: 'topic', score: byCos[0].cos });
         else if (lone && quote && words(quote).length >= 4 && live[0].score != null && live[0].score < 0.25 && live[0].en) fin('quoted words not found in the only reading', '', { ref: live[0].ref, how: 'rejected', weak: true });
         else if (lone && /\b(?:Rema|Ḥida|Rashi|Ramban|Tosafot|Ritva|Rosh|Rashba|Ran|wrote|writes|s\.v\.)/.test(before.slice(-50) + ' ' + text.slice(e, e + 14))) fin('names an author or a commentary; the nearest page is not his', '', { ref: live[0].ref, how: 'structure', weak: true });
