@@ -35,7 +35,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     tools, chapter foot, Now Playing, share, print, the media notification).
   - AI translations stay, labelled AI, and give way to Har Bracha's own translations as they appear (the weekly refresh).
     They cite exactly what the Hebrew says (slips go on the for-har-bracha list) and add no names (no "Maran" expansions).
-  - Test: `python3 test_hb.py`, which must end "har bracha: 30/30".
+  - Test: `python3 test_hb.py`, which must end "har bracha: 36/36".
 - **Two editions, one codebase (13 Dec 2026).** `window.PEARLS_EDITION` (`www/edition.js`, default `"main"`) picks the
   edition. The second site, Cloudflare Pages project **pearls-study**, serves `edition.js` from its own `PEARLS_EDITION=study`
   variable (`functions/_middleware.js`), so the same `www/` turns on `FEATURES.interlinear`. Never fork the code for it.
