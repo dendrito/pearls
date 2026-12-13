@@ -1100,3 +1100,34 @@ a.btn,a.btn:hover{text-decoration:none}
 /* Follow along, Sentence: a flat band behind the sentence the AI voice is saying (paintSpokenPara) */
 ::highlight(pearls-said){background-color:color-mix(in srgb,var(--gold-2) 32%,transparent);color:inherit}
 .hc ::highlight(pearls-said){background-color:#ff0;color:#000}
+/* Pearls FM card: a flat tuning strip, today's line-up, and what is on air */
+.fmcard{display:flex;flex-direction:column;gap:12px}
+.fm-head{display:flex;align-items:center;gap:14px}
+.fm-head .eyebrow{margin:0;white-space:nowrap}
+.fm-dial{position:relative;flex:1;height:34px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg-2,transparent)}
+.fm-ticks{position:absolute;inset:4px 8px 14px;display:flex;justify-content:space-between;align-items:flex-end}
+.fm-ticks i{display:block;width:1px;height:var(--h);background:var(--muted,#888);opacity:.7}
+.fm-nums{position:absolute;left:8px;right:8px;bottom:1px;display:flex;justify-content:space-between;font:600 9px/1 var(--f-ui,system-ui);color:var(--muted,#888)}
+.fm-needle{position:absolute;top:2px;bottom:2px;left:61%;width:2px;background:var(--gold-2);border-radius:1px}
+.fm-dial.live .fm-needle{animation:fm-tune 1.2s cubic-bezier(.3,1.4,.5,1) 1}
+@keyframes fm-tune{from{left:12%}to{left:61%}}
+.fm-line{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fm-line li{display:flex;align-items:baseline;gap:8px;font-size:15px;line-height:1.3;min-width:0}
+.fm-k{flex:none;width:44px;font:700 10px/1.4 var(--f-ui,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--gold-2)}
+.fm-btns{align-items:center;gap:10px}
+.fm-play{width:52px;height:52px;border-radius:50%;border:0;background:var(--gold-2);color:var(--on-gold,#111);display:grid;place-items:center;cursor:pointer;flex:none}
+.fm-play svg{width:24px;height:24px}
+.fm-cta{font-size:17px}
+.fm-now{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fm-title{font-size:18px;line-height:1.25}
+.fm-air{align-self:flex-start;font:700 10px/1 var(--f-ui,system-ui);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:4px;border:1px solid var(--line);color:var(--muted,#888)}
+.fm-air.on{background:#d33;border-color:#d33;color:#fff}
+.fm-air.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:6px;vertical-align:1px;animation:fm-blink 1.6s steps(2,start) 3}
+@keyframes fm-blink{to{opacity:.2}}
+canvas.spec{display:block;width:100%;height:56px}
+.np .npstage{position:relative;flex-direction:column;align-items:center;gap:10px}
+.np-spec{height:64px;max-width:340px}
+.spec-note{font-size:12px;line-height:1.35;color:var(--on-tint,inherit);opacity:.85;text-align:center;max-width:340px}
+@media (prefers-reduced-motion:reduce){.fm-dial.live .fm-needle,.fm-air.on::before{animation:none}}
+.fmcard .fm-btns{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px}
+.fmcard .fm-btns .btn{flex:0 1 auto;white-space:nowrap}

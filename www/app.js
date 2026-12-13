@@ -1126,6 +1126,7 @@ const Neural = (() => {
   function pause() { want = false; if (paused) return; paused = true; clearInterval(timer); el().pause(); emit("pause"); }
   return {
     lastError: "",
+    get media() { return live && !paused ? el() : null; },
     addEventListener(ty, f) { (L[ty] || (L[ty] = [])).push(f); },
     removeEventListener(ty, f) { if (L[ty]) L[ty] = L[ty].filter(x => x !== f); },
     get src() { return src; }, set src(v) { pause(); load(String(v)); },
@@ -1162,6 +1163,7 @@ const audio = (() => {
       else { if (on !== audioEl) on.stop(); on = audioEl; audioEl.src = v; }
     },
     get speaking() { return on !== audioEl; },
+    get media() { return on === audioEl ? audioEl : on === Neural ? Neural.media : null; },   // the <audio> really sounding (none for the device voice)
     get neural() { return on === Neural; },
     get paused() { return on.paused; },
     get duration() { return on.duration; },
@@ -1578,6 +1580,7 @@ function dlMany(ids) {
 
 /* ---------- icons ---------- */
 const I = {
+  wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
   flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
   print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v6.5H7z"/></svg>',
   lang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h10M8 3v2M5.5 5c.8 3.4 3 6 6.5 7.5M10.5 5c-.9 3.9-3.4 6.9-7 8.5M13 21l4-9 4 9M14.4 18h5.2"/></svg>',
@@ -2013,19 +2016,109 @@ function dailyCard() {
     <p class="note" style="margin:0">Two halakhot a day, the order Peninei Halakha's own study follows.</p></section>`;
 }
 /* Pearls FM: one tap, nothing to choose. Today's Daily Pearl chapters first, then the book on in order ("Continue the book").
-   Plays the recordings from Har Bracha's site as everywhere else; nothing is rebroadcast. */
-function radioStart() {
+   Plays the recordings from Har Bracha's site as everywhere else; nothing is rebroadcast. The card shows today's line-up
+   before you tune in, and what is on air (with Pause and Skip) while it plays. */
+function radioIds() {
   const d = DAILY && DAILY.forDate(new Date()), ids = [];
   if (d) for (const it of dpItems(d.parts)) if (it.t && playable(it.t) && !ids.includes(it.t.id)) ids.push(it.t.id);
   if (!ids.length) { const f = TRACKS.filter(playable).sort((a, b) => VOLS.indexOf(a.vol) - VOLS.indexOf(b.vol) || a.n - b.n).find(t => !(state.plays[t.id] || {}).done); if (f) ids.push(f.id); }
+  return ids;
+}
+function radioStart() {
+  const ids = radioIds();
   if (!ids.length) { toast("No recording to play yet."); return; }
   playQueue(ids, 0, "radio");   // Continue the book for this listen only (playMode); the saved order stays
 }
-function radioCard() {
-  return `<section class="panel fmcard"><div class="eyebrow">Pearls FM</div>
-    <p class="note" style="margin:0">Press play and listen: today's Daily Pearl first, then the book carries on, chapter after chapter.</p>
-    <div class="row"><button class="btn gold" data-act="radio">${I.play}Tune in</button></div></section>`;
+const onAir = () => P.ctx === "radio" && !!cur();
+function fmDial(live) {   // a flat tuning strip: ticks, and the needle on the station
+  const ticks = Array.from({ length: 41 }, (_, i) => `<i style="--h:${i % 5 ? 30 : 60}%"></i>`).join("");
+  return `<div class="fm-dial${live ? " live" : ""}" aria-hidden="true"><div class="fm-ticks">${ticks}</div><b class="fm-needle"></b><span class="fm-nums"><span>88</span><span>94</span><span>100</span><span>106</span></span></div>`;
 }
+function radioCard() {
+  const live = onAir(), t = live ? cur() : null, playing = live && !audio.paused;
+  let body;
+  if (live) {
+    const nx = upcoming(2).filter(i => i !== t.id).map(i => BYID[i]).filter(Boolean)[0];
+    body = `<div class="fm-now"><span class="fm-air${playing ? " on" : ""}">${playing ? "On air" : "Paused"}</span>
+        <b class="fm-title">${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.title))} · chapter ${t.n} · section ${P.part + 1}</span>
+        ${nx ? `<span class="note fm-next">Next: ${esc(R(nx.title))}</span>` : ""}</div>
+      ${state.prefs.spectrum ? `<canvas class="spec fm-spec" aria-hidden="true"></canvas>` : ""}
+      <div class="row fm-btns"><button class="fm-play" data-act="toggle" aria-label="${playing ? "Pause" : "Play"}">${playing ? I.pause : I.play}</button>
+        <button class="btn line" data-act="next">${I.next}Skip</button><button class="btn line" data-act="np">Now playing</button></div>`;
+  } else {
+    const ids = radioIds().slice(0, 3).map(i => BYID[i]).filter(Boolean);
+    body = `<p class="note" style="margin:0">One tap and listen: today's Daily Pearl first, then the book carries on, chapter after chapter.</p>
+      ${ids.length ? `<ol class="fm-line">${ids.map((x, i) => `<li><span class="fm-k">${i ? "Then" : "First"}</span>${esc(R(x.title))}<span class="note"> · ${esc(R(x.vol.title))} ${x.n}</span></li>`).join("")}<li><span class="fm-k">After</span>the book carries on</li></ol>` : ""}
+      <div class="row fm-btns"><button class="fm-play" data-act="radio" aria-label="Tune in">${I.play}</button><b class="fm-cta">Tune in</b></div>`;
+  }
+  return `<section class="panel fmcard${live ? " live" : ""}" data-fm><div class="fm-head"><div class="eyebrow">Pearls FM</div>${fmDial(playing)}</div>${body}</section>`;
+}
+let fmLast = "";
+function paintFM() { const c = $(".fmcard[data-fm]"); if (!c) return; const h = radioCard(); if (h === fmLast && c.isConnected && c.dataset.k === "1") return; fmLast = h; c.outerHTML = h; const n = $(".fmcard[data-fm]"); if (n) n.dataset.k = "1"; SPEC.wire(); }
+/* The spectrum (Now Playing → Spectrum; prefs.spectrum): the real sound of what is playing, drawn as it plays. Nothing is
+   faked or animated for show: the audio is decoded on the device (at 8 kHz, the range of a voice), cut into 30 frames a
+   second, and each frame's energy in 28 bands from 80 Hz to 4 kHz is drawn when the player reaches it. It never touches
+   the playback path (no Web Audio routing, which an iPad left silent and which stops a locked phone's audio), so it can't
+   change what you hear. It works for the AI voice and for recordings on this device; a stream from Har Bracha's site is
+   measured only if their server lets a page read it (CORS), otherwise the card says so. The device voice gives no sound
+   a page can measure. */
+const SPEC = (() => {
+  const FPS = 30, SR = 8000, N = 256, B = 28, cache = new Map(), fail = new Set();
+  let raf = 0, busy = null;
+  const win = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+  const edges = Array.from({ length: B + 1 }, (_, i) => Math.round(80 * Math.pow(4000 / 80, i / B) / (SR / N)));
+  function fft(re, im) {   // in place, radix 2
+    for (let i = 1, j = 0; i < N; i++) { let bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= N; len <<= 1) { const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+      for (let i = 0; i < N; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const u = i + k, v = u + len / 2, tr = re[v] * cr - im[v] * ci, ti = re[v] * ci + im[v] * cr;
+        re[v] = re[u] - tr; im[v] = im[u] - ti; re[u] += tr; im[u] += ti; const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } } }
+  }
+  async function analyse(url) {
+    const buf = await (await fetch(url, url.startsWith("blob:") || url.startsWith(location.origin) ? {} : { mode: "cors" })).arrayBuffer();
+    const pcm = (await new OfflineAudioContext(1, 1, SR).decodeAudioData(buf)).getChannelData(0);
+    const hop = SR / FPS, n = Math.max(1, Math.floor((pcm.length - N) / hop)), out = new Float32Array(n * B), re = new Float32Array(N), im = new Float32Array(N);
+    for (let f = 0; f < n; f++) {
+      const o = Math.round(f * hop); for (let i = 0; i < N; i++) { re[i] = (pcm[o + i] || 0) * win[i]; im[i] = 0; }
+      fft(re, im);
+      for (let b = 0; b < B; b++) { let e = 0; const lo = edges[b], hi = Math.max(lo + 1, edges[b + 1]); for (let k = lo; k < hi; k++) e += re[k] * re[k] + im[k] * im[k]; out[f * B + b] = 10 * Math.log10(e / (hi - lo) + 1e-9); }
+      if (f % 3000 === 2999) await new Promise(r => setTimeout(r));
+    }
+    const sorted = Float32Array.from(out).sort(), top = sorted[Math.floor(sorted.length * .985)], floor = top - 50;   // the loudest moments reach the top
+    const v = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) v[i] = Math.max(0, Math.min(255, (out[i] - floor) / (top - floor) * 255));
+    return { n, v };
+  }
+  function frames(url) {
+    if (cache.has(url)) return cache.get(url);
+    if (fail.has(url) || busy === url) return null;
+    busy = url; analyse(url).then(d => { if (cache.size > 24) cache.delete(cache.keys().next().value); cache.set(url, d); }, () => fail.add(url)).finally(() => { busy = null; });
+    return null;
+  }
+  const ink = c => getComputedStyle(c).getPropertyValue("--gold-2").trim() || "#c9a45c";
+  function draw() {
+    raf = 0;
+    const cs = [...document.querySelectorAll("canvas.spec")]; if (!cs.length || !state.prefs.spectrum) return;
+    const m = audio.media, url = m && (m.currentSrc || m.src), d = url && frames(url);
+    const note = !audio.speaking || audio.neural ? (url && fail.has(url) ? "Har Bracha's server doesn't let a page measure this stream. Download the chapter to see its spectrum." : "") : "The device voice gives no sound a page can measure. A natural voice (Settings → Voice) or a recording shows it.";
+    document.querySelectorAll(".spec-note").forEach(e => { e.textContent = note; e.hidden = !note; });
+    const f = d && m && !m.paused ? Math.min(d.n - 1, Math.floor(m.currentTime * FPS)) : -1;
+    for (const c of cs) {
+      const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1; if (!w || !h) continue;
+      if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+      const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = ink(c);
+      const bw = w / B, prev = c._v || new Float32Array(B);
+      for (let b = 0; b < B; b++) {
+        const target = f >= 0 ? d.v[f * B + b] / 255 : 0, val = prev[b] = Math.max(target, prev[b] * 0.82);   // fall back gently, rise at once
+        const bh = Math.max(2, val * h); g.fillRect(b * bw + 1, h - bh, Math.max(1, bw - 2), bh);
+      }
+      c._v = prev;
+    }
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (m && !m.paused) raf = still ? setTimeout(() => requestAnimationFrame(draw), 250) && 1 : requestAnimationFrame(draw);
+    else if (cs.some(c => c._v && c._v.some(x => x > .01))) raf = requestAnimationFrame(draw);
+  }
+  return { wire() { if (!raf) raf = requestAnimationFrame(draw); }, frames, analyse };
+})();
+["play", "pause", "timeupdate", "loadedmetadata"].forEach(ty => audio.addEventListener(ty, () => SPEC.wire()));
 /* Quiz (quiz.js): questions written for Pearls, answers Peninei Halakha's own sentences word for word, shown with their
    credit and link. Nothing is scored, counted or kept. A "case" is only a case Peninei Halakha itself describes. */
 const QZ_TYPE = { what: "What", when: "When", howmany: "How many", why: "Why", how: "How", case: "A case from the book" };
@@ -4022,7 +4115,7 @@ function updateProgress() {
   const sl = $("#sleepPill"); if (sl && P.sleepAt) sl.textContent = `Sleep ${fmt((P.sleepAt - Date.now()) / 1000)}`;
 }
 function refreshPlaying() {
-  paintNowSec();
+  paintNowSec(); paintFM(); SPEC.wire();
   const al = $(".along"); if (al && location.hash.length < 2) al.outerHTML = alongCard() || "<span></span>";
   document.querySelectorAll(".trk[data-id]").forEach(el => {
     const on = cur() && el.dataset.id === cur().id; el.classList.toggle("playing", !!on); el.classList.toggle("paused", !!on && audio.paused);
@@ -4046,8 +4139,8 @@ function syncNP(full) {
     setTimeout(() => fillNPText(t, P.part), 0);
     const upnext = upcoming(3).filter(i => i !== t.id).map(i => BYID[i]).filter(Boolean), pm = PLAY_MODES.find(x => x[0] === playMode());
     npEl.innerHTML = `<div class="sheet-h"><button class="iconbtn" data-act="npclose" aria-label="Close">${I.down}</button>
-        <div class="eyebrow">${P.ctx ? esc(P.ctx) : "Now playing"}</div><button class="iconbtn" data-act="trackmenu" data-id="${t.id}" aria-label="More">${I.more}</button></div>
-      <div class="np"><div class="npstage tint" style="${coverStyle(t.vol)}">${cover(t.vol, "bigart")}</div>
+        <div class="eyebrow">${P.ctx === "radio" ? "Pearls FM · on air" : P.ctx ? esc(P.ctx) : "Now playing"}</div><button class="iconbtn" data-act="trackmenu" data-id="${t.id}" aria-label="More">${I.more}</button></div>
+      <div class="np"><div class="npstage tint" style="${coverStyle(t.vol)}">${cover(t.vol, "bigart")}${state.prefs.spectrum ? `<canvas class="spec np-spec" aria-hidden="true"></canvas><span class="spec-note" hidden></span>` : ""}</div>
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="min-width:0"><div class="tt">${esc(R(t.title))}</div>
           <div class="vv">${esc(R(t.vol.title))} · chapter ${t.n} · <span lang="he" dir="rtl">${esc(t.vol.heb)}</span></div>
           <div class="vv" style="color:var(--gold-2)">Section ${P.part + 1} of ${nSections(t)}${t.sectionTitles[P.part] ? ` · ${esc(R(t.sectionTitles[P.part]))}` : ""}</div>
@@ -4063,6 +4156,7 @@ function syncNP(full) {
         ${langBar(t)}
         <div class="nptext" id="npText" aria-label="The text of this section"><div class="loading"><div class="spin"></div></div></div>
         <div class="np-tools"><button class="pill ${pm[0] !== "next" ? "on" : ""}" data-act="playmode">${I[pm[3]] || I.order}${pm[1]}</button>
+          <button class="pill ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}">${I.wave || ""}Spectrum</button>
           <button class="pill" data-act="speed" id="speedPill">${state.speed}×</button>
           <button class="pill ${P.sleepAt || P.sleepEnd ? "on" : ""}" data-act="sleep" id="sleepPill">${I.moon}${P.sleepEnd ? "End of chapter" : P.sleepAt ? "Sleep" : "Sleep timer"}</button>
           <button class="pill" data-act="addto" data-id="${t.id}">${I.plus}Playlist</button>
@@ -4358,6 +4452,8 @@ document.addEventListener("click", e => {
     case "saynext": { const l = sayLang(); sayPick(l, true); const c = b.closest(".saying");
       if (c) { c.outerHTML = sayingCard(); const n = $(".saying [data-act=saynext]"); if (n) n.focus(); } break; }
     case "radio": radioStart(); break;
+    case "spectrum": state.prefs.spectrum = !state.prefs.spectrum; save.prefs(); syncNP(true); paintFM(); SPEC.wire();
+      toast(state.prefs.spectrum ? "Spectrum on: the live sound of the voice" : "Spectrum off"); break;
     case "qagain": quizNew(); vQuiz(); break;
     case "qnext": quizS.i++; quizS.done = false; quizS.pick = null; vQuiz(); window.scrollTo(0, 0); break;
     case "qpick": quizS.pick = +b.dataset.i; quizS.done = true; vQuiz(); break;
@@ -4561,5 +4657,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges };   // handy for debugging
+window.PEARLS = { printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard };   // handy for debugging
 })();
