@@ -1737,7 +1737,6 @@ function studyHome(greet, hero, recs, readHere, resumeList) {
     <section><div class="sec-h"><h2>The books</h2><button class="more" data-go="books">See all</button></div>
       <div class="shelf">${VOLS.map(volCard).join("")}</div></section>
     ${calShelf()}
-    ${sayingCard()}
     <details class="moremod"${more}><summary><span class="mm-t">More ways to learn</span><span class="mm-s">Pearls FM, a quiz, how-to guides, playlists and chapters picked for you</span></summary>
       <div class="view mm-in">
         ${radioCard()}

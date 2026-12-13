@@ -52,7 +52,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - **Its own look** (`www/study.css`, `docs/study-design.md`): on the study edition `<html data-edition="study">` is set
     and the **Study** skin (paper and ink, Newsreader for reading, Inter for the interface, one tekhelet blue) is the
     default, with a dark counterpart; every rule is scoped to `html[data-edition="study"]` or the Study skin, so the main
-    site never sees it. Home is `studyHome()`: the essentials, a three-step Word by word card (`studyHowTo()`), and the
+    site never sees it. Home is `studyHome()`: the essentials (no "Hey Pearl!" saying card, Curió 13 Dec), a three-step Word by word card (`studyHowTo()`), and the
     rest inside one "More ways to learn" fold (`prefs.homeMore`). New study-only styling goes in `study.css`.
 - **No self-credit.** Curió doesn't want Claude named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
