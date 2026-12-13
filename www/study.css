@@ -12,27 +12,33 @@
      the dark counterpart one tap away in Appearance. Flat, as every skin: no soft gradients, no blurred shadows.
    - Word by word: the Hebrew larger, transliteration in italic serif, the meaning in sans, each word a tidy column. */
 
-/* ---------- the Study skin (light, as designed) ---------- */
-body[data-skin="study"]{--scheme:light;
-  --ink:#FBFAF6;--ink-2:#FFFFFF;--ink-3:#F1EEE6;--line:#E2DDD2;--hair:rgba(28,27,25,.09);
-  --pearl:#1C1B19;--text:#23211E;--mist:#57524A;--dim:#6B665D;
-  --gold:#1E5E93;--gold-2:#1E5E93;--on-gold:#FFFFFF;--ok:#2F7A55;--logo:#58A8E6;--on-tint:#FFFFFF;
+/* ---------- the Study skin (dark, as designed: "direction G") ----------
+   Midnight chrome with one tekhelet accent; each book's own colour carries the hero and the chapter head; the text itself
+   sits on a paper sheet, dark ink on light, because that is what reads best for long stretches. */
+body[data-skin="study"]{--scheme:dark;
+  --ink:#0B1018;--ink-2:#131A25;--ink-3:#1B2431;--line:#253041;--hair:rgba(234,240,247,.10);
+  --pearl:#F3EEE4;--text:#E9E4DA;--mist:#AEB6C2;--dim:#98A1AE;
+  --gold:#58A8E6;--gold-2:#8CC4F0;--on-gold:#06121F;--ok:#8FD1AE;--logo:#58A8E6;--on-tint:#F6F1E7;
   --f-display:"Newsreader",Georgia,serif;--f-read:"Newsreader",Georgia,serif;--f-body:"Inter",system-ui,sans-serif;--f-label:"Inter",system-ui,sans-serif;
-  --f-cyr:"Noto Serif",serif;--f-ar:"Noto Naskh Arabic",serif;--dw:600;--dls:-.012em;
-  --r:14px;--r-hero:18px;
-  --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:#FFFFFF;--hero-line:#E2DDD2;--hero-shadow:none;--shadow:none;--glow:none;--cover-filter:none;--card-shadow:none;
-  --chip-on-bg:rgba(30,94,147,.08);--chip-on-line:rgba(30,94,147,.5);--glass:#FFFFFF;--glass-line:#DAD4C8;--float-shadow:none;--track:rgba(28,27,25,.12);--scrim:rgba(20,19,17,.38);
-  --ai-bg:#F6F4FB;--ai-line:#DDD7EE;--ai-tag:#3F3A73;--ai-fg:#FFFFFF}
+  --f-cyr:"Noto Serif",serif;--f-ar:"Noto Naskh Arabic",serif;--dw:700;--dls:-.022em;
+  --r:18px;--r-hero:26px;
+  --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:var(--ink-2);--hero-line:var(--line);--hero-shadow:none;--shadow:none;--glow:none;--cover-filter:none;--card-shadow:none;
+  --chip-on-bg:rgba(88,168,230,.14);--chip-on-line:rgba(140,196,240,.6);--glass:var(--ink-3);--glass-line:#2C384B;--float-shadow:none;--track:rgba(234,240,247,.14);--scrim:rgba(3,6,10,.66);
+  --ai-bg:rgba(207,200,242,.07);--ai-line:#3A3A5E;--ai-tag:#CFC8F2;--ai-fg:#1A1640;
+  /* the paper sheet the text is read on */
+  --sheet:#F6F1E7;--sheet-2:#FFFDF8;--sheet-line:#E3DBCC;--sheet-ink:#1F1C18;--sheet-mist:#5A544B;--sheet-link:#1E5E93}
 body[data-skin="study"] .aura{display:none}
 body[data-skin="study"] .trk .bar i,body[data-skin="study"] .mini .prog i{background:var(--gold)}
-/* the dark counterpart (Appearance: Dark, or Match phone at night): warm night, bone text, a lighter tekhelet */
-body[data-skin="study"][data-alt]{--scheme:dark;
-  --ink:#131210;--ink-2:#1B1A17;--ink-3:#25231F;--line:#302D28;--hair:rgba(236,230,218,.10);
-  --pearl:#EFE9DD;--text:#E6E0D4;--mist:#B6AEA0;--dim:#A1998B;
-  --gold:#8CC4F0;--gold-2:#8CC4F0;--on-gold:#0B1622;--ok:#8FD1AE;--logo:#58A8E6;
-  --hero-bg:#1B1A17;--hero-line:#302D28;--glass:#25231F;--glass-line:#34312B;--track:rgba(236,230,218,.14);--scrim:rgba(4,4,3,.62);
-  --chip-on-bg:rgba(140,196,240,.10);--chip-on-line:rgba(140,196,240,.55);
-  --ai-bg:rgba(207,200,242,.06);--ai-line:#3A3656;--ai-tag:#CFC8F2;--ai-fg:#1A1640}
+body[data-skin="study"] .btn.gold,body[data-skin="study"] .mini .iconbtn.big,body[data-skin="study"] .np .play{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+/* the light counterpart (Appearance: Light): paper chrome, the same tekhelet, the books still in colour */
+body[data-skin="study"][data-alt]{--scheme:light;
+  --ink:#FBFAF6;--ink-2:#FFFFFF;--ink-3:#F1EEE6;--line:#E2DDD2;--hair:rgba(28,27,25,.09);
+  --pearl:#1C1B19;--text:#23211E;--mist:#57524A;--dim:#6B665D;
+  --gold:#1E5E93;--gold-2:#1E5E93;--on-gold:#FFFFFF;--ok:#2F7A55;
+  --hero-bg:#FFFFFF;--hero-line:#E2DDD2;--glass:#FFFFFF;--glass-line:#DAD4C8;--track:rgba(28,27,25,.12);--scrim:rgba(20,19,17,.38);
+  --chip-on-bg:rgba(30,94,147,.08);--chip-on-line:rgba(30,94,147,.5);
+  --ai-bg:#F6F4FB;--ai-line:#DDD7EE;--ai-tag:#3F3A73;--ai-fg:#FFFFFF;
+  --sheet:#FFFFFF;--sheet-2:#FFFFFF;--sheet-line:#E2DDD2}
 
 /* ---------- type: the whole edition, whatever skin is chosen ---------- */
 html[data-edition="study"] body{font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"kern" 1}
@@ -65,15 +71,30 @@ html[data-edition="study"] .reader sup{font-family:var(--f-body);font-size:.68em
 html[data-edition="study"] :is(.heb-orig,.hebslot){font-size:calc(21.5px * var(--read-scale,1));line-height:1.85}
 html[data-edition="study"] .reader.read-both :is(.hebslot,.heb-orig){background:var(--ink-2);border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:12px;padding:14px 16px}
 
-/* ---------- the chapter page: less chrome before the first word ---------- */
-html[data-edition="study"] .chband{height:72px;padding:10px 12px;margin-bottom:4px;align-items:center}
-html[data-edition="study"] .chband .chnum{font-size:52px;line-height:1}
+/* ---------- the chapter page ---------- */
 html[data-edition="study"] .chband .chcrumb{text-transform:none;letter-spacing:0;font-size:13.5px}
 html[data-edition="study"] .chhead{gap:12px}
-html[data-edition="study"] .chhead h1{font-size:34px;line-height:1.08;letter-spacing:-.015em}
+html[data-edition="study"] .chhead h1{font-size:40px;line-height:1.02;letter-spacing:-.025em;font-weight:var(--dw)}
 html[data-edition="study"] .chhead .hebtitle{font-size:22px}
-/* the Study skin does not paint the chapter title in the book's colour: the band above already carries it */
-body[data-skin="study"] .chhead{background:transparent;border:0;padding:4px 0 0;color:var(--pearl)}
+/* Study skin: band and title are one block in the book's colour, the art large, the title big; the text below on paper */
+body[data-skin="study"] .chband{height:clamp(190px,52vw,280px);margin-bottom:0;border-radius:var(--r-hero) var(--r-hero) 0 0;padding:16px 18px 6px;align-items:flex-start}
+body[data-skin="study"] .chband .chnum{background:none;position:absolute;right:18px;bottom:-6px;font-size:clamp(90px,26vw,150px);opacity:.95}
+body[data-skin="study"] .chband .chcrumb{background:color-mix(in srgb,#000 22%,var(--c1));padding:6px 12px}
+body[data-skin="study"] .chhead{background:var(--c1);color:var(--on-tint,#F6F1E7);border-radius:0 0 var(--r-hero) var(--r-hero);padding:10px 20px 22px;margin-top:-28px;
+  --pearl:var(--on-tint,#F6F1E7);--text:var(--on-tint,#F6F1E7);--mist:color-mix(in srgb,var(--on-tint,#F6F1E7) 80%,transparent);--dim:color-mix(in srgb,var(--on-tint,#F6F1E7) 72%,transparent);--gold-2:var(--on-tint,#F6F1E7);--line:color-mix(in srgb,var(--on-tint,#F6F1E7) 28%,transparent)}
+body[data-skin="study"] .chhead .eyebrow{color:color-mix(in srgb,var(--on-tint,#F6F1E7) 82%,transparent)}
+body[data-skin="study"] .chhead h1{font-size:46px}
+body[data-skin="study"] .chhead .btn.gold{background:#F6F1E7;color:#14110D;border-color:#F6F1E7}
+body[data-skin="study"] .chhead .iconbtn{background:color-mix(in srgb,#fff 16%,transparent);color:var(--on-tint,#F6F1E7);border-color:transparent}
+body[data-skin="study"] .chhead a{color:inherit}
+body[data-skin="study"] .chhead :is(.kindtag,.aitag){border-color:currentColor}
+/* the paper sheet: the reader's own palette, so every tool, note and link inside follows it */
+body[data-skin="study"] .reader{background:var(--sheet);border-radius:var(--r-hero);padding:6px 20px 26px;
+  --ink:var(--sheet);--ink-2:var(--sheet-2);--ink-3:#EDE6D8;--line:var(--sheet-line);--hair:rgba(31,28,24,.10);
+  --pearl:var(--sheet-ink);--text:var(--sheet-ink);--mist:var(--sheet-mist);--dim:#6B655B;--gold:var(--sheet-link);--gold-2:var(--sheet-link);--on-gold:#fff;
+  --chip-on-bg:rgba(30,94,147,.08);--chip-on-line:rgba(30,94,147,.45);--glass:#FFFDF8;--glass-line:var(--sheet-line);
+  --ai-bg:#F3F0FA;--ai-line:#DCD6EE;--ai-tag:#3F3A73;--ai-fg:#fff;color:var(--sheet-ink)}
+body[data-skin="study"] .reader .loading{color:var(--sheet-mist)}
 /* per-section tools: quiet text buttons in one sticky line */
 html[data-edition="study"] .sectools .tool{background:transparent;border:1px solid var(--line);height:32px;padding:0 10px;font-size:13px;font-weight:500;color:var(--mist)}
 html[data-edition="study"] .sectools .tool.on{color:var(--gold-2);border-color:var(--chip-on-line);background:var(--chip-on-bg)}
@@ -107,16 +128,35 @@ html[data-edition="study"] .jb{height:64px;border-radius:12px;background:var(--i
 html[data-edition="study"] .jb .art,html[data-edition="study"] .jb .art.drawn{width:64px;height:64px}
 html[data-edition="study"] .jb b{font-size:14px}
 html[data-edition="study"] .jb small{font-size:12px}
-/* word by word, in three steps */
-html[data-edition="study"] .howto h2{font-family:var(--f-display);font-size:24px;line-height:1.15;font-weight:var(--dw);letter-spacing:var(--dls)}
-html[data-edition="study"] .howto .sub{margin:4px 0 14px}
-html[data-edition="study"] .steps{list-style:none;margin:0 0 14px;padding:0;counter-reset:st;display:grid;gap:10px}
-html[data-edition="study"] .steps li{counter-increment:st;display:grid;grid-template-columns:30px 1fr;column-gap:12px;align-items:start}
-html[data-edition="study"] .steps li::before{content:counter(st);grid-row:1 / span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--chip-on-bg);color:var(--gold-2);border:1px solid var(--chip-on-line)}
+/* Study skin Home: the season's poster in its book's colour, big type, bone and tekhelet pills */
+body[data-skin="study"] .sh-hello .hello{font-size:46px;line-height:1;letter-spacing:-.03em}
+body[data-skin="study"] .poster.tint{background:var(--c1);border-color:var(--c1);color:var(--on-tint-c);--pearl:var(--on-tint-c);--mist:color-mix(in srgb,var(--on-tint-c) 80%,transparent);--dim:color-mix(in srgb,var(--on-tint-c) 78%,transparent);--gold-2:var(--on-tint-c)}
+body[data-skin="study"] .poster .hello{font-size:40px;line-height:1.02;letter-spacing:-.025em}
+body[data-skin="study"] .poster .btn.gold{background:#F6F1E7;color:#14110D;border-color:#F6F1E7}
+body[data-skin="study"] .poster .btn.ghost,body[data-skin="study"] .poster .btn.line{background:color-mix(in srgb,#fff 16%,transparent);color:var(--on-tint-c);border-color:transparent}
+body[data-skin="study"] .poster-art{height:clamp(170px,44vw,260px)}
+body[data-skin="study"] .jb{border:0;background:var(--ink-2)}
+/* word by word: a live sample on paper, the words arriving one by one */
+html[data-edition="study"] .howto{display:flex;flex-direction:column;gap:16px}
+html[data-edition="study"] .ht-kick{display:inline-block;font-size:12.5px;font-weight:700;color:var(--on-gold);background:var(--gold);border-radius:999px;padding:4px 10px;margin-bottom:10px}
+html[data-edition="study"] .howto h2{font-family:var(--f-display);font-size:36px;line-height:1.02;font-weight:var(--dw);letter-spacing:-.025em;margin:0}
+html[data-edition="study"] .howto .sub{margin:8px 0 0;max-width:34ch}
+html[data-edition="study"] .ht-demo{margin:0;background:var(--sheet,var(--ink-2));color:var(--sheet-ink,var(--text));border-radius:var(--r-hero);padding:22px 14px 16px;border:1px solid var(--sheet-line,var(--line))}
+html[data-edition="study"] .ht-words{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px}
+html[data-edition="study"] .ht-w{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:2.4em;max-width:4.6em;text-align:center}
+html[data-edition="study"] .ht-w b{font-family:var(--f-heb);font-size:30px;line-height:1.15;font-weight:700;padding-bottom:4px;border-bottom:1px solid var(--sheet-line,var(--line));align-self:stretch;text-align:center}
+html[data-edition="study"] .ht-w i{font-family:var(--f-read);font-size:15px;color:var(--sheet-mist,var(--mist))}
+html[data-edition="study"] .ht-w em{font-style:normal;font-family:var(--f-body);font-size:13px;line-height:1.25;font-weight:600;color:var(--sheet-link,var(--gold-2))}
+html[data-edition="study"] .ht-w :is(i,em){animation:htin .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.45s + var(--i) * .16s)}
+html[data-edition="study"] .ht-w em{animation-delay:calc(.75s + var(--i) * .16s)}
+@keyframes htin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+html[data-edition="study"] .ht-demo figcaption{margin-top:16px;font-size:12.5px;line-height:1.5;color:var(--sheet-mist,var(--mist));text-align:center}
+html[data-edition="study"] .steps{list-style:none;margin:0;padding:0;counter-reset:st;display:flex;flex-direction:column;gap:8px}
+html[data-edition="study"] .steps li{counter-increment:st;display:flex;align-items:center;gap:12px}
+html[data-edition="study"] .steps li::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--chip-on-bg);color:var(--gold-2);border:1px solid var(--chip-on-line)}
 html[data-edition="study"] .steps b{font-weight:600;font-size:15.5px;display:inline-flex;align-items:center;gap:5px}
 html[data-edition="study"] .steps b svg{width:17px;height:17px}
-html[data-edition="study"] .steps span{font-size:13.5px;color:var(--mist)}
-html[data-edition="study"] .howto .whose{margin:0;padding-top:12px;border-top:1px solid var(--hair)}
+html[data-edition="study"] .howto .whose{margin:0}
 /* "More ways to learn": one tap away, remembered */
 html[data-edition="study"] .moremod{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 html[data-edition="study"] .moremod>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr 28px;column-gap:12px;align-items:center;padding:16px 2px;min-height:44px}
@@ -133,10 +173,13 @@ html[data-edition="study"] .moremod .mm-in{padding:6px 0 24px;animation:none}
   html[data-edition="study"] .reader{font-size:calc(19.5px * var(--read-scale,1))}
   html[data-edition="study"] .study-home{max-width:760px;margin:0 auto}
   html[data-edition="study"] .sh-hello .hello{font-size:48px}
-  html[data-edition="study"] .chhead h1{font-size:44px}
-  html[data-edition="study"] .chband{height:88px}
+  html[data-edition="study"] .chhead h1,body[data-skin="study"] .chhead h1{font-size:54px}
+  body[data-skin="study"] .chband{height:260px}
+  body[data-skin="study"] .reader{padding:10px 36px 34px}
+  html[data-edition="study"] .howto h2{font-size:44px}
+  html[data-edition="study"] .ht-w b{font-size:42px}
 }
-@media (prefers-reduced-motion:reduce){html[data-edition="study"] .moremod>summary::after{transition:none}}
+@media (prefers-reduced-motion:reduce){html[data-edition="study"] .moremod>summary::after{transition:none}html[data-edition="study"] .ht-w :is(i,em){animation:none}}
 
 /* Language sheet: the word-by-word label sits above its two switches, so they stay side by side on a phone. */
 html[data-edition="study"] .ilrow{grid-template-columns:1fr;gap:8px}

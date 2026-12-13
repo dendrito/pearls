@@ -274,7 +274,7 @@ const SKINS = [
   { id: "boneink", name: "Bone & Ink", note: "the logo's two colours only, thin rules", bg: "#EFE7D8", acc: "#12110F", light: true, alt: "#12110F" },
   { id: "mizrah", name: "Mizraḥ Arches", note: "olive and saffron arch windows", bg: "#F4EEDC", acc: "#4F5B2E", light: true, alt: "#171A12" },
   { id: "thread", name: "Thread", note: "tzitzit strings and tallit stripes in blue", bg: "#F3F6F9", acc: "#2B5D8C", light: true, alt: "#0B1826" }
-].concat(STUDY ? [{ id: "study", name: "Study", note: "the second site's own: paper and ink, a reading serif, one tekhelet blue", bg: "#FBFAF6", acc: "#1E5E93", light: true, alt: "#121416" }] : []);
+].concat(STUDY ? [{ id: "study", name: "Study", note: "the second site's own: midnight and tekhelet, each book in its own colour, the text on a paper sheet", bg: "#0B1018", acc: "#58A8E6", light: false, alt: "#FBFAF6" }] : []);
 /* the word for the device the app runs on: the Apple and Windows apps say what they are (PEARLS_SHELL, set by apple/ and windows/);
    Android and the web say "phone" */
 const SHELL_WORD = { ipad: "iPad", mac: "Mac", ios: "iPhone", windows: "PC" }[window.PEARLS_SHELL] || "phone";
@@ -1728,12 +1728,11 @@ function studyHome(greet, hero, recs, readHere, resumeList) {
     <header class="sh-hello"><h1 class="hello">${greet}</h1>
       <p class="sub">Peninei Halakha by Rabbi Eliezer Melamed, to read, to hear, and word by word.</p></header>
     ${homeLang()}
-    ${betaCard()}
     ${offlineCard()}
     ${hist ? jumpBack(readHere, resumeList, recs) + posterCard(greet, hero) : posterCard(greet, hero) + jumpBack(readHere, resumeList, recs)}
+    ${studyHowTo()}
     ${shabbatPrintCard()}
     ${dailyCard()}
-    ${studyHowTo()}
     <section><div class="sec-h"><h2>The books</h2><button class="more" data-go="books">See all</button></div>
       <div class="shelf">${VOLS.map(volCard).join("")}</div></section>
     ${calShelf()}
@@ -1752,6 +1751,7 @@ function studyHome(greet, hero, recs, readHere, resumeList) {
         <section><div class="sec-h"><h2>Playlists by topic</h2><button class="more" data-go="library">All playlists</button></div>
           <div class="shelf">${rankedPresets(topicPls()).map(plCard).join("")}</div></section>
       </div></details>
+    ${betaCard()}
     ${aboutFoot()}
   </div>`;
   const d = view.querySelector(".moremod"); if (d) d.addEventListener("toggle", () => { state.prefs.homeMore = d.open; save.prefs(); });
@@ -1759,12 +1759,17 @@ function studyHome(greet, hero, recs, readHere, resumeList) {
 /* word by word, in three steps, with what is whose underneath */
 function studyHowTo() {
   if (!FEATURES.interlinear) return "";
-  return `<section class="panel howto" aria-labelledby="howto-h"><h2 id="howto-h">Word by word</h2>
-    <p class="sub">Under every Hebrew word, its reading and its meaning.</p>
-    <ol class="steps"><li><b>Open a chapter</b><span>any book, any section</span></li>
-      <li><b>Tap ${I.lang} Language</b><span>at the top of the chapter, or the button in the corner</span></li>
-      <li><b>Turn on Transliteration or Translation</b><span>or both</span></li></ol>
-    <p class="note whose">The Hebrew is Har Bracha's text, unchanged. Where Har Bracha has translated a chapter you see their official translation; where they haven't, Pearls shows an AI translation and says so. The word-by-word lines are always <span class="aitag sm">AI translation</span>, in English for now.</p></section>`;
+  /* a live sample: the opening words of Ḥafetzei Kodesh 1:1 as Har Bracha prints them, with the AI word-by-word lines */
+  const W = [["מצווה", "mitsvá", "it is a mitzva"], ["על", "ngal", "on"], ["כל", "kol", "every"], ["איש", "ish", "man"], ["ישראל", "Yisraél", "of Israel"]];
+  return `<section class="howto" aria-labelledby="howto-h">
+    <div class="ht-top"><span class="ht-kick">New on this site</span><h2 id="howto-h">Read the Hebrew,<br>word by word</h2>
+      <p class="sub">Under every Hebrew word, its reading and its meaning. Turn it on in any chapter.</p></div>
+    <figure class="ht-demo" aria-label="Sample: the first words of Ḥafetzei Kodesh 1:1, word by word">
+      <div class="ht-words" dir="rtl">${W.map((w, i) => `<span class="ht-w" style="--i:${i}"><b lang="he">${w[0]}</b><i>${w[1]}</i><em>${w[2]}</em></span>`).join("")}</div>
+      <figcaption><span class="aitag sm">AI translation</span> Ḥafetzei Kodesh 1:1. The Hebrew is Har Bracha's, unchanged.</figcaption>
+    </figure>
+    <ol class="steps"><li><b>Open a chapter</b></li><li><b>Tap ${I.lang} Language</b></li><li><b>Turn on Transliteration or Translation</b></li></ol>
+    <p class="note whose">Where Har Bracha has translated a chapter you read their official translation; where they haven't, Pearls shows an AI translation and says so. The word-by-word lines are always AI translation, in English for now.</p></section>`;
 }
 /* 2.9 the poster's art for a calendar event: its own scene (a ḥanukkiya lit for tonight, a seder plate, a shofar...), else the book's */
 function festArt(c, v) {

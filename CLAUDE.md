@@ -50,9 +50,9 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     `functions/api/gloss.js` fills a missing section on demand when the pearls-study project has `ANTHROPIC_API_KEY`.
   - The quiz is on in both editions. Test: `python3 test_interlinear.py`, which must end "interlinear: 16/16".
   - **Its own look** (`www/study.css`, `docs/study-design.md`): on the study edition `<html data-edition="study">` is set
-    and the **Study** skin (paper and ink, Newsreader for reading, Inter for the interface, one tekhelet blue) is the
-    default, with a dark counterpart; every rule is scoped to `html[data-edition="study"]` or the Study skin, so the main
-    site never sees it. Home is `studyHome()`: the essentials (no "Hey Pearl!" saying card, Curió 13 Dec), a three-step Word by word card (`studyHowTo()`), and the
+    and the **Study** skin (direction G: midnight chrome, one tekhelet accent, each book's colour on the poster and chapter
+    head, the text on a paper sheet via `--sheet*`; Newsreader and Inter) is the default, with a light counterpart; every rule is scoped to `html[data-edition="study"]` or the Study skin, so the main
+    site never sees it. Home is `studyHome()`: the essentials (no "Hey Pearl!" saying card, Curió 13 Dec), a live word-by-word sample and three steps (`studyHowTo()`), and the
     rest inside one "More ways to learn" fold (`prefs.homeMore`). New study-only styling goes in `study.css`.
 - **No self-credit.** Curió doesn't want Claude named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
