@@ -37,10 +37,11 @@
 /* Android app (served from appassets.androidplatform.net): text from ph.yhb.org.il goes through the app's own fetcher,
    and saved data from earlier versions (which ran from file://) is carried over once. */
 /* Web edition on Cloudflare Pages (pearls.pages.dev): the same /proxy, served by functions/proxy.js. */
-if (location.host === "appassets.androidplatform.net" || /(^|\.)pearls\.pages\.dev$/.test(location.hostname)) window.PEARLS_PROXY = "/proxy?u=";
+if (location.host === "appassets.androidplatform.net" || /(^|\.)pearls(-[a-z]+)?\.pages\.dev$|(^|\.)pearlsph\.com$/.test(location.hostname)) window.PEARLS_PROXY = "/proxy?u=";
 try { var N = window.PearlsNative, m = N && N.takeMigration && N.takeMigration();
   if (m) { var d = JSON.parse(m); Object.keys(d).forEach(function (k) { if (localStorage.getItem(k) == null) localStorage.setItem(k, d[k]); }); } } catch (e) {}
 </script>
+<script src="edition.js"></script>
 <script src="version.js"></script>
 <script src="updates.js"></script>
 <script src="catalog.js"></script>
@@ -62,6 +63,7 @@ try { var N = window.PearlsNative, m = N && N.takeMigration && N.takeMigration()
 <script src="daily-pearl.js"></script>
 <script src="sayings.js"></script>
 <script src="quiz.js"></script>
+<script src="interlinear.js"></script>
 <script src="pearls-sync-merge.js"></script>
 <script src="voice.js"></script>
 <script src="print.js"></script>

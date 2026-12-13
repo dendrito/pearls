@@ -120,3 +120,15 @@ lost access to the repository (the dashboard says "disconnected from Git account
 only rebuilds that old commit, so it won't help. Instead, open github.com/settings/installations, click Configure next
 to *Cloudflare Workers and Pages*, and make sure dendrito/pearls is in its repository list. Then push any commit to
 main to start a build.
+
+## The second site: pearls-study (word by word)
+
+A second Pages project, **pearls-study**, deploys the same repository and the same `www/` (no build command, output
+`www`). It differs only in its variables:
+
+- `PEARLS_EDITION=study`: `functions/_middleware.js` answers `/edition.js` with it, which turns on word by word.
+- `SITE_PASSWORD`, `SESSION_SECRET`, `ADMIN_EMAILS` (and the Access variables, if used) as on the main site, with its
+  own password. The site stays private.
+- KV `INVITES` can be the same namespace as the main site's; an optional `GLOSS` namespace keeps on-demand glosses.
+- Optional `ANTHROPIC_API_KEY` (secret): lets `/api/gloss` write a section's glosses the first time it is opened, up to
+  `GLOSS_PER_DAY` sections a day (default 300). Without it, only the glosses made by `tools/make_il.py` show.
