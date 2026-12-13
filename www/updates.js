@@ -4,6 +4,10 @@
 // Plain words for readers; no names of tools or people who built it. Text from Peninei Halakha stays credited to
 // Rabbi Melamed and Yeshivat Har Bracha. (A weekly content update can append to this file; nothing else needs to change.)
 window.PEARLS_UPDATES = [
+  { date: "2026-12-13", title: "New from Yeshivat Har Bracha",
+    items: [
+      "New English recordings from Har Bracha: Laws of Pesah 3–4; Laws of the Days of Awe 8–9."
+    ] },
   { date: "2026-12-08", title: "New from Yeshivat Har Bracha",
     items: [
       "Pearls now checks Yeshivat Har Bracha's site every week and brings in their latest corrections, translations and recordings. Their own translation always replaces an AI one.",
