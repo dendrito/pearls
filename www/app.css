@@ -1014,3 +1014,14 @@ a.btn,a.btn:hover{text-decoration:none}
 .il .il-t:empty,.il .il-g:empty{display:none}
 .il-note{direction:ltr;text-align:left;font-family:var(--f-body);font-size:13px;margin:0 0 .6em;opacity:.9}
 .ilrow .seg button{flex:1}
+
+/* Home: the secondary shelves fold into one "More ways to learn" (remembers whether it was open) */
+.homefold{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.homefold>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr 28px;column-gap:12px;align-items:center;padding:16px 2px;min-height:44px}
+.homefold>summary::-webkit-details-marker{display:none}
+.homefold>summary::after{content:"";grid-column:2;grid-row:1 / span 2;justify-self:center;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;color:var(--mist)}
+.homefold[open]>summary::after{transform:rotate(-135deg)}
+.homefold .hf-t{font-family:var(--f-display);font-size:22px;line-height:1.15}
+.homefold .hf-s{grid-column:1;font-size:14px;color:var(--mist);margin-top:2px}
+.homefold .hf-in{padding:6px 0 24px;animation:none}
+@media (prefers-reduced-motion:reduce){.homefold>summary::after{transition:none}}

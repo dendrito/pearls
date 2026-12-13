@@ -1719,23 +1719,27 @@ function vHome() {
     ${jumpBack(readHere, resumeList, recs)}
     ${shabbatPrintCard()}
     ${dailyCard()}
-    ${radioCard()}
-    ${quizCard()}
-    ${todayCard()}
     ${calShelf()}
-    ${guidesShelf()}
-    <section><div class="sec-h"><h2>Made for you</h2><button class="more" data-go="library">All playlists</button></div>
-      <div class="shelf">${madeForYou().map(plCard).join("")}</div></section>
-    <section><div class="sec-h"><h2>Recommended chapters</h2><button class="more" data-act="playrecs">${"Play all"}</button></div>
-      <div class="list">${recs.slice(1, 7).map(r => trackRow(r.t, { why: r.why })).join("")}</div></section>
-    <section><div class="sec-h"><h2>Curated playlists</h2></div>
-      <div class="shelf">${rankedPresets().map(plCard).join("")}</div></section>
-    <section><div class="sec-h"><h2>Playlists by topic</h2><button class="more" data-go="library">All playlists</button></div>
-      <div class="shelf">${rankedPresets(topicPls()).map(plCard).join("")}</div></section>
     <section><div class="sec-h"><h2>The books</h2><button class="more" data-go="books">See all</button></div>
       <div class="shelf">${VOLS.map(volCard).join("")}</div></section>
+    <details class="homefold"${state.prefs.homeMore ? " open" : ""}><summary><span class="hf-t">More ways to learn</span><span class="hf-s">${guidesOn() ? "Pearls FM, how-to guides, playlists and chapters picked for you" : "Pearls FM, playlists and chapters picked for you"}</span></summary>
+      <div class="view hf-in">
+        ${radioCard()}
+        ${quizCard()}
+        ${todayCard()}
+        ${guidesShelf()}
+        <section><div class="sec-h"><h2>Made for you</h2><button class="more" data-go="library">All playlists</button></div>
+          <div class="shelf">${madeForYou().map(plCard).join("")}</div></section>
+        <section><div class="sec-h"><h2>Recommended chapters</h2><button class="more" data-act="playrecs">${"Play all"}</button></div>
+          <div class="list">${recs.slice(1, 7).map(r => trackRow(r.t, { why: r.why })).join("")}</div></section>
+        <section><div class="sec-h"><h2>Curated playlists</h2></div>
+          <div class="shelf">${rankedPresets().map(plCard).join("")}</div></section>
+        <section><div class="sec-h"><h2>Playlists by topic</h2><button class="more" data-go="library">All playlists</button></div>
+          <div class="shelf">${rankedPresets(topicPls()).map(plCard).join("")}</div></section>
+      </div></details>
     ${aboutFoot()}
   </div>`;
+  const hf = view.querySelector(".homefold"); if (hf) hf.addEventListener("toggle", () => { state.prefs.homeMore = hf.open; save.prefs(); });
 }
 /* 2.9 the poster's art for a calendar event: its own scene (a ḥanukkiya lit for tonight, a seder plate, a shofar...), else the book's */
 function festArt(c, v) {

@@ -36,7 +36,7 @@ with sync_playwright() as p:
     pg.goto(url + "#home"); pg.reload(); pg.wait_for_timeout(300)
     if pg.query_selector("#onbGo"): pg.click('#onbChips [data-tag="shabbat"]'); pg.click("#onbGo"); pg.wait_for_timeout(300)
     check(pg.query_selector('[data-go="quiz"]') is not None, "Home has a Quiz card")
-    pg.click('[data-go="quiz"]'); pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('.homefold').open=true"); pg.click('[data-go="quiz"]'); pg.wait_for_timeout(300)
     check("question 1 of" in pg.inner_text(".quiz").lower(), "the quiz opens at question 1")
     seen = 0
     for _ in range(30):
