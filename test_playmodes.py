@@ -61,6 +61,12 @@ with sync_playwright() as p:
     pg.click('.sheet [data-list="later"]'); pg.wait_for_timeout(200)
     check("Study later from Now Playing remembers the section", E("PEARLS.state.lists.later.some(x => x.id === '01-02' && 'part' in x)"))
     pg.screenshot(path=os.path.join(here, "build", "np-lists.png"))
+    # Pearls FM plays on through the book without changing the order the reader saved
+    E("PEARLS.audio.pause(); PEARLS.setPlayMode('shuffle'); PEARLS.radioStart(); PEARLS.audio.pause()")
+    check("Tune in: through the book now, saved order untouched", E("PEARLS.playMode()") == "book" and E("PEARLS.state.prefs.playMode") == "shuffle" and E("JSON.parse(localStorage.getItem('pearls:prefs')).playMode") == "shuffle",
+          [E("PEARLS.playMode()"), E("PEARLS.state.prefs.playMode")])
+    E("PEARLS.P.ctx = null")
+    check("after Tune in, the saved order is back", E("PEARLS.playMode()") == "shuffle")
     check("no page errors", not errs, errs)
     b.close()
 print(f"{ok}/{len(checks)} checks passed")

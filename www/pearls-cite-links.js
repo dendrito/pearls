@@ -1350,7 +1350,7 @@
     return ibids(commentaries(fixHits(findNorm(text, opts).map(mishnahBound), t), t, he), t, he, opts);
   }
 
-  /* ── "ibid." (ibíd., там же) ──────────────────────────────────────────────────────────────────────
+  /* ── "ibid." (ibíd., Russian "tam zhe") ──────────────────────────────────────────────────────────────────────
    * A display-only link: the text is never touched, the link points where the author's "ibid." points.
    * It resolves to the nearest citation before it in the same block (one footnote or paragraph), and
    * only when nothing makes that antecedent doubtful:
@@ -1365,7 +1365,7 @@
    * A bare number after the Shulḥan Arukh or a Mishnah is a siman in one footnote and a se'if in the next,
    * so it stays unlinked. The result must also lie inside the work (inBounds). Hebrew שם is read by the
    * Hebrew grammar already and is not touched here. */
-  var IBID_RE = /(^|[^A-Za-zÀ-ɏЀ-ӿ])(ibid|ibíd|ibidem|ídem|там же)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
+  var IBID_RE = /(^|[^A-Za-zÀ-\u024F\u0400-\u04FF])(ibid|ibíd|ibidem|ídem|\u0442\u0430\u043C \u0436\u0435)\.?(?:,?\s*(?:vv?\.\s*)?(\d+[ab]?(?::\d+)?(?:\s*[-–]\s*\d+[ab]?(?::\d+)?)?))?/gi;
   var IBID_OK_BEFORE = /(?:^|[(;\[“‘"'—–«]|\b(?:see|See|cf|Cf|and|And|also|Also|voir|Voir|véase|Véase|vea|ver|veja|y|e|et|también|também|aussi|likewise|similarly|igualmente|asimismo|análogamente|de même|ainsi|\d+\))\.?)\s*$/;
   var TNK_RE = new RegExp('^(?:' + TNK + ')$');
   function ibidRef(ref, loc) {

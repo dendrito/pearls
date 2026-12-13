@@ -300,7 +300,7 @@ function applySkin() {
 }
 if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener("change", () => { if (state.prefs.mode === "auto") applySkin(); });
 const HEB_FONTS = [
-  { id: "david", name: "David Libre", note: "the default, as in Keter Shem Tob; a calligraphic book face", css: '"David Libre","Frank Ruhl Libre","Noto Serif Hebrew",serif' },
+  { id: "david", name: "David Libre", note: "the default; a classic book face with clear vowels", css: '"David Libre","Frank Ruhl Libre","Noto Serif Hebrew",serif' },
   { id: "frank", name: "Frank Ruhl Libre", note: "a classic Israeli book face", css: '"Frank Ruhl Libre","Noto Serif Hebrew","David",serif' },
   { id: "shofar", name: "Shofar", note: "in the style of Koren, as in the Koren siddur and Tanakh", css: '"Shofar","Frank Ruhl Libre",serif' },
   { id: "keter", name: "Keter YG", note: "after the Aleppo Codex, a manuscript feel", css: '"Keter YG","Frank Ruhl Libre",serif' }
@@ -1150,7 +1150,9 @@ const PLAY_MODES = [
   ["repeatAll", "Repeat queue", "Back to the first chapter when the queue ends", "repeat"],
   ["repeatSec", "Repeat section", "Loop the current section, to learn it by heart (ḥazara)", "repeat1"]
 ];
-const playMode = () => state.prefs.playMode || "book";   // default: through the book, then the next book
+// default: through the book, then the next book. Pearls FM (ctx "radio") always runs on through the book while it plays,
+// without touching the saved order; picking an order during it (P.ownMode) ends that.
+const playMode = () => (P.ctx === "radio" && !P.ownMode) ? "book" : state.prefs.playMode || "book";
 function nextInOrder(t) {   // the next chapter with a recording, in book order; after a book's last chapter, the next book
   const ts = TRACKS.filter(x => x.vol === t.vol).sort((a, b) => a.n - b.n);
   for (const x of ts) if (x.n > t.n && playable(x)) return x;
@@ -1164,7 +1166,7 @@ function shuffleRest() {   // keep what's playing; shuffle what comes after it, 
   P.queue = P.queue.slice(0, P.idx + 1).concat(rest);
 }
 function setPlayMode(m) {
-  const was = playMode(); state.prefs.playMode = m; save.prefs();
+  const was = playMode(); state.prefs.playMode = m; P.ownMode = true; save.prefs();
   if (m === "shuffle" && was !== "shuffle") shuffleRest();
   if (was === "shuffle" && m !== "shuffle" && P.unshuffled) { const id = P.queue[P.idx]; P.queue = P.unshuffled; P.idx = Math.max(0, P.queue.indexOf(id)); P.unshuffled = null; }
   store.set("lastQueue", { ids: P.queue, idx: P.idx, ctx: P.ctx }); syncNP(true); smartSoon(500);
@@ -1189,7 +1191,7 @@ function playQueue(ids, start = 0, ctx = null, part = null) {
     if (have.length < ids.length) toast(`Offline: playing the ${have.length} downloaded chapter${have.length > 1 ? "s" : ""}`);
     ids = have;
   }
-  start = Math.max(0, ids.indexOf(first)); P.queue = ids; P.idx = Math.max(0, Math.min(start, P.queue.length - 1)); P.ctx = ctx; P.unshuffled = null;
+  start = Math.max(0, ids.indexOf(first)); P.queue = ids; P.idx = Math.max(0, Math.min(start, P.queue.length - 1)); P.ctx = ctx; P.unshuffled = null; P.ownMode = false;
   if (playMode() === "shuffle") shuffleRest();
   if (ctx && state.speedBy[ctx]) state.speed = state.speedBy[ctx];
   store.set("lastQueue", { ids: P.queue, idx: P.idx, ctx }); load(true, true);
@@ -1335,6 +1337,9 @@ function mediaSession(t) {
 const DEVICE = SHELL_WORD;
 const DESKTOP = window.PEARLS_SHELL === "windows";   // a computer: no mobile data, so no "Wi-Fi only"
 const NATIVE = window.PearlsNative || null;
+/* The privacy policy (www/privacy.html). On the website it is the page beside the app; the apps hand the hosted copy to
+   the browser, so the reader never leaves the app's own page in its web view. */
+const PRIVACY_URL = /(^|\.)(pearls\.pages\.dev|pearlsph\.com)$/.test(location.hostname) ? "privacy.html" : "https://pearlsph.com/privacy.html";
 /* Where the apps look for content updates (contentSync). Set window.PEARLS_SITE first to point them elsewhere. */
 const PEARLS_SITE = window.PEARLS_SITE || "https://pearls.pages.dev";
 const CONTENT_GLOBALS = ["catalog.js", "catalog_he.js", "audio.js", "updates.js", "xl/index.js"];   // applied at start (content-apply.js)
@@ -1928,7 +1933,7 @@ function radioStart() {
   if (d) for (const it of dpItems(d.parts)) if (it.t && playable(it.t) && !ids.includes(it.t.id)) ids.push(it.t.id);
   if (!ids.length) { const f = TRACKS.filter(playable).sort((a, b) => VOLS.indexOf(a.vol) - VOLS.indexOf(b.vol) || a.n - b.n).find(t => !(state.plays[t.id] || {}).done); if (f) ids.push(f.id); }
   if (!ids.length) { toast("No recording to play yet."); return; }
-  setPlayMode("book"); playQueue(ids, 0, "radio");
+  playQueue(ids, 0, "radio");   // Continue the book for this listen only (playMode); the saved order stays
 }
 function radioCard() {
   return `<section class="panel fmcard"><div class="eyebrow">Pearls FM</div>
@@ -2155,6 +2160,8 @@ function vCredits() {
       </ul></section>
     <section><h3>Found a mistake?</h3><p>Every section has a Report button, and selecting words in a chapter offers “Report these words”. Someone reads each report before anything in the text changes.</p>
       <button class="btn line" data-act="contact">${I.flag}Contact us or report a problem</button></section>
+    <section><h3>Privacy</h3><p>Pearls keeps no name or email address, and has no ads, analytics or tracking. What you do stays on your device unless you use sync or send a report.</p>
+      <p>${ext(PRIVACY_URL, "Read the privacy policy")}</p></section>
   </div>`;
 }
 /* Books not on Sefaria (#missing): the works Peninei Halakha cites that Sefaria does not hold, so their citations
@@ -3426,10 +3433,13 @@ var SM = window.PearlsSyncMerge || null;
 var SYNC_MAPS = ["plays", "read", "days", "measured"];
 var syncAt = store.get("syncAt", {}), syncGone = store.get("syncGone", { read: {} });
 var syncApplying = false, syncT = null, syncDue = 0, syncBusy = null, syncLastSent = "", syncPulledAt = 0;
+/* The web edition's own addresses: pearls.pages.dev and its domain pearlsph.com (the same Pages project, so the same
+   pass, sync store and report inbox). */
+var PEARLS_WEB_HOST = /(^|\.)(pearls\.pages\.dev|pearlsph\.com)$/;
 var SYNC = (() => {
   if (!SM || typeof fetch !== "function") return null;
   if (window.PEARLS_SYNC_MODE) return window.PEARLS_SYNC_MODE;                                                       // tests: {base, token}
-  if (/(^|\.)pearls\.pages\.dev$/.test(location.hostname)) return { base: "", token: false };                         // the web edition: the pass cookie
+  if (PEARLS_WEB_HOST.test(location.hostname)) return { base: "", token: false };                                    // the web edition: the pass cookie
   if (window.PearlsNative || location.protocol === "pearls:" || location.host === "appassets.androidplatform.net")
     return { base: store.get("syncBase", "https://pearls.pages.dev"), token: true };                                // the apps: a device token
   return null;                                                                                                       // elsewhere (the web artifact): no sync
@@ -3444,7 +3454,10 @@ function syncTouched(k) {
   if (SM.WHOLE.includes(k) || SYNC_MAPS.includes(k)) syncSoon();
 }
 function syncGoneRead(id) { syncGone.read[id] = Date.now(); store.set("syncGone", syncGone); }
-const syncOn = () => !!(SYNC && (!SYNC.token || store.get("syncToken", "")));
+/* Once the site is public (SITE_PUBLIC), a browser can be on it with no pass at all. The sync API answers 401 to it;
+   then sync stays off for the rest of the visit and Settings says so, instead of "You're signed in". */
+var syncNoPass = false;
+const syncOn = () => !!(SYNC && !syncNoPass && (!SYNC.token || store.get("syncToken", "")));
 function localDoc() {
   const whole = {};
   for (const k of SM.WHOLE) { const v = store.get(k, undefined); if (v !== undefined) whole[k] = { at: syncAt[k] || 0, val: k === "prefs" ? { ...v, size: undefined } : v }; }
@@ -3496,6 +3509,7 @@ async function syncCall(method, doc, keepalive) {
     body: doc ? JSON.stringify({ doc }) : undefined, keepalive: !!keepalive, cache: "no-store" });
   if (r.status === 401) {
     if (SYNC.token) { store.set("syncToken", ""); toast("This device was unlinked from sync"); }
+    else { syncNoPass = true; clearTimeout(syncT); syncT = null; const f = document.querySelector("[data-sync]"); if (f) f.outerHTML = syncField(); }
     syncNote({ err: "Not signed in" }); return null;
   }
   if (!r.ok) { syncNote({ err: `Sync failed (${r.status})` }); return null; }
@@ -3571,6 +3585,8 @@ function jumpPending(t) {
 function syncField() {
   if (!SYNC) return "";
   const linked = syncOn();
+  if (!SYNC.token && syncNoPass) return `<div class="field" data-sync><label>Sync across devices</label>
+    <span class="note">Sync is for invited readers for now. Everything you do in Pearls is kept in this browser.</span></div>`;
   return `<div class="field" data-sync><label>Sync across devices</label>${SYNC.token ? (linked
     ? `<span class="note">This device keeps its place in sync with your Pearls on every other device: where you stopped reading and listening, finished chapters, lists, playlists, saved passages and settings. <span data-syncnote>${esc(syncStatus())}</span></span>
        <div class="chips"><button class="chip" data-syncnow>Sync now</button><button class="chip" data-syncunlink>Unlink this device</button></div>`
@@ -3652,7 +3668,7 @@ function settingsDialog() {
     <p class="foot" style="margin:0">Neo-Classic S&amp;P re-spells ${LEX.length} recurring terms (${LEX.filter(e => e.st === "a").length} as Keter Shem Tob spells them, the rest derived by the same rules). Book and rabbi names keep their published spelling.</p>
     ${NATIVE ? `<a class="btn line" href="#downloads" data-credits>${DLI.get}Downloads &amp; offline</a>` : ""}
     <button class="btn line" data-contact>${I.flag}Contact us or report a problem</button>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><a class="btn line" href="#credits" data-credits>Credits &amp; licence</a><button class="btn gold" data-ok>Done</button></div>`, (s, close) => {
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn line" href="#credits" data-credits>Credits &amp; licence</a><a class="btn line" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a></span><button class="btn gold" data-ok>Done</button></div>`, (s, close) => {
     $("[data-contact]", s).onclick = () => { close(); reportDialog(); };
     s.querySelectorAll("[data-credits]").forEach(a => a.onclick = () => close());
     syncWire(s);
@@ -3924,7 +3940,7 @@ function syncNP(full) {
 const REPORT_KINDS = [["translation", "Translation"], ["spelling", "Spelling of a Hebrew word"], ["typo", "Typo or grammar"],
   ["citation", "Citation link"], ["hebrew", "Hebrew text"], ["audio", "Audio or voice"], ["other", "Something else"]];
 const REPORT_BASE = window.PEARLS_REPORT_BASE != null ? window.PEARLS_REPORT_BASE
-  : /(^|\.)pearls\.pages\.dev$/.test(location.hostname) ? "" : store.get("syncBase", "https://pearls.pages.dev");
+  : PEARLS_WEB_HOST.test(location.hostname) ? "" : store.get("syncBase", "https://pearls.pages.dev");
 const reportShell = () => window.PEARLS_SHELL || (window.PearlsNative ? "android" : "web");
 let repSel = null;   // the last words selected in the chapter: {id, sec, text, he, at}
 function reportText(t, he) {
@@ -4391,5 +4407,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync };   // handy for debugging
+window.PEARLS = { printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync };   // handy for debugging
 })();
