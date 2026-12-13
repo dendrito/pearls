@@ -58,7 +58,7 @@
   function wrap(el) {
     if (el.dataset.ilw) return; el.dataset.ilw = 1;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
-    while (w.nextNode()) { const n = w.currentNode; if (/[א-ת]/.test(n.nodeValue) && !n.parentElement.closest(".il-w,.il-note,script,style,sup")) nodes.push(n); }
+    while (w.nextNode()) { const n = w.currentNode; if (/[א-ת]/.test(n.nodeValue) && !n.parentElement.closest(".il-w,.il-note,script,style,sup,button")) nodes.push(n); }
     for (const n of nodes) {
       const frag = document.createDocumentFragment(), s = n.nodeValue; let last = 0, m;
       WORD.lastIndex = 0;
