@@ -1025,3 +1025,25 @@ a.btn,a.btn:hover{text-decoration:none}
 .homefold .hf-s{grid-column:1;font-size:14px;color:var(--mist);margin-top:2px}
 .homefold .hf-in{padding:6px 0 24px;animation:none}
 @media (prefers-reduced-motion:reduce){.homefold>summary::after{transition:none}}
+
+/* Home's language: a globe in the header that lets the flags out underneath it */
+.top .langtop{width:auto;min-width:40px;padding:0 11px 0 9px;border-radius:20px;display:flex;align-items:center;gap:5px;font-size:13px;letter-spacing:.02em}
+.top .langtop[hidden],.top .act[hidden]{display:none}
+.top .langtop{margin-left:auto!important}
+.top .langtop b{font-weight:700;white-space:nowrap}
+.top .langtop[aria-expanded="true"]{color:var(--gold-2)}
+.flagpop{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 64px);right:max(12px,env(safe-area-inset-right,0px));width:min(300px,calc(100vw - 24px));padding:14px 12px 10px;border-radius:20px;background:var(--ink-2);border:1px solid var(--line);transform-origin:calc(100% - 70px) 0;animation:fp-in .18s ease both}
+.flagpop.out{animation:fp-in .2s ease reverse both}
+.fp-flags{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px}
+.fp-f{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;border-radius:14px;font-size:13px;color:var(--mist);min-height:44px;
+  animation:fp-flag .42s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i) * 45ms)}
+.flagpop.out .fp-f{animation:fp-flag .2s ease reverse both;animation-delay:calc((5 - var(--i)) * 20ms)}
+.fp-f svg{display:block;border-radius:50%;outline:2px solid transparent;outline-offset:2px;transition:outline-color .15s}
+.fp-f.on{color:var(--paper,currentColor);font-weight:700}
+.fp-f.on svg{outline-color:var(--gold-2)}
+.fp-f:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+.fp-set{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:10px 6px 4px;border-top:1px solid var(--line);font-size:14px;color:var(--mist);min-height:44px}
+@keyframes fp-in{from{opacity:0;transform:scale(.92) translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes fp-flag{0%{opacity:0;transform:translate(calc((2 - var(--i) % 3) * 30px),-46px) scale(.3) rotate(-25deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.flagpop,.flagpop.out,.fp-f,.flagpop.out .fp-f{animation:none}}
+@media (max-width:420px){.top .langtop{padding:0;width:40px;justify-content:center}.top .langtop b{display:none}}

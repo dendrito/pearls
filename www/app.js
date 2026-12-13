@@ -1654,17 +1654,55 @@ const volCard = (v, k) => { if (!KIND[k]) k = null;   // also called as .map(vol
 /* ---------- views ---------- */
 const view = $("#view"), topTitle = $("#topTitle"), backBtn = $("#backBtn"), brand = $("#brand");
 function setTop(title) {
+  langBtnSync(false);
   const isRoot = !title; brand.hidden = !isRoot; topTitle.hidden = isRoot; backBtn.hidden = isRoot; topTitle.textContent = title || "";
 }
 function setTab(name) { document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name)); }
 
-/* Home: the reading and listening language as its own control, one tap, with Settings beside it for everything else */
-function homeLang() {
-  const r = state.prefs.read || "en", pr = pairRow([["en", "English"]].concat(Object.entries(XL.langs).map(([l, x]) => [l, x.name])));
+/* Home: the reading and listening language is one small globe button in the header (Home only). Tapping it lets the flags
+   out underneath it, one per language; Settings sits at the end of the row. Nothing else on Home carries a language strip. */
+const homeLang = () => "";
+const FLAG_BODY = {
+  he: `<rect width="44" height="44" fill="#fff"/><rect y="7" width="44" height="5" fill="#0038b8"/><rect y="32" width="44" height="5" fill="#0038b8"/><g fill="none" stroke="#0038b8" stroke-width="1.8" stroke-linejoin="round"><path d="M22 14.5l6.5 11.2h-13z"/><path d="M22 29.5l-6.5-11.2h13z"/></g>`,
+  en: `<rect width="44" height="44" fill="#1f3a7a"/><path d="M0 0l44 44M44 0L0 44" stroke="#fff" stroke-width="8"/><path d="M0 0l44 44M44 0L0 44" stroke="#c8102e" stroke-width="3"/><path d="M22 0v44M0 22h44" stroke="#fff" stroke-width="12"/><path d="M22 0v44M0 22h44" stroke="#c8102e" stroke-width="7"/>`,
+  es: `<rect width="44" height="44" fill="#c60b1e"/><rect y="11" width="44" height="22" fill="#ffc400"/>`,
+  pt: `<rect width="44" height="44" fill="#009c3b"/><path d="M22 6L40 22 22 38 4 22z" fill="#ffdf00"/><circle cx="22" cy="22" r="8" fill="#002776"/>`,
+  fr: `<rect width="44" height="44" fill="#fff"/><rect width="15" height="44" fill="#0055a4"/><rect x="29" width="15" height="44" fill="#ef4135"/>`
+};
+function flagSvg(v) {
+  const body = v === "both" ? `<g clip-path="url(#fcb)">${FLAG_BODY[pairLang() === "he" ? "en" : pairLang()] || FLAG_BODY.en}</g><g clip-path="url(#fch)">${FLAG_BODY.he}</g><path d="M30 0L14 44" stroke="var(--ink,#111)" stroke-width="2"/>`
+    : FLAG_BODY[v] || `<rect width="44" height="44" fill="#5b6177"/><text x="22" y="27" text-anchor="middle" font-size="14" fill="#fff" font-family="sans-serif">${esc(v.toUpperCase())}</text>`;
+  return `<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><defs><clipPath id="fc${v}"><circle cx="22" cy="22" r="21"/></clipPath><clipPath id="fcb"><path d="M0 0H30L14 44H0z"/></clipPath><clipPath id="fch"><path d="M30 0H44V44H14z"/></clipPath></defs><g clip-path="url(#fc${v})">${body}</g><circle cx="22" cy="22" r="21" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/></svg>`;
+}
+function langBtnSync(show) {
+  const b = document.getElementById("langBtn"); if (!b) return;
+  b.hidden = !show; const l = b.querySelector("b");
+  const aa = document.querySelector('.top [data-act="spelling"]'); if (aa) aa.hidden = show;   // on Home, Settings is at the end of the flags if (l) l.textContent = langShort();
+  b.setAttribute("aria-label", `Language: ${READ_LABEL[state.prefs.read || "en"] || (XL.langs[state.prefs.read] || {}).name || "English"}. Change`);
+  if (!show) flagsClose(true);
+}
+function flagsClose(now) {
+  const pop = document.querySelector(".flagpop"), b = document.getElementById("langBtn");
+  if (b) b.setAttribute("aria-expanded", "false");
+  if (!pop) return;
+  document.removeEventListener("keydown", flagsKey, true); document.removeEventListener("pointerdown", flagsAway, true);
+  if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) { pop.remove(); return; }
+  pop.classList.add("out"); setTimeout(() => pop.remove(), 260);
+}
+const flagsKey = e => { if (e.key === "Escape") { flagsClose(); const b = document.getElementById("langBtn"); if (b) b.focus(); } };
+const flagsAway = e => { if (!e.target.closest(".flagpop, #langBtn")) flagsClose(); };
+function flagsOpen() {
+  if (document.querySelector(".flagpop:not(.out)")) { flagsClose(); return; }
+  document.querySelectorAll(".flagpop").forEach(x => x.remove());
+  const r = state.prefs.read || "en", btn = document.getElementById("langBtn"); if (!btn) return;
   const opts = [["en", "English"], ["he", "עברית"], ["both", "Both"]].concat(Object.entries(XL.langs).map(([l, x]) => [l, x.name]));
-  return `<div class="homelang"><div class="seg" role="radiogroup" aria-label="Reading and listening language">
-    ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v ? "on" : ""}" data-act="setread" data-v="${v}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
-    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>${pr ? `<div class="homepair" data-pairrow ${isPaired() ? "" : "hidden"}>${pr}</div>` : ""}`;
+  const pop = document.createElement("div"); pop.className = "flagpop"; pop.setAttribute("role", "radiogroup"); pop.setAttribute("aria-label", "Reading and listening language");
+  pop.innerHTML = `<div class="fp-flags">${opts.map(([v, l], i) => `<button role="radio" aria-checked="${r === v}" class="fp-f${r === v ? " on" : ""}" style="--i:${i}" data-act="flagpick" data-v="${v}"${v === "he" || isXl(v) ? ` lang="${v}"` : ""}>${flagSvg(v)}<span>${esc(l)}</span></button>`).join("")}</div>
+    <button class="fp-set" data-act="flagset"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings: spelling, voice, text size</button>`;
+  document.body.appendChild(pop);
+  btn.setAttribute("aria-expanded", "true");
+  document.addEventListener("keydown", flagsKey, true); document.addEventListener("pointerdown", flagsAway, true);
+  const f = pop.querySelector(".fp-f.on") || pop.querySelector(".fp-f"); if (f) f.focus({ preventScroll: true });
 }
 /* ---------- Home's "Hey Pearl!" card: a saying from Peninei Halakha, one per app open (sayings.js) ----------
    Every text is copied word for word from a section Pearls carries, in the reading language where we have it (Español,
@@ -1704,6 +1742,7 @@ function sayingCard() {
 function vHome() {
   setTop(null); setTab("home");
   if (!state.interests) return vOnboard();
+  langBtnSync(true);
   const recs = recommend(10), hero = recs[0];
   const resumeList = Object.entries(state.plays).filter(([id, p]) => BYID[id] && !p.done && (p.part || p.pos > 30)).sort((a, b) => b[1].last - a[1].last).slice(0, 6).map(([id]) => BYID[id]);
   const readHere = state.where && BYID[state.where.id] && !state.read[state.where.id] && state.where.sec > 1 ? BYID[state.where.id] : null;
@@ -3015,7 +3054,7 @@ function setLang(v, pair) {   // pair: the language to put beside the Hebrew in 
   const m = location.hash.match(/^#ch-(\d\d-\d\d)/), rt = m && BYID[m[1]], r = $("#reader");
   if (r && rt) applyReadLang(rt, r);
   document.querySelectorAll(".langpill b").forEach(x => { x.textContent = langPillName(); });
-  document.querySelectorAll(".langfab b").forEach(x => { x.textContent = langShort(); });
+  document.querySelectorAll(".langfab b, .langtop b").forEach(x => { x.textContent = langShort(); });
   document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); });
   document.querySelectorAll('[data-act="playch"] .plang').forEach(pl => { const x = BYID[pl.parentNode.dataset.id]; if (x) pl.textContent = ` · ${LANG_NAME[listenLang(x)]}`; });
   const t = cur();
@@ -4216,6 +4255,9 @@ document.addEventListener("click", e => {
     case "trackmenu": trackMenu(id); break;
     case "spelling": settingsDialog(); break;
     case "setread": setLang(b.dataset.v); break;
+    case "langpop": flagsOpen(); break;
+    case "flagpick": setLang(b.dataset.v); langBtnSync(true); flagsClose(); { const lb = document.getElementById("langBtn"); if (lb) lb.focus({ preventScroll: true }); } break;
+    case "flagset": flagsClose(true); settingsDialog(); break;
     case "iltog": ilToggle(b.dataset.k); break;
     case "ilopen": state.prefs.ilTr = state.prefs.ilGl = true; save.prefs(); location.hash = `#ch-${id}`; break;
     case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
