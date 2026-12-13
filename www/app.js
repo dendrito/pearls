@@ -1333,6 +1333,32 @@ audio.addEventListener("timeupdate", () => {
   if (P.sleepAt && now >= P.sleepAt) { P.sleepAt = null; audio.pause(); toast("Sleep timer: paused"); }
   updateProgress();
 });
+/* Follow along for Har Bracha's own English recordings: where a chapter has word timings (www/align/BB-CC.js, made by
+   tools/align/align_ph.py with a free, local forced aligner), the sentence being read is marked as it is for the AI
+   voice. Elsewhere the recording shows only the section playing. */
+const ALIGN = {}; let alignIdx = null;
+window.PEARLS_ALIGN_LOAD = (id, d) => { ALIGN[id] = d; };
+function alignWant(id) {
+  if (ALIGN[id] || ALIGN[id] === 0) return;
+  const go = () => { if (!alignIdx || !alignIdx.includes(id)) return; ALIGN[id] = 0; const s = document.createElement("script"); s.src = `align/${id}.js`; s.onerror = () => delete ALIGN[id]; document.head.appendChild(s); };
+  if (alignIdx) return go();
+  if (alignIdx === false) return;
+  alignIdx = false; const s = document.createElement("script"); s.src = "align/index.js";
+  s.onload = () => { alignIdx = window.PEARLS_ALIGNED || []; go(); }; s.onerror = () => { alignIdx = []; }; document.head.appendChild(s);
+}
+function alignAt(id, sec, time) {   // [paragraph, fraction of its words said] at this time, or null
+  const d = ALIGN[id] && ALIGN[id][sec]; if (!d) return null;
+  const cs = time * 100; let hit = null;
+  for (const [p, ts] of d) { if (ts[0] <= cs + 30) hit = [p, ts]; else break; }
+  if (!hit) return null;
+  const [p, ts] = hit; let k = 0; while (k < ts.length - 1 && ts[k + 1] <= cs + 30) k++;
+  return [p, (k + .5) / ts.length];
+}
+audio.addEventListener("timeupdate", () => {
+  const t = cur(); if (!t || audio.speaking || P.lang !== "en" || followMode() === "off") return;
+  alignWant(t.id);
+  const a = alignAt(t.id, P.part + 1, audio.currentTime); if (a) paintSpokenPara(a[0], a[1]);
+});
 audio.addEventListener("play", () => { if (cur()) { const p = state.plays[cur().id]; if (p) p._t = Date.now(); } renderMini(); refreshPlaying(); syncNP(); pushMedia(); });
 audio.addEventListener("pause", () => { renderMini(); refreshPlaying(); syncNP(); save.plays(); pushMedia(); });
 /* Headphones (Android app). The shell calls PEARLS_MEDIA("noisy") when the audio output is about to switch to the
