@@ -651,10 +651,19 @@ const Speaker = (() => {
     const done = () => { if (Date.now() - began < 150 && secs[i] > 1) { if (++fast >= 2) { paused = true; clearInterval(timer); stopSpeech(); emit("error"); return; } } else fast = 0; i++; speak(); };
     u.onend = () => { if (utt !== u || paused) return; done(); };
     u.onerror = e => { if (utt !== u || paused) return; if (e.error === "interrupted" || e.error === "canceled") return; done(); };
-    utt = u; began = Date.now(); paintSpoken();
+    u.onboundary = e => { if (utt === u && e.charIndex > 0) { said = e.charIndex; paintSpoken(); } };
+    utt = u; began = Date.now(); said = 0; paintSpoken();
     speechSynthesis.speak(u);
   }
-  function paintSpoken() { if (typeof paintSpokenPara === "function") paintSpokenPara(chunks[i] ? chunks[i].p : null); }
+  let said = 0;   // letters of chunk i already said, from the engine's boundary events (where it sends them)
+  const wc = s => (s.match(/[\p{L}\p{N}]+/gu) || []).length;
+  function frac() {   // how far through its paragraph the voice is, by words: boundary events where the engine sends them, else time
+    const c = chunks[i]; if (!c) return 0;
+    let before = 0, all = 0; chunks.forEach((x, k) => { if (x.p !== c.p) return; const w = wc(x.s); all += w; if (k < i) before += w; });
+    const w = wc(c.s), into = said ? wc(c.s.slice(0, said)) : paused || !utt ? 0 : w * Math.min(1, (Date.now() - began) / 1000 * rate / (secs[i] || 1));
+    return all ? Math.min(1, (before + into) / all) : 0;
+  }
+  function paintSpoken() { if (typeof paintSpokenPara === "function") paintSpokenPara(chunks[i] ? chunks[i].p : null, frac()); }
   async function load(v) {
     const my = ++job; src = v; ready = false; chunks = []; secs = []; total = 0; i = 0;
     const [, id, part] = v.split(":"), t = BYID[id];
@@ -674,7 +683,7 @@ const Speaker = (() => {
     if (!canSpeak()) return Promise.reject(new Error("no speech"));
     if (!ready) { want = true; return Promise.resolve(); }
     if (!paused) return Promise.resolve();
-    paused = false; fast = 0; speak(); clearInterval(timer); timer = setInterval(() => emit("timeupdate"), 500); emit("play");
+    paused = false; fast = 0; speak(); clearInterval(timer); timer = setInterval(() => { emit("timeupdate"); paintSpoken(); }, 400); emit("play");
     return Promise.resolve();
   }
   function pause() { want = false; if (paused) return; paused = true; clearInterval(timer); stopSpeech(); emit("pause"); }
@@ -1028,7 +1037,14 @@ const Neural = (() => {
     rate = 1, made = 1, job = 0, turn = 0, live = false, timer = null, cache = new Map(), cur = 0, next = null;   // next: {i, r} loaded in the other player
   const el = () => neuralEls[cur], other = () => neuralEls[1 - cur];
   const startOf = k => secs.slice(0, k).reduce((a, b) => a + b, 0);
-  const paint = () => { if (typeof paintSpokenPara === "function") paintSpokenPara(paraOf[idx] ?? null); };
+  const wc = s => (s.match(/[\p{L}\p{N}]+/gu) || []).length;
+  function frac() {   // how far through its paragraph the voice is, by words, from the piece's own clock
+    const p = paraOf[idx]; let before = 0, all = 0;
+    parts.forEach((x, k) => { if (paraOf[k] !== p) return; const w = wc(x); all += w; if (k < idx) before += w; });
+    const e = el(), d = live && e.duration > 0 && isFinite(e.duration) ? e.duration : 0, into = d ? wc(parts[idx] || "") * Math.min(1, e.currentTime / d) : 0;
+    return all ? Math.min(1, (before + into) / all) : 0;
+  }
+  const paint = () => { if (typeof paintSpokenPara === "function") paintSpokenPara(paraOf[idx] ?? null, frac()); };
   function clear() { for (const p of cache.values()) p.then(r => URL.revokeObjectURL(r.url), () => {}); cache = new Map(); next = null; }
   function gen(i) {
     if (!cache.has(i)) {
@@ -1104,7 +1120,7 @@ const Neural = (() => {
     if (!paused) return Promise.resolve();
     paused = false;
     if (live && el().src && !el().ended) el().play().catch(() => {}); else { unlock(); playAt(idx); }
-    clearInterval(timer); timer = setInterval(() => emit("timeupdate"), 500); emit("play");
+    clearInterval(timer); timer = setInterval(() => { emit("timeupdate"); paint(); }, 400); emit("play");
     return Promise.resolve();
   }
   function pause() { want = false; if (paused) return; paused = true; clearInterval(timer); el().pause(); emit("pause"); }
@@ -3256,20 +3272,71 @@ function voiceDialog() {
   dialog(`<h3>AI voice</h3><p class="note">Chapters with no English recording are read aloud by an AI voice. Pick one; ▶ plays a sample.</p>${voiceField()}
     <div style="display:flex;justify-content:flex-end"><button class="btn gold" data-x>Done</button></div>`, (s, close) => { wireVoiceField(s); $("[data-x]", s).onclick = close; });
 }
-/* while the AI voice reads, mark the paragraph it is on (chapter view of the chapter playing) */
-function paintSpokenPara(p) {
-  document.querySelectorAll(".reader .spoken, .nptext .spoken").forEach(e => e.classList.remove("spoken"));
+/* Follow along (Settings → Follow along; prefs.follow): while the AI voice reads, mark what it is saying, in the
+   chapter view of the chapter playing and in Now Playing's text. Off by default; Sentence marks the sentence (a flat
+   band, drawn with the CSS Custom Highlight API so the text itself is never rewrapped), Paragraph outlines the
+   paragraph. The engines report the paragraph and how far through it they are, by words; the sentence is found by
+   counting words through the paragraph's own sentences, so citations the voice skips don't shift it. */
+const FOLLOW = [["off", "Off"], ["sentence", "Sentence"], ["para", "Paragraph"]];
+const followMode = () => FOLLOW.some(([v]) => v === state.prefs.follow) ? state.prefs.follow : "off";
+const canBand = () => !!(window.CSS && CSS.highlights && window.Highlight);
+let spokenAt = { p: null, f: 0, key: "", els: [] };
+function sentenceRanges(el) {   // the sentences of one paragraph as DOM Ranges, each with its count of spoken words
+  const nodes = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("sup, .fn, .footnotes") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  let text = ""; for (let n; (n = tw.nextNode());) { nodes.push([n, text.length]); text += n.data; }
+  const blank = m => " ".repeat(m.length);   // what the voice leaves out, blanked in place so offsets stay true
+  const masked = text.replace(/\([^()]*\d[^()]*\)/g, blank).replace(/\[[^\]]*\]/g, blank);
+  const at = off => { let k = nodes.length - 1; while (k > 0 && nodes[k][1] > off) k--; return [nodes[k][0], Math.min(off - nodes[k][1], nodes[k][0].data.length)]; };
+  const out = []; let start = 0;
+  const cut = end => {
+    const seg = masked.slice(start, end), w = (seg.match(/[\p{L}\p{N}]+/gu) || []).filter(x => !/[֐-׿]/.test(x)).length;
+    let s0 = start, e0 = end; while (s0 < e0 && /\s/.test(text[s0])) s0++; while (e0 > s0 && /\s/.test(text[e0 - 1])) e0--;
+    if (w && e0 > s0) { const r = document.createRange(); r.setStart(...at(s0)); r.setEnd(...at(e0)); out.push({ r, w }); }
+    else if (out.length && e0 > s0) out[out.length - 1].r.setEnd(...at(e0));
+    start = end;
+  };
+  if (!nodes.length) return out;
+  for (const m of masked.matchAll(/[.!?…]+["”’)\]]*\s+(?=["“‘'(\p{Lu}\d])/gu)) cut(m.index + m[0].length);
+  cut(text.length);
+  return out;
+}
+function bandAt(el, f) {   // the range of the sentence f of the way through el, by words
+  const ss = sentenceRanges(el); if (!ss.length) return null;
+  const all = ss.reduce((a, x) => a + x.w, 0); let acc = 0;
+  for (let k = 0; k < ss.length; k++) { acc += ss[k].w; if (f * all < acc || k === ss.length - 1) return { r: ss[k].r, k }; }
+}
+function keepInView(box, rc, prevVisible) {   // scroll only when what is said has left the view, and never yank a reader who scrolled away
+  if (!prevVisible) return;
+  if (box) { const br = box.getBoundingClientRect(); if (rc.top < br.top || rc.bottom > br.bottom) box.scrollBy({ top: rc.top - br.top - br.height / 3, behavior: "smooth" }); return; }
+  if (rc.top > innerHeight * .78 || rc.bottom < 80) scrollBy({ top: rc.top - innerHeight * .35, behavior: "smooth" });
+}
+function paintSpokenPara(p, f) {
   const npb = $("#npText"); if (npb) npb.dataset.p = p == null ? "" : p;
-  const t = cur(); if (p == null || p === "" || +p < 0 || !t) return; p = +p;
-  const nb = npb && npb.querySelector(".en-body");
-  if (nb) { const ttl = nb.querySelector(":scope > h3"), ls = [...nb.querySelectorAll("p, li, h2, h3, h4")].filter(b => b !== ttl), e = ls[p]; if (e) { e.classList.add("spoken"); const br = npb.getBoundingClientRect(), er = e.getBoundingClientRect(); if (er.top < br.top || er.bottom > br.bottom) npb.scrollTop += er.top - br.top - 40; } }
-  if (location.hash !== `#ch-${t.id}`) return;
-  const sec = $(`#sec-${P.part + 1}`); if (!sec) return;
-  const body = sec.querySelector(".en-body, .ai-sec"); if (!body) return;
-  const blocks = body.querySelectorAll("p, li, h2, h3, h4"), title = body.querySelector(":scope > h3"), list = [...blocks].filter(b => b !== title && !b.closest(".sectools"));
-  const el = list[p]; if (!el) return;
-  el.classList.add("spoken");
-  const rc = el.getBoundingClientRect(); if (rc.top > innerHeight * .8 || rc.bottom < 80) { const prev = list[p - 1]; const pr = prev && prev.getBoundingClientRect(); if (!prev || (pr.bottom > 0 && pr.top < innerHeight)) el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  if (f == null) f = spokenAt.p === p ? spokenAt.f : 0;
+  const t = cur(), mode = followMode();
+  const blocksIn = body => { const title = body.querySelector(":scope > h3"); return [...body.querySelectorAll("p, li, h2, h3, h4")].filter(b => b !== title && !b.closest(".sectools")); };
+  const targets = [];   // [paragraph element, scroll box or null]
+  if (p != null && p !== "" && +p >= 0 && t && mode !== "off") {
+    const nb = npb && npb.querySelector(".en-body"); if (nb) { const e = blocksIn(nb)[+p]; if (e) targets.push([e, npb]); }
+    if (location.hash === `#ch-${t.id}`) { const body = $(`#sec-${P.part + 1} .en-body, #sec-${P.part + 1} .ai-sec`); const e = body && blocksIn(body)[+p]; if (e) targets.push([e, null]); }
+  }
+  const band = mode === "sentence" && canBand(), marks = targets.map(([e, box]) => ({ e, box, b: band ? bandAt(e, f) : null }));
+  const key = `${mode}|${p}|${marks.map(m => m.b ? m.b.k : "").join(",")}`;
+  spokenAt.p = p; spokenAt.f = f;
+  if (key === spokenAt.key && marks.length === spokenAt.els.length && marks.every((m, i) => m.e === spokenAt.els[i] && m.e.isConnected)) return;
+  const was = spokenAt.els; spokenAt.key = key; spokenAt.els = marks.map(m => m.e);
+  document.querySelectorAll(".reader .spoken, .nptext .spoken").forEach(e => e.classList.remove("spoken"));
+  if (canBand()) CSS.highlights.delete("pearls-said");
+  if (!marks.length) return;
+  if (band) CSS.highlights.set("pearls-said", new Highlight(...marks.filter(m => m.b).map(m => m.b.r)));
+  for (const m of marks) {
+    if (!m.b) m.e.classList.add("spoken");
+    const rc = m.b ? m.b.r.getBoundingClientRect() : m.e.getBoundingClientRect();
+    /* follow only a reader who was following: the previous mark (or this paragraph's start) still in view */
+    const prev = was.find(x => x.isConnected && (m.box ? m.box.contains(x) : !npb || !npb.contains(x)));
+    const pr = (prev || m.e).getBoundingClientRect(), vb = m.box ? m.box.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+    keepInView(m.box, rc, !prev || (pr.bottom > vb.top && pr.top < vb.bottom));
+  }
 }
 /* language picker: one segmented control on the chapter page and in the player */
 function langBar(t) {
@@ -3736,6 +3803,8 @@ function settingsDialog() {
       <div data-pairset ${isPaired() ? "" : "hidden"} style="margin-top:10px"><label>Hebrew with (Both and Side by side)</label><div class="chips">${[["en", "English"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${pairLang() === v ? "on" : ""}" data-pair="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
       <span class="note">One choice for both: English reads the translation and plays Har Bracha's English recording where there is one, and the AI voice everywhere else. Hebrew reads Rav Melamed's original and plays the Hebrew recording. Both shows the Hebrew under each section of the language you pick beside it (English unless you choose Español, Português or Français), and listens in English.${Object.keys(XL.langs).map(l => ` ${XL.langs[l].name} reads Yeshivat Har Bracha's own translation where it has one, else an AI translation from the Hebrew where a chapter has one, and English where it doesn't yet; listening stays as for English.`).join("")} ${NATIVE ? `A chapter's Hebrew text stays on the ${DEVICE} once it has loaded.` : ""}</span></div>
     ${voiceField()}
+    <div class="field"><label>Follow along</label><div class="chips">${FOLLOW.map(([v, l]) => `<button class="chip ${followMode() === v ? "on" : ""}" data-follow="${v}" aria-pressed="${followMode() === v}">${l}</button>`).join("")}</div>
+      <span class="note">While the AI voice reads, mark the sentence or the paragraph it is saying, and keep it in view. Har Bracha's recordings show the section playing.</span></div>
     <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
     <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
@@ -3758,6 +3827,9 @@ function settingsDialog() {
     s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => { setLang(b.dataset.read); s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => setLang(langPref(), b.dataset.pair));
     wireVoiceField(s);
+    s.querySelectorAll("[data-follow]").forEach(b => b.onclick = () => { state.prefs.follow = b.dataset.follow; save.prefs(); spokenAt.key = "";
+      s.querySelectorAll("[data-follow]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      paintSpokenPara(spokenAt.p, spokenAt.f); });
     s.querySelectorAll("[data-size]").forEach(b => b.onclick = () => { state.prefs.size = +b.dataset.size; save.prefs(); applyPrefs(); s.querySelectorAll("[data-size]").forEach(x => x.classList.toggle("on", x === b)); });
     $("[data-unplug]", s).onclick = () => { state.prefs.unplugPause = state.prefs.unplugPause === false; save.prefs();
       $("[data-unplug] .radio", s).classList.toggle("on", state.prefs.unplugPause); toast(state.prefs.unplugPause ? "Pauses when headphones disconnect" : "Keeps playing when headphones disconnect"); };
@@ -4489,5 +4561,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync };   // handy for debugging
+window.PEARLS = { printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges };   // handy for debugging
 })();
