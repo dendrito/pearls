@@ -118,7 +118,7 @@ try:
       banner = pg.eval_on_selector("#reader .aibanner", "e => e.textContent")
       check("labelled official, not AI", "Official translation" in banner and "Har Bracha" in banner and "AI" not in banner and "Claude" not in banner)
       check("no section marked AI, site numbers dropped", pg.evaluate("[...document.querySelectorAll('.ai-sec[lang=es] h3')].every(h => !h.querySelector('.aitag'))")
-            and pg.eval_on_selector('.ai-sec[lang="es"] h3', "e => e.textContent").strip() == "Sección oficial 1")
+            and pg.eval_on_selector('.ai-sec[lang="es"] h3', "e => { const c = e.cloneNode(true); c.querySelectorAll('.secmin').forEach(x => x.remove()); return c.textContent; }").strip() == "Sección oficial 1")
       head = pg.eval_on_selector(".chhead .aiflag", "e => e.textContent")
       foot = pg.eval_on_selector("#reader > p.foot", "e => e.textContent")
       check("chapter header and credit say Har Bracha's translation", "Official translation" in head and "Yeshivat Har Bracha" in foot and "CC BY 4.0" in foot and "AI" not in foot)

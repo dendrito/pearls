@@ -24,14 +24,15 @@ const state = {
   lists: Object.assign({ review: [], later: [] }, store.get("lists", {})),   // review: [{id, at, due, step}], later: [{id, part, pos, at}]
   prefs: Object.assign({ size: 1, hc: false, tint: false, skin: "nightpearl", read: "en", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
   speedBy: store.get("speedBy", {}),
-  where: store.get("where", null)         // {id, sec, at}: the section you were reading last
+  where: store.get("where", null),        // {id, sec, at}: the section you were reading last
+  pearls: store.get("pearls", {})         // "id:sec" -> {at, how: "read"|"heard", s: a sentence of the section, k: "o"|"a"}: kept on this device only
 };
 const save = {
   plays: () => store.set("plays", Object.fromEntries(Object.entries(state.plays).map(([k, v]) => { const o = { ...v }; delete o._t; return [k, o]; }))), likes: () => store.set("likes", [...state.likes]),
   skips: () => store.set("skips", state.skips), mine: () => store.set("mine", state.mine),
   interests: () => store.set("interests", state.interests), measured: () => store.set("measured", state.measured),
   read: () => store.set("read", state.read), days: () => store.set("days", state.days), saved: () => store.set("saved", state.saved),
-  plan: () => store.set("plan", state.plan), prefs: () => store.set("prefs", state.prefs), lists: () => store.set("lists", state.lists)
+  plan: () => store.set("plan", state.plan), pearls: () => store.set("pearls", state.pearls), prefs: () => store.set("prefs", state.prefs), lists: () => store.set("lists", state.lists)
 };
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function logDay(minutes, chId) {
@@ -1325,6 +1326,7 @@ function pushMedia() {                         // tell Android what's playing, s
 }
 audio.addEventListener("ended", () => {
   const t = cur(); if (!t) return;
+  keepPearl(t, P.part + 1, "heard");
   if (P.sleepEnd && P.part >= nSections(t) - 1) { P.sleepEnd = false; toast("Sleep timer: stopped after the chapter"); return; }
   if (P.sleepSec) { P.sleepSec = false; if (P.part < nSections(t) - 1) { P.part++; load(false); } toast("Sleep timer: stopped after the section"); return; }
   if (playMode() === "repeatSec") { audio.currentTime = 0; audio.play().catch(() => {}); return; }
@@ -2034,15 +2036,21 @@ function fmDial(live) {   // a flat tuning strip: ticks, and the needle on the s
   const ticks = Array.from({ length: 41 }, (_, i) => `<i style="--h:${i % 5 ? 30 : 60}%"></i>`).join("");
   return `<div class="fm-dial${live ? " live" : ""}" aria-hidden="true"><div class="fm-ticks">${ticks}</div><b class="fm-needle"></b><span class="fm-nums"><span>88</span><span>94</span><span>100</span><span>106</span></span></div>`;
 }
+/* The spectrum is one tap to show and one tap to hide, right where it plays (and still the Spectrum pill in Now Playing). */
+function specBlock(cls) {
+  return state.prefs.spectrum
+    ? `<button class="spec-tap" data-act="spectrum" aria-pressed="true" aria-label="Hide the sound"><canvas class="spec ${cls}" aria-hidden="true"></canvas><span class="spec-hint">Tap to hide</span></button>${cls === "np-spec" ? `<span class="spec-note" hidden></span>` : ""}`
+    : `<button class="spec-show" data-act="spectrum" aria-pressed="false">${I.wave}Show the sound</button>`;
+}
 function radioCard() {
   const live = onAir(), t = live ? cur() : null, playing = live && !audio.paused;
   let body;
   if (live) {
     const nx = upcoming(2).filter(i => i !== t.id).map(i => BYID[i]).filter(Boolean)[0];
-    body = `<div class="fm-now"><span class="fm-air${playing ? " on" : ""}">${playing ? "On air" : "Paused"}</span>
+    body = `<div class="fm-now"><button class="iconbtn fm-wave ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}" aria-label="${state.prefs.spectrum ? "Hide" : "Show"} the sound" title="${state.prefs.spectrum ? "Hide" : "Show"} the sound">${I.wave}</button><span class="fm-air${playing ? " on" : ""}">${playing ? "On air" : "Paused"}</span>
         <b class="fm-title">${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.title))} · chapter ${t.n} · section ${P.part + 1}</span>
         ${nx ? `<span class="note fm-next">Next: ${esc(R(nx.title))}</span>` : ""}</div>
-      ${state.prefs.spectrum ? `<canvas class="spec fm-spec" aria-hidden="true"></canvas>` : ""}
+      ${state.prefs.spectrum ? `<button class="spec-tap" data-act="spectrum" aria-pressed="true" aria-label="Hide the sound"><canvas class="spec fm-spec" aria-hidden="true"></canvas></button>` : ""}
       <div class="row fm-btns"><button class="fm-play" data-act="toggle" aria-label="${playing ? "Pause" : "Play"}">${playing ? I.pause : I.play}</button>
         <button class="btn line" data-act="next">${I.next}Skip</button><button class="btn line" data-act="np">Now playing</button></div>`;
   } else {
@@ -3836,9 +3844,100 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 var pendingSec = null;
 function jumpPending(t) {
+  decorateSections(t);
   if (!pendingSec || pendingSec.id !== t.id) return;
   const el = document.getElementById(`sec-${pendingSec.sec}`); pendingSec = null;
   if (el) setTimeout(() => el.scrollIntoView(), 50);
+}
+/* Pearls kept. Finishing a section, by reading to its end or hearing it through, keeps a pearl: a sentence of that
+   section, word for word, with its credit. It is the check mark, and the "Read" page lists them by day, so it doubles as
+   history. Kept on this device only (sync is off); nothing is counted against you, there is no streak and no score. */
+const WPM = 230;
+const pearlKey = (id, sec) => `${id}:${sec}`;
+const pearlCount = () => Object.keys(state.pearls).length;
+const PEARL_SVG = on => `<svg class="pearlic ${on ? "on" : ""}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${on ? 9 : 8}"${on ? "" : ` fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 3"`}/>${on ? `<path class="glint" d="M8 9.5a4.5 4.5 0 0 1 3-3" fill="none" stroke-width="1.8" stroke-linecap="round"/>` : ""}</svg>`;
+function secBody(sec) { return sec && sec.querySelector(":scope > .en-body, :scope > .ai-sec"); }
+function pearlSentence(body) {   // the first plain sentence of 60–170 characters, footnote marks left out; else the first one
+  if (!body) return "";
+  const all = [];
+  for (const p of body.querySelectorAll(":scope > p, :scope > ul > li, :scope > ol > li")) {
+    const c = p.cloneNode(true); c.querySelectorAll("sup,.fn,.footnotes,script,style").forEach(e => e.remove());
+    const txt = c.textContent.replace(/\s+/g, " ").trim(); if (!txt) continue;
+    for (const m of txt.split(/(?<=[.!?…]["”’)\]]?)\s+(?=["“‘'(\p{Lu}])/u)) { const x = m.trim(); if (x) all.push(x); }
+  }
+  return all.find(x => x.length >= 60 && x.length <= 170 && !/^\d/.test(x)) || (all[0] && all[0].length <= 220 ? all[0] : "");
+}
+function pearlFor(t, sec) {   // fill in the sentence from the open chapter when the pearl was kept by listening
+  const p = state.pearls[pearlKey(t.id, sec)]; if (!p || p.s) return p;
+  const el = location.hash === `#ch-${t.id}` && document.getElementById(`sec-${sec}`), body = secBody(el);
+  if (body) { p.s = pearlSentence(body); p.k = body.classList.contains("ai-sec") ? "a" : "o"; if (p.s) save.pearls(); }
+  return p;
+}
+function keepPearl(t, sec, how) {
+  if (!t || !sec) return false;
+  const k = pearlKey(t.id, sec); if (state.pearls[k]) return false;
+  state.pearls[k] = { at: Date.now(), how }; pearlFor(t, sec); save.pearls(); logDay(0, null);
+  const el = document.getElementById(`sec-${sec}`);
+  if (el && location.hash === `#ch-${t.id}`) { paintPearl(t, el); const m = el.querySelector(".secpearl"); if (m) { m.classList.add("just"); setTimeout(() => m.classList.remove("just"), 1400); } }
+  if (how === "read") toast(`Pearl kept · section ${sec} of ${nSections(t)}`);
+  return true;
+}
+function paintPearl(t, el) {
+  const sec = +el.id.slice(4), n = nSections(t), p = pearlFor(t, sec), m = el.querySelector(":scope > .secpearl"); if (!m) return;
+  const kind = p && (p.k === "a" || (!p.k && kindOf(t) !== "official")) ? `<span class="aitag sm">AI translation</span>` : "";
+  m.classList.toggle("kept", !!p);
+  m.innerHTML = p
+    ? `<div class="sp-row">${PEARL_SVG(true)}<span><b>Pearl kept</b> · section ${sec} of ${n}${p.how === "heard" ? " · heard" : ""}</span></div>${p.s ? `<blockquote class="sp-q">${esc(p.s)}</blockquote><div class="sp-cite">Peninei Halakha, ${esc(R(t.vol.short || t.vol.title))} ${t.n}:${sec} · Rabbi Eliezer Melamed, Yeshivat Har Bracha ${kind}</div>` : ""}`
+    : `<div class="sp-row">${PEARL_SVG(false)}<span>Section ${sec} of ${n} · read to here to keep its pearl</span></div>`;
+}
+let pearlIO = null;
+function decorateSections(t) {
+  const r = $("#reader"); if (!r) return;
+  if (pearlIO) pearlIO.disconnect();
+  const seen = new Map();   // section -> when its start came into view
+  const need = el => { const body = secBody(el), w = body ? (body.textContent.match(/\S+/g) || []).length : 0; return Math.min(60, Math.max(8, w / WPM * 60 * .3)) * 1000; };
+  const tryKeep = el => {
+    const at = seen.get(el); if (at == null || !el._end) return;
+    const left = need(el) - (Date.now() - at);
+    if (left <= 0) keepPearl(t, +el.id.slice(4), "read");
+    else { clearTimeout(el._pt); el._pt = setTimeout(() => el._end && tryKeep(el), left + 50); }
+  };
+  pearlIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+    const el = e.target.closest("section"); if (!el) return;
+    if (e.target.matches("h3")) { if (e.isIntersecting && !seen.has(el)) seen.set(el, Date.now()); }
+    else { el._end = e.isIntersecting; if (el._end) { if (!seen.has(el)) seen.set(el, Date.now()); tryKeep(el); } }
+  }), { threshold: .6 }) : null;
+  r.querySelectorAll("section[id^='sec-']").forEach(el => {
+    const body = secBody(el), h3 = body && body.querySelector(":scope > h3"); if (!body) return;
+    if (h3 && !h3.querySelector(".secmin")) {
+      const c = body.cloneNode(true); c.querySelectorAll(".footnotes,.fn,sup,h3").forEach(e => e.remove());
+      const min = Math.max(1, Math.round((c.textContent.match(/\S+/g) || []).length / WPM));
+      const l = (body.getAttribute("lang") || "en").slice(0, 2), say = { es: `Unos ${min} min`, pt: `Cerca de ${min} min`, fr: `Environ ${min} min` }[l] || `About ${min} min`;
+      h3.insertAdjacentHTML("beforeend", `<span class="secmin" lang="${say.startsWith("About") ? "en" : l}">${say}</span>`);
+    }
+    if (!el.querySelector(":scope > .secpearl")) el.insertAdjacentHTML("beforeend", `<div class="secpearl" lang="en"></div>`);
+    paintPearl(t, el);
+    if (pearlIO && !state.pearls[pearlKey(t.id, +el.id.slice(4))]) { if (h3) pearlIO.observe(h3); pearlIO.observe(el.querySelector(":scope > .secpearl")); }
+  });
+}
+function vRead() {
+  setTop("Read"); setTab("library");
+  const byDay = new Map();
+  Object.entries(state.pearls).map(([k, p]) => { const i = k.lastIndexOf(":"); return { id: k.slice(0, i), sec: +k.slice(i + 1), ...p }; })
+    .filter(x => BYID[x.id]).sort((a, b) => b.at - a.at)
+    .forEach(x => { const d = dayKey(new Date(x.at)); if (!byDay.has(d)) byDay.set(d, new Map()); const ch = byDay.get(d); if (!ch.has(x.id)) ch.set(x.id, []); ch.get(x.id).push(x); });
+  const today = dayKey(), yday = dayKey(new Date(Date.now() - 864e5));
+  const dayName = d => d === today ? "Today" : d === yday ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const days = [...byDay].map(([d, chs]) => `<section><div class="sec-h"><h2>${dayName(d)}</h2></div>${[...chs].map(([id, xs]) => {
+    const t = BYID[id], n = nSections(t), kept = new Set(Object.keys(state.pearls).filter(k => k.startsWith(id + ":")).map(k => +k.slice(id.length + 1)));
+    return `<div class="panel readch"><button class="readhead" data-go="ch-${id}"><span class="t">${esc(R(t.title))}</span><span class="m">${esc(R(t.vol.short || t.vol.title))} ${t.n} · ${kept.size} of ${n} sections</span></button>
+      <div class="readdots" aria-label="${kept.size} of ${n} sections kept">${Array.from({ length: n }, (_, i) => `<span class="${kept.has(i + 1) ? "on" : ""}"></span>`).join("")}</div>
+      ${xs.sort((a, b) => a.sec - b.sec).map(x => `<button class="readsec" data-act="gosec" data-id="${id}" data-sec="${x.sec}">${PEARL_SVG(true)}<span><span class="t">${x.sec}. ${esc(R(t.sectionTitles[x.sec - 1] || `Section ${x.sec}`))}</span>${x.s ? `<span class="q">“${esc(x.s)}”</span>` : ""}<span class="m">${x.how === "heard" ? "Heard" : "Read"} ${new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></span></button>`).join("")}</div>`;
+  }).join("")}</section>`).join("");
+  view.innerHTML = `<div class="view">
+    <div><h1 class="hello">Read</h1><p class="note" style="margin:6px 0 0">Every section you finish, by reading to its end or hearing it through, keeps a pearl: a sentence of it, in Rabbi Melamed's words. Kept on this device only.</p></div>
+    ${days || `<section class="panel"><p class="note" style="margin:0">Nothing here yet. Read a section to its end and its pearl appears here.</p><div class="row"><button class="btn gold" data-go="books">${I.read}Find something to read</button></div></section>`}
+  </div>`;
 }
 /* Settings → Sync */
 function syncField() {
@@ -3959,6 +4058,7 @@ function vLibrary() {
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><h1 class="hello">Playlists</h1>
       <button class="btn gold" data-act="newpl">${I.plus}New</button></div>
     ${NATIVE ? `<button class="panel progresslink" data-go="downloads"><span><b>Downloads</b><br><span class="note">${dlSummary()}</span></span><span class="dur">›</span></button>` : ""}
+    <button class="panel progresslink" data-go="read"><span><b>Read</b><br><span class="note">${pearlCount() ? `${pearlCount()} pearl${pearlCount() > 1 ? "s" : ""} kept · what you've read, by day` : "Every section you finish keeps a pearl here"}</span></span><span class="dur">›</span></button>
     <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${TRACKS.filter(t => isDone(t.id)).length} chapters done · badges</span></span><span class="dur">›</span></button>
     <section><div class="sec-h"><h2>Your lists</h2></div><div class="list">${["review", "later", "liked"].map(k => { const pl = listPl(k), due = k === "review" ? state.lists.review.filter(r => r.due <= Date.now()).length : 0;
       return `<button class="trk" data-act="playlist" data-id="${k}" style="grid-template-columns:44px 1fr auto"><span class="listic ${k}">${k === "review" ? I.repeat : k === "later" ? I.clock : I.heartOn}</span>
@@ -4161,7 +4261,7 @@ function syncNP(full) {
     const upnext = upcoming(3).filter(i => i !== t.id).map(i => BYID[i]).filter(Boolean), pm = PLAY_MODES.find(x => x[0] === playMode());
     npEl.innerHTML = `<div class="sheet-h"><button class="iconbtn" data-act="npclose" aria-label="Close">${I.down}</button>
         <div class="eyebrow">${P.ctx === "radio" ? "Pearls FM · on air" : P.ctx ? esc(P.ctx) : "Now playing"}</div><button class="iconbtn" data-act="trackmenu" data-id="${t.id}" aria-label="More">${I.more}</button></div>
-      <div class="np"><div class="npstage tint" style="${coverStyle(t.vol)}">${cover(t.vol, "bigart")}${state.prefs.spectrum ? `<canvas class="spec np-spec" aria-hidden="true"></canvas><span class="spec-note" hidden></span>` : ""}</div>
+      <div class="np"><div class="npstage tint" style="${coverStyle(t.vol)}">${cover(t.vol, "bigart")}${specBlock("np-spec")}</div>
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="min-width:0"><div class="tt">${esc(R(t.title))}</div>
           <div class="vv">${esc(R(t.vol.title))} · chapter ${t.n} · <span lang="he" dir="rtl">${esc(t.vol.heb)}</span></div>
           <div class="vv" style="color:var(--gold-2)">Section ${P.part + 1} of ${nSections(t)}${t.sectionTitles[P.part] ? ` · ${esc(R(t.sectionTitles[P.part]))}` : ""}</div>
@@ -4551,6 +4651,7 @@ document.addEventListener("click", e => {
     case "np": openNP(); break;
     case "npclose": history.back(); break;
     case "readalong": readAlong(); break;
+    case "gosec": goSection(b.dataset.id, +b.dataset.sec); break;
     case "retryheb": { const r = $("#reader"), tid = (location.hash.match(/ch-(\d\d-\d\d)/) || [])[1], t = BYID[tid]; if (r && t) { r.querySelectorAll(".hebslot, .heb-orig").forEach(x => { if (!x.innerHTML.trim()) x.hidden = false; }); applyReadLang(t, r); } break; }
     case "miniexp": state.prefs.miniFull = !state.prefs.miniFull; save.prefs(); renderMini(); break;
     case "mshuffle": modeToggle(playMode() === "shuffle" ? "next" : "shuffle"); break;
@@ -4592,6 +4693,7 @@ function render() {
   else if (h === "missing") vMissing();
   else if (h === "calendar") vCalendar();
   else if (h === "daily") vDaily();
+  else if (h === "read") vRead();
   else if (h === "quiz" && FEATURES.quiz) vQuiz();
   else if (h === "light") vLight();
   else if (h === "guides") vGuides();
@@ -4678,5 +4780,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard };   // handy for debugging
+window.PEARLS = { keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard };   // handy for debugging
 })();

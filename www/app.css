@@ -1131,3 +1131,44 @@ canvas.spec{display:block;width:100%;height:72px}
 @media (prefers-reduced-motion:reduce){.fm-dial.live .fm-needle,.fm-air.on::before{animation:none}}
 .fmcard .fm-btns{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px}
 .fmcard .fm-btns .btn{flex:0 1 auto;white-space:nowrap}
+/* Pearls kept: the check mark at the end of each section, and the Read page (history by day) */
+.secmin{display:block;margin-top:4px;font-family:var(--f-label);font-size:12px;line-height:1.3;font-weight:500;letter-spacing:.02em;color:var(--dim);text-transform:none}
+.secpearl{margin:22px 0 8px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--dim);font-family:var(--f-label);font-size:14px;line-height:1.45}
+.secpearl.kept{border-style:solid;border-color:color-mix(in srgb,var(--gold-2) 45%,transparent);color:var(--mist)}
+.secpearl .sp-row{display:flex;align-items:center;gap:10px}
+.secpearl b{color:var(--pearl)}
+.sp-q{margin:10px 0 4px;padding:0 0 0 12px;border-left:2px solid var(--gold-2);font-style:italic;color:var(--pearl)}
+.sp-cite{font-size:12px;color:var(--dim)}
+svg.pearlic{width:22px;height:22px;flex:none;color:var(--dim)}
+svg.pearlic.on circle{fill:var(--pearl)}
+svg.pearlic.on .glint{stroke:var(--ink)}
+.secpearl.just svg.pearlic{animation:pearl-in .9s ease-out 1}
+@keyframes pearl-in{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.readch{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.readhead{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.readhead .t{font-weight:600;color:var(--pearl)}
+.readhead .m,.readsec .m{font-size:12px;color:var(--dim)}
+.readdots{display:flex;flex-wrap:wrap;gap:4px}
+.readdots span{width:9px;height:9px;border-radius:50%;border:1px solid var(--line)}
+.readdots span.on{background:var(--pearl);border-color:var(--pearl)}
+.readsec{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.readsec>span{display:flex;flex-direction:column;gap:3px}
+.readsec .t{color:var(--mist)}
+.readsec .q{font-style:italic;color:var(--pearl);font-size:14px;line-height:1.45}
+.readsec:focus-visible,.readhead:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.secpearl.just svg.pearlic{animation:none}}
+/* Spectrum: tap it to hide, a slim button to bring it back */
+.spec-tap{all:unset;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;cursor:pointer}
+.np .spec-tap{max-width:340px}
+.spec-tap:focus-visible,.spec-show:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px;border-radius:10px}
+.spec-hint{font-size:11px;letter-spacing:.04em;color:var(--dim);opacity:.8}
+.np .spec-hint{color:var(--on-tint,var(--dim))}
+.spec-show{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;align-self:center;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mist)}
+.np .spec-show{color:var(--on-tint,var(--mist));border-color:color-mix(in srgb,var(--on-tint,#fff) 35%,transparent)}
+.spec-show svg{width:18px;height:18px}
+.fmcard canvas.spec{height:34px}
+.fmcard .fm-now{position:relative}
+.fmcard .fm-wave{position:absolute;top:0;right:0;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;color:var(--mist);background:none}
+.fmcard .fm-wave.on{color:var(--ink);background:var(--gold-2);border-color:var(--gold-2)}
+.fmcard .fm-wave svg{width:20px;height:20px}
+.fmcard .fm-now .fm-title,.fmcard .fm-now .fm-next{padding-right:48px}
