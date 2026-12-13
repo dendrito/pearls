@@ -1172,3 +1172,14 @@ svg.pearlic.on .glint{stroke:var(--ink)}
 .fmcard .fm-wave.on{color:var(--ink);background:var(--gold-2);border-color:var(--gold-2)}
 .fmcard .fm-wave svg{width:20px;height:20px}
 .fmcard .fm-now .fm-title,.fmcard .fm-now .fm-next{padding-right:48px}
+/* Wide spacing (after the British Dyslexia Association style guide: more space between letters, words, lines and paragraphs) */
+body.wide .reader :is(.en-body,.ai-sec){letter-spacing:.06em;word-spacing:.16em;line-height:2}
+body.wide .reader :is(.en-body,.ai-sec) p{margin-bottom:1.4em}
+body.wide .reader :is(.en-body,.ai-sec) [lang="he"],body.wide .reader :is(.en-body,.ai-sec) .he{letter-spacing:0}
+/* Line focus: the ruler */
+#ruler{display:none;position:fixed;inset:0;pointer-events:none;z-index:15}
+body.lfocus.onch #ruler{display:block}
+#ruler i{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--ink) 74%,transparent)}
+#ruler .rt{top:0;height:var(--ry-top,30vh)}
+#ruler .rb{top:var(--ry-bot,40vh);bottom:0}
+body.hc #ruler i{background:rgba(0,0,0,.8)}

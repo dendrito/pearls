@@ -335,7 +335,35 @@ function applyPrefs() {
   document.documentElement.style.setProperty("--read-scale", state.prefs.size);
   document.body.classList.toggle("hc", !!state.prefs.hc);
   document.body.classList.toggle("tint", !!state.prefs.tint);
+  document.body.classList.toggle("wide", !!state.prefs.wide);
+  document.body.classList.toggle("lfocus", !!state.prefs.focus);
+  if (state.prefs.focus) ruler.place();
 }
+/* Line focus: a reading ruler. Everything above and below a two-line band is dimmed with a flat veil (no blur), so the
+   eye keeps its line. The band follows the mouse; on a phone it stays a third of the way down and the text scrolls
+   through it, and a tap on the text moves it there. Only on a chapter page. */
+const ruler = (() => {
+  let y = null, el = null;
+  const make = () => { if (el) return el; el = document.createElement("div"); el.id = "ruler"; el.setAttribute("aria-hidden", "true"); el.innerHTML = `<i class="rt"></i><i class="rb"></i>`; document.body.appendChild(el); return el; };
+  function place(at) {
+    if (!state.prefs.focus) return; make();
+    if (at != null) y = at;
+    const r = document.querySelector("#reader"), cy = y == null ? innerHeight * .36 : y;
+    let top = cy - 24, bot = cy + 24;
+    const caret = r && document.caretRangeFromPoint && document.caretRangeFromPoint(r.getBoundingClientRect().left + 24, cy);
+    const blk = caret && caret.startContainer.parentElement && caret.startContainer.parentElement.closest("#reader p, #reader li, #reader h3");
+    if (blk) {   // snap to whole lines: the line under the ruler and the one after it
+      const lh = parseFloat(getComputedStyle(blk).lineHeight) || 30, rc = caret.getBoundingClientRect(), mid = rc.height ? rc.top + rc.height / 2 : cy;
+      top = mid - lh / 2; bot = mid + lh * 1.5;
+    }
+    el.style.setProperty("--ry-top", Math.max(0, top) + "px"); el.style.setProperty("--ry-bot", Math.min(innerHeight, bot) + "px");
+  }
+  addEventListener("pointermove", e => { if (state.prefs.focus && e.pointerType === "mouse" && document.body.classList.contains("onch")) place(e.clientY); }, { passive: true });
+  addEventListener("click", e => { if (state.prefs.focus && e.pointerType !== "mouse" && e.target.closest("#reader p, #reader li") && !e.target.closest("a,button")) place(e.clientY); });
+  addEventListener("resize", () => place());
+  let raf = 0; addEventListener("scroll", () => { if (state.prefs.focus && !raf) raf = requestAnimationFrame(() => { raf = 0; place(); }); }, { passive: true });
+  return { place };
+})();
 /* the six letter pairs beginners confuse most; each member gets its own tint when the option is on */
 const PAIRS = [["ב", "כ"], ["ד", "ר"], ["ה", "ח"], ["ו", "ז"], ["ג", "נ"], ["ס", "ם"]];
 const TINT = {}; PAIRS.forEach(([x, y], i) => { TINT[x] = `t${i}a`; TINT[y] = `t${i}b`; });
@@ -4020,6 +4048,8 @@ function settingsDialog() {
       <span class="note">While the AI voice reads, mark the sentence or the paragraph it is saying, and keep it in view. Har Bracha's recordings show the section playing.</span></div>
     <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
     <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
+    <button class="opt" data-pref="wide"><span class="radio ${state.prefs.wide ? "on" : ""}"></span><span style="flex:1"><b>Wide spacing</b><br><span class="note">More room between letters, words and lines, which helps many readers with dyslexia</span></span></button>
+    <button class="opt" data-pref="focus"><span class="radio ${state.prefs.focus ? "on" : ""}"></span><span style="flex:1"><b>Line focus</b><br><span class="note">Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a phone, scroll the text through it or tap a line</span></span></button>
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     ${syncField()}
@@ -4679,6 +4709,7 @@ function render() {
   closeNP(); document.querySelectorAll(".scrim, body > .langfab").forEach(s => s.remove());
   if (window.PEARLS_GUIDES) PEARLS_GUIDES.stop();
   const h = location.hash.slice(1);
+  document.body.classList.toggle("onch", h.startsWith("ch-"));
   if (h.startsWith("vol-")) vVol(h.slice(4));
   else if (h.startsWith("ch-")) vChapter(h.slice(3));
   else if (h.startsWith("pl-")) vPlaylist(h.slice(3));
@@ -4780,5 +4811,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard };   // handy for debugging
+window.PEARLS = { applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard };   // handy for debugging
 })();
