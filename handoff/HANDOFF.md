@@ -1,10 +1,10 @@
-# Handoff from the claude.ai chat (Oct 2026)
+# Handoff from the original chat (Oct 2026)
 
-This repo was moved out of a long Claude chat that began in the "Meldar Chat" project. Since 31 Oct 2026 Pearls
-has its own claude.ai project, "Pearls". Everything built there is here. The full chat
+This repo was moved out of a long chat that began in the "Meldar Chat" project. Since 31 Oct 2026 Pearls
+has its own project, "Pearls". Everything built there is here. The full chat
 is in `chat-transcript.jsonl.gz`.
 
-## Published artifacts (claude.ai, private to the user)
+## Published artifacts (private to the user)
 
 - **Pearls web app:** https://claude.ai/artifact/R8QbcuSd47gnQhqtFEaSJk (version 13). It is the same as `www/`. Republish
   from `www/index.html` to update it.
@@ -69,7 +69,7 @@ is in `chat-transcript.jsonl.gz`.
 - the foreground-service declaration (a short video of background playback);
 - choosing Play App Signing with the existing key.
 
-## 2.0.0 to 2.4.0 (claude.ai session, 30–31 Oct 2026)
+## 2.0.0 to 2.4.0 (session of 30–31 Oct 2026)
 
 - **Store kit** (`store/`): privacy policy, Play listing and forms (`play-listing.md`), screenshots, feature graphic
   and the email to Har Bracha (`email-har-bracha.md`).

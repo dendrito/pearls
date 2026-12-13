@@ -62,7 +62,7 @@ try:
       check("Spanish body shown with lang=es", "cordones de tzitzit" in body)
       check("Spanish section titles in the contents", "El precepto de tzitzit" in pg.eval_on_selector(".toc", "e => e.textContent"))
       banner = pg.eval_on_selector("#reader .aibanner", "e => e.textContent")
-      check("labelled as an AI translation by Claude from the Hebrew", "AI translation" in banner and "Spanish" in banner and "Hebrew" in banner)
+      check("labelled as an AI translation from the Hebrew", "AI translation" in banner and "Spanish" in banner and "Hebrew" in banner)
       foot = pg.eval_on_selector("#reader > p.foot", "e => e.textContent")
       check("credit to Rabbi Melamed and Har Bracha kept", "Rabbi Eliezer Melamed" in foot and "CC BY 4.0" in foot and "Spanish" in foot)
       check("every section marked AI", pg.evaluate("[...document.querySelectorAll('.ai-sec[lang=es] h3')].every(h => h.querySelector('.aitag'))"))

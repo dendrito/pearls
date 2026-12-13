@@ -1,8 +1,8 @@
 // /admin: make and cancel invite links; /admin?view=reports: the reader reports inbox (webauth/reports.js).
 // Behind Cloudflare Access, and only for ADMIN_EMAILS.
-import { accessEmail, isAdmin, sign, esc, page, passCookie } from "../../webauth/auth.js";
+import { accessEmail, isAdmin, sign, esc, page } from "../../webauth/auth.js";
 import { reportsGet, reportsPost } from "../../webauth/reports.js";
-import { kv } from "../../webauth/sync.js";
+import { kv, accessPass } from "../../webauth/sync.js";
 const isReports = request => new URL(request.url).searchParams.get("view") === "reports";
 
 const nice = t => new Date(t).toISOString().slice(0, 10);
@@ -25,7 +25,7 @@ opened ${v.used || 0}×${v.last ? ", last " + nice(v.last) : ""}</td>
   const fresh = made ? `<p>Link for <b>${esc(made.name)}</b>. Send it to them; it works until ${nice(made.exp)}.</p>
 <p><code>${esc(origin + "/i/" + made.token)}</code></p>` : "";
   return page("Pearls · admin", `<h1><span class="dot"></span>Invite links</h1>
-<p>Signed in as ${esc(email)}. People on the Cloudflare Access list sign in with Google or an email code; anyone else needs a link from here. Anyone holding a link gets in, so send it to one person.</p>
+<p>People on the Cloudflare Access list sign in with Google or an email code; anyone else needs a link from here. Anyone holding a link gets in, so send it to one person.</p>
 ${fresh}
 <form method="post"><p><input name="name" required maxlength="80" placeholder="Who is it for? (e.g. Daphna, Har Bracha)"></p>
 <p><input name="days" type="number" min="1" max="365" value="30" style="width:7em"> days &nbsp;<button>Make a link</button></p></form>
@@ -44,7 +44,7 @@ export async function onRequestGet({ request, env }) {
   const g = await gate(request, env); if (g.deny) return g.deny;
   if (isReports(request)) return kv(env) ? reportsGet(request, env, g.email) : page("Pearls · reports", "<h1>Reader reports</h1><p>Add a KV binding first.</p>", 503);
   const res = await render(env, new URL(request.url).origin, g.email);
-  res.headers.append("Set-Cookie", await passCookie(env, { via: "access", who: g.email }));   // the admin can use the app too
+  res.headers.append("Set-Cookie", await accessPass(env, g.email));   // the admin can use the app too
   return res;
 }
 
@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
   if (!name) return render(env, origin, g.email);
   const id = crypto.randomUUID();
   const exp = Date.now() + days * 864e5;
-  const rec = { id, name, made: Date.now(), exp, by: g.email, used: 0 };
+  const rec = { id, name, made: Date.now(), exp, used: 0 };
   await env.INVITES.put("inv:" + id, JSON.stringify(rec), { expiration: Math.floor(exp / 1000) });
   const token = await sign(env.SESSION_SECRET, { id, exp });
   return render(env, origin, g.email, { name, exp, token });
