@@ -11,7 +11,9 @@ in place of Tebah's own trained one (Tebah had to train for cantillation; plain 
   3. audit  - every paragraph gets the model's mean confidence; weak ones are listed, so a person can listen to them.
 
 Usage (on a machine that can reach ph.yhb.org.il and cdn1.yhb.org.il, e.g. the Mac):
-  python3 -m venv ~/.pearls-align && ~/.pearls-align/bin/pip install torch==2.8.0 torchaudio==2.8.0 numpy
+  python3.12 -m venv ~/.pearls-align && ~/.pearls-align/bin/pip install torch torchaudio "numpy<2"
+  (torch has no wheels for Python 3.13+ on Intel Macs, and none past 2.2.2 there; Python 3.11 or 3.12 works everywhere.
+  torchaudio's MMS_FA exists from 2.1 on, so any version pip picks is fine.)
   ~/.pearls-align/bin/python tools/align/align_ph.py 01-04
 Writes work/align/01-04.json (timings + audit) and www/align/01-04.js (what the app loads), and updates
 www/align/index.js. Audio is cached in work/align/audio/.
@@ -188,6 +190,8 @@ def main(id_):
         try: r = section(id_, n, sec)
         except Exception as e: print("   skipped:", e); continue
         if r: res[str(n)] = r
+    if not res:
+        sys.exit(f"\nNothing was timed for {id_}, so nothing was written. Fix the error above and run it again.")
     os.makedirs(os.path.join(ROOT, "work", "align"), exist_ok=True)
     json.dump(res, open(os.path.join(ROOT, "work", "align", f"{id_}.json"), "w"), ensure_ascii=False, indent=1)
     wdir = os.path.join(ROOT, "www", "align"); os.makedirs(wdir, exist_ok=True)
