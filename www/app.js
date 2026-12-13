@@ -3993,6 +3993,44 @@ function vRead() {
     ${days || `<section class="panel"><p class="note" style="margin:0">Nothing here yet. Read a section to its end and its pearl appears here.</p><div class="row"><button class="btn gold" data-go="books">${I.read}Find something to read</button></div></section>`}
   </div>`;
 }
+/* Move your Pearls by file (Curió, 13 Dec 2026): with sync off, a reader carries their progress themselves. Export writes
+   one file (the same document sync would send, plus the pearls kept); Import merges a file into this device with sync's
+   own merge rules, so importing on each device in turn leaves both the same, and importing twice changes nothing.
+   Nothing goes to a server: the file stays wherever the reader puts it. */
+function transferField() {
+  if (!SM) return "";
+  return `<div class="field" data-xfer><label>Move your Pearls to another device</label>
+    <span class="note">Save a file with where you are, what you've finished, your lists, playlists, saved passages, pearls and settings. Open it on another phone or computer to merge it in. Nothing goes online.</span>
+    <div class="row" style="margin-top:8px"><button class="btn line" data-xexport>${I.share}Export file</button><button class="btn line" data-ximportbtn>${I.plus}Import file</button><input type="file" accept=".json,application/json" data-ximport hidden></div></div>`;
+}
+function exportDoc() {
+  return { app: "pearls", kind: "progress", v: 1, exported: new Date().toISOString(), doc: localDoc(), pearls: state.pearls };
+}
+async function exportFile() {
+  const name = `pearls-${dayKey()}.json`, text = JSON.stringify(exportDoc());
+  const N = window.PearlsNative;
+  try {
+    const f = typeof File === "function" ? new File([text], name, { type: "application/json" }) : null;
+    if (f && navigator.canShare && navigator.canShare({ files: [f] }) && (N || /iPhone|iPad|Android/.test(navigator.userAgent))) { await navigator.share({ files: [f], title: "Pearls" }); return toast("Exported"); }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast(`Saved ${name}`);
+}
+function importText(text) {
+  let d; try { d = JSON.parse(text); } catch { toast("That file isn't a Pearls export."); return false; }
+  if (!d || d.app !== "pearls" || d.kind !== "progress" || !d.doc) { toast("That file isn't a Pearls export."); return false; }
+  const before = Object.keys(state.pearls).length;
+  let changed = applyDoc(d.doc);
+  for (const [k, p] of Object.entries(d.pearls || {})) {   // pearls: a union; the earlier one is kept
+    if (!p || typeof p.at !== "number") continue;
+    const mine = state.pearls[k]; if (!mine || p.at < mine.at) { state.pearls[k] = { at: p.at, how: p.how === "heard" ? "heard" : "read", s: typeof p.s === "string" ? p.s.slice(0, 400) : (mine && mine.s) || "", k: p.k === "a" ? "a" : "o" }; changed = true; }
+  }
+  save.pearls();
+  const added = Object.keys(state.pearls).length - before;
+  toast(changed ? `Merged${added ? ` · ${added} pearl${added > 1 ? "s" : ""} added` : ""}` : "Already up to date");
+  return true;
+}
 /* Settings → Sync */
 function syncField() {
   if (!SYNC) return "";
@@ -4079,6 +4117,7 @@ function settingsDialog() {
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     ${syncField()}
+    ${transferField()}
     ${FEATURES.meldar ? `<div class="field"><label for="meldarTpl">Open in Meldar: link pattern</label><input id="meldarTpl" placeholder="https://meldar.pages.dev/?ref={ref}" value="${esc(state.prefs.meldar)}">
       <span class="note">Use {ref} for the chapter’s Sefaria reference, such as Berakhot 4:2. Leave empty to hide the Meldar button.</span></div>` : ""}
     <p class="foot" style="margin:0">Neo-Classic S&amp;P re-spells ${LEX.length} recurring terms (${LEX.filter(e => e.st === "a").length} as Keter Shem Tob spells them, the rest derived by the same rules). Book and rabbi names keep their published spelling.</p>
@@ -4088,6 +4127,9 @@ function settingsDialog() {
     $("[data-contact]", s).onclick = () => { close(); reportDialog(); };
     s.querySelectorAll("[data-credits]").forEach(a => a.onclick = () => close());
     syncWire(s);
+    const xe = $("[data-xexport]", s); if (xe) xe.onclick = () => exportFile();
+    const xb = $("[data-ximportbtn]", s); if (xb) xb.onclick = () => $("[data-ximport]", s).click();
+    const xi = $("[data-ximport]", s); if (xi) xi.onchange = () => { const f = xi.files && xi.files[0]; if (!f) return; f.text().then(importText); xi.value = ""; };
     s.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { setScheme(b.dataset.s); s.querySelectorAll("[data-s] .radio").forEach(r => r.classList.toggle("on", r.parentNode.dataset.s === scheme)); });
     $("[data-enwords]", s).onclick = () => { setEnWords(!enWords); $("[data-enwords] .radio", s).classList.toggle("on", enWords); $("[data-enwords]", s).setAttribute("aria-pressed", enWords); };
     s.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { state.prefs.skin = b.dataset.skin; if (b.dataset.skin === "daf" && !state.prefs.readSet) state.prefs.read = "both"; save.prefs(); applyPrefs(); s.querySelectorAll("[data-skin]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
@@ -4837,5 +4879,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard };   // handy for debugging
 })();
