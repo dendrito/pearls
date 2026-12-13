@@ -232,6 +232,8 @@ const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: S
 /* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
    English only for now (Curió, 13 Dec 2026: English first, other languages after he has checked it). */
 const IL_LANG = "en";
+/* chapters whose word-by-word layer is written (www/il/BB-CC.js); Home offers them first (Curió, 13 Dec 2026) */
+const IL_READY = ["01-04"];
 const ilOn = () => !!(FEATURES.interlinear && window.PEARLS_IL && (state.prefs.ilTr || state.prefs.ilGl));
 function ilApply(el, t) {
   if (!FEATURES.interlinear || !window.PEARLS_IL || !el || !t) return;
@@ -1967,6 +1969,8 @@ function editionCard() {
   if (!FEATURES.interlinear) return "";
   return `<section class="panel fmcard"><div class="eyebrow">Word by word</div>
     <p class="note" style="margin:0">In any chapter, open Language and turn on <b>Transliteration</b> or <b>Translation</b>: each Hebrew word gets its reading and its meaning underneath. The Hebrew is Har Bracha's text, unchanged.</p>
+    ${IL_READY.filter(id => BYID[id]).map(id => { const t = BYID[id]; return `<div class="row" style="margin:12px 0"><button class="btn gold" data-act="ilopen" data-id="${id}">${I.read}Try it: ${esc(t.vol.short || t.vol.title)} ${t.n}</button><span class="note">${esc(R(t.title))}</span></div>`; }).join("")}
+    <p class="note" style="margin:0">Ready so far: ${IL_READY.length === 1 ? "this chapter" : IL_READY.length + " chapters"}. In other chapters the Hebrew shows with a note that the word-by-word lines aren't ready yet.</p>
     <p class="note" style="margin:0">What is whose: chapters Har Bracha has translated show their official translation. Where they haven't, Pearls shows an AI translation and says so. The word-by-word layer is always <span class="aitag sm">AI translation</span>, in English for now.</p></section>`;
 }
 function quizCard() {
@@ -2541,6 +2545,12 @@ function vChapter(id) {
   if (window._fabScroll) removeEventListener("scroll", window._fabScroll);
   { let last = scrollY; { const f0 = document.querySelector("body > .langfab"); if (f0) f0.classList.add("away"); }   // starts tucked away so it never sits on the first lines; a scroll up brings it back
     window._fabScroll = () => { const f = document.querySelector("body > .langfab"); if (!f) return; const y = scrollY; if (Math.abs(y - last) < 8) return; f.classList.toggle("away", y > last); last = y; }; addEventListener("scroll", window._fabScroll, { passive: true }); }
+  /* a section's sticky bar stays pinned until its section has scrolled past; once the next section's bar is right
+     under it, hide it, so the two never show one above the other (after jumping to a section, or mid-scroll) */
+  if (window._barScroll) removeEventListener("scroll", window._barScroll);
+  { let raf = 0; const fix = () => { raf = 0; const bars = [...document.querySelectorAll("#reader > section > .sectools")].filter(b => b.offsetHeight);
+      bars.forEach((b, i) => { const nx = bars[i + 1], r = b.getBoundingClientRect(); b.classList.toggle("passed", !!nx && nx.getBoundingClientRect().top < r.bottom + 60); }); };
+    window._barScroll = () => { if (!raf) raf = requestAnimationFrame(fix); }; addEventListener("scroll", window._barScroll, { passive: true }); }
   /* the sections list follows the reader: the section at the top of the screen is marked, and the list keeps it in sight */
   if (window._secScroll) removeEventListener("scroll", window._secScroll);
   { const list = view.querySelector(".seclist");
@@ -4205,6 +4215,7 @@ document.addEventListener("click", e => {
     case "spelling": settingsDialog(); break;
     case "setread": setLang(b.dataset.v); break;
     case "iltog": ilToggle(b.dataset.k); break;
+    case "ilopen": state.prefs.ilTr = state.prefs.ilGl = true; save.prefs(); location.hash = `#ch-${id}`; break;
     case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
     case "voice": voiceDialog(); break;
