@@ -100,8 +100,8 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     lighting, the steps in order, tapping a step, the 39 melakhot and their groups, every section link real, the chapter folds,
     the festival, fast, month and kashrut pages, the lulav and shofar animations, reduced motion and the Settings switch (which also hides the Ḥanuka card). It must end "guides: 69/69".
   - `python3 test_sayings.py`: Home's "Hey Pearl!" card. Every saying in `www/sayings.js` stands word for word in its
-    section with the right kind (official or AI), the card greets, credits and links back, follows the reading language
-    (es, pt, fr; English otherwise) and shows a different saying on each open. It must end "sayings: 32/32".
+    section with the right kind (official or AI), Home shows only short official ones, the card greets, credits and links back, follows the reading language
+    (es, pt, fr; English otherwise) and shows a different saying on each open. It must end "sayings: 34/34".
   - `python3 test_daily.py`: the Daily Pearl schedule against the catalogue, the Home card and `#daily`, and finding
     next year's bookmark by itself (a stand-in PDF from `make_test_bookmark.py`, served through a fake proxy). It must
     end "daily pearl: 26/26".

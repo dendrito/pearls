@@ -1,5 +1,5 @@
 """Home's "Hey Pearl!" card: the sayings are word for word from the sections they cite, AI ones are marked AI, the card
-greets, credits and links back, follows the reading language and doesn't repeat a recent saying.
+greets, credits and links back, shows only short sayings in Har Bracha's own translation, follows the reading language and doesn't repeat a recent saying.
 Must end "sayings: N/N"."""
 import os, re, json, html
 from playwright.sync_api import sync_playwright
@@ -58,7 +58,8 @@ with sync_playwright() as p:
     cred = pg.get_attribute(".saying .phcredit a", "href") or ""
     check("Rabbi Eliezer Melamed" in pg.inner_text(".saying .phcredit") and cred.startswith("https://ph.yhb.org.il/"), f"credit and link back ({cred})")
     if e0: check(cred.endswith(f"{e0[0]}-{e0[1]:02d}/") and (("/en/" in cred) == (e0[3] == "o")), "the link is that section, in English for official text, Hebrew behind AI")
-    check(("ai translation" in card().inner_text().lower()) == (e0 and e0[3] == "a"), "AI marked AI, official unmarked")
+    check(e0 and e0[3] == "o" and len(e0[2]) <= 140 and "ai translation" not in card().inner_text().lower(), "a short saying in Har Bracha's own words, no AI")
+    check("every learner" not in card().inner_text().lower() and not pg.query_selector(".say-sub"), "no 'every learner is a pearl' line")
     card().screenshot(path=f"{shots}/saying-en.png")
     pg.click(".saying [data-act=saynext]"); pg.wait_for_timeout(100)
     check(q() != t0, "Another saying changes it")
@@ -76,8 +77,11 @@ with sync_playwright() as p:
     check("¡Hola, Perla!" in card().inner_text(), "Español greets in Spanish")
     te = q(); ee = next((e for e in S["es"] if e[2] == te), None)
     check(ee is not None and pg.get_attribute(".say-q", "lang") == "es", "and quotes a Spanish saying")
-    if ee: check(("ai translation" in card().inner_text().lower()) == (ee[3] == "a") and (("official translation" in card().inner_text().lower()) == (ee[3] == "o")), "Spanish: AI or official, labelled")
+    if ee: check(ee[3] == "o" and len(ee[2]) <= 160 and "official translation" in card().inner_text().lower() and "ai translation" not in card().inner_text().lower(), "Spanish: short, official, labelled official")
     card().screenshot(path=f"{shots}/saying-es.png")
+    pg.evaluate("""() => { const p = JSON.parse(localStorage.getItem('pearls:prefs') || '{}'); p.read = 'pt'; localStorage.setItem('pearls:prefs', JSON.stringify(p)); }""")
+    pg.reload(); pg.wait_for_timeout(300)
+    check(any(e[2] == q() and e[3] == "o" for e in S["en"]), "Português (no official saying yet): Har Bracha's English")
     pg.evaluate("""() => { const p = JSON.parse(localStorage.getItem('pearls:prefs') || '{}'); p.read = 'he'; localStorage.setItem('pearls:prefs', JSON.stringify(p)); }""")
     pg.reload(); pg.wait_for_timeout(300)
     check(any(e[2] == q() for e in S["en"]), "Hebrew reading: an English saying (the Hebrew isn't bundled)")

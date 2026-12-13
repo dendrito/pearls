@@ -1670,13 +1670,11 @@ function homeLang() {
    Every text is copied word for word from a section Pearls carries, in the reading language where we have it (Español,
    Português, Français; English otherwise, Hebrew readers included, since the Hebrew isn't bundled). AI stays marked AI,
    and the credit and link back are on the card (Har Bracha's conditions). It picks once per open and avoids the ones
-   shown lately (kept on this device only). */
-const SAY = window.PEARLS_SAYINGS || {};
-const SAY_HI = {
-  en: ["Hey Pearl!", "Every learner is a pearl, unique and beautiful, like every halakha."],
-  es: ["¡Hola, Perla!", "Cada estudiante es una perla, única y hermosa, como cada halajá."],
-  pt: ["Olá, Pérola!", "Cada estudante é uma pérola, única e bela, como cada halachá."],
-  fr: ["Salut, Perle !", "Chaque élève est une perle, unique et belle, comme chaque halakha."] };
+   shown lately (kept on this device only). Curió, 13 Dec 2026: only Har Bracha's own translations open Home, and only
+   short ones (one glance on a phone), so the AI sayings stay in sayings.js unshown and Português gets the English. */
+const SAY_MAX = { en: 140 };   // characters; Spanish and French run longer for the same sentence, so 160 there
+const SAY = Object.fromEntries(Object.entries(window.PEARLS_SAYINGS || {}).map(([l, a]) => [l, a.filter(e => e[3] === "o" && e[2].length <= (SAY_MAX[l] || 160))]));
+const SAY_HI = { en: ["Hey Pearl!"], es: ["¡Hola, Perla!"], pt: ["Olá, Pérola!"], fr: ["Salut, Perle !"] };
 const sayLang = () => { const r = langPref(), l = isXl(r) ? r : isPaired() ? pairLang() : "en"; return SAY[l] && SAY[l].length ? l : "en"; };
 const sayPicked = {};   // lang -> index, for this app open
 function sayPick(l, fresh) {
@@ -1697,7 +1695,7 @@ function sayingCard() {
   const phl = ai ? "he" : l;   // Har Bracha's own text links to their page in that language; AI to the Hebrew behind it
   const tag = ai ? `<span class="kindtag k-ai">AI translation</span>` : l === "en" ? "" : `<span class="kindtag k-official">Official translation</span>`;
   return `<section class="panel saying" aria-label="A saying from Peninei Halakha">
-    <div class="say-hi" lang="${l}"><b class="say-hey">${esc(hi[0])}</b><span class="say-sub">${esc(hi[1])}</span></div>
+    <div class="say-hi" lang="${l}"><b class="say-hey">${esc(hi[0])}</b></div>
     <blockquote class="say-q" lang="${l}" dir="ltr"><p>${esc(text)}</p></blockquote>
     <div class="say-src"><span class="say-ref">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))}</span>${tag}</div>
     <div class="row"><button class="btn line" data-act="resumeread" data-id="${t.id}" data-sec="${sec}">${I.read}Read it</button><button class="btn line" data-act="saynext">Another one</button></div>
