@@ -1001,3 +1001,15 @@ a.btn,a.btn:hover{text-decoration:none}
 
 /* external-link icon inside plain text links: never let it grow to the SVG default */
 .note a>svg{width:1em;height:1em;vertical-align:-.15em;margin-right:.35em;flex:none}
+
+/* Word by word (second site, interlinear.js): each Hebrew word stands over its transliteration and its meaning. Flat: no
+   shadows or gradients. The two lines show only when the reader turned them on (.il-tr / .il-gl). */
+.il .il-w{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 0 .55em;text-align:center;max-width:9em}
+.il .il-h{line-height:1.5}
+.il .il-t,.il .il-g{display:none;direction:ltr;unicode-bidi:isolate;font-family:var(--f-body);font-size:.62em;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.il .il-t{color:var(--mist);font-style:italic}
+.il .il-g{color:var(--text,var(--pearl))}
+.il.il-tr .il-t,.il.il-gl .il-g{display:block}
+.il .il-t:empty,.il .il-g:empty{display:none}
+.il-note{direction:ltr;text-align:left;font-family:var(--f-body);font-size:13px;margin:0 0 .6em;opacity:.9}
+.ilrow .seg button{flex:1}

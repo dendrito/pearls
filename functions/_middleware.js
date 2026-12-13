@@ -12,6 +12,13 @@ const OPEN = [/^\/signin$/, /^\/signout$/, /^\/password$/, /^\/admin(\/|$)/, /^\
 export async function onRequest({ request, env, next }) {
   const path = new URL(request.url).pathname;
   let res;
+  // Which edition this Pages project is (www/edition.js): the second site sets the plain variable PEARLS_EDITION=study.
+  if (path === "/edition.js" && env.PEARLS_EDITION) {
+    const r = new Response(`window.PEARLS_EDITION = ${JSON.stringify(String(env.PEARLS_EDITION))};\n`,
+      { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-cache" } });
+    r.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return r;
+  }
   if (env.SITE_PUBLIC) {
     return next();
   } else if (!env.SESSION_SECRET) {
