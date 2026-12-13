@@ -35,7 +35,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     tools, chapter foot, Now Playing, share, print, the media notification).
   - AI translations stay, labelled AI, and give way to Har Bracha's own translations as they appear (the weekly refresh).
     They cite exactly what the Hebrew says (slips go on the for-har-bracha list) and add no names (no "Maran" expansions).
-  - Test: `python3 test_hb.py`, which must end "har bracha: 36/36".
+  - Test: `python3 test_hb.py`, which must end "har bracha: 37/37".
 - **Two editions, one codebase (13 Dec 2026).** `window.PEARLS_EDITION` (`www/edition.js`, default `"main"`) picks the
   edition. The second site, Cloudflare Pages project **pearls-study**, serves `edition.js` from its own `PEARLS_EDITION=study`
   variable (`functions/_middleware.js`), so the same `www/` turns on `FEATURES.interlinear`. Never fork the code for it.
@@ -49,6 +49,10 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     (`.github/workflows/word-by-word.yml`, repository secret `ANTHROPIC_API_KEY`; put the command in `work/il/run.txt`).
     `functions/api/gloss.js` fills a missing section on demand when the pearls-study project has `ANTHROPIC_API_KEY`.
   - The quiz is on in the second site only (`FEATURES.quiz`); the main site keeps it off until Har Bracha agree. Test: `python3 test_interlinear.py`, which must end "interlinear: 16/16".
+- **Sync is off (13 Dec 2026).** Curió removed it until readers can sync without sharing anything personal.
+  `FEATURES.sync` (default `false`) in `www/app.js` hides Settings → Sync and makes `SYNC` null, so nothing is sent; the
+  server's sync API (`/api/sync|link|claim|devices`) answers 410 unless the Pages variable `SYNC_ON` is set, which also
+  stops older apps. The code and its tests stay (`test_sync*.mjs` set both switches on). `www/privacy.html` says there is no sync.
 - **No self-credit.** Curió doesn't want the AI model or tool named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
 ## Build and test
@@ -306,7 +310,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
 | `src/` | Scraped source data: ph.yhb.org.il and Sefaria. |
 | `android/` | Manifest, res, `java/` (MainActivity, AppServer, PearlsBridge, PlaybackService), `build_apk.py`, `build_aab.py`, `make_icons.py`. |
 | Icon | "Glint A": a flat bone pearl with a quarter-arc glint on night (#EFE7D8 on #12110F). `python3 android/make_icons.py` redraws every size: Android PNGs, the adaptive and themed icons, the notification icon, the web icons, `store/play-icon-512.png` and the Apple set. The in-app header mark (`.brand .dot`) is the same shape in every skin: the pearl in `--logo` (default `--pearl`), the glint cut in `--ink`. |
-| `functions/`, `webauth/`, `docs/cloudflare-pages.md` | The web edition on Cloudflare Pages (pearls.pages.dev): output dir `www`, no build. `proxy.js` fetches ph.yhb.org.il text (only that host). The site is private: `_middleware.js` requires a pass, which comes from Cloudflare Access (Google or an email code, on `/signin`) or from an invite link made on `/admin` (stored in KV, can be cancelled). It also adds noindex. Setup steps are in the doc. Test: `WRANGLER=… node test_webauth.mjs`, which must end "webauth: 34/34". |
+| `functions/`, `webauth/`, `docs/cloudflare-pages.md` | The web edition on Cloudflare Pages (pearls.pages.dev): output dir `www`, no build. `proxy.js` fetches ph.yhb.org.il text (only that host). The site is private: `_middleware.js` requires a pass, which comes from Cloudflare Access (Google or an email code, on `/signin`) or from an invite link made on `/admin` (stored in KV, can be cancelled). It also adds noindex. Setup steps are in the doc. Test: `WRANGLER=… node test_webauth.mjs`, which must end "webauth: 35/35". |
 | `windows/` | Electron shell for Windows: `main.js`, `preload.js`, `build_windows.sh`, `README.md`. Icons from `android/make_icons.py`. |
 | `apple/` | Xcode project. One multiplatform target (iPhone, iPad, Mac). iOS starts from UIKit (status bar follows the skin, background downloads); the Mac from SwiftUI. The `pearls://` scheme handler serves www, proxies ph.yhb.org.il (duplicate CORS headers), serves downloads at `/dl/` with byte ranges and saved text at `/native/text/`. Run `apple/sync_www.sh` after changing www; `apple/build_ios.sh ipa` makes an App Store Connect build on a Mac. |
 | `www/wide.css` | The wide layout (2.7), from 768px: side rail instead of the tab bar, a wider column, centred dialogs, Now Playing side by side in landscape. Layout only, so every skin works unchanged. |

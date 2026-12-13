@@ -104,6 +104,7 @@ with sync_playwright() as p:
     go(pg, "#settings")
     gs = pg.query_selector("#view [data-guides]")
     check(gs is None or not gs.is_visible(), "no guides switch in Settings")
+    check(pg.evaluate("PEARLS.SYNC === null && !document.querySelector('[data-sync]')"), "sync is off: no Sync in Settings, nothing sent")
     check(pg.evaluate("document.body.innerHTML.includes('halachayomit')") is False, "no Halacha Yomit link anywhere on the page")
 
     # 3: printing

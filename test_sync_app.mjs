@@ -25,7 +25,7 @@ const appSrv = http.createServer((q, r) => {   // the "app": www/ on its own ori
   const f = path.join("www", path.normalize(p));
   fs.readFile(f, (e, d) => { if (e) { r.statusCode = 404; r.end(); } else { r.setHeader("Content-Type", types[path.extname(f)] || "application/octet-stream"); r.end(d); } });
 }).listen(APP);
-const vars = { SESSION_SECRET: "test-secret-0123456789", ACCESS_TEAM: "team", ACCESS_AUD: "AUD1", ADMIN_EMAILS: "admin@x.org", ACCESS_CERTS_URL: `http://localhost:${CERTS}/` };
+const vars = { SYNC_ON: "1", SESSION_SECRET: "test-secret-0123456789", ACCESS_TEAM: "team", ACCESS_AUD: "AUD1", ADMIN_EMAILS: "admin@x.org", ACCESS_CERTS_URL: `http://localhost:${CERTS}/` };
 fs.rmSync(".wrangler/state", { recursive: true, force: true });
 const args = ["pages", "dev", "www", "--port", String(PORT), "--kv", "INVITES", ...Object.entries(vars).flatMap(([k, v]) => ["--binding", `${k}=${v}`])];
 const [cmd, ...pre] = W.split(" ");
@@ -41,7 +41,7 @@ const errors = [];
 async function device(url, mode, cookie) {
   const ctx = await browser.newContext({ viewport: { width: 420, height: 860 } });
   if (cookie) await ctx.addCookies([{ name: "pearls_pass", value: cookie, url: base }]);
-  await ctx.addInitScript(m => { window.PEARLS_SYNC_MODE = m; if (!localStorage.getItem("pearls:interests")) localStorage.setItem("pearls:interests", '["shabbat"]'); }, mode);
+  await ctx.addInitScript(m => { window.PEARLS_SYNC_MODE = m; window.PEARLS_FEATURES = { sync: true }; if (!localStorage.getItem("pearls:interests")) localStorage.setItem("pearls:interests", '["shabbat"]'); }, mode);
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(String(e)));
   await page.goto(url);
