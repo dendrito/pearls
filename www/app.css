@@ -1124,9 +1124,9 @@ a.btn,a.btn:hover{text-decoration:none}
 .fm-air.on{background:#d33;border-color:#d33;color:#fff}
 .fm-air.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:6px;vertical-align:1px;animation:fm-blink 1.6s steps(2,start) 3}
 @keyframes fm-blink{to{opacity:.2}}
-canvas.spec{display:block;width:100%;height:56px}
+canvas.spec{display:block;width:100%;height:72px}
 .np .npstage{position:relative;flex-direction:column;align-items:center;gap:10px}
-.np-spec{height:64px;max-width:340px}
+.np-spec{height:84px;max-width:340px}
 .spec-note{font-size:12px;line-height:1.35;color:var(--on-tint,inherit);opacity:.85;text-align:center;max-width:340px}
 @media (prefers-reduced-motion:reduce){.fm-dial.live .fm-needle,.fm-air.on::before{animation:none}}
 .fmcard .fm-btns{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px}

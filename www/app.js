@@ -2093,7 +2093,37 @@ const SPEC = (() => {
     busy = url; analyse(url).then(d => { if (cache.size > 24) cache.delete(cache.keys().next().value); cache.set(url, d); }, () => fail.add(url)).finally(() => { busy = null; });
     return null;
   }
-  const ink = c => getComputedStyle(c).getPropertyValue("--gold-2").trim() || "#c9a45c";
+  const ink = (c, v, d) => getComputedStyle(c).getPropertyValue(v).trim() || d;
+  /* Strings of pearls: the voice's low notes sit in the middle and the high ones spread outward, mirrored left and right,
+     and each string lights from the centre line up and down. A brighter pearl marks where a string last reached and
+     sinks slowly back. Flat circles only (the flat rule): no gradient, no blur, no glow. */
+  function pearls(c, f, d, still) {
+    const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1; if (!w || !h) return;
+    if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const pitch = Math.max(6, Math.min(9, h / 10)), r = pitch * .36, half = Math.max(2, Math.floor((h / 2 - r) / pitch));
+    let cols = Math.floor(w / pitch); if (!(cols % 2)) cols--;
+    const mid = (cols - 1) / 2, x0 = (w - (cols - 1) * pitch) / 2, cy = h / 2;
+    if (!c._v || c._v.length !== cols) { c._v = new Float32Array(cols); c._pk = new Float32Array(cols); c._hold = new Uint8Array(cols); }
+    const V = c._v, PK = c._pk, H = c._hold, gold = ink(c, "--gold-2", "#c9a45c"), lit = ink(c, "--pearl", "#f4eee2");
+    for (let i = 0; i < cols; i++) {
+      const k = Math.abs(i - mid), lo = Math.floor(k / (mid + 1) * B), hi = Math.max(lo + 1, Math.floor((k + 1) / (mid + 1) * B));
+      let t = 0; if (f >= 0) for (let b = lo; b < hi && b < B; b++) t = Math.max(t, d.v[f * B + b] / 255);
+      t *= 1 - .25 * k / (mid + 1);   // the edges of the necklace stay a little quieter
+      V[i] = Math.max(t, V[i] * (still ? 0 : .84));
+      if (V[i] >= PK[i]) { PK[i] = V[i]; H[i] = 14; } else if (H[i]) H[i]--; else PK[i] = Math.max(0, PK[i] - .035);
+    }
+    g.fillStyle = gold;
+    for (let i = 0; i < cols; i++) {   // the string itself: every pearl there, faintly
+      const x = x0 + i * pitch, n = Math.round(V[i] * half), p = Math.round(PK[i] * half);
+      for (let j = 0; j <= half; j++) for (const s of j ? [-1, 1] : [1]) {
+        const on = j <= n, pk = j === p && p > n;
+        g.globalAlpha = on ? 1 : pk ? 1 : .16; g.fillStyle = pk ? lit : gold;
+        g.beginPath(); g.arc(x, cy + s * j * pitch, on ? r : pk ? r * .8 : r * .62, 0, 2 * Math.PI); g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+  }
   function draw() {
     raf = 0;
     const cs = [...document.querySelectorAll("canvas.spec")]; if (!cs.length || !state.prefs.spectrum) return;
@@ -2101,20 +2131,11 @@ const SPEC = (() => {
     const note = !audio.speaking || audio.neural ? (url && fail.has(url) ? "Har Bracha's server doesn't let a page measure this stream. Download the chapter to see its spectrum." : "") : "The device voice gives no sound a page can measure. A natural voice (Settings → Voice) or a recording shows it.";
     document.querySelectorAll(".spec-note").forEach(e => { e.textContent = note; e.hidden = !note; });
     const f = d && m && !m.paused ? Math.min(d.n - 1, Math.floor(m.currentTime * FPS)) : -1;
-    for (const c of cs) {
-      const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1; if (!w || !h) continue;
-      if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-      const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = ink(c);
-      const bw = w / B, prev = c._v || new Float32Array(B);
-      for (let b = 0; b < B; b++) {
-        const target = f >= 0 ? d.v[f * B + b] / 255 : 0, val = prev[b] = Math.max(target, prev[b] * 0.82);   // fall back gently, rise at once
-        const bh = Math.max(2, val * h); g.fillRect(b * bw + 1, h - bh, Math.max(1, bw - 2), bh);
-      }
-      c._v = prev;
-    }
+    const still0 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const c of cs) pearls(c, f, d, still0);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (m && !m.paused) raf = still ? setTimeout(() => requestAnimationFrame(draw), 250) && 1 : requestAnimationFrame(draw);
-    else if (cs.some(c => c._v && c._v.some(x => x > .01))) raf = requestAnimationFrame(draw);
+    else if (cs.some(c => c._v && (c._v.some(x => x > .01) || c._pk.some(x => x > .01)))) raf = requestAnimationFrame(draw);
   }
   return { wire() { if (!raf) raf = requestAnimationFrame(draw); }, frames, analyse };
 })();
