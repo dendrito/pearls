@@ -1,0 +1,52 @@
+# Word-by-word glosses for the second site (tools/make_il.py), run on GitHub's machines so nothing needs a Mac.
+# It uses the repository secret ANTHROPIC_API_KEY (Settings -> Secrets and variables -> Actions); the key never leaves GitHub.
+# Two ways to run it:
+#   - push a change to work/il/run.txt on any branch: its first line is the command, e.g. "submit --only 01-04",
+#     "submit", "fetch" or "submit --missing";
+#   - Actions -> Word by word -> Run workflow (once this file is on main), with the same command.
+# Results (work/il/*.json, www/il/*.js and the batch ids in work/il/.batches.json) are committed to the branch it ran on.
+name: Word by word
+on:
+  push:
+    paths:
+      - work/il/run.txt
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: "make_il.py command, e.g. submit --only 01-04, submit, fetch, submit --missing"
+        required: true
+        default: fetch
+permissions:
+  contents: write
+concurrency:
+  group: word-by-word-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet anthropic
+      - name: Run make_il.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CMD: ${{ github.event.inputs.cmd }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::The repository secret ANTHROPIC_API_KEY is not set."; exit 1; fi
+          if [ -z "$CMD" ]; then CMD=$(head -n1 work/il/run.txt); fi
+          case "$CMD" in plan*|submit*|fetch*|www*) ;; *) echo "::error::Unknown command: $CMD"; exit 1;; esac
+          echo "make_il.py $CMD"
+          python3 tools/make_il.py $CMD
+      - name: Commit
+        run: |
+          git config user.name "Pearls word by word"
+          git config user.email "pearls-refresh@users.noreply.github.com"
+          git add -A work/il www/il
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Word by word: $(head -n1 work/il/run.txt 2>/dev/null || echo run)"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"

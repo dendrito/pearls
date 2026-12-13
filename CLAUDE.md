@@ -36,6 +36,19 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - AI translations stay, labelled AI, and give way to Har Bracha's own translations as they appear (the weekly refresh).
     They cite exactly what the Hebrew says (slips go on the for-har-bracha list) and add no names (no "Maran" expansions).
   - Test: `python3 test_hb.py`, which must end "har bracha: 30/30".
+- **Two editions, one codebase (13 Dec 2026).** `window.PEARLS_EDITION` (`www/edition.js`, default `"main"`) picks the
+  edition. The second site, Cloudflare Pages project **pearls-study**, serves `edition.js` from its own `PEARLS_EDITION=study`
+  variable (`functions/_middleware.js`), so the same `www/` turns on `FEATURES.interlinear`. Never fork the code for it.
+  - **Word by word** (`www/interlinear.js`, `PEARLS_IL`): Language → Word by word → Transliteration / Translation puts a
+    transliteration and an English gloss under every Hebrew word, and shows the Hebrew beside the reading language.
+    The Hebrew is only wrapped in spans, never changed, and turning both off restores it exactly. Every gloss is
+    labelled "AI translation" (Har Bracha has no word-by-word translation). English only until Curió has checked it.
+  - Glosses are made ahead of time by `tools/make_il.py` (Message Batches, one gloss per word form per chapter,
+    SPIN / Sephardi sheva rules in the prompt) into `work/il/BB-CC.json` and `www/il/BB-CC.js`; a word is looked up in
+    its own section, then anywhere in the chapter. Run it on the Mac or via the "Word by word" GitHub Action
+    (`.github/workflows/word-by-word.yml`, repository secret `ANTHROPIC_API_KEY`; put the command in `work/il/run.txt`).
+    `functions/api/gloss.js` fills a missing section on demand when the pearls-study project has `ANTHROPIC_API_KEY`.
+  - The quiz is on in both editions. Test: `python3 test_interlinear.py`, which must end "interlinear: 16/16".
 - **No self-credit.** Curió doesn't want Claude named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
 ## Build and test

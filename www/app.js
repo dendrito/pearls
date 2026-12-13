@@ -206,7 +206,32 @@ function sefRef(t, sec) {           // sec: 1-based section number or null
 const sefUrl = ref => ref ? "https://www.sefaria.org/" + encodeURIComponent(ref.replace(/ (?=\d)/, ".").replace(/:/g, ".").replace(/ /g, "_")).replace(/%2C/g, ",") : null;
 /* ONE switch for every Meldar link in the app (chapter More fold, section bar, citation sheet, Settings, study log).
    Off for now; to bring them back set meldar:true. */
-const FEATURES = window.PEARLS_FEATURES = { meldar: false };
+const FEATURES = window.PEARLS_FEATURES = { meldar: false,
+  /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
+  interlinear: window.PEARLS_EDITION === "study" };
+/* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
+   English only for now (Curió, 13 Dec 2026: English first, other languages after he has checked it). */
+const IL_LANG = "en";
+const ilOn = () => !!(FEATURES.interlinear && window.PEARLS_IL && (state.prefs.ilTr || state.prefs.ilGl));
+function ilApply(el, t) {
+  if (!FEATURES.interlinear || !window.PEARLS_IL || !el || !t) return;
+  if (ilOn()) PEARLS_IL.apply(el, { id: t.id, sec: el.dataset.sec, lang: IL_LANG, tr: !!state.prefs.ilTr, gl: !!state.prefs.ilGl });
+  else PEARLS_IL.unwrap(el);
+}
+function ilRow() {
+  if (!FEATURES.interlinear) return "";
+  const b = (k, l) => `<button class="${state.prefs[k] ? "on" : ""}" aria-pressed="${!!state.prefs[k]}" data-act="iltog" data-k="${k}">${l}</button>`;
+  return `<div class="segrow ilrow"><span class="seglabel">Word by word</span><div class="seg" role="group" aria-label="Under each Hebrew word">${b("ilTr", "Transliteration")}${b("ilGl", "Translation")}</div></div>
+    <p class="note" style="margin:0">Under each Hebrew word. <span class="aitag sm">AI translation</span> English for now; the Hebrew stays exactly as Har Bracha publishes it.</p>`;
+}
+function ilToggle(k) {
+  state.prefs[k] = !state.prefs[k]; save.prefs();
+  document.querySelectorAll(`[data-act="iltog"][data-k="${k}"]`).forEach(x => { x.classList.toggle("on", !!state.prefs[k]); x.setAttribute("aria-pressed", !!state.prefs[k]); });
+  const m = location.hash.match(/^#ch-(\d\d-\d\d)/), t = m && BYID[m[1]], r = $("#reader");
+  if (!t || !r) return;
+  r.querySelectorAll(".hebslot, .heb-orig").forEach(el => { if (el.innerHTML.trim()) { PEARLS_IL.unwrap(el); ilApply(el, t); } });
+  applyReadLang(t, r);
+}
 const meldarUrl = ref => FEATURES.meldar && ref && state.prefs.meldar ? state.prefs.meldar.replace("{ref}", encodeURIComponent(ref)).replace("{sefaria}", encodeURIComponent(ref.replace(/ /g, "_"))) : null;
 function copyText(text) {
   const done = () => toast("Copied");
@@ -1660,6 +1685,7 @@ function vHome() {
   view.innerHTML = `
   <div class="view">
     ${sayingCard()}
+    ${editionCard()}
     ${homeLang()}
     ${posterCard(greet, hero)}
     ${betaCard()}
@@ -1910,6 +1936,13 @@ function radioCard() {
    credit and link. Nothing is scored, counted or kept. A "case" is only a case Peninei Halakha itself describes. */
 const QZ_TYPE = { what: "What", when: "When", howmany: "How many", why: "Why", how: "How", case: "A case from the book" };
 let quizS = null;
+/* The second site says once, on Home, what is whose: Har Bracha's text and translations as published, AI where there is none. */
+function editionCard() {
+  if (!FEATURES.interlinear) return "";
+  return `<section class="panel fmcard"><div class="eyebrow">Word by word</div>
+    <p class="note" style="margin:0">In any chapter, open Language and turn on <b>Transliteration</b> or <b>Translation</b>: each Hebrew word gets its reading and its meaning underneath. The Hebrew is Har Bracha's text, unchanged.</p>
+    <p class="note" style="margin:0">What is whose: chapters Har Bracha has translated show their official translation. Where they haven't, Pearls shows an AI translation and says so. The word-by-word layer is always <span class="aitag sm">AI translation</span>, in English for now.</p></section>`;
+}
 function quizCard() {
   if (!window.PEARLS_QUIZ || !PEARLS_QUIZ.length) return "";
   return `<section class="panel fmcard"><div class="eyebrow">Quiz</div>
@@ -2616,7 +2649,7 @@ function linkCites(root, t) {
   if (!window.PEARLS_CITE || !root || !t) return;
   try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "" }); } catch (e) { /* a page without links beats no page */ }
 }
-function hebDone(el, t) { linkCites(el, t); tintHebrew(el); foldNotes(el); citeClicks(el); }
+function hebDone(el, t) { linkCites(el, t); ilApply(el, t); tintHebrew(el); foldNotes(el); citeClicks(el); }
 function citeClicks(root) {
   if (!root || root.dataset.cites) return; root.dataset.cites = 1;
   root.addEventListener("click", e => {
@@ -3157,6 +3190,7 @@ function langBar(t) {
   return `<div class="langbar"><div class="segrow${opts.length > 4 ? " stack" : ""}"><span class="seglabel">Language</span><div class="seg" role="radiogroup" aria-label="Reading language">
     ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v || opts.length === 1 ? "on" : ""}" data-act="setread" data-v="${v}" data-id="${t.id}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
     ${(heVol(t) && !t.translated) ? "" : pairRow([["en", heVol(t) ? "English (AI)" : "English"]].concat(xls))}
+    ${ilRow()}
     <p class="note langnote" data-langnote="${t.id}">${audioNote(t)}</p></div>`;
 }
 const READ_LABEL = { en: "English", he: "Hebrew", get both() { return `${pairName(pairLang())} + Hebrew`; }, get side() { return `Side by side · ${pairName(pairLang())}`; } };
@@ -3170,7 +3204,7 @@ function langSheet(t) {
 /* Show the chapter in the reader's language: English, Hebrew, both (Hebrew under each English section) or side by side
    (English and Hebrew in two columns, paragraph beside paragraph; on a phone each Hebrew paragraph sits under its English). */
 function applyReadLang(t, r) {
-  const mode = state.prefs.read || "en";
+  const mode0 = state.prefs.read || "en", mode = ilOn() && (mode0 === "en" || isXl(mode0)) ? "both" : mode0;   // word by word needs the Hebrew showing
   r.classList.toggle("read-he", mode === "he"); r.classList.toggle("read-both", mode === "both"); r.classList.toggle("read-side", mode === "side");
   if (mode === "en" || isXl(mode)) { r.querySelectorAll(".hebfail").forEach(x => x.remove()); r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Show Hebrew"; }); r.querySelectorAll(".hebslot").forEach(s => { if (!s.dataset.user) s.hidden = true; }); r.querySelectorAll(".heb-orig").forEach(h => { if (!h.dataset.user) h.hidden = true; }); return; }
   const slots = [...r.querySelectorAll(".hebslot, .heb-orig")];
@@ -4130,6 +4164,7 @@ document.addEventListener("click", e => {
     case "trackmenu": trackMenu(id); break;
     case "spelling": settingsDialog(); break;
     case "setread": setLang(b.dataset.v); break;
+    case "iltog": ilToggle(b.dataset.k); break;
     case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
     case "voice": voiceDialog(); break;
