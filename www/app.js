@@ -206,8 +206,35 @@ function sefRef(t, sec) {           // sec: 1-based section number or null
 const sefUrl = ref => ref ? "https://www.sefaria.org/" + encodeURIComponent(ref.replace(/ (?=\d)/, ".").replace(/:/g, ".").replace(/ /g, "_")).replace(/%2C/g, ",") : null;
 /* ONE switch for every Meldar link in the app (chapter More fold, section bar, citation sheet, Settings, study log).
    Off for now; to bring them back set meldar:true. */
-/* quiz: off until Har Bracha agree to it (Curió, 11 Dec 2026); the code stays. A test may set window.PEARLS_FEATURES first. */
-const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: false }, window.PEARLS_FEATURES);
+/* quiz: off on the main site until Har Bracha agree to it (Curió, 11 Dec 2026); on in the second site, which Curió asked
+   for with the quiz (13 Dec 2026). A test may set window.PEARLS_FEATURES first. */
+const STUDY_EDITION = window.PEARLS_EDITION === "study";
+const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: STUDY_EDITION,
+  /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
+  interlinear: STUDY_EDITION }, window.PEARLS_FEATURES);
+/* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
+   English only for now (Curió, 13 Dec 2026: English first, other languages after he has checked it). */
+const IL_LANG = "en";
+const ilOn = () => !!(FEATURES.interlinear && window.PEARLS_IL && (state.prefs.ilTr || state.prefs.ilGl));
+function ilApply(el, t) {
+  if (!FEATURES.interlinear || !window.PEARLS_IL || !el || !t) return;
+  if (ilOn()) PEARLS_IL.apply(el, { id: t.id, sec: el.dataset.sec, lang: IL_LANG, tr: !!state.prefs.ilTr, gl: !!state.prefs.ilGl });
+  else PEARLS_IL.unwrap(el);
+}
+function ilRow() {
+  if (!FEATURES.interlinear) return "";
+  const b = (k, l) => `<button class="${state.prefs[k] ? "on" : ""}" aria-pressed="${!!state.prefs[k]}" data-act="iltog" data-k="${k}">${l}</button>`;
+  return `<div class="segrow ilrow"><span class="seglabel">Word by word</span><div class="seg" role="group" aria-label="Under each Hebrew word">${b("ilTr", "Transliteration")}${b("ilGl", "Translation")}</div></div>
+    <p class="note" style="margin:0">Under each Hebrew word. <span class="aitag sm">AI translation</span> English for now; the Hebrew stays exactly as Har Bracha publishes it.</p>`;
+}
+function ilToggle(k) {
+  state.prefs[k] = !state.prefs[k]; save.prefs();
+  document.querySelectorAll(`[data-act="iltog"][data-k="${k}"]`).forEach(x => { x.classList.toggle("on", !!state.prefs[k]); x.setAttribute("aria-pressed", !!state.prefs[k]); });
+  const m = location.hash.match(/^#ch-(\d\d-\d\d)/), t = m && BYID[m[1]], r = $("#reader");
+  if (!t || !r) return;
+  r.querySelectorAll(".hebslot, .heb-orig").forEach(el => { if (el.innerHTML.trim()) { PEARLS_IL.unwrap(el); ilApply(el, t); } });
+  applyReadLang(t, r);
+}
 const meldarUrl = ref => FEATURES.meldar && ref && state.prefs.meldar ? state.prefs.meldar.replace("{ref}", encodeURIComponent(ref)).replace("{sefaria}", encodeURIComponent(ref.replace(/ /g, "_"))) : null;
 function copyText(text) {
   const done = () => toast("Copied");
