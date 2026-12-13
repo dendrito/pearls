@@ -1,11 +1,12 @@
 // Every request to the web edition passes here.
 // The site is private again (8 Dec 2026) while Pearls meets the conditions Yeshivat Har Bracha set after the meeting:
 // noindex on everything, and without a valid pass (see webauth/auth.js) only the sign-in routes answer.
-// /admin has its own check as well. To open the site to everyone, set the plain variable SITE_PUBLIC to 1.
+// /admin has its own check as well. To open the site to everyone, set the plain variable SITE_PUBLIC to 1; it stays
+// noindex until SITE_INDEX is set to 1 as well.
 import { readPass, page } from "../webauth/auth.js";
 import { passwordForm } from "./password.js";
 
-const OPEN = [/^\/signin$/, /^\/signout$/, /^\/password$/, /^\/admin(\/|$)/, /^\/i\/[^/]+$/,
+const OPEN = [/^\/privacy(\.html)?$/, /^\/signin$/, /^\/signout$/, /^\/password$/, /^\/admin(\/|$)/, /^\/i\/[^/]+$/,
   /^\/api\/(sync|link|claim|devices|report)$/];   // the sync API checks the pass or a device token itself (webauth/sync.js);
                                                    // /api/report takes reports from the apps too, with its own limits (webauth/reports.js)
 
@@ -20,7 +21,11 @@ export async function onRequest({ request, env, next }) {
     return r;
   }
   if (env.SITE_PUBLIC) {
-    return next();
+    // Open to everyone. Search engines stay out until the plain variable SITE_INDEX is set too, so opening the site and
+    // letting it be found are two separate decisions.
+    if (env.SITE_INDEX) return next();
+    const r = await next();
+    res = new Response(r.body, r);
   } else if (!env.SESSION_SECRET) {
     res = page("Pearls", `<h1><span class="dot"></span>Pearls</h1><p>This site isn't set up yet: the SESSION_SECRET setting is missing.</p>`, 503);
   } else if (OPEN.some(r => r.test(path)) || await readPass(request, env)) {

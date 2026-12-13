@@ -1,4 +1,4 @@
-// node test_cite_links.js  -> must end "cite links: 104/104"
+// node test_cite_links.js  -> must end "cite links: 105/105"
 global.window = global;
 global.localStorage = {getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0};
 require('./www/meldar-cite.js');
@@ -14,8 +14,165 @@ const mt = 'he must repeat the Amida from the beginning (ibid. 5).';
 const m1 = PEARLS_CITE.find(mt, {ref: 'Peninei Halakhah, Shabbat 5'}).map(h => h.ref), m2 = PEARLS_CITE.find(mt, {ref: 'Peninei Halakhah, Shabbat 6'}).map(h => h.ref);
 const okMap = m1.length === 1 && m1[0] === 'Shulchan Arukh, Orach Chayim 268:5' && m2.length === 0;
 if (!okMap) r.failures.push({map: [m1, m2]});
+// the 30 ibid. links corrected after the full check of 11 Dec 2026 (pearls-audit ibid-full-check.md), against the real map
+const IBID_FIXED = [
+[
+"Peninei Halakhah, Zemanim 4",
+"o life (Megillah 14a). This is what the Rabbis relied on when establishing Chanukah as well (Ritva, ibid.). The Chatam Sofer ",
+"Ritva on Megillah 14a"
+],
+[
+"Peninei Halakhah, Family 2",
+"fulfill it is considered like one who killed his children before they were born. Rabbi Yaakov said (ibid.): “Whoever does not",
+"Yevamot 63b"
+],
+[
+"Peninei Halakhah, Kashrut 20",
+"t a lung that was perforated and afterwards the hole was sealed is kosher. According to the Ramban (ibid. 76a) the reason for the",
+"Chiddushei Ramban on Chullin 76a"
+],
+[
+"Peninei Halakhah, Kashrut 36",
+"eech.” So wrote the Rambam, Hilkhot Rotze’aḥ 11:6, and the Rema YD 116:5. However, the Sages added (ibid.) and warned not to ",
+"Avodah Zarah 12b"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 3",
+"or it is forbidden to burn them, yet on the other hand it is forbidden to derive benefit from them (ibid. 11-15).",
+"Mishneh Torah, Foreign Worship and Customs of the Nations 4:11-15"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 20",
+"permitted using them in order to settle the mind of the sick person (Rambam, Hilkhot Shabbat 19:14; ibid., Hilkhot Avoda Zara",
+"Mishneh Torah, Foreign Worship and Customs of the Nations 11:11"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 24",
+" 11:4-5), Radak (I Shmuel 14:9) and Me’iri (Sanhedrin 68a). On the other hand, according to Rambam (ibid.), a sign concerning",
+"Mishneh Torah, Foreign Worship and Customs of the Nations 11:4-5"
+],
+[
+"Peninei Halakhah, Family 2",
+"en no la cumple es considerado como quien mató a sus hijos antes de que nacieran. Rabí Yaakov dijo (ibid.): «Todo el que no s",
+"Yevamot 63b"
+],
+[
+"Peninei Halakhah, Days of Awe 10",
+"uras». Otro tanto debía hacer al cambiar su vestimenta blanca por la de oro, tal como está escrito (ídem 16:23-4): «Y entrará Aharón",
+"Leviticus 16:23-24"
+],
+[
+"Peninei Halakhah, Kashrut 13",
+" que el hombre es el árbol del campo- para que entre por tu causa en el asedio». El Rambán explicó (ídem) que la prohibición",
+"Ramban on Deuteronomy 20:19"
+],
+[
+"Peninei Halakhah, Family 2",
+"e quem não o cumpre é considerado como quem matou seus filhos antes de nascerem. Rabi Yaakov disse (ibid.): “Todo aquele que ",
+"Yevamot 63b"
+],
+[
+"Peninei Halakhah, Giyur 4",
+"juízes ordenados somente nas leis cuja necessidade é frequente (Guitin 88b). Explicaram os Tosafot (ibid., s.v. “bemilta”) qu",
+"Tosafot on Gittin 88b"
+],
+[
+"Peninei Halakhah, Giyur 8",
+"mpriu com eles o preceito de peru urevu. Esta é a opinião do Rambam (Ishut 15:6), do Maguid Mishné (ibid.); do Meiri (Yevamot",
+"Maggid Mishneh on Mishneh Torah, Marriage 15:6"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 3",
+"ardados na guenizá, pois queimá-los é proibido, e, por outro lado, é proibido tirar proveito deles (ibid. 11-15).",
+"Mishneh Torah, Foreign Worship and Customs of the Nations 4:11-15"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 5",
+"rostrarás diante deles e não os servirás, pois Eu, HaShem teu D’us, sou um D’us zeloso…”. O Ramban (ibid.) explicou que esse ",
+"Ramban on Exodus 20:2-5"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 20",
+" os sábios permitiram usá-los para tranquilizar o espírito do doente (Rambam, Hilchot Shabat 19:14; ibid., Hilchot Avodá Zará",
+"Mishneh Torah, Foreign Worship and Customs of the Nations 11:11"
+],
+[
+"Peninei Halakhah, Family 2",
+"t considéré comme celui qui a fait mourir ses enfants avant qu’ils ne naissent. Rabbi Yaakov a dit (ibid.) : « Quiconque ne s",
+"Yevamot 63b"
+],
+[
+"Peninei Halakhah, Simchat Habayit U'Virkhato 8",
+"se modifier son mazal, ou s’il ne le peut que dans des cas exceptionnels (cf. Tossephot sur Chabbat ibid. ; Ritva et Ran sur ",
+"Tosafot on Shabbat 156a"
+],
+[
+"Peninei Halakhah, Kashrut 13",
+"r l’homme est-il l’arbre des champs, pour entrer devant toi dans le siège ? » Le Ramban a expliqué (ibid.) que l’interdit a é",
+"Ramban on Deuteronomy 20:19"
+],
+[
+"Peninei Halakhah, Kashrut 20",
+"poumon qui a été perforé et dont la perforation s’est ensuite refermée est cacher. Selon le Ramban (ibid. 76a), la raison de la p",
+"Chiddushei Ramban on Chullin 76a"
+],
+[
+"Peninei Halakhah, Kashrut 36",
+"si l’ont écrit le Rambam, Hilkhot Rotze’aḥ 11:6, et le Rema YD 116:5. Certes, nos sages ont ajouté (ibid.) et mis en garde de",
+"Avodah Zarah 12b"
+],
+[
+"Peninei Halakhah, Giyur 4",
+"ges ayant reçu la semikha que dans les lois dont le besoin est fréquent (Gittin 88b) ? Les Tosafot (ibid., « Be-milta ») ont ",
+"Tosafot on Gittin 88b"
+],
+[
+"Peninei Halakhah, Giyur 8",
+"r eux la mitsva de croître et multiplier. Tel est l’avis du Rambam (Ishut 15:6), du Maggid Mishneh (ibid.) ; du Méïri (Yevamo",
+"Maggid Mishneh on Mishneh Torah, Marriage 15:6"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 3",
+" en gueniza, car il est interdit de les brûler et, d’autre part, il est interdit d’en tirer profit (ibid. 11-15).",
+"Mishneh Torah, Foreign Worship and Customs of the Nations 4:11-15"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 5",
+"leur enseigna que l’Éternel est le Dieu des dieux, et par là ils furent sauvés. Le Malbim a ajouté (ibid. 28-41) que, puisque les f",
+"Malbim on II Kings 17:28-41"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 5",
+"vant elles et tu ne les serviras pas, car Je suis l’Éternel ton Dieu, un Dieu jaloux… ». Le Ramban (ibid.) a expliqué que cet",
+"Ramban on Exodus 20:2-5"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 12",
+"il y a danger à s’abstenir de boire, c’est interdit. Ainsi ont écrit le Rashba et le Nimukei Yosef (ibid.). Ainsi a écrit le ",
+"Rashba on Avodah Zarah 12a"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 13",
+"e est la source ? – Rabbi ‘Hanin a dit : Ne vous tournez pas de votre propre esprit ». Les Tosafot (ibid. « Vediokni ») ont o",
+"Tosafot on Shabbat 149a"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 16",
+" de moi et le lion te frappera ; il s’en alla d’auprès de lui, et le lion le trouva et le frappa » (ibid. 20:35-36 ; Kli Yakar de Lani",
+"I Kings 20:35-36"
+],
+[
+"Peninei Halakhah, Emunah Umitzvoteha 24",
+"a Zara 11:4-5), du Radak (Shmuel I 14:9) et du Méïri (Sanhedrin 68a). En revanche, selon le Rambam (ibid.), même un signe pou",
+"Mishneh Torah, Foreign Worship and Customs of the Nations 11:4-5"
+]
+];
+require('./www/ibid-map.js');
+const fixBad = IBID_FIXED.filter(([chap, text, ref]) => !PEARLS_CITE.find(text, {ref: chap}).some(h => h.ibid && h.ref === ref));
+const okFix = fixBad.length === 0;
+if (!okFix) r.failures.push({ibidFixed: fixBad.map(x => x[0] + ' -> ' + x[2])});
 global.window.PEARLS_IBID_MAP = undefined;
-const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0), total = r.pass + r.fail + 2;
+const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0), total = r.pass + r.fail + 3;
 if (r.failures.length) console.log(JSON.stringify(r.failures, null, 1));
 console.log('cite links: ' + pass + '/' + total);
 process.exit(pass === total ? 0 : 1);
