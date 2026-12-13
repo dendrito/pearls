@@ -8,6 +8,10 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("pearls:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("pearls:" + k, JSON.stringify(v)); } catch {} syncTouched(k); }
 };
+/* The second site (edition.js, PEARLS_EDITION "study") has its own look and an easier Home: html[data-edition="study"]
+   switches study.css on, and the Study skin is its default. The main site and the apps are unchanged. */
+const STUDY = window.PEARLS_EDITION === "study";
+if (STUDY) document.documentElement.dataset.edition = "study";
 const state = {
   plays: store.get("plays", {}),          // id -> {sec, pos, done, n, last}
   likes: new Set(store.get("likes", [])),
@@ -22,7 +26,7 @@ const state = {
   saved: store.get("saved", []),          // [{ref, id, sec, title, note, at}]
   plan: store.get("plan", null),          // {book:"01"|"all", per:1, start:ts}
   lists: Object.assign({ review: [], later: [] }, store.get("lists", {})),   // review: [{id, at, due, step}], later: [{id, part, pos, at}]
-  prefs: Object.assign({ size: 1, hc: false, tint: false, skin: "nightpearl", read: "en", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
+  prefs: Object.assign({ size: 1, hc: false, tint: false, skin: STUDY ? "study" : "nightpearl", read: "en", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
   speedBy: store.get("speedBy", {}),
   where: store.get("where", null)         // {id, sec, at}: the section you were reading last
 };
@@ -243,7 +247,8 @@ function copyText(text) {
 /* skins: Classic is app.css itself; the rest re-set its tokens in skins.css. `light` is the skin's own (designed) mode;
    modes.css holds each skin's counterpart palette, switched on by body[data-alt] when Appearance asks for the other mode. */
 /* the skins offered first in Settings; the rest sit under "More skins". Night & Pearl (direction G) is the default. */
-const MAIN_SKINS = ["nightpearl", "classic", "folio", "parchment", "sunlit", "daf", "pearl", "clear"];
+const DEF_SKIN = STUDY ? "study" : "nightpearl";
+const MAIN_SKINS = (STUDY ? ["study"] : []).concat(["nightpearl", "classic", "folio", "parchment", "sunlit", "daf", "pearl", "clear"]);
 const SKINS = [
   { id: "classic", name: "Classic", bg: "#0b0f1a", acc: "#e2b65c", alt: "#f6f3ec" },
   { id: "pearl", name: "Pearl Minimal", bg: "#f5f5f2", acc: "#ff4f00", light: true, alt: "#0b0b0c" },
@@ -269,13 +274,14 @@ const SKINS = [
   { id: "boneink", name: "Bone & Ink", note: "the logo's two colours only, thin rules", bg: "#EFE7D8", acc: "#12110F", light: true, alt: "#12110F" },
   { id: "mizrah", name: "Mizraḥ Arches", note: "olive and saffron arch windows", bg: "#F4EEDC", acc: "#4F5B2E", light: true, alt: "#171A12" },
   { id: "thread", name: "Thread", note: "tzitzit strings and tallit stripes in blue", bg: "#F3F6F9", acc: "#2B5D8C", light: true, alt: "#0B1826" }
-];
+].concat(STUDY ? [{ id: "study", name: "Study", note: "the second site's own: paper and ink, a reading serif, one tekhelet blue", bg: "#FBFAF6", acc: "#1E5E93", light: true, alt: "#121416" }] : []);
 /* the word for the device the app runs on: the Apple and Windows apps say what they are (PEARLS_SHELL, set by apple/ and windows/);
    Android and the web say "phone" */
 const SHELL_WORD = { ipad: "iPad", mac: "Mac", ios: "iPhone", windows: "PC" }[window.PEARLS_SHELL] || "phone";
 const MODES = [["design", "As designed"], ["light", "Light"], ["dark", "Dark"], ["auto", "Match " + SHELL_WORD]];
 /* 2.3: the three Pearl Minimal entries became one skin with modes */
 if (state.prefs.skin === "pearl-dark") { state.prefs.skin = "pearl"; state.prefs.mode = state.prefs.mode || "dark"; save.prefs(); }
+if (STUDY && !state.prefs.studyLook) { state.prefs.studyLook = 1; state.prefs.skin = "study"; save.prefs(); }
 if (state.prefs.skin === "pearl-auto") { state.prefs.skin = "pearl"; state.prefs.mode = state.prefs.mode || "auto"; save.prefs(); }
 const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 function wantLight(sk) {   // the effective mode: the skin's own unless Appearance says otherwise
@@ -286,7 +292,7 @@ function wantLight(sk) {   // the effective mode: the skin's own unless Appearan
   return !!sk.light;
 }
 function applySkin() {
-  const id = state.prefs.hc ? "classic" : (state.prefs.skin || "nightpearl"), sk = SKINS.find(x => x.id === id) || SKINS[0];
+  const id = state.prefs.hc ? "classic" : (state.prefs.skin || DEF_SKIN), sk = SKINS.find(x => x.id === id) || SKINS.find(x => x.id === DEF_SKIN) || SKINS[0];
   const light = state.prefs.hc ? false : wantLight(sk), alt = light !== !!sk.light;
   if (sk.id === "classic") delete document.body.dataset.skin; else document.body.dataset.skin = sk.id;
   if (alt) document.body.dataset.alt = light ? "light" : "dark"; else delete document.body.dataset.alt;
@@ -1682,6 +1688,7 @@ function vHome() {
   const resumeList = Object.entries(state.plays).filter(([id, p]) => BYID[id] && !p.done && (p.part || p.pos > 30)).sort((a, b) => b[1].last - a[1].last).slice(0, 6).map(([id]) => BYID[id]);
   const readHere = state.where && BYID[state.where.id] && !state.read[state.where.id] && state.where.sec > 1 ? BYID[state.where.id] : null;
   const hr = new Date().getHours(), greet = hr < 12 ? "Boker tov" : hr < 18 ? "Good afternoon" : "Erev tov";
+  if (STUDY) return studyHome(greet, hero, recs, readHere, resumeList);
   view.innerHTML = `
   <div class="view">
     ${sayingCard()}
@@ -1710,6 +1717,55 @@ function vHome() {
       <div class="shelf">${VOLS.map(volCard).join("")}</div></section>
     ${aboutFoot()}
   </div>`;
+}
+/* The second site's Home (study.css styles it). One question per band, in the order a learner asks them: where was I,
+   what is today's, how does word by word work, which book. Everything else (Pearls FM, the quiz, guides, playlists,
+   recommendations) is one tap away under "More ways to learn", which remembers whether it was open. Nothing is removed. */
+function studyHome(greet, hero, recs, readHere, resumeList) {
+  const more = state.prefs.homeMore ? " open" : "", hist = !!(cur() || readHere || resumeList.length);   // a way back first, else today's poster
+  view.innerHTML = `
+  <div class="view study-home">
+    <header class="sh-hello"><h1 class="hello">${greet}</h1>
+      <p class="sub">Peninei Halakha by Rabbi Eliezer Melamed, to read, to hear, and word by word.</p></header>
+    ${homeLang()}
+    ${betaCard()}
+    ${offlineCard()}
+    ${hist ? jumpBack(readHere, resumeList, recs) + posterCard(greet, hero) : posterCard(greet, hero) + jumpBack(readHere, resumeList, recs)}
+    ${shabbatPrintCard()}
+    ${dailyCard()}
+    ${studyHowTo()}
+    <section><div class="sec-h"><h2>The books</h2><button class="more" data-go="books">See all</button></div>
+      <div class="shelf">${VOLS.map(volCard).join("")}</div></section>
+    ${calShelf()}
+    ${sayingCard()}
+    <details class="moremod"${more}><summary><span class="mm-t">More ways to learn</span><span class="mm-s">Pearls FM, a quiz, how-to guides, playlists and chapters picked for you</span></summary>
+      <div class="view mm-in">
+        ${radioCard()}
+        ${quizCard()}
+        ${todayCard()}
+        ${guidesShelf()}
+        <section><div class="sec-h"><h2>Made for you</h2><button class="more" data-go="library">All playlists</button></div>
+          <div class="shelf">${madeForYou().map(plCard).join("")}</div></section>
+        <section><div class="sec-h"><h2>Recommended chapters</h2><button class="more" data-act="playrecs">Play all</button></div>
+          <div class="list">${recs.slice(1, 7).map(r => trackRow(r.t, { why: r.why })).join("")}</div></section>
+        <section><div class="sec-h"><h2>Curated playlists</h2></div>
+          <div class="shelf">${rankedPresets().map(plCard).join("")}</div></section>
+        <section><div class="sec-h"><h2>Playlists by topic</h2><button class="more" data-go="library">All playlists</button></div>
+          <div class="shelf">${rankedPresets(topicPls()).map(plCard).join("")}</div></section>
+      </div></details>
+    ${aboutFoot()}
+  </div>`;
+  const d = view.querySelector(".moremod"); if (d) d.addEventListener("toggle", () => { state.prefs.homeMore = d.open; save.prefs(); });
+}
+/* word by word, in three steps, with what is whose underneath */
+function studyHowTo() {
+  if (!FEATURES.interlinear) return "";
+  return `<section class="panel howto" aria-labelledby="howto-h"><h2 id="howto-h">Word by word</h2>
+    <p class="sub">Under every Hebrew word, its reading and its meaning.</p>
+    <ol class="steps"><li><b>Open a chapter</b><span>any book, any section</span></li>
+      <li><b>Tap ${I.lang} Language</b><span>at the top of the chapter, or the button in the corner</span></li>
+      <li><b>Turn on Transliteration or Translation</b><span>or both</span></li></ol>
+    <p class="note whose">The Hebrew is Har Bracha's text, unchanged. Where Har Bracha has translated a chapter you see their official translation; where they haven't, Pearls shows an AI translation and says so. The word-by-word lines are always <span class="aitag sm">AI translation</span>, in English for now.</p></section>`;
 }
 /* 2.9 the poster's art for a calendar event: its own scene (a ḥanukkiya lit for tonight, a seder plate, a shofar...), else the book's */
 function festArt(c, v) {
@@ -3620,9 +3676,9 @@ async function syncDevices(s) {
 /* ---------- Settings ---------- */
 function settingsDialog() {
   dialog(`<h3>Settings</h3>
-    <div class="field"><label>Skin</label>${(() => { const btn = k => `<button class="skinbtn ${(state.prefs.skin || "nightpearl") === k.id ? "on" : ""}" data-skin="${k.id}" aria-pressed="${(state.prefs.skin || "nightpearl") === k.id}"><i style="background:linear-gradient(135deg,${k.bg} 50%,${k.alt} 50%)"><b style="background:${k.acc}"></b></i><span>${k.name}${k.note ? `<small>${k.note}</small>` : ""}</span></button>`;
+    <div class="field"><label>Skin</label>${(() => { const btn = k => `<button class="skinbtn ${(state.prefs.skin || DEF_SKIN) === k.id ? "on" : ""}" data-skin="${k.id}" aria-pressed="${(state.prefs.skin || DEF_SKIN) === k.id}"><i style="background:linear-gradient(135deg,${k.bg} 50%,${k.alt} 50%)"><b style="background:${k.acc}"></b></i><span>${k.name}${k.note ? `<small>${k.note}</small>` : ""}</span></button>`;
       const main = SKINS.filter(k => MAIN_SKINS.includes(k.id)).sort((a, b) => MAIN_SKINS.indexOf(a.id) - MAIN_SKINS.indexOf(b.id)), more = SKINS.filter(k => !MAIN_SKINS.includes(k.id));
-      return `<div class="skins">${main.map(btn).join("")}</div><details class="moreskins"${more.some(k => k.id === (state.prefs.skin || "nightpearl")) ? " open" : ""}><summary>More skins (${more.length})</summary><div class="skins">${more.map(btn).join("")}</div></details>`; })()}</div>
+      return `<div class="skins">${main.map(btn).join("")}</div><details class="moreskins"${more.some(k => k.id === (state.prefs.skin || DEF_SKIN)) ? " open" : ""}><summary>More skins (${more.length})</summary><div class="skins">${more.map(btn).join("")}</div></details>`; })()}</div>
     <div class="field"><label>Appearance</label><div class="chips">${MODES.map(([v, l]) => `<button class="chip ${(state.prefs.mode || "design") === v ? "on" : ""}" data-mode="${v}">${l}</button>`).join("")}</div>
       <span class="note">Every skin has a light and a dark version. "As designed" uses the one it was drawn in.</span></div>
     <div class="field"${HB.spelling ? "" : " hidden"}><label>Spelling of Hebrew words</label>

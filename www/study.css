@@ -1,0 +1,146 @@
+/* The second site (PEARLS_EDITION "study", html[data-edition="study"]): a cleaner, easier-to-read Pearls.
+   Nothing here reaches the main site or the apps: every rule is either the Study skin (offered only on this site) or
+   sits under html[data-edition="study"].
+
+   What it does, and why (sources in docs/study-design.md):
+   - Reading: Newsreader, a serif drawn for long reading on screens, at 18.5px and more (Rello, Pielot & Marcos 2016:
+     comprehension rose with size up to 18pt), a measure held near 65 characters, line height 1.62 and paragraphs
+     spaced by their own leading. Hebrew stays David Libre, a little larger than the Latin beside it.
+   - Calm hierarchy: one serif for titles, one sans (Inter) for the interface, labels in sentence case instead of
+     tracked capitals, quieter tools, one accent (tekhelet) for what you can press.
+   - Light by default (positive polarity read better for proofreading and small text, NN/g on Piepenbrock et al.), with
+     the dark counterpart one tap away in Appearance. Flat, as every skin: no soft gradients, no blurred shadows.
+   - Word by word: the Hebrew larger, transliteration in italic serif, the meaning in sans, each word a tidy column. */
+
+/* ---------- the Study skin (light, as designed) ---------- */
+body[data-skin="study"]{--scheme:light;
+  --ink:#FBFAF6;--ink-2:#FFFFFF;--ink-3:#F1EEE6;--line:#E2DDD2;--hair:rgba(28,27,25,.09);
+  --pearl:#1C1B19;--text:#23211E;--mist:#57524A;--dim:#6B665D;
+  --gold:#1E5E93;--gold-2:#1E5E93;--on-gold:#FFFFFF;--ok:#2F7A55;--logo:#58A8E6;--on-tint:#FFFFFF;
+  --f-display:"Newsreader",Georgia,serif;--f-read:"Newsreader",Georgia,serif;--f-body:"Inter",system-ui,sans-serif;--f-label:"Inter",system-ui,sans-serif;
+  --f-cyr:"Noto Serif",serif;--f-ar:"Noto Naskh Arabic",serif;--dw:600;--dls:-.012em;
+  --r:14px;--r-hero:18px;
+  --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:#FFFFFF;--hero-line:#E2DDD2;--hero-shadow:none;--shadow:none;--glow:none;--cover-filter:none;--card-shadow:none;
+  --chip-on-bg:rgba(30,94,147,.08);--chip-on-line:rgba(30,94,147,.5);--glass:#FFFFFF;--glass-line:#DAD4C8;--float-shadow:none;--track:rgba(28,27,25,.12);--scrim:rgba(20,19,17,.38);
+  --ai-bg:#F6F4FB;--ai-line:#DDD7EE;--ai-tag:#3F3A73;--ai-fg:#FFFFFF}
+body[data-skin="study"] .aura{display:none}
+body[data-skin="study"] .trk .bar i,body[data-skin="study"] .mini .prog i{background:var(--gold)}
+/* the dark counterpart (Appearance: Dark, or Match phone at night): warm night, bone text, a lighter tekhelet */
+body[data-skin="study"][data-alt]{--scheme:dark;
+  --ink:#131210;--ink-2:#1B1A17;--ink-3:#25231F;--line:#302D28;--hair:rgba(236,230,218,.10);
+  --pearl:#EFE9DD;--text:#E6E0D4;--mist:#B6AEA0;--dim:#A1998B;
+  --gold:#8CC4F0;--gold-2:#8CC4F0;--on-gold:#0B1622;--ok:#8FD1AE;--logo:#58A8E6;
+  --hero-bg:#1B1A17;--hero-line:#302D28;--glass:#25231F;--glass-line:#34312B;--track:rgba(236,230,218,.14);--scrim:rgba(4,4,3,.62);
+  --chip-on-bg:rgba(140,196,240,.10);--chip-on-line:rgba(140,196,240,.55);
+  --ai-bg:rgba(207,200,242,.06);--ai-line:#3A3656;--ai-tag:#CFC8F2;--ai-fg:#1A1640}
+
+/* ---------- type: the whole edition, whatever skin is chosen ---------- */
+html[data-edition="study"] body{font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"kern" 1}
+/* labels in sentence case: tracked capitals are slower to read and shout */
+html[data-edition="study"] :is(.eyebrow,.seglabel,.sublabel){text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--dim)}
+html[data-edition="study"] :is(.aitag,.kindtag){text-transform:none;letter-spacing:.01em;font-size:11.5px;font-weight:600;border-radius:5px}
+html[data-edition="study"] .aitag.sm{font-size:11px}
+html[data-edition="study"] .tabs button{letter-spacing:0;font-size:11.5px;font-weight:500}
+html[data-edition="study"] .note{font-size:14px;line-height:1.55}
+html[data-edition="study"] .sub{font-size:15.5px;line-height:1.5}
+html[data-edition="study"] .sec-h h2{font-size:24px;line-height:1.15}
+html[data-edition="study"] .sec-h .more{letter-spacing:0;font-weight:600;font-size:14px}
+html[data-edition="study"] .btn{font-weight:600;letter-spacing:0}
+html[data-edition="study"] .hello{font-size:36px;line-height:1.06}
+html[data-edition="study"] .brand small{letter-spacing:.02em;text-transform:none;font-size:11px}
+
+/* ---------- the reading column ---------- */
+html[data-edition="study"] .reader{font-size:calc(18.5px * var(--read-scale,1));line-height:1.62;hanging-punctuation:first}
+html[data-edition="study"] .reader p{margin:0 0 1.62em;max-width:65ch}
+html[data-edition="study"] .reader p:last-child{margin-bottom:0}
+html[data-edition="study"] .reader h3{font-size:1.4em;line-height:1.18;margin:1.6em 0 .55em;max-width:30ch;text-wrap:balance}
+html[data-edition="study"] .reader section:first-child h3,html[data-edition="study"] .reader .en-body>h3:first-child{margin-top:.4em}
+/* quotations: a modest indent and the text's own colour, so a verse is not greyed out of reach */
+html[data-edition="study"] .reader blockquote,html[data-edition="study"] .reader p[style*="padding-left"]{margin:0 0 1.62em;padding-left:1em!important;border-left:2px solid var(--line);color:var(--text);font-style:normal;max-width:62ch}
+html[data-edition="study"] .reader blockquote p{margin-bottom:.8em}
+html[data-edition="study"] .reader a{text-decoration-thickness:1px;text-underline-offset:.18em}
+html[data-edition="study"] .reader .fn,html[data-edition="study"] .reader ol li{font-family:var(--f-body);font-size:15px;line-height:1.6;color:var(--mist)}
+html[data-edition="study"] .reader sup{font-family:var(--f-body);font-size:.68em;font-weight:600}
+/* Hebrew: a touch larger than the Latin, and leading that leaves room for the vowel points */
+html[data-edition="study"] :is(.heb-orig,.hebslot){font-size:calc(21.5px * var(--read-scale,1));line-height:1.85}
+html[data-edition="study"] .reader.read-both :is(.hebslot,.heb-orig){background:var(--ink-2);border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:12px;padding:14px 16px}
+
+/* ---------- the chapter page: less chrome before the first word ---------- */
+html[data-edition="study"] .chband{height:72px;padding:10px 12px;margin-bottom:4px;align-items:center}
+html[data-edition="study"] .chband .chnum{font-size:52px;line-height:1}
+html[data-edition="study"] .chband .chcrumb{text-transform:none;letter-spacing:0;font-size:13.5px}
+html[data-edition="study"] .chhead{gap:12px}
+html[data-edition="study"] .chhead h1{font-size:34px;line-height:1.08;letter-spacing:-.015em}
+html[data-edition="study"] .chhead .hebtitle{font-size:22px}
+/* the Study skin does not paint the chapter title in the book's colour: the band above already carries it */
+body[data-skin="study"] .chhead{background:transparent;border:0;padding:4px 0 0;color:var(--pearl)}
+/* per-section tools: quiet text buttons in one sticky line */
+html[data-edition="study"] .sectools .tool{background:transparent;border:1px solid var(--line);height:32px;padding:0 10px;font-size:13px;font-weight:500;color:var(--mist)}
+html[data-edition="study"] .sectools .tool.on{color:var(--gold-2);border-color:var(--chip-on-line);background:var(--chip-on-bg)}
+html[data-edition="study"] .sectools{border-bottom-color:var(--hair)}
+html[data-edition="study"] .secmode button{font-size:13px}
+html[data-edition="study"] .aiflag{font-size:14.5px;line-height:1.55}
+
+/* ---------- controls that wrapped badly on a phone ---------- */
+html[data-edition="study"] .langbar .seg{flex-wrap:wrap;border-radius:18px;row-gap:3px}
+html[data-edition="study"] .langbar .seg button{flex:1 0 auto;padding:0 12px;border-radius:14px}
+html[data-edition="study"] .langbar{gap:12px}
+
+/* ---------- word by word ---------- */
+html[data-edition="study"] .il{line-height:1.4}
+html[data-edition="study"] .il .il-w{margin:0 .2em .9em;max-width:8.5em;gap:.12em}
+html[data-edition="study"] .il .il-h{font-size:1.12em;line-height:1.35}
+html[data-edition="study"] .il .il-t{font-family:var(--f-read);font-style:italic;font-size:max(13px,.64em);line-height:1.2;color:var(--mist)}
+html[data-edition="study"] .il .il-g{font-family:var(--f-body);font-size:max(12.5px,.58em);line-height:1.25;color:var(--text);font-weight:500}
+html[data-edition="study"] .il.il-tr.il-gl .il-h{padding-bottom:.12em;border-bottom:1px solid var(--hair)}
+html[data-edition="study"] .il-note{font-size:13px;line-height:1.5;color:var(--mist);margin:0 0 1em;padding:0 0 .8em;border-bottom:1px solid var(--hair)}
+
+/* ---------- Home ---------- */
+html[data-edition="study"] .study-home{gap:30px}
+html[data-edition="study"] .sh-hello{padding-top:6px}
+html[data-edition="study"] .sh-hello .hello{font-size:40px}
+html[data-edition="study"] .sh-hello .sub{max-width:34ch;margin-top:8px}
+html[data-edition="study"] .study-home .homelang{margin:-12px 0 0}
+html[data-edition="study"] .poster .hello{font-size:32px;line-height:1.08}
+html[data-edition="study"] .panel{padding:20px}
+html[data-edition="study"] .jb{height:64px;border-radius:12px;background:var(--ink-2);border:1px solid var(--line)}
+html[data-edition="study"] .jb .art,html[data-edition="study"] .jb .art.drawn{width:64px;height:64px}
+html[data-edition="study"] .jb b{font-size:14px}
+html[data-edition="study"] .jb small{font-size:12px}
+/* word by word, in three steps */
+html[data-edition="study"] .howto h2{font-family:var(--f-display);font-size:24px;line-height:1.15;font-weight:var(--dw);letter-spacing:var(--dls)}
+html[data-edition="study"] .howto .sub{margin:4px 0 14px}
+html[data-edition="study"] .steps{list-style:none;margin:0 0 14px;padding:0;counter-reset:st;display:grid;gap:10px}
+html[data-edition="study"] .steps li{counter-increment:st;display:grid;grid-template-columns:30px 1fr;column-gap:12px;align-items:start}
+html[data-edition="study"] .steps li::before{content:counter(st);grid-row:1 / span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--chip-on-bg);color:var(--gold-2);border:1px solid var(--chip-on-line)}
+html[data-edition="study"] .steps b{font-weight:600;font-size:15.5px;display:inline-flex;align-items:center;gap:5px}
+html[data-edition="study"] .steps b svg{width:17px;height:17px}
+html[data-edition="study"] .steps span{font-size:13.5px;color:var(--mist)}
+html[data-edition="study"] .howto .whose{margin:0;padding-top:12px;border-top:1px solid var(--hair)}
+/* the saying: smaller, further down */
+html[data-edition="study"] .say-hey{font-size:22px}
+html[data-edition="study"] .say-q p{font-size:18px;line-height:1.55}
+/* "More ways to learn": one tap away, remembered */
+html[data-edition="study"] .moremod{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+html[data-edition="study"] .moremod>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr 28px;column-gap:12px;align-items:center;padding:16px 2px;min-height:44px}
+html[data-edition="study"] .moremod>summary::-webkit-details-marker{display:none}
+html[data-edition="study"] .moremod>summary::after{content:"";grid-column:2;grid-row:1 / span 2;justify-self:center;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;color:var(--mist)}
+html[data-edition="study"] .moremod[open]>summary::after{transform:rotate(-135deg)}
+html[data-edition="study"] .moremod .mm-t{font-family:var(--f-display);font-size:24px;line-height:1.15;font-weight:var(--dw);letter-spacing:var(--dls)}
+html[data-edition="study"] .moremod .mm-s{grid-column:1;font-size:14px;color:var(--mist);margin-top:2px}
+html[data-edition="study"] .moremod .mm-in{padding:6px 0 24px;animation:none}
+
+/* ---------- wide screens ---------- */
+@media (min-width:768px) and (min-height:500px){
+  html[data-edition="study"] main{max-width:920px}
+  html[data-edition="study"] .reader{font-size:calc(19.5px * var(--read-scale,1))}
+  html[data-edition="study"] .study-home{max-width:760px;margin:0 auto}
+  html[data-edition="study"] .sh-hello .hello{font-size:48px}
+  html[data-edition="study"] .chhead h1{font-size:44px}
+  html[data-edition="study"] .chband{height:88px}
+}
+@media (prefers-reduced-motion:reduce){html[data-edition="study"] .moremod>summary::after{transition:none}}
+
+/* Language sheet: the word-by-word label sits above its two switches, so they stay side by side on a phone. */
+html[data-edition="study"] .ilrow{grid-template-columns:1fr;gap:8px}
+html[data-edition="study"] .ilrow .seg{flex-wrap:nowrap}

@@ -49,6 +49,11 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     (`.github/workflows/word-by-word.yml`, repository secret `ANTHROPIC_API_KEY`; put the command in `work/il/run.txt`).
     `functions/api/gloss.js` fills a missing section on demand when the pearls-study project has `ANTHROPIC_API_KEY`.
   - The quiz is on in both editions. Test: `python3 test_interlinear.py`, which must end "interlinear: 16/16".
+  - **Its own look** (`www/study.css`, `docs/study-design.md`): on the study edition `<html data-edition="study">` is set
+    and the **Study** skin (paper and ink, Newsreader for reading, Inter for the interface, one tekhelet blue) is the
+    default, with a dark counterpart; every rule is scoped to `html[data-edition="study"]` or the Study skin, so the main
+    site never sees it. Home is `studyHome()`: the essentials, a three-step Word by word card (`studyHowTo()`), and the
+    rest inside one "More ways to learn" fold (`prefs.homeMore`). New study-only styling goes in `study.css`.
 - **No self-credit.** Curió doesn't want Claude named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
 ## Build and test
