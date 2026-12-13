@@ -20,6 +20,12 @@ export async function onRequest({ request, env, next }) {
     r.headers.set("X-Robots-Tag", "noindex, nofollow");
     return r;
   }
+  // Sync is off (Curió, 13 Dec 2026) until readers can sync without sharing anything personal: its API answers 410
+  // unless the plain variable SYNC_ON is set, so no app, old or new, sends progress to the server.
+  if (/^\/api\/(sync|link|claim|devices)$/.test(path) && !env.SYNC_ON) {
+    return new Response(JSON.stringify({ error: "Sync is switched off for now." }), { status: 410, headers: {
+      "content-type": "application/json", "access-control-allow-origin": "*", "X-Robots-Tag": "noindex, nofollow" } });
+  }
   if (env.SITE_PUBLIC) {
     // Open to everyone. Search engines stay out until the plain variable SITE_INDEX is set too, so opening the site and
     // letting it be found are two separate decisions.

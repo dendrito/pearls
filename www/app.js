@@ -224,7 +224,9 @@ const sefUrl = ref => ref ? "https://www.sefaria.org/" + encodeURIComponent(ref.
 /* quiz: off on the main site until Har Bracha agree to it (Curió, 11 Dec 2026); on in the second site, which Curió asked
    for with the quiz (13 Dec 2026). A test may set window.PEARLS_FEATURES first. */
 const STUDY_EDITION = window.PEARLS_EDITION === "study";
-const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: STUDY_EDITION,
+/* sync across devices is off (Curió, 13 Dec 2026) until readers can sync without sharing anything personal; the code
+   stays. Turning it on also needs SYNC_ON on the server (functions/_middleware.js). */
+const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: STUDY_EDITION, sync: false,
   /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
   interlinear: STUDY_EDITION }, window.PEARLS_FEATURES);
 /* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
@@ -2176,7 +2178,7 @@ function vCredits() {
       </ul></section>
     <section><h3>Found a mistake?</h3><p>Every section has a Report button, and selecting words in a chapter offers “Report these words”. Someone reads each report before anything in the text changes.</p>
       <button class="btn line" data-act="contact">${I.flag}Contact us or report a problem</button></section>
-    <section><h3>Privacy</h3><p>Pearls keeps no name or email address, and has no ads, analytics or tracking. What you do stays on your device unless you use sync or send a report.</p>
+    <section><h3>Privacy</h3><p>Pearls keeps no name or email address, and has no ads, analytics or tracking. What you do stays on your device; only a report you choose to send leaves it.</p>
       <p>${ext(PRIVACY_URL, "Read the privacy policy")}</p></section>
   </div>`;
 }
@@ -3453,7 +3455,7 @@ var syncApplying = false, syncT = null, syncDue = 0, syncBusy = null, syncLastSe
    pass, sync store and report inbox). */
 var PEARLS_WEB_HOST = /(^|\.)(pearls\.pages\.dev|pearlsph\.com)$/;
 var SYNC = (() => {
-  if (!SM || typeof fetch !== "function") return null;
+  if (!FEATURES.sync || !SM || typeof fetch !== "function") return null;                                             // switched off: nothing leaves the device
   if (window.PEARLS_SYNC_MODE) return window.PEARLS_SYNC_MODE;                                                       // tests: {base, token}
   if (PEARLS_WEB_HOST.test(location.hostname)) return { base: "", token: false };                                    // the web edition: the pass cookie
   if (window.PearlsNative || location.protocol === "pearls:" || location.host === "appassets.androidplatform.net")

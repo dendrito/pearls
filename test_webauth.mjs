@@ -94,6 +94,8 @@ r = await call({ SITE_PUBLIC: "1" });
 ok(r.status === 200 && r.headers.get("x-robots-tag")?.includes("noindex"), "public: open but noindex");
 r = await call({ SITE_PUBLIC: "1", SITE_INDEX: "1" });
 ok(r.status === 200 && !r.headers.get("x-robots-tag"), "public + SITE_INDEX: indexable");
+r = await onRequest({ request: new Request("https://x.test/api/sync"), env: { SITE_PUBLIC: "1" }, next: async () => stub() });
+ok(r.status === 410, "sync API off unless SYNC_ON");
 r = await call({ SESSION_SECRET: "s", SITE_INDEX: "1" });
 ok(r.status === 401 && r.headers.get("x-robots-tag")?.includes("noindex"), "SITE_INDEX alone opens nothing");
 

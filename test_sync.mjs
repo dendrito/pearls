@@ -50,7 +50,7 @@ async function jwt(email) {
   const h = b64u(JSON.stringify({ alg: "RS256", kid: "k1" })), c = b64u(JSON.stringify({ email, aud: ["AUD1"], iss: "https://team.cloudflareaccess.com", exp: Date.now() / 1000 + 600 }));
   return h + "." + c + "." + b64u(await C.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, Buffer.from(h + "." + c)));
 }
-const vars = { SESSION_SECRET: "test-secret-0123456789", ACCESS_TEAM: "team", ACCESS_AUD: "AUD1", ADMIN_EMAILS: "admin@x.org", ACCESS_CERTS_URL: `http://localhost:${CERTS}/` };
+const vars = { SYNC_ON: "1", SESSION_SECRET: "test-secret-0123456789", ACCESS_TEAM: "team", ACCESS_AUD: "AUD1", ADMIN_EMAILS: "admin@x.org", ACCESS_CERTS_URL: `http://localhost:${CERTS}/` };
 const args = ["pages", "dev", "www", "--port", String(PORT), "--kv", "INVITES", ...Object.entries(vars).flatMap(([k, v]) => ["--binding", `${k}=${v}`])];
 fs.rmSync(".wrangler/state", { recursive: true, force: true });   // start from empty KV, or "unchanged" checks see the last run
 const [cmd, ...pre] = W.split(" ");

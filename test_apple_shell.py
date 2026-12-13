@@ -51,6 +51,7 @@ def run():
         pg.add_init_script("localStorage.setItem('pearls:interests', JSON.stringify(['Shabbat','Prayer']));")
         pg.add_init_script("window.PEARLS_SHELL = 'ipad';")
         pg.add_init_script("window.PEARLS_HB = {print: 'full'};")   # this checks the print bridge, not the limit
+        pg.add_init_script("window.PEARLS_FEATURES = {sync: true};")   # sync is off in the app; this checks its bridge path
         pg.add_init_script(FAKE_APP)
         pg.add_init_script(shim.replace("__BOOT__", json.dumps(boot)))
         pg.goto(url); pg.wait_for_timeout(1200)
