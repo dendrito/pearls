@@ -1015,16 +1015,33 @@ a.btn,a.btn:hover{text-decoration:none}
 .il-note{direction:ltr;text-align:left;font-family:var(--f-body);font-size:13px;margin:0 0 .6em;opacity:.9}
 .ilrow .seg button{flex:1}
 
-/* Home: the secondary shelves fold into one "More ways to learn" (remembers whether it was open) */
-.homefold{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.homefold>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr 28px;column-gap:12px;align-items:center;padding:16px 2px;min-height:44px}
+/* Home: the secondary shelves fold into one "More ways to learn" (remembers whether it was open). Its row is a teaser:
+   a fan of what is inside that opens out when pointed at, and a round button that turns when it opens. */
+.homefold{border-radius:20px;background:var(--ink-2);border:1px solid var(--line)}
+.homefold>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr 40px;column-gap:14px;align-items:center;padding:14px 14px 14px 16px;min-height:44px;border-radius:20px}
 .homefold>summary::-webkit-details-marker{display:none}
-.homefold>summary::after{content:"";grid-column:2;grid-row:1 / span 2;justify-self:center;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;color:var(--mist)}
-.homefold[open]>summary::after{transform:rotate(-135deg)}
-.homefold .hf-t{font-family:var(--f-display);font-size:22px;line-height:1.15}
-.homefold .hf-s{grid-column:1;font-size:14px;color:var(--mist);margin-top:2px}
-.homefold .hf-in{padding:6px 0 24px;animation:none}
-@media (prefers-reduced-motion:reduce){.homefold>summary::after{transition:none}}
+.homefold>summary:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
+.hf-tx{display:flex;flex-direction:column;min-width:0}
+.homefold .hf-t{font-family:var(--f-display);font-size:19px;line-height:1.15;font-weight:var(--dw);letter-spacing:var(--dls)}
+.homefold .hf-s{font-size:13.5px;line-height:1.35;color:var(--mist);margin-top:3px}
+.hf-go{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--ink);transition:transform .25s ease}
+.homefold[open] .hf-go{transform:rotate(180deg)}
+.hf-peek{position:relative;width:78px;height:52px;flex:none}
+.hf-card{position:absolute;left:0;top:4px;width:44px;height:44px;border-radius:12px;overflow:hidden;border:2px solid var(--ink-2);
+  transform:translateX(calc(var(--k) * 12px)) rotate(calc((var(--k) - 1.5) * 7deg));transform-origin:50% 100%;z-index:calc(4 - var(--k));transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.hf-card .art{width:100%;height:100%;border-radius:0}
+.hf-fm{display:grid;place-items:center;align-content:center;gap:0;background:var(--gold);color:var(--ink)}
+.hf-fm b{font-size:11px;line-height:1;letter-spacing:.08em}
+.homefold>summary:hover .hf-card,.homefold>summary:focus-visible .hf-card{transform:translateX(calc(var(--k) * 15px)) translateY(-3px) rotate(calc((var(--k) - 1.5) * 12deg))}
+.homefold[open] .hf-card{transform:translateX(calc(var(--k) * 6px)) rotate(0deg)}
+.homefold .hf-in{padding:6px 14px 20px;animation:none}
+@media (prefers-reduced-motion:no-preference){
+  .hf-peek .hf-card{animation:hf-nudge 6s ease-in-out calc(3s + var(--k) * 90ms) infinite}
+  .homefold[open] .hf-peek .hf-card,.homefold>summary:hover .hf-card{animation:none}
+}
+@keyframes hf-nudge{0%,88%,100%{translate:0 0}92%{translate:0 -4px}96%{translate:0 0}}
+@media (prefers-reduced-motion:reduce){.hf-go,.hf-card{transition:none}}
+@media (max-width:380px){.hf-peek{width:70px}.hf-card{width:42px;height:42px}}
 
 /* Home's language: a globe in the header that lets the flags out underneath it */
 .top .langtop{width:auto;min-width:40px;padding:0 11px 0 9px;border-radius:20px;display:flex;align-items:center;gap:5px;font-size:13px;letter-spacing:.02em}
@@ -1047,3 +1064,36 @@ a.btn,a.btn:hover{text-decoration:none}
 @keyframes fp-flag{0%{opacity:0;transform:translate(calc((2 - var(--i) % 3) * 30px),-46px) scale(.3) rotate(-25deg)}60%{opacity:1}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.flagpop,.flagpop.out,.fp-f,.flagpop.out .fp-f{animation:none}}
 @media (max-width:420px){.top .langtop{padding:0;width:40px;justify-content:center}.top .langtop b{display:none}}
+
+/* 2.9 cards that move. Home's first view in an app open (.cvplay on the view) builds each drawing up shape by shape
+   (covers.js numbers them, --d); the poster and the Daily Pearl keep a small loop of their own: flames flicker, the moon
+   drifts. On the Tenth of Tevet (and the other wall days) the brick in the top row falls out: the breach. Flat throughout:
+   only opacity and position move, nothing blurs. Reduced motion: drawn still, the gap already there. */
+.cv .wb{opacity:0}
+.cv [style*="--d"]:not([transform]){transform-box:fill-box;transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .cvplay .cv [style*="--d"]:not([transform]){animation:cv-in .55s cubic-bezier(.2,.9,.3,1.25) calc(var(--d) * 55ms + 120ms) backwards}
+  .cvplay .cv [style*="--d"][transform]{animation:cv-fade .45s ease calc(var(--d) * 55ms + 120ms) backwards}
+  :is(.poster-art,.daily-art) .cv:not([data-sc="hanuka"]) .mf:not([transform]){animation:cv-flick 2.6s ease-in-out calc(var(--d,0) * -.37s) infinite}
+  .cvplay :is(.poster-art,.daily-art) .cv:not([data-sc="hanuka"]) .mf:not([transform]){animation:cv-in .55s cubic-bezier(.2,.9,.3,1.25) calc(var(--d) * 55ms + 120ms) backwards,cv-flick 2.6s ease-in-out 1.6s infinite}
+  :is(.poster-art,.daily-art) .cv:is([data-sc="wall"],[data-sc="shabbat"]) circle{animation:cv-drift 7s ease-in-out infinite alternate}
+  .cvplay :is(.poster-art,.daily-art) .cv:is([data-sc="wall"],[data-sc="shabbat"]) circle{animation:cv-in .55s cubic-bezier(.2,.9,.3,1.25) calc(var(--d) * 55ms + 120ms) backwards,cv-drift 7s ease-in-out 1.6s infinite alternate}
+  .cvplay .cv .wb[style]:not([transform]){transform-origin:50% 50%;animation:cv-fall 1.5s cubic-bezier(.5,0,.75,0) 1.9s both}
+}
+@keyframes cv-in{from{opacity:0;transform:translateY(9px) scale(.86)}to{opacity:1;transform:none}}
+@keyframes cv-fade{from{opacity:0}to{opacity:1}}
+@keyframes cv-flick{0%,100%{transform:none}30%{transform:scale(.94,1.07)}55%{transform:scale(1.04,.95)}80%{transform:scale(.97,1.03)}}
+@keyframes cv-drift{from{transform:none}to{transform:translate(-2px,-3px)}}
+@keyframes cv-fall{0%{opacity:1;transform:none}18%{opacity:1;transform:translate(-1px,1px) rotate(-7deg)}30%{opacity:1;transform:translate(1px,0) rotate(4deg)}100%{opacity:0;transform:translate(10px,70px) rotate(38deg)}}
+/* Hey Pearl, slim (13 Dec 2026): a small greeting, the saying, its section as the way in, a round "another one" */
+.panel.saying{display:flex;flex-direction:column;gap:6px;padding:12px 16px}
+.saying .say-hi{flex-direction:row;align-items:center;justify-content:space-between}
+.saying .say-hey{font-size:18px;color:var(--gold-2)}
+.say-next{width:36px;height:36px;margin:-6px -6px -6px 0;border-radius:50%;display:grid;place-items:center;color:var(--mist)}
+.say-next:hover{color:var(--pearl)}
+@media (prefers-reduced-motion:no-preference){.say-next:active svg{transform:rotate(-120deg);transition:transform .2s}}
+.saying .say-q p{font-size:17px;line-height:1.45}
+.saying .say-src{font-size:13px}
+.say-ref{color:var(--gold-2);text-align:left;padding:4px 0;min-height:32px}
+.say-ref:hover{text-decoration:underline}
+.saying .phcredit{font-size:12px;margin:0}

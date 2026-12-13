@@ -1733,10 +1733,9 @@ function sayingCard() {
   const phl = ai ? "he" : l;   // Har Bracha's own text links to their page in that language; AI to the Hebrew behind it
   const tag = ai ? `<span class="kindtag k-ai">AI translation</span>` : l === "en" ? "" : `<span class="kindtag k-official">Official translation</span>`;
   return `<section class="panel saying" aria-label="A saying from Peninei Halakha">
-    <div class="say-hi" lang="${l}"><b class="say-hey">${esc(hi[0])}</b></div>
+    <div class="say-hi" lang="${l}"><b class="say-hey">${esc(hi[0])}</b><button class="say-next" data-act="saynext" aria-label="Another one" title="Another one"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></svg></button></div>
     <blockquote class="say-q" lang="${l}" dir="ltr"><p>${esc(text)}</p></blockquote>
-    <div class="say-src"><span class="say-ref">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))}</span>${tag}</div>
-    <div class="row"><button class="btn line" data-act="resumeread" data-id="${t.id}" data-sec="${sec}">${I.read}Read it</button><button class="btn line" data-act="saynext">Another one</button></div>
+    <div class="say-src"><button class="say-ref" data-act="resumeread" data-id="${t.id}" data-sec="${sec}" aria-label="Read it: ${esc(R(t.vol.short))} ${t.n}:${sec}">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))} <span aria-hidden="true">›</span></button>${tag}</div>
     ${phCredit(t, sec, phl)}</section>`;
 }
 function vHome() {
@@ -1761,7 +1760,7 @@ function vHome() {
     ${calShelf()}
     <section><div class="sec-h"><h2>The books</h2><button class="more" data-go="books">See all</button></div>
       <div class="shelf">${VOLS.map(volCard).join("")}</div></section>
-    <details class="homefold"${state.prefs.homeMore ? " open" : ""}><summary><span class="hf-t">More ways to learn</span><span class="hf-s">${guidesOn() ? "Pearls FM, how-to guides, playlists and chapters picked for you" : "Pearls FM, playlists and chapters picked for you"}</span></summary>
+    <details class="homefold"${state.prefs.homeMore ? " open" : ""}><summary>${homePeek(recs)}<span class="hf-tx"><span class="hf-t">More ways to learn</span><span class="hf-s">${guidesOn() ? "Radio, guides, playlists, picks for you" : "Radio, playlists and picks for you"}</span></span><span class="hf-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
       <div class="view hf-in">
         ${radioCard()}
         ${quizCard()}
@@ -1778,7 +1777,17 @@ function vHome() {
       </div></details>
     ${aboutFoot()}
   </div>`;
+  /* the cards build their drawings up once per app open (app.css .cvplay); returning to Home shows them drawn */
+  if (!window.PEARLS_CV_PLAYED) { window.PEARLS_CV_PLAYED = true; const v0 = view.querySelector(".view"); if (v0) v0.classList.add("cvplay"); }
   const hf = view.querySelector(".homefold"); if (hf) hf.addEventListener("toggle", () => { state.prefs.homeMore = hf.open; save.prefs(); });
+}
+/* the fold's teaser: a fan of what is inside (Pearls FM, then the covers of three chapters picked for you, each from its own
+   book) that opens out when the reader points at it */
+function homePeek(recs) {
+  const seen = new Set(), picks = [];
+  for (const r of recs.slice(1)) { if (picks.length >= 3) break; if (seen.has(r.t.vol.book)) continue; seen.add(r.t.vol.book); picks.push(r.t); }
+  const fm = `<span class="hf-card hf-fm" style="--k:0"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="2"/><path d="M8.5 9.5a5 5 0 0 0 0 7M15.5 9.5a5 5 0 0 1 0 7M5.6 6.6a9 9 0 0 0 0 12.8M18.4 6.6a9 9 0 0 1 0 12.8"/></svg><b>FM</b></span>`;
+  return `<span class="hf-peek" aria-hidden="true">${fm}${picks.map((t, i) => `<span class="hf-card" style="--k:${i + 1}">${art(t)}</span>`).join("")}</span>`;
 }
 /* 2.9 the poster's art for a calendar event: its own scene (a ḥanukkiya lit for tonight, a seder plate, a shofar...), else the book's */
 function festArt(c, v) {
