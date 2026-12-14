@@ -64,7 +64,7 @@ with sync_playwright() as p:
     check("voice.js loads (Voice.player, pieces, prepare)", E("!!(window.Voice && Voice.player && Voice.pieces && Voice.prepare)"))
     tid = E("PEARLS.TRACKS.find(t => PEARLS.listenLang(t) === 'tts' && (t.sections || 1) > 1).id")
     check("a chapter read by the AI voice exists", bool(tid), tid)
-    E(STUB); E("PEARLS.state.prefs.voiceEngine = 'natural'; PEARLS.state.prefs.kokoroVoice = 'bm_george'")
+    E(STUB); E("PEARLS.state.prefs.voiceEngine = 'natural'; PEARLS.state.prefs.kokoroVoice = 'bm_george'; PEARLS.state.prefs.follow = 'sentence'")
     pg.goto(url + "#ch-" + tid); pg.wait_for_timeout(500); E(STUB)
     pg.click('[data-act="playch"]'); pg.wait_for_timeout(1200)
     calls = E("__calls")
@@ -73,9 +73,27 @@ with sync_playwright() as p:
     # polled for 3 s: the stand-in pieces (0.1 s) run fast, the title marks no paragraph, and a single look can fall between two sections
     marked = False
     for _ in range(60):
-        if E("!!document.querySelector('.reader .spoken')"): marked = True; break
+        if E("!!(CSS.highlights.get('pearls-said') && CSS.highlights.get('pearls-said').size)"): marked = True; break
         pg.wait_for_timeout(50)
-    check("the paragraph being read is marked", marked or E("PEARLS.P.part") > 0)
+    check("Follow along, Sentence: the sentence being read is marked", marked or E("PEARLS.P.part") > 0)
+    # the follow-along modes, painted directly on the chapter on screen (independent of the stand-in's pace)
+    E("PEARLS.audio.pause()")
+    para = E("""(() => { const b = document.querySelector('#sec-' + (PEARLS.P.part + 1) + ' .en-body, #sec-' + (PEARLS.P.part + 1) + ' .ai-sec');
+      const ls = [...b.querySelectorAll('p')].filter(x => PEARLS.sentenceRanges(x).length > 1); const e = ls[0]; if (!e) return null;
+      const all = [...b.querySelectorAll('p, li, h2, h3, h4')].filter(x => x !== b.querySelector(':scope > h3') && !x.closest('.sectools'));
+      return [all.indexOf(e), PEARLS.sentenceRanges(e).length, e.textContent.slice(0, 60)]; })()""")
+    check("a paragraph of several sentences splits into sentences", para and para[1] > 1, para)
+    if para:
+        i = para[0]
+        E(f"PEARLS.paintSpokenPara({i}, 0)"); s0 = E("String(CSS.highlights.get('pearls-said').values().next().value)")
+        E(f"PEARLS.paintSpokenPara({i}, 0.99)"); s1 = E("String(CSS.highlights.get('pearls-said').values().next().value)")
+        check("Sentence follows the voice: first sentence at the start, the last at the end", s0 and s1 and s0 != s1 and para[2].strip().startswith(s0.strip()[:20]), (s0[:60], s1[:60]))
+        E(f"PEARLS.state.prefs.follow = 'para'; PEARLS.paintSpokenPara({i}, 0.5)")
+        check("Paragraph outlines the paragraph, with no sentence band", E("!!document.querySelector('.reader .spoken') && !CSS.highlights.has('pearls-said')"))
+        E(f"PEARLS.state.prefs.follow = 'off'; PEARLS.paintSpokenPara({i}, 0.5)")
+        check("Off (the default) marks nothing", E("!document.querySelector('.reader .spoken') && !CSS.highlights.has('pearls-said')"))
+        E("delete PEARLS.state.prefs.follow")
+    E("PEARLS.audio.play()")
     pg.wait_for_timeout(4000)
     check("it runs on to the next section by itself", E("PEARLS.P.part") >= 1, (E("PEARLS.P.part"), len(E("__calls"))))
     check("time moves while it reads", E("PEARLS.audio.duration") > 0)

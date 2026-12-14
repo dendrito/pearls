@@ -1014,3 +1014,172 @@ a.btn,a.btn:hover{text-decoration:none}
 .il .il-t:empty,.il .il-g:empty{display:none}
 .il-note{direction:ltr;text-align:left;font-family:var(--f-body);font-size:13px;margin:0 0 .6em;opacity:.9}
 .ilrow .seg button{flex:1}
+
+/* Home: the secondary shelves fold into one "More ways to learn" (remembers whether it was open). Its row is a teaser:
+   a fan of what is inside that opens out when pointed at, and a round button that turns when it opens. */
+.homefold{border-radius:20px;background:var(--ink-2);border:1px solid var(--line)}
+.homefold>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr 40px;column-gap:14px;align-items:center;padding:14px 14px 14px 16px;min-height:44px;border-radius:20px}
+.homefold>summary::-webkit-details-marker{display:none}
+.homefold>summary:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
+.hf-tx{display:flex;flex-direction:column;min-width:0}
+.homefold .hf-t{font-family:var(--f-display);font-size:19px;line-height:1.15;font-weight:var(--dw);letter-spacing:var(--dls)}
+.homefold .hf-s{font-size:13.5px;line-height:1.35;color:var(--mist);margin-top:3px}
+.hf-go{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--ink);transition:transform .25s ease}
+.homefold[open] .hf-go{transform:rotate(180deg)}
+.hf-peek{position:relative;width:78px;height:52px;flex:none}
+.hf-card{position:absolute;left:0;top:4px;width:44px;height:44px;border-radius:12px;overflow:hidden;border:2px solid var(--ink-2);
+  transform:translateX(calc(var(--k) * 12px)) rotate(calc((var(--k) - 1.5) * 7deg));transform-origin:50% 100%;z-index:calc(4 - var(--k));transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.hf-card .art{width:100%;height:100%;border-radius:0}
+.hf-fm{display:grid;place-items:center;align-content:center;gap:0;background:var(--gold);color:var(--ink)}
+.hf-fm b{font-size:11px;line-height:1;letter-spacing:.08em}
+.homefold>summary:hover .hf-card,.homefold>summary:focus-visible .hf-card{transform:translateX(calc(var(--k) * 15px)) translateY(-3px) rotate(calc((var(--k) - 1.5) * 12deg))}
+.homefold[open] .hf-card{transform:translateX(calc(var(--k) * 6px)) rotate(0deg)}
+.homefold .hf-in{padding:6px 14px 20px;animation:none}
+@media (prefers-reduced-motion:no-preference){
+  .hf-peek .hf-card{animation:hf-nudge 6s ease-in-out calc(3s + var(--k) * 90ms) infinite}
+  .homefold[open] .hf-peek .hf-card,.homefold>summary:hover .hf-card{animation:none}
+}
+@keyframes hf-nudge{0%,88%,100%{translate:0 0}92%{translate:0 -4px}96%{translate:0 0}}
+@media (prefers-reduced-motion:reduce){.hf-go,.hf-card{transition:none}}
+@media (max-width:380px){.hf-peek{width:70px}.hf-card{width:42px;height:42px}}
+
+/* Home's language: a globe in the header that lets the flags out underneath it */
+.top .langtop{width:auto;min-width:40px;padding:0 11px 0 9px;border-radius:20px;display:flex;align-items:center;gap:5px;font-size:13px;letter-spacing:.02em}
+.top .langtop[hidden],.top .act[hidden]{display:none}
+.top .langtop{margin-left:auto!important}
+.top .langtop b{font-weight:700;white-space:nowrap}
+.top .langtop[aria-expanded="true"]{color:var(--gold-2)}
+.flagpop{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 64px);right:max(12px,env(safe-area-inset-right,0px));width:min(300px,calc(100vw - 24px));padding:14px 12px 10px;border-radius:20px;background:var(--ink-2);border:1px solid var(--line);transform-origin:calc(100% - 70px) 0;animation:fp-in .18s ease both}
+.flagpop.out{animation:fp-in .2s ease reverse both}
+.fp-flags{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px}
+.fp-f{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;border-radius:14px;font-size:13px;color:var(--mist);min-height:44px;
+  animation:fp-flag .42s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i) * 45ms)}
+.flagpop.out .fp-f{animation:fp-flag .2s ease reverse both;animation-delay:calc((5 - var(--i)) * 20ms)}
+.fp-f svg{display:block;border-radius:50%;outline:2px solid transparent;outline-offset:2px;transition:outline-color .15s}
+.fp-f.on{color:var(--paper,currentColor);font-weight:700}
+.fp-f.on svg{outline-color:var(--gold-2)}
+.fp-f:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+.fp-set{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:10px 6px 4px;border-top:1px solid var(--line);font-size:14px;color:var(--mist);min-height:44px}
+@keyframes fp-in{from{opacity:0;transform:scale(.92) translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes fp-flag{0%{opacity:0;transform:translate(calc((2 - var(--i) % 3) * 30px),-46px) scale(.3) rotate(-25deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.flagpop,.flagpop.out,.fp-f,.flagpop.out .fp-f{animation:none}}
+@media (max-width:420px){.top .langtop{padding:0;width:40px;justify-content:center}.top .langtop b{display:none}}
+
+/* 2.9 cards that move. Home's first view in an app open (.cvplay on the view) builds each drawing up shape by shape
+   (covers.js numbers them, --d); the poster and the Daily Pearl keep a small loop of their own: flames flicker, the moon
+   drifts. On the Tenth of Tevet (and the other wall days) the brick in the top row falls out: the breach. Flat throughout:
+   only opacity and position move, nothing blurs. Reduced motion: drawn still, the gap already there. */
+.cv .wb{opacity:0}
+.cv [style*="--d"]:not([transform]){transform-box:fill-box;transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .cvplay .cv [style*="--d"]:not([transform]){animation:cv-in .55s cubic-bezier(.2,.9,.3,1.25) calc(var(--d) * 55ms + 120ms) backwards}
+  .cvplay .cv [style*="--d"][transform]{animation:cv-fade .45s ease calc(var(--d) * 55ms + 120ms) backwards}
+  :is(.poster-art,.daily-art) .cv:not([data-sc="hanuka"]) .mf:not([transform]){animation:cv-flick 2.6s ease-in-out calc(var(--d,0) * -.37s) infinite}
+  .cvplay :is(.poster-art,.daily-art) .cv:not([data-sc="hanuka"]) .mf:not([transform]){animation:cv-in .55s cubic-bezier(.2,.9,.3,1.25) calc(var(--d) * 55ms + 120ms) backwards,cv-flick 2.6s ease-in-out 1.6s infinite}
+  :is(.poster-art,.daily-art) .cv:is([data-sc="wall"],[data-sc="shabbat"]) circle{animation:cv-drift 7s ease-in-out infinite alternate}
+  .cvplay :is(.poster-art,.daily-art) .cv:is([data-sc="wall"],[data-sc="shabbat"]) circle{animation:cv-in .55s cubic-bezier(.2,.9,.3,1.25) calc(var(--d) * 55ms + 120ms) backwards,cv-drift 7s ease-in-out 1.6s infinite alternate}
+  .cvplay .cv .wb[style]:not([transform]){transform-origin:50% 50%;animation:cv-fall 1.5s cubic-bezier(.5,0,.75,0) 1.9s both}
+}
+@keyframes cv-in{from{opacity:0;transform:translateY(9px) scale(.86)}to{opacity:1;transform:none}}
+@keyframes cv-fade{from{opacity:0}to{opacity:1}}
+@keyframes cv-flick{0%,100%{transform:none}30%{transform:scale(.94,1.07)}55%{transform:scale(1.04,.95)}80%{transform:scale(.97,1.03)}}
+@keyframes cv-drift{from{transform:none}to{transform:translate(-2px,-3px)}}
+@keyframes cv-fall{0%{opacity:1;transform:none}18%{opacity:1;transform:translate(-1px,1px) rotate(-7deg)}30%{opacity:1;transform:translate(1px,0) rotate(4deg)}100%{opacity:0;transform:translate(10px,70px) rotate(38deg)}}
+/* Hey Pearl, slim (13 Dec 2026): a small greeting, the saying, its section as the way in, a round "another one" */
+.panel.saying{display:flex;flex-direction:column;gap:6px;padding:12px 16px}
+.saying .say-hi{flex-direction:row;align-items:center;justify-content:space-between}
+.saying .say-hey{font-size:18px;color:var(--gold-2)}
+.say-next{width:36px;height:36px;margin:-6px -6px -6px 0;border-radius:50%;display:grid;place-items:center;color:var(--mist)}
+.say-next:hover{color:var(--pearl)}
+@media (prefers-reduced-motion:no-preference){.say-next:active svg{transform:rotate(-120deg);transition:transform .2s}}
+.saying .say-q p{font-size:17px;line-height:1.45}
+.saying .say-src{font-size:13px}
+.say-ref{color:var(--gold-2);text-align:left;padding:4px 0;min-height:32px}
+.say-ref:hover{text-decoration:underline}
+.saying .phcredit{font-size:12px;margin:0}
+/* Follow along, Sentence: a flat band behind the sentence the AI voice is saying (paintSpokenPara) */
+::highlight(pearls-said){background-color:color-mix(in srgb,var(--gold-2) 32%,transparent);color:inherit}
+.hc ::highlight(pearls-said){background-color:#ff0;color:#000}
+/* Pearls FM card: a flat tuning strip, today's line-up, and what is on air */
+.fmcard{display:flex;flex-direction:column;gap:12px}
+.fm-head{display:flex;align-items:center;gap:14px}
+.fm-head .eyebrow{margin:0;white-space:nowrap}
+.fm-dial{position:relative;flex:1;height:34px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg-2,transparent)}
+.fm-ticks{position:absolute;inset:4px 8px 14px;display:flex;justify-content:space-between;align-items:flex-end}
+.fm-ticks i{display:block;width:1px;height:var(--h);background:var(--muted,#888);opacity:.7}
+.fm-nums{position:absolute;left:8px;right:8px;bottom:1px;display:flex;justify-content:space-between;font:600 9px/1 var(--f-ui,system-ui);color:var(--muted,#888)}
+.fm-needle{position:absolute;top:2px;bottom:2px;left:61%;width:2px;background:var(--gold-2);border-radius:1px}
+.fm-dial.live .fm-needle{animation:fm-tune 1.2s cubic-bezier(.3,1.4,.5,1) 1}
+@keyframes fm-tune{from{left:12%}to{left:61%}}
+.fm-line{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fm-line li{display:flex;align-items:baseline;gap:8px;font-size:15px;line-height:1.3;min-width:0}
+.fm-k{flex:none;width:44px;font:700 10px/1.4 var(--f-ui,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--gold-2)}
+.fm-btns{align-items:center;gap:10px}
+.fm-play{width:52px;height:52px;border-radius:50%;border:0;background:var(--gold-2);color:var(--on-gold,#111);display:grid;place-items:center;cursor:pointer;flex:none}
+.fm-play svg{width:24px;height:24px}
+.fm-cta{font-size:17px}
+.fm-now{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fm-title{font-size:18px;line-height:1.25}
+.fm-air{align-self:flex-start;font:700 10px/1 var(--f-ui,system-ui);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:4px;border:1px solid var(--line);color:var(--muted,#888)}
+.fm-air.on{background:#d33;border-color:#d33;color:#fff}
+.fm-air.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:6px;vertical-align:1px;animation:fm-blink 1.6s steps(2,start) 3}
+@keyframes fm-blink{to{opacity:.2}}
+canvas.spec{display:block;width:100%;height:72px}
+.np .npstage{position:relative;flex-direction:column;align-items:center;gap:10px}
+.np-spec{height:84px;max-width:340px}
+.spec-note{font-size:12px;line-height:1.35;color:var(--on-tint,inherit);opacity:.85;text-align:center;max-width:340px}
+@media (prefers-reduced-motion:reduce){.fm-dial.live .fm-needle,.fm-air.on::before{animation:none}}
+.fmcard .fm-btns{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px}
+.fmcard .fm-btns .btn{flex:0 1 auto;white-space:nowrap}
+/* Pearls kept: the check mark at the end of each section, and the Read page (history by day) */
+.secmin{display:block;margin-top:4px;font-family:var(--f-label);font-size:12px;line-height:1.3;font-weight:500;letter-spacing:.02em;color:var(--dim);text-transform:none}
+.secpearl{margin:22px 0 8px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--dim);font-family:var(--f-label);font-size:14px;line-height:1.45}
+.secpearl.kept{border-style:solid;border-color:color-mix(in srgb,var(--gold-2) 45%,transparent);color:var(--mist)}
+.secpearl .sp-row{display:flex;align-items:center;gap:10px}
+.secpearl b{color:var(--pearl)}
+.sp-q{margin:10px 0 4px;padding:0 0 0 12px;border-left:2px solid var(--gold-2);font-style:italic;color:var(--pearl)}
+.sp-cite{font-size:12px;color:var(--dim)}
+svg.pearlic{width:22px;height:22px;flex:none;color:var(--dim)}
+svg.pearlic.on circle{fill:var(--pearl)}
+svg.pearlic.on .glint{stroke:var(--ink)}
+.secpearl.just svg.pearlic{animation:pearl-in .9s ease-out 1}
+@keyframes pearl-in{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.readch{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.readhead{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.readhead .t{font-weight:600;color:var(--pearl)}
+.readhead .m,.readsec .m{font-size:12px;color:var(--dim)}
+.readdots{display:flex;flex-wrap:wrap;gap:4px}
+.readdots span{width:9px;height:9px;border-radius:50%;border:1px solid var(--line)}
+.readdots span.on{background:var(--pearl);border-color:var(--pearl)}
+.readsec{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.readsec>span{display:flex;flex-direction:column;gap:3px}
+.readsec .t{color:var(--mist)}
+.readsec .q{font-style:italic;color:var(--pearl);font-size:14px;line-height:1.45}
+.readsec:focus-visible,.readhead:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.secpearl.just svg.pearlic{animation:none}}
+/* Spectrum: tap it to hide, a slim button to bring it back */
+.spec-tap{all:unset;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;cursor:pointer}
+.np .spec-tap{max-width:340px}
+.spec-tap:focus-visible,.spec-show:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px;border-radius:10px}
+.spec-hint{font-size:11px;letter-spacing:.04em;color:var(--dim);opacity:.8}
+.np .spec-hint{color:var(--on-tint,var(--dim))}
+.spec-show{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;align-self:center;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mist)}
+.np .spec-show{color:var(--on-tint,var(--mist));border-color:color-mix(in srgb,var(--on-tint,#fff) 35%,transparent)}
+.spec-show svg{width:18px;height:18px}
+.fmcard canvas.spec{height:34px}
+.fmcard .fm-now{position:relative}
+.fmcard .fm-wave{position:absolute;top:0;right:0;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;color:var(--mist);background:none}
+.fmcard .fm-wave.on{color:var(--ink);background:var(--gold-2);border-color:var(--gold-2)}
+.fmcard .fm-wave svg{width:20px;height:20px}
+.fmcard .fm-now .fm-title,.fmcard .fm-now .fm-next{padding-right:48px}
+/* Wide spacing (after the British Dyslexia Association style guide: more space between letters, words, lines and paragraphs) */
+body.wide .reader :is(.en-body,.ai-sec){letter-spacing:.06em;word-spacing:.16em;line-height:2}
+body.wide .reader :is(.en-body,.ai-sec) p{margin-bottom:1.4em}
+body.wide .reader :is(.en-body,.ai-sec) [lang="he"],body.wide .reader :is(.en-body,.ai-sec) .he{letter-spacing:0}
+/* Line focus: the ruler */
+#ruler{display:none;position:fixed;inset:0;pointer-events:none;z-index:15}
+body.lfocus.onch #ruler{display:block}
+#ruler i{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--ink) 74%,transparent)}
+#ruler .rt{top:0;height:var(--ry-top,30vh)}
+#ruler .rb{top:var(--ry-bot,40vh);bottom:0}
+body.hc #ruler i{background:rgba(0,0,0,.8)}

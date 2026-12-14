@@ -1,0 +1,1 @@
+window.PEARLS_ALIGNED=[];
