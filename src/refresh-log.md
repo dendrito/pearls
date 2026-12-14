@@ -2,6 +2,9 @@
 
 Newest first. Written by tools/weekly_refresh.py.
 
+## 2026-12-14
+- Hebrew revised by Har Bracha in chapters we translated with AI: 17-19, 17-20 (our translations were made from the earlier Hebrew; work/he is left as it was)
+
 ## 2026-12-13
 - New English recordings from Har Bracha: Laws of Pesah 3–4; Laws of the Days of Awe 8–9.
 - Hebrew revised by Har Bracha in chapters we translated with AI: 17-18, 17-19 (our translations were made from the earlier Hebrew; work/he is left as it was)
