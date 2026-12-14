@@ -1186,3 +1186,38 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .top .themebtn{margin-left:0}
 .top .themebtn svg{display:none}
 .top .themebtn[data-cur="light"] .i-sun,.top .themebtn[data-cur="dark"] .i-moon,.top .themebtn[data-cur="auto"] .i-auto{display:block}
+
+/* Dedicate Pearls (#dedicate, sponsor.js): flat plaque, tiles and steps; every colour from the skin */
+.view.dedicate{display:flex;flex-direction:column;gap:26px}
+.ded-langs{gap:6px;flex-wrap:wrap}
+.ded-langs .chip{height:32px;font-size:13px}
+.ded-hero .hello{font-size:44px}
+.ded-try .chips{flex-wrap:wrap;margin-bottom:12px}
+.plaque{position:relative;text-align:center;padding:26px 20px 22px;border-radius:var(--r);background:var(--ink-2);
+  border:3px double var(--gold);display:flex;flex-direction:column;align-items:center;gap:8px}
+.plaque::before,.plaque::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--gold);top:12px}
+.plaque::before{left:12px}.plaque::after{right:12px}
+.plaque .pl-top{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.plaque .pl-he{font-family:var(--f-heb);font-size:30px;line-height:1.2;color:var(--gold-2)}
+.plaque .pl-line{font-size:15px;color:var(--mist);max-width:30ch}
+.plaque .pl-name{font-family:var(--f-display);font-size:34px;line-height:1.1;color:var(--pearl);overflow-wrap:anywhere;
+  border-bottom:2px solid var(--gold);padding:0 6px 6px;min-width:60%}
+.plaque .pl-name.empty{color:var(--dim);font-style:italic}
+.plaque .pl-bless{font-size:14px;color:var(--mist);font-style:italic}
+.plaque[data-type="refuah"]{border-color:var(--ok)}
+.plaque[data-type="refuah"]::before,.plaque[data-type="refuah"]::after{background:var(--ok)}
+.ded-tiles{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:700px){.ded-tiles{grid-template-columns:repeat(3,1fr)}}
+.ded-tile{border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--ink-3);border:1px solid var(--line)}
+.ded-tile b{font-family:var(--f-display);font-size:26px;line-height:1.1;color:var(--gold-2)}
+.ded-tile span{font-size:14px;color:var(--text)}
+.ded-tile.t1{background:var(--gold);border-color:var(--gold)}
+.ded-tile.t1 b,.ded-tile.t1 span{color:var(--on-gold)}
+.ded-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:ds}
+.ded-steps li{counter-increment:ds;display:grid;grid-template-columns:40px 1fr;column-gap:12px;row-gap:2px}
+.ded-steps li::before{content:counter(ds);grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  background:var(--chip-on-bg);border:1px solid var(--chip-on-line);color:var(--gold-2);font-weight:700}
+.ded-steps b{color:var(--pearl)}.ded-steps span{color:var(--mist);font-size:15px}
+.ded-cta{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.dedicate[lang="he"] .hello,.dedicate[lang="he"] .ded-tile b{font-family:var(--f-heb)}
+.dedicate-credit .plaque{margin:8px 0 12px}

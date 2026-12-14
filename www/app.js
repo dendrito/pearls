@@ -2519,6 +2519,7 @@ function vCredits() {
         <a class="btn line" href="https://ph.yhb.org.il/en/donations/" target="_blank" rel="noopener">Support Har Bracha</a>
         <a class="btn line" href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">${I.ext}Peninei Halakha online</a></div></section>
 
+    ${dedicationCredit()}
     <section><div class="sec-h"><h2>Also with thanks</h2></div>
       <ul class="credlist">
         <li>${ext("https://www.sefaria.org/", "Sefaria")}, for the chapter and section references Pearls links to.</li>
@@ -2531,6 +2532,56 @@ function vCredits() {
     <section><h3>Privacy</h3><p>Pearls keeps no name or email address, and has no ads, analytics or tracking. What you do stays on your device; only a report you choose to send leaves it.</p>
       <p>${ext(PRIVACY_URL, "Read the privacy policy")}</p></section>
   </div>`;
+}
+/* Dedicate Pearls (#dedicate, sponsor.js): one family covers Apple's yearly developer fee and dedicates the year.
+   Web only (SPONSOR_ON): the native apps never invite a gift or link to one. A dedication already made is credited
+   everywhere (dedicationCredit, in Credits). No payment anywhere: the page leads to the contact form or an email. */
+const SPONSOR_ON = !!window.PEARLS_SPONSOR && !window.PearlsNative && !window.PEARLS_SHELL;
+function dedicationCredit() {
+  const D = window.PEARLS_SPONSOR; if (!D) return "";
+  const cur = D.CURRENT;
+  return `<section class="dedicate-credit"><div class="sec-h"><h2>${cur ? "This year's dedication" : "Dedicate a year"}</h2></div>
+    ${cur ? D.plaque("en", cur.type, esc(cur.name), esc) : `<p class="reader-p">Pearls is free and stays free. To reach the App Store it needs Apple's yearly developer fee of ${D.FEE}, and one family can cover it and dedicate the year.</p>`}
+    ${SPONSOR_ON ? `<a class="btn line" href="#dedicate">${cur ? "Dedicate next year" : "How to dedicate a year of Pearls"}</a>` : ""}</section>`;
+}
+function vDedicate() {
+  const D = window.PEARLS_SPONSOR;
+  setTop("Dedicate Pearls"); setTab("");
+  let L = state.dedLang || D.lang(langPref()), type = "memory", name = "";
+  const paint = () => {
+    const T = D.strings(L), rtl = L === "he", cur = D.CURRENT;
+    view.innerHTML = `<div class="view dedicate" lang="${L}" dir="${rtl ? "rtl" : "ltr"}">
+      <div class="chips ded-langs" role="group" aria-label="${esc(T.lang)}">${D.LANGS.map(([k, n]) => `<button class="chip ${k === L ? "on" : ""}" data-dl="${k}" lang="${k}" aria-pressed="${k === L}">${n}</button>`).join("")}</div>
+      <div class="ded-hero"><div class="eyebrow">${esc(T.eyebrow)}</div>
+        <h1 class="hello">${T.h1}</h1>
+        <p class="sub">${esc(T.sub)}</p></div>
+      ${cur ? `<section><div class="sec-h"><h2>${esc(T.nowH)}</h2></div>${D.plaque(L, cur.type, esc(cur.name), esc)}<p class="note">${esc(T.thanks)}</p></section>` : ""}
+      <section class="ded-try"><div class="sec-h"><h2>${esc(T.tryIt)}</h2></div>
+        <div class="chips ded-types">${D.TYPES.map(k => `<button class="chip ${k === type ? "on" : ""}" data-dt="${k}" aria-pressed="${k === type}">${esc(T.types[k])}</button>`).join("")}</div>
+        <div class="field"><label class="sr" for="dedName">${esc(T.namePh)}</label><input id="dedName" dir="auto" maxlength="80" autocomplete="off" placeholder="${esc(T.namePh)}" value="${esc(name)}"></div>
+        <div data-plaque>${D.plaque(L, type, esc(name), esc)}</div>
+        <p class="note">${esc(T.private)}</p></section>
+      <section><div class="sec-h"><h2>${esc(T.doesH)}</h2></div>
+        <div class="ded-tiles">${T.does.map(([h, p], i) => `<div class="ded-tile t${i + 1}"><b>${esc(h)}</b><span>${esc(p)}</span></div>`).join("")}</div></section>
+      <section><div class="sec-h"><h2>${esc(T.howH)}</h2></div>
+        <ol class="ded-steps">${T.how.map(([h, p]) => `<li><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join("")}</ol></section>
+      <section class="panel ded-plain"><div class="eyebrow">${esc(T.plainH)}</div>
+        <ul class="credlist">${T.plain.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+        <p class="note">${esc(T.hb)} <a href="https://ph.yhb.org.il/en/donations/" target="_blank" rel="noopener">${esc(T.hbLink)}</a></p></section>
+      <section class="ded-cta">
+        <button class="btn gold" data-dcontact>${esc(T.cta)}</button>
+        ${D.EMAIL ? `<a class="btn line" href="mailto:${esc(D.EMAIL)}?subject=${encodeURIComponent(T.eyebrow)}">${esc(T.mail)}</a>` : ""}
+        <p class="note">${esc(T.ctaNote)}</p></section>
+      <p class="foot" dir="ltr" lang="en"><i>Peninei Halakha</i> by Rabbi Eliezer Melamed, Yeshivat Har Bracha. <a href="#credits">Credits and licence</a></p>
+    </div>`;
+    view.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => { L = state.dedLang = b.dataset.dl; paint(); });
+    view.querySelectorAll("[data-dt]").forEach(b => b.onclick = () => { type = b.dataset.dt;
+      view.querySelectorAll("[data-dt]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); plq(); });
+    const inp = $("#dedName", view), plq = () => { $("[data-plaque]", view).innerHTML = D.plaque(L, type, esc(name), esc); };
+    inp.oninput = () => { name = inp.value.trim(); plq(); };
+    $("[data-dcontact]", view).onclick = () => reportDialog({ title: T.cta, note: T.prefill, intro: T.ctaNote });
+  };
+  paint();
 }
 /* Books not on Sefaria (#missing): the works Peninei Halakha cites that Sefaria does not hold, so their citations
    are named but not linked. The list is made by tools/make_missing_books.js (www/cite-missing.js). */
@@ -4238,6 +4289,7 @@ function settingsDialog() {
     <p class="foot" style="margin:0">Neo-Classic S&amp;P re-spells ${LEX.length} recurring terms (${LEX.filter(e => e.st === "a").length} as Keter Shem Tob spells them, the rest derived by the same rules). Book and rabbi names keep their published spelling.</p>
     ${NATIVE ? `<a class="btn line" href="#downloads" data-credits>${DLI.get}Downloads &amp; offline</a>` : ""}
     <button class="btn line" data-contact>${I.flag}Contact us or report a problem</button>
+    ${SPONSOR_ON ? `<a class="btn line" href="#dedicate" data-credits>${I.heart || ""}Dedicate a year of Pearls</a>` : ""}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn line" href="#credits" data-credits>Credits &amp; licence</a><a class="btn line" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a></span><button class="btn gold" data-ok>Done</button></div>`, (s, close) => {
     $("[data-contact]", s).onclick = () => { close(); reportDialog(); };
     s.querySelectorAll("[data-credits]").forEach(a => a.onclick = () => close());
@@ -4535,13 +4587,13 @@ function reportDialog(opts = {}) {
   const where = t ? `${esc(R(t.vol.title))} ${t.n}${sec ? ":" + sec : ""}` : "";
   const ai = t && (kindOf(t) === "ai" || (xlOf(t) && !xlOfficial(t)));
   const kind0 = opts.kind || (general ? "message" : "translation");
-  dialog(`<h3>${general ? "Contact us" : "Report a problem"}</h3>
-    <p class="note" style="margin:0">${general ? "A question, a mistake you noticed, an idea: it reaches the people who look after Pearls." : `${where}. ${ai ? "This is an AI translation, so your eyes help most. " : ""}Someone reads every report before anything in the text changes.`}</p>
+  dialog(`<h3>${opts.title || (general ? "Contact us" : "Report a problem")}</h3>
+    <p class="note" style="margin:0">${opts.intro ? esc(opts.intro) : general ? "A question, a mistake you noticed, an idea: it reaches the people who look after Pearls." : `${where}. ${ai ? "This is an AI translation, so your eyes help most. " : ""}Someone reads every report before anything in the text changes.`}</p>
     ${general ? "" : `<div class="field"><label>What kind of problem?</label><div class="chips repkinds">${REPORT_KINDS.map(([k, l]) => `<button class="chip ${k === kind0 ? "on" : ""}" data-kind="${k}" aria-pressed="${k === kind0}">${l}</button>`).join("")}</div></div>
     <div class="field"><label for="repQuote">The words</label><textarea id="repQuote" class="ta" rows="3" dir="auto" maxlength="1200" placeholder="Paste or type the words that need work">${esc(opts.quote || "")}</textarea></div>
     <div class="field"><label for="repFix">What should it say? (optional)</label><textarea id="repFix" class="ta" rows="2" dir="auto" maxlength="1200"></textarea></div>`}
-    <div class="field"><label for="repNote">${general ? "Your message" : "Anything else? (optional)"}</label><textarea id="repNote" class="ta" rows="${general ? 5 : 2}" dir="auto" maxlength="2000"></textarea></div>
-    <p class="note" style="margin:0">Pearls keeps no name or email with what you send.</p>
+    <div class="field"><label for="repNote">${general ? "Your message" : "Anything else? (optional)"}</label><textarea id="repNote" class="ta" rows="${general ? 5 : 2}" dir="auto" maxlength="2000">${esc(opts.note || "")}</textarea></div>
+    ${opts.intro ? "" : `<p class="note" style="margin:0">Pearls keeps no name or email with what you send.</p>`}
     <div class="hp" aria-hidden="true"><label>Leave this empty<input id="repWebsite" tabindex="-1" autocomplete="off"></label></div>
     <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn line" data-x>Cancel</button><button class="btn gold" data-ok>Send</button></div>`, (d, close) => {
     let kind = kind0;
@@ -4908,6 +4960,7 @@ function render() {
   else if (h === "search") vSearch();
   else if (h === "credits") vCredits();
   else if (h === "updates") vUpdates();
+  else if (h === "dedicate" && SPONSOR_ON) vDedicate();
   else if (h === "spelling" && HB.spelling) vSpelling();
   else if (h === "missing") vMissing();
   else if (h === "calendar") vCalendar();
