@@ -264,11 +264,7 @@ body[data-skin="ner"] .plart>i:nth-child(2),body[data-skin="ner"] .plart>i:nth-c
 body[data-skin="ner"] .mini{--gold-2:#E6B45A}
 body[data-skin="ner"] .mini .langpill{border-color:#E6B45A;color:#E6B45A}
 
-/* the logo (glint A) in every skin: the pearl in --logo (default: the text colour), the glint cut in the page colour */
-body[data-skin="tekhelet"]{--logo:#3fa9ff}
-body[data-skin="folio"]{--logo:#C2311A}
-body[data-skin="sunlit"]{--logo:#C8461F}
-body[data-skin="ner"]{--logo:#3D4A2C}
+/* the logo (glint A) is light tekhelet (#58A8E6) in every skin (set in app.css), the glint cut in the page colour */
 
 /* ========== Flat skins (2.6): solid colour and flat SVG art only, no gradients, no blur. Art: www/art/<skin>-<mode>.svg ========== */
 /* shared shape */
@@ -286,32 +282,32 @@ body[data-skin="azulejo"] .plart .shade,body[data-skin="cutpaper"] .plart .shade
 body[data-skin="azulejo"] .art,body[data-skin="cutpaper"] .art,body[data-skin="riso"] .art,body[data-skin="boneink"] .art,body[data-skin="mizrah"] .art,body[data-skin="thread"] .art{color:#fff}
 
 /* ---------- Azulejo: cobalt and ochre tiles on white, flat ---------- */
-body[data-skin="azulejo"]{--scheme:light;--fshade:#14233F;--ink:#F7F5EF;--ink-2:#FFFFFF;--ink-3:#EAEEF5;--line:#D6DCE8;--hair:#E3E7EF;--pearl:#14233F;--text:#14233F;--mist:#3F4D6B;--dim:#55627F;--gold:#1F4FA0;--gold-2:#1F4FA0;--on-gold:#FFFFFF;--logo:#1F4FA0;
+body[data-skin="azulejo"]{--scheme:light;--fshade:#14233F;--ink:#F7F5EF;--ink-2:#FFFFFF;--ink-3:#EAEEF5;--line:#D6DCE8;--hair:#E3E7EF;--pearl:#14233F;--text:#14233F;--mist:#3F4D6B;--dim:#55627F;--gold:#1F4FA0;--gold-2:#1F4FA0;--on-gold:#FFFFFF;
   --hero-bg:var(--ink-2);--glass:#FFFFFF;--ai-fg:#FFFFFF;--hero-art:url(art/azulejo-light.svg);--fc1:#1F4FA0;--fc2:#2E63BF;--fc3:#E9B949;
   --f-display:"Frank Ruhl Libre",Georgia,serif;--f-body:"Figtree",system-ui,sans-serif;--dw:500;--dls:0;--r:6px;--r-hero:8px}
 
 /* ---------- Cut Paper: layered paper arches: sand, terracotta and slate ---------- */
-body[data-skin="cutpaper"]{--scheme:light;--fshade:#23201C;--ink:#EFE4CF;--ink-2:#F8F1E3;--ink-3:#E5D7BD;--line:#D2C2A4;--hair:#DDCFB4;--pearl:#23201C;--text:#23201C;--mist:#4F463B;--dim:#645A4C;--gold:#A84A34;--gold-2:#8E3C29;--on-gold:#FFF8EE;--logo:#A84A34;
+body[data-skin="cutpaper"]{--scheme:light;--fshade:#23201C;--ink:#EFE4CF;--ink-2:#F8F1E3;--ink-3:#E5D7BD;--line:#D2C2A4;--hair:#DDCFB4;--pearl:#23201C;--text:#23201C;--mist:#4F463B;--dim:#645A4C;--gold:#A84A34;--gold-2:#8E3C29;--on-gold:#FFF8EE;
   --hero-bg:var(--ink-2);--glass:#F8F1E3;--ai-fg:#FFF8EE;--hero-art:url(art/cutpaper-light.svg);--fc1:#2F4A5A;--fc2:#A84A34;--fc3:#C9B48E;
   --f-display:"Newsreader",Georgia,serif;--f-body:"Figtree",system-ui,sans-serif;--dw:600;--dls:-.01em;--r:18px;--r-hero:22px}
 
 /* ---------- Riso: two spot colours, pink and teal, printed flat ---------- */
-body[data-skin="riso"]{--scheme:light;--fshade:#1A1A1A;--ink:#F6F2EA;--ink-2:#FFFFFF;--ink-3:#ECE6DA;--line:#E2DBCF;--hair:#E8E2D7;--pearl:#1A1A1A;--text:#1A1A1A;--mist:#444444;--dim:#5A5A5A;--gold:#D02F67;--gold-2:#B0244F;--on-gold:#FFFFFF;--logo:#D02F67;
+body[data-skin="riso"]{--scheme:light;--fshade:#1A1A1A;--ink:#F6F2EA;--ink-2:#FFFFFF;--ink-3:#ECE6DA;--line:#E2DBCF;--hair:#E8E2D7;--pearl:#1A1A1A;--text:#1A1A1A;--mist:#444444;--dim:#5A5A5A;--gold:#D02F67;--gold-2:#B0244F;--on-gold:#FFFFFF;
   --hero-bg:var(--ink-2);--glass:#FFFFFF;--ai-fg:#FFFFFF;--hero-art:url(art/riso-light.svg);--fc1:#0F7B7B;--fc2:#D02F67;--fc3:#1A1A1A;
   --f-display:"Space Grotesk","Inter",system-ui,sans-serif;--f-body:"Inter",system-ui,sans-serif;--dw:700;--dls:-.02em;--r:0px;--r-hero:0px}
 
 /* ---------- Bone & Ink: the logo's two colours only, thin rules ---------- */
-body[data-skin="boneink"]{--scheme:light;--fshade:#12110F;--ink:#EFE7D8;--ink-2:#F5EFE3;--ink-3:#E4DBC9;--line:#12110F;--hair:#CFC5B2;--pearl:#12110F;--text:#12110F;--mist:#3F3A33;--dim:#5A544B;--gold:#12110F;--gold-2:#12110F;--on-gold:#EFE7D8;--logo:#12110F;
+body[data-skin="boneink"]{--scheme:light;--fshade:#12110F;--ink:#EFE7D8;--ink-2:#F5EFE3;--ink-3:#E4DBC9;--line:#12110F;--hair:#CFC5B2;--pearl:#12110F;--text:#12110F;--mist:#3F3A33;--dim:#5A544B;--gold:#12110F;--gold-2:#12110F;--on-gold:#EFE7D8;
   --hero-bg:var(--ink-2);--glass:#F5EFE3;--ai-fg:#EFE7D8;--hero-art:url(art/boneink-light.svg);--fc1:#12110F;--fc2:#2A2722;--fc3:#12110F;
   --f-display:"Inter",system-ui,sans-serif;--f-body:"Inter",system-ui,sans-serif;--dw:700;--dls:-.02em;--r:0px;--r-hero:0px}
 
 /* ---------- Mizraḥ Arches: olive and saffron arch windows ---------- */
-body[data-skin="mizrah"]{--scheme:light;--fshade:#22261A;--ink:#F4EEDC;--ink-2:#FBF7EC;--ink-3:#E9E0C7;--line:#D6CBAE;--hair:#E2D8BE;--pearl:#22261A;--text:#22261A;--mist:#4A4F3B;--dim:#5F6450;--gold:#4F5B2E;--gold-2:#4F5B2E;--on-gold:#FBF7EC;--logo:#4F5B2E;
+body[data-skin="mizrah"]{--scheme:light;--fshade:#22261A;--ink:#F4EEDC;--ink-2:#FBF7EC;--ink-3:#E9E0C7;--line:#D6CBAE;--hair:#E2D8BE;--pearl:#22261A;--text:#22261A;--mist:#4A4F3B;--dim:#5F6450;--gold:#4F5B2E;--gold-2:#4F5B2E;--on-gold:#FBF7EC;
   --hero-bg:var(--ink-2);--glass:#FBF7EC;--ai-fg:#FBF7EC;--hero-art:url(art/mizrah-light.svg);--fc1:#4F5B2E;--fc2:#D9962B;--fc3:#3B4422;
   --f-display:"Suez One","Frank Ruhl Libre",Georgia,serif;--f-body:"Assistant",system-ui,sans-serif;--dw:400;--dls:0;--r:18px;--r-hero:28px 28px 8px 8px}
 
 /* ---------- Thread: tzitzit strings and tallit stripes in blue ---------- */
-body[data-skin="thread"]{--scheme:light;--fshade:#0F2236;--ink:#F3F6F9;--ink-2:#FFFFFF;--ink-3:#E3EAF2;--line:#D5DEE8;--hair:#E1E8F0;--pearl:#0F2236;--text:#0F2236;--mist:#3E5268;--dim:#536780;--gold:#2B5D8C;--gold-2:#24507A;--on-gold:#FFFFFF;--logo:#2B5D8C;
+body[data-skin="thread"]{--scheme:light;--fshade:#0F2236;--ink:#F3F6F9;--ink-2:#FFFFFF;--ink-3:#E3EAF2;--line:#D5DEE8;--hair:#E1E8F0;--pearl:#0F2236;--text:#0F2236;--mist:#3E5268;--dim:#536780;--gold:#2B5D8C;--gold-2:#24507A;--on-gold:#FFFFFF;
   --hero-bg:var(--ink-2);--glass:#FFFFFF;--ai-fg:#FFFFFF;--hero-art:url(art/thread-light.svg);--fc1:#2B5D8C;--fc2:#5E8DB8;--fc3:#0F2236;
   --f-display:"Inter Tight","Inter",system-ui,sans-serif;--f-body:"Inter",system-ui,sans-serif;--dw:600;--dls:-.015em;--r:10px;--r-hero:12px}
 body[data-skin="riso"] .btn.gold,body[data-skin="riso"] .chip{border-radius:0}
