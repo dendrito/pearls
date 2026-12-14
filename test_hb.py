@@ -33,9 +33,10 @@ MOCK = """(() => {
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
-    def page(native=False):
+    def page(native=False, hb=None):
         pg = b.new_page(viewport={"width": 390, "height": 844})
         if native: pg.add_init_script(MOCK)
+        if hb: pg.add_init_script("window.PEARLS_HB = " + json.dumps(hb))
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
         pg.goto(url); pg.wait_for_timeout(300)
@@ -47,7 +48,7 @@ with sync_playwright() as p:
 
     pg = page()
     hb = pg.evaluate("window.PEARLS_HB")
-    check(hb == {"asPublished": True, "spelling": False, "ownHalakha": False, "print": "limited", "downloads": "one"}, "the defaults are Har Bracha's terms", hb)
+    check(hb == {"asPublished": True, "spelling": False, "ownHalakha": False, "print": "limited", "downloads": "off"}, "the defaults are Har Bracha's terms", hb)
 
     # 1 + 2: an official chapter, as published, credited and linked
     go(pg, "#ch-01-03")
@@ -116,8 +117,12 @@ with sync_playwright() as p:
     sh = pg.evaluate("PEARLS.shabbatSpec()")
     check(all(sh["secs"].get(i) for i in sh["ids"]), "the Shabbat printout holds sections, never whole chapters", sh)
 
-    # 3: downloads, one chapter at a time
+    # 3: downloads are off by default (Curió, 14 Dec); "one" keeps one chapter at a time
     pg = page(native=True)
+    check(pg.evaluate("PEARLS.downloadTrack(PEARLS.BYID['01-01'])") is False and not pg.evaluate("Object.keys(PEARLS.DL.idx)"), "audio downloads are off by default")
+    go(pg, "#downloads"); d = pg.inner_text("#view")
+    check("aren't downloaded" in d and "shop.yhb.org.il" in pg.inner_html("#view"), "Downloads says the recordings stream and links the shop")
+    pg = page(native=True, hb={"downloads": "one"})
     check(pg.evaluate("PEARLS.downloadTrack(PEARLS.BYID['01-01'], { auto: true })") is False, "no smart (automatic) downloads")
     pg.evaluate("PEARLS.downloadTrack(PEARLS.BYID['01-01'])")
     check(list(pg.evaluate("Object.keys(PEARLS.DL.idx)")) == ["01-01"], "a chapter can be kept for offline")

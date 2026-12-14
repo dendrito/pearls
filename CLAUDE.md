@@ -29,7 +29,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     if Har Bracha agrees to review them.
   - `print: "limited"`: a section, or up to `PRINT_MAX` (3) sections of one chapter, never a whole chapter, book or
     playlist. `"full"` restores everything, `"off"` removes Print.
-  - `downloads: "one"`: one chapter's recordings on the device; downloading another replaces it; no smart downloads.
+  - `downloads: "off"` (default since 14 Dec 2026): the recordings only stream, no audio download anywhere. `"one"`: one chapter's recordings on the device; downloading another replaces it; no smart downloads.
     `"full"` restores smart downloads, `"off"` streams only.
   - Credit + link back everywhere their text or recordings appear: `phCredit()` / `phPage()` (chapter page, section
     tools, chapter foot, Now Playing, share, print, the media notification).

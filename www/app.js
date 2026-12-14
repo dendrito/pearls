@@ -120,7 +120,7 @@ const $ = (s, el = document) => el.querySelector(s);
                 "off": no printing at all; "full": as before (whole chapters, books, playlists).
    downloads    "one": the recordings of one chapter on the device at a time; downloading another removes it, and smart
                 downloads are off; "off": no downloads (any already on the device are removed); "full": as before. */
-const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: false, print: "limited", downloads: "one" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
+const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: false, print: "limited", downloads: "off" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
 const PRINT_MAX = 3;
 const SHOP_URL = "https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/";
 /* the strings that are Har Bracha's own: every book's name, and the titles of the chapters and sections they translated */
