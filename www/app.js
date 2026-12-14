@@ -122,6 +122,8 @@ const $ = (s, el = document) => el.querySelector(s);
                 downloads are off; "off": no downloads (any already on the device are removed); "full": as before. */
 const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: false, print: "limited", downloads: "off" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
 const PRINT_MAX = 3;
+const PRINT_WEEK = 12;   // Har Bracha's condition 3, Curió 14 Dec: at most this many sections printed per device in any 7 days
+const PRINT_LOG = "pearls.printLog";   // [{at, n}] on this device only: never synced, never sent, no names
 const SHOP_URL = "https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/";
 /* the strings that are Har Bracha's own: every book's name, and the titles of the chapters and sections they translated */
 const OFFICIAL_TXT = new Set();
@@ -2442,7 +2444,7 @@ function vCredits() {
             : `<li>The optional "Neo-Classic S&amp;P" spelling changes how some Hebrew terms are transliterated; the default, "Original", keeps the published spelling. <a href="#spelling">All spelling schemes</a>.</li>`}
           <li>Hebrew-only volumes are translated into English by AI, as above.</li>
           <li>Chapters are tagged by topic and grouped into playlists and recommendations.</li>
-          ${HB.print !== "full" ? `<li>${HB.print === "off" ? "Pearls does not print." : `Pearls prints a section, or up to ${PRINT_MAX} sections of a chapter, never a whole chapter or book.`} The complete books are ${ext(SHOP_URL, "sold by Har Bracha")}.</li>` : ""}
+          ${HB.print !== "full" ? `<li>${HB.print === "off" ? "Pearls does not print." : `Pearls prints a section, or up to ${PRINT_MAX} sections of a chapter, and ${PRINT_WEEK} sections a week on a device, never a whole chapter or book.`} The complete books are ${ext(SHOP_URL, "sold by Har Bracha")}.</li>` : ""}
           ${HB.downloads !== "full" ? `<li>${HB.downloads === "off" ? "The recordings stream; Pearls does not download them." : "The recordings stream; for a poor connection you can keep one chapter's recordings on your device at a time."}</li>` : ""}
         </ul></div>
       <p class="note">Pearls is free and is not sold. It uses Peninei Halakha's text and recordings with Yeshivat Har Bracha's permission. For questions of practical halakha, rely on the books themselves and on your rabbi.</p></section>
@@ -3134,10 +3136,20 @@ async function printGather(spec, o) {
 /* what can be printed from where: each entry point offers the scopes that make sense there */
 const printOn = () => HB.print !== "off" && !!window.PEARLS_PRINT;
 const printLimited = () => HB.print === "limited";
+function printUsed() {   // sections printed in the last 7 days
+  let log = []; try { log = JSON.parse(localStorage.getItem(PRINT_LOG) || "[]"); } catch {}
+  const from = Date.now() - 7 * DAY; log = log.filter(x => x && x.at > from && x.n > 0);
+  return { log, n: log.reduce((a, x) => a + x.n, 0) };
+}
+const printLeft = () => !printLimited() ? Infinity : Math.max(0, PRINT_WEEK - printUsed().n);
+const printAllowed = () => Math.min(PRINT_MAX, printLeft());   // sections one printout may hold right now
+function printCount(n) { const u = printUsed(); u.log.push({ at: Date.now(), n }); try { localStorage.setItem(PRINT_LOG, JSON.stringify(u.log)); } catch {} }
+function printSpecSections(spec) { return spec.ids.reduce((a, id) => a + ((spec.secs && spec.secs[id]) || []).length, 0); }
+function printWeekNote() { const u = printUsed(), left = PRINT_WEEK - u.n; return left > 0 ? `${left} of ${PRINT_WEEK} sections left to print this week.` : `This week's ${PRINT_WEEK} sections have been printed; printing opens again as they pass 7 days.`; }
 /* Har Bracha's condition 3 (HB.print "limited"): at most PRINT_MAX sections in all, and never every section of a chapter */
 function printFits(spec) {
   if (!printLimited()) return spec;
-  const ids = [], secs = {}; let left = PRINT_MAX;
+  const ids = [], secs = {}; let left = printAllowed();
   for (const id of spec.ids) {
     const t = BYID[id], all = t ? nSections(t) : 0, want = spec.secs && spec.secs[id];
     if (!t || !want || !want.length || left <= 0) continue;
@@ -3167,7 +3179,7 @@ function printSpecsLimited(kind, id, sec) {   // a section, or a few sections fr
   if (kind === "shabbat") { const sp = printFits(shabbatSpec()); return sp.ids.length ? [sp] : []; }
   const t = BYID[id]; if (kind !== "ch" || !t) return [];
   const all = nSections(t), from = Math.min(all, Math.max(1, +sec || (state.where && state.where.id === t.id && state.where.sec) || 1)), out = [];
-  for (let k = 1; k <= PRINT_MAX && from + k - 1 <= all && (k === 1 || k < all); k++) {
+  for (let k = 1; k <= printAllowed() && from + k - 1 <= all && (k === 1 || k < all); k++) {
     const list = Array.from({ length: k }, (_, i) => from + i);
     out.push({ key: `s${k}`, label: k === 1 ? `This section · ${from}` : `Sections ${from}–${from + k - 1}`, ids: [t.id], secs: { [t.id]: list },
       title: R(k === 1 ? (t.sectionTitles[from - 1] || t.title) : t.title), heTitle: t.titleHe });
@@ -3192,6 +3204,7 @@ function printLangs(spec) {   // English, Hebrew, both, and the other reading la
 }
 function printDialog(kind, id, sec, keepKey) {
   if (!printOn()) return toast("Printing isn't available in this version");
+  if (printLimited() && !printLeft()) return toast(printWeekNote());
   const specs = printSpecs(kind, id, sec); if (!specs.length) return toast(printLimited() ? `Pearls prints up to ${PRINT_MAX} sections at a time, not whole chapters or books` : "Nothing to print");
   const P = PEARLS_PRINT, o = printPrefs();
   let spec = specs.find(s => s.key === keepKey) || specs[0];
@@ -3206,7 +3219,7 @@ function printDialog(kind, id, sec, keepKey) {
     s.querySelector(".pp-dlg").innerHTML = `
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3 style="margin:0">Print for Shabbat</h3><p class="note" style="margin:4px 0 0">${esc(spec.title)}</p></div><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
       ${specs.length > 1 ? `<div class="pp-k">What</div>${chips("scope", specs.map(x => [x.key, x.label]), spec.key)}` : `<p class="note" style="margin:0">${esc(spec.label)}</p>`}
-      ${printLimited() ? `<p class="note pp-limit" style="margin:0">Pearls prints up to ${PRINT_MAX} sections at a time, at Yeshivat Har Bracha's request. For whole chapters and books, <a href="${SHOP_URL}" target="_blank" rel="noopener">buy the books from Har Bracha</a>.</p>` : ""}
+      ${printLimited() ? `<p class="note pp-limit" style="margin:0">Pearls prints up to ${printAllowed()} sections at a time and ${PRINT_WEEK} a week, at Yeshivat Har Bracha's request. ${esc(printWeekNote())} For whole chapters and books, <a href="${SHOP_URL}" target="_blank" rel="noopener">buy the books from Har Bracha</a>.</p>` : ""}
       <div class="pp-k">Layout</div>
       <div class="pp-styles">${P.STYLES.map(x => `<button class="pp-style${x.id === o.style ? " on" : ""}" data-style="${x.id}" aria-pressed="${x.id === o.style}"><span class="pp-sw pp-sw-${x.id}" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(x.name)}</b></button>`).join("")}</div>
       <p class="note" style="margin:0">${esc(st.desc)}${o.style === "trifold" && n > 1 ? " Best for a short text: a longer one makes several leaflets." : ""}${o.style === "table" && n > 2 ? " Best for one or two chapters." : ""}</p>
@@ -3230,7 +3243,7 @@ function printDialog(kind, id, sec, keepKey) {
         toast(spec.ids.length > 3 ? `Gathering ${spec.ids.length} chapters…` : "Gathering the text…");
         printGather(spec, o).then(doc => {
           if (!doc.chapters.length) return toast("Nothing to print");
-          P.open(doc, o, { onBack: () => printDialog(kind, id, sec, spec.key) });
+          P.open(doc, o, { onBack: () => printDialog(kind, id, sec, spec.key), beforePrint: () => { if (!printLimited()) return true; const k = printSpecSections(spec); if (k > printLeft()) { toast(printWeekNote()); return false; } printCount(k); return true; } });
         }).catch(() => toast("Couldn't gather the text. Try again online."));
       }
     };
