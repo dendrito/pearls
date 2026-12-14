@@ -1,4 +1,4 @@
-# Pearls: notes for Claude Code
+# Pearls: notes for the coding sessions
 
 Pearls is an English *Peninei Halakha* (Rabbi Eliezer Melamed, Yeshivat Har Bracha) reader and listener. One web app (`www/`)
 ships four ways:
@@ -6,9 +6,9 @@ ships four ways:
 - an Android APK, built without the Android SDK;
 - an iPad / iPhone / Mac app (`apple/`, WKWebView);
 - a Windows app (`windows/`, Electron);
-- a web artifact on claude.ai.
+- a web artifact.
 
-Pearls is its own project, with its own claude.ai project "Pearls". Meldar (meldar.pages.dev) is a separate product.
+Pearls is its own project, with its own project "Pearls". Meldar (meldar.pages.dev) is a separate product.
 Pearls links to it in three places: the "Open in Meldar" button, the `pearls-study-log/1` export, and the shared S&P
 (KTS) spelling rules. Meldar's own work, such as its font fix, lives with Meldar, not here.
 
@@ -27,15 +27,15 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - `ownHalakha: false`: the guides and How to light stay in the code but are off. Their Rav Ovadia / Halacha Yomit
     notes are gone; every step links its Peninei Halakha section in the app and on ph.yhb.org.il. They come back only
     if Har Bracha agrees to review them.
-  - `print: "limited"`: a section, or up to `PRINT_MAX` (3) sections of one chapter, never a whole chapter, book or
+  - `print: "limited"`: a section, or up to `PRINT_MAX` (3) sections of one chapter, and at most `PRINT_WEEK` (12) sections per device in any 7 days (`pearls.printLog`, device-only, counted when Print is pressed in the preview), never a whole chapter, book or
     playlist. `"full"` restores everything, `"off"` removes Print.
-  - `downloads: "one"`: one chapter's recordings on the device; downloading another replaces it; no smart downloads.
+  - `downloads: "off"` (default since 14 Dec 2026): the recordings only stream, no audio download anywhere. `"one"`: one chapter's recordings on the device; downloading another replaces it; no smart downloads.
     `"full"` restores smart downloads, `"off"` streams only.
   - Credit + link back everywhere their text or recordings appear: `phCredit()` / `phPage()` (chapter page, section
     tools, chapter foot, Now Playing, share, print, the media notification).
   - AI translations stay, labelled AI, and give way to Har Bracha's own translations as they appear (the weekly refresh).
     They cite exactly what the Hebrew says (slips go on the for-har-bracha list) and add no names (no "Maran" expansions).
-  - Test: `python3 test_hb.py`, which must end "har bracha: 30/30".
+  - Test: `python3 test_hb.py`, which must end "har bracha: 42/42".
 - **Two editions, one codebase (13 Dec 2026).** `window.PEARLS_EDITION` (`www/edition.js`, default `"main"`) picks the
   edition. The second site, Cloudflare Pages project **pearls-study**, serves `edition.js` from its own `PEARLS_EDITION=study`
   variable (`functions/_middleware.js`), so the same `www/` turns on `FEATURES.interlinear`. Never fork the code for it.
@@ -48,13 +48,17 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     its own section, then anywhere in the chapter. Run it on the Mac or via the "Word by word" GitHub Action
     (`.github/workflows/word-by-word.yml`, repository secret `ANTHROPIC_API_KEY`; put the command in `work/il/run.txt`).
     `functions/api/gloss.js` fills a missing section on demand when the pearls-study project has `ANTHROPIC_API_KEY`.
-  - The quiz is on in both editions. Test: `python3 test_interlinear.py`, which must end "interlinear: 16/16".
+  - The quiz is on in the second site only (`FEATURES.quiz`); the main site keeps it off until Har Bracha agree. Test: `python3 test_interlinear.py`, which must end "interlinear: 16/16".
   - **Its own look** (`www/study.css`, `docs/study-design.md`): on the study edition `<html data-edition="study">` is set
     and the **Study** skin (direction G: midnight chrome, one tekhelet accent, each book's colour on the poster and chapter
     head, the text on a paper sheet via `--sheet*`; Newsreader and Inter) is the default, with a light counterpart; every rule is scoped to `html[data-edition="study"]` or the Study skin, so the main
     site never sees it. Home is `studyHome()`: the essentials (no "Hey Pearl!" saying card, Curió 13 Dec), a live word-by-word sample and three steps (`studyHowTo()`), and the
     rest inside one "More ways to learn" fold (`prefs.homeMore`). New study-only styling goes in `study.css`.
-- **No self-credit.** Curió doesn't want Claude named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
+- **Sync is off (13 Dec 2026).** Curió removed it until readers can sync without sharing anything personal.
+  `FEATURES.sync` (default `false`) in `www/app.js` hides Settings → Sync and makes `SYNC` null, so nothing is sent; the
+  server's sync API (`/api/sync|link|claim|devices`) answers 410 unless the Pages variable `SYNC_ON` is set, which also
+  stops older apps. The code and its tests stay (`test_sync*.mjs` set both switches on). `www/privacy.html` says there is no sync.
+- **No self-credit.** Curió doesn't want the AI model or tool named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
 ## Build and test
 
@@ -79,19 +83,20 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - `python3 test_offline.py`: downloads, offline mode and headphones, against a stand-in for the Android bridge.
     It must end "32/32 checks passed".
   - `python3 test_playmodes.py`: playback order, smart downloads that follow it, and the Review / Study later lists.
-    It must end "17/17 checks passed".
+    It must end "19/19 checks passed".
   - `python3 test_spelling.py`: the spelling schemes (Original, Neo-Classic S&P), "Use English words where the book
     does", the Ashkenaz exception and the `#spelling` page. It must end "spelling: 11/11".
   - `python3 tts/test_speech.py`: Hebrew terms in any spelling reach the AI voice in a sayable form, English words
     untouched. It must end "speech: 6/6".
   - `python3 test_xl.py`: other reading languages. Choosing Español, a Spanish chapter with its AI label and credit,
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
-    for 18-01, put back afterwards), and back to English. It must end "other languages: 28/28".
+    for 18-01, put back afterwards), and back to English. It must end "other languages: 29/29".
   - `python3 test_flat.py`: the flat rule (see Rules). It must end "flat: no soft gradients or blurs".
   - `python3 test_fonts.py`: the font hard rule (see Rules). It must end "fonts: all letters covered".
   - `python3 test_print.py`: Print for Shabbat. Every layout lays out with no line clipped and no links, a booklet comes
     out in folding order, AI stays marked AI, the credit and the Torah note close every printout, and Print hands
     page-sized sheets to the printer. It must end "print: 32/32".
+  - `python3 test_quiz.py`: the quiz (on in the study edition). It must end "quiz: 13/13".
   - `python3 test_calendar.py`: calendar dates and postponements. It must end "calendar: 14/14".
   - `python3 test_light.py`: How to light the ḥanukiya. The Home ḥanukiya opening the page, the steps in order on nights 1
     and 8, oil and wick wording, the berakhot by night, the fold in Zemanim 11–13 and its section links, es/pt/fr with the AI label, reduced
@@ -100,17 +105,17 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     lighting, the steps in order, tapping a step, the 39 melakhot and their groups, every section link real, the chapter folds,
     the festival, fast, month and kashrut pages, the lulav and shofar animations, reduced motion and the Settings switch (which also hides the Ḥanuka card). It must end "guides: 69/69".
   - `python3 test_sayings.py`: Home's "Hey Pearl!" card. Every saying in `www/sayings.js` stands word for word in its
-    section with the right kind (official or AI), the card greets, credits and links back, follows the reading language
-    (es, pt, fr; English otherwise) and shows a different saying on each open. It must end "sayings: 32/32".
+    section with the right kind (official or AI), Home shows only short official ones, the card greets, credits and links back, follows the reading language
+    (es, pt, fr; English otherwise) and shows a different saying on each open. It must end "sayings: 34/34".
   - `python3 test_daily.py`: the Daily Pearl schedule against the catalogue, the Home card and `#daily`, and finding
     next year's bookmark by itself (a stand-in PDF from `make_test_bookmark.py`, served through a fake proxy). It must
-    end "daily pearl: 26/26".
-  - `node test_cite_links.js`: citation links (the grammar plus Pearls' layer, offline). It must end "cite links: 104/104". After the grammar, `fixHits()` corrects short ranges, the Kitzur, Even HaEzer past siman 178 and “ad loc.” chains, and leaves unlinked any number Sefaria has no text for (`BOUNDS`, from Sefaria's own shapes; refresh with `node tools/make_cite_bounds.mjs`). “ibid.” / ibíd. / ídem / там же links to the nearest citation before it in the same footnote or paragraph (`ibids()` in `pearls-cite-links.js`), only when that is unambiguous, plus the ones `www/ibid-map.js` carries (read ahead of time by `tools/ibid_resolve.js`, which searches Sefaria; the rest are in `docs/ibid-review.md`); Hebrew שם stays with the Hebrew grammar. Hebrew footnotes and paragraphs of the nine official-English volumes sit in `src/yhb-notes/` (`tools/ph_notes_he.py`, run where ph.yhb.org.il is reachable); `tools/ibid_resolve.js` scores ibid. readings against them, and `tools/ibid_map.js` carries English decisions to es/pt/fr by aligning each section's ibid. tokens (longest common subsequence). `node tools/cite_audit.js` counts linked and missed citations across every chapter (`docs/citation-audit-hebrew.md`).
+    end "daily pearl: 29/29".
+  - `node test_cite_links.js`: citation links (the grammar plus Pearls' layer, offline). It must end "cite links: 105/105". After the grammar, `fixHits()` corrects short ranges, the Kitzur, Even HaEzer past siman 178 and “ad loc.” chains, and leaves unlinked any number Sefaria has no text for (`BOUNDS`, from Sefaria's own shapes; refresh with `node tools/make_cite_bounds.mjs`). “ibid.” / ibíd. / ídem / там же links to the nearest citation before it in the same footnote or paragraph (`ibids()` in `pearls-cite-links.js`), only when that is unambiguous, plus the ones `www/ibid-map.js` carries (read ahead of time by `tools/ibid_resolve.js`, which searches Sefaria; the rest are in `docs/ibid-review.md`); Hebrew שם stays with the Hebrew grammar. Hebrew footnotes and paragraphs of the nine official-English volumes sit in `src/yhb-notes/` (`tools/ph_notes_he.py`, run where ph.yhb.org.il is reachable); `tools/ibid_resolve.js` scores ibid. readings against them, and `tools/ibid_map.js` carries English decisions to es/pt/fr by aligning each section's ibid. tokens (longest common subsequence). `node tools/cite_audit.js` counts linked and missed citations across every chapter (`docs/citation-audit-hebrew.md`).
   - `python3 test_cite_offline.py`: a citation text opened once online opens offline afterwards (kept in IndexedDB
     `pearls-cite`). It must end "cite offline: 3/3".
   - `python3 test_android_shell.py`: the https app address, the data handover, the bundled fonts and the phone's own
     voices through the app. It must end "8/8 checks passed".
-  - `WRANGLER=… node test_sync.mjs`: sync's merge rules and API (`wrangler pages dev`). It must end "sync: 30/30".
+  - `WRANGLER=… node test_sync.mjs`: sync's merge rules and API (`wrangler pages dev`). It must end "sync: 34/34".
   - `WRANGLER=… node test_sync_app.mjs`: sync end to end, a signed-in browser plus a stand-in for the app. It must end
     "sync app: 15/15". Needs Playwright (`NODE_PATH=$(npm root -g)`).
   - `WRANGLER=… NODE_PATH=$(npm root -g) node test_reports.mjs`: reader reports, the /admin inbox and
@@ -164,7 +169,11 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
 - `.tint` is a block in the book's own colour (`style=coverStyle(v)`): the Home poster, the Daily Pearl card, the
   compact mini player, the chapter band and the Now Playing stage. Skins re-colour it with the same
   `:is(.cover,.art,.tint,.plart>i)` rules; text on it is `--on-tint` (dark where `c1` is light, e.g. nacre's alt).
-- Home: a poster (the calendar's next festival, else the top recommendation), "Jump back in" tiles, then the shelves.
+- Home (3.0, like a music app): filter chips at the top (All, Read, Listen, Playlists, plus Guides when the guides are on;
+  `prefs.homeChip`). All is short: the saying, a slim poster, "Jump back in", a Today shelf of square cards (Daily Pearl,
+  Pearls FM, Print for Shabbat, the daily plan), the calendar, Made for you and the books. The Daily Pearl card, the quiz
+  (study edition) and the recommendations sit under Read; Pearls FM and the playlist shelves under Listen. Playlists have
+  Pin (`prefs.pins`), shown first in "Jump back in" and in Library.
 - Default playlists (`bookPls()`, `topicPls()` in app.js): one per book ("The whole book") and one per topic in
   `TOPIC_LABEL` with 3+ chapters that carry the tag themselves (not only through their book), across books. Built from
   the catalogue on each render, so they never go stale. Home shows "Playlists by topic"; Playlists shows By topic and By book.
@@ -184,7 +193,7 @@ remembered in `prefs.booksKind` / `prefs.searchKind`.
 
 ## Other languages
 
-Spanish and Brazilian Portuguese are reading languages for chapters that have an AI translation into them (Claude, from
+Spanish and Brazilian Portuguese are reading languages for chapters that have an AI translation into them (AI, from
 the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 180 Hebrew-only chapters (French: `work/TRANSLATE-fr.md`, live since 27 Nov 2026).
 
 - `work/<lang>/BB-CC.json` holds the translation, in the English shape with `_<lang>` field names. Only chapters that
@@ -194,7 +203,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
   section titles. **To add a language, add it to `LANGS` in `make_xl_books.py`**; the app reads the list from the index.
 - In `app.js` the language is just another `prefs.read` value (`es`), set by `setLang()` from Settings, the chapter
   page and the mini player's pill (EN → עב → ES → PT → EN). `xlOf(t)` says whether a chapter has the chosen language;
-  `renderXlChapter()` shows it under an AI banner that names Claude and the Hebrew source, with "AI" on every section,
+  `renderXlChapter()` shows it under an AI banner that names the Hebrew source, with "AI" on every section,
   `lang="es"` on the text, Show Hebrew per section and the Rabbi Melamed / Har Bracha credit. A chapter without it is
   shown in English (or Hebrew, if it has no English either) with a note saying so (`xlMissing()`).
 - Citation links run on the translation; respelling and Hebrew tints don't. Listening is unchanged: an other language
@@ -276,7 +285,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     Estante's `english()` plus Pearls' Hebrew rule, so the ḥ stays) and plays the WAV the app returns. `NK` in app.js is
     the client; the page uses it when `PearlsNative.info().kokoro` is true. Piper stays in the web worker.
   - Test: `python3 test_voice.py` (a stand-in for voice.js, since its models come from the network). It must end
-    "voice: 29/29".
+    "voice: 33/33".
   - **The device's own voices in the Apple app** come from the app (`apple/Pearls/AppleVoice.swift`): WKWebView's
     speechSynthesis lists only compact voices, so the app lists the English ones (`AVSpeechSynthesisVoice`, Premium and
     Enhanced labelled, best and male first) and renders each piece to a WAV (`AVSpeechSynthesizer.write`) at
@@ -310,7 +319,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
 | `src/` | Scraped source data: ph.yhb.org.il and Sefaria. |
 | `android/` | Manifest, res, `java/` (MainActivity, AppServer, PearlsBridge, PlaybackService), `build_apk.py`, `build_aab.py`, `make_icons.py`. |
 | Icon | "Glint A": a flat bone pearl with a quarter-arc glint on night (#EFE7D8 on #12110F). `python3 android/make_icons.py` redraws every size: Android PNGs, the adaptive and themed icons, the notification icon, the web icons, `store/play-icon-512.png` and the Apple set. The in-app header mark (`.brand .dot`) is the same shape in every skin: the pearl in `--logo` (default `--pearl`), the glint cut in `--ink`. |
-| `functions/`, `webauth/`, `docs/cloudflare-pages.md` | The web edition on Cloudflare Pages (pearls.pages.dev): output dir `www`, no build. `proxy.js` fetches ph.yhb.org.il text (only that host). The site is private: `_middleware.js` requires a pass, which comes from Cloudflare Access (Google or an email code, on `/signin`) or from an invite link made on `/admin` (stored in KV, can be cancelled). It also adds noindex. Setup steps are in the doc. Test: `WRANGLER=… node test_webauth.mjs`, which must end "webauth: 30/30". |
+| `functions/`, `webauth/`, `docs/cloudflare-pages.md` | The web edition on Cloudflare Pages (pearls.pages.dev): output dir `www`, no build. `proxy.js` fetches ph.yhb.org.il text (only that host). The site is private: `_middleware.js` requires a pass, which comes from Cloudflare Access (Google or an email code, on `/signin`) or from an invite link made on `/admin` (stored in KV, can be cancelled). It also adds noindex. Setup steps are in the doc. Test: `WRANGLER=… node test_webauth.mjs`, which must end "webauth: 35/35". |
 | `windows/` | Electron shell for Windows: `main.js`, `preload.js`, `build_windows.sh`, `README.md`. Icons from `android/make_icons.py`. |
 | `apple/` | Xcode project. One multiplatform target (iPhone, iPad, Mac). iOS starts from UIKit (status bar follows the skin, background downloads); the Mac from SwiftUI. The `pearls://` scheme handler serves www, proxies ph.yhb.org.il (duplicate CORS headers), serves downloads at `/dl/` with byte ranges and saved text at `/native/text/`. Run `apple/sync_www.sh` after changing www; `apple/build_ios.sh ipa` makes an App Store Connect build on a Mac. |
 | `www/wide.css` | The wide layout (2.7), from 768px: side rail instead of the tab bar, a wider column, centred dialogs, Now Playing side by side in landscape. Layout only, so every skin works unchanged. |

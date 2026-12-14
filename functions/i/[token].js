@@ -8,5 +8,5 @@ export async function onRequestGet({ params, env }) {
 <p>This invite link has expired or was cancelled. Ask whoever sent it for a new one.</p>`, 403);
   rec.used = (rec.used || 0) + 1; rec.last = Date.now();
   await env.INVITES.put("inv:" + inv.id, JSON.stringify(rec), { expiration: Math.floor(rec.exp / 1000) });
-  return new Response(null, { status: 302, headers: { Location: "/", "Set-Cookie": await passCookie(env, { via: "invite", id: inv.id, who: rec.name }) } });
+  return new Response(null, { status: 302, headers: { Location: "/", "Set-Cookie": await passCookie(env, { via: "invite", id: inv.id }) } });
 }

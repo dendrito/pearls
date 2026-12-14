@@ -83,6 +83,22 @@ let last; for (let i = 0; i < 9; i++) last = await post("bad" + i, "2.2.2.2");
 ok(last.status === 429, "too many wrong tries are limited");
 ok((await post("open-sesame", "2.2.2.2")).status === 429, "limit holds even for the right password");
 
+// The privacy policy is open even while the site is private (the app stores link to it), still noindex.
+r = await get("/privacy");
+ok(r.status === 200 && (await r.text()).includes("privacy policy") && r.headers.get("x-robots-tag")?.includes("noindex"), "privacy page open, noindex");
+// SITE_PUBLIC opens the site but keeps search engines out until SITE_INDEX is set as well (the middleware, called directly).
+const { onRequest } = await import("./functions/_middleware.js");
+const stub = () => new Response("app", { status: 200 });
+const call = env => onRequest({ request: new Request("https://x.test/"), env, next: async () => stub() });
+r = await call({ SITE_PUBLIC: "1" });
+ok(r.status === 200 && r.headers.get("x-robots-tag")?.includes("noindex"), "public: open but noindex");
+r = await call({ SITE_PUBLIC: "1", SITE_INDEX: "1" });
+ok(r.status === 200 && !r.headers.get("x-robots-tag"), "public + SITE_INDEX: indexable");
+r = await onRequest({ request: new Request("https://x.test/api/sync"), env: { SITE_PUBLIC: "1" }, next: async () => stub() });
+ok(r.status === 410, "sync API off unless SYNC_ON");
+r = await call({ SESSION_SECRET: "s", SITE_INDEX: "1" });
+ok(r.status === 401 && r.headers.get("x-robots-tag")?.includes("noindex"), "SITE_INDEX alone opens nothing");
+
 dev.kill(); certSrv.close();
 console.log(`webauth: ${pass}/${n}`);
 process.exit(pass === n ? 0 : 1);

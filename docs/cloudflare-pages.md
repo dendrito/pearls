@@ -7,7 +7,12 @@ The web app is `www/`, as committed: no build step is needed. `functions/` holds
   malformed and a browser cannot read the Hebrew text directly. `www/index.html` switches it on for `*.pearls.pages.dev`.
 - `functions/_middleware.js`: requires a sign-in (see below) and sends `X-Robots-Tag: noindex, nofollow` on every
   response. It was open to everyone for a few minutes on 8 Dec 2026 and is private again until Pearls meets the
-  conditions Yeshivat Har Bracha set. To open the site, add the plain variable `SITE_PUBLIC` = `1`.
+  conditions Yeshivat Har Bracha set. To open the site, add the plain variable `SITE_PUBLIC` = `1`. It still sends
+  noindex until you also add `SITE_INDEX` = `1`, so search engines only find it when you decide. `/privacy.html` is
+  open even while the site is private, so the app stores can link to it.
+- Sync is off (13 Dec 2026): `/api/sync`, `/api/link`, `/api/claim` and `/api/devices` answer 410 unless the plain
+  variable `SYNC_ON` is set, and the app hides it unless `FEATURES.sync` is on. With both on, a reader without a pass
+  gets 401 from sync, and Settings says sync is for invited readers instead of offering it. The app treats `pearls.pages.dev` and `pearlsph.com` as the same site.
 
 ## Cloudflare settings (Workers & Pages → Create → Pages → Connect to Git)
 

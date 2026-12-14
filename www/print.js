@@ -513,7 +513,7 @@
     const paper = (PAPER[opts.paper] || PAPER.a4).name;
     ov.querySelector(".pp-sum").textContent = `${ST[r.style].name} · ${r.pages} page${r.pages === 1 ? "" : "s"} · ${r.format === "booklet" || r.format === "trifold" ? sheetsN / 2 : sheetsN} ${paper} sheet${(r.format === "booklet" || r.format === "trifold" ? sheetsN / 2 : sheetsN) === 1 ? "" : "s"}${r.parts > 1 ? ` · ${r.parts} ${r.format === "trifold" ? "leaflets" : "booklets"}` : ""}`;
     ov.querySelector(".pp-help").innerHTML = HELP[r.format] + (opts.ink === "colour" ? " For the warm look, print on cream paper." : "") + ` <span hidden>${sideWord}</span>`;
-    const go = ov.querySelector(".pp-go"); go.disabled = false; go.onclick = () => printNow(r, doc.title);
+    const go = ov.querySelector(".pp-go"); go.disabled = false; go.onclick = () => { if (hooks.beforePrint && hooks.beforePrint() === false) return; printNow(r, doc.title); };
     if (hooks.onReady) hooks.onReady(r);
     return r;
   }

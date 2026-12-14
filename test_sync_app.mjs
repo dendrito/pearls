@@ -25,7 +25,7 @@ const appSrv = http.createServer((q, r) => {   // the "app": www/ on its own ori
   const f = path.join("www", path.normalize(p));
   fs.readFile(f, (e, d) => { if (e) { r.statusCode = 404; r.end(); } else { r.setHeader("Content-Type", types[path.extname(f)] || "application/octet-stream"); r.end(d); } });
 }).listen(APP);
-const vars = { SESSION_SECRET: "test-secret-0123456789", ACCESS_TEAM: "team", ACCESS_AUD: "AUD1", ADMIN_EMAILS: "admin@x.org", ACCESS_CERTS_URL: `http://localhost:${CERTS}/` };
+const vars = { SYNC_ON: "1", SESSION_SECRET: "test-secret-0123456789", ACCESS_TEAM: "team", ACCESS_AUD: "AUD1", ADMIN_EMAILS: "admin@x.org", ACCESS_CERTS_URL: `http://localhost:${CERTS}/` };
 fs.rmSync(".wrangler/state", { recursive: true, force: true });
 const args = ["pages", "dev", "www", "--port", String(PORT), "--kv", "INVITES", ...Object.entries(vars).flatMap(([k, v]) => ["--binding", `${k}=${v}`])];
 const [cmd, ...pre] = W.split(" ");
@@ -41,7 +41,7 @@ const errors = [];
 async function device(url, mode, cookie) {
   const ctx = await browser.newContext({ viewport: { width: 420, height: 860 } });
   if (cookie) await ctx.addCookies([{ name: "pearls_pass", value: cookie, url: base }]);
-  await ctx.addInitScript(m => { window.PEARLS_SYNC_MODE = m; if (!localStorage.getItem("pearls:interests")) localStorage.setItem("pearls:interests", '["shabbat"]'); }, mode);
+  await ctx.addInitScript(m => { window.PEARLS_SYNC_MODE = m; window.PEARLS_FEATURES = { sync: true }; if (!localStorage.getItem("pearls:interests")) localStorage.setItem("pearls:interests", '["shabbat"]'); }, mode);
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(String(e)));
   await page.goto(url);
@@ -60,7 +60,7 @@ ok(await web.evaluate(() => PEARLS.syncNow()), "the browser syncs");
 // 2. Settings → Sync shows the sign-in, and makes a code for the app.
 await web.click('[data-act="spelling"]');
 await web.waitForSelector("[data-sync]");
-ok((await web.textContent("[data-sync]")).includes("reader@x.org"), "Settings says who is signed in");
+ok(!(await web.textContent("[data-sync]")).includes("reader@x.org") && (await web.textContent("[data-sync]")).includes("signed in"), "Settings says you're signed in, without the email");
 await web.click("[data-synccode]");
 await web.waitForSelector("text=Link the app >> xpath=..");
 const shot = async (pg, name) => { if (!process.env.SHOTS) return; await sleep(800); await pg.evaluate(() => document.querySelectorAll(".toast").forEach(t => t.remove())); await pg.screenshot({ path: path.join(process.env.SHOTS, name) }); };   // SHOTS=dir saves screenshots
@@ -77,7 +77,7 @@ await app.click('[data-act="spelling"]');
 await app.fill("#syncCode", code.toLowerCase());
 await app.click("[data-synclink]");
 await app.waitForSelector("[data-syncunlink]", { timeout: 10000 });
-ok((await app.textContent("[data-sync]")).includes("reader@x.org"), "the app is linked to the reader");
+ok((await app.textContent("[data-sync]")).includes("in sync with your Pearls") && !(await app.textContent("[data-sync]")).includes("reader@x.org"), "the app is linked to the reader, without the email");
 await app.evaluate(() => document.querySelector("[data-sync]").scrollIntoView()); await shot(app, "app-linked.png");
 await app.click(".dialog [data-ok]");
 await app.waitForSelector('.jbgrid [data-act="resumeread"]', { timeout: 5000 }).catch(() => {});

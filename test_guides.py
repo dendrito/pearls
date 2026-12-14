@@ -32,6 +32,7 @@ with sync_playwright() as p:
 
     pg = page()
     onboard(pg)
+    pg.click('[data-act="homechip"][data-v="guides"]'); pg.wait_for_timeout(200)   # Home's Guides chip
     tiles = pg.eval_on_selector_all(".gtile", "l=>l.map(a=>a.getAttribute('href'))")
     shab = ["#guide-shabbat-candles", "#guide-shabbat-kiddush", "#guide-shabbat-meal", "#guide-shabbat-havdala", "#guide-shabbat-melakhot"]
     check(all(h in tiles for h in shab) and "#light" in tiles and any(h.startswith("#guide-") and not h.startswith("#guide-shabbat") for h in tiles),
@@ -39,7 +40,7 @@ with sync_playwright() as p:
     go(pg, "#guides")
     check(len(pg.query_selector_all(".gtiles .gtile")) == 32, "#guides lists all thirty-two guides")
     heads = pg.eval_on_selector_all(".gd-idx h2", "l=>l.map(e=>e.textContent)")
-    check(len(heads) == 12 and heads[-2].startswith("Kashrut") and heads[0].startswith("Shabbat") and heads[-1].startswith("Ḥanuka"),
+    check(len(heads) == 12 and heads[-2].startswith("Kashrut") and heads[0].startswith("Shabbat") and heads[-1].startswith("Ĥanuka"),
           f"grouped by festival, Shabbat then the nearest ({heads})")
     check(wide(pg), "no overflow on #guides")
     pg.screenshot(path=os.path.join(shots, "guides-index.png"))
@@ -175,7 +176,7 @@ with sync_playwright() as p:
 
     # the switch: off hides the shelf, the folds and the Ḥanuka card; on brings them back
     go(pg, ""); pg.wait_for_timeout(200)
-    pg.click('[data-act="spelling"]'); pg.wait_for_timeout(200)
+    pg.evaluate("document.querySelector('[data-act=\"spelling\"]').click()"); pg.wait_for_timeout(200)
     pg.click("[data-guides]"); pg.click("[data-ok]"); pg.wait_for_timeout(250)
     check(pg.query_selector(".gtile") is None, "off: no guides on Home")
     go(pg, "#ch-01-06"); pg.wait_for_timeout(200)
@@ -185,7 +186,7 @@ with sync_playwright() as p:
     pg.close()
     pg = page()
     onboard(pg, "?preview=hanuka&night=2")
-    pg.click('[data-act="spelling"]'); pg.wait_for_timeout(200)
+    pg.evaluate("document.querySelector('[data-act=\"spelling\"]').click()"); pg.wait_for_timeout(200)
     pg.click("[data-guides]"); pg.click("[data-ok]"); pg.wait_for_timeout(250)
     check(pg.query_selector(".poster a.poster-tap") is None and pg.query_selector(".poster .poster-art") is not None, "off: the Ḥanuka poster is not a link")
     go(pg, "#light")

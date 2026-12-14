@@ -26,6 +26,12 @@ given here so they can correct it. Numbering is the usual one (Sefaria, Koren).
 - **20-14 §6**: (ע"ז סה, ב) Rava sending a gift to Bar Sheshakh on his festival → **ע"ז סה, א**.
 - **20-16 §11**, note 8: (יבמות צט, ב) → **יבמות צ, ב**.
 
+- **14-04 §17**, note 19: (שם יג, ג) for the forbidden foods called to'eva → **דברים יד, ג** (Deut 14:3). Found 11 Dec 2026.
+- **01-02 §5**: (שם יז, ט) for "טוֹב פַּת חֲרֵבָה" → **משלי יז, א** (Prov 17:1). Found 11 Dec 2026.
+
+**In Har Bracha's own Spanish** (found 11 Dec 2026): **15-10 §6** reads "(ídem 16:23-4)"; the Hebrew and English give
+16:23-24. Pearls shows the text as published and links the ibid. to Leviticus 16:23-24.
+
 The Exodus 20 and Deuteronomy 5 references are one verse short, as in a printing that counts the first commandments as
 one verse. Peninei Halakha's other chapters use the usual numbering for the same verses ("כבד את אביך" as כ, יב six
 times in Family 1; "לא תעשון אתי" as כ, כ in 20-03 §4 and 20-15 §10; "לא יהיה לך" as כ, ג in 20-03), so these few look

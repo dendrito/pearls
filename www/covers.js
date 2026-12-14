@@ -129,7 +129,9 @@ const E = {
     m3('<ellipse cx="20.5" cy="82" rx="12.5" ry="3.8" transform="rotate(-9 20.5 82)"/>') +
     ink('<path d="M86 41L93 33a3.6 3.6 0 0 1 5 5L91 46z"/>'),
   kippur: () => m2('<path d="M30 44h40l-4 46H34z"/>') + m3('<path d="M32 78h36l-1 12H33z"/>') + ink('<rect x="45" y="30" width="10" height="50" rx="3"/>') + fl(tear(50, 8, 1.35)) + ink(core(50, 8, 1.35)) + m1('<rect x="49.2" y="26" width="1.6" height="6" rx=".8"/>'),
+  /* the gap in the top row: on Home the brick is there at first and falls out (the breach) */
   wall: () => ink(range(4, r => range(4, i => { const x = (r % 2 ? -7 : 6) + i * 26; return r === 0 && i === 2 ? "" : `<rect x="${Math.max(x, 0)}" y="${40 + r * 14}" width="${x < 0 ? 17 : 24}" height="12" rx="2"/>`; }))) +
+    '<rect class="mk wb" x="58" y="40" width="24" height="12" rx="2"/>' +
     m2('<circle cx="76" cy="20" r="10"/>') + m1('<circle cx="81" cy="17" r="9"/>'),
   omer: () => m2(range(7, i => stalk(-30 + i * 10, 50, 88, 64) + `<ellipse cx="50" cy="24" rx="4" ry="9" transform="rotate(${-30 + i * 10} 50 88)"/>`)) + ink('<rect x="36" y="64" width="28" height="6"/>'),
   fire: () => m2('<rect x="16" y="78" width="68" height="7" transform="rotate(-8 50 82)"/><rect x="16" y="78" width="68" height="7" transform="rotate(8 50 82)"/>') +
@@ -154,10 +156,14 @@ const CHAPTER = { "05-01": "moon", "05-02": "omer", "05-03": "omer", "05-05": "f
 const wrap = (body, fit = "slice", at = "") => `<svg class="cv"${at} viewBox="0 0 100 100" preserveAspectRatio="xMidYMid ${fit}" aria-hidden="true" focusable="false"><rect class="m1" width="100" height="100"/>${body}</svg>`;
 function svg(slug) {
   const f = M[slug]; if (!f) return "";
-  return wrap(f());
+  return wrap(steps(f()), "slice", ` data-sc="${slug}"`);
 }
+/* 2.9 motion: every shape carries its place in the drawing (--d), so a card that Home asks to play (.cvplay on an ancestor,
+   app.css) builds its picture up shape by shape, once per app open; the scene's name (sc-wall...) picks its own small
+   loop (a flame that flickers, a moon that drifts, stalks that sway). The ḥanukiya keeps its own timeline (hanukkiya). */
+const steps = body => { let n = 0; return body.replace(/<(rect|circle|ellipse|path|polygon)\b(?![^>]*\bstyle=)/g, m => `${m} style="--d:${Math.min(n++, 24)}"`); };
 /* the scene for a calendar event ("hanuka"), with options (hanuka: {lit} = the lights lit tonight); "" when it has none */
-function scene(eventId, o) { const k = EVENT[eventId]; return k ? wrap(E[k](o), "meet") : ""; }
+function scene(eventId, o) { const k = EVENT[eventId]; return k ? wrap(k === "hanuka" ? E[k](o) : steps(E[k](o)), "meet", ` data-sc="${k}"`) : ""; }
 /* the scene for a chapter id ("05-12"), or "" */
 function chapter(id) { const k = CHAPTER[id]; return k ? wrap(E[k](), "meet") : ""; }
 window.PEARLS_COVERS = { svg, scene, chapter, hplan, has: slug => !!M[slug], slugs: Object.keys(M), events: Object.keys(EVENT), chapters: Object.keys(CHAPTER) };

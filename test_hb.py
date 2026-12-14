@@ -33,9 +33,10 @@ MOCK = """(() => {
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
-    def page(native=False):
+    def page(native=False, hb=None):
         pg = b.new_page(viewport={"width": 390, "height": 844})
         if native: pg.add_init_script(MOCK)
+        if hb: pg.add_init_script("window.PEARLS_HB = " + json.dumps(hb))
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
         pg.goto(url); pg.wait_for_timeout(300)
@@ -47,7 +48,7 @@ with sync_playwright() as p:
 
     pg = page()
     hb = pg.evaluate("window.PEARLS_HB")
-    check(hb == {"asPublished": True, "spelling": False, "ownHalakha": False, "print": "limited", "downloads": "one"}, "the defaults are Har Bracha's terms", hb)
+    check(hb == {"asPublished": True, "spelling": False, "ownHalakha": False, "print": "limited", "downloads": "off"}, "the defaults are Har Bracha's terms", hb)
 
     # 1 + 2: an official chapter, as published, credited and linked
     go(pg, "#ch-01-03")
@@ -74,6 +75,17 @@ with sync_playwright() as p:
     check("Sefaria" not in pg.inner_text("#view .foot") and "ph.yhb.org.il/en/05-01" in pg.inner_text("#view .foot"), "Zemanim names ph.yhb.org.il, not Sefaria")
     check("Ĥodesh" in z or "Chodesh" in z, "Zemanim shows Har Bracha's own text (their spelling)")
 
+    # Pearls' own labels spell ח as the book beside them does: ĥ (Shabbat, Women's Prayer, Zemanim 8, 11-17), ch (Prayer,
+    # Zemanim 1-7, 9, 10), ḥ elsewhere (docs/har-bracha-het-spelling.md)
+    chips = lambda: pg.eval_on_selector_all("#view span.chip.chmeta", "l => l.map(e => e.textContent)")
+    go(pg, "#ch-05-01"); check("Rosh Chodesh" in chips(), "a Zemanim 1 chip says Rosh Chodesh, as that chapter does", chips())
+    go(pg, "#ch-05-14"); check("Rosh Ĥodesh" in chips(), "a Zemanim 14 chip says Rosh Ĥodesh, as that chapter does", chips())
+    go(pg, "#ch-04-02"); check("Ḥametz" in chips(), "a Pesach chip says Ḥametz, as that book does", chips())
+    names = pg.evaluate("(PEARLS.PRESETS || []).map(p => p.name)")
+    check("Pesaḥ Countdown" in names, "the Pesach playlist is spelled as the book spells it", names)
+    check(pg.evaluate("PEARLS.VOLS.find(v => v.book === '14').short") == "Simḥat Ha-bayit", "the short name of Simḥat Ha-bayit as Har Bracha spell it")
+    check(pg.evaluate("PH_CAL.EVENTS.find(e => e.id === 'hanuka').name") == "Ĥanuka", "the calendar's Ĥanuka is spelled as Zemanim 11-13 spell it")
+
     # titles exactly as the site publishes them: their spelling may differ from the body (Chanukah here, Ĥanuka there)
     go(pg, "#ch-05-12")
     z = pg.inner_text("#view")
@@ -93,6 +105,7 @@ with sync_playwright() as p:
     go(pg, "#settings")
     gs = pg.query_selector("#view [data-guides]")
     check(gs is None or not gs.is_visible(), "no guides switch in Settings")
+    check(pg.evaluate("PEARLS.SYNC === null && !document.querySelector('[data-sync]')"), "sync is off: no Sync in Settings, nothing sent")
     check(pg.evaluate("document.body.innerHTML.includes('halachayomit')") is False, "no Halacha Yomit link anywhere on the page")
 
     # 3: printing
@@ -103,9 +116,20 @@ with sync_playwright() as p:
     check(not doc, "a whole chapter is not printed", doc)
     sh = pg.evaluate("PEARLS.shabbatSpec()")
     check(all(sh["secs"].get(i) for i in sh["ids"]), "the Shabbat printout holds sections, never whole chapters", sh)
+    pg.evaluate("localStorage.setItem('pearls.printLog', JSON.stringify([{at: Date.now() - 86400000, n: 11}]))")
+    check(pg.evaluate("PEARLS.printSpecs('ch', '01-03', 2).length") == 1, "11 of 12 sections used this week: one section left to print")
+    pg.evaluate("localStorage.setItem('pearls.printLog', JSON.stringify([{at: Date.now() - 86400000, n: 12}]))")
+    check(pg.evaluate("PEARLS.printSpecs('ch', '01-03', 2).length") == 0, "12 sections used this week: nothing more to print")
+    pg.evaluate("localStorage.setItem('pearls.printLog', JSON.stringify([{at: Date.now() - 8 * 86400000, n: 12}]))")
+    check(pg.evaluate("PEARLS.printSpecs('ch', '01-03', 2).length") == 3, "a week later printing opens again")
+    pg.evaluate("localStorage.removeItem('pearls.printLog')")
 
-    # 3: downloads, one chapter at a time
+    # 3: downloads are off by default (Curió, 14 Dec); "one" keeps one chapter at a time
     pg = page(native=True)
+    check(pg.evaluate("PEARLS.downloadTrack(PEARLS.BYID['01-01'])") is False and not pg.evaluate("Object.keys(PEARLS.DL.idx)"), "audio downloads are off by default")
+    go(pg, "#downloads"); d = pg.inner_text("#view")
+    check("aren't downloaded" in d and "shop.yhb.org.il" in pg.inner_html("#view"), "Downloads says the recordings stream and links the shop")
+    pg = page(native=True, hb={"downloads": "one"})
     check(pg.evaluate("PEARLS.downloadTrack(PEARLS.BYID['01-01'], { auto: true })") is False, "no smart (automatic) downloads")
     pg.evaluate("PEARLS.downloadTrack(PEARLS.BYID['01-01'])")
     check(list(pg.evaluate("Object.keys(PEARLS.DL.idx)")) == ["01-01"], "a chapter can be kept for offline")

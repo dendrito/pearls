@@ -28,14 +28,15 @@ const state = {
   lists: Object.assign({ review: [], later: [] }, store.get("lists", {})),   // review: [{id, at, due, step}], later: [{id, part, pos, at}]
   prefs: Object.assign({ size: 1, hc: false, tint: false, skin: STUDY ? "study" : "nightpearl", read: "en", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
   speedBy: store.get("speedBy", {}),
-  where: store.get("where", null)         // {id, sec, at}: the section you were reading last
+  where: store.get("where", null),        // {id, sec, at}: the section you were reading last
+  pearls: store.get("pearls", {})         // "id:sec" -> {at, how: "read"|"heard", s: a sentence of the section, k: "o"|"a"}: kept on this device only
 };
 const save = {
   plays: () => store.set("plays", Object.fromEntries(Object.entries(state.plays).map(([k, v]) => { const o = { ...v }; delete o._t; return [k, o]; }))), likes: () => store.set("likes", [...state.likes]),
   skips: () => store.set("skips", state.skips), mine: () => store.set("mine", state.mine),
   interests: () => store.set("interests", state.interests), measured: () => store.set("measured", state.measured),
   read: () => store.set("read", state.read), days: () => store.set("days", state.days), saved: () => store.set("saved", state.saved),
-  plan: () => store.set("plan", state.plan), prefs: () => store.set("prefs", state.prefs), lists: () => store.set("lists", state.lists)
+  plan: () => store.set("plan", state.plan), pearls: () => store.set("pearls", state.pearls), prefs: () => store.set("prefs", state.prefs), lists: () => store.set("lists", state.lists)
 };
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function logDay(minutes, chId) {
@@ -65,6 +66,28 @@ const TOPIC_LABEL = { shabbat:"Shabbat", prayer:"Prayer", women:"Women", pesach:
   chametz:"Ḥametz", seder:"Seder", kashering:"Kashering", omer:"Omer", hanukkah:"Ḥanuka", purim:"Purim", fasts:"Fast days",
   "rosh-chodesh":"Rosh Ḥodesh", israel:"Israel", "yom-tov":"Yom Tov", sukkah:"Sukkah", "four-species":"Four species",
   "simchat-torah":"Simḥat Torah", blessings:"Blessings", kashrut:"Kashrut", "family-purity":"Family purity", giyur:"Giyur", emuna:"Emuna", shemitah:"Shemitah", "sacred-objects":"Sacred objects", "rosh-hashana":"Rosh Hashana", "yom-kippur":"Yom Kippur", family:"Family", foundations:"Foundations", health:"Illness & medicine" };
+/* ח in Pearls' own words follows the book they stand next to, spelled as Har Bracha spell it there (Curió, 11 Dec 2026;
+   measured in docs/har-bracha-het-spelling.md): ĥ in Shabbat, Women's Prayer and Zemanim 8 and 11–17; ch in Prayer and
+   Zemanim 1–7, 9 and 10 (their older translation); ḥ in every other book and in our AI translations, as in Har Bracha's
+   newer English. A label over chapters spelled more than one way (a mixed topic playlist, Search, onboarding) keeps ḥ. Their own text and titles are never touched. */
+const HET_CH = { "Ḥanuka": "Chanukah", "Pesaḥ": "Pesach", "Ḥametz": "Chametz", "Rosh Ḥodesh": "Rosh Chodesh", "Seliḥot": "Selichot",
+  "Simḥat Torah": "Simchat Torah", "Ḥol Ha-mo’ed": "Chol HaMo’ed" };   // the forms those chapters use
+function hetOf(t) {
+  if (!t || !t.official && t.vol.he) return "ḥ";
+  const b = t.id.slice(0, 2), n = +t.id.slice(3);
+  if (b === "01" || b === "03") return "ĥ";
+  if (b === "02") return "ch";
+  if (b === "05") return [1, 2, 3, 4, 5, 6, 7, 9, 10].includes(n) ? "ch" : "ĥ";
+  return "ḥ";
+}
+function hetLabel(s, t) {
+  if (!s) return s;
+  s = String(s).replace(/ĥ/g, "ḥ").replace(/Ĥ/g, "Ḥ");
+  const h = hetOf(t); if (h === "ḥ") return s;
+  if (h === "ĥ") return String(s).replace(/ḥ/g, "ĥ").replace(/Ḥ/g, "Ĥ");
+  return Object.entries(HET_CH).reduce((a, [k, v]) => a.split(k).join(v), String(s)).replace(/ḥ/g, "ch").replace(/Ḥ/g, "Ch");
+}
+const topicFor = (g, t) => hetLabel(TOPIC_LABEL[g] || g, t);
 for (const v of VOLS) {
   for (const c of v.chapters) {
     const id = `${v.book}-${String(c.n).padStart(2, "0")}`;
@@ -101,8 +124,10 @@ const $ = (s, el = document) => el.querySelector(s);
                 "off": no printing at all; "full": as before (whole chapters, books, playlists).
    downloads    "one": the recordings of one chapter on the device at a time; downloading another removes it, and smart
                 downloads are off; "off": no downloads (any already on the device are removed); "full": as before. */
-const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: false, print: "limited", downloads: "one" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
+const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: false, print: "limited", downloads: "off" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
 const PRINT_MAX = 3;
+const PRINT_WEEK = 12;   // Har Bracha's condition 3, Curió 14 Dec: at most this many sections printed per device in any 7 days
+const PRINT_LOG = "pearls.printLog";   // [{at, n}] on this device only: never synced, never sent, no names
 const SHOP_URL = "https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/";
 /* the strings that are Har Bracha's own: every book's name, and the titles of the chapters and sections they translated */
 const OFFICIAL_TXT = new Set();
@@ -132,7 +157,7 @@ function phCredit(t, sec, lang) {
 
 /* ---------- spelling schemes ----------
    The English text is published in the translators' own romanization (and it varies: Ĥametz / Ḥametz,
-   Minĥa / Minchah; ĥ is always shown as ḥ, see phName). A scheme re-spells the Hebrew terms it knows; everything else is left as published. */
+   Minĥa / Minchah; each book spells ח its own way and it is shown as published). A scheme re-spells the Hebrew terms it knows; everything else is left as published. */
 const SCHEMES = {
   source: { name: "Original", sub: "Peninei Halakha's own spelling, as published: Ḥametz, Kiddush, Shabbat" },
   house:  { name: "Neo-Classic S&P", sub: "The London Spanish & Portuguese spelling of de Sola and Gaster, with ḥ and ḳ added: Ḥaméts, Ḳiddúsh, Shabbath" }
@@ -158,22 +183,15 @@ const WORKS = new RegExp(["Peninei Hala[kc]h(?:a|ah)", "Mishn(?:a|ah) Berur(?:a|
 // The series is spelled "Peninei Halakha" everywhere Pearls shows or says it, whatever spelling the source used
 // (some official chapters print "Peninei Halachah"; Sefaria's catalogue writes "Peninei Halakhah"). Display only:
 // Sefaria references keep Sefaria's spelling, because that is how they are looked up.
-// ח is shown as ḥ, never ĥ: Har Bracha's English writes ĥ in Shabbat, Women's Prayer and Zemanim and ḥ everywhere else (and
-// Sefaria shows the same text with ḥ). ĥ only ever stands for ח, so this cannot change a word. Display only, like the name.
 const PH_NAME_RE = /\bPeninei\s+Hala(?:kh|ch|k)(?:a|ah)\b/gi;
-const phName = s => String(s).replace(PH_NAME_RE, "Peninei Halakha").replace(/ĥ/g, "ḥ").replace(/Ĥ/g, "Ḥ");
+const phName = s => String(s).replace(PH_NAME_RE, "Peninei Halakha");
 function phNameTree(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { PH_NAME_RE.lastIndex = 0; if (PH_NAME_RE.test(n.nodeValue) || /[ĥĤ]/.test(n.nodeValue)) n.nodeValue = phName(n.nodeValue); }
+  while ((n = w.nextNode())) { PH_NAME_RE.lastIndex = 0; if (PH_NAME_RE.test(n.nodeValue)) n.nodeValue = phName(n.nodeValue); }
 }
 const rcache = new Map();
-/* the catalogue itself writes Chanukah five ways (Chanukah, Hanuka, Ḥanuka, Ĥanuka...); Pearls shows one, Ḥanuka: Har Bracha's
-   own form with the ḥ that most of their books and all the AI chapters use (work/TRANSLATE.md) */
-const HANUKA_RE = /(?<![\p{L}\p{M}])[CcĤĥḤḥHh]{1,2}anuk{1,2}ah?(?![\p{L}\p{M}])/gu;
 function R(text) {
   if (HB.asPublished && text && OFFICIAL_TXT.has(text)) return text;   // Har Bracha's own titles stay as published
-  if (text && /[ĥĤ]/.test(text)) text = String(text).replace(/ĥ/g, "ḥ").replace(/Ĥ/g, "Ḥ");   // ĥ is shown as ḥ (see phName)
-  if (text && scheme === "source") return String(text).replace(HANUKA_RE, m => /^[a-zĥḥ]/.test(m) ? "ḥanuka" : "Ḥanuka");
   if (!text || scheme === "source" || !LEXRE) return text;
   const k = scheme + (enWords ? "+en" : "") + "\u0001" + text; if (rcache.has(k)) return rcache.get(k);
   // House rule: names of works and citations keep their catalogue spelling, so they can be looked up.
@@ -210,12 +228,19 @@ function sefRef(t, sec) {           // sec: 1-based section number or null
 const sefUrl = ref => ref ? "https://www.sefaria.org/" + encodeURIComponent(ref.replace(/ (?=\d)/, ".").replace(/:/g, ".").replace(/ /g, "_")).replace(/%2C/g, ",") : null;
 /* ONE switch for every Meldar link in the app (chapter More fold, section bar, citation sheet, Settings, study log).
    Off for now; to bring them back set meldar:true. */
-const FEATURES = window.PEARLS_FEATURES = { meldar: false,
+/* quiz: off on the main site until Har Bracha agree to it (Curió, 11 Dec 2026); on in the second site, which Curió asked
+   for with the quiz (13 Dec 2026). A test may set window.PEARLS_FEATURES first. */
+const STUDY_EDITION = window.PEARLS_EDITION === "study";
+/* sync across devices is off (Curió, 13 Dec 2026) until readers can sync without sharing anything personal; the code
+   stays. Turning it on also needs SYNC_ON on the server (functions/_middleware.js). */
+const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: STUDY_EDITION, sync: false,
   /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
-  interlinear: window.PEARLS_EDITION === "study" };
+  interlinear: STUDY_EDITION }, window.PEARLS_FEATURES);
 /* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
    English only for now (Curió, 13 Dec 2026: English first, other languages after he has checked it). */
 const IL_LANG = "en";
+/* chapters whose word-by-word layer is written (www/il/BB-CC.js); Home offers them first (Curió, 13 Dec 2026) */
+const IL_READY = ["01-04"];
 const ilOn = () => !!(FEATURES.interlinear && window.PEARLS_IL && (state.prefs.ilTr || state.prefs.ilGl));
 function ilApply(el, t) {
   if (!FEATURES.interlinear || !window.PEARLS_IL || !el || !t) return;
@@ -303,7 +328,7 @@ function applySkin() {
 }
 if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener("change", () => { if (state.prefs.mode === "auto") applySkin(); });
 const HEB_FONTS = [
-  { id: "david", name: "David Libre", note: "the default, as in Keter Shem Tob; a calligraphic book face", css: '"David Libre","Frank Ruhl Libre","Noto Serif Hebrew",serif' },
+  { id: "david", name: "David Libre", note: "the default; a classic book face with clear vowels", css: '"David Libre","Frank Ruhl Libre","Noto Serif Hebrew",serif' },
   { id: "frank", name: "Frank Ruhl Libre", note: "a classic Israeli book face", css: '"Frank Ruhl Libre","Noto Serif Hebrew","David",serif' },
   { id: "shofar", name: "Shofar", note: "in the style of Koren, as in the Koren siddur and Tanakh", css: '"Shofar","Frank Ruhl Libre",serif' },
   { id: "keter", name: "Keter YG", note: "after the Aleppo Codex, a manuscript feel", css: '"Keter YG","Frank Ruhl Libre",serif' }
@@ -318,7 +343,35 @@ function applyPrefs() {
   document.documentElement.style.setProperty("--read-scale", state.prefs.size);
   document.body.classList.toggle("hc", !!state.prefs.hc);
   document.body.classList.toggle("tint", !!state.prefs.tint);
+  document.body.classList.toggle("wide", !!state.prefs.wide);
+  document.body.classList.toggle("lfocus", !!state.prefs.focus);
+  if (state.prefs.focus) ruler.place();
 }
+/* Line focus: a reading ruler. Everything above and below a two-line band is dimmed with a flat veil (no blur), so the
+   eye keeps its line. The band follows the mouse; on a phone it stays a third of the way down and the text scrolls
+   through it, and a tap on the text moves it there. Only on a chapter page. */
+const ruler = (() => {
+  let y = null, el = null;
+  const make = () => { if (el) return el; el = document.createElement("div"); el.id = "ruler"; el.setAttribute("aria-hidden", "true"); el.innerHTML = `<i class="rt"></i><i class="rb"></i>`; document.body.appendChild(el); return el; };
+  function place(at) {
+    if (!state.prefs.focus) return; make();
+    if (at != null) y = at;
+    const r = document.querySelector("#reader"), cy = y == null ? innerHeight * .36 : y;
+    let top = cy - 24, bot = cy + 24;
+    const caret = r && document.caretRangeFromPoint && document.caretRangeFromPoint(r.getBoundingClientRect().left + 24, cy);
+    const blk = caret && caret.startContainer.parentElement && caret.startContainer.parentElement.closest("#reader p, #reader li, #reader h3");
+    if (blk) {   // snap to whole lines: the line under the ruler and the one after it
+      const lh = parseFloat(getComputedStyle(blk).lineHeight) || 30, rc = caret.getBoundingClientRect(), mid = rc.height ? rc.top + rc.height / 2 : cy;
+      top = mid - lh / 2; bot = mid + lh * 1.5;
+    }
+    el.style.setProperty("--ry-top", Math.max(0, top) + "px"); el.style.setProperty("--ry-bot", Math.min(innerHeight, bot) + "px");
+  }
+  addEventListener("pointermove", e => { if (state.prefs.focus && e.pointerType === "mouse" && document.body.classList.contains("onch")) place(e.clientY); }, { passive: true });
+  addEventListener("click", e => { if (state.prefs.focus && e.pointerType !== "mouse" && e.target.closest("#reader p, #reader li") && !e.target.closest("a,button")) place(e.clientY); });
+  addEventListener("resize", () => place());
+  let raf = 0; addEventListener("scroll", () => { if (state.prefs.focus && !raf) raf = requestAnimationFrame(() => { raf = 0; place(); }); }, { passive: true });
+  return { place };
+})();
 /* the six letter pairs beginners confuse most; each member gets its own tint when the option is on */
 const PAIRS = [["ב", "כ"], ["ד", "ר"], ["ה", "ח"], ["ו", "ז"], ["ג", "נ"], ["ס", "ם"]];
 const TINT = {}; PAIRS.forEach(([x, y], i) => { TINT[x] = `t${i}a`; TINT[y] = `t${i}b`; });
@@ -344,8 +397,8 @@ function hebToday(d = new Date()) {
 const SEASONS = {
   Tishri:   d => d < 11 ? { label: "Days of Awe", tags: ["yom-kippur", "teshuva", "high-holidays"] } : { label: "Sukkot", tags: ["sukkah", "four-species", "simchat-torah", "sukkot"] },
   Heshvan:  () => ({ label: "Rainy season", tags: ["rain", "prayer"] }),
-  Kislev:   d => d > 15 ? { label: "Ḥanuka is coming", tags: ["hanukkah"] } : { label: "Rainy season", tags: ["rain", "prayer"] },
-  Tevet:    d => d < 3 ? { label: "Ḥanuka", tags: ["hanukkah"] } : { label: "Tenth of Tevet", tags: ["fasts"] },
+  Kislev:   d => d > 15 ? { label: "Ĥanuka is coming", tags: ["hanukkah"] } : { label: "Rainy season", tags: ["rain", "prayer"] },
+  Tevet:    d => d < 3 ? { label: "Ĥanuka", tags: ["hanukkah"] } : { label: "Tenth of Tevet", tags: ["fasts"] },
   Shevat:   () => ({ label: "Toward Adar", tags: ["calendar", "shabbat"] }),
   Adar:     d => d < 15 ? { label: "Purim season", tags: ["purim"] } : { label: "Pesaḥ prep begins", tags: ["chametz", "kashering", "pesach"] },
   "Adar I": () => ({ label: "Toward Purim", tags: ["purim"] }),
@@ -419,11 +472,11 @@ function recommend(limit = 12, opts = {}) {
   const scored = TRACKS.filter(t => !opts.exclude || !opts.exclude.has(t.id)).map(t => {
     const p = state.plays[t.id] || {}; const reasons = [];
     let s = cosine(w, t.tags) * 1.4;
-    if (s > .35) { const top = t.tags.filter(g => w[g] > 0).sort((a, b) => w[b] - w[a])[0]; if (top) reasons.push(["taste", `More ${TOPIC_LABEL[top] || top}`]); }
+    if (s > .35) { const top = t.tags.filter(g => w[g] > 0).sort((a, b) => w[b] - w[a])[0]; if (top) reasons.push(["taste", `More ${topicFor(top, t)}`]); }
     if (nextUp[t.id]) { s += .9; reasons.unshift(["next", `Next after “${nextUp[t.id].from.title}”`]); }
     const ce = CAL_TRACK[t.id];
     if (ce) { s += .75 + (ce.start <= 7 ? .25 : 0); reasons.unshift(["season", `${ce.name} ${calWhen(ce)}`]); }
-    else if (!CAL_NOW.length && t.tags.some(g => SEASON.tags.includes(g))) { s += .55; reasons.push(["season", `In season · ${SEASON.label}`]); }
+    else if (!CAL_NOW.length && t.tags.some(g => SEASON.tags.includes(g))) { s += .55; reasons.push(["season", `In season · ${hetLabel(SEASON.label, t)}`]); }
     const d = dur(t);
     if (sess && d) { const fit = Math.exp(-Math.pow(Math.log(d / sess), 2) / .5); s += .3 * fit; if (fit > .8) reasons.push(["fit", `Fits your ~${mins(sess)} sessions`]); }
     if (state.likes.has(t.id)) s -= .3;
@@ -443,7 +496,7 @@ function similar(t, limit = 6) {
     let s = 0; const shared = x.tags.filter(g => t.tags.includes(g) && !x.vol.tags.includes(g));
     s += shared.length * .5 + (x.vol === t.vol ? .3 : 0) + (x.vol === t.vol && Math.abs(x.n - t.n) === 1 ? .6 : 0);
     if ((state.plays[x.id] || {}).done) s -= .4;
-    return { t: x, s, why: shared[0] ? `Also about ${TOPIC_LABEL[shared[0]] || shared[0]}` : (x.vol === t.vol ? `Same book · ch. ${x.n}` : "") };
+    return { t: x, s, why: shared[0] ? `Also about ${topicFor(shared[0], x)}` : (x.vol === t.vol ? `Same book · ch. ${x.n}` : "") };
   }).sort((a, b) => b.s - a.s).slice(0, limit);
 }
 
@@ -466,8 +519,9 @@ const bookPls = () => VOLS.map(v => ({ id: `book-${v.book}`, kind: "preset", gro
   tracks: volTracks(v).map(t => t.id) })).filter(p => p.tracks.length);
 const topicPls = () => Object.keys(TOPIC_LABEL).map(g => {
   const ts = TRACKS.filter(t => t.tags.includes(g) && !t.vol.tags.includes(g)), books = new Set(ts.map(t => t.vol.book)).size;
-  return { id: `topic-${g}`, kind: "preset", group: "topic", tag: g, name: TOPIC_LABEL[g],
-    blurb: books > 1 ? `The chapters on ${TOPIC_LABEL[g].toLowerCase()} from ${books} books, in the order of the books.` : `The chapters on ${TOPIC_LABEL[g].toLowerCase()}, in order.`,
+  const hs = new Set(ts.map(hetOf)), name = hs.size === 1 ? topicFor(g, ts[0]) : TOPIC_LABEL[g];   // one spelling among its chapters: theirs
+  return { id: `topic-${g}`, kind: "preset", group: "topic", tag: g, name,
+    blurb: books > 1 ? `The chapters on ${name.toLowerCase()} from ${books} books, in the order of the books.` : `The chapters on ${name.toLowerCase()}, in order.`,
     tracks: ts.map(t => t.id) };
 }).filter(p => p.tracks.length >= 3).sort((a, b) => b.tracks.length - a.tracks.length);
 function madeForYou() {
@@ -511,7 +565,7 @@ function vCalendar() {
   view.innerHTML = `<div class="view">
     <div><div class="eyebrow">${HEB ? `${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}` : "The calendar"}</div>
       <h1 class="hello">Learn the laws <em>before</em> the day.</h1>
-      <p class="sub">"We ask and expound the laws of Pesaḥ thirty days before Pesaḥ" (Pesachim 6a; Shulchan Arukh, Orach Chayim 429:1). Pearls starts recommending each festival's chapters 30 days ahead, a week ahead for fast days, and a few days ahead for Rosh Ḥodesh and the smaller days. Dates follow the calendar in Israel; outside Israel, Pesaḥ, Shavu'ot and Sukkot have a second festival day (Laws of the Festivals, chapter 9). A Hebrew date begins at nightfall the evening before.</p></div>
+      <p class="sub">"We ask and expound the laws of Pesaḥ thirty days before Pesaḥ" (Pesachim 6a; Shulchan Arukh, Orach Chayim 429:1). Pearls starts recommending each festival's chapters 30 days ahead, a week ahead for fast days, and a few days ahead for Rosh Chodesh and the smaller days. Dates follow the calendar in Israel; outside Israel, Pesaḥ, Shavu'ot and Sukkot have a second festival day (Laws of the Festivals, chapter 9). A Hebrew date begins at nightfall the evening before.</p></div>
     ${byMonth.map(g => `<section><div class="sec-h"><h2>${esc(g.k)}</h2></div><div class="list">${g.list.map(o => {
       const done = o.ids.filter(isDone).length;
       return `<button class="calrow ${o.inWindow ? "now" : ""}" data-act="playlist" data-id="cal-${o.id}">
@@ -634,10 +688,19 @@ const Speaker = (() => {
     const done = () => { if (Date.now() - began < 150 && secs[i] > 1) { if (++fast >= 2) { paused = true; clearInterval(timer); stopSpeech(); emit("error"); return; } } else fast = 0; i++; speak(); };
     u.onend = () => { if (utt !== u || paused) return; done(); };
     u.onerror = e => { if (utt !== u || paused) return; if (e.error === "interrupted" || e.error === "canceled") return; done(); };
-    utt = u; began = Date.now(); paintSpoken();
+    u.onboundary = e => { if (utt === u && e.charIndex > 0) { said = e.charIndex; paintSpoken(); } };
+    utt = u; began = Date.now(); said = 0; paintSpoken();
     speechSynthesis.speak(u);
   }
-  function paintSpoken() { if (typeof paintSpokenPara === "function") paintSpokenPara(chunks[i] ? chunks[i].p : null); }
+  let said = 0;   // letters of chunk i already said, from the engine's boundary events (where it sends them)
+  const wc = s => (s.match(/[\p{L}\p{N}]+/gu) || []).length;
+  function frac() {   // how far through its paragraph the voice is, by words: boundary events where the engine sends them, else time
+    const c = chunks[i]; if (!c) return 0;
+    let before = 0, all = 0; chunks.forEach((x, k) => { if (x.p !== c.p) return; const w = wc(x.s); all += w; if (k < i) before += w; });
+    const w = wc(c.s), into = said ? wc(c.s.slice(0, said)) : paused || !utt ? 0 : w * Math.min(1, (Date.now() - began) / 1000 * rate / (secs[i] || 1));
+    return all ? Math.min(1, (before + into) / all) : 0;
+  }
+  function paintSpoken() { if (typeof paintSpokenPara === "function") paintSpokenPara(chunks[i] ? chunks[i].p : null, frac()); }
   async function load(v) {
     const my = ++job; src = v; ready = false; chunks = []; secs = []; total = 0; i = 0;
     const [, id, part] = v.split(":"), t = BYID[id];
@@ -657,7 +720,7 @@ const Speaker = (() => {
     if (!canSpeak()) return Promise.reject(new Error("no speech"));
     if (!ready) { want = true; return Promise.resolve(); }
     if (!paused) return Promise.resolve();
-    paused = false; fast = 0; speak(); clearInterval(timer); timer = setInterval(() => emit("timeupdate"), 500); emit("play");
+    paused = false; fast = 0; speak(); clearInterval(timer); timer = setInterval(() => { emit("timeupdate"); paintSpoken(); }, 400); emit("play");
     return Promise.resolve();
   }
   function pause() { want = false; if (paused) return; paused = true; clearInterval(timer); stopSpeech(); emit("pause"); }
@@ -1011,7 +1074,14 @@ const Neural = (() => {
     rate = 1, made = 1, job = 0, turn = 0, live = false, timer = null, cache = new Map(), cur = 0, next = null;   // next: {i, r} loaded in the other player
   const el = () => neuralEls[cur], other = () => neuralEls[1 - cur];
   const startOf = k => secs.slice(0, k).reduce((a, b) => a + b, 0);
-  const paint = () => { if (typeof paintSpokenPara === "function") paintSpokenPara(paraOf[idx] ?? null); };
+  const wc = s => (s.match(/[\p{L}\p{N}]+/gu) || []).length;
+  function frac() {   // how far through its paragraph the voice is, by words, from the piece's own clock
+    const p = paraOf[idx]; let before = 0, all = 0;
+    parts.forEach((x, k) => { if (paraOf[k] !== p) return; const w = wc(x); all += w; if (k < idx) before += w; });
+    const e = el(), d = live && e.duration > 0 && isFinite(e.duration) ? e.duration : 0, into = d ? wc(parts[idx] || "") * Math.min(1, e.currentTime / d) : 0;
+    return all ? Math.min(1, (before + into) / all) : 0;
+  }
+  const paint = () => { if (typeof paintSpokenPara === "function") paintSpokenPara(paraOf[idx] ?? null, frac()); };
   function clear() { for (const p of cache.values()) p.then(r => URL.revokeObjectURL(r.url), () => {}); cache = new Map(); next = null; }
   function gen(i) {
     if (!cache.has(i)) {
@@ -1087,12 +1157,13 @@ const Neural = (() => {
     if (!paused) return Promise.resolve();
     paused = false;
     if (live && el().src && !el().ended) el().play().catch(() => {}); else { unlock(); playAt(idx); }
-    clearInterval(timer); timer = setInterval(() => emit("timeupdate"), 500); emit("play");
+    clearInterval(timer); timer = setInterval(() => { emit("timeupdate"); paint(); }, 400); emit("play");
     return Promise.resolve();
   }
   function pause() { want = false; if (paused) return; paused = true; clearInterval(timer); el().pause(); emit("pause"); }
   return {
     lastError: "",
+    get media() { return live && !paused ? el() : null; },
     addEventListener(ty, f) { (L[ty] || (L[ty] = [])).push(f); },
     removeEventListener(ty, f) { if (L[ty]) L[ty] = L[ty].filter(x => x !== f); },
     get src() { return src; }, set src(v) { pause(); load(String(v)); },
@@ -1129,6 +1200,7 @@ const audio = (() => {
       else { if (on !== audioEl) on.stop(); on = audioEl; audioEl.src = v; }
     },
     get speaking() { return on !== audioEl; },
+    get media() { return on === audioEl ? audioEl : on === Neural ? Neural.media : null; },   // the <audio> really sounding (none for the device voice)
     get neural() { return on === Neural; },
     get paused() { return on.paused; },
     get duration() { return on.duration; },
@@ -1153,7 +1225,9 @@ const PLAY_MODES = [
   ["repeatAll", "Repeat queue", "Back to the first chapter when the queue ends", "repeat"],
   ["repeatSec", "Repeat section", "Loop the current section, to learn it by heart (ḥazara)", "repeat1"]
 ];
-const playMode = () => state.prefs.playMode || "book";   // default: through the book, then the next book
+// default: through the book, then the next book. Pearls FM (ctx "radio") always runs on through the book while it plays,
+// without touching the saved order; picking an order during it (P.ownMode) ends that.
+const playMode = () => (P.ctx === "radio" && !P.ownMode) ? "book" : state.prefs.playMode || "book";
 function nextInOrder(t) {   // the next chapter with a recording, in book order; after a book's last chapter, the next book
   const ts = TRACKS.filter(x => x.vol === t.vol).sort((a, b) => a.n - b.n);
   for (const x of ts) if (x.n > t.n && playable(x)) return x;
@@ -1167,7 +1241,7 @@ function shuffleRest() {   // keep what's playing; shuffle what comes after it, 
   P.queue = P.queue.slice(0, P.idx + 1).concat(rest);
 }
 function setPlayMode(m) {
-  const was = playMode(); state.prefs.playMode = m; save.prefs();
+  const was = playMode(); state.prefs.playMode = m; P.ownMode = true; save.prefs();
   if (m === "shuffle" && was !== "shuffle") shuffleRest();
   if (was === "shuffle" && m !== "shuffle" && P.unshuffled) { const id = P.queue[P.idx]; P.queue = P.unshuffled; P.idx = Math.max(0, P.queue.indexOf(id)); P.unshuffled = null; }
   store.set("lastQueue", { ids: P.queue, idx: P.idx, ctx: P.ctx }); syncNP(true); smartSoon(500);
@@ -1192,7 +1266,7 @@ function playQueue(ids, start = 0, ctx = null, part = null) {
     if (have.length < ids.length) toast(`Offline: playing the ${have.length} downloaded chapter${have.length > 1 ? "s" : ""}`);
     ids = have;
   }
-  start = Math.max(0, ids.indexOf(first)); P.queue = ids; P.idx = Math.max(0, Math.min(start, P.queue.length - 1)); P.ctx = ctx; P.unshuffled = null;
+  start = Math.max(0, ids.indexOf(first)); P.queue = ids; P.idx = Math.max(0, Math.min(start, P.queue.length - 1)); P.ctx = ctx; P.unshuffled = null; P.ownMode = false;
   if (playMode() === "shuffle") shuffleRest();
   if (ctx && state.speedBy[ctx]) state.speed = state.speedBy[ctx];
   store.set("lastQueue", { ids: P.queue, idx: P.idx, ctx }); load(true, true);
@@ -1267,6 +1341,32 @@ audio.addEventListener("timeupdate", () => {
   if (P.sleepAt && now >= P.sleepAt) { P.sleepAt = null; audio.pause(); toast("Sleep timer: paused"); }
   updateProgress();
 });
+/* Follow along for Har Bracha's own English recordings: where a chapter has word timings (www/align/BB-CC.js, made by
+   tools/align/align_ph.py with a free, local forced aligner), the sentence being read is marked as it is for the AI
+   voice. Elsewhere the recording shows only the section playing. */
+const ALIGN = {}; let alignIdx = null;
+window.PEARLS_ALIGN_LOAD = (id, d) => { ALIGN[id] = d; };
+function alignWant(id) {
+  if (ALIGN[id] || ALIGN[id] === 0) return;
+  const go = () => { if (!alignIdx || !alignIdx.includes(id)) return; ALIGN[id] = 0; const s = document.createElement("script"); s.src = `align/${id}.js`; s.onerror = () => delete ALIGN[id]; document.head.appendChild(s); };
+  if (alignIdx) return go();
+  if (alignIdx === false) return;
+  alignIdx = false; const s = document.createElement("script"); s.src = "align/index.js";
+  s.onload = () => { alignIdx = window.PEARLS_ALIGNED || []; go(); }; s.onerror = () => { alignIdx = []; }; document.head.appendChild(s);
+}
+function alignAt(id, sec, time) {   // [paragraph, fraction of its words said] at this time, or null
+  const d = ALIGN[id] && ALIGN[id][sec]; if (!d) return null;
+  const cs = time * 100; let hit = null;
+  for (const [p, ts] of d) { if (ts[0] <= cs + 30) hit = [p, ts]; else break; }
+  if (!hit) return null;
+  const [p, ts] = hit; let k = 0; while (k < ts.length - 1 && ts[k + 1] <= cs + 30) k++;
+  return [p, (k + .5) / ts.length];
+}
+audio.addEventListener("timeupdate", () => {
+  const t = cur(); if (!t || audio.speaking || P.lang !== "en" || followMode() === "off") return;
+  alignWant(t.id);
+  const a = alignAt(t.id, P.part + 1, audio.currentTime); if (a) paintSpokenPara(a[0], a[1]);
+});
 audio.addEventListener("play", () => { if (cur()) { const p = state.plays[cur().id]; if (p) p._t = Date.now(); } renderMini(); refreshPlaying(); syncNP(); pushMedia(); });
 audio.addEventListener("pause", () => { renderMini(); refreshPlaying(); syncNP(); save.plays(); pushMedia(); });
 /* Headphones (Android app). The shell calls PEARLS_MEDIA("noisy") when the audio output is about to switch to the
@@ -1288,6 +1388,7 @@ function pushMedia() {                         // tell Android what's playing, s
 }
 audio.addEventListener("ended", () => {
   const t = cur(); if (!t) return;
+  keepPearl(t, P.part + 1, "heard");
   if (P.sleepEnd && P.part >= nSections(t) - 1) { P.sleepEnd = false; toast("Sleep timer: stopped after the chapter"); return; }
   if (P.sleepSec) { P.sleepSec = false; if (P.part < nSections(t) - 1) { P.part++; load(false); } toast("Sleep timer: stopped after the section"); return; }
   if (playMode() === "repeatSec") { audio.currentTime = 0; audio.play().catch(() => {}); return; }
@@ -1338,6 +1439,9 @@ function mediaSession(t) {
 const DEVICE = SHELL_WORD;
 const DESKTOP = window.PEARLS_SHELL === "windows";   // a computer: no mobile data, so no "Wi-Fi only"
 const NATIVE = window.PearlsNative || null;
+/* The privacy policy (www/privacy.html). On the website it is the page beside the app; the apps hand the hosted copy to
+   the browser, so the reader never leaves the app's own page in its web view. */
+const PRIVACY_URL = /(^|\.)(pearls\.pages\.dev|pearlsph\.com)$/.test(location.hostname) ? "privacy.html" : "https://pearlsph.com/privacy.html";
 /* Where the apps look for content updates (contentSync). Set window.PEARLS_SITE first to point them elsewhere. */
 const PEARLS_SITE = window.PEARLS_SITE || "https://pearls.pages.dev";
 const CONTENT_GLOBALS = ["catalog.js", "catalog_he.js", "audio.js", "updates.js", "xl/index.js"];   // applied at start (content-apply.js)
@@ -1540,6 +1644,8 @@ function dlMany(ids) {
 
 /* ---------- icons ---------- */
 const I = {
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>',
+  wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
   flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
   print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v6.5H7z"/></svg>',
   lang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h10M8 3v2M5.5 5c.8 3.4 3 6 6.5 7.5M10.5 5c-.9 3.9-3.4 6.9-7 8.5M13 21l4-9 4 9M14.4 18h5.2"/></svg>',
@@ -1632,29 +1738,65 @@ const volCard = (v, k) => { if (!KIND[k]) k = null;   // also called as .map(vol
 /* ---------- views ---------- */
 const view = $("#view"), topTitle = $("#topTitle"), backBtn = $("#backBtn"), brand = $("#brand");
 function setTop(title) {
+  langBtnSync(false);
   const isRoot = !title; brand.hidden = !isRoot; topTitle.hidden = isRoot; backBtn.hidden = isRoot; topTitle.textContent = title || "";
 }
 function setTab(name) { document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name)); }
 
-/* Home: the reading and listening language as its own control, one tap, with Settings beside it for everything else */
-function homeLang() {
-  const r = state.prefs.read || "en", pr = pairRow([["en", "English"]].concat(Object.entries(XL.langs).map(([l, x]) => [l, x.name])));
+/* Home: the reading and listening language is one small globe button in the header (Home only). Tapping it lets the flags
+   out underneath it, one per language; Settings sits at the end of the row. Nothing else on Home carries a language strip. */
+const homeLang = () => "";
+const FLAG_BODY = {
+  he: `<rect width="44" height="44" fill="#fff"/><rect y="7" width="44" height="5" fill="#0038b8"/><rect y="32" width="44" height="5" fill="#0038b8"/><g fill="none" stroke="#0038b8" stroke-width="1.8" stroke-linejoin="round"><path d="M22 14.5l6.5 11.2h-13z"/><path d="M22 29.5l-6.5-11.2h13z"/></g>`,
+  en: `<rect width="44" height="44" fill="#1f3a7a"/><path d="M0 0l44 44M44 0L0 44" stroke="#fff" stroke-width="8"/><path d="M0 0l44 44M44 0L0 44" stroke="#c8102e" stroke-width="3"/><path d="M22 0v44M0 22h44" stroke="#fff" stroke-width="12"/><path d="M22 0v44M0 22h44" stroke="#c8102e" stroke-width="7"/>`,
+  es: `<rect width="44" height="44" fill="#c60b1e"/><rect y="11" width="44" height="22" fill="#ffc400"/>`,
+  pt: `<rect width="44" height="44" fill="#009c3b"/><path d="M22 6L40 22 22 38 4 22z" fill="#ffdf00"/><circle cx="22" cy="22" r="8" fill="#002776"/>`,
+  fr: `<rect width="44" height="44" fill="#fff"/><rect width="15" height="44" fill="#0055a4"/><rect x="29" width="15" height="44" fill="#ef4135"/>`
+};
+function flagSvg(v) {
+  const body = v === "both" ? `<g clip-path="url(#fcb)">${FLAG_BODY[pairLang() === "he" ? "en" : pairLang()] || FLAG_BODY.en}</g><g clip-path="url(#fch)">${FLAG_BODY.he}</g><path d="M30 0L14 44" stroke="var(--ink,#111)" stroke-width="2"/>`
+    : FLAG_BODY[v] || `<rect width="44" height="44" fill="#5b6177"/><text x="22" y="27" text-anchor="middle" font-size="14" fill="#fff" font-family="sans-serif">${esc(v.toUpperCase())}</text>`;
+  return `<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><defs><clipPath id="fc${v}"><circle cx="22" cy="22" r="21"/></clipPath><clipPath id="fcb"><path d="M0 0H30L14 44H0z"/></clipPath><clipPath id="fch"><path d="M30 0H44V44H14z"/></clipPath></defs><g clip-path="url(#fc${v})">${body}</g><circle cx="22" cy="22" r="21" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/></svg>`;
+}
+function langBtnSync(show) {
+  const b = document.getElementById("langBtn"); if (!b) return;
+  b.hidden = !show; const l = b.querySelector("b");
+  const aa = document.querySelector('.top [data-act="spelling"]'); if (aa) aa.hidden = show;   // on Home, Settings is at the end of the flags if (l) l.textContent = langShort();
+  b.setAttribute("aria-label", `Language: ${READ_LABEL[state.prefs.read || "en"] || (XL.langs[state.prefs.read] || {}).name || "English"}. Change`);
+  if (!show) flagsClose(true);
+}
+function flagsClose(now) {
+  const pop = document.querySelector(".flagpop"), b = document.getElementById("langBtn");
+  if (b) b.setAttribute("aria-expanded", "false");
+  if (!pop) return;
+  document.removeEventListener("keydown", flagsKey, true); document.removeEventListener("pointerdown", flagsAway, true);
+  if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) { pop.remove(); return; }
+  pop.classList.add("out"); setTimeout(() => pop.remove(), 260);
+}
+const flagsKey = e => { if (e.key === "Escape") { flagsClose(); const b = document.getElementById("langBtn"); if (b) b.focus(); } };
+const flagsAway = e => { if (!e.target.closest(".flagpop, #langBtn")) flagsClose(); };
+function flagsOpen() {
+  if (document.querySelector(".flagpop:not(.out)")) { flagsClose(); return; }
+  document.querySelectorAll(".flagpop").forEach(x => x.remove());
+  const r = state.prefs.read || "en", btn = document.getElementById("langBtn"); if (!btn) return;
   const opts = [["en", "English"], ["he", "עברית"], ["both", "Both"]].concat(Object.entries(XL.langs).map(([l, x]) => [l, x.name]));
-  return `<div class="homelang"><div class="seg" role="radiogroup" aria-label="Reading and listening language">
-    ${opts.map(([v, l]) => `<button role="radio" aria-checked="${r === v}" class="${r === v ? "on" : ""}" data-act="setread" data-v="${v}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
-    <button class="btn line homeset" data-act="spelling" aria-label="Settings: spelling, voice, text size and more"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>${pr ? `<div class="homepair" data-pairrow ${isPaired() ? "" : "hidden"}>${pr}</div>` : ""}`;
+  const pop = document.createElement("div"); pop.className = "flagpop"; pop.setAttribute("role", "radiogroup"); pop.setAttribute("aria-label", "Reading and listening language");
+  pop.innerHTML = `<div class="fp-flags">${opts.map(([v, l], i) => `<button role="radio" aria-checked="${r === v}" class="fp-f${r === v ? " on" : ""}" style="--i:${i}" data-act="flagpick" data-v="${v}"${v === "he" || isXl(v) ? ` lang="${v}"` : ""}>${flagSvg(v)}<span>${esc(l)}</span></button>`).join("")}</div>
+    <button class="fp-set" data-act="flagset"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings: spelling, voice, text size</button>`;
+  document.body.appendChild(pop);
+  btn.setAttribute("aria-expanded", "true");
+  document.addEventListener("keydown", flagsKey, true); document.addEventListener("pointerdown", flagsAway, true);
+  const f = pop.querySelector(".fp-f.on") || pop.querySelector(".fp-f"); if (f) f.focus({ preventScroll: true });
 }
 /* ---------- Home's "Hey Pearl!" card: a saying from Peninei Halakha, one per app open (sayings.js) ----------
    Every text is copied word for word from a section Pearls carries, in the reading language where we have it (Español,
    Português, Français; English otherwise, Hebrew readers included, since the Hebrew isn't bundled). AI stays marked AI,
    and the credit and link back are on the card (Har Bracha's conditions). It picks once per open and avoids the ones
-   shown lately (kept on this device only). */
-const SAY = window.PEARLS_SAYINGS || {};
-const SAY_HI = {
-  en: ["Hey Pearl!", "Every learner is a pearl, unique and beautiful, like every halakha."],
-  es: ["¡Hola, Perla!", "Cada estudiante es una perla, única y hermosa, como cada halajá."],
-  pt: ["Olá, Pérola!", "Cada estudante é uma pérola, única e bela, como cada halachá."],
-  fr: ["Salut, Perle !", "Chaque élève est une perle, unique et belle, comme chaque halakha."] };
+   shown lately (kept on this device only). Curió, 13 Dec 2026: only Har Bracha's own translations open Home, and only
+   short ones (one glance on a phone), so the AI sayings stay in sayings.js unshown and Português gets the English. */
+const SAY_MAX = { en: 140 };   // characters; Spanish and French run longer for the same sentence, so 160 there
+const SAY = Object.fromEntries(Object.entries(window.PEARLS_SAYINGS || {}).map(([l, a]) => [l, a.filter(e => e[3] === "o" && e[2].length <= (SAY_MAX[l] || 160))]));
+const SAY_HI = { en: ["Hey Pearl!"], es: ["¡Hola, Perla!"], pt: ["Olá, Pérola!"], fr: ["Salut, Perle !"] };
 const sayLang = () => { const r = langPref(), l = isXl(r) ? r : isPaired() ? pairLang() : "en"; return SAY[l] && SAY[l].length ? l : "en"; };
 const sayPicked = {};   // lang -> index, for this app open
 function sayPick(l, fresh) {
@@ -1675,48 +1817,67 @@ function sayingCard() {
   const phl = ai ? "he" : l;   // Har Bracha's own text links to their page in that language; AI to the Hebrew behind it
   const tag = ai ? `<span class="kindtag k-ai">AI translation</span>` : l === "en" ? "" : `<span class="kindtag k-official">Official translation</span>`;
   return `<section class="panel saying" aria-label="A saying from Peninei Halakha">
-    <div class="say-hi" lang="${l}"><b class="say-hey">${esc(hi[0])}</b><span class="say-sub">${esc(hi[1])}</span></div>
+    <div class="say-hi" lang="${l}"><b class="say-hey">${esc(hi[0])}</b><button class="say-next" data-act="saynext" aria-label="Another one" title="Another one"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></svg></button></div>
     <blockquote class="say-q" lang="${l}" dir="ltr"><p>${esc(text)}</p></blockquote>
-    <div class="say-src"><span class="say-ref">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))}</span>${tag}</div>
-    <div class="row"><button class="btn line" data-act="resumeread" data-id="${t.id}" data-sec="${sec}">${I.read}Read it</button><button class="btn line" data-act="saynext">Another one</button></div>
+    <div class="say-src"><button class="say-ref" data-act="resumeread" data-id="${t.id}" data-sec="${sec}" aria-label="Read it: ${esc(R(t.vol.short))} ${t.n}:${sec}">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))} <span aria-hidden="true">›</span></button>${tag}</div>
     ${phCredit(t, sec, phl)}</section>`;
 }
 function vHome() {
   setTop(null); setTab("home");
   if (!state.interests) return vOnboard();
+  langBtnSync(true);
   const recs = recommend(10), hero = recs[0];
   const resumeList = Object.entries(state.plays).filter(([id, p]) => BYID[id] && !p.done && (p.part || p.pos > 30)).sort((a, b) => b[1].last - a[1].last).slice(0, 6).map(([id]) => BYID[id]);
   const readHere = state.where && BYID[state.where.id] && !state.read[state.where.id] && state.where.sec > 1 ? BYID[state.where.id] : null;
   const hr = new Date().getHours(), greet = hr < 12 ? "Boker tov" : hr < 18 ? "Good afternoon" : "Erev tov";
   if (STUDY) return studyHome(greet, hero, recs, readHere, resumeList);
-  view.innerHTML = `
-  <div class="view">
-    ${sayingCard()}
-    ${editionCard()}
-    ${homeLang()}
-    ${posterCard(greet, hero)}
-    ${betaCard()}
-    ${offlineCard()}
-    ${jumpBack(readHere, resumeList, recs)}
-    ${shabbatPrintCard()}
+  const chip = homeChip(), pinned = pinnedPls();
+  const books = `<section><div class="sec-h"><h2>The books</h2><button class="more" data-go="books">See all</button></div>
+      <div class="shelf">${VOLS.map(volCard).join("")}</div></section>`;
+  const shelf = (h, list, more) => list.length ? `<section><div class="sec-h"><h2>${h}</h2>${more || ""}</div><div class="shelf">${list.map(plCard).join("")}</div></section>` : "";
+  const allPls = `<button class="more" data-go="library">All playlists</button>`;
+  const body = {
+    all: () => `${posterCard(greet, hero).replace('class="poster', 'class="poster slim')}
+    ${jumpBack(readHere, resumeList, recs, pinned)}
+    ${todayShelf()}
+    ${calShelf()}
+    ${shelf("Made for you", madeForYou(), allPls)}
+    ${books}`,
+    read: () => `${jumpBack(readHere, [], recs, [], "read")}
     ${dailyCard()}
-    ${radioCard()}
+    ${shabbatPrintCard()}
     ${quizCard()}
     ${todayCard()}
-    ${calShelf()}
-    ${guidesShelf()}
-    <section><div class="sec-h"><h2>Made for you</h2><button class="more" data-go="library">All playlists</button></div>
-      <div class="shelf">${madeForYou().map(plCard).join("")}</div></section>
-    <section><div class="sec-h"><h2>Recommended chapters</h2><button class="more" data-act="playrecs">${"Play all"}</button></div>
-      <div class="list">${recs.slice(1, 7).map(r => trackRow(r.t, { why: r.why })).join("")}</div></section>
-    <section><div class="sec-h"><h2>Curated playlists</h2></div>
-      <div class="shelf">${rankedPresets().map(plCard).join("")}</div></section>
-    <section><div class="sec-h"><h2>Playlists by topic</h2><button class="more" data-go="library">All playlists</button></div>
-      <div class="shelf">${rankedPresets(topicPls()).map(plCard).join("")}</div></section>
-    <section><div class="sec-h"><h2>The books</h2><button class="more" data-go="books">See all</button></div>
-      <div class="shelf">${VOLS.map(volCard).join("")}</div></section>
+    ${books}
+    <section><div class="sec-h"><h2>Recommended chapters</h2><button class="more" data-act="playrecs">Play all</button></div>
+      <div class="list">${recs.slice(1, 7).map(r => trackRow(r.t, { why: r.why })).join("")}</div></section>`,
+    listen: () => `${radioCard()}
+    ${jumpBack(null, resumeList, recs, pinned, "listen")}
+    ${shelf("Made for you", madeForYou(), allPls)}
+    ${shelf("Curated playlists", rankedPresets())}
+    ${shelf("Playlists by topic", rankedPresets(topicPls()), allPls)}
+    ${shelf("The whole book", bookPls())}`,
+    playlists: () => `${shelf("Pinned", pinned)}
+    ${shelf("Your playlists", state.mine, `<button class="more" data-act="newpl">New</button>`)}
+    ${shelf("Made for you", madeForYou())}
+    ${shelf("Curated", rankedPresets())}
+    ${shelf("By topic", rankedPresets(topicPls()))}
+    ${shelf("By book", bookPls())}
+    <button class="panel progresslink" data-go="library"><span><b>Your library</b><br><span class="note">Your lists, saved passages and every playlist · pin the ones you use most</span></span><span class="dur">›</span></button>`,
+    guides: () => `${guidesShelf()}${calShelf()}`
+  };
+  view.innerHTML = `
+  <div class="view">
+    ${homeChipRow(chip)}
+    ${chip === "all" ? sayingCard() : ""}
+    ${editionCard()}
+    ${chip === "all" ? offlineCard() : ""}
+    ${(body[chip] || body.all)()}
+    ${chip === "all" ? betaCard() : ""}
     ${aboutFoot()}
   </div>`;
+  /* the cards build their drawings up once per app open (app.css .cvplay); returning to Home shows them drawn */
+  if (!window.PEARLS_CV_PLAYED) { window.PEARLS_CV_PLAYED = true; const v0 = view.querySelector(".view"); if (v0) v0.classList.add("cvplay"); }
 }
 /* The second site's Home (study.css styles it). One question per band, in the order a learner asks them: where was I,
    what is today's, how does word by word work, which book. Everything else (Pearls FM, the quiz, guides, playlists,
@@ -1849,7 +2010,7 @@ function guidesByDate() {
 const riteTile = (gd, r) => { const v = VOLS.find(x => x.book === gd.vol);
   return { href: `#guide-${gd.id}-${r.id}`, name: r.name, sub: gd.name, art: PEARLS_GUIDES.thumb(gd.id, r.id), style: v ? coverStyle(v) : "" }; };
 function lightTile() {
-  return window.PEARLS_LIGHT && BYID["05-12"] ? { href: "#light", name: "Lighting the ḥanukiya", sub: "Ḥanuka", style: coverStyle(BYID["05-12"].vol),
+  return window.PEARLS_LIGHT && BYID["05-12"] ? { href: "#light", name: "Lighting the ĥanukiya", sub: "Ĥanuka", style: coverStyle(BYID["05-12"].vol),
     art: (window.PEARLS_COVERS && PEARLS_COVERS.scene("hanuka", { lit: 8 })) || "" } : null;
 }
 /* Home: the nearest festival's guides (Ḥanuka's when it is nearest), then Shabbat's */
@@ -1879,7 +2040,7 @@ function vGuides() {
   const G = window.PEARLS_GUIDES, light = lightTile();
   const groups = guidesByDate().map(gd => `<section class="gd-idx"><h2>${esc(R(gd.name))} <span class="gd-ihe" lang="he" dir="rtl">${esc(gd.he)}</span></h2>
     <div class="gtiles">${gd.rites.map(r => guideTile(riteTile(gd, r))).join("")}</div></section>`);
-  if (light) groups.push(`<section class="gd-idx"><h2>Ḥanuka <span class="gd-ihe" lang="he" dir="rtl">חנוכה</span></h2><div class="gtiles">${guideTile(light)}</div></section>`);
+  if (light) groups.push(`<section class="gd-idx"><h2>Ĥanuka <span class="gd-ihe" lang="he" dir="rtl">חנוכה</span></h2><div class="gtiles">${guideTile(light)}</div></section>`);
   view.innerHTML = `<div class="view"><p class="note" style="margin:0">Step by step, with the berakhot and the Peninei Halakha section behind each step. The festival nearest on the calendar comes first.</p>
     ${groups.join("")}
     <p class="note">You can hide the guides in Settings → How-to guides.</p></div>`;
@@ -1908,7 +2069,7 @@ function posterCard(greet, hero) {
     const ids = c.ids.filter(id => BYID[id]), v = BYID[ids[0]].vol, d = plDur(ids);
     /* Ḥanuka: the ḥanukiya is the way in to "How to light" (#light) */
     const art = c.id === "hanuka" && window.PEARLS_LIGHT && guidesOn()
-      ? `<a class="poster-art poster-tap" href="#light" aria-label="How to light the ḥanukiya, night by night">${festArt(c, v)}<span class="poster-hint" aria-hidden="true">How to light ›</span></a>`
+      ? `<a class="poster-art poster-tap" href="#light" aria-label="How to light the ĥanukiya, night by night">${festArt(c, v)}<span class="poster-hint" aria-hidden="true">How to light ›</span></a>`
       : `<div class="poster-art">${festArt(c, v)}</div>`;
     return `<section class="poster tint" style="${coverStyle(v)}">${art}
       <div class="poster-body"><div class="eyebrow">${when}</div>
@@ -1925,19 +2086,52 @@ function posterCard(greet, hero) {
       <div class="row">${hasHe(t) || hasEn(t) ? `<button class="btn gold" data-act="play" data-id="${t.id}">${I.play}Listen</button>` : ""}
         <button class="btn ghost" data-act="chapter" data-id="${t.id}">${I.read}${heVol(t) && !t.translated ? "Read the Hebrew" : "Read"}</button></div></div></section>`;
 }
+/* Home is built like a music app's (Curió, 14 Dec 2026): filter chips at the top reshape the page (All, Read, Listen,
+   Playlists, and Guides where the guides are on); a quick grid of what you were last in; then short shelves you swipe
+   sideways, so the page stays short on a phone. The chip is remembered on this device (prefs.homeChip). */
+const HOME_CHIPS = () => [["all", "All"], ["read", "Read"], ["listen", "Listen"], ["playlists", "Playlists"]].concat(guidesOn() ? [["guides", "Guides"]] : []);
+const homeChip = () => { const c = state.prefs.homeChip; return HOME_CHIPS().some(([k]) => k === c) ? c : "all"; };
+const homeChipRow = c => `<div class="homechips" role="tablist" aria-label="Show on Home">${HOME_CHIPS().map(([k, l]) => `<button role="tab" aria-selected="${c === k}" class="chip${c === k ? " on" : ""}" data-act="homechip" data-v="${k}">${l}</button>`).join("")}</div>`;
+/* pinned playlists (Library and every playlist page have Pin): first in the quick grid and in Playlists */
+const pinnedPls = () => (state.prefs.pins || []).map(findPlaylist).filter(Boolean);
+const isPinned = id => (state.prefs.pins || []).includes(id);
+function togglePin(id) {
+  const pins = (state.prefs.pins || []).filter(x => x !== id);
+  if (!isPinned(id)) pins.unshift(id);
+  state.prefs.pins = pins.slice(0, 12); save.prefs();
+  toast(isPinned(id) ? "Pinned to Home and your library" : "Unpinned");
+}
+/* "Today": square cards for what the day holds. The Daily Pearl, Pearls FM, Print for Shabbat (Thursday and Friday), your plan */
+const sqCard = (o) => `<button class="sqcard${o.cls ? " " + o.cls : ""}" ${o.act}><span class="sq-art${o.style ? " tint" : ""}"${o.style ? ` style="${o.style}"` : ""}>${o.art || ""}</span><b>${esc(o.title)}</b><small>${esc(o.eye)}</small></button>`;
+function todayShelf() {
+  const tiles = [], d = DAILY && DAILY.forDate(new Date());
+  if (d) { const first = dpItems(d.parts).find(x => x.t);
+    if (first) tiles.push(sqCard({ art: art(first.t), title: dpRef(d.parts), eye: "Today's Pearl · two halakhot", act: `data-act="resumeread" data-id="${first.t.id}" data-sec="${first.sec}"` })); }
+  const live = onAir(), t = live ? cur() : null;
+  tiles.push(sqCard({ cls: "sq-fm", art: `<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="2"/><path d="M8.5 9.5a5 5 0 0 0 0 7M15.5 9.5a5 5 0 0 1 0 7M5.6 6.6a9 9 0 0 0 0 12.8M18.4 6.6a9 9 0 0 1 0 12.8"/></svg><i>FM</i>`,
+    title: live ? R(t.title) : "Tune in", eye: live ? (audio.paused ? "Pearls FM · paused" : "Pearls FM · on air") : "Pearls FM · one tap and listen", act: live ? `data-act="np"` : `data-act="radio"` }));
+  if (shabbatPrintCard()) tiles.push(sqCard({ cls: "sq-ic", art: I.print, title: "Print for Shabbat", eye: gbDate(comingShabbat()), act: `data-act="printshabbat"` }));
+  const plan = state.plan && todayItems().map(id => BYID[id]).find(x => x && !isDone(x.id));
+  tiles.push(plan ? sqCard({ art: art(plan), title: R(plan.title), eye: "Your daily plan", act: `data-act="chapter" data-id="${plan.id}"` })
+    : sqCard({ cls: "sq-ic", art: I.clock, title: "Set a daily plan", eye: "A little every day", act: `data-act="plan"` }));
+  return `<section><div class="sec-h"><h2>Today</h2>${d ? `<button class="more" data-go="daily">This week</button>` : ""}</div><div class="shelf">${tiles.join("")}</div></section>`;
+}
 /* "Jump back in": what's in the player, where you stopped reading, what you were partway through, then recommendations */
-function jumpBack(readHere, resumeList, recs) {
+function jumpBack(readHere, resumeList, recs, pins = [], mode) {
   const seen = new Set(), tiles = [];
+  pins.slice(0, 2).forEach(pl => { if (tiles.length < 6) tiles.push(`<button class="jb jb-pl" data-act="playlist" data-id="${pl.id}">${plArt(pl).replace(/<div class="badge">.*?<\/div>/, "")}<span><b>${esc(R(pl.name))}</b><small>Pinned · ${pl.tracks.length} chapters</small></span></button>`); });
   const add = (t, act, sec, sub) => { if (!t || seen.has(t.id) || tiles.length >= 6) return; seen.add(t.id);
     tiles.push(`<button class="jb" data-act="${act}" data-id="${t.id}"${sec ? ` data-sec="${sec}"` : ""}>${art(t)}<span><b>${esc(R(t.title))}</b><small>${esc(sub)}</small></span></button>`); };
-  const c = cur(); if (c) add(c, "readalong", 0, audio.paused ? "In the player" : "Listening now");
+  const c = mode === "read" ? null : cur(); if (c) add(c, "readalong", 0, audio.paused ? "In the player" : "Listening now");
   if (readHere) add(readHere, "resumeread", state.where.sec, `Reading · section ${state.where.sec}`);
   resumeList.forEach(t => add(t, "chapter", 0, `${R(t.vol.short)} ${t.n} · partway`));
+  if (mode === "read") Object.entries(state.plays).filter(([id, p]) => BYID[id] && !p.done).sort((a, b) => b[1].last - a[1].last).forEach(([id]) => add(BYID[id], "chapter", 0, `${R(BYID[id].vol.short)} ${BYID[id].n}`));
+  const histN = tiles.length - Math.min(2, pins.length);
   if (tiles.length < 4) recs.slice(1).forEach(r => add(r.t, "chapter", 0, `${R(r.t.vol.short)} ${r.t.n}`));
   if (tiles.length < 2) return "";
   if (tiles.length % 2) tiles.pop();
-  const hist = !!(c || readHere || resumeList.length);   // nothing played or opened yet: they are suggestions, not a way back
-  return `<section><div class="sec-h"><h2>${hist ? "Jump back in" : "For you"}</h2></div><div class="jbgrid">${tiles.join("")}</div></section>`;
+  const hist = histN > 0 || pins.length > 0;   // nothing played or opened yet: they are suggestions, not a way back
+  return `<section><div class="sec-h"><h2>${!hist ? "For you" : mode === "read" ? "Keep reading" : mode === "listen" ? "Keep listening" : "Jump back in"}</h2></div><div class="jbgrid">${tiles.join("")}</div></section>`;
 }
 /* ---------- the Daily Pearl: Peninei Halakha's own two halakhot a day (daily-pearl.js) ---------- */
 const DAILY = window.PH_DAILY;
@@ -1979,19 +2173,136 @@ function dailyCard() {
     <p class="note" style="margin:0">Two halakhot a day, the order Peninei Halakha's own study follows.</p></section>`;
 }
 /* Pearls FM: one tap, nothing to choose. Today's Daily Pearl chapters first, then the book on in order ("Continue the book").
-   Plays the recordings from Har Bracha's site as everywhere else; nothing is rebroadcast. */
-function radioStart() {
+   Plays the recordings from Har Bracha's site as everywhere else; nothing is rebroadcast. The card shows today's line-up
+   before you tune in, and what is on air (with Pause and Skip) while it plays. */
+function radioIds() {
   const d = DAILY && DAILY.forDate(new Date()), ids = [];
   if (d) for (const it of dpItems(d.parts)) if (it.t && playable(it.t) && !ids.includes(it.t.id)) ids.push(it.t.id);
   if (!ids.length) { const f = TRACKS.filter(playable).sort((a, b) => VOLS.indexOf(a.vol) - VOLS.indexOf(b.vol) || a.n - b.n).find(t => !(state.plays[t.id] || {}).done); if (f) ids.push(f.id); }
+  return ids;
+}
+function radioStart() {
+  const ids = radioIds();
   if (!ids.length) { toast("No recording to play yet."); return; }
-  setPlayMode("book"); playQueue(ids, 0, "radio");
+  playQueue(ids, 0, "radio");   // Continue the book for this listen only (playMode); the saved order stays
+}
+const onAir = () => P.ctx === "radio" && !!cur();
+function fmDial(live) {   // a flat tuning strip: ticks, and the needle on the station
+  const ticks = Array.from({ length: 41 }, (_, i) => `<i style="--h:${i % 5 ? 30 : 60}%"></i>`).join("");
+  return `<div class="fm-dial${live ? " live" : ""}" aria-hidden="true"><div class="fm-ticks">${ticks}</div><b class="fm-needle"></b><span class="fm-nums"><span>88</span><span>94</span><span>100</span><span>106</span></span></div>`;
+}
+/* The spectrum is one tap to show and one tap to hide, right where it plays (and still the Spectrum pill in Now Playing). */
+function specBlock(cls) {
+  return state.prefs.spectrum
+    ? `<button class="spec-tap" data-act="spectrum" aria-pressed="true" aria-label="Hide the sound"><canvas class="spec ${cls}" aria-hidden="true"></canvas><span class="spec-hint">Tap to hide</span></button>${cls === "np-spec" ? `<span class="spec-note" hidden></span>` : ""}`
+    : `<button class="spec-show" data-act="spectrum" aria-pressed="false">${I.wave}Show the sound</button>`;
 }
 function radioCard() {
-  return `<section class="panel fmcard"><div class="eyebrow">Pearls FM</div>
-    <p class="note" style="margin:0">Press play and listen: today's Daily Pearl first, then the book carries on, chapter after chapter.</p>
-    <div class="row"><button class="btn gold" data-act="radio">${I.play}Tune in</button></div></section>`;
+  const live = onAir(), t = live ? cur() : null, playing = live && !audio.paused;
+  let body;
+  if (live) {
+    const nx = upcoming(2).filter(i => i !== t.id).map(i => BYID[i]).filter(Boolean)[0];
+    body = `<div class="fm-now"><button class="iconbtn fm-wave ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}" aria-label="${state.prefs.spectrum ? "Hide" : "Show"} the sound" title="${state.prefs.spectrum ? "Hide" : "Show"} the sound">${I.wave}</button><span class="fm-air${playing ? " on" : ""}">${playing ? "On air" : "Paused"}</span>
+        <b class="fm-title">${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.title))} · chapter ${t.n} · section ${P.part + 1}</span>
+        ${nx ? `<span class="note fm-next">Next: ${esc(R(nx.title))}</span>` : ""}</div>
+      ${state.prefs.spectrum ? `<button class="spec-tap" data-act="spectrum" aria-pressed="true" aria-label="Hide the sound"><canvas class="spec fm-spec" aria-hidden="true"></canvas></button>` : ""}
+      <div class="row fm-btns"><button class="fm-play" data-act="toggle" aria-label="${playing ? "Pause" : "Play"}">${playing ? I.pause : I.play}</button>
+        <button class="btn line" data-act="next">${I.next}Skip</button><button class="btn line" data-act="np">Now playing</button></div>`;
+  } else {
+    const ids = radioIds().slice(0, 3).map(i => BYID[i]).filter(Boolean);
+    body = `<p class="note" style="margin:0">One tap and listen: today's Daily Pearl first, then the book carries on, chapter after chapter.</p>
+      ${ids.length ? `<ol class="fm-line">${ids.map((x, i) => `<li><span class="fm-k">${i ? "Then" : "First"}</span>${esc(R(x.title))}<span class="note"> · ${esc(R(x.vol.title))} ${x.n}</span></li>`).join("")}<li><span class="fm-k">After</span>the book carries on</li></ol>` : ""}
+      <div class="row fm-btns"><button class="fm-play" data-act="radio" aria-label="Tune in">${I.play}</button><b class="fm-cta">Tune in</b></div>`;
+  }
+  return `<section class="panel fmcard${live ? " live" : ""}" data-fm><div class="fm-head"><div class="eyebrow">Pearls FM</div>${fmDial(playing)}</div>${body}</section>`;
 }
+let fmLast = "";
+function paintFM() { const c = $(".fmcard[data-fm]"); if (!c) return; const h = radioCard(); if (h === fmLast && c.isConnected && c.dataset.k === "1") return; fmLast = h; c.outerHTML = h; const n = $(".fmcard[data-fm]"); if (n) n.dataset.k = "1"; SPEC.wire(); }
+/* The spectrum (Now Playing → Spectrum; prefs.spectrum): the real sound of what is playing, drawn as it plays. Nothing is
+   faked or animated for show: the audio is decoded on the device (at 8 kHz, the range of a voice), cut into 30 frames a
+   second, and each frame's energy in 28 bands from 80 Hz to 4 kHz is drawn when the player reaches it. It never touches
+   the playback path (no Web Audio routing, which an iPad left silent and which stops a locked phone's audio), so it can't
+   change what you hear. It works for the AI voice and for recordings on this device; a stream from Har Bracha's site is
+   measured only if their server lets a page read it (CORS), otherwise the card says so. The device voice gives no sound
+   a page can measure. */
+const SPEC = (() => {
+  const FPS = 30, SR = 8000, N = 256, B = 28, cache = new Map(), fail = new Set();
+  let raf = 0, busy = null;
+  const win = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+  const edges = Array.from({ length: B + 1 }, (_, i) => Math.round(80 * Math.pow(4000 / 80, i / B) / (SR / N)));
+  function fft(re, im) {   // in place, radix 2
+    for (let i = 1, j = 0; i < N; i++) { let bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= N; len <<= 1) { const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+      for (let i = 0; i < N; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const u = i + k, v = u + len / 2, tr = re[v] * cr - im[v] * ci, ti = re[v] * ci + im[v] * cr;
+        re[v] = re[u] - tr; im[v] = im[u] - ti; re[u] += tr; im[u] += ti; const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } } }
+  }
+  async function analyse(url) {
+    const buf = await (await fetch(url, url.startsWith("blob:") || url.startsWith(location.origin) ? {} : { mode: "cors" })).arrayBuffer();
+    const pcm = (await new OfflineAudioContext(1, 1, SR).decodeAudioData(buf)).getChannelData(0);
+    const hop = SR / FPS, n = Math.max(1, Math.floor((pcm.length - N) / hop)), out = new Float32Array(n * B), re = new Float32Array(N), im = new Float32Array(N);
+    for (let f = 0; f < n; f++) {
+      const o = Math.round(f * hop); for (let i = 0; i < N; i++) { re[i] = (pcm[o + i] || 0) * win[i]; im[i] = 0; }
+      fft(re, im);
+      for (let b = 0; b < B; b++) { let e = 0; const lo = edges[b], hi = Math.max(lo + 1, edges[b + 1]); for (let k = lo; k < hi; k++) e += re[k] * re[k] + im[k] * im[k]; out[f * B + b] = 10 * Math.log10(e / (hi - lo) + 1e-9); }
+      if (f % 3000 === 2999) await new Promise(r => setTimeout(r));
+    }
+    const sorted = Float32Array.from(out).sort(), top = sorted[Math.floor(sorted.length * .985)], floor = top - 50;   // the loudest moments reach the top
+    const v = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) v[i] = Math.max(0, Math.min(255, (out[i] - floor) / (top - floor) * 255));
+    return { n, v };
+  }
+  function frames(url) {
+    if (cache.has(url)) return cache.get(url);
+    if (fail.has(url) || busy === url) return null;
+    busy = url; analyse(url).then(d => { if (cache.size > 24) cache.delete(cache.keys().next().value); cache.set(url, d); }, () => fail.add(url)).finally(() => { busy = null; });
+    return null;
+  }
+  const ink = (c, v, d) => getComputedStyle(c).getPropertyValue(v).trim() || d;
+  /* Strings of pearls: the voice's low notes sit in the middle and the high ones spread outward, mirrored left and right,
+     and each string lights from the centre line up and down. A brighter pearl marks where a string last reached and
+     sinks slowly back. Flat circles only (the flat rule): no gradient, no blur, no glow. */
+  function pearls(c, f, d, still) {
+    const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1; if (!w || !h) return;
+    if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const pitch = Math.max(6, Math.min(9, h / 10)), r = pitch * .36, half = Math.max(2, Math.floor((h / 2 - r) / pitch));
+    let cols = Math.floor(w / pitch); if (!(cols % 2)) cols--;
+    const mid = (cols - 1) / 2, x0 = (w - (cols - 1) * pitch) / 2, cy = h / 2;
+    if (!c._v || c._v.length !== cols) { c._v = new Float32Array(cols); c._pk = new Float32Array(cols); c._hold = new Uint8Array(cols); }
+    const V = c._v, PK = c._pk, H = c._hold, gold = ink(c, "--gold-2", "#c9a45c"), lit = ink(c, "--pearl", "#f4eee2");
+    for (let i = 0; i < cols; i++) {
+      const k = Math.abs(i - mid), lo = Math.floor(k / (mid + 1) * B), hi = Math.max(lo + 1, Math.floor((k + 1) / (mid + 1) * B));
+      let t = 0; if (f >= 0) for (let b = lo; b < hi && b < B; b++) t = Math.max(t, d.v[f * B + b] / 255);
+      t *= 1 - .25 * k / (mid + 1);   // the edges of the necklace stay a little quieter
+      V[i] = Math.max(t, V[i] * (still ? 0 : .84));
+      if (V[i] >= PK[i]) { PK[i] = V[i]; H[i] = 14; } else if (H[i]) H[i]--; else PK[i] = Math.max(0, PK[i] - .035);
+    }
+    g.fillStyle = gold;
+    for (let i = 0; i < cols; i++) {   // the string itself: every pearl there, faintly
+      const x = x0 + i * pitch, n = Math.round(V[i] * half), p = Math.round(PK[i] * half);
+      for (let j = 0; j <= half; j++) for (const s of j ? [-1, 1] : [1]) {
+        const on = j <= n, pk = j === p && p > n;
+        g.globalAlpha = on ? 1 : pk ? 1 : .16; g.fillStyle = pk ? lit : gold;
+        g.beginPath(); g.arc(x, cy + s * j * pitch, on ? r : pk ? r * .8 : r * .62, 0, 2 * Math.PI); g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  function draw() {
+    raf = 0;
+    const cs = [...document.querySelectorAll("canvas.spec")]; if (!cs.length || !state.prefs.spectrum) return;
+    const m = audio.media, url = m && (m.currentSrc || m.src), d = url && frames(url);
+    const note = !audio.speaking || audio.neural ? (url && fail.has(url) ? "Har Bracha's server doesn't let a page measure this stream. Download the chapter to see its spectrum." : "") : "The device voice gives no sound a page can measure. A natural voice (Settings → Voice) or a recording shows it.";
+    document.querySelectorAll(".spec-note").forEach(e => { e.textContent = note; e.hidden = !note; });
+    const f = d && m && !m.paused ? Math.min(d.n - 1, Math.floor(m.currentTime * FPS)) : -1;
+    const still0 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const c of cs) pearls(c, f, d, still0);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (m && !m.paused) raf = still ? setTimeout(() => requestAnimationFrame(draw), 250) && 1 : requestAnimationFrame(draw);
+    else if (cs.some(c => c._v && (c._v.some(x => x > .01) || c._pk.some(x => x > .01)))) raf = requestAnimationFrame(draw);
+  }
+  return { wire() { if (!raf) raf = requestAnimationFrame(draw); }, frames, analyse };
+})();
+["play", "pause", "timeupdate", "loadedmetadata"].forEach(ty => audio.addEventListener(ty, () => SPEC.wire()));
 /* Quiz (quiz.js): questions written for Pearls, answers Peninei Halakha's own sentences word for word, shown with their
    credit and link. Nothing is scored, counted or kept. A "case" is only a case Peninei Halakha itself describes. */
 const QZ_TYPE = { what: "What", when: "When", howmany: "How many", why: "Why", how: "How", case: "A case from the book" };
@@ -2001,9 +2312,12 @@ function editionCard() {
   if (!FEATURES.interlinear) return "";
   return `<section class="panel fmcard"><div class="eyebrow">Word by word</div>
     <p class="note" style="margin:0">In any chapter, open Language and turn on <b>Transliteration</b> or <b>Translation</b>: each Hebrew word gets its reading and its meaning underneath. The Hebrew is Har Bracha's text, unchanged.</p>
+    ${IL_READY.filter(id => BYID[id]).map(id => { const t = BYID[id]; return `<div class="row" style="margin:12px 0"><button class="btn gold" data-act="ilopen" data-id="${id}">${I.read}Try it: ${esc(t.vol.short || t.vol.title)} ${t.n}</button><span class="note">${esc(R(t.title))}</span></div>`; }).join("")}
+    <p class="note" style="margin:0">Ready so far: ${IL_READY.length === 1 ? "this chapter" : IL_READY.length + " chapters"}. In other chapters the Hebrew shows with a note that the word-by-word lines aren't ready yet.</p>
     <p class="note" style="margin:0">What is whose: chapters Har Bracha has translated show their official translation. Where they haven't, Pearls shows an AI translation and says so. The word-by-word layer is always <span class="aitag sm">AI translation</span>, in English for now.</p></section>`;
 }
 function quizCard() {
+  if (!FEATURES.quiz) return "";
   if (!window.PEARLS_QUIZ || !PEARLS_QUIZ.length) return "";
   return `<section class="panel fmcard"><div class="eyebrow">Quiz</div>
     <p class="note" style="margin:0">A few questions on what Peninei Halakha says: what, when, how many, why and how. Each answer is the book's own sentence.</p>
@@ -2190,7 +2504,7 @@ function vCredits() {
             : `<li>The optional "Neo-Classic S&amp;P" spelling changes how some Hebrew terms are transliterated; the default, "Original", keeps the published spelling. <a href="#spelling">All spelling schemes</a>.</li>`}
           <li>Hebrew-only volumes are translated into English by AI, as above.</li>
           <li>Chapters are tagged by topic and grouped into playlists and recommendations.</li>
-          ${HB.print !== "full" ? `<li>${HB.print === "off" ? "Pearls does not print." : `Pearls prints a section, or up to ${PRINT_MAX} sections of a chapter, never a whole chapter or book.`} The complete books are ${ext(SHOP_URL, "sold by Har Bracha")}.</li>` : ""}
+          ${HB.print !== "full" ? `<li>${HB.print === "off" ? "Pearls does not print." : `Pearls prints a section, or up to ${PRINT_MAX} sections of a chapter, and ${PRINT_WEEK} sections a week on a device, never a whole chapter or book.`} The complete books are ${ext(SHOP_URL, "sold by Har Bracha")}.</li>` : ""}
           ${HB.downloads !== "full" ? `<li>${HB.downloads === "off" ? "The recordings stream; Pearls does not download them." : "The recordings stream; for a poor connection you can keep one chapter's recordings on your device at a time."}</li>` : ""}
         </ul></div>
       <p class="note">Pearls is free and is not sold. It uses Peninei Halakha's text and recordings with Yeshivat Har Bracha's permission. For questions of practical halakha, rely on the books themselves and on your rabbi.</p></section>
@@ -2211,6 +2525,8 @@ function vCredits() {
       </ul></section>
     <section><h3>Found a mistake?</h3><p>Every section has a Report button, and selecting words in a chapter offers “Report these words”. Someone reads each report before anything in the text changes.</p>
       <button class="btn line" data-act="contact">${I.flag}Contact us or report a problem</button></section>
+    <section><h3>Privacy</h3><p>Pearls keeps no name or email address, and has no ads, analytics or tracking. What you do stays on your device; only a report you choose to send leaves it.</p>
+      <p>${ext(PRIVACY_URL, "Read the privacy policy")}</p></section>
   </div>`;
 }
 /* Books not on Sefaria (#missing): the works Peninei Halakha cites that Sefaria does not hold, so their citations
@@ -2538,7 +2854,7 @@ function vChapter(id) {
       <div class="chacts">
         ${playable(t) ? `<button class="btn gold" data-act="playch" data-id="${t.id}">${I.play}Listen<span class="plang"> · ${LANG_NAME[listenLang(t)]}</span></button>` : `<span class="note">No recording of this chapter</span>`}
         <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="Language: ${esc(langPillName())}. Change"><b>${esc(langPillName())}</b></button>
-        ${!HB.spelling || (HB.asPublished && kindOf(t) === "official") ? "" : `<button class="chip chmeta" data-act="spelling">Spelling · ${esc(SCHEMES[scheme].name)}</button>`}${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip chmeta">${esc(TOPIC_LABEL[g] || g)}</span>`).join("")}
+        ${!HB.spelling || (HB.asPublished && kindOf(t) === "official") ? "" : `<button class="chip chmeta" data-act="spelling">Spelling · ${esc(SCHEMES[scheme].name)}</button>`}${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip chmeta">${esc(topicFor(g, t))}</span>`).join("")}
         ${state.where && state.where.id === t.id && state.where.sec > 1 ? `<button class="chip chcont" data-act="jumpsec" data-sec="${state.where.sec}">Continue at section ${state.where.sec}</button>` : ""}
         <span class="chicons"><button class="iconbtn ${liked ? "on" : ""}" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button>
         <button class="iconbtn" data-act="addto" data-id="${t.id}" aria-label="Add to playlist">${I.plus}</button>
@@ -2572,6 +2888,12 @@ function vChapter(id) {
   if (window._fabScroll) removeEventListener("scroll", window._fabScroll);
   { let last = scrollY; { const f0 = document.querySelector("body > .langfab"); if (f0) f0.classList.add("away"); }   // starts tucked away so it never sits on the first lines; a scroll up brings it back
     window._fabScroll = () => { const f = document.querySelector("body > .langfab"); if (!f) return; const y = scrollY; if (Math.abs(y - last) < 8) return; f.classList.toggle("away", y > last); last = y; }; addEventListener("scroll", window._fabScroll, { passive: true }); }
+  /* a section's sticky bar stays pinned until its section has scrolled past; once the next section's bar is right
+     under it, hide it, so the two never show one above the other (after jumping to a section, or mid-scroll) */
+  if (window._barScroll) removeEventListener("scroll", window._barScroll);
+  { let raf = 0; const fix = () => { raf = 0; const bars = [...document.querySelectorAll("#reader > section > .sectools")].filter(b => b.offsetHeight);
+      bars.forEach((b, i) => { const nx = bars[i + 1], r = b.getBoundingClientRect(); b.classList.toggle("passed", !!nx && nx.getBoundingClientRect().top < r.bottom + 60); }); };
+    window._barScroll = () => { if (!raf) raf = requestAnimationFrame(fix); }; addEventListener("scroll", window._barScroll, { passive: true }); }
   /* the sections list follows the reader: the section at the top of the screen is marked, and the list keeps it in sight */
   if (window._secScroll) removeEventListener("scroll", window._secScroll);
   { const list = view.querySelector(".seclist");
@@ -2874,10 +3196,20 @@ async function printGather(spec, o) {
 /* what can be printed from where: each entry point offers the scopes that make sense there */
 const printOn = () => HB.print !== "off" && !!window.PEARLS_PRINT;
 const printLimited = () => HB.print === "limited";
+function printUsed() {   // sections printed in the last 7 days
+  let log = []; try { log = JSON.parse(localStorage.getItem(PRINT_LOG) || "[]"); } catch {}
+  const from = Date.now() - 7 * DAY; log = log.filter(x => x && x.at > from && x.n > 0);
+  return { log, n: log.reduce((a, x) => a + x.n, 0) };
+}
+const printLeft = () => !printLimited() ? Infinity : Math.max(0, PRINT_WEEK - printUsed().n);
+const printAllowed = () => Math.min(PRINT_MAX, printLeft());   // sections one printout may hold right now
+function printCount(n) { const u = printUsed(); u.log.push({ at: Date.now(), n }); try { localStorage.setItem(PRINT_LOG, JSON.stringify(u.log)); } catch {} }
+function printSpecSections(spec) { return spec.ids.reduce((a, id) => a + ((spec.secs && spec.secs[id]) || []).length, 0); }
+function printWeekNote() { const u = printUsed(), left = PRINT_WEEK - u.n; return left > 0 ? `${left} of ${PRINT_WEEK} sections left to print this week.` : `This week's ${PRINT_WEEK} sections have been printed; printing opens again as they pass 7 days.`; }
 /* Har Bracha's condition 3 (HB.print "limited"): at most PRINT_MAX sections in all, and never every section of a chapter */
 function printFits(spec) {
   if (!printLimited()) return spec;
-  const ids = [], secs = {}; let left = PRINT_MAX;
+  const ids = [], secs = {}; let left = printAllowed();
   for (const id of spec.ids) {
     const t = BYID[id], all = t ? nSections(t) : 0, want = spec.secs && spec.secs[id];
     if (!t || !want || !want.length || left <= 0) continue;
@@ -2907,7 +3239,7 @@ function printSpecsLimited(kind, id, sec) {   // a section, or a few sections fr
   if (kind === "shabbat") { const sp = printFits(shabbatSpec()); return sp.ids.length ? [sp] : []; }
   const t = BYID[id]; if (kind !== "ch" || !t) return [];
   const all = nSections(t), from = Math.min(all, Math.max(1, +sec || (state.where && state.where.id === t.id && state.where.sec) || 1)), out = [];
-  for (let k = 1; k <= PRINT_MAX && from + k - 1 <= all && (k === 1 || k < all); k++) {
+  for (let k = 1; k <= printAllowed() && from + k - 1 <= all && (k === 1 || k < all); k++) {
     const list = Array.from({ length: k }, (_, i) => from + i);
     out.push({ key: `s${k}`, label: k === 1 ? `This section · ${from}` : `Sections ${from}–${from + k - 1}`, ids: [t.id], secs: { [t.id]: list },
       title: R(k === 1 ? (t.sectionTitles[from - 1] || t.title) : t.title), heTitle: t.titleHe });
@@ -2932,6 +3264,7 @@ function printLangs(spec) {   // English, Hebrew, both, and the other reading la
 }
 function printDialog(kind, id, sec, keepKey) {
   if (!printOn()) return toast("Printing isn't available in this version");
+  if (printLimited() && !printLeft()) return toast(printWeekNote());
   const specs = printSpecs(kind, id, sec); if (!specs.length) return toast(printLimited() ? `Pearls prints up to ${PRINT_MAX} sections at a time, not whole chapters or books` : "Nothing to print");
   const P = PEARLS_PRINT, o = printPrefs();
   let spec = specs.find(s => s.key === keepKey) || specs[0];
@@ -2946,7 +3279,7 @@ function printDialog(kind, id, sec, keepKey) {
     s.querySelector(".pp-dlg").innerHTML = `
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3 style="margin:0">Print for Shabbat</h3><p class="note" style="margin:4px 0 0">${esc(spec.title)}</p></div><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
       ${specs.length > 1 ? `<div class="pp-k">What</div>${chips("scope", specs.map(x => [x.key, x.label]), spec.key)}` : `<p class="note" style="margin:0">${esc(spec.label)}</p>`}
-      ${printLimited() ? `<p class="note pp-limit" style="margin:0">Pearls prints up to ${PRINT_MAX} sections at a time, at Yeshivat Har Bracha's request. For whole chapters and books, <a href="${SHOP_URL}" target="_blank" rel="noopener">buy the books from Har Bracha</a>.</p>` : ""}
+      ${printLimited() ? `<p class="note pp-limit" style="margin:0">Pearls prints up to ${printAllowed()} sections at a time and ${PRINT_WEEK} a week, at Yeshivat Har Bracha's request. ${esc(printWeekNote())} For whole chapters and books, <a href="${SHOP_URL}" target="_blank" rel="noopener">buy the books from Har Bracha</a>.</p>` : ""}
       <div class="pp-k">Layout</div>
       <div class="pp-styles">${P.STYLES.map(x => `<button class="pp-style${x.id === o.style ? " on" : ""}" data-style="${x.id}" aria-pressed="${x.id === o.style}"><span class="pp-sw pp-sw-${x.id}" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(x.name)}</b></button>`).join("")}</div>
       <p class="note" style="margin:0">${esc(st.desc)}${o.style === "trifold" && n > 1 ? " Best for a short text: a longer one makes several leaflets." : ""}${o.style === "table" && n > 2 ? " Best for one or two chapters." : ""}</p>
@@ -2970,7 +3303,7 @@ function printDialog(kind, id, sec, keepKey) {
         toast(spec.ids.length > 3 ? `Gathering ${spec.ids.length} chapters…` : "Gathering the text…");
         printGather(spec, o).then(doc => {
           if (!doc.chapters.length) return toast("Nothing to print");
-          P.open(doc, o, { onBack: () => printDialog(kind, id, sec, spec.key) });
+          P.open(doc, o, { onBack: () => printDialog(kind, id, sec, spec.key), beforePrint: () => { if (!printLimited()) return true; const k = printSpecSections(spec); if (k > printLeft()) { toast(printWeekNote()); return false; } printCount(k); return true; } });
         }).catch(() => toast("Couldn't gather the text. Try again online."));
       }
     };
@@ -3034,7 +3367,7 @@ function setLang(v, pair) {   // pair: the language to put beside the Hebrew in 
   const m = location.hash.match(/^#ch-(\d\d-\d\d)/), rt = m && BYID[m[1]], r = $("#reader");
   if (r && rt) applyReadLang(rt, r);
   document.querySelectorAll(".langpill b").forEach(x => { x.textContent = langPillName(); });
-  document.querySelectorAll(".langfab b").forEach(x => { x.textContent = langShort(); });
+  document.querySelectorAll(".langfab b, .langtop b").forEach(x => { x.textContent = langShort(); });
   document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); });
   document.querySelectorAll('[data-act="playch"] .plang').forEach(pl => { const x = BYID[pl.parentNode.dataset.id]; if (x) pl.textContent = ` · ${LANG_NAME[listenLang(x)]}`; });
   const t = cur();
@@ -3227,20 +3560,71 @@ function voiceDialog() {
   dialog(`<h3>AI voice</h3><p class="note">Chapters with no English recording are read aloud by an AI voice. Pick one; ▶ plays a sample.</p>${voiceField()}
     <div style="display:flex;justify-content:flex-end"><button class="btn gold" data-x>Done</button></div>`, (s, close) => { wireVoiceField(s); $("[data-x]", s).onclick = close; });
 }
-/* while the AI voice reads, mark the paragraph it is on (chapter view of the chapter playing) */
-function paintSpokenPara(p) {
-  document.querySelectorAll(".reader .spoken, .nptext .spoken").forEach(e => e.classList.remove("spoken"));
+/* Follow along (Settings → Follow along; prefs.follow): while the AI voice reads, mark what it is saying, in the
+   chapter view of the chapter playing and in Now Playing's text. Off by default; Sentence marks the sentence (a flat
+   band, drawn with the CSS Custom Highlight API so the text itself is never rewrapped), Paragraph outlines the
+   paragraph. The engines report the paragraph and how far through it they are, by words; the sentence is found by
+   counting words through the paragraph's own sentences, so citations the voice skips don't shift it. */
+const FOLLOW = [["off", "Off"], ["sentence", "Sentence"], ["para", "Paragraph"]];
+const followMode = () => FOLLOW.some(([v]) => v === state.prefs.follow) ? state.prefs.follow : "off";
+const canBand = () => !!(window.CSS && CSS.highlights && window.Highlight);
+let spokenAt = { p: null, f: 0, key: "", els: [] };
+function sentenceRanges(el) {   // the sentences of one paragraph as DOM Ranges, each with its count of spoken words
+  const nodes = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("sup, .fn, .footnotes") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  let text = ""; for (let n; (n = tw.nextNode());) { nodes.push([n, text.length]); text += n.data; }
+  const blank = m => " ".repeat(m.length);   // what the voice leaves out, blanked in place so offsets stay true
+  const masked = text.replace(/\([^()]*\d[^()]*\)/g, blank).replace(/\[[^\]]*\]/g, blank);
+  const at = off => { let k = nodes.length - 1; while (k > 0 && nodes[k][1] > off) k--; return [nodes[k][0], Math.min(off - nodes[k][1], nodes[k][0].data.length)]; };
+  const out = []; let start = 0;
+  const cut = end => {
+    const seg = masked.slice(start, end), w = (seg.match(/[\p{L}\p{N}]+/gu) || []).filter(x => !/[֐-׿]/.test(x)).length;
+    let s0 = start, e0 = end; while (s0 < e0 && /\s/.test(text[s0])) s0++; while (e0 > s0 && /\s/.test(text[e0 - 1])) e0--;
+    if (w && e0 > s0) { const r = document.createRange(); r.setStart(...at(s0)); r.setEnd(...at(e0)); out.push({ r, w }); }
+    else if (out.length && e0 > s0) out[out.length - 1].r.setEnd(...at(e0));
+    start = end;
+  };
+  if (!nodes.length) return out;
+  for (const m of masked.matchAll(/[.!?…]+["”’)\]]*\s+(?=["“‘'(\p{Lu}\d])/gu)) cut(m.index + m[0].length);
+  cut(text.length);
+  return out;
+}
+function bandAt(el, f) {   // the range of the sentence f of the way through el, by words
+  const ss = sentenceRanges(el); if (!ss.length) return null;
+  const all = ss.reduce((a, x) => a + x.w, 0); let acc = 0;
+  for (let k = 0; k < ss.length; k++) { acc += ss[k].w; if (f * all < acc || k === ss.length - 1) return { r: ss[k].r, k }; }
+}
+function keepInView(box, rc, prevVisible) {   // scroll only when what is said has left the view, and never yank a reader who scrolled away
+  if (!prevVisible) return;
+  if (box) { const br = box.getBoundingClientRect(); if (rc.top < br.top || rc.bottom > br.bottom) box.scrollBy({ top: rc.top - br.top - br.height / 3, behavior: "smooth" }); return; }
+  if (rc.top > innerHeight * .78 || rc.bottom < 80) scrollBy({ top: rc.top - innerHeight * .35, behavior: "smooth" });
+}
+function paintSpokenPara(p, f) {
   const npb = $("#npText"); if (npb) npb.dataset.p = p == null ? "" : p;
-  const t = cur(); if (p == null || p === "" || +p < 0 || !t) return; p = +p;
-  const nb = npb && npb.querySelector(".en-body");
-  if (nb) { const ttl = nb.querySelector(":scope > h3"), ls = [...nb.querySelectorAll("p, li, h2, h3, h4")].filter(b => b !== ttl), e = ls[p]; if (e) { e.classList.add("spoken"); const br = npb.getBoundingClientRect(), er = e.getBoundingClientRect(); if (er.top < br.top || er.bottom > br.bottom) npb.scrollTop += er.top - br.top - 40; } }
-  if (location.hash !== `#ch-${t.id}`) return;
-  const sec = $(`#sec-${P.part + 1}`); if (!sec) return;
-  const body = sec.querySelector(".en-body, .ai-sec"); if (!body) return;
-  const blocks = body.querySelectorAll("p, li, h2, h3, h4"), title = body.querySelector(":scope > h3"), list = [...blocks].filter(b => b !== title && !b.closest(".sectools"));
-  const el = list[p]; if (!el) return;
-  el.classList.add("spoken");
-  const rc = el.getBoundingClientRect(); if (rc.top > innerHeight * .8 || rc.bottom < 80) { const prev = list[p - 1]; const pr = prev && prev.getBoundingClientRect(); if (!prev || (pr.bottom > 0 && pr.top < innerHeight)) el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  if (f == null) f = spokenAt.p === p ? spokenAt.f : 0;
+  const t = cur(), mode = followMode();
+  const blocksIn = body => { const title = body.querySelector(":scope > h3"); return [...body.querySelectorAll("p, li, h2, h3, h4")].filter(b => b !== title && !b.closest(".sectools")); };
+  const targets = [];   // [paragraph element, scroll box or null]
+  if (p != null && p !== "" && +p >= 0 && t && mode !== "off") {
+    const nb = npb && npb.querySelector(".en-body"); if (nb) { const e = blocksIn(nb)[+p]; if (e) targets.push([e, npb]); }
+    if (location.hash === `#ch-${t.id}`) { const body = $(`#sec-${P.part + 1} .en-body, #sec-${P.part + 1} .ai-sec`); const e = body && blocksIn(body)[+p]; if (e) targets.push([e, null]); }
+  }
+  const band = mode === "sentence" && canBand(), marks = targets.map(([e, box]) => ({ e, box, b: band ? bandAt(e, f) : null }));
+  const key = `${mode}|${p}|${marks.map(m => m.b ? m.b.k : "").join(",")}`;
+  spokenAt.p = p; spokenAt.f = f;
+  if (key === spokenAt.key && marks.length === spokenAt.els.length && marks.every((m, i) => m.e === spokenAt.els[i] && m.e.isConnected)) return;
+  const was = spokenAt.els; spokenAt.key = key; spokenAt.els = marks.map(m => m.e);
+  document.querySelectorAll(".reader .spoken, .nptext .spoken").forEach(e => e.classList.remove("spoken"));
+  if (canBand()) CSS.highlights.delete("pearls-said");
+  if (!marks.length) return;
+  if (band) CSS.highlights.set("pearls-said", new Highlight(...marks.filter(m => m.b).map(m => m.b.r)));
+  for (const m of marks) {
+    if (!m.b) m.e.classList.add("spoken");
+    const rc = m.b ? m.b.r.getBoundingClientRect() : m.e.getBoundingClientRect();
+    /* follow only a reader who was following: the previous mark (or this paragraph's start) still in view */
+    const prev = was.find(x => x.isConnected && (m.box ? m.box.contains(x) : !npb || !npb.contains(x)));
+    const pr = (prev || m.e).getBoundingClientRect(), vb = m.box ? m.box.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+    keepInView(m.box, rc, !prev || (pr.bottom > vb.top && pr.top < vb.bottom));
+  }
 }
 /* language picker: one segmented control on the chapter page and in the player */
 function langBar(t) {
@@ -3482,22 +3866,31 @@ var SM = window.PearlsSyncMerge || null;
 var SYNC_MAPS = ["plays", "read", "days", "measured"];
 var syncAt = store.get("syncAt", {}), syncGone = store.get("syncGone", { read: {} });
 var syncApplying = false, syncT = null, syncDue = 0, syncBusy = null, syncLastSent = "", syncPulledAt = 0;
+/* The web edition's own addresses: pearls.pages.dev and its domain pearlsph.com (the same Pages project, so the same
+   pass, sync store and report inbox). */
+var PEARLS_WEB_HOST = /(^|\.)(pearls\.pages\.dev|pearlsph\.com)$/;
 var SYNC = (() => {
-  if (!SM || typeof fetch !== "function") return null;
+  if (!FEATURES.sync || !SM || typeof fetch !== "function") return null;                                             // switched off: nothing leaves the device
   if (window.PEARLS_SYNC_MODE) return window.PEARLS_SYNC_MODE;                                                       // tests: {base, token}
-  if (/(^|\.)pearls\.pages\.dev$/.test(location.hostname)) return { base: "", token: false };                         // the web edition: the pass cookie
+  if (PEARLS_WEB_HOST.test(location.hostname)) return { base: "", token: false };                                    // the web edition: the pass cookie
   if (window.PearlsNative || location.protocol === "pearls:" || location.host === "appassets.androidplatform.net")
     return { base: store.get("syncBase", "https://pearls.pages.dev"), token: true };                                // the apps: a device token
-  return null;                                                                                                       // elsewhere (the claude.ai artifact): no sync
+  return null;                                                                                                       // elsewhere (the web artifact): no sync
 })();
+/* No name or email is kept on the device (Curió, 11 Dec 2026): drop what older versions saved. */
+try { localStorage.removeItem("pearls:reportContact"); } catch {}
 var syncInfo = store.get("syncInfo", { who: "", last: 0, err: "" });
+if (syncInfo.who) { syncInfo.who = ""; try { localStorage.setItem("pearls:syncInfo", JSON.stringify(syncInfo)); } catch {} }
 function syncTouched(k) {
   if (syncApplying || !SM) return;
   if (SM.WHOLE.includes(k)) { syncAt[k] = Date.now(); try { localStorage.setItem("pearls:syncAt", JSON.stringify(syncAt)); } catch {} }
   if (SM.WHOLE.includes(k) || SYNC_MAPS.includes(k)) syncSoon();
 }
 function syncGoneRead(id) { syncGone.read[id] = Date.now(); store.set("syncGone", syncGone); }
-const syncOn = () => !!(SYNC && (!SYNC.token || store.get("syncToken", "")));
+/* Once the site is public (SITE_PUBLIC), a browser can be on it with no pass at all. The sync API answers 401 to it;
+   then sync stays off for the rest of the visit and Settings says so, instead of "You're signed in". */
+var syncNoPass = false;
+const syncOn = () => !!(SYNC && !syncNoPass && (!SYNC.token || store.get("syncToken", "")));
 function localDoc() {
   const whole = {};
   for (const k of SM.WHOLE) { const v = store.get(k, undefined); if (v !== undefined) whole[k] = { at: syncAt[k] || 0, val: k === "prefs" ? { ...v, size: undefined } : v }; }
@@ -3549,10 +3942,11 @@ async function syncCall(method, doc, keepalive) {
     body: doc ? JSON.stringify({ doc }) : undefined, keepalive: !!keepalive, cache: "no-store" });
   if (r.status === 401) {
     if (SYNC.token) { store.set("syncToken", ""); toast("This device was unlinked from sync"); }
+    else { syncNoPass = true; clearTimeout(syncT); syncT = null; const f = document.querySelector("[data-sync]"); if (f) f.outerHTML = syncField(); }
     syncNote({ err: "Not signed in" }); return null;
   }
   if (!r.ok) { syncNote({ err: `Sync failed (${r.status})` }); return null; }
-  const j = await r.json(); syncNote({ who: j.who || syncInfo.who, last: Date.now(), err: "" }); return j;
+  const j = await r.json(); syncNote({ who: "", last: Date.now(), err: "" }); return j;
 }
 function syncSoon(ms) {
   if (!syncOn() || syncApplying) return;
@@ -3616,20 +4010,151 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 var pendingSec = null;
 function jumpPending(t) {
+  decorateSections(t);
   if (!pendingSec || pendingSec.id !== t.id) return;
   const el = document.getElementById(`sec-${pendingSec.sec}`); pendingSec = null;
   if (el) setTimeout(() => el.scrollIntoView(), 50);
+}
+/* Pearls kept. Finishing a section, by reading to its end or hearing it through, keeps a pearl: a sentence of that
+   section, word for word, with its credit. It is the check mark, and the "Read" page lists them by day, so it doubles as
+   history. Kept on this device only (sync is off); nothing is counted against you, there is no streak and no score. */
+const WPM = 230;
+const pearlKey = (id, sec) => `${id}:${sec}`;
+const pearlCount = () => Object.keys(state.pearls).length;
+const PEARL_SVG = on => `<svg class="pearlic ${on ? "on" : ""}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${on ? 9 : 8}"${on ? "" : ` fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 3"`}/>${on ? `<path class="glint" d="M8 9.5a4.5 4.5 0 0 1 3-3" fill="none" stroke-width="1.8" stroke-linecap="round"/>` : ""}</svg>`;
+function secBody(sec) { return sec && sec.querySelector(":scope > .en-body, :scope > .ai-sec"); }
+function pearlSentence(body) {   // the first plain sentence of 60–170 characters, footnote marks left out; else the first one
+  if (!body) return "";
+  const all = [];
+  for (const p of body.querySelectorAll(":scope > p, :scope > ul > li, :scope > ol > li")) {
+    const c = p.cloneNode(true); c.querySelectorAll("sup,.fn,.footnotes,script,style").forEach(e => e.remove());
+    const txt = c.textContent.replace(/\s+/g, " ").trim(); if (!txt) continue;
+    for (const m of txt.split(/(?<=[.!?…]["”’)\]]?)\s+(?=["“‘'(\p{Lu}])/u)) { const x = m.trim(); if (x) all.push(x); }
+  }
+  return all.find(x => x.length >= 60 && x.length <= 170 && !/^\d/.test(x)) || (all[0] && all[0].length <= 220 ? all[0] : "");
+}
+function pearlFor(t, sec) {   // fill in the sentence from the open chapter when the pearl was kept by listening
+  const p = state.pearls[pearlKey(t.id, sec)]; if (!p || p.s) return p;
+  const el = location.hash === `#ch-${t.id}` && document.getElementById(`sec-${sec}`), body = secBody(el);
+  if (body) { p.s = pearlSentence(body); p.k = body.classList.contains("ai-sec") ? "a" : "o"; if (p.s) save.pearls(); }
+  return p;
+}
+function keepPearl(t, sec, how) {
+  if (!t || !sec) return false;
+  const k = pearlKey(t.id, sec); if (state.pearls[k]) return false;
+  state.pearls[k] = { at: Date.now(), how }; pearlFor(t, sec); save.pearls(); logDay(0, null);
+  const el = document.getElementById(`sec-${sec}`);
+  if (el && location.hash === `#ch-${t.id}`) { paintPearl(t, el); const m = el.querySelector(".secpearl"); if (m) { m.classList.add("just"); setTimeout(() => m.classList.remove("just"), 1400); } }
+  if (how === "read") toast(`Pearl kept · section ${sec} of ${nSections(t)}`);
+  return true;
+}
+function paintPearl(t, el) {
+  const sec = +el.id.slice(4), n = nSections(t), p = pearlFor(t, sec), m = el.querySelector(":scope > .secpearl"); if (!m) return;
+  const kind = p && (p.k === "a" || (!p.k && kindOf(t) !== "official")) ? `<span class="aitag sm">AI translation</span>` : "";
+  m.classList.toggle("kept", !!p);
+  m.innerHTML = p
+    ? `<div class="sp-row">${PEARL_SVG(true)}<span><b>Pearl kept</b> · section ${sec} of ${n}${p.how === "heard" ? " · heard" : ""}</span></div>${p.s ? `<blockquote class="sp-q">${esc(p.s)}</blockquote><div class="sp-cite">Peninei Halakha, ${esc(R(t.vol.short || t.vol.title))} ${t.n}:${sec} · Rabbi Eliezer Melamed, Yeshivat Har Bracha ${kind}</div>` : ""}`
+    : `<div class="sp-row">${PEARL_SVG(false)}<span>Section ${sec} of ${n} · read to here to keep its pearl</span></div>`;
+}
+let pearlIO = null;
+function decorateSections(t) {
+  const r = $("#reader"); if (!r) return;
+  if (pearlIO) pearlIO.disconnect();
+  const seen = new Map();   // section -> when its start came into view
+  const need = el => { const body = secBody(el), w = body ? (body.textContent.match(/\S+/g) || []).length : 0; return Math.min(60, Math.max(8, w / WPM * 60 * .3)) * 1000; };
+  const tryKeep = el => {
+    const at = seen.get(el); if (at == null || !el._end) return;
+    const left = need(el) - (Date.now() - at);
+    if (left <= 0) keepPearl(t, +el.id.slice(4), "read");
+    else { clearTimeout(el._pt); el._pt = setTimeout(() => el._end && tryKeep(el), left + 50); }
+  };
+  pearlIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+    const el = e.target.closest("section"); if (!el) return;
+    if (e.target.matches("h3")) { if (e.isIntersecting && !seen.has(el)) seen.set(el, Date.now()); }
+    else { el._end = e.isIntersecting; if (el._end) { if (!seen.has(el)) seen.set(el, Date.now()); tryKeep(el); } }
+  }), { threshold: .6 }) : null;
+  r.querySelectorAll("section[id^='sec-']").forEach(el => {
+    const body = secBody(el), h3 = body && body.querySelector(":scope > h3"); if (!body) return;
+    if (h3 && !h3.querySelector(".secmin")) {
+      const c = body.cloneNode(true); c.querySelectorAll(".footnotes,.fn,sup,h3").forEach(e => e.remove());
+      const min = Math.max(1, Math.round((c.textContent.match(/\S+/g) || []).length / WPM));
+      const l = (body.getAttribute("lang") || "en").slice(0, 2), say = { es: `Unos ${min} min`, pt: `Cerca de ${min} min`, fr: `Environ ${min} min` }[l] || `About ${min} min`;
+      h3.insertAdjacentHTML("beforeend", `<span class="secmin" lang="${say.startsWith("About") ? "en" : l}">${say}</span>`);
+    }
+    if (!el.querySelector(":scope > .secpearl")) el.insertAdjacentHTML("beforeend", `<div class="secpearl" lang="en"></div>`);
+    paintPearl(t, el);
+    if (pearlIO && !state.pearls[pearlKey(t.id, +el.id.slice(4))]) { if (h3) pearlIO.observe(h3); pearlIO.observe(el.querySelector(":scope > .secpearl")); }
+  });
+}
+function vRead() {
+  setTop("Read"); setTab("library");
+  const byDay = new Map();
+  Object.entries(state.pearls).map(([k, p]) => { const i = k.lastIndexOf(":"); return { id: k.slice(0, i), sec: +k.slice(i + 1), ...p }; })
+    .filter(x => BYID[x.id]).sort((a, b) => b.at - a.at)
+    .forEach(x => { const d = dayKey(new Date(x.at)); if (!byDay.has(d)) byDay.set(d, new Map()); const ch = byDay.get(d); if (!ch.has(x.id)) ch.set(x.id, []); ch.get(x.id).push(x); });
+  const today = dayKey(), yday = dayKey(new Date(Date.now() - 864e5));
+  const dayName = d => d === today ? "Today" : d === yday ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const days = [...byDay].map(([d, chs]) => `<section><div class="sec-h"><h2>${dayName(d)}</h2></div>${[...chs].map(([id, xs]) => {
+    const t = BYID[id], n = nSections(t), kept = new Set(Object.keys(state.pearls).filter(k => k.startsWith(id + ":")).map(k => +k.slice(id.length + 1)));
+    return `<div class="panel readch"><button class="readhead" data-go="ch-${id}"><span class="t">${esc(R(t.title))}</span><span class="m">${esc(R(t.vol.short || t.vol.title))} ${t.n} · ${kept.size} of ${n} sections</span></button>
+      <div class="readdots" aria-label="${kept.size} of ${n} sections kept">${Array.from({ length: n }, (_, i) => `<span class="${kept.has(i + 1) ? "on" : ""}"></span>`).join("")}</div>
+      ${xs.sort((a, b) => a.sec - b.sec).map(x => `<button class="readsec" data-act="gosec" data-id="${id}" data-sec="${x.sec}">${PEARL_SVG(true)}<span><span class="t">${x.sec}. ${esc(R(t.sectionTitles[x.sec - 1] || `Section ${x.sec}`))}</span>${x.s ? `<span class="q">“${esc(x.s)}”</span>` : ""}<span class="m">${x.how === "heard" ? "Heard" : "Read"} ${new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></span></button>`).join("")}</div>`;
+  }).join("")}</section>`).join("");
+  view.innerHTML = `<div class="view">
+    <div><h1 class="hello">Read</h1><p class="note" style="margin:6px 0 0">Every section you finish, by reading to its end or hearing it through, keeps a pearl: a sentence of it, in Rabbi Melamed's words. Kept on this device only.</p></div>
+    ${days || `<section class="panel"><p class="note" style="margin:0">Nothing here yet. Read a section to its end and its pearl appears here.</p><div class="row"><button class="btn gold" data-go="books">${I.read}Find something to read</button></div></section>`}
+  </div>`;
+}
+/* Move your Pearls by file (Curió, 13 Dec 2026): with sync off, a reader carries their progress themselves. Export writes
+   one file (the same document sync would send, plus the pearls kept); Import merges a file into this device with sync's
+   own merge rules, so importing on each device in turn leaves both the same, and importing twice changes nothing.
+   Nothing goes to a server: the file stays wherever the reader puts it. */
+function transferField() {
+  if (!SM) return "";
+  return `<div class="field" data-xfer><label>Move your Pearls to another device</label>
+    <span class="note">Save a file with where you are, what you've finished, your lists, playlists, saved passages, pearls and settings. Open it on another phone or computer to merge it in. Nothing goes online.</span>
+    <div class="row" style="margin-top:8px"><button class="btn line" data-xexport>${I.share}Export file</button><button class="btn line" data-ximportbtn>${I.plus}Import file</button><input type="file" accept=".json,application/json" data-ximport hidden></div></div>`;
+}
+function exportDoc() {
+  return { app: "pearls", kind: "progress", v: 1, exported: new Date().toISOString(), doc: localDoc(), pearls: state.pearls };
+}
+async function exportFile() {
+  const name = `pearls-${dayKey()}.json`, text = JSON.stringify(exportDoc());
+  const N = window.PearlsNative;
+  try {
+    const f = typeof File === "function" ? new File([text], name, { type: "application/json" }) : null;
+    if (f && navigator.canShare && navigator.canShare({ files: [f] }) && (N || /iPhone|iPad|Android/.test(navigator.userAgent))) { await navigator.share({ files: [f], title: "Pearls" }); return toast("Exported"); }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast(`Saved ${name}`);
+}
+function importText(text) {
+  let d; try { d = JSON.parse(text); } catch { toast("That file isn't a Pearls export."); return false; }
+  if (!d || d.app !== "pearls" || d.kind !== "progress" || !d.doc) { toast("That file isn't a Pearls export."); return false; }
+  const before = Object.keys(state.pearls).length;
+  let changed = applyDoc(d.doc);
+  for (const [k, p] of Object.entries(d.pearls || {})) {   // pearls: a union; the earlier one is kept
+    if (!p || typeof p.at !== "number") continue;
+    const mine = state.pearls[k]; if (!mine || p.at < mine.at) { state.pearls[k] = { at: p.at, how: p.how === "heard" ? "heard" : "read", s: typeof p.s === "string" ? p.s.slice(0, 400) : (mine && mine.s) || "", k: p.k === "a" ? "a" : "o" }; changed = true; }
+  }
+  save.pearls();
+  const added = Object.keys(state.pearls).length - before;
+  toast(changed ? `Merged${added ? ` · ${added} pearl${added > 1 ? "s" : ""} added` : ""}` : "Already up to date");
+  return true;
 }
 /* Settings → Sync */
 function syncField() {
   if (!SYNC) return "";
   const linked = syncOn();
+  if (!SYNC.token && syncNoPass) return `<div class="field" data-sync><label>Sync across devices</label>
+    <span class="note">Sync is for invited readers for now. Everything you do in Pearls is kept in this browser.</span></div>`;
   return `<div class="field" data-sync><label>Sync across devices</label>${SYNC.token ? (linked
-    ? `<span class="note">This device keeps its place in sync with ${syncInfo.who ? `<b>${esc(syncInfo.who)}</b>'s` : "your"} Pearls on every other device: where you stopped reading and listening, finished chapters, lists, playlists, saved passages and settings. <span data-syncnote>${esc(syncStatus())}</span></span>
+    ? `<span class="note">This device keeps its place in sync with your Pearls on every other device: where you stopped reading and listening, finished chapters, lists, playlists, saved passages and settings. <span data-syncnote>${esc(syncStatus())}</span></span>
        <div class="chips"><button class="chip" data-syncnow>Sync now</button><button class="chip" data-syncunlink>Unlink this device</button></div>`
     : `<span class="note">Pick up where you stopped on any device. On a computer or phone browser, sign in at <b>pearls.pages.dev</b>, open Settings → Sync and tap <b>Link the app</b>. Type the code it shows here.</span>
        <div style="display:flex;gap:8px"><input id="syncCode" maxlength="9" autocapitalize="characters" autocomplete="off" placeholder="ABCD-EFGH" style="flex:1"><button class="btn gold" data-synclink>Link</button></div>`)
-    : `<span class="note">You're signed in${syncInfo.who ? ` as <b>${esc(syncInfo.who)}</b>` : ""}, so Pearls keeps your place on every browser you sign in on: where you stopped reading and listening, finished chapters, lists, playlists, saved passages and settings. <span data-syncnote>${esc(syncStatus())}</span></span>
+    : `<span class="note">You're signed in, so Pearls keeps your place on every browser you sign in on: where you stopped reading and listening, finished chapters, lists, playlists, saved passages and settings. <span data-syncnote>${esc(syncStatus())}</span></span>
        <div class="chips"><button class="chip" data-syncnow>Sync now</button><button class="chip" data-synccode>Link the Android or Apple app</button></div>
        <div data-syncdevs></div>`}</div>`;
 }
@@ -3643,7 +4168,7 @@ function syncWire(s) {
         body: JSON.stringify({ code, device: location.protocol === "pearls:" ? (window.PEARLS_SHELL === "ipad" ? "iPad app" : window.PEARLS_SHELL === "mac" ? "Mac app" : "iPhone app") : window.PEARLS_SHELL === "windows" ? "Windows app" : window.PearlsNative ? "Android app" : "Pearls app" }) });
       const j = await r.json();
       if (!r.ok) { toast(j.error || "That code didn't work"); return; }
-      store.set("syncToken", j.token); syncNote({ who: j.who || "", err: "" });
+      store.set("syncToken", j.token); syncNote({ who: "", err: "" });
       await syncPull(); await syncNow();
       toast("Linked: this device now syncs"); s.remove(); settingsDialog();
     } catch { toast("Couldn't reach pearls.pages.dev. Check the connection."); }
@@ -3695,20 +4220,28 @@ function settingsDialog() {
       <div data-pairset ${isPaired() ? "" : "hidden"} style="margin-top:10px"><label>Hebrew with (Both and Side by side)</label><div class="chips">${[["en", "English"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${pairLang() === v ? "on" : ""}" data-pair="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
       <span class="note">One choice for both: English reads the translation and plays Har Bracha's English recording where there is one, and the AI voice everywhere else. Hebrew reads Rav Melamed's original and plays the Hebrew recording. Both shows the Hebrew under each section of the language you pick beside it (English unless you choose Español, Português or Français), and listens in English.${Object.keys(XL.langs).map(l => ` ${XL.langs[l].name} reads Yeshivat Har Bracha's own translation where it has one, else an AI translation from the Hebrew where a chapter has one, and English where it doesn't yet; listening stays as for English.`).join("")} ${NATIVE ? `A chapter's Hebrew text stays on the ${DEVICE} once it has loaded.` : ""}</span></div>
     ${voiceField()}
+    <div class="field"><label>Follow along</label><div class="chips">${FOLLOW.map(([v, l]) => `<button class="chip ${followMode() === v ? "on" : ""}" data-follow="${v}" aria-pressed="${followMode() === v}">${l}</button>`).join("")}</div>
+      <span class="note">While the AI voice reads, mark the sentence or the paragraph it is saying, and keep it in view. Har Bracha's recordings show the section playing.</span></div>
     <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
-    <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ḥanuka poster. Turn off to hide them all.</span></span></button>
+    <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
+    <button class="opt" data-pref="wide"><span class="radio ${state.prefs.wide ? "on" : ""}"></span><span style="flex:1"><b>Wide spacing</b><br><span class="note">More room between letters, words and lines, which helps many readers with dyslexia</span></span></button>
+    <button class="opt" data-pref="focus"><span class="radio ${state.prefs.focus ? "on" : ""}"></span><span style="flex:1"><b>Line focus</b><br><span class="note">Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a phone, scroll the text through it or tap a line</span></span></button>
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     ${syncField()}
+    ${transferField()}
     ${FEATURES.meldar ? `<div class="field"><label for="meldarTpl">Open in Meldar: link pattern</label><input id="meldarTpl" placeholder="https://meldar.pages.dev/?ref={ref}" value="${esc(state.prefs.meldar)}">
       <span class="note">Use {ref} for the chapter’s Sefaria reference, such as Berakhot 4:2. Leave empty to hide the Meldar button.</span></div>` : ""}
     <p class="foot" style="margin:0">Neo-Classic S&amp;P re-spells ${LEX.length} recurring terms (${LEX.filter(e => e.st === "a").length} as Keter Shem Tob spells them, the rest derived by the same rules). Book and rabbi names keep their published spelling.</p>
     ${NATIVE ? `<a class="btn line" href="#downloads" data-credits>${DLI.get}Downloads &amp; offline</a>` : ""}
     <button class="btn line" data-contact>${I.flag}Contact us or report a problem</button>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><a class="btn line" href="#credits" data-credits>Credits &amp; licence</a><button class="btn gold" data-ok>Done</button></div>`, (s, close) => {
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn line" href="#credits" data-credits>Credits &amp; licence</a><a class="btn line" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a></span><button class="btn gold" data-ok>Done</button></div>`, (s, close) => {
     $("[data-contact]", s).onclick = () => { close(); reportDialog(); };
     s.querySelectorAll("[data-credits]").forEach(a => a.onclick = () => close());
     syncWire(s);
+    const xe = $("[data-xexport]", s); if (xe) xe.onclick = () => exportFile();
+    const xb = $("[data-ximportbtn]", s); if (xb) xb.onclick = () => $("[data-ximport]", s).click();
+    const xi = $("[data-ximport]", s); if (xi) xi.onchange = () => { const f = xi.files && xi.files[0]; if (!f) return; f.text().then(importText); xi.value = ""; };
     s.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { setScheme(b.dataset.s); s.querySelectorAll("[data-s] .radio").forEach(r => r.classList.toggle("on", r.parentNode.dataset.s === scheme)); });
     $("[data-enwords]", s).onclick = () => { setEnWords(!enWords); $("[data-enwords] .radio", s).classList.toggle("on", enWords); $("[data-enwords]", s).setAttribute("aria-pressed", enWords); };
     s.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { state.prefs.skin = b.dataset.skin; if (b.dataset.skin === "daf" && !state.prefs.readSet) state.prefs.read = "both"; save.prefs(); applyPrefs(); s.querySelectorAll("[data-skin]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
@@ -3717,6 +4250,9 @@ function settingsDialog() {
     s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => { setLang(b.dataset.read); s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => setLang(langPref(), b.dataset.pair));
     wireVoiceField(s);
+    s.querySelectorAll("[data-follow]").forEach(b => b.onclick = () => { state.prefs.follow = b.dataset.follow; save.prefs(); spokenAt.key = "";
+      s.querySelectorAll("[data-follow]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      paintSpokenPara(spokenAt.p, spokenAt.f); });
     s.querySelectorAll("[data-size]").forEach(b => b.onclick = () => { state.prefs.size = +b.dataset.size; save.prefs(); applyPrefs(); s.querySelectorAll("[data-size]").forEach(x => x.classList.toggle("on", x === b)); });
     $("[data-unplug]", s).onclick = () => { state.prefs.unplugPause = state.prefs.unplugPause === false; save.prefs();
       $("[data-unplug] .radio", s).classList.toggle("on", state.prefs.unplugPause); toast(state.prefs.unplugPause ? "Pauses when headphones disconnect" : "Keeps playing when headphones disconnect"); };
@@ -3732,7 +4268,9 @@ function vLibrary() {
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><h1 class="hello">Playlists</h1>
       <button class="btn gold" data-act="newpl">${I.plus}New</button></div>
     ${NATIVE ? `<button class="panel progresslink" data-go="downloads"><span><b>Downloads</b><br><span class="note">${dlSummary()}</span></span><span class="dur">›</span></button>` : ""}
+    <button class="panel progresslink" data-go="read"><span><b>Read</b><br><span class="note">${pearlCount() ? `${pearlCount()} pearl${pearlCount() > 1 ? "s" : ""} kept · what you've read, by day` : "Every section you finish keeps a pearl here"}</span></span><span class="dur">›</span></button>
     <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${TRACKS.filter(t => isDone(t.id)).length} chapters done · badges</span></span><span class="dur">›</span></button>
+    ${pinnedPls().length ? `<section><div class="sec-h"><h2>Pinned</h2></div><div class="shelf">${pinnedPls().map(plCard).join("")}</div></section>` : ""}
     <section><div class="sec-h"><h2>Your lists</h2></div><div class="list">${["review", "later", "liked"].map(k => { const pl = listPl(k), due = k === "review" ? state.lists.review.filter(r => r.due <= Date.now()).length : 0;
       return `<button class="trk" data-act="playlist" data-id="${k}" style="grid-template-columns:44px 1fr auto"><span class="listic ${k}">${k === "review" ? I.repeat : k === "later" ? I.clock : I.heartOn}</span>
         <div class="txt"><div class="t">${pl.name}</div><div class="m">${pl.tracks.length ? `${pl.tracks.length} chapter${pl.tracks.length > 1 ? "s" : ""}${due ? ` · ${due} due today` : ""}` : k === "review" ? "Tap Review while listening" : k === "later" ? "Tap Study later while listening" : "Tap ♥ on any chapter"}</div></div><span class="dur">›</span></button>`; }).join("")}</div></section>
@@ -3766,7 +4304,8 @@ function vPlaylist(id) {
     ${pl.blurb ? `<p class="sub" style="margin:0">${esc(pl.blurb)}</p>` : ""}
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn gold" data-act="playpl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.play}Play</button>
-      <button class="btn ghost" data-act="shufflepl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.shuffle}Shuffle</button>${dlManyButton(ts.map(t => t.id))}
+      <button class="btn ghost" data-act="shufflepl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.shuffle}Shuffle</button>
+      <button class="btn line pinbtn${isPinned(pl.id) ? " on" : ""}" data-act="pinpl" data-id="${pl.id}" aria-pressed="${isPinned(pl.id)}">${I.pin}<span>${isPinned(pl.id) ? "Pinned" : "Pin"}</span></button>${dlManyButton(ts.map(t => t.id))}
       ${HB.print === "full" ? `<button class="btn line" data-act="printpl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.print}Print</button>` : ""}
       ${own ? `<button class="btn line" data-act="renamepl" data-id="${pl.id}">Rename</button><button class="btn line" data-act="delpl" data-id="${pl.id}">Delete</button>`
             : `<button class="btn line" data-act="copypl" data-id="${pl.id}">${I.plus}Save a copy</button>`}</div>
@@ -3909,7 +4448,7 @@ function updateProgress() {
   const sl = $("#sleepPill"); if (sl && P.sleepAt) sl.textContent = `Sleep ${fmt((P.sleepAt - Date.now()) / 1000)}`;
 }
 function refreshPlaying() {
-  paintNowSec();
+  paintNowSec(); paintFM(); SPEC.wire();
   const al = $(".along"); if (al && location.hash.length < 2) al.outerHTML = alongCard() || "<span></span>";
   document.querySelectorAll(".trk[data-id]").forEach(el => {
     const on = cur() && el.dataset.id === cur().id; el.classList.toggle("playing", !!on); el.classList.toggle("paused", !!on && audio.paused);
@@ -3933,8 +4472,8 @@ function syncNP(full) {
     setTimeout(() => fillNPText(t, P.part), 0);
     const upnext = upcoming(3).filter(i => i !== t.id).map(i => BYID[i]).filter(Boolean), pm = PLAY_MODES.find(x => x[0] === playMode());
     npEl.innerHTML = `<div class="sheet-h"><button class="iconbtn" data-act="npclose" aria-label="Close">${I.down}</button>
-        <div class="eyebrow">${P.ctx ? esc(P.ctx) : "Now playing"}</div><button class="iconbtn" data-act="trackmenu" data-id="${t.id}" aria-label="More">${I.more}</button></div>
-      <div class="np"><div class="npstage tint" style="${coverStyle(t.vol)}">${cover(t.vol, "bigart")}</div>
+        <div class="eyebrow">${P.ctx === "radio" ? "Pearls FM · on air" : P.ctx ? esc(P.ctx) : "Now playing"}</div><button class="iconbtn" data-act="trackmenu" data-id="${t.id}" aria-label="More">${I.more}</button></div>
+      <div class="np"><div class="npstage tint" style="${coverStyle(t.vol)}">${cover(t.vol, "bigart")}${specBlock("np-spec")}</div>
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="min-width:0"><div class="tt">${esc(R(t.title))}</div>
           <div class="vv">${esc(R(t.vol.title))} · chapter ${t.n} · <span lang="he" dir="rtl">${esc(t.vol.heb)}</span></div>
           <div class="vv" style="color:var(--gold-2)">Section ${P.part + 1} of ${nSections(t)}${t.sectionTitles[P.part] ? ` · ${esc(R(t.sectionTitles[P.part]))}` : ""}</div>
@@ -3950,6 +4489,7 @@ function syncNP(full) {
         ${langBar(t)}
         <div class="nptext" id="npText" aria-label="The text of this section"><div class="loading"><div class="spin"></div></div></div>
         <div class="np-tools"><button class="pill ${pm[0] !== "next" ? "on" : ""}" data-act="playmode">${I[pm[3]] || I.order}${pm[1]}</button>
+          <button class="pill ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}">${I.wave || ""}Spectrum</button>
           <button class="pill" data-act="speed" id="speedPill">${state.speed}×</button>
           <button class="pill ${P.sleepAt || P.sleepEnd ? "on" : ""}" data-act="sleep" id="sleepPill">${I.moon}${P.sleepEnd ? "End of chapter" : P.sleepAt ? "Sleep" : "Sleep timer"}</button>
           <button class="pill" data-act="addto" data-id="${t.id}">${I.plus}Playlist</button>
@@ -3977,7 +4517,7 @@ function syncNP(full) {
 const REPORT_KINDS = [["translation", "Translation"], ["spelling", "Spelling of a Hebrew word"], ["typo", "Typo or grammar"],
   ["citation", "Citation link"], ["hebrew", "Hebrew text"], ["audio", "Audio or voice"], ["other", "Something else"]];
 const REPORT_BASE = window.PEARLS_REPORT_BASE != null ? window.PEARLS_REPORT_BASE
-  : /(^|\.)pearls\.pages\.dev$/.test(location.hostname) ? "" : store.get("syncBase", "https://pearls.pages.dev");
+  : PEARLS_WEB_HOST.test(location.hostname) ? "" : store.get("syncBase", "https://pearls.pages.dev");
 const reportShell = () => window.PEARLS_SHELL || (window.PearlsNative ? "android" : "web");
 let repSel = null;   // the last words selected in the chapter: {id, sec, text, he, at}
 function reportText(t, he) {
@@ -3998,7 +4538,7 @@ function reportDialog(opts = {}) {
     <div class="field"><label for="repQuote">The words</label><textarea id="repQuote" class="ta" rows="3" dir="auto" maxlength="1200" placeholder="Paste or type the words that need work">${esc(opts.quote || "")}</textarea></div>
     <div class="field"><label for="repFix">What should it say? (optional)</label><textarea id="repFix" class="ta" rows="2" dir="auto" maxlength="1200"></textarea></div>`}
     <div class="field"><label for="repNote">${general ? "Your message" : "Anything else? (optional)"}</label><textarea id="repNote" class="ta" rows="${general ? 5 : 2}" dir="auto" maxlength="2000"></textarea></div>
-    <div class="field"><label for="repContact">Email, if you'd like a reply (optional)</label><input id="repContact" type="email" maxlength="120" autocomplete="email" value="${esc(store.get("reportContact", ""))}"></div>
+    <p class="note" style="margin:0">Pearls keeps no name or email with what you send.</p>
     <div class="hp" aria-hidden="true"><label>Leave this empty<input id="repWebsite" tabindex="-1" autocomplete="off"></label></div>
     <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn line" data-x>Cancel</button><button class="btn gold" data-ok>Send</button></div>`, (d, close) => {
     let kind = kind0;
@@ -4008,10 +4548,9 @@ function reportDialog(opts = {}) {
     $("[data-ok]", d).onclick = () => {
       const v = s => { const e = $(s, d); return e ? e.value.trim() : ""; };
       const rep = { kind, ch: t ? t.id : "", sec, lang: langPref(), text: reportText(t, opts.he), scheme: t ? scheme : "",
-        quote: v("#repQuote"), fix: v("#repFix"), note: v("#repNote"), contact: v("#repContact"), website: v("#repWebsite"),
+        quote: v("#repQuote"), fix: v("#repFix"), note: v("#repNote"), website: v("#repWebsite"),
         url: t ? `#ch-${t.id}` : "", app: { ver: window.PEARLS_VERSION || "", shell: reportShell() }, ms: Date.now() - opened };
       if (!rep.quote && !rep.fix && !rep.note) { const f = $(general ? "#repNote" : "#repQuote", d); f.focus(); toast(general ? "Write your message first" : "Say which words need work, or add a note"); return; }
-      store.set("reportContact", rep.contact);
       close(); reportSend(rep);
     };
   });
@@ -4199,6 +4738,8 @@ document.addEventListener("click", e => {
     case "playlist": go(`pl-${id}`); break;
     case "playvol": { const ids = TRACKS.filter(t => t.vol.book === id).map(t => t.id); playQueue(ids, +b.dataset.start || 0, VOLS.find(v => v.book === id).title); break; }
     case "savevol": { const v = VOLS.find(x => x.book === id); state.mine.unshift({ id: "u" + Date.now().toString(36), name: v.title, tracks: TRACKS.filter(t => t.vol === v).map(t => t.id), created: Date.now() }); save.mine(); toast(`Saved “${v.title}” to your playlists`); break; }
+    case "homechip": state.prefs.homeChip = b.dataset.v; save.prefs(); vHome(); window.scrollTo(0, 0); break;
+    case "pinpl": togglePin(id); b.classList.toggle("on", isPinned(id)); b.setAttribute("aria-pressed", isPinned(id)); b.lastChild.textContent = isPinned(id) ? "Pinned" : "Pin"; break;
     case "playrecs": playQueue(recommend(10).map(r => r.t.id), 0, "Recommended for you"); break;
     case "playpl": { const pl = findPlaylist(id); playQueue(pl.tracks, 0, pl.name); break; }
     case "shufflepl": { const pl = findPlaylist(id); const ids = [...pl.tracks]; for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } playQueue(ids, 0, pl.name); break; }
@@ -4224,7 +4765,11 @@ document.addEventListener("click", e => {
     case "trackmenu": trackMenu(id); break;
     case "spelling": settingsDialog(); break;
     case "setread": setLang(b.dataset.v); break;
+    case "langpop": flagsOpen(); break;
+    case "flagpick": setLang(b.dataset.v); langBtnSync(true); flagsClose(); { const lb = document.getElementById("langBtn"); if (lb) lb.focus({ preventScroll: true }); } break;
+    case "flagset": flagsClose(true); settingsDialog(); break;
     case "iltog": ilToggle(b.dataset.k); break;
+    case "ilopen": state.prefs.ilTr = state.prefs.ilGl = true; save.prefs(); location.hash = `#ch-${id}`; break;
     case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
     case "voice": voiceDialog(); break;
@@ -4242,6 +4787,8 @@ document.addEventListener("click", e => {
     case "saynext": { const l = sayLang(); sayPick(l, true); const c = b.closest(".saying");
       if (c) { c.outerHTML = sayingCard(); const n = $(".saying [data-act=saynext]"); if (n) n.focus(); } break; }
     case "radio": radioStart(); break;
+    case "spectrum": state.prefs.spectrum = !state.prefs.spectrum; save.prefs(); syncNP(true); paintFM(); SPEC.wire();
+      toast(state.prefs.spectrum ? "Spectrum on: the live sound of the voice" : "Spectrum off"); break;
     case "qagain": quizNew(); vQuiz(); break;
     case "qnext": quizS.i++; quizS.done = false; quizS.pick = null; vQuiz(); window.scrollTo(0, 0); break;
     case "qpick": quizS.pick = +b.dataset.i; quizS.done = true; vQuiz(); break;
@@ -4318,6 +4865,7 @@ document.addEventListener("click", e => {
     case "np": openNP(); break;
     case "npclose": history.back(); break;
     case "readalong": readAlong(); break;
+    case "gosec": goSection(b.dataset.id, +b.dataset.sec); break;
     case "retryheb": { const r = $("#reader"), tid = (location.hash.match(/ch-(\d\d-\d\d)/) || [])[1], t = BYID[tid]; if (r && t) { r.querySelectorAll(".hebslot, .heb-orig").forEach(x => { if (!x.innerHTML.trim()) x.hidden = false; }); applyReadLang(t, r); } break; }
     case "miniexp": state.prefs.miniFull = !state.prefs.miniFull; save.prefs(); renderMini(); break;
     case "mshuffle": modeToggle(playMode() === "shuffle" ? "next" : "shuffle"); break;
@@ -4345,6 +4893,7 @@ function render() {
   closeNP(); document.querySelectorAll(".scrim, body > .langfab").forEach(s => s.remove());
   if (window.PEARLS_GUIDES) PEARLS_GUIDES.stop();
   const h = location.hash.slice(1);
+  document.body.classList.toggle("onch", h.startsWith("ch-"));
   if (h.startsWith("vol-")) vVol(h.slice(4));
   else if (h.startsWith("ch-")) vChapter(h.slice(3));
   else if (h.startsWith("pl-")) vPlaylist(h.slice(3));
@@ -4359,7 +4908,8 @@ function render() {
   else if (h === "missing") vMissing();
   else if (h === "calendar") vCalendar();
   else if (h === "daily") vDaily();
-  else if (h === "quiz") vQuiz();
+  else if (h === "read") vRead();
+  else if (h === "quiz" && FEATURES.quiz) vQuiz();
   else if (h === "light") vLight();
   else if (h === "guides") vGuides();
   else if (h.startsWith("guide-")) vGuide(h.slice(6));
@@ -4445,5 +4995,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard };   // handy for debugging
 })();

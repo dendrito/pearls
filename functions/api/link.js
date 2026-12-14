@@ -8,6 +8,6 @@ export async function onRequestPost({ request, env }) {
   const me = await caller(request, env);
   if (!me || me.via !== "pass") return json({ error: "Sign in on pearls.pages.dev first." }, 401);
   const code = newCode();
-  await kv(env).put("code:" + code, JSON.stringify({ uid: me.uid, who: me.who }), { expirationTtl: CODE_MIN * 60 });
+  await kv(env).put("code:" + code, JSON.stringify({ uid: me.uid }), { expirationTtl: CODE_MIN * 60 });
   return json({ code, minutes: CODE_MIN });
 }
