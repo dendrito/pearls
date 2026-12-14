@@ -1871,6 +1871,7 @@ function vHome() {
   view.innerHTML = `
   <div class="view">
     ${homeChipRow(chip)}
+    ${chip === "all" ? installCard() : ""}
     ${chip === "all" ? sayingCard() : ""}
     ${editionCard()}
     ${chip === "all" ? offlineCard() : ""}
@@ -1891,6 +1892,7 @@ function studyHome(greet, hero, recs, readHere, resumeList) {
     <header class="sh-hello"><h1 class="hello">${greet}</h1>
       <p class="sub">Peninei Halakha by Rabbi Eliezer Melamed, to read, to hear, and word by word.</p></header>
     ${homeLang()}
+    ${installCard()}
     ${offlineCard()}
     ${hist ? jumpBack(readHere, resumeList, recs) + posterCard(greet, hero) : posterCard(greet, hero) + jumpBack(readHere, resumeList, recs)}
     ${studyHowTo()}
@@ -3807,6 +3809,9 @@ async function downloadAllHebrew() {
   const stopped = !online(); HEALL.run = false; dlPaint();
   toast(stopped ? "Stopped: you went offline. Tap again to carry on." : `Hebrew text saved${HEALL.failed ? ` (${HEALL.failed} chapters couldn't load)` : ""}`);
 }
+/* "Install Pearls": a slim, dismissible offer on a phone's browser only (install.js says when). The reading language picks the words. */
+function installCard() { const l = langPref(); return window.PEARLS_INSTALL ? PEARLS_INSTALL.html(l === "both" || l === "side" ? "en" : l) : ""; }
+window.addEventListener("pearls:install", () => { const h = location.hash.slice(1); if ((!h || h === "home") && window.scrollY < 80) vHome(); });
 function offlineCard() {
   if (online()) return "";
   const n = NATIVE ? TRACKS.filter(isDownloaded).length : 0;
@@ -4740,6 +4745,7 @@ document.addEventListener("click", e => {
     case "playlist": go(`pl-${id}`); break;
     case "playvol": { const ids = TRACKS.filter(t => t.vol.book === id).map(t => t.id); playQueue(ids, +b.dataset.start || 0, VOLS.find(v => v.book === id).title); break; }
     case "savevol": { const v = VOLS.find(x => x.book === id); state.mine.unshift({ id: "u" + Date.now().toString(36), name: v.title, tracks: TRACKS.filter(t => t.vol === v).map(t => t.id), created: Date.now() }); save.mine(); toast(`Saved “${v.title}” to your playlists`); break; }
+    case "installhow": case "installno": case "installgo": if (window.PEARLS_INSTALL) PEARLS_INSTALL.act(a).then(r => { if (r) vHome(); }); break;
     case "homechip": state.prefs.homeChip = b.dataset.v; save.prefs(); vHome(); window.scrollTo(0, 0); break;
     case "pinpl": togglePin(id); b.classList.toggle("on", isPinned(id)); b.setAttribute("aria-pressed", isPinned(id)); b.lastChild.textContent = isPinned(id) ? "Pinned" : "Pin"; break;
     case "playrecs": playQueue(recommend(10).map(r => r.t.id), 0, "Recommended for you"); break;
