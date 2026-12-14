@@ -1181,3 +1181,10 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .jb-pl .plart{width:58px;height:58px;flex:none;border-radius:0}
 .pinbtn.on{color:var(--gold-2);border-color:var(--gold-2)}
 .betacard b{color:var(--pearl)}
+
+/* header light/dark switch: shows the sun when a tap gives light, the moon when it gives dark */
+.top .themebtn{margin-left:0}
+.top .themebtn .i-sun,.top .themebtn[data-to="dark"] .i-sun{display:none}
+.top .themebtn[data-to="light"] .i-sun{display:block}
+.top .themebtn[data-to="light"] .i-moon{display:none}
+.top .themebtn[data-to="dark"] .i-moon{display:block}
