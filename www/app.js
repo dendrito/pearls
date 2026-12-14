@@ -26,7 +26,7 @@ const state = {
   saved: store.get("saved", []),          // [{ref, id, sec, title, note, at}]
   plan: store.get("plan", null),          // {book:"01"|"all", per:1, start:ts}
   lists: Object.assign({ review: [], later: [] }, store.get("lists", {})),   // review: [{id, at, due, step}], later: [{id, part, pos, at}]
-  prefs: Object.assign({ size: 1, hc: false, tint: false, skin: STUDY ? "study" : "nightpearl", read: "en", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
+  prefs: Object.assign({ size: 1, hc: false, tint: false, skin: STUDY ? "study" : "nightpearl", read: "en", mode: (STUDY || store.get("prefs", null)) ? undefined : "light", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
   speedBy: store.get("speedBy", {}),
   where: store.get("where", null),        // {id, sec, at}: the section you were reading last
   pearls: store.get("pearls", {})         // "id:sec" -> {at, how: "read"|"heard", s: a sentence of the section, k: "o"|"a"}: kept on this device only
@@ -322,6 +322,8 @@ function applySkin() {
   if (sk.id === "classic") delete document.body.dataset.skin; else document.body.dataset.skin = sk.id;
   if (alt) document.body.dataset.alt = light ? "light" : "dark"; else delete document.body.dataset.alt;
   document.body.classList.toggle("light", light);
+  const tb = document.getElementById("themeBtn");   // the header's one-tap light/dark switch shows what a tap will give
+  if (tb) { tb.dataset.to = light ? "dark" : "light"; tb.setAttribute("aria-label", light ? "Switch to dark" : "Switch to light"); tb.setAttribute("aria-pressed", String(!light)); }
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.body).getPropertyValue("--ink").trim() || (alt ? sk.alt : sk.bg);
   const bar = (m && /^#[0-9a-f]{6}$/i.test(m.content)) ? m.content : (alt ? sk.alt : sk.bg);   // Android: status and navigation bars follow the skin
   if (window.PearlsNative && window.PearlsNative.setBars) try { window.PearlsNative.setBars(bar, light); } catch {}
@@ -4766,6 +4768,7 @@ document.addEventListener("click", e => {
     case "spelling": settingsDialog(); break;
     case "setread": setLang(b.dataset.v); break;
     case "langpop": flagsOpen(); break;
+    case "theme": state.prefs.mode = document.body.classList.contains("light") ? "dark" : "light"; save.prefs(); applyPrefs(); break;
     case "flagpick": setLang(b.dataset.v); langBtnSync(true); flagsClose(); { const lb = document.getElementById("langBtn"); if (lb) lb.focus({ preventScroll: true }); } break;
     case "flagset": flagsClose(true); settingsDialog(); break;
     case "iltog": ilToggle(b.dataset.k); break;
