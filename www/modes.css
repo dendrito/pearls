@@ -89,6 +89,7 @@ body[data-skin="brutal"][data-alt] :is(.btn.gold,.ctrls .play,.mini .mctl .iconb
 body[data-skin="brutal"][data-alt] .mini .mctl .iconbtn{border:0}
 body[data-skin="brutal"][data-alt] .langbar{box-shadow:4px 4px 0 #f4f1ea}
 body[data-skin="brutal"][data-alt] .tabs button.on{color:#111;border-color:#111}
+body[data-skin="brutal"][data-alt] .chip.on{color:#111}   /* a selected chip is a yellow block: dark text on it */
 /* the yellow hero card keeps black ink */
 body[data-skin="brutal"][data-alt] .hero{color:#111;--pearl:#111;--text:#111;--mist:#2e2e2e;--dim:#4a4a4a;--gold-2:#111;--line:#111}
 body[data-skin="brutal"][data-alt] .hero :is(.btn.ghost,.btn.line,.iconbtn){border-color:#111;color:#111}

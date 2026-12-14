@@ -88,8 +88,11 @@ with sync_playwright() as p:
         pg.goto(url); pg.wait_for_timeout(300)
         if pg.query_selector("#onbGo"):
             pg.click('#onbChips [data-tag="shabbat"]'); pg.click("#onbGo"); pg.wait_for_timeout(300)
+        if name != "after":
+            check(pg.query_selector('.sqcard[data-act="resumeread"]') is not None, f"{name}: Home (All) shows the Daily Pearl in Today")
+        pg.click('[data-act="homechip"][data-v="read"]'); pg.wait_for_timeout(200)   # the full card is under Read
         card = pg.query_selector(".panel.daily")
-        check(card is not None, f"{name}: Home shows the Daily Pearl card")
+        check(card is not None, f"{name}: Home (Read) shows the Daily Pearl card")
         if name == "after":
             check("next one isn't in this version" in card.inner_text(), "after: says the schedule has ended, no guess")
             pg.close(); continue
@@ -125,6 +128,7 @@ with sync_playwright() as p:
         n = len(hits); pg.reload(); pg.wait_for_timeout(6500)
         check(len(hits) == n, "it looks at most once a day")
         pg.clock.set_fixed_time("2027-10-05T08:00:00"); pg.goto(url); pg.wait_for_timeout(500)
+        if pg.query_selector('[data-act="homechip"][data-v="read"]'): pg.click('[data-act="homechip"][data-v="read"]'); pg.wait_for_timeout(200)
         rows = pg.eval_on_selector_all(".panel.daily .dprow[data-act]", "es=>es.map(e=>e.dataset.id+'#'+e.dataset.sec)")
         check(rows == ["11-01#7", "11-01#8"], f"Home's card follows the schedule it found {rows}")
         pg.goto(url + "#daily"); pg.wait_for_timeout(300)

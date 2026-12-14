@@ -29,14 +29,17 @@ with sync_playwright() as p:
     # Off by default (until Har Bracha agree): first check it is hidden, then turn it on for the rest of the test.
     pg.goto(url); pg.wait_for_timeout(300)
     if pg.query_selector("#onbGo"): pg.click('#onbChips [data-tag="shabbat"]'); pg.click("#onbGo"); pg.wait_for_timeout(300)
-    check(pg.query_selector('[data-go="quiz"]') is None, "off by default: no Quiz card on Home")
+    pg.click('[data-act="homechip"][data-v="read"]'); pg.wait_for_timeout(200)
+    check(pg.query_selector('[data-go="quiz"]') is None, "off by default: no Quiz card on Home (Read)")
+    pg.click('[data-act="homechip"][data-v="all"]'); pg.wait_for_timeout(200)
     pg.goto(url + "#quiz"); pg.wait_for_timeout(300)
     check(pg.query_selector(".quiz") is None, "off by default: #quiz shows Home")
     pg.add_init_script("window.PEARLS_FEATURES = { quiz: true }")
     pg.goto(url + "#home"); pg.reload(); pg.wait_for_timeout(300)
     if pg.query_selector("#onbGo"): pg.click('#onbChips [data-tag="shabbat"]'); pg.click("#onbGo"); pg.wait_for_timeout(300)
-    check(pg.query_selector('[data-go="quiz"]') is not None, "Home has a Quiz card")
-    pg.evaluate("document.querySelector('.homefold').open=true"); pg.click('[data-go="quiz"]'); pg.wait_for_timeout(300)
+    pg.click('[data-act="homechip"][data-v="read"]'); pg.wait_for_timeout(200)
+    check(pg.query_selector('[data-go="quiz"]') is not None, "Home (Read) has a Quiz card")
+    pg.click('[data-act="homechip"][data-v="read"]'); pg.wait_for_timeout(200); pg.click('[data-go="quiz"]')   # the Quiz card is under Home's Read chip; pg.wait_for_timeout(300)
     check("question 1 of" in pg.inner_text(".quiz").lower(), "the quiz opens at question 1")
     seen = 0
     for _ in range(30):

@@ -1638,6 +1638,7 @@ function dlMany(ids) {
 
 /* ---------- icons ---------- */
 const I = {
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>',
   wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
   flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
   print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v6.5H7z"/></svg>',
@@ -1823,48 +1824,53 @@ function vHome() {
   const resumeList = Object.entries(state.plays).filter(([id, p]) => BYID[id] && !p.done && (p.part || p.pos > 30)).sort((a, b) => b[1].last - a[1].last).slice(0, 6).map(([id]) => BYID[id]);
   const readHere = state.where && BYID[state.where.id] && !state.read[state.where.id] && state.where.sec > 1 ? BYID[state.where.id] : null;
   const hr = new Date().getHours(), greet = hr < 12 ? "Boker tov" : hr < 18 ? "Good afternoon" : "Erev tov";
+  const chip = homeChip(), pinned = pinnedPls();
+  const books = `<section><div class="sec-h"><h2>The books</h2><button class="more" data-go="books">See all</button></div>
+      <div class="shelf">${VOLS.map(volCard).join("")}</div></section>`;
+  const shelf = (h, list, more) => list.length ? `<section><div class="sec-h"><h2>${h}</h2>${more || ""}</div><div class="shelf">${list.map(plCard).join("")}</div></section>` : "";
+  const allPls = `<button class="more" data-go="library">All playlists</button>`;
+  const body = {
+    all: () => `${posterCard(greet, hero).replace('class="poster', 'class="poster slim')}
+    ${jumpBack(readHere, resumeList, recs, pinned)}
+    ${todayShelf()}
+    ${calShelf()}
+    ${shelf("Made for you", madeForYou(), allPls)}
+    ${books}`,
+    read: () => `${jumpBack(readHere, [], recs, [], "read")}
+    ${dailyCard()}
+    ${shabbatPrintCard()}
+    ${quizCard()}
+    ${todayCard()}
+    ${books}
+    <section><div class="sec-h"><h2>Recommended chapters</h2><button class="more" data-act="playrecs">Play all</button></div>
+      <div class="list">${recs.slice(1, 7).map(r => trackRow(r.t, { why: r.why })).join("")}</div></section>`,
+    listen: () => `${radioCard()}
+    ${jumpBack(null, resumeList, recs, pinned, "listen")}
+    ${shelf("Made for you", madeForYou(), allPls)}
+    ${shelf("Curated playlists", rankedPresets())}
+    ${shelf("Playlists by topic", rankedPresets(topicPls()), allPls)}
+    ${shelf("The whole book", bookPls())}`,
+    playlists: () => `${shelf("Pinned", pinned)}
+    ${shelf("Your playlists", state.mine, `<button class="more" data-act="newpl">New</button>`)}
+    ${shelf("Made for you", madeForYou())}
+    ${shelf("Curated", rankedPresets())}
+    ${shelf("By topic", rankedPresets(topicPls()))}
+    ${shelf("By book", bookPls())}
+    <button class="panel progresslink" data-go="library"><span><b>Your library</b><br><span class="note">Your lists, saved passages and every playlist · pin the ones you use most</span></span><span class="dur">›</span></button>`,
+    guides: () => `${guidesShelf()}${calShelf()}`
+  };
   view.innerHTML = `
   <div class="view">
-    ${sayingCard()}
+    ${homeChipRow(chip)}
+    ${chip === "all" ? sayingCard() : ""}
     ${editionCard()}
-    ${homeLang()}
-    ${posterCard(greet, hero)}
-    ${betaCard()}
-    ${offlineCard()}
-    ${jumpBack(readHere, resumeList, recs)}
-    ${shabbatPrintCard()}
-    ${dailyCard()}
-    ${calShelf()}
-    <section><div class="sec-h"><h2>The books</h2><button class="more" data-go="books">See all</button></div>
-      <div class="shelf">${VOLS.map(volCard).join("")}</div></section>
-    <details class="homefold"${state.prefs.homeMore ? " open" : ""}><summary>${homePeek(recs)}<span class="hf-tx"><span class="hf-t">More ways to learn</span><span class="hf-s">${guidesOn() ? "Radio, guides, playlists, picks for you" : "Radio, playlists and picks for you"}</span></span><span class="hf-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
-      <div class="view hf-in">
-        ${radioCard()}
-        ${quizCard()}
-        ${todayCard()}
-        ${guidesShelf()}
-        <section><div class="sec-h"><h2>Made for you</h2><button class="more" data-go="library">All playlists</button></div>
-          <div class="shelf">${madeForYou().map(plCard).join("")}</div></section>
-        <section><div class="sec-h"><h2>Recommended chapters</h2><button class="more" data-act="playrecs">${"Play all"}</button></div>
-          <div class="list">${recs.slice(1, 7).map(r => trackRow(r.t, { why: r.why })).join("")}</div></section>
-        <section><div class="sec-h"><h2>Curated playlists</h2></div>
-          <div class="shelf">${rankedPresets().map(plCard).join("")}</div></section>
-        <section><div class="sec-h"><h2>Playlists by topic</h2><button class="more" data-go="library">All playlists</button></div>
-          <div class="shelf">${rankedPresets(topicPls()).map(plCard).join("")}</div></section>
-      </div></details>
+    ${chip === "all" ? offlineCard() : ""}
+    ${(body[chip] || body.all)()}
+    ${chip === "all" ? betaCard() : ""}
     ${aboutFoot()}
   </div>`;
   /* the cards build their drawings up once per app open (app.css .cvplay); returning to Home shows them drawn */
   if (!window.PEARLS_CV_PLAYED) { window.PEARLS_CV_PLAYED = true; const v0 = view.querySelector(".view"); if (v0) v0.classList.add("cvplay"); }
-  const hf = view.querySelector(".homefold"); if (hf) hf.addEventListener("toggle", () => { state.prefs.homeMore = hf.open; save.prefs(); });
-}
-/* the fold's teaser: a fan of what is inside (Pearls FM, then the covers of three chapters picked for you, each from its own
-   book) that opens out when the reader points at it */
-function homePeek(recs) {
-  const seen = new Set(), picks = [];
-  for (const r of recs.slice(1)) { if (picks.length >= 3) break; if (seen.has(r.t.vol.book)) continue; seen.add(r.t.vol.book); picks.push(r.t); }
-  const fm = `<span class="hf-card hf-fm" style="--k:0"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="2"/><path d="M8.5 9.5a5 5 0 0 0 0 7M15.5 9.5a5 5 0 0 1 0 7M5.6 6.6a9 9 0 0 0 0 12.8M18.4 6.6a9 9 0 0 1 0 12.8"/></svg><b>FM</b></span>`;
-  return `<span class="hf-peek" aria-hidden="true">${fm}${picks.map((t, i) => `<span class="hf-card" style="--k:${i + 1}">${art(t)}</span>`).join("")}</span>`;
 }
 /* 2.9 the poster's art for a calendar event: its own scene (a ḥanukkiya lit for tonight, a seder plate, a shofar...), else the book's */
 function festArt(c, v) {
@@ -2020,19 +2026,52 @@ function posterCard(greet, hero) {
       <div class="row">${hasHe(t) || hasEn(t) ? `<button class="btn gold" data-act="play" data-id="${t.id}">${I.play}Listen</button>` : ""}
         <button class="btn ghost" data-act="chapter" data-id="${t.id}">${I.read}${heVol(t) && !t.translated ? "Read the Hebrew" : "Read"}</button></div></div></section>`;
 }
+/* Home is built like a music app's (Curió, 14 Dec 2026): filter chips at the top reshape the page (All, Read, Listen,
+   Playlists, and Guides where the guides are on); a quick grid of what you were last in; then short shelves you swipe
+   sideways, so the page stays short on a phone. The chip is remembered on this device (prefs.homeChip). */
+const HOME_CHIPS = () => [["all", "All"], ["read", "Read"], ["listen", "Listen"], ["playlists", "Playlists"]].concat(guidesOn() ? [["guides", "Guides"]] : []);
+const homeChip = () => { const c = state.prefs.homeChip; return HOME_CHIPS().some(([k]) => k === c) ? c : "all"; };
+const homeChipRow = c => `<div class="homechips" role="tablist" aria-label="Show on Home">${HOME_CHIPS().map(([k, l]) => `<button role="tab" aria-selected="${c === k}" class="chip${c === k ? " on" : ""}" data-act="homechip" data-v="${k}">${l}</button>`).join("")}</div>`;
+/* pinned playlists (Library and every playlist page have Pin): first in the quick grid and in Playlists */
+const pinnedPls = () => (state.prefs.pins || []).map(findPlaylist).filter(Boolean);
+const isPinned = id => (state.prefs.pins || []).includes(id);
+function togglePin(id) {
+  const pins = (state.prefs.pins || []).filter(x => x !== id);
+  if (!isPinned(id)) pins.unshift(id);
+  state.prefs.pins = pins.slice(0, 12); save.prefs();
+  toast(isPinned(id) ? "Pinned to Home and your library" : "Unpinned");
+}
+/* "Today": square cards for what the day holds. The Daily Pearl, Pearls FM, Print for Shabbat (Thursday and Friday), your plan */
+const sqCard = (o) => `<button class="sqcard${o.cls ? " " + o.cls : ""}" ${o.act}><span class="sq-art${o.style ? " tint" : ""}"${o.style ? ` style="${o.style}"` : ""}>${o.art || ""}</span><b>${esc(o.title)}</b><small>${esc(o.eye)}</small></button>`;
+function todayShelf() {
+  const tiles = [], d = DAILY && DAILY.forDate(new Date());
+  if (d) { const first = dpItems(d.parts).find(x => x.t);
+    if (first) tiles.push(sqCard({ art: art(first.t), title: dpRef(d.parts), eye: "Today's Pearl · two halakhot", act: `data-act="resumeread" data-id="${first.t.id}" data-sec="${first.sec}"` })); }
+  const live = onAir(), t = live ? cur() : null;
+  tiles.push(sqCard({ cls: "sq-fm", art: `<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="2"/><path d="M8.5 9.5a5 5 0 0 0 0 7M15.5 9.5a5 5 0 0 1 0 7M5.6 6.6a9 9 0 0 0 0 12.8M18.4 6.6a9 9 0 0 1 0 12.8"/></svg><i>FM</i>`,
+    title: live ? R(t.title) : "Tune in", eye: live ? (audio.paused ? "Pearls FM · paused" : "Pearls FM · on air") : "Pearls FM · one tap and listen", act: live ? `data-act="np"` : `data-act="radio"` }));
+  if (shabbatPrintCard()) tiles.push(sqCard({ cls: "sq-ic", art: I.print, title: "Print for Shabbat", eye: gbDate(comingShabbat()), act: `data-act="printshabbat"` }));
+  const plan = state.plan && todayItems().map(id => BYID[id]).find(x => x && !isDone(x.id));
+  tiles.push(plan ? sqCard({ art: art(plan), title: R(plan.title), eye: "Your daily plan", act: `data-act="chapter" data-id="${plan.id}"` })
+    : sqCard({ cls: "sq-ic", art: I.clock, title: "Set a daily plan", eye: "A little every day", act: `data-act="plan"` }));
+  return `<section><div class="sec-h"><h2>Today</h2>${d ? `<button class="more" data-go="daily">This week</button>` : ""}</div><div class="shelf">${tiles.join("")}</div></section>`;
+}
 /* "Jump back in": what's in the player, where you stopped reading, what you were partway through, then recommendations */
-function jumpBack(readHere, resumeList, recs) {
+function jumpBack(readHere, resumeList, recs, pins = [], mode) {
   const seen = new Set(), tiles = [];
+  pins.slice(0, 2).forEach(pl => { if (tiles.length < 6) tiles.push(`<button class="jb jb-pl" data-act="playlist" data-id="${pl.id}">${plArt(pl).replace(/<div class="badge">.*?<\/div>/, "")}<span><b>${esc(R(pl.name))}</b><small>Pinned · ${pl.tracks.length} chapters</small></span></button>`); });
   const add = (t, act, sec, sub) => { if (!t || seen.has(t.id) || tiles.length >= 6) return; seen.add(t.id);
     tiles.push(`<button class="jb" data-act="${act}" data-id="${t.id}"${sec ? ` data-sec="${sec}"` : ""}>${art(t)}<span><b>${esc(R(t.title))}</b><small>${esc(sub)}</small></span></button>`); };
-  const c = cur(); if (c) add(c, "readalong", 0, audio.paused ? "In the player" : "Listening now");
+  const c = mode === "read" ? null : cur(); if (c) add(c, "readalong", 0, audio.paused ? "In the player" : "Listening now");
   if (readHere) add(readHere, "resumeread", state.where.sec, `Reading · section ${state.where.sec}`);
   resumeList.forEach(t => add(t, "chapter", 0, `${R(t.vol.short)} ${t.n} · partway`));
+  if (mode === "read") Object.entries(state.plays).filter(([id, p]) => BYID[id] && !p.done).sort((a, b) => b[1].last - a[1].last).forEach(([id]) => add(BYID[id], "chapter", 0, `${R(BYID[id].vol.short)} ${BYID[id].n}`));
+  const histN = tiles.length - Math.min(2, pins.length);
   if (tiles.length < 4) recs.slice(1).forEach(r => add(r.t, "chapter", 0, `${R(r.t.vol.short)} ${r.t.n}`));
   if (tiles.length < 2) return "";
   if (tiles.length % 2) tiles.pop();
-  const hist = !!(c || readHere || resumeList.length);   // nothing played or opened yet: they are suggestions, not a way back
-  return `<section><div class="sec-h"><h2>${hist ? "Jump back in" : "For you"}</h2></div><div class="jbgrid">${tiles.join("")}</div></section>`;
+  const hist = histN > 0 || pins.length > 0;   // nothing played or opened yet: they are suggestions, not a way back
+  return `<section><div class="sec-h"><h2>${!hist ? "For you" : mode === "read" ? "Keep reading" : mode === "listen" ? "Keep listening" : "Jump back in"}</h2></div><div class="jbgrid">${tiles.join("")}</div></section>`;
 }
 /* ---------- the Daily Pearl: Peninei Halakha's own two halakhot a day (daily-pearl.js) ---------- */
 const DAILY = window.PH_DAILY;
@@ -4171,6 +4210,7 @@ function vLibrary() {
     ${NATIVE ? `<button class="panel progresslink" data-go="downloads"><span><b>Downloads</b><br><span class="note">${dlSummary()}</span></span><span class="dur">›</span></button>` : ""}
     <button class="panel progresslink" data-go="read"><span><b>Read</b><br><span class="note">${pearlCount() ? `${pearlCount()} pearl${pearlCount() > 1 ? "s" : ""} kept · what you've read, by day` : "Every section you finish keeps a pearl here"}</span></span><span class="dur">›</span></button>
     <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${TRACKS.filter(t => isDone(t.id)).length} chapters done · badges</span></span><span class="dur">›</span></button>
+    ${pinnedPls().length ? `<section><div class="sec-h"><h2>Pinned</h2></div><div class="shelf">${pinnedPls().map(plCard).join("")}</div></section>` : ""}
     <section><div class="sec-h"><h2>Your lists</h2></div><div class="list">${["review", "later", "liked"].map(k => { const pl = listPl(k), due = k === "review" ? state.lists.review.filter(r => r.due <= Date.now()).length : 0;
       return `<button class="trk" data-act="playlist" data-id="${k}" style="grid-template-columns:44px 1fr auto"><span class="listic ${k}">${k === "review" ? I.repeat : k === "later" ? I.clock : I.heartOn}</span>
         <div class="txt"><div class="t">${pl.name}</div><div class="m">${pl.tracks.length ? `${pl.tracks.length} chapter${pl.tracks.length > 1 ? "s" : ""}${due ? ` · ${due} due today` : ""}` : k === "review" ? "Tap Review while listening" : k === "later" ? "Tap Study later while listening" : "Tap ♥ on any chapter"}</div></div><span class="dur">›</span></button>`; }).join("")}</div></section>
@@ -4204,7 +4244,8 @@ function vPlaylist(id) {
     ${pl.blurb ? `<p class="sub" style="margin:0">${esc(pl.blurb)}</p>` : ""}
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn gold" data-act="playpl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.play}Play</button>
-      <button class="btn ghost" data-act="shufflepl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.shuffle}Shuffle</button>${dlManyButton(ts.map(t => t.id))}
+      <button class="btn ghost" data-act="shufflepl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.shuffle}Shuffle</button>
+      <button class="btn line pinbtn${isPinned(pl.id) ? " on" : ""}" data-act="pinpl" data-id="${pl.id}" aria-pressed="${isPinned(pl.id)}">${I.pin}<span>${isPinned(pl.id) ? "Pinned" : "Pin"}</span></button>${dlManyButton(ts.map(t => t.id))}
       ${HB.print === "full" ? `<button class="btn line" data-act="printpl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.print}Print</button>` : ""}
       ${own ? `<button class="btn line" data-act="renamepl" data-id="${pl.id}">Rename</button><button class="btn line" data-act="delpl" data-id="${pl.id}">Delete</button>`
             : `<button class="btn line" data-act="copypl" data-id="${pl.id}">${I.plus}Save a copy</button>`}</div>
@@ -4637,6 +4678,8 @@ document.addEventListener("click", e => {
     case "playlist": go(`pl-${id}`); break;
     case "playvol": { const ids = TRACKS.filter(t => t.vol.book === id).map(t => t.id); playQueue(ids, +b.dataset.start || 0, VOLS.find(v => v.book === id).title); break; }
     case "savevol": { const v = VOLS.find(x => x.book === id); state.mine.unshift({ id: "u" + Date.now().toString(36), name: v.title, tracks: TRACKS.filter(t => t.vol === v).map(t => t.id), created: Date.now() }); save.mine(); toast(`Saved “${v.title}” to your playlists`); break; }
+    case "homechip": state.prefs.homeChip = b.dataset.v; save.prefs(); vHome(); window.scrollTo(0, 0); break;
+    case "pinpl": togglePin(id); b.classList.toggle("on", isPinned(id)); b.setAttribute("aria-pressed", isPinned(id)); b.lastChild.textContent = isPinned(id) ? "Pinned" : "Pin"; break;
     case "playrecs": playQueue(recommend(10).map(r => r.t.id), 0, "Recommended for you"); break;
     case "playpl": { const pl = findPlaylist(id); playQueue(pl.tracks, 0, pl.name); break; }
     case "shufflepl": { const pl = findPlaylist(id); const ids = [...pl.tracks]; for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } playQueue(ids, 0, pl.name); break; }

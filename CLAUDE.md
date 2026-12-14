@@ -104,7 +104,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     (es, pt, fr; English otherwise) and shows a different saying on each open. It must end "sayings: 34/34".
   - `python3 test_daily.py`: the Daily Pearl schedule against the catalogue, the Home card and `#daily`, and finding
     next year's bookmark by itself (a stand-in PDF from `make_test_bookmark.py`, served through a fake proxy). It must
-    end "daily pearl: 26/26".
+    end "daily pearl: 29/29".
   - `node test_cite_links.js`: citation links (the grammar plus Pearls' layer, offline). It must end "cite links: 105/105". After the grammar, `fixHits()` corrects short ranges, the Kitzur, Even HaEzer past siman 178 and “ad loc.” chains, and leaves unlinked any number Sefaria has no text for (`BOUNDS`, from Sefaria's own shapes; refresh with `node tools/make_cite_bounds.mjs`). “ibid.” / ibíd. / ídem / там же links to the nearest citation before it in the same footnote or paragraph (`ibids()` in `pearls-cite-links.js`), only when that is unambiguous, plus the ones `www/ibid-map.js` carries (read ahead of time by `tools/ibid_resolve.js`, which searches Sefaria; the rest are in `docs/ibid-review.md`); Hebrew שם stays with the Hebrew grammar. Hebrew footnotes and paragraphs of the nine official-English volumes sit in `src/yhb-notes/` (`tools/ph_notes_he.py`, run where ph.yhb.org.il is reachable); `tools/ibid_resolve.js` scores ibid. readings against them, and `tools/ibid_map.js` carries English decisions to es/pt/fr by aligning each section's ibid. tokens (longest common subsequence). `node tools/cite_audit.js` counts linked and missed citations across every chapter (`docs/citation-audit-hebrew.md`).
   - `python3 test_cite_offline.py`: a citation text opened once online opens offline afterwards (kept in IndexedDB
     `pearls-cite`). It must end "cite offline: 3/3".
@@ -164,7 +164,11 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
 - `.tint` is a block in the book's own colour (`style=coverStyle(v)`): the Home poster, the Daily Pearl card, the
   compact mini player, the chapter band and the Now Playing stage. Skins re-colour it with the same
   `:is(.cover,.art,.tint,.plart>i)` rules; text on it is `--on-tint` (dark where `c1` is light, e.g. nacre's alt).
-- Home: a poster (the calendar's next festival, else the top recommendation), "Jump back in" tiles, then the shelves.
+- Home (3.0, like a music app): filter chips at the top (All, Read, Listen, Playlists, plus Guides when the guides are on;
+  `prefs.homeChip`). All is short: the saying, a slim poster, "Jump back in", a Today shelf of square cards (Daily Pearl,
+  Pearls FM, Print for Shabbat, the daily plan), the calendar, Made for you and the books. The Daily Pearl card, the quiz
+  (study edition) and the recommendations sit under Read; Pearls FM and the playlist shelves under Listen. Playlists have
+  Pin (`prefs.pins`), shown first in "Jump back in" and in Library.
 - Default playlists (`bookPls()`, `topicPls()` in app.js): one per book ("The whole book") and one per topic in
   `TOPIC_LABEL` with 3+ chapters that carry the tag themselves (not only through their book), across books. Built from
   the catalogue on each render, so they never go stale. Home shows "Playlists by topic"; Playlists shows By topic and By book.
