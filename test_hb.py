@@ -116,6 +116,13 @@ with sync_playwright() as p:
     check(not doc, "a whole chapter is not printed", doc)
     sh = pg.evaluate("PEARLS.shabbatSpec()")
     check(all(sh["secs"].get(i) for i in sh["ids"]), "the Shabbat printout holds sections, never whole chapters", sh)
+    pg.evaluate("localStorage.setItem('pearls.printLog', JSON.stringify([{at: Date.now() - 86400000, n: 11}]))")
+    check(pg.evaluate("PEARLS.printSpecs('ch', '01-03', 2).length") == 1, "11 of 12 sections used this week: one section left to print")
+    pg.evaluate("localStorage.setItem('pearls.printLog', JSON.stringify([{at: Date.now() - 86400000, n: 12}]))")
+    check(pg.evaluate("PEARLS.printSpecs('ch', '01-03', 2).length") == 0, "12 sections used this week: nothing more to print")
+    pg.evaluate("localStorage.setItem('pearls.printLog', JSON.stringify([{at: Date.now() - 8 * 86400000, n: 12}]))")
+    check(pg.evaluate("PEARLS.printSpecs('ch', '01-03', 2).length") == 3, "a week later printing opens again")
+    pg.evaluate("localStorage.removeItem('pearls.printLog')")
 
     # 3: downloads are off by default (Curió, 14 Dec); "one" keeps one chapter at a time
     pg = page(native=True)
