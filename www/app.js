@@ -322,8 +322,9 @@ function applySkin() {
   if (sk.id === "classic") delete document.body.dataset.skin; else document.body.dataset.skin = sk.id;
   if (alt) document.body.dataset.alt = light ? "light" : "dark"; else delete document.body.dataset.alt;
   document.body.classList.toggle("light", light);
-  const tb = document.getElementById("themeBtn");   // the header's one-tap light/dark switch shows what a tap will give
-  if (tb) { tb.dataset.to = light ? "dark" : "light"; tb.setAttribute("aria-label", light ? "Switch to dark" : "Switch to light"); tb.setAttribute("aria-pressed", String(!light)); }
+  const tb = document.getElementById("themeBtn");   // the header switch shows the setting now in force; a tap moves light, dark, match this device
+  if (tb) { const cur = state.prefs.mode === "auto" ? "auto" : (light ? "light" : "dark"); tb.dataset.cur = cur;
+    tb.setAttribute("aria-label", { light: "Appearance: light. Tap for dark", dark: "Appearance: dark. Tap to match this " + SHELL_WORD, auto: "Appearance: matches this " + SHELL_WORD + ". Tap for light" }[cur]); }
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.body).getPropertyValue("--ink").trim() || (alt ? sk.alt : sk.bg);
   const bar = (m && /^#[0-9a-f]{6}$/i.test(m.content)) ? m.content : (alt ? sk.alt : sk.bg);   // Android: status and navigation bars follow the skin
   if (window.PearlsNative && window.PearlsNative.setBars) try { window.PearlsNative.setBars(bar, light); } catch {}
@@ -4768,7 +4769,7 @@ document.addEventListener("click", e => {
     case "spelling": settingsDialog(); break;
     case "setread": setLang(b.dataset.v); break;
     case "langpop": flagsOpen(); break;
-    case "theme": state.prefs.mode = document.body.classList.contains("light") ? "dark" : "light"; save.prefs(); applyPrefs(); break;
+    case "theme": state.prefs.mode = ({ light: "dark", dark: "auto", auto: "light" })[$("#themeBtn").dataset.cur] || "light"; save.prefs(); applyPrefs(); break;
     case "flagpick": setLang(b.dataset.v); langBtnSync(true); flagsClose(); { const lb = document.getElementById("langBtn"); if (lb) lb.focus({ preventScroll: true }); } break;
     case "flagset": flagsClose(true); settingsDialog(); break;
     case "iltog": ilToggle(b.dataset.k); break;
