@@ -1015,34 +1015,6 @@ a.btn,a.btn:hover{text-decoration:none}
 .il-note{direction:ltr;text-align:left;font-family:var(--f-body);font-size:13px;margin:0 0 .6em;opacity:.9}
 .ilrow .seg button{flex:1}
 
-/* Home: the secondary shelves fold into one "More ways to learn" (remembers whether it was open). Its row is a teaser:
-   a fan of what is inside that opens out when pointed at, and a round button that turns when it opens. */
-.homefold{border-radius:20px;background:var(--ink-2);border:1px solid var(--line)}
-.homefold>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr 40px;column-gap:14px;align-items:center;padding:14px 14px 14px 16px;min-height:44px;border-radius:20px}
-.homefold>summary::-webkit-details-marker{display:none}
-.homefold>summary:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
-.hf-tx{display:flex;flex-direction:column;min-width:0}
-.homefold .hf-t{font-family:var(--f-display);font-size:19px;line-height:1.15;font-weight:var(--dw);letter-spacing:var(--dls)}
-.homefold .hf-s{font-size:13.5px;line-height:1.35;color:var(--mist);margin-top:3px}
-.hf-go{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--ink);transition:transform .25s ease}
-.homefold[open] .hf-go{transform:rotate(180deg)}
-.hf-peek{position:relative;width:78px;height:52px;flex:none}
-.hf-card{position:absolute;left:0;top:4px;width:44px;height:44px;border-radius:12px;overflow:hidden;border:2px solid var(--ink-2);
-  transform:translateX(calc(var(--k) * 12px)) rotate(calc((var(--k) - 1.5) * 7deg));transform-origin:50% 100%;z-index:calc(4 - var(--k));transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
-.hf-card .art{width:100%;height:100%;border-radius:0}
-.hf-fm{display:grid;place-items:center;align-content:center;gap:0;background:var(--gold);color:var(--ink)}
-.hf-fm b{font-size:11px;line-height:1;letter-spacing:.08em}
-.homefold>summary:hover .hf-card,.homefold>summary:focus-visible .hf-card{transform:translateX(calc(var(--k) * 15px)) translateY(-3px) rotate(calc((var(--k) - 1.5) * 12deg))}
-.homefold[open] .hf-card{transform:translateX(calc(var(--k) * 6px)) rotate(0deg)}
-.homefold .hf-in{padding:6px 14px 20px;animation:none}
-@media (prefers-reduced-motion:no-preference){
-  .hf-peek .hf-card{animation:hf-nudge 6s ease-in-out calc(3s + var(--k) * 90ms) infinite}
-  .homefold[open] .hf-peek .hf-card,.homefold>summary:hover .hf-card{animation:none}
-}
-@keyframes hf-nudge{0%,88%,100%{translate:0 0}92%{translate:0 -4px}96%{translate:0 0}}
-@media (prefers-reduced-motion:reduce){.hf-go,.hf-card{transition:none}}
-@media (max-width:380px){.hf-peek{width:70px}.hf-card{width:42px;height:42px}}
-
 /* Home's language: a globe in the header that lets the flags out underneath it */
 .top .langtop{width:auto;min-width:40px;padding:0 11px 0 9px;border-radius:20px;display:flex;align-items:center;gap:5px;font-size:13px;letter-spacing:.02em}
 .top .langtop[hidden],.top .act[hidden]{display:none}
