@@ -32,6 +32,7 @@ with sync_playwright() as p:
 
     pg = page()
     onboard(pg)
+    pg.click('[data-act="homechip"][data-v="guides"]'); pg.wait_for_timeout(200)   # Home's Guides chip
     tiles = pg.eval_on_selector_all(".gtile", "l=>l.map(a=>a.getAttribute('href'))")
     shab = ["#guide-shabbat-candles", "#guide-shabbat-kiddush", "#guide-shabbat-meal", "#guide-shabbat-havdala", "#guide-shabbat-melakhot"]
     check(all(h in tiles for h in shab) and "#light" in tiles and any(h.startswith("#guide-") and not h.startswith("#guide-shabbat") for h in tiles),
