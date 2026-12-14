@@ -70,7 +70,7 @@ def main():
     bundled = {f for f, _ in faces}
     # 1. every font stack starts with a bundled face
     used = set()
-    for name in ("app.css", "skins.css", "modes.css", "print.css"):
+    for name in ("app.css", "skins.css", "modes.css", "study.css", "print.css"):
         src = open(os.path.join(WWW, name)).read()
         for stack in re.findall(r"(?:--f-[a-z]+|font-family)\s*:\s*([^;}]+)", src):
             first = stack.split(",")[0].strip().strip("\"'")

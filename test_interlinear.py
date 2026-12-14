@@ -59,7 +59,7 @@ try:
     pg = page("study")
     pg.goto(url + "#home"); pg.wait_for_timeout(400)
     check("study site: Home explains word by word and what is AI", "word by word" in pg.inner_text("body").lower() and "ai translation" in pg.inner_text("body").lower())
-    pg.click('[data-act="homechip"][data-v="read"]'); pg.wait_for_timeout(200)   # the Quiz card is under Home's Read chip
+    pg.evaluate("document.querySelector('.moremod') && (document.querySelector('.moremod').open = true)"); pg.wait_for_timeout(200)   # the study Home keeps the quiz in its More fold
     check("study site: the quiz is there", "quiz" in pg.inner_text("body").lower())
     pg.goto(url + "#ch-21-01"); pg.wait_for_timeout(700)
     sheet(pg)

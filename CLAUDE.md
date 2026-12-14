@@ -49,6 +49,11 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     (`.github/workflows/word-by-word.yml`, repository secret `ANTHROPIC_API_KEY`; put the command in `work/il/run.txt`).
     `functions/api/gloss.js` fills a missing section on demand when the pearls-study project has `ANTHROPIC_API_KEY`.
   - The quiz is on in the second site only (`FEATURES.quiz`); the main site keeps it off until Har Bracha agree. Test: `python3 test_interlinear.py`, which must end "interlinear: 16/16".
+  - **Its own look** (`www/study.css`, `docs/study-design.md`): on the study edition `<html data-edition="study">` is set
+    and the **Study** skin (direction G: midnight chrome, one tekhelet accent, each book's colour on the poster and chapter
+    head, the text on a paper sheet via `--sheet*`; Newsreader and Inter) is the default, with a light counterpart; every rule is scoped to `html[data-edition="study"]` or the Study skin, so the main
+    site never sees it. Home is `studyHome()`: the essentials (no "Hey Pearl!" saying card, Curió 13 Dec), a live word-by-word sample and three steps (`studyHowTo()`), and the
+    rest inside one "More ways to learn" fold (`prefs.homeMore`). New study-only styling goes in `study.css`.
 - **Sync is off (13 Dec 2026).** Curió removed it until readers can sync without sharing anything personal.
   `FEATURES.sync` (default `false`) in `www/app.js` hides Settings → Sync and makes `SYNC` null, so nothing is sent; the
   server's sync API (`/api/sync|link|claim|devices`) answers 410 unless the Pages variable `SYNC_ON` is set, which also
