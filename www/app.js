@@ -2212,7 +2212,7 @@ function radioCard() {
         ${nx ? `<span class="note fm-next">Next: ${esc(R(nx.title))}</span>` : ""}</div>
       ${state.prefs.spectrum ? `<button class="spec-tap" data-act="spectrum" aria-pressed="true" aria-label="Hide the sound"><canvas class="spec fm-spec" aria-hidden="true"></canvas></button>` : ""}
       <div class="row fm-btns"><button class="fm-play" data-act="toggle" aria-label="${playing ? "Pause" : "Play"}">${playing ? I.pause : I.play}</button>
-        <button class="btn line" data-act="next">${I.next}Skip</button><button class="btn line" data-act="np">Now playing</button></div>`;
+        <button class="btn line" data-act="next">${I.next}Skip</button><button class="btn line" data-act="np">Now playing</button>${P.lang === "tts" ? `<button class="btn line" data-act="voice">Voice</button>` : ""}</div>`;
   } else {
     const ids = radioIds().slice(0, 3).map(i => BYID[i]).filter(Boolean);
     body = `<p class="note" style="margin:0">One tap and listen: today's Daily Pearl first, then the book carries on, chapter after chapter.</p>
@@ -3471,7 +3471,7 @@ function engineList() {
   if (V && !DESKTOP) { const wo = V.wifiOnly(); out += `<button class="opt" data-vwifi aria-pressed="${wo}"><span style="flex:1"><b>Download voices on Wi-Fi only</b></span><span class="switch ${wo ? "on" : ""}" aria-hidden="true"></span></button>`; }
   return out;
 }
-function refreshEngines() { document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
+function refreshEngines() { document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
 function voiceStatus() { const V = VX(); if (V) V.status().then(x => { VSTAT = x; refreshEngines(); }).catch(() => {}); checkVoices().then(refreshEngines); }
 function reloadVoice() { if (audio.speaking && cur()) load(!audio.paused); }
 function setEngine(id) { state.prefs.voiceEngine = id; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); }
@@ -3586,6 +3586,52 @@ function wireVoiceField(s) {
   };
 }
 function refreshVoiceUI() { document.querySelectorAll("[data-voices]").forEach(n => { n.innerHTML = voiceList(); }); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
+/* Quick voice: one small sheet from the player bar, Now Playing and Pearls FM. It says which voice suits this device and why,
+   and switches in one tap (or downloads first). Everything else (every speaker, every Piper voice) stays in "All voices". */
+function voiceAdvice() {
+  const V = VX(), r = rtfs().natural, nat = n => `${n.toFixed(1)}× real time`;
+  if (!V) return { rec: "device", why: `Your ${DEVICE}'s own voice is the one available here.` };
+  if (r >= 1) return { rec: "natural", why: `Natural ran at ${nat(r)} on this ${DEVICE}, fast enough to read without pauses.` };
+  if (r > 0) return { rec: "piper", why: `Natural ran too slowly on this ${DEVICE} (${nat(r)}), so Light will read without pauses.` };
+  if (NK.on() || ["iPad", "Mac", "PC"].includes(DEVICE)) return { rec: "natural", why: `A ${DEVICE} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
+  return { rec: "piper", why: `On a ${DEVICE}, Natural can pause between sentences; Light keeps up. You can still try Natural: Pearls measures its speed the first time it reads.` };
+}
+function quickVoiceBody() {
+  const V = VX(), e = engineChoice(), adv = voiceAdvice(), st = VSTAT || {};
+  const sizeOf = id => id === "natural" ? (NK.on() ? NK.SIZE_MB : V.SIZE_MB) : (PIPER_VOICES[piperChoice()] || {}).mb || 63;
+  const info = {
+    natural: ["Natural (Kokoro)", "The most natural voice. Made on this " + DEVICE + "; nothing is sent anywhere."],
+    piper: ["Light (Piper)", "Plainer and lighter, and keeps up on any phone."],
+    device: [`This ${DEVICE}'s voice`, "Nothing to download. How it sounds depends on the voices installed."]
+  };
+  const ids = (V ? ["natural", "piper"] : []).concat(canSpeak() || AV.on() ? ["device"] : []);
+  const row = id => {
+    const have = id === "device" || engineHas(id), on = e === id && (id === "device" || have), isRec = adv.rec === id;
+    const dl = DLP[id === "piper" ? "p:" + piperChoice() : id], act = dl ? `<span class="note">Downloading… ${mb(dl.loaded)}</span>`
+      : have ? `<button class="iconbtn" data-qtry="${id}" aria-label="Hear ${esc(info[id][0])}">${I.play}</button>`
+      : `<button class="btn gold" data-qdl="${id}">Download · ${Math.round(sizeOf(id))} MB</button>`;
+    return `<div class="voicerow"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>`;
+  };
+  const speakers = e === "natural" && engineHas("natural") ? `<div class="qspeakers">${Object.entries(KOKORO_VOICES).filter(([k]) => kokoroHas(k)).map(([k, n]) => `<button class="pill ${kokoroChoice() === k ? "on" : ""}" data-qk="${k}">${esc(n.split(" · ")[0])}</button>`).join("")}</div>` : "";
+  return `<p class="note" style="margin-top:0">Reading now: <b>${esc(currentVoiceLabel())}</b></p>
+    <p class="note qadvice">${esc(adv.why)}</p>${ids.map(row).join("")}${speakers}
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px"><button class="linkbtn" data-qall>All voices and speakers</button><button class="btn gold" data-x>Done</button></div>`;
+}
+function quickVoice() {
+  dialog(`<h3>Voice</h3><div data-qvoice>${quickVoiceBody()}</div>`, (s, close) => {
+    voiceStatus();
+    $("[data-x]", s).onclick = close;
+    s.addEventListener("click", async ev => {
+      const g = x => ev.target.closest(x); let b;
+      if (g("[data-x]")) return close();
+      if (g("[data-qall]")) { close(); voiceDialog(); return; }
+      if ((b = g("[data-qtry]"))) { const id = b.dataset.qtry; if (id === "natural") tryNeural(kokoroChoice()); else if (id === "piper") tryNeural("piper:" + piperChoice()); else if (AV.on()) tryVoice(appleChoice()); else { const v = pickVoice(); if (v) tryVoice(v.voiceURI); } return; }
+      if ((b = g("[data-qk]"))) { state.prefs.kokoroVoice = b.dataset.qk; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); tryNeural(b.dataset.qk); setLang(langPref()); reloadVoice(); return; }
+      if ((b = g("[data-qdl]"))) { const id = b.dataset.qdl; if (id === "piper") await downloadOne("p", piperChoice()); else { await downloadVoice(id); if (engineHas(id)) setEngine(id); } refreshEngines(); return; }
+      if ((b = g("[data-qeng]"))) { const id = b.dataset.qeng; if (id !== "device" && !engineHas(id)) { toast(`Download ${ENGINE_NAME[id]} first`); return; } if (id !== engineChoice()) setEngine(id); }
+    });
+  });
+}
 function voiceDialog() {
   dialog(`<h3>AI voice</h3><p class="note">Chapters with no English recording are read aloud by an AI voice. Pick one; ▶ plays a sample.</p>${voiceField()}
     <div style="display:flex;justify-content:flex-end"><button class="btn gold" data-x>Done</button></div>`, (s, close) => { wireVoiceField(s); $("[data-x]", s).onclick = close; });
@@ -4524,6 +4570,7 @@ function syncNP(full) {
         <div class="np-tools"><button class="pill ${pm[0] !== "next" ? "on" : ""}" data-act="playmode">${I[pm[3]] || I.order}${pm[1]}</button>
           <button class="pill ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}">${I.wave || ""}Spectrum</button>
           <button class="pill" data-act="speed" id="speedPill">${state.speed}×</button>
+          ${P.lang === "tts" ? `<button class="pill" data-act="voice">Voice</button>` : ""}
           <button class="pill ${P.sleepAt || P.sleepEnd ? "on" : ""}" data-act="sleep" id="sleepPill">${I.moon}${P.sleepEnd ? "End of chapter" : P.sleepAt ? "Sleep" : "Sleep timer"}</button>
           <button class="pill" data-act="addto" data-id="${t.id}">${I.plus}Playlist</button>
           <button class="pill ${liked ? "on" : ""}" data-act="like" data-id="${t.id}">${liked ? I.heartOn : I.heart}Favorite</button>
@@ -4807,7 +4854,7 @@ document.addEventListener("click", e => {
     case "ilopen": state.prefs.ilTr = state.prefs.ilGl = true; save.prefs(); location.hash = `#ch-${id}`; break;
     case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
-    case "voice": voiceDialog(); break;
+    case "voice": quickVoice(); break;
     case "playsec": { const t = BYID[id]; const ids = TRACKS.filter(x => x.vol === t.vol).map(x => x.id); playQueue(ids, ids.indexOf(id), t.vol.title, +b.dataset.sec - 1); break; }
     case "readlang": { const order = ["en", "he", "both", "side"]; state.prefs.read = order[(order.indexOf(state.prefs.read || "en") + 1) % order.length]; save.prefs();
       b.textContent = "Read · " + READ_LABEL[state.prefs.read]; const r = $("#reader"); if (r && BYID[id || (location.hash.match(/ch-(\d\d-\d\d)/) || [])[1]]) applyReadLang(BYID[id || location.hash.match(/ch-(\d\d-\d\d)/)[1]], r);
@@ -5031,5 +5078,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard, quickVoice, voiceAdvice };   // handy for debugging
 })();
