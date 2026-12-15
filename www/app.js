@@ -1146,7 +1146,9 @@ async function voiceLex(name) {   // the same lexicon voice.js uses, so its piec
    section is short, every later piece is whole sentences, and a sentence is broken (at a comma) only past 400 letters. */
 function speechPieces(text, first, max = 400) {
   const out = []; let cur = "";
-  const lim = () => first && !out.length ? 120 : max;
+  /* short first, then growing (120, then 200, then the full size): the first sound comes quickly and each later piece
+     has the earlier ones' playing time to be made in, so a buffer builds up. Streaming voice services ramp the same way. */
+  const lim = () => first && out.length < 2 ? Math.min(max, [120, 200][out.length]) : max;
   for (let s of text.split(/(?<=[.!?…;:])\s+(?=["“‘'A-Z0-9(])/)) {
     if (cur && cur.length + s.length + 1 > lim()) { out.push(cur); cur = ""; }
     while (s.length > lim()) {
