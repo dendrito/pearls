@@ -993,7 +993,14 @@ const FREEZE_MS = 1200, GPU_REST_MS = 250;
    very slightly less polished) takes about a quarter of that and runs on the processor, out of the screen's way. It is
    the website's default; Settings → Voice → Model brings back the full one. The app's own Kokoro (NK) is unaffected. */
 const KOKORO_Q8_MB = 92;
-const kokoroModel = () => state.prefs.kokoroModel === "full" ? "full" : "compact";
+/* but on a website the processor gets ONE core (several only on a cross-origin-isolated page), and there the compact
+   model was measured on a Mac at about 77 seconds for one six-second sentence: far too slow to read with (Curió,
+   15 Dec 2026, "each sentence is taking too long"). So a computer with a working graphics chip starts on the full model,
+   which runs there; phones and tablets, and a computer whose graphics chip froze it (KGPU_KEY), start on compact.
+   A choice made in Settings always wins. */
+const gpuComputer = () => !!navigator.gpu && !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)
+  && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)) && !localStorage.getItem(KGPU_KEY);
+const kokoroModel = () => state.prefs.kokoroModel === "full" || state.prefs.kokoroModel === "compact" ? state.prefs.kokoroModel : gpuComputer() ? "full" : "compact";
 /* what downloading Natural costs here: the Apple app's native model, else the website's chosen model (compact: its own
    8-bit file plus the runtime, a voice and the phonemizer; full: Estante's measured size). Every button that offers it says this. */
 const naturalMb = () => NK.on() ? NK.SIZE_MB : kokoroModel() === "compact" ? KOKORO_Q8_MB + 25 : (VX() ? VX().SIZE_MB : 370);
@@ -3630,7 +3637,13 @@ function kokoroModelRow() {
   return `<div class="note sublabel">Model: ${m === "compact" ? "Compact" : "Full"} is in use</div><div class="qspeakers">`
     + `<button class="pill ${m === "compact" ? "on" : ""}" data-kmodel="compact" aria-pressed="${m === "compact"}">Compact · less memory · ${KOKORO_Q8_MB + 25} MB${here(Q8HAVE)}</button>`
     + `<button class="pill ${m === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${m === "full"}">Full · a little richer · ${VX() ? VX().SIZE_MB : 370} MB${here(full)}</button></div>`
-    + `<div class="note">Two versions of the same Natural voice. Compact is the default: it sounds almost the same and needs a quarter of the memory, so it doesn't freeze a busy ${DEVICE}. Each size is the whole download, voice engine included.</div>`;
+    + `<div class="note">Two versions of the same Natural voice; each size is the whole download, voice engine included. ${modelTradeoff()}</div>`;
+}
+/* the trade-off between the two Kokoro models, said where the choice is made (Curió, 15 Dec 2026) */
+function modelTradeoff() {
+  return gpuComputer()
+    ? `<b>Full</b> is the faster choice here: it runs on this ${DEVICE}'s graphics chip and reads without gaps, but takes about 1 GB of memory while it reads. <b>Compact</b> needs a quarter of the memory, but a website can only run it on one processor core, so here it may pause before each sentence.`
+    : `<b>Compact</b> needs a quarter of the memory and sounds almost the same, so it suits this ${DEVICE}. <b>Full</b> is a little richer but takes about 1 GB of memory while it reads, which can slow or freeze a ${DEVICE} that is already busy.`;
 }
 function engineList() {
   const V = VX(), e = engineChoice(), st = VSTAT || {};
@@ -3868,7 +3881,7 @@ function quickVoiceBody() {
   /* Compact or Full, right under Natural, so the smaller download is offered here too, not only in Settings */
   const models = V && !NK.on() && ids.includes("natural") ? `<div class="qspeakers qmodel" role="group" aria-label="Natural voice model">`
     + `<button class="pill ${kokoroModel() === "compact" ? "on" : ""}" data-kmodel="compact" aria-pressed="${kokoroModel() === "compact"}">Compact · ${KOKORO_Q8_MB + 25} MB · less memory${Q8HAVE ? ` · on this ${DEVICE}` : ""}</button>`
-    + `<button class="pill ${kokoroModel() === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${kokoroModel() === "full"}">Full · ${V.SIZE_MB} MB · a little richer${fullKokoroHas() ? ` · on this ${DEVICE}` : ""}</button></div>` : "";
+    + `<button class="pill ${kokoroModel() === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${kokoroModel() === "full"}">Full · ${V.SIZE_MB} MB · a little richer${fullKokoroHas() ? ` · on this ${DEVICE}` : ""}</button></div><p class="note qmodelnote">${modelTradeoff()}</p>` : "";
   const speakers = e === "natural" && engineHas("natural") ? `<div class="qspeakers">${Object.entries(KOKORO_VOICES).filter(([k]) => kokoroHas(k)).map(([k, n]) => `<button class="pill ${kokoroChoice() === k ? "on" : ""}" data-qk="${k}">${esc(n.split(" · ")[0])}</button>`).join("")}</div>` : "";
   return `<p class="note" style="margin-top:0">Reading now: <b>${esc(currentVoiceLabel())}</b></p>
     <p class="note qadvice">${esc(adv.why)}</p>${ids.map(id => row(id) + (id === "natural" ? models : "")).join("")}${speakers}

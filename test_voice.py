@@ -147,9 +147,13 @@ with sync_playwright() as p:
     pg = cg.new_page(); pg.route("https://**", lambda r: r.abort()); errsg = []; pg.on("pageerror", lambda e: errsg.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(600); E = lambda js: pg.evaluate(js)
     E("localStorage.removeItem('pearls.kokoroNoGpu'); localStorage.removeItem('pearls.kokoroRun')")
-    # the website's default is the compact model, on the processor (a quarter of the memory)
+    # on a computer with a graphics chip the website's default is the full model, on the chip: the compact one runs on
+    # one processor core in a browser, measured far slower than speech on a Mac
     E("window.Voice.mayDownload = () => ({ ok: true }); PEARLS.NE.load('natural')"); pg.wait_for_timeout(300)
-    check("the natural voice loads the compact model on the processor by default", E("__boots[0] === 'wasm' && PEARLS.NE.how === 'processor'"), E("[__boots, PEARLS.NE.how]"))
+    check("a computer with a graphics chip loads the full model on the chip by default", E("__boots[0] === 'webgpu' && PEARLS.NE.how === 'graphics chip'"), E("[__boots, PEARLS.NE.how]"))
+    E("PEARLS.NE.stop(); window.__boots = []; PEARLS.state.prefs.kokoroModel = 'compact'")
+    E("PEARLS.NE.load('natural')"); pg.wait_for_timeout(300)
+    check("choosing Compact loads it on the processor", E("__boots[0] === 'wasm' && PEARLS.NE.how === 'processor'"), E("[__boots, PEARLS.NE.how]"))
     E("PEARLS.NE.stop(); window.__boots = []; PEARLS.state.prefs.kokoroModel = 'full'")
     E("PEARLS.NE.load('natural')"); pg.wait_for_timeout(200)
     E("PEARLS.NE.say('natural', 'Shabbat is a day of rest.', 'bm_george')"); pg.wait_for_timeout(300)
@@ -199,7 +203,7 @@ with sync_playwright() as p:
         a = pg.evaluate("(() => { try { localStorage.removeItem('pearls.voiceRtf'); } catch {} return PEARLS.voiceAdvice(); })()")
         check(f"website on {k}: recommends {want}, naming the device", a["rec"] == want and (("Mac" in a["why"] and "phone" not in a["why"]) if k == "mac" else "Android phone" in a["why"]), a)
         if k == "mac":
-            pg.evaluate("PEARLS.state.prefs.voiceEngine = 'natural'; delete PEARLS.state.prefs.kokoroModel")
+            pg.evaluate("PEARLS.state.prefs.voiceEngine = 'natural'; PEARLS.state.prefs.kokoroModel = 'compact'")
             pg.evaluate("(() => { const b = document.createElement('button'); b.dataset.act = 'voice'; document.querySelector('.view').appendChild(b); b.click(); })()"); pg.wait_for_timeout(300)
             qt = pg.evaluate("(document.querySelector('[data-qvoice]') || {}).textContent || ''")
             check("the quick Voice dialog offers Compact and Full under Natural, and its download button gives the compact size", "Compact · 117 MB" in qt and "Full · 370 MB" in qt and "Download · 117 MB" in qt and "370 MB" not in qt.split("Full")[0], qt[:400])
