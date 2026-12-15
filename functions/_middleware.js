@@ -26,6 +26,11 @@ export async function onRequest({ request, env, next }) {
     return new Response(JSON.stringify({ error: "Sync is switched off for now." }), { status: 410, headers: {
       "content-type": "application/json", "access-control-allow-origin": "*", "X-Robots-Tag": "noindex, nofollow" } });
   }
+  // Search engines are asked to stay out as well (robots.txt), until SITE_INDEX is set.
+  if (path === "/robots.txt" && !env.SITE_INDEX) {
+    return new Response("User-agent: *\nDisallow: /\n", { headers: {
+      "content-type": "text/plain; charset=utf-8", "cache-control": "no-cache", "X-Robots-Tag": "noindex, nofollow" } });
+  }
   if (env.SITE_PUBLIC) {
     // Open to everyone. Search engines stay out until the plain variable SITE_INDEX is set too, so opening the site and
     // letting it be found are two separate decisions.
