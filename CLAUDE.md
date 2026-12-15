@@ -290,7 +290,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     Estante's `english()` plus Pearls' Hebrew rule, so the ḥ stays) and plays the WAV the app returns. `NK` in app.js is
     the client; the page uses it when `PearlsNative.info().kokoro` is true. Piper stays in the web worker.
   - Test: `python3 test_voice.py` (a stand-in for voice.js, since its models come from the network). It must end
-    "voice: 38/38".
+    "voice: 40/40".
   - **The device's own voices in the Apple app** come from the app (`apple/Pearls/AppleVoice.swift`): WKWebView's
     speechSynthesis lists only compact voices, so the app lists the English ones (`AVSpeechSynthesisVoice`, Premium and
     Enhanced labelled, best and male first) and renders each piece to a WAV (`AVSpeechSynthesizer.write`) at
