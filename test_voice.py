@@ -62,6 +62,9 @@ with sync_playwright() as p:
     pg.goto(url); pg.wait_for_timeout(600)
     E = lambda js: pg.evaluate(js)
     check("voice.js loads (Voice.player, pieces, prepare)", E("!!(window.Voice && Voice.player && Voice.pieces && Voice.prepare)"))
+    # a piece nobody wants any more is dropped when its turn comes: never made, and no model loaded for it
+    E("window.__cx = null; PEARLS.NE.say('natural', 'Shabbat.', 'bm_george', 1, () => false).then(() => __cx = 'made', e => __cx = e.message)"); pg.wait_for_timeout(200)
+    check("a cancelled piece is not made (and loads no model)", E("__cx") == "cancelled" and not E("PEARLS.NE.loaded"), E("__cx"))
     tid = E("PEARLS.TRACKS.find(t => PEARLS.listenLang(t) === 'tts' && (t.sections || 1) > 1).id")
     check("a chapter read by the AI voice exists", bool(tid), tid)
     E(STUB); E("PEARLS.state.prefs.voiceEngine = 'natural'; PEARLS.state.prefs.kokoroVoice = 'bm_george'; PEARLS.state.prefs.follow = 'sentence'")
@@ -116,6 +119,8 @@ with sync_playwright() as p:
     check("after download: Remove and the four Kokoro voices", E("!!document.querySelector('[data-rmask=natural]')") and E("document.querySelectorAll('[data-kvoice]').length") == 4)
     pg.evaluate("document.querySelector('[data-kvoice=af_heart]').click()"); pg.wait_for_timeout(200)
     check("choosing a Kokoro voice is saved", E("PEARLS.state.prefs.kokoroVoice") == "af_heart")
+    E("window.__calls = []"); pg.evaluate("(() => { const b = document.querySelector('[data-ktry]'); if (b) { b.click(); b.click(); } })()"); pg.wait_for_timeout(300)
+    check("one tap's sample is made once, even if the tap arrives twice", E("__calls.filter(c => /Shabbat is a day of rest/.test(c.text)).length") == 1, E("__calls.map(c => c.text.slice(0, 30))"))
     pg.evaluate("document.querySelector('[data-rmask=natural]').click()"); pg.wait_for_timeout(100)   # Remove asks first (two taps)
     pg.evaluate("document.querySelector('[data-vrm=natural]').click()"); pg.wait_for_timeout(400)
     check("Remove takes it off and the device voice reads meanwhile", E("!!document.querySelector('[data-vdl=natural]')") and E("PEARLS.listenLang(PEARLS.BYID['%s'])" % tid) == "tts")

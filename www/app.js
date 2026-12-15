@@ -943,9 +943,15 @@ const SILENT = URL.createObjectURL(wav(new Float32Array(2400), 24000));
 const RTF_KEY = "pearls.voiceRtf", KDEV_KEY = "pearls.kokoroRun";   // measured speed; how Kokoro last ran here
 const rtfs = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {}; } catch { return {}; } };
 const NE = (() => {
-  let w = null, kind = "", ready = null, pending = null, seq = 0, cb = null, q = Promise.resolve(), how = "", pvoice = "";
+  let w = null, kind = "", ready = null, pending = null, seq = 0, cb = null, q = Promise.resolve(), how = "", pvoice = "", busy = 0, idleT = 0;
   const wait = new Map();
-  function stop() { if (w) w.terminate(); w = null; kind = ""; ready = null; how = ""; for (const x of wait.values()) x.rej(new Error("stopped")); wait.clear(); }
+  function stop() { clearTimeout(idleT); if (w) w.terminate(); w = null; kind = ""; ready = null; how = ""; for (const x of wait.values()) x.rej(new Error("stopped")); wait.clear(); }
+  /* A loaded model holds a lot of memory (Kokoro: the 326 MB model plus what it works in, on the graphics chip or the
+     processor), and a Mac shares it with everything else open. Left loaded for good, it pressed the whole machine into
+     swap, which froze it and made the sound stutter and repeat. So a web worker that has made nothing for IDLE_MS is
+     closed; the next piece loads it again in a few seconds. The app's own Kokoro (NK) unloads itself the same way. */
+  const IDLE_MS = 180000;
+  function idle() { clearTimeout(idleT); if (!w || native(kind)) return; idleT = setTimeout(() => { if (busy || pending || !w) return; vlog(kind, "idle: closing it to free memory"); stop(); }, IDLE_MS); }
   function boot(k, msg) {
     stop(); kind = k;
     w = new Worker(k === "natural" ? "voice-worker.js" : "piper-worker.js", { type: "module" });
@@ -993,7 +999,7 @@ const NE = (() => {
     cb = onBytes || null;
     if (native(k)) { if (w) stop(); kind = k; ready = bootNative(net, onBytes); const mine = ready; ready.catch(() => { if (ready === mine) { ready = null; kind = ""; } }); return ready; }
     ready = k === "piper" ? boot("piper", { type: "load", voice: pv, net }).then(r => { how = "processor"; return r; }) : bootKokoro(net);
-    const mine = ready; ready.then(() => vlog(k, "loaded on the", how), e => { vlog(k, "did not load:", e.message); if (ready === mine) { ready = null; kind = ""; } });
+    const mine = ready; ready.then(() => { vlog(k, "loaded on the", how); idle(); }, e => { vlog(k, "did not load:", e.message); if (ready === mine) { ready = null; kind = ""; } });
     return ready;
   }
   const HEB_WORD = /[A-Za-zḤḥĥĤ'’]*(?:[ḥĥḤĤ]|[Kk]h)[A-Za-zḤḥĥĤ'’]*(?:-[A-Za-zḤḥĥĤ'’]+)*|[A-Za-z]+-[A-Za-zḤḥĥĤ'’]*(?:[ḥĥḤĤ]|kh)[A-Za-zḤḥĥĤ'’]*/g;
@@ -1007,10 +1013,18 @@ const NE = (() => {
     if (pos < text.length) out.push(await eng(text.slice(pos)));
     return out.map(x => x.trim()).filter(Boolean).join(" ").replace(/\s+([;:,.!?])/g, "$1");
   }
-  /* one piece at a time: the worker runs one model */
-  function say(k, text, voice, speed) {
+  /* one piece at a time: the worker runs one model. alive(), when given, is asked again when the piece's turn comes: a
+     piece nobody wants any more (another section opened, the speed changed, the reader stopped) is dropped there
+     instead of being made. Before, every skipped section left its pieces in the queue, and the voice went on making
+     them, at full power, long after they could be heard. */
+  function say(k, text, voice, speed, alive) {
     const sp = Math.min(2, Math.max(0.5, +speed || 1));   // made at this speed: stretching a made piece afterwards sounds robotic
     const run = async () => {
+      if (alive && !alive()) throw new Error("cancelled");
+      busy++; clearTimeout(idleT);
+      try { return await make(); } finally { busy--; idle(); }
+    };
+    const make = async () => {
       if (k === "device") {
         const a = await AV.say(text, voice || appleChoice(), sp);
         vlog("device voice made", a.dur.toFixed(1) + "s in", a.genS.toFixed(2) + "s,", a.blob.size, "bytes");
@@ -1028,7 +1042,7 @@ const NE = (() => {
       vlog(k, "made", a.dur.toFixed(1) + "s in", a.genS.toFixed(2) + "s,", a.blob.size, "bytes");
       a.speed = sp; return a;   // {blob: a WAV, dur: seconds, genS, speed}
     };
-    const p = q.then(run, run); q = p.catch(e => vlog(k, "could not say it:", e.message)); return p;
+    const p = q.then(run, run); q = p.catch(e => { if (e.message !== "cancelled") vlog(k, "could not say it:", e.message); }); return p;
   }
   return { load, say, stop, get kind() { return kind; }, get how() { return how; }, get loaded() { return !!ready; }, get voice() { return pvoice; } };
 })();
@@ -1045,9 +1059,9 @@ async function voiceLex(name) {   // the same lexicon voice.js uses, so its piec
    first sound comes quickly; called per paragraph, that cut the opening sentence of EVERY paragraph mid-phrase, and
    each cut is a new piece: a pause, and the voice starting its intonation over. Here only the first piece of a
    section is short, every later piece is whole sentences, and a sentence is broken (at a comma) only past 400 letters. */
-function speechPieces(text, first) {
+function speechPieces(text, first, max = 400) {
   const out = []; let cur = "";
-  const lim = () => first && !out.length ? 120 : 400;
+  const lim = () => first && !out.length ? 120 : max;
   for (let s of text.split(/(?<=[.!?…;:])\s+(?=["“‘'A-Z0-9(])/)) {
     if (cur && cur.length + s.length + 1 > lim()) { out.push(cur); cur = ""; }
     while (s.length > lim()) {
@@ -1085,11 +1099,14 @@ const Neural = (() => {
     return all ? Math.min(1, (before + into) / all) : 0;
   }
   const paint = () => { if (typeof paintSpokenPara === "function") paintSpokenPara(paraOf[idx] ?? null, frac()); };
-  function clear() { for (const p of cache.values()) p.then(r => URL.revokeObjectURL(r.url), () => {}); cache = new Map(); next = null; }
+  /* a piece dropped from the cache is also dropped from the voice's queue (NE.say's alive), so it is never made */
+  const drop = (k, p) => { p.dead = true; p.then(r => URL.revokeObjectURL(r.url), () => {}); cache.delete(k); };
+  function clear() { for (const [k, p] of [...cache]) drop(k, p); cache = new Map(); next = null; }
   function gen(i) {
     if (!cache.has(i)) {
       const endsPara = i + 1 < parts.length && paraOf[i + 1] !== paraOf[i];
-      const p = NE.say(engineChoice(), parts[i], engineChoice() === "piper" ? piperChoice() : engineChoice() === "device" ? appleChoice() : kokoroChoice(), rate).then(async a => {
+      let p;
+      p = NE.say(engineChoice(), parts[i], engineChoice() === "piper" ? piperChoice() : engineChoice() === "device" ? appleChoice() : kokoroChoice(), rate, () => !p.dead).then(async a => {
         const blob = endsPara ? await padWav(a.blob, PARA_GAP) : a.blob, sp = a.speed || 1;
         return { url: URL.createObjectURL(blob), dur: a.dur + (endsPara ? PARA_GAP : 0), speed: sp };
       });
@@ -1114,6 +1131,9 @@ const Neural = (() => {
     /* an interrupted play() (AbortError: the audio session was taken a moment, or the element was reset) is tried once
        more before the voice is given up for the session */
     el().play().catch(e => { if (e.name !== "AbortError" || my !== turn) return fail(e); vlog("play() interrupted: trying again"); setTimeout(() => { if (my === turn && !paused) el().play().catch(fail); }, 250); });
+    /* pieces already heard are let go (all but the one before, for a quick step back): a long section kept every
+       piece's sound in memory until the section ended. Going back further makes them again. */
+    for (const [k, p] of [...cache]) if (k < idx - 1) drop(k, p);
     ahead(idx);
   }
   async function playAt(i) {
@@ -1146,7 +1166,10 @@ const Neural = (() => {
       if (my !== job) return;
       /* pieces as voice.js makes them (a sentence or two, short at first so the first is ready quickly), each mapped to its paragraph */
       parts = []; paraOf = [];
-      for (const x of paras) for (const pc of speechPieces(V.prepare(/[.!?…:;]["”’)]*$/.test(x.s) ? x.s : x.s + ".", "eng", lex), !parts.length)) { parts.push(pc); paraOf.push(x.p); }
+      /* Kokoro's working memory grows with the length of a piece, so its pieces stop at 300 letters (still whole
+         sentences; a longer sentence is broken at a comma), the others at 400 */
+      const max = engineChoice() === "natural" ? 300 : 400;
+      for (const x of paras) for (const pc of speechPieces(V.prepare(/[.!?…:;]["”’)]*$/.test(x.s) ? x.s : x.s + ".", "eng", lex), !parts.length, max)) { parts.push(pc); paraOf.push(x.p); }
       if (!parts.length) throw new Error("no text");
     } catch (e) { if (my === job) { Neural.lastError = e.message; emit("error"); } return; }
     secs = parts.map(pc => pc.split(/\s+/).length / WPS); total = secs.reduce((a, b) => a + b, 0);
@@ -1176,7 +1199,7 @@ const Neural = (() => {
     set currentTime(s) { if (!ready) return; let x = Math.max(0, s * rate), k = 0; while (k < parts.length - 1 && x >= secs[k]) { x -= secs[k]; k++; } if (!paused) playAt(k); else { turn++; idx = k; live = false; next = null; for (const e of neuralEls) e.pause(); paint(); emit("timeupdate"); } },
     get playbackRate() { return rate; }, set playbackRate(r) {
       if (r === rate) return; rate = r; el().playbackRate = r / made; next = null;   // only until the next piece, which is made at the new speed
-      for (const [k, p] of cache) if (k > idx) { p.then(x => URL.revokeObjectURL(x.url), () => {}); cache.delete(k); }
+      for (const [k, p] of [...cache]) if (k > idx) drop(k, p);
       if (ready && !paused && live) ahead(idx);
     },
     play, pause,
@@ -3473,7 +3496,14 @@ function engineList() {
 }
 function refreshEngines() { document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
 function voiceStatus() { const V = VX(); if (V) V.status().then(x => { VSTAT = x; refreshEngines(); }).catch(() => {}); checkVoices().then(refreshEngines); }
-function reloadVoice() { if (audio.speaking && cur()) load(!audio.paused); }
+/* a new voice takes over where the old one was, not at the start of the section: starting over sounded like the
+   reading looping, and it happened by itself when the app's voices arrived after the device voice had begun */
+function reloadVoice() {
+  if (!(audio.speaking && cur())) return;
+  const at = audio.currentTime || 0;
+  load(!audio.paused);
+  if (at > 1) audio.addEventListener("loadedmetadata", function keep() { audio.removeEventListener("loadedmetadata", keep); if (at < (audio.duration || 0) - 1) audio.currentTime = at; });
+}
 function setEngine(id) { state.prefs.voiceEngine = id; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); }
 async function downloadVoice(id) {
   const V = VX(); if (!V || DLP[id]) return;
@@ -3517,17 +3547,22 @@ async function removeOne(kind, v) {
   } catch (e) { toast(`Couldn't remove ${name}: ${e.message}`); return; }
   VHAVE.set(id, false); toast(`${name} removed from this ${DEVICE}`); setLang(langPref()); reloadVoice(); refreshEngines();
 }
-const trialEl = new Audio(); let trialTurn = 0;
+const trialEl = new Audio(); let trialTurn = 0, trialMaking = "", trialUrl = "";
+const trialPlay = blob => { if (trialUrl) URL.revokeObjectURL(trialUrl); trialEl.src = trialUrl = URL.createObjectURL(blob); trialEl.playbackRate = 1; return trialEl.play(); };
 function tryNeural(k) {
+  /* the same sample already being made (a second tap, or a tap that reached two handlers): wait for it rather than
+     queue a second one, which played the sample twice and kept the model busy for nothing */
+  if (trialMaking === String(k)) return;
   const id = String(k).startsWith("piper") ? "piper" : "natural", my = ++trialTurn, voice = id === "piper" ? String(k).split(":")[1] || piperChoice() : k;
+  trialMaking = String(k);
   if (audio.speaking && !audio.paused) audio.pause();
   trialEl.src = SILENT; trialEl.play().catch(() => {});   // inside the tap, so the sample may play when it's ready
   if (!(NE.loaded && NE.kind === id)) toast(`Loading the ${id === "natural" ? "natural" : "light"} voice…`);
-  NE.say(id, "Shabbat is a day of rest, blessing and holiness. Ḥanukka and Pesaḥ come in their seasons.", voice, state.speed || 1).then(a => {
+  NE.say(id, "Shabbat is a day of rest, blessing and holiness. Ḥanukka and Pesaḥ come in their seasons.", voice, state.speed || 1, () => my === trialTurn).then(a => {
+    if (my === trialTurn) trialMaking = "";
     if (my !== trialTurn) return;
-    trialEl.src = URL.createObjectURL(a.blob); trialEl.playbackRate = 1;
-    trialEl.play().then(() => vlog("sample playing"), e => toast(`Couldn't play the sample: ${e.message}`)); refreshEngines();
-  }).catch(e => { if (my === trialTurn) toast(`Couldn't make the sample: ${e.message}`); refreshEngines(); });
+    trialPlay(a.blob).then(() => vlog("sample playing"), e => toast(`Couldn't play the sample: ${e.message}`)); refreshEngines();
+  }).catch(e => { if (my === trialTurn) { trialMaking = ""; if (e.message !== "cancelled") toast(`Couldn't make the sample: ${e.message}`); } refreshEngines(); });
 }
 function appleVoiceList() {
   const L = AV.list, on = appleChoice();
@@ -3550,7 +3585,8 @@ function tryVoice(uri) {
   if (AV.on()) {   // the app renders the sample, so Premium and Enhanced voices can be heard too
     const my = ++trialTurn; if (audio.speaking && !audio.paused) audio.pause();
     trialEl.src = SILENT; trialEl.play().catch(() => {});
-    AV.say("Shabbat is a day of rest, blessing and holiness.", uri, state.speed || 1).then(a => { if (my !== trialTurn) return; trialEl.src = URL.createObjectURL(a.blob); trialEl.playbackRate = 1; trialEl.play().catch(e => toast(`Couldn't play the sample: ${e.message}`)); })
+    trialMaking = "";
+    AV.say("Shabbat is a day of rest, blessing and holiness.", uri, state.speed || 1).then(a => { if (my !== trialTurn) return; trialPlay(a.blob).catch(e => toast(`Couldn't play the sample: ${e.message}`)); })
       .catch(e => { if (my === trialTurn) toast(`Couldn't make the sample: ${e.message}`); });
     return;
   }
