@@ -1,0 +1,10 @@
+/* The review site (www/edition.js "review", Cloudflare Pages project pearls-review): only the guides and How to light.
+   Everything is scoped to html[data-edition="review"], so no other edition sees it. */
+html[data-edition="review"] .tabs,
+html[data-edition="review"] .mini,
+html[data-edition="review"] .langfab,
+html[data-edition="review"] .top [data-go="search"],
+html[data-edition="review"] .top [data-act="spelling"],
+html[data-edition="review"] .top #langBtn { display: none !important; }
+html[data-edition="review"] body { padding-bottom: 24px; }
+html[data-edition="review"] .rv-intro { margin-bottom: 14px; }
