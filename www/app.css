@@ -273,7 +273,9 @@ body.hc .mini .mctl .iconbtn.big{background:#fff;color:#000}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .field input{height:48px;border-radius:12px;background:var(--ink-3);border:1px solid var(--line);padding:0 14px}
-.opt{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);text-align:left;width:100%;flex:none;height:auto}
+.opt>.radio{margin-top:1px}
+.opt>span[style*="flex:1"]{min-width:0}
 .opt:last-child{border-bottom:0}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;text-align:center;bottom:calc(var(--tab-h) + 86px + env(safe-area-inset-bottom,0px));z-index:80;background:var(--pearl);color:var(--ink);
   padding:10px 16px;border-radius:var(--r-pill);font-size:14px;font-weight:600;animation:up .2s ease both;max-width:calc(100vw - 32px)}
