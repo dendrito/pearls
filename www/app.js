@@ -1666,6 +1666,8 @@ const I = {
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></svg>',
   heartOn: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  follow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h9M4 17h16"/><path d="M4 12h9" stroke-width="5" opacity=".35"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
   more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
   backArrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M15 5l-7 7 7 7"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M6 9l6 6 6-6"/></svg>',
@@ -1764,7 +1766,7 @@ function flagSvg(v) {
 function langBtnSync(show) {
   const b = document.getElementById("langBtn"); if (!b) return;
   b.hidden = !show; const l = b.querySelector("b");
-  const aa = document.querySelector('.top [data-act="spelling"]'); if (aa) aa.hidden = show;   // on Home, Settings is at the end of the flags if (l) l.textContent = langShort();
+  if (l) l.textContent = langShort();   // the Settings gear stays in the header on every view
   b.setAttribute("aria-label", `Language: ${READ_LABEL[state.prefs.read || "en"] || (XL.langs[state.prefs.read] || {}).name || "English"}. Change`);
   if (!show) flagsClose(true);
 }
@@ -3597,6 +3599,12 @@ function voiceDialog() {
    counting words through the paragraph's own sentences, so citations the voice skips don't shift it. */
 const FOLLOW = [["off", "Off"], ["sentence", "Sentence"], ["para", "Paragraph"]];
 const followMode = () => FOLLOW.some(([v]) => v === state.prefs.follow) ? state.prefs.follow : "off";
+const FOLLOW_LABEL = { off: "Off", sentence: "Sentence", para: "Paragraph" };
+function cycleFollow() {   // the quick Follow along switch (player bar, Now Playing, ⋯ menu): Off → Sentence → Paragraph → Off
+  const i = FOLLOW.findIndex(([v]) => v === followMode()); state.prefs.follow = FOLLOW[(i + 1) % FOLLOW.length][0]; save.prefs(); spokenAt.key = "";
+  paintSpokenPara(spokenAt.p, spokenAt.f); toast("Follow along: " + FOLLOW_LABEL[followMode()]); renderMini(); syncNP(true);
+}
+const followBtn = (cls) => `<button class="${cls} ${followMode() !== "off" ? "on" : ""}" data-act="follow" aria-pressed="${followMode() !== "off"}" aria-label="Follow along: ${FOLLOW_LABEL[followMode()]}. Tap to change" title="Follow along: ${FOLLOW_LABEL[followMode()]}">${I.follow}${cls === "pill" ? `Follow along${followMode() !== "off" ? " · " + FOLLOW_LABEL[followMode()] : ""}` : ""}</button>`;
 const canBand = () => !!(window.CSS && CSS.highlights && window.Highlight);
 let spokenAt = { p: null, f: 0, key: "", els: [] };
 function sentenceRanges(el) {   // the sentences of one paragraph as DOM Ranges, each with its count of spoken words
@@ -4414,6 +4422,7 @@ function renderMini() {
   mini.innerHTML = `<div class="mgrip" role="slider" tabindex="0" aria-valuetext="Arrow keys move the player" aria-label="Drag to move the player. Double-tap to put it back." title="Drag to move the player"><i></i></div><div class="mrow">${art(t)}<button class="txtbtn" data-act="np" aria-label="Open player"><div class="t">${esc(R(t.title))}</div><div class="m">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${nSections(t)}</div></button>
       <span class="mwide">${mTools(t)}</span>
       <button class="langpill ${both ? "" : "fixed"}" ${both ? 'data-act="audiolang"' : "disabled"} aria-label="Language: reading and listening">${P.lang === "he" ? "עב" : "EN"}</button>${P.lang === "tts" ? `<button class="aipill" data-act="voice" title="AI voice: ${esc(voiceLabel(pickVoice()))}. Tap to change">AI voice</button>` : ""}
+      ${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}
       <button class="iconbtn mplay" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}</button>
       <button class="iconbtn mexp" data-act="miniexp" aria-label="${full ? "Fewer controls" : "More controls"}" aria-expanded="${full}">${full ? I.down : I.up}</button>
       <button class="iconbtn mclose" data-act="closeplayer" aria-label="Close player">${I.x}</button></div>
@@ -4505,7 +4514,7 @@ function syncNP(full) {
     setTimeout(() => fillNPText(t, P.part), 0);
     const upnext = upcoming(3).filter(i => i !== t.id).map(i => BYID[i]).filter(Boolean), pm = PLAY_MODES.find(x => x[0] === playMode());
     npEl.innerHTML = `<div class="sheet-h"><button class="iconbtn" data-act="npclose" aria-label="Close">${I.down}</button>
-        <div class="eyebrow">${P.ctx === "radio" ? "Pearls FM · on air" : P.ctx ? esc(P.ctx) : "Now playing"}</div><button class="iconbtn" data-act="trackmenu" data-id="${t.id}" aria-label="More">${I.more}</button></div>
+        <div class="eyebrow">${P.ctx === "radio" ? "Pearls FM · on air" : P.ctx ? esc(P.ctx) : "Now playing"}</div><span style="display:flex"><button class="iconbtn" data-act="spelling" aria-label="Settings">${I.gear}</button><button class="iconbtn" data-act="trackmenu" data-id="${t.id}" aria-label="More">${I.more}</button></span></div>
       <div class="np"><div class="npstage tint" style="${coverStyle(t.vol)}">${cover(t.vol, "bigart")}${specBlock("np-spec")}</div>
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="min-width:0"><div class="tt">${esc(R(t.title))}</div>
           <div class="vv">${esc(R(t.vol.title))} · chapter ${t.n} · <span lang="he" dir="rtl">${esc(t.vol.heb)}</span></div>
@@ -4523,6 +4532,7 @@ function syncNP(full) {
         <div class="nptext" id="npText" aria-label="The text of this section"><div class="loading"><div class="spin"></div></div></div>
         <div class="np-tools"><button class="pill ${pm[0] !== "next" ? "on" : ""}" data-act="playmode">${I[pm[3]] || I.order}${pm[1]}</button>
           <button class="pill ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}">${I.wave || ""}Spectrum</button>
+          ${P.lang !== "he" ? followBtn("pill") : ""}
           <button class="pill" data-act="speed" id="speedPill">${state.speed}×</button>
           <button class="pill ${P.sleepAt || P.sleepEnd ? "on" : ""}" data-act="sleep" id="sleepPill">${I.moon}${P.sleepEnd ? "End of chapter" : P.sleepAt ? "Sleep" : "Sleep timer"}</button>
           <button class="pill" data-act="addto" data-id="${t.id}">${I.plus}Playlist</button>
@@ -4672,6 +4682,8 @@ function trackMenu(id) {
     <button class="opt" data-a="review">${I.repeat}<b>${onList("review", id) ? "Remove from Review" : "Add to Review"}</b></button>
     <button class="opt" data-a="later">${I.clock}<b>${onList("later", id) ? "Remove from Study later" : "Study later"}</b></button>
     <button class="opt" data-a="read">${I.read}<b>${cur() && cur().id === id ? `Read along · section ${P.part + 1}` : "Read the text"}</b></button>
+    ${cur() && cur().id === id && P.lang !== "he" ? `<button class="opt" data-a="follow">${I.follow}<b>Follow along: ${FOLLOW_LABEL[followMode()]}</b></button>` : ""}
+    <button class="opt" data-a="settings">${I.gear}<b>Settings</b></button>
     <button class="opt" data-a="radio">${I.shuffle}<b>Start a mix from this chapter</b></button>
     ${printOn() ? `<button class="opt" data-a="print">${I.print}<b>${printLimited() ? "Print a few sections" : "Print for Shabbat"}</b></button>` : ""}
     ${NATIVE && dlOn() && (hasHe(t) || hasEn(t)) ? (dlState(t).s === "none" ? `<button class="opt" data-a="dl">${DLI.get}<b>Download</b></button>` : `<button class="opt" data-a="undl">${I.x}<b>Remove download</b></button>`) : ""}
@@ -4685,6 +4697,8 @@ function trackMenu(id) {
       if (a === "later") toggleList("later", id);
       if (a === "read") { if (cur() && cur().id === id) readAlong(); else { closeNP(); go(`ch-${id}`); } }
       if (a === "print") printDialog("ch", id);
+      if (a === "follow") cycleFollow();
+      if (a === "settings") settingsDialog();
       if (a === "radio") { playQueue([id, ...similar(t, 9).map(r => r.t.id)], 0, `Mix from ${t.title}`); toast("Mix started"); }
       if (a === "dl") { downloadTrack(t); toast(DL.prefs.wifiOnly && !online() ? "Will download when you're online" : "Downloading"); }
       if (a === "undl") { removeDownload(t); toast("Download removed"); }
@@ -4798,6 +4812,7 @@ document.addEventListener("click", e => {
     case "printshabbat": printDialog("shabbat"); break;
     case "trackmenu": trackMenu(id); break;
     case "spelling": settingsDialog(); break;
+    case "follow": cycleFollow(); break;
     case "setread": setLang(b.dataset.v); break;
     case "langpop": flagsOpen(); break;
     case "theme": state.prefs.mode = ({ light: "dark", dark: "auto", auto: "light" })[$("#themeBtn").dataset.cur] || "light"; save.prefs(); applyPrefs(); break;
