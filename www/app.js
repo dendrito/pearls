@@ -1418,7 +1418,7 @@ function load(autoplay, fresh) {
     if (resumeAt > 5 && resumeAt < audio.duration - 5) audio.currentTime = resumeAt;
     audio.playbackRate = state.speed;
   });
-  if (autoplay) audio.play().catch(() => {});
+  if (autoplay) { stopTrial(); audio.play().catch(() => {}); }
   mediaSession(t); renderMini(); refreshPlaying(); syncNP(); pushMedia();
 }
 function playLang(t) {                        // the language a chapter plays in; offline, whatever was downloaded
@@ -1429,6 +1429,7 @@ function toggle() { if (!cur()) return; audio.paused ? resume() : audio.pause();
 /* Play from paused. A queue restored at start (or by sync) that failed to load is loaded again now, with the fallbacks
    and skips that only make sense once the reader has asked for sound. */
 function resume() {
+  stopTrial();
   if (P.idleFail) { load(true); return; }
   P.wants = true; audio.play().catch(() => {});
 }
@@ -3704,6 +3705,9 @@ async function removeOne(kind, v) {
 }
 const trialEl = new Audio(); let trialTurn = 0, trialMaking = "", trialUrl = "";
 const trialPlay = blob => { if (trialUrl) URL.revokeObjectURL(trialUrl); trialEl.src = trialUrl = URL.createObjectURL(blob); trialEl.playbackRate = 1; return trialEl.play(); };
+/* choosing a voice or speaker only chooses it: a sample plays only from its ▶ button. Pressing play stops a sample
+   still being made or playing, so the reading starts at once (Curió, 15 Dec 2026). */
+function stopTrial() { trialTurn++; trialMaking = ""; try { trialEl.pause(); } catch {} }
 function tryNeural(k) {
   /* the same sample already being made (a second tap, or a tap that reached two handlers): wait for it rather than
      queue a second one, which played the sample twice and kept the model busy for nothing */
@@ -3767,14 +3771,14 @@ function wireVoiceField(s) {
     if ((b = g("[data-vrm]"))) { RMASK = ""; const id = b.dataset.vrm; if (NE.kind === id) NE.stop(); (id === "natural" && NK.on() ? NK.remove() : VX().remove(id, "eng")).then(() => { toast(`${ENGINE_NAME[id]} removed from this ${DEVICE}`); voiceStatus(); setLang(langPref()); reloadVoice(); }); return; }
     if ((b = g("[data-vwifi]"))) { VX().setWifiOnly(!VX().wifiOnly()); refreshEngines(); return; }
     if ((b = g("[data-engine]"))) { if (b.dataset.engine !== engineChoice()) setEngine(b.dataset.engine); return; }
-    if ((b = g("[data-kvoice]"))) { state.prefs.kokoroVoice = b.dataset.kvoice; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); tryNeural(b.dataset.kvoice); setLang(langPref()); reloadVoice(); return; }
-    if ((b = g("[data-pvoice]"))) { state.prefs.piperVoice = b.dataset.pvoice; state.prefs.voiceEngine = "piper"; neuralFailed = false; save.prefs(); refreshEngines(); tryNeural("piper:" + b.dataset.pvoice); setLang(langPref()); reloadVoice(); return; }
+    if ((b = g("[data-kvoice]"))) { state.prefs.kokoroVoice = b.dataset.kvoice; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); return; }
+    if ((b = g("[data-pvoice]"))) { state.prefs.piperVoice = b.dataset.pvoice; state.prefs.voiceEngine = "piper"; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); return; }
     if ((b = g("[data-kvoicedl]"))) { downloadOne("k", b.dataset.kvoicedl); return; }
     if ((b = g("[data-pvoicedl]"))) { downloadOne("p", b.dataset.pvoicedl); return; }
     if ((b = g("[data-kvoicerm]"))) { RMASK = ""; removeOne("k", b.dataset.kvoicerm); return; }
     if ((b = g("[data-pvoicerm]"))) { RMASK = ""; removeOne("p", b.dataset.pvoicerm); return; }
     if (!(b = g("[data-voice]"))) return;
-    state.prefs.voice = b.dataset.voice; save.prefs(); tryVoice(b.dataset.voice);
+    state.prefs.voice = b.dataset.voice; save.prefs();
     refreshEngines(); setLang(langPref()); reloadVoice();
   };
 }
@@ -3863,7 +3867,7 @@ function quickVoice() {
       if (g("[data-qall]")) { close(); voiceDialog(); return; }
       if ((b = g("[data-qtry]"))) { const id = b.dataset.qtry; if (id === "natural") tryNeural(kokoroChoice()); else if (id === "piper") tryNeural("piper:" + piperChoice()); else if (AV.on()) tryVoice(appleChoice()); else { const v = pickVoice(); if (v) tryVoice(v.voiceURI); } return; }
       if ((b = g("[data-kmodel]"))) { state.prefs.kokoroModel = b.dataset.kmodel; save.prefs(); if (NE.kind === "natural") NE.stop(); refreshEngines(); reloadVoice(); return; }
-      if ((b = g("[data-qk]"))) { state.prefs.kokoroVoice = b.dataset.qk; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); tryNeural(b.dataset.qk); setLang(langPref()); reloadVoice(); return; }
+      if ((b = g("[data-qk]"))) { state.prefs.kokoroVoice = b.dataset.qk; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); return; }
       if ((b = g("[data-qdl]"))) { const id = b.dataset.qdl; if (id === "piper") await downloadOne("p", piperChoice()); else { await downloadVoice(id); if (engineHas(id)) setEngine(id); } refreshEngines(); return; }
       if ((b = g("[data-qeng]"))) { const id = b.dataset.qeng; if (id !== "device" && !engineHas(id)) { toast(`Download ${ENGINE_NAME[id]} first`); return; } if (id !== engineChoice()) setEngine(id); }
     });
@@ -5446,5 +5450,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, stopTrial, trialBusy: () => !!trialMaking };   // handy for debugging
 })();
