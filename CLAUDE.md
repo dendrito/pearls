@@ -27,15 +27,15 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - `ownHalakha: false`: the guides and How to light stay in the code but are off. Their Rav Ovadia / Halacha Yomit
     notes are gone; every step links its Peninei Halakha section in the app and on ph.yhb.org.il. They come back only
     if Har Bracha agrees to review them.
-  - `print: "limited"`: a section, or up to `PRINT_MAX` (3) sections of one chapter, and at most `PRINT_WEEK` (12) sections per device in any 7 days (`pearls.printLog`, device-only, counted when Print is pressed in the preview), never a whole chapter, book or
-    playlist. `"full"` restores everything, `"off"` removes Print.
+  - `print: "off"` (default since 15 Dec 2026): no Print anywhere. `"limited"`: a section, or up to `PRINT_MAX` (3) sections of one chapter, and at most `PRINT_WEEK` (12) sections per device in any 7 days (`pearls.printLog`, device-only, counted when Print is pressed in the preview), never a whole chapter, book or
+    playlist. `"full"` restores everything.
   - `downloads: "off"` (default since 14 Dec 2026): the recordings only stream, no audio download anywhere. `"one"`: one chapter's recordings on the device; downloading another replaces it; no smart downloads.
     `"full"` restores smart downloads, `"off"` streams only.
   - Credit + link back everywhere their text or recordings appear: `phCredit()` / `phPage()` (chapter page, section
     tools, chapter foot, Now Playing, share, print, the media notification).
   - AI translations stay, labelled AI, and give way to Har Bracha's own translations as they appear (the weekly refresh).
     They cite exactly what the Hebrew says (slips go on the for-har-bracha list) and add no names (no "Maran" expansions).
-  - Test: `python3 test_hb.py`, which must end "har bracha: 42/42".
+  - Test: `python3 test_hb.py`, which must end "har bracha: 44/44".
 - **Two editions, one codebase (13 Dec 2026).** `window.PEARLS_EDITION` (`www/edition.js`, default `"main"`) picks the
   edition. The second site, Cloudflare Pages project **pearls-study**, serves `edition.js` from its own `PEARLS_EDITION=study`
   variable (`functions/_middleware.js`), so the same `www/` turns on `FEATURES.interlinear`. Never fork the code for it.

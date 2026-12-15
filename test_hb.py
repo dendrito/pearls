@@ -48,7 +48,7 @@ with sync_playwright() as p:
 
     pg = page()
     hb = pg.evaluate("window.PEARLS_HB")
-    check(hb == {"asPublished": True, "spelling": False, "ownHalakha": False, "print": "limited", "downloads": "off"}, "the defaults are Har Bracha's terms", hb)
+    check(hb == {"asPublished": True, "spelling": False, "ownHalakha": False, "print": "off", "downloads": "off"}, "the defaults are Har Bracha's terms", hb)
 
     # 1 + 2: an official chapter, as published, credited and linked
     go(pg, "#ch-01-03")
@@ -108,7 +108,12 @@ with sync_playwright() as p:
     check(pg.evaluate("PEARLS.SYNC === null && !document.querySelector('[data-sync]')"), "sync is off: no Sync in Settings, nothing sent")
     check(pg.evaluate("document.body.innerHTML.includes('halachayomit')") is False, "no Halacha Yomit link anywhere on the page")
 
-    # 3: printing
+    # 3: printing is off by default (Curió, 15 Dec): no Print anywhere
+    go(pg, "#ch-01-03")
+    check(not pg.query_selector("#view [data-act='print'], #view [data-act='printsec']") and "Print" not in pg.inner_text("#view .tools") if pg.query_selector("#view .tools") else not pg.query_selector("#view [data-act='print'], #view [data-act='printsec']"), "no Print button on a chapter or section")
+    go(pg, "#settings")
+    check("Print for Shabbat" not in pg.inner_text("#view") and not pg.query_selector("[data-act='printshabbat']"), "no Print in Settings or Home")
+    pg = page(hb={"print": "limited"}); go(pg, "#ch-01-03")
     specs = pg.evaluate("PEARLS.printSpecs('ch', '01-03', 2).map(s => [s.key, s.secs && s.secs['01-03']])")
     check([s[0] for s in specs] == ["s1", "s2", "s3"] and specs[2][1] == [2, 3, 4], "print offers this section or a few from it", specs)
     check(pg.evaluate("PEARLS.printSpecs('vol', '01').length") == 0 and pg.evaluate("PEARLS.printSpecs('pl', 'x').length") == 0, "no whole book or playlist printing")

@@ -124,7 +124,7 @@ const $ = (s, el = document) => el.querySelector(s);
                 "off": no printing at all; "full": as before (whole chapters, books, playlists).
    downloads    "one": the recordings of one chapter on the device at a time; downloading another removes it, and smart
                 downloads are off; "off": no downloads (any already on the device are removed); "full": as before. */
-const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: false, print: "limited", downloads: "off" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
+const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: false, print: "off", downloads: "off" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
 const PRINT_MAX = 3;
 const PRINT_WEEK = 12;   // Har Bracha's condition 3, Curió 14 Dec: at most this many sections printed per device in any 7 days
 const PRINT_LOG = "pearls.printLog";   // [{at, n}] on this device only: never synced, never sent, no names
