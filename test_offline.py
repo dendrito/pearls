@@ -152,7 +152,7 @@ with sync_playwright() as p:
     pg.evaluate("PEARLS_MEDIA('play')"); pg.wait_for_timeout(500)
     check("earbud play resumes", not pg.evaluate("PEARLS.audio.paused"))
     pg.click('header [data-act="spelling"], [aria-label="Reading settings"]'); pg.wait_for_timeout(300)
-    pg.click("[data-sg=listen] > summary"); pg.click("[data-unplug]"); pg.wait_for_timeout(200)
+    pg.click("[data-sgtab=listen]"); pg.click("[data-unplug]"); pg.wait_for_timeout(200)
     pg.screenshot(path=f"{shots}/off-5-settings-headphones.png")
     pg.click("[data-ok]"); pg.wait_for_timeout(300)
     check("toggle saved off", pg.evaluate("PEARLS.state.prefs.unplugPause") is False)

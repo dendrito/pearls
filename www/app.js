@@ -4587,14 +4587,13 @@ async function syncDevices(s) {
 }
 
 /* ---------- Settings ---------- */
-/* Settings come in five folds so the page is short: Reading comfort opens first (the options readers who need them look
-   for), the rest stay folded until opened. Which folds are open is kept per device (prefs.setOpen). */
-const SG_DEF = { comfort: true };
-const sgIsOpen = k => (state.prefs.setOpen || SG_DEF)[k] === true;
-const sg = (k, title, sub) => `<details class="sgroup" data-sg="${k}"${sgIsOpen(k) ? " open" : ""}><summary><span><b>${title}</b><small>${sub}</small></span></summary><div class="sgbody">`;
-const skinName = () => (SKINS.find(k => k.id === (state.prefs.skin || DEF_SKIN)) || { name: "" }).name;
-const modeName = () => (MODES.find(([v]) => v === (state.prefs.mode || "design")) || ["", ""])[1];
-const langName = () => READ_LABEL[langPref()] || (XL.langs[langPref()] || {}).name || "English";
+/* Settings come in five categories shown as tabs in a row across the top (Curió 15 Dec: horizontal, not stacked), one
+   category at a time, so the page stays short. Reading comfort is first. The last tab chosen is kept per device
+   (prefs.setTab). Tabs follow the WAI-ARIA tabs pattern: arrows, Home and End move between them. */
+const SG_TABS = [["comfort", "Comfort"], ["look", "Look"], ["lang", "Language"], ["listen", "Listening"], ["more", "More"]];
+const sgCur = () => SG_TABS.some(([k]) => k === state.prefs.setTab) ? state.prefs.setTab : "comfort";
+const sgTabs = () => `<div class="sgtabs" role="tablist" aria-label="Settings categories">${SG_TABS.map(([k, l]) => `<button class="sgtab" role="tab" id="sgt-${k}" data-sgtab="${k}" aria-controls="sg-${k}" aria-selected="${k === sgCur()}" tabindex="${k === sgCur() ? 0 : -1}">${l}</button>`).join("")}</div>`;
+const sg = k => `<section class="sgroup" role="tabpanel" id="sg-${k}" aria-labelledby="sgt-${k}" data-sg="${k}" tabindex="0"${k === sgCur() ? "" : " hidden"}><div class="sgbody">`;
 /* One sentence about the language chosen, written in that language (Curió: the old note listed every language). */
 const LANG_NOTE = {
   en: "Reads the English translation and plays Har Bracha's English recording, or the AI voice where there is none.",
@@ -4609,7 +4608,8 @@ const langNote = () => LANG_NOTE[langPref()] || LANG_NOTE.en;
 const langNoteAttr = () => { const l = LANG_NOTE[langPref()] ? langPref() : "en"; return l === "he" ? 'lang="he" dir="rtl"' : `lang="${["both", "side"].includes(l) ? "en" : l}"`; };
 function settingsDialog() {
   dialog(`<h3>Settings</h3>
-    ${sg("comfort", "Reading comfort", "Text size, a quieter page, spacing, line focus, contrast")}
+    ${sgTabs()}
+    ${sg("comfort")}
     <div class="field"><label>Text size</label><div class="chips">${[[0.9, "Small"], [1, "Normal"], [1.15, "Large"], [1.3, "Larger"]].map(([v, l]) => `<button class="chip ${state.prefs.size === v ? "on" : ""}" data-size="${v}">${l}</button>`).join("")}</div></div>
     ${(state.prefs.skin || DEF_SKIN) === "calm" ? "" : `<button class="opt" data-calm><span class="radio"></span><span style="flex:1"><b>A quieter page</b><br><span class="note">The Calm skin: soft paper, a clear typeface, more space, and nothing on the page moves. Many readers find it easier to settle into.${matchMedia("(prefers-reduced-motion: reduce)").matches ? " Your device is set to reduce motion, which Calm already does." : ""}</span></span></button>`}
     <button class="opt" data-pref="wide"><span class="radio ${state.prefs.wide ? "on" : ""}"></span><span style="flex:1"><b>Wide spacing</b><br><span class="note">More room between letters, words and lines, which helps many readers with dyslexia</span></span></button>
@@ -4617,15 +4617,15 @@ function settingsDialog() {
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     <div class="field"><label>Hebrew typeface</label><div class="hefonts">${HEB_FONTS.map(f => `<button class="hefont ${(state.prefs.hefont || "david") === f.id ? "on" : ""}" data-hefont="${f.id}" aria-pressed="${(state.prefs.hefont || "david") === f.id}"><span class="hs" lang="he" dir="rtl" style="font-family:${f.css.replace(/"/g, "&quot;")}">שְׁמַ֖ע יִשְׂרָאֵ֑ל</span><span><b>${f.name}</b><small>${f.note}</small></span></button>`).join("")}</div></div>
-    </div></details>
-    ${sg("look", "Look", `${esc(skinName())} · ${esc(modeName())}`)}
+    </div></section>
+    ${sg("look")}
     <div class="field"><label>Skin</label>${(() => { const btn = k => `<button class="skinbtn ${(state.prefs.skin || DEF_SKIN) === k.id ? "on" : ""}" data-skin="${k.id}" aria-pressed="${(state.prefs.skin || DEF_SKIN) === k.id}"><i style="background:linear-gradient(135deg,${k.bg} 50%,${k.alt} 50%)"><b style="background:${k.acc}"></b></i><span>${k.name}${k.note ? `<small>${k.note}</small>` : ""}</span></button>`;
       const main = SKINS.filter(k => MAIN_SKINS.includes(k.id)).sort((a, b) => MAIN_SKINS.indexOf(a.id) - MAIN_SKINS.indexOf(b.id)), more = SKINS.filter(k => !MAIN_SKINS.includes(k.id));
       return `<div class="skins">${main.map(btn).join("")}</div><details class="moreskins"${more.some(k => k.id === (state.prefs.skin || DEF_SKIN)) ? " open" : ""}><summary>More skins (${more.length})</summary><div class="skins">${more.map(btn).join("")}</div></details>`; })()}</div>
     <div class="field"><label>Appearance</label><div class="chips">${MODES.map(([v, l]) => `<button class="chip ${(state.prefs.mode || "design") === v ? "on" : ""}" data-mode="${v}">${l}</button>`).join("")}</div>
       <span class="note">Every skin has a light and a dark version. "As designed" uses the one it was drawn in.</span></div>
-    </div></details>
-    ${sg("lang", "Language", esc(langName()))}
+    </div></section>
+    ${sg("lang")}
     <div class="field"><label>Language: reading and listening</label><div class="chips">${[["en", "English"], ["he", "Hebrew"], ["both", "Both"], ["side", "Side by side"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${langPref() === v ? "on" : ""}" data-read="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
       <div data-pairset ${isPaired() ? "" : "hidden"} style="margin-top:10px"><label>Hebrew with (Both and Side by side)</label><div class="chips">${[["en", "English"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${pairLang() === v ? "on" : ""}" data-pair="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
       <span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span></div>
@@ -4634,14 +4634,14 @@ function settingsDialog() {
       ${enWordsOpt()}
       <a class="note" href="#spelling" data-credits style="color:var(--gold-2)">All spelling schemes, compared</a></div>
     ${HB.spelling ? `<p class="foot" style="margin:0">Neo-Classic S&amp;P re-spells ${LEX.length} recurring terms (${LEX.filter(e => e.st === "a").length} as Keter Shem Tob spells them, the rest derived by the same rules). Book and rabbi names keep their published spelling.</p>` : ""}
-    </div></details>
-    ${sg("listen", "Listening", "Voice, follow along, headphones")}
+    </div></section>
+    ${sg("listen")}
     ${voiceField()}
     <div class="field"><label>Follow along</label><div class="chips">${FOLLOW.map(([v, l]) => `<button class="chip ${followMode() === v ? "on" : ""}" data-follow="${v}" aria-pressed="${followMode() === v}">${l}</button>`).join("")}</div>
       <span class="note">While the AI voice reads, mark the sentence or the paragraph it is saying, and keep it in view. Har Bracha's recordings show the section playing.</span></div>
     <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
-    </div></details>
-    ${sg("more", "More", NATIVE ? "Downloads, contact, credits" : "Contact, credits")}
+    </div></section>
+    ${sg("more")}
     <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
     ${syncField()}
     ${transferField()}
@@ -4649,10 +4649,14 @@ function settingsDialog() {
       <span class="note">Use {ref} for the chapter’s Sefaria reference, such as Berakhot 4:2. Leave empty to hide the Meldar button.</span></div>` : ""}
     ${NATIVE ? `<a class="btn line" href="#downloads" data-credits>${DLI.get}Downloads &amp; offline</a>` : ""}
     <button class="btn line" data-contact>${I.flag}Contact us or report a problem</button>
-    </div></details>
+    </div></section>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn line" href="#credits" data-credits>Credits &amp; licence</a><a class="btn line" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a></span><button class="btn gold" data-ok>Done</button></div>`, (s, close) => {
     $("[data-contact]", s).onclick = () => { close(); reportDialog(); };
-    s.querySelectorAll("details.sgroup").forEach(d => d.addEventListener("toggle", () => { state.prefs.setOpen = Object.assign({}, state.prefs.setOpen || SG_DEF, { [d.dataset.sg]: d.open }); save.prefs(); }));
+    { const tabs = [...s.querySelectorAll("[data-sgtab]")];
+      const pick = (t, focus) => { tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#sg-" + x.dataset.sgtab, s).hidden = !on; });
+        if (focus) t.focus(); t.scrollIntoView({ block: "nearest", inline: "nearest" }); state.prefs.setTab = t.dataset.sgtab; save.prefs(); };
+      tabs.forEach((t, i) => { t.onclick = () => pick(t, false);
+        t.onkeydown = ev => { const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[ev.key]; if (j === undefined) return; ev.preventDefault(); pick(tabs[(j + tabs.length) % tabs.length], true); }; }); }
     s.querySelectorAll("[data-credits]").forEach(a => a.onclick = () => close());
     syncWire(s);
     const xe = $("[data-xexport]", s); if (xe) xe.onclick = () => exportFile();

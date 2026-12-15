@@ -177,7 +177,7 @@ with sync_playwright() as p:
     # the switch: off hides the shelf, the folds and the Ḥanuka card; on brings them back
     go(pg, ""); pg.wait_for_timeout(200)
     pg.evaluate("document.querySelector('[data-act=\"spelling\"]').click()"); pg.wait_for_timeout(200)
-    pg.click("[data-sg=more] > summary"); pg.click("[data-guides]"); pg.click("[data-ok]"); pg.wait_for_timeout(250)
+    pg.click("[data-sgtab=more]"); pg.click("[data-guides]"); pg.click("[data-ok]"); pg.wait_for_timeout(250)
     check(pg.query_selector(".gtile") is None, "off: no guides on Home")
     go(pg, "#ch-01-06"); pg.wait_for_timeout(200)
     check(pg.query_selector("details.guidefold") is None, "off: no fold in the chapter")
@@ -187,7 +187,7 @@ with sync_playwright() as p:
     pg = page()
     onboard(pg, "?preview=hanuka&night=2")
     pg.evaluate("document.querySelector('[data-act=\"spelling\"]').click()"); pg.wait_for_timeout(200)
-    pg.click("[data-sg=more] > summary"); pg.click("[data-guides]"); pg.click("[data-ok]"); pg.wait_for_timeout(250)
+    pg.click("[data-sgtab=more]"); pg.click("[data-guides]"); pg.click("[data-ok]"); pg.wait_for_timeout(250)
     check(pg.query_selector(".poster a.poster-tap") is None and pg.query_selector(".poster .poster-art") is not None, "off: the Ḥanuka poster is not a link")
     go(pg, "#light")
     check(pg.query_selector(".lightcard") is None and pg.query_selector('[data-act="guideson"]') is not None, "off: #light says they're off")
