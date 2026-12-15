@@ -153,7 +153,7 @@ with sync_playwright() as p:
     check("a computer with a graphics chip loads the full model on the chip by default", E("__boots[0] === 'webgpu' && PEARLS.NE.how === 'graphics chip'"), E("[__boots, PEARLS.NE.how]"))
     E("PEARLS.NE.stop(); window.__boots = []; PEARLS.state.prefs.kokoroModel = 'compact'")
     E("PEARLS.NE.load('natural')"); pg.wait_for_timeout(300)
-    check("choosing Compact loads it on the processor", E("__boots[0] === 'wasm' && PEARLS.NE.how === 'processor'"), E("[__boots, PEARLS.NE.how]"))
+    check("the withdrawn compact model is never loaded, even where it was chosen before", E("__boots[0] === 'webgpu' && !__boots.includes('wasm')"), E("[__boots, PEARLS.NE.how]"))
     E("PEARLS.NE.stop(); window.__boots = []; PEARLS.state.prefs.kokoroModel = 'full'")
     E("PEARLS.NE.load('natural')"); pg.wait_for_timeout(200)
     E("PEARLS.NE.say('natural', 'Shabbat is a day of rest.', 'bm_george')"); pg.wait_for_timeout(300)
@@ -197,23 +197,24 @@ with sync_playwright() as p:
     # the website on a Mac is a computer, not a phone: Natural is recommended and worded for a Mac
     UA = {"mac": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
           "android": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"}
-    for k, want in (("mac", "natural"), ("android", "piper")):
-        cu = b.new_context(user_agent=UA[k]); pg = cu.new_page(); pg.route("https://**", lambda r: r.abort())
+    for k, want, gpu in (("mac", "natural", True), ("android", "piper", False), ("mac", "piper", False)):
+        cu = b.new_context(user_agent=UA[k])
+        cu.add_init_script("Object.defineProperty(navigator, 'gpu', { value: %s, configurable: true })" % ("{}" if gpu else "undefined"))
+        pg = cu.new_page(); pg.route("https://**", lambda r: r.abort())
         pg.goto(url); pg.wait_for_timeout(500)
         a = pg.evaluate("(() => { try { localStorage.removeItem('pearls.voiceRtf'); } catch {} return PEARLS.voiceAdvice(); })()")
-        check(f"website on {k}: recommends {want}, naming the device", a["rec"] == want and (("Mac" in a["why"] and "phone" not in a["why"]) if k == "mac" else "Android phone" in a["why"]), a)
+        where = f"{k}{'' if gpu else ' without a graphics chip'}"
+        check(f"website on {where}: recommends {want}, naming the device", a["rec"] == want and (("Mac" in a["why"] and "phone" not in a["why"]) if k == "mac" else "Android phone" in a["why"]), a)
         if k == "mac":
             pg.evaluate("PEARLS.state.prefs.voiceEngine = 'natural'; PEARLS.state.prefs.kokoroModel = 'compact'")
             pg.evaluate("(() => { const b = document.createElement('button'); b.dataset.act = 'voice'; document.querySelector('.view').appendChild(b); b.click(); })()"); pg.wait_for_timeout(300)
             qt = pg.evaluate("(document.querySelector('[data-qvoice]') || {}).textContent || ''")
-            check("the quick Voice dialog offers Compact and Full under Natural, and its download button gives the compact size", "Compact · 117 MB" in qt and "Full · 370 MB" in qt and "Download · 117 MB" in qt and "370 MB" not in qt.split("Full")[0], qt[:400])
-            pg.evaluate("document.querySelector('[data-qvoice] [data-kmodel=\"full\"]').click()"); pg.wait_for_timeout(200)
-            qt = pg.evaluate("(document.querySelector('[data-qvoice]') || {}).textContent || ''")
-            check("choosing Full there switches the model and the download button to 370 MB", pg.evaluate("PEARLS.state.prefs.kokoroModel") == "full" and "Download · 370 MB" in qt, qt[:400])
-            pg.evaluate("PEARLS.state.prefs.kokoroModel = 'compact'")
+            if gpu: check("the quick Voice dialog offers no Compact model, and Natural's download is the full 370 MB", "Compact" not in qt and "Download · 370 MB" in qt and "117" not in qt, qt[:400])
+            else: check("without a graphics chip the quick Voice dialog says Light reads without pauses here", "Light reads without pauses" in qt and "Compact" not in qt, qt[:400])
             pg.evaluate("(() => { const q = document.querySelector('[data-qall]'); if (q) q.click(); })()"); pg.wait_for_timeout(400)
             et = pg.evaluate("(document.querySelector('[data-engines]') || {}).textContent || ''")
-            check("on a Mac the Natural row says Compact is in use, offers Full, and names the Mac", "Compact is in use" in et and "Full" in et and "370 MB" in et and "Compact · less memory · 117 MB" in et and "this Mac" in et and "this phone" not in et, et[:300])
+            if gpu: check("on a Mac the Natural row offers only the full model and names the Mac", "Compact" not in et and "370 MB" in et and "this Mac" in et and "this phone" not in et, et[:300])
+            else: check("without a graphics chip Settings says Light is the better choice", "Light is the better choice" in et, et[:300])
         cu.close()
     b.close()
 print(f"voice: {ok}/{n}")
