@@ -960,7 +960,13 @@ const RTF_KEY = "pearls.voiceRtf", KDEV_KEY = "pearls.kokoroRun", KGPU_KEY = "pe
    freeze: the voice then moves to the processor on this device, slower but out of the screen's way, and stays there
    until the reader moves it back (Settings → Voice). It stays the natural voice either way. */
 const FREEZE_MS = 1200, GPU_REST_MS = 250;
-const kokoroOnGpu = () => !(window.PearlsNative && PearlsNative.info && (() => { try { return JSON.parse(PearlsNative.info()).kokoro; } catch { return false; } })())
+/* The full Kokoro model is 326 MB and, running, takes about 1 GB more; in a browser already holding several GB (other
+   tabs, extensions) that pushed a Mac into swap, which froze it. The compact model (8-bit, about 92 MB, the same voices,
+   very slightly less polished) takes about a quarter of that and runs on the processor, out of the screen's way. It is
+   the website's default; Settings → Voice → Model brings back the full one. The app's own Kokoro (NK) is unaffected. */
+const KOKORO_Q8_MB = 92;
+const kokoroModel = () => state.prefs.kokoroModel === "full" ? "full" : "compact";
+const kokoroOnGpu = () => kokoroModel() === "full" && !(window.PearlsNative && PearlsNative.info && (() => { try { return JSON.parse(PearlsNative.info()).kokoro; } catch { return false; } })())
   && !!navigator.gpu && !localStorage.getItem(KGPU_KEY) && !/^wasm/.test(localStorage.getItem(KDEV_KEY) || "");   // measured speed; how Kokoro last ran here
 const rtfs = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {}; } catch { return {}; } };
 const NE = (() => {
@@ -992,12 +998,20 @@ const NE = (() => {
   const FP16_URL = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_fp16.onnx";
   const hasFile = async u => { try { return await (await import("./voice-store.js")).has(u); } catch { return false; } };
   const RUNS = [["webgpu", "fp32"], ["webgpu", "fp16"], ["wasm", "fp32"]];
+  const Q8_URL = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx";
   async function bootKokoro(net) {
     const voices = Object.keys(KOKORO_VOICES).filter(kokoroHas);   // asking for one not on the device would fail the load
     let runs = RUNS.filter(([d]) => d !== "webgpu" || navigator.gpu && !localStorage.getItem(KGPU_KEY));
     const saved = localStorage.getItem(KDEV_KEY); if (saved) runs = runs.filter(r => r.join(":") === saved).concat(runs.filter(r => r.join(":") !== saved));
+    if (kokoroModel() === "compact") runs.unshift(["wasm", "q8"]);
     let last = null;
     for (const [device, dtype] of runs) {
+      if (dtype === "q8") {   // the compact model: its own download (~92 MB) the first time
+        const extra = !(await hasFile(Q8_URL));
+        if (extra) { const ok = VX().mayDownload(KOKORO_Q8_MB); if (!ok.ok) continue; toast(`Fetching the compact natural voice (about ${KOKORO_Q8_MB} MB, once): it uses much less memory…`); }
+        try { const r = await boot("natural", { type: "load", device, dtype, net: net || extra, voices }); how = "processor, compact model"; return r; }
+        catch (e) { last = e; vlog("natural: the compact model did not load:", e.message); continue; }
+      }
       /* the half-precision model is a second download (~163 MB): only when downloading is allowed now */
       const extra = dtype === "fp16" && !(await hasFile(FP16_URL));
       if (extra) { const ok = VX().mayDownload(163); if (!ok.ok) continue; toast("The full model doesn't fit this graphics chip: fetching the half-size one (about 163 MB, once)…"); }
@@ -3567,7 +3581,7 @@ function engineList() {
     const rtf = rtfs();
     const sp = id => rtf[id] ? ` Measured here: ${rtf[id].toFixed(1)}× real time${rtf[id] < 1 ? ", too slow to read without pauses" : ""}.` : "";
     out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. Made on this ${DEVICE}, nothing is sent anywhere. Fast on a Mac or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).${sp("natural")}`,
-      dl("natural", `about ${NK.on() ? NK.SIZE_MB : V.SIZE_MB} MB`) + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}` : ""), has("natural"));
+      dl("natural", `about ${NK.on() ? NK.SIZE_MB : V.SIZE_MB} MB`) + (has("natural") && !NK.on() ? `<div class="note sublabel">Model</div><div class="qspeakers"><button class="pill ${kokoroModel() === "compact" ? "on" : ""}" data-kmodel="compact">Compact · less memory (${KOKORO_Q8_MB} MB)</button><button class="pill ${kokoroModel() === "full" ? "on" : ""}" data-kmodel="full">Full · a little richer (326 MB)</button></div>` : "") + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}` : ""), has("natural"));
     out += row("piper", "Light (Piper)", `Made on this ${DEVICE} too, and much lighter: keeps up on any phone. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are public domain.${sp("piper")}`,
       `<div class="note sublabel">Voice</div>${piperListed().map(piperRow).join("")}${piperListed().some(piperHas) ? "" : `<span class="note">Until a voice is downloaded, your ${DEVICE}'s voice reads.</span>`}`, piperListed().some(piperHas));
   }
@@ -3689,6 +3703,7 @@ function wireVoiceField(s) {
     $("[data-aivoice] .switch", f).classList.toggle("on", on); $("[data-aivoice]", f).setAttribute("aria-pressed", on); $("[data-enginefield]", f).hidden = !on; setLang(langPref()); };
   f.onclick = e => {
     const g = x => e.target.closest(x);
+    if (g("[data-kmodel]")) { state.prefs.kokoroModel = g("[data-kmodel]").dataset.kmodel; save.prefs(); if (NE.kind === "natural") NE.stop(); refreshEngines(); reloadVoice(); return; }
     if (g("[data-kgpu]")) { try { localStorage.removeItem(KGPU_KEY); localStorage.removeItem(KDEV_KEY); } catch {} if (NE.kind === "natural") NE.stop(); refreshEngines(); toast("The natural voice will use the graphics chip again"); return; }
     let b;
     if ((b = g("[data-ktry]"))) { tryNeural(b.dataset.ktry); return; }
