@@ -3992,12 +3992,57 @@ function toggleSave(t, sec) {
   state.saved.unshift({ id: slug, ch: t.id, sec, ref: sefRef(t, sec), title: t.sectionTitles[sec - 1] || `${t.title} §${sec}`, note: "", at: Date.now() });
   save.saved(); toast("Saved · add a note from Playlists → Saved"); return true;
 }
+/* Share (a section, or selected words). Short on purpose: Har Bracha limited copying whole chapters, so a share is one
+   section's opening (SHARE_MAX letters) or the words selected (never more than SHARE_MAX), always with the credit, the
+   "AI translation" label where it is ours, and the link back to the same page on ph.yhb.org.il. The pearlsph.com site is
+   private for now, so the only link is Har Bracha's own page. */
+const SHARE_MAX = 700;
+function shareBody(text) {
+  text = String(text || "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return text.length > SHARE_MAX ? text.slice(0, SHARE_MAX).replace(/\s+\S*$/, "") + "…" : text;
+}
+function shareMessage(t, sec, text, o = {}) {
+  const lang = o.he ? "he" : phLangOf(t);
+  const ai = !o.he && !!o.ai, ref = sefRef(t, sec);
+  const credit = `${ai ? "AI translation of " : ""}Peninei Halakha by Rabbi Eliezer Melamed, Yeshivat Har Bracha, ${R(t.vol.title)} ${t.n}:${sec}`;
+  return { title: `${R(t.title)} · Peninei Halakha`,
+    text: `“${shareBody(text)}”\n\n— ${credit}${ai ? "\n(AI translation, not by Rabbi Melamed or Har Bracha)" : ""}\n${phPage(t, sec, lang)}`, ref };
+}
+/* Where there is no native share sheet (most computers), a small sheet of the usual places: each opens that app's own
+   web or app link with the text filled in. Instagram has no link that takes text, so it copies and opens Instagram. */
+function shareSheet(m) {
+  const q = encodeURIComponent(m.text), ti = encodeURIComponent(m.title), url = (m.text.match(/https:\/\/ph\.yhb\.org\.il\S*/) || [""])[0];
+  const apps = [
+    ["WhatsApp", `https://wa.me/?text=${q}`], ["Telegram", `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${q}`],
+    ["Email", `mailto:?subject=${ti}&body=${q}`], ["Messages (SMS)", `sms:?&body=${q}`],
+    ["Facebook Messenger", `https://www.facebook.com/dialog/send?link=${encodeURIComponent(url)}&app_id=0&redirect_uri=${encodeURIComponent(url)}`],
+    ["X", `https://twitter.com/intent/tweet?text=${q}`], ["Instagram (copies the text)", "https://www.instagram.com/direct/inbox/"]];
+  dialog(`<h3>Share</h3><p class="note" style="margin:0 0 8px;white-space:pre-line">${esc(m.text.length > 220 ? m.text.slice(0, 220) + "…" : m.text)}</p>
+    ${apps.map((a, i) => `<button class="opt" data-sh="${i}"><b>${esc(a[0])}</b></button>`).join("")}
+    <button class="opt" data-shcopy><b>Copy text</b></button>
+    <div style="display:flex;justify-content:flex-end"><button class="btn line" data-x>Close</button></div>`, (sc, close) => {
+    sc.querySelectorAll("[data-sh]").forEach(b => b.onclick = () => { const a = apps[+b.dataset.sh]; if (/^Instagram/.test(a[0])) copyText(m.text); close();
+      if (/^mailto|^sms/.test(a[1])) location.href = a[1]; else window.open(a[1], "_blank", "noopener"); });
+    $("[data-shcopy]", sc).onclick = () => { copyText(m.text); close(); };
+    $("[data-x]", sc).onclick = close; });
+}
+function shareOut(m) {
+  if (navigator.share) return navigator.share({ title: m.title, text: m.text }).catch(e => { if (e && e.name !== "AbortError") shareSheet(m); });
+  shareSheet(m);
+}
 function shareSection(t, sec) {
-  const el = document.getElementById(`sec-${sec}`);
-  const body = el ? (el.querySelector(".ai-sec") || el).innerText.replace(/\b(Save|Saved|Share|Report|Hebrew|Sefaria|Meldar|Show Hebrew|Hide Hebrew|Hebrew source ↗)\b/g, "").trim() : "";
-  const ref = sefRef(t, sec), excerpt = body.length > 700 ? body.slice(0, 700).replace(/\s+\S*$/, "") + "…" : body;
-  const label = heVol(t) ? "AI translation of Peninei Halakha" : "Peninei Halakha";
-  copyText(`${excerpt}\n\n— ${label} by Rabbi Eliezer Melamed, Yeshivat Har Bracha, ${R(t.vol.title)} ${t.n}:${sec}\n${phPage(t, sec, phLangOf(t))}${ref ? `\n${sefUrl(ref)}` : ""}`);
+  const el = document.getElementById(`sec-${sec}`); if (!el) return;
+  const c = el.cloneNode(true);
+  c.querySelectorAll(".sectools, .secfoot, .aitag, .hebslot, .heb-orig, button, script, style, .phcredit").forEach(x => x.remove());
+  c.querySelectorAll("sup, .fn, .footnote").forEach(x => x.remove());
+  const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-9999px;top:0;width:600px"; host.appendChild(c); document.body.appendChild(host);
+  const body = c.innerText || c.textContent; host.remove();
+  shareOut(shareMessage(t, sec, body, { ai: !!el.querySelector(".aitag") }));
+}
+function shareSelection(r) {
+  const t = BYID[r.id]; if (!t) return;
+  const el = document.getElementById(`sec-${r.sec}`);
+  shareOut(shareMessage(t, r.sec, r.text, { he: r.he, ai: !!(el && el.querySelector(".aitag")) }));
 }
 
 /* ---------- Today (daily plan) ---------- */
@@ -4926,13 +4971,18 @@ document.addEventListener("selectionchange", () => {
   const secEl = node && node.closest && node.closest("#reader section[id^='sec-']");
   const m = location.hash.match(/^#ch-(\d\d-\d\d)/);
   let pill = document.querySelector(".reppill");
-  if (!txt || !secEl || !m || txt.length < 2) { if (pill) pill.hidden = true; return; }
+  if (!txt || !secEl || !m || txt.length < 2) { if (pill) pill.hidden = true; const sp0 = document.querySelector(".sharepill"); if (sp0) sp0.hidden = true; return; }
   repSel = { id: m[1], sec: +secEl.id.slice(4), text: txt.slice(0, 1200), he: !!node.closest('[lang^="he"]'), at: Date.now() };
   if (!pill) { pill = document.createElement("button"); pill.className = "reppill"; pill.type = "button"; pill.innerHTML = `${I.flag}<span>Report these words</span>`;
     pill.onpointerdown = e => e.preventDefault();   // keep the selection while tapping
     pill.onclick = () => { pill.hidden = true; const r = repSel; if (r) reportDialog({ id: r.id, sec: r.sec, quote: r.text, he: r.he }); };
     document.body.appendChild(pill); }
-  pill.hidden = false;
+  let sp = document.querySelector(".sharepill");
+  if (!sp) { sp = document.createElement("button"); sp.className = "reppill sharepill"; sp.type = "button"; sp.innerHTML = `${I.share}<span>Share these words</span>`;
+    sp.onpointerdown = e => e.preventDefault();
+    sp.onclick = () => { sp.hidden = true; const r = repSel; if (r) shareSelection(r); };
+    document.body.appendChild(sp); }
+  sp.hidden = false; pill.hidden = false;
 });
 
 /* ---------- dialogs ---------- */
