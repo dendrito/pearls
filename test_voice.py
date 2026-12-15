@@ -198,6 +198,12 @@ with sync_playwright() as p:
         if k == "mac":
             pg.evaluate("PEARLS.state.prefs.voiceEngine = 'natural'; delete PEARLS.state.prefs.kokoroModel")
             pg.evaluate("(() => { const b = document.createElement('button'); b.dataset.act = 'voice'; document.querySelector('.view').appendChild(b); b.click(); })()"); pg.wait_for_timeout(300)
+            qt = pg.evaluate("(document.querySelector('[data-qvoice]') || {}).textContent || ''")
+            check("the quick Voice dialog offers Compact and Full under Natural, and its download button gives the compact size", "Compact · 117 MB" in qt and "Full · 370 MB" in qt and "Download · 117 MB" in qt and "370 MB" not in qt.split("Full")[0], qt[:400])
+            pg.evaluate("document.querySelector('[data-qvoice] [data-kmodel=\"full\"]').click()"); pg.wait_for_timeout(200)
+            qt = pg.evaluate("(document.querySelector('[data-qvoice]') || {}).textContent || ''")
+            check("choosing Full there switches the model and the download button to 370 MB", pg.evaluate("PEARLS.state.prefs.kokoroModel") == "full" and "Download · 370 MB" in qt, qt[:400])
+            pg.evaluate("PEARLS.state.prefs.kokoroModel = 'compact'")
             pg.evaluate("(() => { const q = document.querySelector('[data-qall]'); if (q) q.click(); })()"); pg.wait_for_timeout(400)
             et = pg.evaluate("(document.querySelector('[data-engines]') || {}).textContent || ''")
             check("on a Mac the Natural row says Compact is in use, offers Full, and names the Mac", "Compact is in use" in et and "Full" in et and "326 MB" in et and "this Mac" in et and "this phone" not in et, et[:300])
