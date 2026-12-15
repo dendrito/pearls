@@ -2710,9 +2710,15 @@ function vOnboard() {
     <h1>What would you like to <em>learn</em>?</h1>
     <p class="sub">Pick a few. Every chapter has the English text and Rav Melamed's book read aloud in the original Hebrew. Your picks seed the recommendations; listening refines them.</p>
     <div class="chips" id="onbChips">${opts.map(o => `<button class="chip" data-tag="${o}">${esc(TOPIC_LABEL[o])}</button>`).join("")}</div>
+    <div data-onbvoice>${onbVoiceHTML()}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" id="onbGo">Build my feed</button><button class="btn line" id="onbSkip">Skip for now</button></div>
     ${aboutFoot()}</div>`;
   $("#onbChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; b.classList.toggle("on"); b.classList.contains("on") ? picks.add(b.dataset.tag) : picks.delete(b.dataset.tag); };
+  const ov = $("[data-onbvoice]", view);
+  ov.onclick = e => { let b;
+    if ((b = e.target.closest("[data-onbvget]"))) { voiceGet(b.dataset.onbvget).then(refreshEngines); refreshEngines(); }
+    else if (e.target.closest("[data-onbvskip]")) { vtipSet({ onb: 1, until: Date.now() + 7 * 864e5 }); ov.innerHTML = ""; } };
+  voiceStatus();
   $("#onbGo").onclick = () => { state.interests = [...picks]; save.interests(); render(); };
   $("#onbSkip").onclick = () => { state.interests = []; save.interests(); render(); };
 }
@@ -3521,7 +3527,7 @@ function engineList() {
   if (V && !DESKTOP) { const wo = V.wifiOnly(); out += `<button class="opt" data-vwifi aria-pressed="${wo}"><span style="flex:1"><b>Download voices on Wi-Fi only</b></span><span class="switch ${wo ? "on" : ""}" aria-hidden="true"></span></button>`; }
   return out;
 }
-function refreshEngines() { document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
+function refreshEngines() { document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); document.querySelectorAll("[data-onbvoice]").forEach(n => { if (!n.dataset.done) n.innerHTML = onbVoiceHTML(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
 function voiceStatus() { const V = VX(); if (V) V.status().then(x => { VSTAT = x; refreshEngines(); }).catch(() => {}); checkVoices().then(refreshEngines); }
 /* a new voice takes over where the old one was, not at the start of the section: starting over sounded like the
    reading looping, and it happened by itself when the app's voices arrived after the device voice had begun */
@@ -3678,12 +3684,25 @@ function voiceTipHTML(cls) {
   return `<div class="voicetip ${cls || ""}" role="note"><span class="vt-t"><b>${a.rec === "natural" ? "A more natural voice is available." : "A lighter voice would read more smoothly."}</b> ${esc(a.why)}</span>
     <span class="vt-b"><button class="btn gold" data-act="vtrytip">${have ? "Use it" : `Try it · ${Math.round(a.rec === "natural" ? (NK.on() ? NK.SIZE_MB : VX().SIZE_MB) : (PIPER_VOICES[piperChoice()] || {}).mb || 63)} MB`}</button><button class="btn line" data-act="vlatertip">Later</button><button class="iconbtn" data-act="vnevertip" aria-label="Don't show this again" title="Don't show this again">${I.x}</button></span></div>`;
 }
+async function voiceGet(rec) {   // switch to this engine, downloading it first if it isn't on the device
+  if (engineHas(rec)) setEngine(rec);
+  else if (rec === "piper") await downloadOne("p", piperChoice());
+  else { await downloadVoice("natural"); if (engineHas("natural")) setEngine("natural"); }
+}
 async function voiceTipTry() {
   const a = voiceTip(); if (!a) return;
-  if (engineHas(a.rec)) setEngine(a.rec);
-  else if (a.rec === "piper") await downloadOne("p", piperChoice());
-  else { await downloadVoice("natural"); if (engineHas("natural")) setEngine("natural"); }
-  renderMini();
+  await voiceGet(a.rec); renderMini();
+}
+/* First run: the same recommendation, offered once on the "What would you like to learn?" screen. Optional: nothing is
+   downloaded unless the reader taps, "Not now" sets the voice tip back a week, and with nothing to recommend it isn't shown. */
+function onbVoiceHTML() {
+  const V = VX(); if (!V) return "";
+  const a = voiceAdvice(); if (a.rec === "device" || engineHas(a.rec) || state.prefs.voiceEngine) return "";
+  const t = vtipState(); if (t.onb) return "";
+  const nat = a.rec === "natural", id = nat ? "natural" : "p:" + piperChoice(), dl = DLP[id];
+  const mbs = Math.round(nat ? (NK.on() ? NK.SIZE_MB : V.SIZE_MB) : (PIPER_VOICES[piperChoice()] || {}).mb || 63);
+  return `<div class="voicetip onbvoice" role="note"><span class="vt-t"><b>Pick how Pearls sounds.</b> When a chapter has no recording, an AI voice reads it aloud. For your ${DEVICE} we recommend <b>${nat ? "Natural (Kokoro), the most natural voice" : "Light (Piper), a lighter voice"}</b>. ${esc(a.why)} It is made on the ${DEVICE}; nothing is sent anywhere, and until it is downloaded the ${DEVICE}'s own voice reads.</span>
+    <span class="vt-b">${dl ? `<span class="note">Downloading… ${mb(dl.loaded)}${dl.total ? ` of ${mb(dl.total)}` : ""}</span>` : `<button class="btn gold" data-onbvget="${a.rec}">Download · ${mbs} MB</button><button class="btn line" data-onbvskip>Not now</button>`}</span></div>`;
 }
 function quickVoiceBody() {
   const V = VX(), e = engineChoice(), adv = voiceAdvice(), st = VSTAT || {};
