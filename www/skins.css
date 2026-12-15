@@ -356,19 +356,20 @@ body[data-skin] .daily.tint{background:var(--c1);border-color:var(--c1);color:va
 
 /* =====================================================================================
    Calm (15 Dec 2026): a skin for a quiet mind, made with neurodivergent readers in mind (ADHD, dyslexia, autism,
-   anxiety). Soft, low-glare colours (off-white, never pure white; text about 12:1, never below 4.5:1), one muted
-   teal accent, Atkinson Hyperlegible everywhere, bigger type with more space between lines, letters and words,
+   anxiety). Off-white paper, never pure white, and brown-black ink, never pure black (the British Dyslexia
+   Association's advice against glare), in the palette of Curió's Meldar and Tebah apps: Tebah's paper #F2EEE7,
+   page #FBF8F2 and card #ECE6DA, Meldar's muted #5A5648 and brass #7A5C15. Text 14:1, nothing below 4.5:1; Atkinson Hyperlegible everywhere, bigger type with more space between lines, letters and words,
    no capitals-only labels, nothing that moves or glides (app.js stillMotion() treats Calm like "reduce motion"),
    no decoration that isn't information, big targets and a thick focus ring. Book colours stay, but softened.
    The dark counterpart is in modes.css. Flat: no gradients, no blurs.
    ===================================================================================== */
-body[data-skin="calm"]{--scheme:light;--ink:#F3F1EC;--ink-2:#FAF9F6;--ink-3:#E9E6DF;--line:#CFCAC0;--hair:#DDD9D0;
-  --pearl:#25282D;--mist:#454A52;--dim:#565B63;--gold:#3E6A75;--gold-2:#2F5560;--on-gold:#FFFFFF;--text:#2B2E33;--ok:#3F7354;
+body[data-skin="calm"]{--scheme:light;--ink:#F2EEE7;--ink-2:#FBF8F2;--ink-3:#ECE6DA;--line:#D9D1C3;--hair:#E4DDD0;
+  --pearl:#231F1A;--mist:#5A5648;--dim:#6E6758;--gold:#7A5C15;--gold-2:#6A4F12;--on-gold:#FFFFFF;--text:#231F1A;--ok:#2F7A5C;
   --f-display:"Atkinson Hyperlegible",system-ui,sans-serif;--f-body:"Atkinson Hyperlegible",system-ui,sans-serif;--f-read:var(--f-body);--f-label:var(--f-body);
   --dw:700;--dls:0;--r:12px;--r-hero:14px;--r-pill:12px;--bw:1px;
   --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:var(--ink-2);--hero-line:var(--line);--hero-shadow:none;--shadow:none;--card-shadow:none;--float-shadow:none;--glow:none;
-  --cover-filter:saturate(.45);--chip-on-bg:#DCE7E9;--chip-on-line:var(--gold);--glass:#FAF9F6;--glass-line:var(--line);--track:rgba(37,40,45,.16);--scrim:rgba(28,31,35,.45);
-  --ai-bg:#EEEDF3;--ai-line:#C9C6D6;--ai-tag:#55507A;--ai-fg:#FFFFFF;--logo:#25282D;--on-tint:#25282D;--read-boost:1.08}
+  --cover-filter:saturate(.45);--chip-on-bg:#F1E6CC;--chip-on-line:var(--gold);--glass:#FBF8F2;--glass-line:var(--line);--track:rgba(35,31,26,.16);--scrim:rgba(35,31,26,.45);
+  --ai-bg:#F1ECF0;--ai-line:#D6CCD3;--ai-tag:#5C4A63;--ai-fg:#FFFFFF;--logo:#231F1A;--on-tint:#231F1A;--read-boost:1.08}
 body[data-skin="calm"]{font-size:17px}
 /* nothing moves: no animation, no transition, no gliding scroll; decoration with no meaning is gone */
 body[data-skin="calm"] *,body[data-skin="calm"] *::before,body[data-skin="calm"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -384,7 +385,7 @@ body[data-skin="calm"] .reader :is(.fn,ol li){font-size:16px;line-height:1.7}
 body[data-skin="calm"] .note,body[data-skin="calm"] .trk .m{font-size:15px}
 /* book colours, softened: the small covers keep their hue at low saturation; the big coloured blocks
    (poster, chapter band, Daily Pearl, the player) become one quiet sage so no screen shouts */
-body[data-skin="calm"] .tint{--c1:#DDE3DC!important;--c2:#C9D2C8!important;--c3:#B4BFB3!important;--cv-ink:#3B4A44;--cv-flame:#B98A3E}
+body[data-skin="calm"] .tint{--c1:#F5ECD9!important;--c2:#ECE2CB!important;--c3:#DCCFB3!important;--cv-ink:#563E28;--cv-flame:#B98A3E}
 /* big, steady targets and a ring you can always see */
 body[data-skin="calm"] :is(.btn,.chip,.tool,.pill,.seg button){min-height:46px;font-size:16px}
 body[data-skin="calm"] .tabs button{font-size:13.5px}

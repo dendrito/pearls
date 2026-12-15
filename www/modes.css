@@ -183,9 +183,10 @@ body[data-skin="nightpearl"][data-alt] :is(.poster,.chhead) .btn.gold{background
 body[data-skin="nacre"][data-alt] .cover .cap{color:#1D1B18}
 body[data-skin="nacre"][data-alt] .plart .badge{color:#1D1B18}
 
-/* Calm, dark: a soft charcoal, never black; warm grey text, never white; the same muted teal, lighter */
-body[data-skin="calm"][data-alt]{--scheme:dark;--ink:#1C1F23;--ink-2:#23272C;--ink-3:#2C3137;--line:#3E444C;--hair:#33383F;
-  --pearl:#E6E3DC;--mist:#BDBAB3;--dim:#A3A19B;--gold:#8FB8C2;--gold-2:#A9CBD3;--on-gold:#14181B;--text:#DEDBD4;--ok:#8CC2A0;
-  --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:var(--ink-2);--chip-on-bg:#2B3B3F;--glass:#23272C;--track:rgba(230,227,220,.18);--scrim:rgba(0,0,0,.55);
-  --ai-bg:#26252F;--ai-line:#45425A;--ai-tag:#A8A2D6;--ai-fg:#14181B;--logo:#E6E3DC;--on-tint:#E6E3DC}
-body[data-skin="calm"][data-alt] .tint{--c1:#2E3833!important;--c2:#3A453F!important;--c3:#46524B!important;--cv-ink:#D7DDD6;--cv-flame:#D2A85E}
+/* Calm, dark: the evidence is about glare, so no pure black and no pure white text. a deep warm charcoal
+   (#110F0C, darker than Tebah's #16140F) with parchment text #EDE5D6 at about 16:1, muted text 9:1, Tebah's gold brightened */
+body[data-skin="calm"][data-alt]{--scheme:dark;--ink:#110F0C;--ink-2:#181511;--ink-3:#201C16;--line:#3A342A;--hair:#29241D;
+  --pearl:#F2EBDD;--mist:#BFB7A5;--dim:#A69D8B;--gold:#D4AE62;--gold-2:#E6C677;--on-gold:#110F0C;--text:#EDE5D6;--ok:#8CC2A0;
+  --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:var(--ink-2);--chip-on-bg:#342A19;--glass:#181511;--track:rgba(236,228,212,.18);--scrim:rgba(0,0,0,.55);
+  --ai-bg:#241F26;--ai-line:#433A47;--ai-tag:#B8A6C2;--ai-fg:#110F0C;--logo:#F2EBDD;--on-tint:#F2EBDD}
+body[data-skin="calm"][data-alt] .tint{--c1:#1D1913!important;--c2:#29241B!important;--c3:#3A342A!important;--cv-ink:#E6D9BD;--cv-flame:#D4AE62}

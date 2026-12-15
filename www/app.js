@@ -296,7 +296,7 @@ const SKINS = [
   { id: "studio", name: "Studio", note: "dark and audio-first, lime accent", bg: "#0e0e10", acc: "#c6f36b", alt: "#f4f4f2" },
   { id: "daf", name: "Daf", note: "a printed page: black ink, Garamond, Hebrew and English side by side", bg: "#fbfaf7", acc: "#1d1b18", light: true, alt: "#121110" },
   { id: "clear", name: "Clear", note: "black and white, very large type and buttons", bg: "#ffffff", acc: "#ffd400", light: true, alt: "#000000" },
-  { id: "calm", name: "Calm", note: "for a quiet mind: soft colours, a very clear typeface, extra space, nothing moves", bg: "#F3F1EC", acc: "#3E6A75", light: true, alt: "#1C1F23" },
+  { id: "calm", name: "Calm", note: "for a quiet mind: off-white paper, a very clear typeface, extra space, nothing moves", bg: "#F2EEE7", acc: "#7A5C15", light: true, alt: "#16140F" },
   { id: "nightpearl", name: "Night & Pearl", note: "night and bone; each volume's colour on its hero, a big serif title with the Hebrew beneath", bg: "#12110F", acc: "#EFE7D8", alt: "#F6F1E7" },
   { id: "nacre", name: "Nacre", note: "warm ink and bone, a pearl's sheen on what's playing", bg: "#12110F", acc: "#E9E4EC", alt: "#F6F1E7" },
   { id: "folio", name: "Folio", note: "paper, black type and one vermilion; square and editorial", bg: "#F7F4EE", acc: "#C2311A", light: true, alt: "#111111" },
