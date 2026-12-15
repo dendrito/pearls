@@ -310,19 +310,20 @@ const SKINS = [
   { id: "thread", name: "Thread", note: "tzitzit strings and tallit stripes in blue", bg: "#F3F6F9", acc: "#2B5D8C", light: true, alt: "#0B1826" }
 ].concat(STUDY ? [{ id: "study", name: "Study", note: "the second site's own: midnight and tekhelet, each book in its own colour, the text on a paper sheet", bg: "#0B1018", acc: "#58A8E6", light: false, alt: "#FBFAF6" }] : []);
 /* the word for the device the app runs on: the Apple and Windows apps say what they are (PEARLS_SHELL, set by apple/ and windows/);
-   Android says "phone"; the web asks the browser (webDevice) */
-const SHELL_WORD = { ipad: "iPad", mac: "Mac", ios: "iPhone", windows: "PC" }[window.PEARLS_SHELL] || webDevice();
+   Android and the web ask the browser (webDevice): Android phone, Mac, Windows PC… */
+const SHELL_WORD = { ipad: "iPad", mac: "Mac", ios: "iPhone", windows: "Windows PC" }[window.PEARLS_SHELL] || webDevice();
 /* On the web (and Android, whose shell sets no word) the browser says what it runs on. An iPad's Safari calls itself a Mac,
    so a "Mac" with a touch screen is an iPad. A computer must not be called a phone: the voice advice depends on it. */
-function webDevice() {
+function webDevice() {   // named, so the reader can see it was recognised; "device" only when the browser gives no clue
   const ua = navigator.userAgent || "", touch = (navigator.maxTouchPoints || 0) > 1;
-  if (/Android/i.test(ua)) return "phone";
+  if (/Android/i.test(ua)) return /Mobile/.test(ua) ? "Android phone" : "Android tablet";
   if (/iPhone|iPod/.test(ua)) return "iPhone";
   if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch)) return "iPad";
   if (/Macintosh|Mac OS X/.test(ua)) return "Mac";
-  if (/Windows/.test(ua)) return "PC";
-  if (/CrOS|X11|Linux/.test(ua) && !/Mobile/.test(ua)) return "computer";
-  return "phone";
+  if (/Windows/.test(ua)) return "Windows PC";
+  if (/CrOS/.test(ua)) return "Chromebook";
+  if (/X11|Linux/.test(ua)) return "Linux computer";
+  return "device";
 }
 const MODES = [["design", "As designed"], ["light", "Light"], ["dark", "Dark"], ["auto", "Match " + SHELL_WORD]];
 /* 2.3: the three Pearl Minimal entries became one skin with modes */
@@ -944,7 +945,18 @@ if (AV.on()) {
   });
   fresh(); document.addEventListener("visibilitychange", () => { if (!document.hidden) fresh(); });   // a voice installed meanwhile
 }
-const naturalHas = () => NK.on() ? NK.has : !!VX() && !VX().needsDownload("natural", "eng");
+/* Estante's status counts Natural as downloaded only with the full model (over 300 MB), so the compact model's presence is
+   checked here: the 8-bit model, eSpeak and the speaker in use, all in the voice store. kokoroFiles() refreshes it. */
+let Q8HAVE = false;
+const KOKORO_Q8_URL = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx";
+async function kokoroFiles() {
+  try { const [store, f] = await voiceFilesModule(); const was = Q8HAVE;
+    Q8HAVE = await store.has(KOKORO_Q8_URL) && (await Promise.all(f.PHONEMIZER.map(u => store.has(u)))).every(Boolean);
+    if (was !== Q8HAVE && typeof refreshEngines === "function") refreshEngines(); } catch {}
+  return Q8HAVE;
+}
+const fullKokoroHas = () => !!VX() && !VX().needsDownload("natural", "eng");
+const naturalHas = () => NK.on() ? NK.has : kokoroModel() === "full" ? fullKokoroHas() : fullKokoroHas() || Q8HAVE;   // compact boots from the full model's neighbours too: it fetches its own 92 MB file then
 const engineHas = id => id === "natural" ? naturalHas() : id === "piper" ? !!VX() && piperHas(piperChoice()) : !!VX() && !VX().needsDownload(id, "eng");
 const neuralReady = () => { const V = VX(), e = engineChoice(); if (neuralFailed || !V) return false; return e === "device" ? AV.on() && AV.list.length > 0 : engineHas(e); };
 const ENGINE_NAME = { natural: "Natural (Kokoro)", piper: "Light (Piper)" };
@@ -1014,7 +1026,7 @@ const NE = (() => {
   const FP16_URL = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_fp16.onnx";
   const hasFile = async u => { try { return await (await import("./voice-store.js")).has(u); } catch { return false; } };
   const RUNS = [["webgpu", "fp32"], ["webgpu", "fp16"], ["wasm", "fp32"]];
-  const Q8_URL = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx";
+  const Q8_URL = KOKORO_Q8_URL;
   async function bootKokoro(net) {
     const voices = Object.keys(KOKORO_VOICES).filter(kokoroHas);   // asking for one not on the device would fail the load
     let runs = RUNS.filter(([d]) => d !== "webgpu" || navigator.gpu && !localStorage.getItem(KGPU_KEY));
@@ -1025,7 +1037,7 @@ const NE = (() => {
       if (dtype === "q8") {   // the compact model: its own download (~92 MB) the first time
         const extra = !(await hasFile(Q8_URL));
         if (extra) { const ok = VX().mayDownload(KOKORO_Q8_MB); if (!ok.ok) continue; toast(`Fetching the compact natural voice (about ${KOKORO_Q8_MB} MB, once): it uses much less memory…`); }
-        try { const r = await boot("natural", { type: "load", device, dtype, net: net || extra, voices }); how = "processor, compact model"; return r; }
+        try { const r = await boot("natural", { type: "load", device, dtype, net: net || extra, voices }); how = "processor"; if (extra) kokoroFiles(); return r; }
         catch (e) { last = e; vlog("natural: the compact model did not load:", e.message); continue; }
       }
       /* the half-precision model is a second download (~163 MB): only when downloading is allowed now */
@@ -1552,8 +1564,9 @@ function mediaSession(t) {
    Files are fetched by Android's DownloadManager (PearlsNative, see android/java) into the app's files folder as
    BB-CC-SS-he.mp3 / -en.mp3 and played from there. dl.idx remembers which chapters were downloaded, in which
    language, and whether smart downloads fetched them (those may be deleted automatically; yours never are). */
-/* The word for the device in "saved on this phone" (SHELL_WORD, above: iPad, Mac, iPhone, PC, computer, else phone). */
+/* The word for the device in "saved on this phone" (SHELL_WORD, above: iPad, Mac, iPhone, Windows PC, Android phone… else device). */
 const DEVICE = SHELL_WORD;
+const A_DEVICE = (/^[aeiou]/i.test(DEVICE) ? "an " : "a ") + DEVICE;   // "an iPad", "a Mac"
 const DESKTOP = window.PEARLS_SHELL === "windows";   // a computer: no mobile data, so no "Wi-Fi only"
 const NATIVE = window.PearlsNative || null;
 /* The privacy policy (www/privacy.html). On the website it is the page beside the app; the apps hand the hosted copy to
@@ -2646,7 +2659,7 @@ function vCredits() {
       <p class="reader-p">Har Bracha makes the content of the Peninei Halakha website available under the ${ext("https://creativecommons.org/licenses/by/4.0/", "Creative Commons Attribution 4.0 International licence (CC BY 4.0)")}, with one addition: complete or near-complete copies may not be sold without their written permission. Translation, summaries and other derived works are explicitly allowed, provided the source is credited, linked and any changes are stated. The full terms are on the ${ext("https://ph.yhb.org.il/terms/", "site's terms page")} (in Hebrew).</p>
       <div class="panel"><div class="eyebrow" style="margin-bottom:6px">Changes Pearls makes</div>
         <ul class="credlist">
-          <li>Text is laid out for phone reading, split by section, with links to the cited sources on Sefaria. <a href="#missing">Books not on Sefaria</a>.</li>
+          <li>Text is laid out for reading on any screen, split by section, with links to the cited sources on Sefaria. <a href="#missing">Books not on Sefaria</a>.</li>
           ${HB.asPublished ? `<li>Har Bracha's own text, in every language, is shown as they publish it: the words and spellings are theirs. Every chapter and section links to its page on ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
           <li${HB.spelling ? "" : " hidden"}>The optional "Neo-Classic S&amp;P" spelling applies only to the AI translations and to Pearls' own text. <a href="#spelling">All spelling schemes</a>.</li>`
             : `<li>The optional "Neo-Classic S&amp;P" spelling changes how some Hebrew terms are transliterated; the default, "Original", keeps the published spelling. <a href="#spelling">All spelling schemes</a>.</li>`}
@@ -3589,6 +3602,15 @@ function piperRow(v) {
   const x = PIPER_VOICES[v];
   return voiceRow({ id: "p:" + v, attr: "data-pvoice", name: x.name, note: x.note, on: piperHas(v) && piperChoice() === v, have: piperHas(v), size: `${x.mb} MB`, extraRemove: true, tryKey: "piper:" + v });
 }
+/* Which Kokoro model the website uses, said on the row and switchable right there, before or after downloading:
+   Compact (the default, 8-bit, about a quarter of the memory) or Full. Each says whether it is on this device. */
+function kokoroModelRow() {
+  const m = kokoroModel(), full = fullKokoroHas(), here = x => x ? ` · on this ${DEVICE}` : "";
+  return `<div class="note sublabel">Model: ${m === "compact" ? "Compact" : "Full"} is in use</div><div class="qspeakers">`
+    + `<button class="pill ${m === "compact" ? "on" : ""}" data-kmodel="compact" aria-pressed="${m === "compact"}">Compact · less memory · ${KOKORO_Q8_MB} MB${here(Q8HAVE)}</button>`
+    + `<button class="pill ${m === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${m === "full"}">Full · a little richer · 326 MB${here(full)}</button></div>`
+    + `<div class="note">Compact is the default: the same voices in a quarter of the memory, so it doesn't freeze a busy ${DEVICE}.</div>`;
+}
 function engineList() {
   const V = VX(), e = engineChoice(), st = VSTAT || {};
   const has = engineHas;
@@ -3598,7 +3620,7 @@ function engineList() {
   const dl = (id, size) => {
     if (DLP[id]) return `<div class="note dlvoice">Downloading… ${mb(DLP[id].loaded)}${DLP[id].total ? ` of ${mb(DLP[id].total)}` : ""}</div>`;
     if (!has(id)) return `<div class="dlvoice"><button class="btn gold" data-vdl="${id}">Download (${size})</button> <span class="note">Until it's downloaded, your ${DEVICE}'s voice reads.</span></div>`;
-    const how = (NE.kind === id && NE.how ? ` · runs on the ${NE.how}` : "")
+    const how = (id === "natural" && !NK.on() ? ` · ${kokoroModel() === "compact" ? "compact" : "full"} model` : "") + (NE.kind === id && NE.how ? ` · runs on the ${NE.how}` : "")
       + (id === "natural" && !NK.on() && localStorage.getItem(KGPU_KEY) ? ` (moved off the graphics chip because it froze this ${DEVICE}) <button class="linkbtn" data-kgpu>Use the graphics chip again</button>` : "");
     const bytes = id === "natural" ? (NK.on() ? NK.bytes : st.bytes) : 0;
     return `<div class="dlvoice"><span class="note">On this ${DEVICE}${bytes ? ` · ${mb(bytes)}` : ""}${how}.</span> ${rmCtl(id, "data-vrm", id, bytes ? mb(bytes) : `about ${NK.on() ? NK.SIZE_MB : VX().SIZE_MB} MB`, ENGINE_NAME[id] || id)}</div>`;
@@ -3608,9 +3630,9 @@ function engineList() {
   if (V) {
     const rtf = rtfs();
     const sp = id => rtf[id] ? ` Measured here: ${rtf[id].toFixed(1)}× real time${rtf[id] < 1 ? ", too slow to read without pauses" : ""}.` : "";
-    out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. Made on this ${DEVICE}, nothing is sent anywhere. Fast on a Mac or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).${sp("natural")}`,
-      dl("natural", `about ${NK.on() ? NK.SIZE_MB : V.SIZE_MB} MB`) + (has("natural") && !NK.on() ? `<div class="note sublabel">Model</div><div class="qspeakers"><button class="pill ${kokoroModel() === "compact" ? "on" : ""}" data-kmodel="compact">Compact · less memory (${KOKORO_Q8_MB} MB)</button><button class="pill ${kokoroModel() === "full" ? "on" : ""}" data-kmodel="full">Full · a little richer (326 MB)</button></div>` : "") + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}` : ""), has("natural"));
-    out += row("piper", "Light (Piper)", `Made on this ${DEVICE} too, and much lighter: keeps up on any phone. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are public domain.${sp("piper")}`,
+    out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. Made on this ${DEVICE}, nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).${sp("natural")}`,
+      (NK.on() ? "" : kokoroModelRow()) + dl("natural", `about ${NK.on() ? NK.SIZE_MB : kokoroModel() === "compact" ? KOKORO_Q8_MB + 25 : V.SIZE_MB} MB`) + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}` : ""), has("natural"));
+    out += row("piper", "Light (Piper)", `Made on this ${DEVICE} too, and much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are public domain.${sp("piper")}`,
       `<div class="note sublabel">Voice</div>${piperListed().map(piperRow).join("")}${piperListed().some(piperHas) ? "" : `<span class="note">Until a voice is downloaded, your ${DEVICE}'s voice reads.</span>`}`, piperListed().some(piperHas));
   }
   if (canSpeak() || AV.on()) out += row("device", `This ${DEVICE}'s voice`, "Always there, nothing to download. How it sounds depends on the voices installed.",
@@ -3619,7 +3641,7 @@ function engineList() {
   return out;
 }
 function refreshEngines() { document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); document.querySelectorAll("[data-onbvoice]").forEach(n => { if (!n.dataset.done) n.innerHTML = onbVoiceHTML(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
-function voiceStatus() { const V = VX(); if (V) V.status().then(x => { VSTAT = x; refreshEngines(); }).catch(() => {}); checkVoices().then(refreshEngines); }
+function voiceStatus() { const V = VX(); if (V) V.status().then(x => { VSTAT = x; refreshEngines(); }).catch(() => {}); if (V) kokoroFiles(); checkVoices().then(refreshEngines); }
 /* a new voice takes over where the old one was, not at the start of the section: starting over sounded like the
    reading looping, and it happened by itself when the app's voices arrived after the device voice had begun */
 function keepPlace() {   // call before the AI voice's src changes; it puts the new reading where the old one was
@@ -3637,13 +3659,13 @@ function reloadVoice() {
 function setEngine(id) { state.prefs.voiceEngine = id; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); }
 async function downloadVoice(id) {
   const V = VX(); if (!V || DLP[id]) return;
-  const size = id === "natural" && NK.on() ? NK.SIZE_MB : V.sizeMb(id, "eng"), ok = V.mayDownload(size);
+  const size = id === "natural" && NK.on() ? NK.SIZE_MB : id === "natural" && kokoroModel() === "compact" ? KOKORO_Q8_MB + 25 : V.sizeMb(id, "eng"), ok = V.mayDownload(size);
   if (!ok.ok) { toast(ok.why.replace(/ in Aa → Voice downloads/, " below")); return; }
   if (ok.ask && !confirm(`${ok.why} Download it now?`)) return;
   const files = new Map(); DLP[id] = { loaded: 0, total: size * 1e6 }; refreshEngines();
   try {
     await NE.load(id, { net: true, onBytes: m => { files.set(m.url, m.loaded); let n = 0; for (const x of files.values()) n += x; DLP[id] = { loaded: n, total: size * 1e6 }; refreshEngines(); } });
-    VSTAT = await V.status().catch(() => VSTAT);
+    VSTAT = await V.status().catch(() => VSTAT); await kokoroFiles();
     if (NK.on()) await NK.status().catch(() => {});
     delete DLP[id]; toast(`${ENGINE_NAME[id]} is on this ${DEVICE}`);
     if (engineChoice() === id) { neuralFailed = false; setLang(langPref()); reloadVoice(); }
@@ -3761,8 +3783,8 @@ function voiceAdvice() {
   if (!V) return { rec: "device", why: `Your ${DEVICE}'s own voice is the one available here.` };
   if (r >= 1) return { rec: "natural", why: `Natural ran at ${nat(r)} on this ${DEVICE}, fast enough to read without pauses.` };
   if (r > 0) return { rec: "piper", why: `Natural ran too slowly on this ${DEVICE} (${nat(r)}), so Light will read without pauses.` };
-  if (NK.on() || ["iPad", "Mac", "PC", "computer"].includes(DEVICE)) return { rec: "natural", why: `A ${DEVICE} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
-  return { rec: "piper", why: `On a ${DEVICE}, Natural can pause between sentences; Light keeps up. You can still try Natural: Pearls measures its speed the first time it reads.` };
+  if (NK.on() || ["iPad", "Mac", "Windows PC", "Chromebook", "Linux computer"].includes(DEVICE)) return { rec: "natural", why: `${A_DEVICE[0].toUpperCase() + A_DEVICE.slice(1)} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
+  return { rec: "piper", why: `On ${A_DEVICE}, Natural can pause between sentences; Light keeps up. You can still try Natural: Pearls measures its speed the first time it reads.` };
 }
 /* Voice tip: when an AI voice is reading with the plain default and a better voice would suit this device, say so once in a
    while. Never when the reader chose an engine themselves or the device voice is already Premium/Enhanced. "Later" waits
@@ -3808,7 +3830,7 @@ function quickVoiceBody() {
   const sizeOf = id => id === "natural" ? (NK.on() ? NK.SIZE_MB : V.SIZE_MB) : (PIPER_VOICES[piperChoice()] || {}).mb || 63;
   const info = {
     natural: ["Natural (Kokoro)", "The most natural voice. Made on this " + DEVICE + "; nothing is sent anywhere."],
-    piper: ["Light (Piper)", "Plainer and lighter, and keeps up on any phone."],
+    piper: ["Light (Piper)", "Plainer and lighter, and keeps up on any device."],
     device: [`This ${DEVICE}'s voice`, "Nothing to download. How it sounds depends on the voices installed."]
   };
   const ids = (V ? ["natural", "piper"] : []).concat(canSpeak() || AV.on() ? ["device"] : []);
