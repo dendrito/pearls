@@ -49,7 +49,21 @@ final class KokoroNative: NSObject, URLSessionDownloadDelegate {
         return url
     }()
 
-    private let work = DispatchQueue(label: "app.pearls.kokoro", qos: .userInitiated)
+    /// .utility rather than .userInitiated: the voice keeps well ahead of the reading, and the rest of the machine
+    /// (the page, the player, everything else open on a Mac) stays responsive while it works.
+    /// .workItem: every piece's Objective-C objects (ORT's tensors, the waveform) are freed when the piece is done,
+    /// not whenever the queue's thread next drains its pool.
+    private let work = DispatchQueue(label: "app.pearls.kokoro", qos: .utility, autoreleaseFrequency: .workItem)
+    /// The loaded model holds the 326 MB model and the memory it works in. Kept for good, that pressed a Mac into swap
+    /// while the reader did something else, which froze the machine and made the sound stutter and repeat. So the model
+    /// is let go after `idleSeconds` with nothing to say, and at once when the system says memory is short; the next
+    /// piece loads it again (a second or two on the processor).
+    private static let idleSeconds: Double = 180
+    private var idleItem: DispatchWorkItem?
+    private var pressure: DispatchSourceMemoryPressure?
+    /// Processor threads for the model: half the cores, at most four. More made each piece only a little faster and
+    /// left nothing for the rest of the machine.
+    private static var threads: Int32 { Int32(max(2, min(4, ProcessInfo.processInfo.activeProcessorCount / 2))) }
     private let lock = NSLock()
     private var env: ORTEnv?
     private var session: ORTSession?
@@ -185,6 +199,7 @@ final class KokoroNative: NSObject, URLSessionDownloadDelegate {
     /// Opens the model once, Core ML first. Calls back on an arbitrary queue.
     func load(_ done: @escaping (Result<String, Error>) -> Void) {
         work.async {
+            defer { self.armIdle() }
             do { try self.loadNow(); done(.success(self.how)) }
             catch { NSLog("[kokoro] load failed: %@", error.localizedDescription); self.lock.lock(); self.lastError = error.localizedDescription; self.lock.unlock(); done(.failure(error)) }
         }
@@ -205,7 +220,14 @@ final class KokoroNative: NSObject, URLSessionDownloadDelegate {
         guard !map.isEmpty else { throw Self.err("the voice's vocabulary did not load") }
         vocab = map
         let model = path("model.onnx").path
-        let threads = Int32(max(2, min(6, ProcessInfo.processInfo.activeProcessorCount - 1)))
+        let threads = Self.threads
+        watchMemory()
+        #if os(macOS)
+        // On a Mac the processor is used straight away. Core ML compiles this model again for each new length of
+        // input, and on a Mac that compiling took gigabytes of memory at a time (the system's model compiler, aned,
+        // with it); the processor alone makes Kokoro several times faster than real time there.
+        try useProcessor(); return
+        #endif
         // Core ML (Neural Engine and graphics chip) where it takes the graph; the processor for the rest.
         // Trying Core ML costs ~20 s, so once it has refused, later loads go straight to the processor.
         if UserDefaults.standard.bool(forKey: Self.noCoreML) { try useProcessor(); return }
@@ -239,7 +261,7 @@ final class KokoroNative: NSObject, URLSessionDownloadDelegate {
         guard let env else { throw Self.err("the natural voice is not loaded") }
         session = nil
         let o = try ORTSessionOptions()
-        try o.setIntraOpNumThreads(Int32(max(2, min(6, ProcessInfo.processInfo.activeProcessorCount - 1))))
+        try o.setIntraOpNumThreads(Self.threads)
         try o.setGraphOptimizationLevel(.all)
         session = try ORTSession(env: env, modelPath: path("model.onnx").path, sessionOptions: o)
         how = "processor"
@@ -258,9 +280,38 @@ final class KokoroNative: NSObject, URLSessionDownloadDelegate {
         return Array(all[row * Self.styleDim ..< (row + 1) * Self.styleDim])
     }
 
-    /// phonemes -> 24 kHz samples
-    func say(phonemes: String, voice: String, speed: Float, _ done: @escaping (Result<(Data, Double), Error>) -> Void) {
+    /// Lets the model go (on `work`, so never in the middle of a piece). The files stay; `loadNow` opens it again.
+    private func unload(_ why: String) {
+        idleItem?.cancel(); idleItem = nil
+        guard session != nil else { return }
+        lock.lock(); session = nil; styles = [:]; lock.unlock()
+        NSLog("[kokoro] model unloaded (%@)", why)
+    }
+
+    /// Called on `work` after each piece: unload after `idleSeconds` with nothing more to say.
+    private func armIdle() {
+        idleItem?.cancel()
+        let item = DispatchWorkItem { [weak self] in self?.unload("idle") }
+        idleItem = item
+        work.asyncAfter(deadline: .now() + Self.idleSeconds, execute: item)
+    }
+
+    /// The system's memory-pressure warnings: the model goes at once (between pieces) rather than pushing into swap.
+    private func watchMemory() {
+        guard pressure == nil else { return }
+        let src = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: work)
+        src.setEventHandler { [weak self] in self?.unload("the system is short of memory") }
+        src.resume()
+        pressure = src
+    }
+
+    /// phonemes -> 24 kHz samples. `cancelled` is asked when the piece's turn comes: a piece the page has stopped
+    /// waiting for (another section opened, or the reading stopped) is not made at all.
+    func say(phonemes: String, voice: String, speed: Float, cancelled: @escaping () -> Bool = { false },
+             _ done: @escaping (Result<(Data, Double), Error>) -> Void) {
         work.async {
+            defer { self.armIdle() }
+            if cancelled() { return done(.failure(Self.err("cancelled"))) }
             do {
                 try self.loadNow()
                 let ids = phonemes.unicodeScalars.compactMap { self.vocab[$0] }.prefix(510)
@@ -294,10 +345,16 @@ final class KokoroNative: NSObject, URLSessionDownloadDelegate {
             "style": try ORTValue(tensorData: stData, elementType: .float, shape: [1, NSNumber(value: Self.styleDim)]),
             "speed": try ORTValue(tensorData: spData, elementType: .float, shape: [1]),
         ]
-        let out = try session.run(withInputs: inputs, outputNames: ["waveform"], runOptions: nil)
-        guard let w = out["waveform"] else { throw Self.err("the voice made no sound") }
-        let d = Data(referencing: try w.tensorData())
-        return d.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
+        // ONNX Runtime keeps the most memory a piece ever needed and reuses it; this hands back what is beyond its first
+        // block after every piece, so one long piece does not hold gigabytes for the rest of the session.
+        let ro = try ORTRunOptions()
+        try ro.addConfigEntry(withKey: "memory.enable_memory_arena_shrinkage", value: "cpu:0")
+        return try autoreleasepool {
+            let out = try session.run(withInputs: inputs, outputNames: ["waveform"], runOptions: ro)
+            guard let w = out["waveform"] else { throw Self.err("the voice made no sound") }
+            let d = try w.tensorData() as Data
+            return d.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
+        }
     }
 
     static func wav(_ s: [Float]) -> Data {

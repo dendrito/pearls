@@ -932,6 +932,13 @@ function currentVoiceLabel() {
   if (neuralReady()) return engineChoice() === "natural" ? `${ENGINE_NAME.natural}, ${KOKORO_VOICES[kokoroChoice()]}` : `${ENGINE_NAME.piper}, ${PIPER_VOICES[piperChoice()].name}`;
   return voiceLabel(pickVoice());
 }
+/* the short name of the voice reading now, for the player bar's pill: "George · Natural", "Norman · Light", "Daniel · Device" */
+function shortVoiceLabel() {
+  const e = engineChoice();
+  if (neuralReady() && e === "device") { const v = AV.list.find(x => x.id === appleChoice()); return `${v ? avName(v) : "Voice"} · Device`; }
+  if (neuralReady()) return e === "natural" ? `${KOKORO_VOICES[kokoroChoice()].split(" · ")[0]} · Natural` : `${PIPER_VOICES[piperChoice()].name} · Light`;
+  const v = pickVoice(); return `${v ? v.name.replace(/\s*\(.*\)$/, "") : "Voice"} · Device`;
+}
 function wav(samples, rate) {   // 16-bit mono WAV
   const n = samples.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
@@ -943,9 +950,15 @@ const SILENT = URL.createObjectURL(wav(new Float32Array(2400), 24000));
 const RTF_KEY = "pearls.voiceRtf", KDEV_KEY = "pearls.kokoroRun";   // measured speed; how Kokoro last ran here
 const rtfs = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {}; } catch { return {}; } };
 const NE = (() => {
-  let w = null, kind = "", ready = null, pending = null, seq = 0, cb = null, q = Promise.resolve(), how = "", pvoice = "";
+  let w = null, kind = "", ready = null, pending = null, seq = 0, cb = null, q = Promise.resolve(), how = "", pvoice = "", busy = 0, idleT = 0;
   const wait = new Map();
-  function stop() { if (w) w.terminate(); w = null; kind = ""; ready = null; how = ""; for (const x of wait.values()) x.rej(new Error("stopped")); wait.clear(); }
+  function stop() { clearTimeout(idleT); if (w) w.terminate(); w = null; kind = ""; ready = null; how = ""; for (const x of wait.values()) x.rej(new Error("stopped")); wait.clear(); }
+  /* A loaded model holds a lot of memory (Kokoro: the 326 MB model plus what it works in, on the graphics chip or the
+     processor), and a Mac shares it with everything else open. Left loaded for good, it pressed the whole machine into
+     swap, which froze it and made the sound stutter and repeat. So a web worker that has made nothing for IDLE_MS is
+     closed; the next piece loads it again in a few seconds. The app's own Kokoro (NK) unloads itself the same way. */
+  const IDLE_MS = 180000;
+  function idle() { clearTimeout(idleT); if (!w || native(kind)) return; idleT = setTimeout(() => { if (busy || pending || !w) return; vlog(kind, "idle: closing it to free memory"); stop(); }, IDLE_MS); }
   function boot(k, msg) {
     stop(); kind = k;
     w = new Worker(k === "natural" ? "voice-worker.js" : "piper-worker.js", { type: "module" });
@@ -993,7 +1006,7 @@ const NE = (() => {
     cb = onBytes || null;
     if (native(k)) { if (w) stop(); kind = k; ready = bootNative(net, onBytes); const mine = ready; ready.catch(() => { if (ready === mine) { ready = null; kind = ""; } }); return ready; }
     ready = k === "piper" ? boot("piper", { type: "load", voice: pv, net }).then(r => { how = "processor"; return r; }) : bootKokoro(net);
-    const mine = ready; ready.then(() => vlog(k, "loaded on the", how), e => { vlog(k, "did not load:", e.message); if (ready === mine) { ready = null; kind = ""; } });
+    const mine = ready; ready.then(() => { vlog(k, "loaded on the", how); idle(); }, e => { vlog(k, "did not load:", e.message); if (ready === mine) { ready = null; kind = ""; } });
     return ready;
   }
   const HEB_WORD = /[A-Za-zḤḥĥĤ'’]*(?:[ḥĥḤĤ]|[Kk]h)[A-Za-zḤḥĥĤ'’]*(?:-[A-Za-zḤḥĥĤ'’]+)*|[A-Za-z]+-[A-Za-zḤḥĥĤ'’]*(?:[ḥĥḤĤ]|kh)[A-Za-zḤḥĥĤ'’]*/g;
@@ -1007,10 +1020,18 @@ const NE = (() => {
     if (pos < text.length) out.push(await eng(text.slice(pos)));
     return out.map(x => x.trim()).filter(Boolean).join(" ").replace(/\s+([;:,.!?])/g, "$1");
   }
-  /* one piece at a time: the worker runs one model */
-  function say(k, text, voice, speed) {
+  /* one piece at a time: the worker runs one model. alive(), when given, is asked again when the piece's turn comes: a
+     piece nobody wants any more (another section opened, the speed changed, the reader stopped) is dropped there
+     instead of being made. Before, every skipped section left its pieces in the queue, and the voice went on making
+     them, at full power, long after they could be heard. */
+  function say(k, text, voice, speed, alive) {
     const sp = Math.min(2, Math.max(0.5, +speed || 1));   // made at this speed: stretching a made piece afterwards sounds robotic
     const run = async () => {
+      if (alive && !alive()) throw new Error("cancelled");
+      busy++; clearTimeout(idleT);
+      try { return await make(); } finally { busy--; idle(); }
+    };
+    const make = async () => {
       if (k === "device") {
         const a = await AV.say(text, voice || appleChoice(), sp);
         vlog("device voice made", a.dur.toFixed(1) + "s in", a.genS.toFixed(2) + "s,", a.blob.size, "bytes");
@@ -1028,7 +1049,7 @@ const NE = (() => {
       vlog(k, "made", a.dur.toFixed(1) + "s in", a.genS.toFixed(2) + "s,", a.blob.size, "bytes");
       a.speed = sp; return a;   // {blob: a WAV, dur: seconds, genS, speed}
     };
-    const p = q.then(run, run); q = p.catch(e => vlog(k, "could not say it:", e.message)); return p;
+    const p = q.then(run, run); q = p.catch(e => { if (e.message !== "cancelled") vlog(k, "could not say it:", e.message); }); return p;
   }
   return { load, say, stop, get kind() { return kind; }, get how() { return how; }, get loaded() { return !!ready; }, get voice() { return pvoice; } };
 })();
@@ -1045,9 +1066,9 @@ async function voiceLex(name) {   // the same lexicon voice.js uses, so its piec
    first sound comes quickly; called per paragraph, that cut the opening sentence of EVERY paragraph mid-phrase, and
    each cut is a new piece: a pause, and the voice starting its intonation over. Here only the first piece of a
    section is short, every later piece is whole sentences, and a sentence is broken (at a comma) only past 400 letters. */
-function speechPieces(text, first) {
+function speechPieces(text, first, max = 400) {
   const out = []; let cur = "";
-  const lim = () => first && !out.length ? 120 : 400;
+  const lim = () => first && !out.length ? 120 : max;
   for (let s of text.split(/(?<=[.!?…;:])\s+(?=["“‘'A-Z0-9(])/)) {
     if (cur && cur.length + s.length + 1 > lim()) { out.push(cur); cur = ""; }
     while (s.length > lim()) {
@@ -1085,11 +1106,14 @@ const Neural = (() => {
     return all ? Math.min(1, (before + into) / all) : 0;
   }
   const paint = () => { if (typeof paintSpokenPara === "function") paintSpokenPara(paraOf[idx] ?? null, frac()); };
-  function clear() { for (const p of cache.values()) p.then(r => URL.revokeObjectURL(r.url), () => {}); cache = new Map(); next = null; }
+  /* a piece dropped from the cache is also dropped from the voice's queue (NE.say's alive), so it is never made */
+  const drop = (k, p) => { p.dead = true; p.then(r => URL.revokeObjectURL(r.url), () => {}); cache.delete(k); };
+  function clear() { for (const [k, p] of [...cache]) drop(k, p); cache = new Map(); next = null; }
   function gen(i) {
     if (!cache.has(i)) {
       const endsPara = i + 1 < parts.length && paraOf[i + 1] !== paraOf[i];
-      const p = NE.say(engineChoice(), parts[i], engineChoice() === "piper" ? piperChoice() : engineChoice() === "device" ? appleChoice() : kokoroChoice(), rate).then(async a => {
+      let p;
+      p = NE.say(engineChoice(), parts[i], engineChoice() === "piper" ? piperChoice() : engineChoice() === "device" ? appleChoice() : kokoroChoice(), rate, () => !p.dead).then(async a => {
         const blob = endsPara ? await padWav(a.blob, PARA_GAP) : a.blob, sp = a.speed || 1;
         return { url: URL.createObjectURL(blob), dur: a.dur + (endsPara ? PARA_GAP : 0), speed: sp };
       });
@@ -1114,6 +1138,9 @@ const Neural = (() => {
     /* an interrupted play() (AbortError: the audio session was taken a moment, or the element was reset) is tried once
        more before the voice is given up for the session */
     el().play().catch(e => { if (e.name !== "AbortError" || my !== turn) return fail(e); vlog("play() interrupted: trying again"); setTimeout(() => { if (my === turn && !paused) el().play().catch(fail); }, 250); });
+    /* pieces already heard are let go (all but the one before, for a quick step back): a long section kept every
+       piece's sound in memory until the section ended. Going back further makes them again. */
+    for (const [k, p] of [...cache]) if (k < idx - 1) drop(k, p);
     ahead(idx);
   }
   async function playAt(i) {
@@ -1146,7 +1173,10 @@ const Neural = (() => {
       if (my !== job) return;
       /* pieces as voice.js makes them (a sentence or two, short at first so the first is ready quickly), each mapped to its paragraph */
       parts = []; paraOf = [];
-      for (const x of paras) for (const pc of speechPieces(V.prepare(/[.!?…:;]["”’)]*$/.test(x.s) ? x.s : x.s + ".", "eng", lex), !parts.length)) { parts.push(pc); paraOf.push(x.p); }
+      /* Kokoro's working memory grows with the length of a piece, so its pieces stop at 300 letters (still whole
+         sentences; a longer sentence is broken at a comma), the others at 400 */
+      const max = engineChoice() === "natural" ? 300 : 400;
+      for (const x of paras) for (const pc of speechPieces(V.prepare(/[.!?…:;]["”’)]*$/.test(x.s) ? x.s : x.s + ".", "eng", lex), !parts.length, max)) { parts.push(pc); paraOf.push(x.p); }
       if (!parts.length) throw new Error("no text");
     } catch (e) { if (my === job) { Neural.lastError = e.message; emit("error"); } return; }
     secs = parts.map(pc => pc.split(/\s+/).length / WPS); total = secs.reduce((a, b) => a + b, 0);
@@ -1176,7 +1206,7 @@ const Neural = (() => {
     set currentTime(s) { if (!ready) return; let x = Math.max(0, s * rate), k = 0; while (k < parts.length - 1 && x >= secs[k]) { x -= secs[k]; k++; } if (!paused) playAt(k); else { turn++; idx = k; live = false; next = null; for (const e of neuralEls) e.pause(); paint(); emit("timeupdate"); } },
     get playbackRate() { return rate; }, set playbackRate(r) {
       if (r === rate) return; rate = r; el().playbackRate = r / made; next = null;   // only until the next piece, which is made at the new speed
-      for (const [k, p] of cache) if (k > idx) { p.then(x => URL.revokeObjectURL(x.url), () => {}); cache.delete(k); }
+      for (const [k, p] of [...cache]) if (k > idx) drop(k, p);
       if (ready && !paused && live) ahead(idx);
     },
     play, pause,
@@ -2214,7 +2244,7 @@ function radioCard() {
         ${nx ? `<span class="note fm-next">Next: ${esc(R(nx.title))}</span>` : ""}</div>
       ${state.prefs.spectrum ? `<button class="spec-tap" data-act="spectrum" aria-pressed="true" aria-label="Hide the sound"><canvas class="spec fm-spec" aria-hidden="true"></canvas></button>` : ""}
       <div class="row fm-btns"><button class="fm-play" data-act="toggle" aria-label="${playing ? "Pause" : "Play"}">${playing ? I.pause : I.play}</button>
-        <button class="btn line" data-act="next">${I.next}Skip</button><button class="btn line" data-act="np">Now playing</button></div>`;
+        <button class="btn line" data-act="next">${I.next}Skip</button><button class="btn line" data-act="np">Now playing</button>${P.lang === "tts" ? `<button class="btn line" data-act="voice">Voice</button>` : ""}</div>`;
   } else {
     const ids = radioIds().slice(0, 3).map(i => BYID[i]).filter(Boolean);
     body = `<p class="note" style="margin:0">One tap and listen: today's Daily Pearl first, then the book carries on, chapter after chapter.</p>
@@ -3473,9 +3503,16 @@ function engineList() {
   if (V && !DESKTOP) { const wo = V.wifiOnly(); out += `<button class="opt" data-vwifi aria-pressed="${wo}"><span style="flex:1"><b>Download voices on Wi-Fi only</b></span><span class="switch ${wo ? "on" : ""}" aria-hidden="true"></span></button>`; }
   return out;
 }
-function refreshEngines() { document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
+function refreshEngines() { document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
 function voiceStatus() { const V = VX(); if (V) V.status().then(x => { VSTAT = x; refreshEngines(); }).catch(() => {}); checkVoices().then(refreshEngines); }
-function reloadVoice() { if (audio.speaking && cur()) load(!audio.paused); }
+/* a new voice takes over where the old one was, not at the start of the section: starting over sounded like the
+   reading looping, and it happened by itself when the app's voices arrived after the device voice had begun */
+function reloadVoice() {
+  if (!(audio.speaking && cur())) return;
+  const at = audio.currentTime || 0;
+  load(!audio.paused);
+  if (at > 1) audio.addEventListener("loadedmetadata", function keep() { audio.removeEventListener("loadedmetadata", keep); if (at < (audio.duration || 0) - 1) audio.currentTime = at; });
+}
 function setEngine(id) { state.prefs.voiceEngine = id; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); }
 async function downloadVoice(id) {
   const V = VX(); if (!V || DLP[id]) return;
@@ -3519,17 +3556,22 @@ async function removeOne(kind, v) {
   } catch (e) { toast(`Couldn't remove ${name}: ${e.message}`); return; }
   VHAVE.set(id, false); toast(`${name} removed from this ${DEVICE}`); setLang(langPref()); reloadVoice(); refreshEngines();
 }
-const trialEl = new Audio(); let trialTurn = 0;
+const trialEl = new Audio(); let trialTurn = 0, trialMaking = "", trialUrl = "";
+const trialPlay = blob => { if (trialUrl) URL.revokeObjectURL(trialUrl); trialEl.src = trialUrl = URL.createObjectURL(blob); trialEl.playbackRate = 1; return trialEl.play(); };
 function tryNeural(k) {
+  /* the same sample already being made (a second tap, or a tap that reached two handlers): wait for it rather than
+     queue a second one, which played the sample twice and kept the model busy for nothing */
+  if (trialMaking === String(k)) return;
   const id = String(k).startsWith("piper") ? "piper" : "natural", my = ++trialTurn, voice = id === "piper" ? String(k).split(":")[1] || piperChoice() : k;
+  trialMaking = String(k);
   if (audio.speaking && !audio.paused) audio.pause();
   trialEl.src = SILENT; trialEl.play().catch(() => {});   // inside the tap, so the sample may play when it's ready
   if (!(NE.loaded && NE.kind === id)) toast(`Loading the ${id === "natural" ? "natural" : "light"} voice…`);
-  NE.say(id, "Shabbat is a day of rest, blessing and holiness. Ḥanukka and Pesaḥ come in their seasons.", voice, state.speed || 1).then(a => {
+  NE.say(id, "Shabbat is a day of rest, blessing and holiness. Ḥanukka and Pesaḥ come in their seasons.", voice, state.speed || 1, () => my === trialTurn).then(a => {
+    if (my === trialTurn) trialMaking = "";
     if (my !== trialTurn) return;
-    trialEl.src = URL.createObjectURL(a.blob); trialEl.playbackRate = 1;
-    trialEl.play().then(() => vlog("sample playing"), e => toast(`Couldn't play the sample: ${e.message}`)); refreshEngines();
-  }).catch(e => { if (my === trialTurn) toast(`Couldn't make the sample: ${e.message}`); refreshEngines(); });
+    trialPlay(a.blob).then(() => vlog("sample playing"), e => toast(`Couldn't play the sample: ${e.message}`)); refreshEngines();
+  }).catch(e => { if (my === trialTurn) { trialMaking = ""; if (e.message !== "cancelled") toast(`Couldn't make the sample: ${e.message}`); } refreshEngines(); });
 }
 function appleVoiceList() {
   const L = AV.list, on = appleChoice();
@@ -3552,7 +3594,8 @@ function tryVoice(uri) {
   if (AV.on()) {   // the app renders the sample, so Premium and Enhanced voices can be heard too
     const my = ++trialTurn; if (audio.speaking && !audio.paused) audio.pause();
     trialEl.src = SILENT; trialEl.play().catch(() => {});
-    AV.say("Shabbat is a day of rest, blessing and holiness.", uri, state.speed || 1).then(a => { if (my !== trialTurn) return; trialEl.src = URL.createObjectURL(a.blob); trialEl.playbackRate = 1; trialEl.play().catch(e => toast(`Couldn't play the sample: ${e.message}`)); })
+    trialMaking = "";
+    AV.say("Shabbat is a day of rest, blessing and holiness.", uri, state.speed || 1).then(a => { if (my !== trialTurn) return; trialPlay(a.blob).catch(e => toast(`Couldn't play the sample: ${e.message}`)); })
       .catch(e => { if (my === trialTurn) toast(`Couldn't make the sample: ${e.message}`); });
     return;
   }
@@ -3588,6 +3631,52 @@ function wireVoiceField(s) {
   };
 }
 function refreshVoiceUI() { document.querySelectorAll("[data-voices]").forEach(n => { n.innerHTML = voiceList(); }); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
+/* Quick voice: one small sheet from the player bar, Now Playing and Pearls FM. It says which voice suits this device and why,
+   and switches in one tap (or downloads first). Everything else (every speaker, every Piper voice) stays in "All voices". */
+function voiceAdvice() {
+  const V = VX(), r = rtfs().natural, nat = n => `${n.toFixed(1)}× real time`;
+  if (!V) return { rec: "device", why: `Your ${DEVICE}'s own voice is the one available here.` };
+  if (r >= 1) return { rec: "natural", why: `Natural ran at ${nat(r)} on this ${DEVICE}, fast enough to read without pauses.` };
+  if (r > 0) return { rec: "piper", why: `Natural ran too slowly on this ${DEVICE} (${nat(r)}), so Light will read without pauses.` };
+  if (NK.on() || ["iPad", "Mac", "PC"].includes(DEVICE)) return { rec: "natural", why: `A ${DEVICE} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
+  return { rec: "piper", why: `On a ${DEVICE}, Natural can pause between sentences; Light keeps up. You can still try Natural: Pearls measures its speed the first time it reads.` };
+}
+function quickVoiceBody() {
+  const V = VX(), e = engineChoice(), adv = voiceAdvice(), st = VSTAT || {};
+  const sizeOf = id => id === "natural" ? (NK.on() ? NK.SIZE_MB : V.SIZE_MB) : (PIPER_VOICES[piperChoice()] || {}).mb || 63;
+  const info = {
+    natural: ["Natural (Kokoro)", "The most natural voice. Made on this " + DEVICE + "; nothing is sent anywhere."],
+    piper: ["Light (Piper)", "Plainer and lighter, and keeps up on any phone."],
+    device: [`This ${DEVICE}'s voice`, "Nothing to download. How it sounds depends on the voices installed."]
+  };
+  const ids = (V ? ["natural", "piper"] : []).concat(canSpeak() || AV.on() ? ["device"] : []);
+  const row = id => {
+    const have = id === "device" || engineHas(id), on = e === id && (id === "device" || have), isRec = adv.rec === id;
+    const dl = DLP[id === "piper" ? "p:" + piperChoice() : id], act = dl ? `<span class="note">Downloading… ${mb(dl.loaded)}</span>`
+      : have ? `<button class="iconbtn" data-qtry="${id}" aria-label="Hear ${esc(info[id][0])}">${I.play}</button>`
+      : `<button class="btn gold" data-qdl="${id}">Download · ${Math.round(sizeOf(id))} MB</button>`;
+    return `<div class="voicerow"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>`;
+  };
+  const speakers = e === "natural" && engineHas("natural") ? `<div class="qspeakers">${Object.entries(KOKORO_VOICES).filter(([k]) => kokoroHas(k)).map(([k, n]) => `<button class="pill ${kokoroChoice() === k ? "on" : ""}" data-qk="${k}">${esc(n.split(" · ")[0])}</button>`).join("")}</div>` : "";
+  return `<p class="note" style="margin-top:0">Reading now: <b>${esc(currentVoiceLabel())}</b></p>
+    <p class="note qadvice">${esc(adv.why)}</p>${ids.map(row).join("")}${speakers}
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px"><button class="linkbtn" data-qall>All voices and speakers</button><button class="btn gold" data-x>Done</button></div>`;
+}
+function quickVoice() {
+  dialog(`<h3>Voice</h3><div data-qvoice>${quickVoiceBody()}</div>`, (s, close) => {
+    voiceStatus();
+    $("[data-x]", s).onclick = close;
+    s.addEventListener("click", async ev => {
+      const g = x => ev.target.closest(x); let b;
+      if (g("[data-x]")) return close();
+      if (g("[data-qall]")) { close(); voiceDialog(); return; }
+      if ((b = g("[data-qtry]"))) { const id = b.dataset.qtry; if (id === "natural") tryNeural(kokoroChoice()); else if (id === "piper") tryNeural("piper:" + piperChoice()); else if (AV.on()) tryVoice(appleChoice()); else { const v = pickVoice(); if (v) tryVoice(v.voiceURI); } return; }
+      if ((b = g("[data-qk]"))) { state.prefs.kokoroVoice = b.dataset.qk; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); tryNeural(b.dataset.qk); setLang(langPref()); reloadVoice(); return; }
+      if ((b = g("[data-qdl]"))) { const id = b.dataset.qdl; if (id === "piper") await downloadOne("p", piperChoice()); else { await downloadVoice(id); if (engineHas(id)) setEngine(id); } refreshEngines(); return; }
+      if ((b = g("[data-qeng]"))) { const id = b.dataset.qeng; if (id !== "device" && !engineHas(id)) { toast(`Download ${ENGINE_NAME[id]} first`); return; } if (id !== engineChoice()) setEngine(id); }
+    });
+  });
+}
 function voiceDialog() {
   dialog(`<h3>AI voice</h3><p class="note">Chapters with no English recording are read aloud by an AI voice. Pick one; ▶ plays a sample.</p>${voiceField()}
     <div style="display:flex;justify-content:flex-end"><button class="btn gold" data-x>Done</button></div>`, (s, close) => { wireVoiceField(s); $("[data-x]", s).onclick = close; });
@@ -4421,7 +4510,7 @@ function renderMini() {
   const both = hasHe(t) && (hasEn(t) || (enText(t) && aiVoiceOn()));
   mini.innerHTML = `<div class="mgrip" role="slider" tabindex="0" aria-valuetext="Arrow keys move the player" aria-label="Drag to move the player. Double-tap to put it back." title="Drag to move the player"><i></i></div><div class="mrow">${art(t)}<button class="txtbtn" data-act="np" aria-label="Open player"><div class="t">${esc(R(t.title))}</div><div class="m">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${nSections(t)}</div></button>
       <span class="mwide">${mTools(t)}</span>
-      <button class="langpill ${both ? "" : "fixed"}" ${both ? 'data-act="audiolang"' : "disabled"} aria-label="Language: reading and listening">${P.lang === "he" ? "עב" : "EN"}</button>${P.lang === "tts" ? `<button class="aipill" data-act="voice" title="AI voice: ${esc(voiceLabel(pickVoice()))}. Tap to change">AI voice</button>` : ""}
+      <button class="langpill ${both ? "" : "fixed"}" ${both ? 'data-act="audiolang"' : "disabled"} aria-label="Language: reading and listening">${P.lang === "he" ? "עב" : "EN"}</button>${P.lang === "tts" ? `<button class="aipill" data-act="voice" title="AI voice: ${esc(currentVoiceLabel())}. Tap to change" aria-label="AI voice: ${esc(currentVoiceLabel())}. Tap to change">${esc(shortVoiceLabel())}</button>` : ""}
       ${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}
       <button class="iconbtn mplay" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}</button>
       <button class="iconbtn mexp" data-act="miniexp" aria-label="${full ? "Fewer controls" : "More controls"}" aria-expanded="${full}">${full ? I.down : I.up}</button>
@@ -4534,6 +4623,7 @@ function syncNP(full) {
           <button class="pill ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}">${I.wave || ""}Spectrum</button>
           ${P.lang !== "he" ? followBtn("pill") : ""}
           <button class="pill" data-act="speed" id="speedPill">${state.speed}×</button>
+          ${P.lang === "tts" ? `<button class="pill" data-act="voice">Voice</button>` : ""}
           <button class="pill ${P.sleepAt || P.sleepEnd ? "on" : ""}" data-act="sleep" id="sleepPill">${I.moon}${P.sleepEnd ? "End of chapter" : P.sleepAt ? "Sleep" : "Sleep timer"}</button>
           <button class="pill" data-act="addto" data-id="${t.id}">${I.plus}Playlist</button>
           <button class="pill ${liked ? "on" : ""}" data-act="like" data-id="${t.id}">${liked ? I.heartOn : I.heart}Favorite</button>
@@ -4822,7 +4912,7 @@ document.addEventListener("click", e => {
     case "ilopen": state.prefs.ilTr = state.prefs.ilGl = true; save.prefs(); location.hash = `#ch-${id}`; break;
     case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
-    case "voice": voiceDialog(); break;
+    case "voice": quickVoice(); break;
     case "playsec": { const t = BYID[id]; const ids = TRACKS.filter(x => x.vol === t.vol).map(x => x.id); playQueue(ids, ids.indexOf(id), t.vol.title, +b.dataset.sec - 1); break; }
     case "readlang": { const order = ["en", "he", "both", "side"]; state.prefs.read = order[(order.indexOf(state.prefs.read || "en") + 1) % order.length]; save.prefs();
       b.textContent = "Read · " + READ_LABEL[state.prefs.read]; const r = $("#reader"); if (r && BYID[id || (location.hash.match(/ch-(\d\d-\d\d)/) || [])[1]]) applyReadLang(BYID[id || location.hash.match(/ch-(\d\d-\d\d)/)[1]], r);
@@ -5046,5 +5136,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard, quickVoice, voiceAdvice, shortVoiceLabel };   // handy for debugging
 })();

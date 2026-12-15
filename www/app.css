@@ -571,7 +571,7 @@ body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size
 .mini .mact.sec::after{content:"§";position:absolute;right:3px;bottom:2px;font-size:10px;font-weight:700;color:var(--gold-2)}
 @media (max-width:559px){.mini .mtools .mact{width:32px}}
 /* AI voice (2.7): the label in the player, the paragraph being read, the voice list */
-.mini .aipill{height:28px;padding:0 9px;border-radius:6px;border:0;font-family:var(--f-body);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ai-fg);background:var(--ai-tag);white-space:nowrap}
+.mini .aipill{max-width:170px;overflow:hidden;text-overflow:ellipsis;height:28px;padding:0 9px;border-radius:6px;border:0;font-family:var(--f-body);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ai-fg);background:var(--ai-tag);white-space:nowrap}
 .reader .spoken,.nptext .spoken{outline:2px solid var(--gold-2);outline-offset:6px;border-radius:4px}
 .langnote{margin:6px 2px 0}
 .linkbtn{background:none;border:0;padding:0;color:var(--gold-2);font:inherit;text-decoration:underline;cursor:pointer}
@@ -1210,3 +1210,6 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .mini .mfollow svg{width:20px;height:20px}
 .mini .mfollow.on{color:var(--gold-2)}
 .top .setbtn svg{display:block}
+.recbadge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ai-fg);background:var(--ai-tag)}
+.qadvice{margin:0 0 8px}
+.qspeakers{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 32px}
