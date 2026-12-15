@@ -1263,7 +1263,10 @@ const Neural = (() => {
       /* Kokoro's working memory grows with the length of a piece, so its pieces stop at 300 letters (still whole
          sentences; a longer sentence is broken at a comma), the others at 400 */
       const max = engineChoice() === "natural" ? (kokoroOnGpu() ? 180 : 300) : 400;
-      for (const x of paras) for (const pc of speechPieces(V.prepare(/[.!?…:;]["”’)]*$/.test(x.s) ? x.s : x.s + ".", "eng", lex), !parts.length, max)) { parts.push(pc); paraOf.push(x.p); }
+      /* every paragraph opens with a short piece (up to 120 letters), not only the section's first: tapping a paragraph,
+         Read along or a step back starts there, and a short piece is made in a fraction of the time of a 300-letter one,
+         so the voice starts almost at once and makes the rest while it speaks (Curió, 15 Dec 2026: too slow to start) */
+      for (const x of paras) for (const pc of speechPieces(V.prepare(/[.!?…:;]["”’)]*$/.test(x.s) ? x.s : x.s + ".", "eng", lex), true, max)) { parts.push(pc); paraOf.push(x.p); }
       if (!parts.length) throw new Error("no text");
     } catch (e) { if (my === job) { Neural.lastError = e.message; emit("error"); } return; }
     secs = parts.map(pc => pc.split(/\s+/).length / WPS); total = secs.reduce((a, b) => a + b, 0);
