@@ -1200,3 +1200,6 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .top .themebtn{margin-left:0}
 .top .themebtn svg{display:none}
 .top .themebtn[data-cur="light"] .i-sun,.top .themebtn[data-cur="dark"] .i-moon,.top .themebtn[data-cur="auto"] .i-auto{display:block}
+
+.credits .lictext{white-space:pre-wrap;font-size:12px;line-height:1.45;max-height:50vh;overflow:auto;margin:8px 0 0;padding:10px;border:1px solid var(--line,currentColor);border-radius:8px;font-family:var(--f-mono,monospace)}
+.credits details{margin-top:6px}

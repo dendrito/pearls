@@ -92,6 +92,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - `python3 test_xl.py`: other reading languages. Choosing Español, a Spanish chapter with its AI label and credit,
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
     for 18-01, put back afterwards), and back to English. It must end "other languages: 29/29".
+  - `python3 test_licences.py`: open-source credits. Everything third-party Pearls ships or fetches is listed in `www/licences.js` (Credits → Open-source licences, `#licences`, with licence texts). Add an entry when you add a library, font or voice; audit notes in `docs/licences-audit.md`. It must end "licences: 18/18".
   - `python3 test_flat.py`: the flat rule (see Rules). It must end "flat: no soft gradients or blurs".
   - `python3 test_fonts.py`: the font hard rule (see Rules). It must end "fonts: all letters covered".
   - `python3 test_print.py`: Print for Shabbat. Every layout lays out with no line clipped and no links, a booklet comes
