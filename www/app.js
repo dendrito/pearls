@@ -3639,6 +3639,32 @@ function voiceAdvice() {
   if (NK.on() || ["iPad", "Mac", "PC"].includes(DEVICE)) return { rec: "natural", why: `A ${DEVICE} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
   return { rec: "piper", why: `On a ${DEVICE}, Natural can pause between sentences; Light keeps up. You can still try Natural: Pearls measures its speed the first time it reads.` };
 }
+/* Voice tip: when an AI voice is reading with the plain default and a better voice would suit this device, say so once in a
+   while. Never when the reader chose an engine themselves or the device voice is already Premium/Enhanced. "Later" waits
+   7 days; the x is for good. Kept on this device only (its own key; nothing syncs). */
+const VTIP_KEY = "pearls.voiceTip";
+const vtipState = () => { try { return JSON.parse(localStorage.getItem(VTIP_KEY)) || {}; } catch { return {}; } };
+const vtipSet = o => { try { localStorage.setItem(VTIP_KEY, JSON.stringify(Object.assign(vtipState(), o))); } catch {} };
+function voiceTip() {
+  if (P.lang !== "tts" || state.prefs.voiceEngine || !VX()) return null;
+  const t = vtipState(); if (t.never || (t.until && Date.now() < t.until)) return null;
+  const a = voiceAdvice(); if (a.rec === "device" || a.rec === engineChoice()) return null;
+  if (engineChoice() === "device" && AV.on()) { const v = AV.list.find(x => x.id === appleChoice()); if (v && (v.quality === "premium" || v.quality === "enhanced")) return null; }
+  return a;
+}
+function voiceTipHTML(cls) {
+  const a = voiceTip(); if (!a) return "";
+  const have = engineHas(a.rec);
+  return `<div class="voicetip ${cls || ""}" role="note"><span class="vt-t"><b>${a.rec === "natural" ? "A more natural voice is available." : "A lighter voice would read more smoothly."}</b> ${esc(a.why)}</span>
+    <span class="vt-b"><button class="btn gold" data-act="vtrytip">${have ? "Use it" : `Try it · ${Math.round(a.rec === "natural" ? (NK.on() ? NK.SIZE_MB : VX().SIZE_MB) : (PIPER_VOICES[piperChoice()] || {}).mb || 63)} MB`}</button><button class="btn line" data-act="vlatertip">Later</button><button class="iconbtn" data-act="vnevertip" aria-label="Don't show this again" title="Don't show this again">${I.x}</button></span></div>`;
+}
+async function voiceTipTry() {
+  const a = voiceTip(); if (!a) return;
+  if (engineHas(a.rec)) setEngine(a.rec);
+  else if (a.rec === "piper") await downloadOne("p", piperChoice());
+  else { await downloadVoice("natural"); if (engineHas("natural")) setEngine("natural"); }
+  renderMini();
+}
 function quickVoiceBody() {
   const V = VX(), e = engineChoice(), adv = voiceAdvice(), st = VSTAT || {};
   const sizeOf = id => id === "natural" ? (NK.on() ? NK.SIZE_MB : V.SIZE_MB) : (PIPER_VOICES[piperChoice()] || {}).mb || 63;
@@ -4506,6 +4532,7 @@ function renderMini() {
       <button class="iconbtn mplay" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}</button>
       <button class="iconbtn mexp" data-act="miniexp" aria-label="${full ? "Fewer controls" : "More controls"}" aria-expanded="${full}">${full ? I.down : I.up}</button>
       <button class="iconbtn mclose" data-act="closeplayer" aria-label="Close player">${I.x}</button></div>
+    ${voiceTipHTML("mini-tip")}
     <div class="mbar" aria-hidden="true"><i id="mBar"></i></div>
     <div class="mtools">${mTools(t, true)}</div>
     <div class="mseek"><span id="mCur">0:00</span><input type="range" id="miniSeek" min="0" step="1" value="0" aria-label="Seek"><span id="mLeft">–</span></div>
@@ -4608,7 +4635,7 @@ function syncNP(full) {
           <button class="play" data-act="toggle" id="npPlay" aria-label="Play or pause">${audio.paused ? I.play : I.pause}</button>
           <button class="skip" data-act="f30" aria-label="Forward 30 seconds">${I.fwd30}</button>
           <button class="sm" data-act="next" aria-label="Next">${I.next}</button></div>
-        ${langBar(t)}
+        ${langBar(t)}${voiceTipHTML("np-tip")}
         <div class="nptext" id="npText" aria-label="The text of this section"><div class="loading"><div class="spin"></div></div></div>
         <div class="np-tools"><button class="pill ${pm[0] !== "next" ? "on" : ""}" data-act="playmode">${I[pm[3]] || I.order}${pm[1]}</button>
           <button class="pill ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}">${I.wave || ""}Spectrum</button>
@@ -4898,6 +4925,9 @@ document.addEventListener("click", e => {
     case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
     case "voice": quickVoice(); break;
+    case "vtrytip": voiceTipTry(); break;
+    case "vlatertip": vtipSet({ until: Date.now() + 7 * 864e5 }); renderMini(); if (npEl) syncNP(true); break;
+    case "vnevertip": vtipSet({ never: true }); renderMini(); if (npEl) syncNP(true); break;
     case "playsec": { const t = BYID[id]; const ids = TRACKS.filter(x => x.vol === t.vol).map(x => x.id); playQueue(ids, ids.indexOf(id), t.vol.title, +b.dataset.sec - 1); break; }
     case "readlang": { const order = ["en", "he", "both", "side"]; state.prefs.read = order[(order.indexOf(state.prefs.read || "en") + 1) % order.length]; save.prefs();
       b.textContent = "Read · " + READ_LABEL[state.prefs.read]; const r = $("#reader"); if (r && BYID[id || (location.hash.match(/ch-(\d\d-\d\d)/) || [])[1]]) applyReadLang(BYID[id || location.hash.match(/ch-(\d\d-\d\d)/)[1]], r);
@@ -5121,5 +5151,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard, quickVoice, voiceAdvice, shortVoiceLabel };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard, quickVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML };   // handy for debugging
 })();
