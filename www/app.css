@@ -1100,7 +1100,7 @@ a.btn,a.btn:hover{text-decoration:none}
 .say-ref:hover{text-decoration:underline}
 .saying .phcredit{font-size:12px;margin:0}
 /* Follow along, Sentence: a flat band behind the sentence the AI voice is saying (paintSpokenPara) */
-::highlight(pearls-said){background-color:color-mix(in srgb,var(--gold-2) 32%,transparent);color:inherit}
+::highlight(pearls-said){background-color:color-mix(in srgb,var(--gold-2) 36%,transparent);color:inherit;text-decoration:underline;text-decoration-color:var(--gold-2);text-decoration-thickness:2px;text-underline-offset:4px}
 .hc ::highlight(pearls-said){background-color:#ff0;color:#000}
 /* Pearls FM card: a flat tuning strip, today's line-up, and what is on air */
 .fmcard{display:flex;flex-direction:column;gap:12px}
