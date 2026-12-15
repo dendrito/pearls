@@ -187,6 +187,6 @@ body[data-skin="nacre"][data-alt] .plart .badge{color:#1D1B18}
    (#110F0C, darker than Tebah's #16140F) with parchment text #EDE5D6 at about 16:1, muted text 9:1, Tebah's gold brightened */
 body[data-skin="calm"][data-alt]{--scheme:dark;--ink:#110F0C;--ink-2:#181511;--ink-3:#201C16;--line:#3A342A;--hair:#29241D;
   --pearl:#F2EBDD;--mist:#BFB7A5;--dim:#A69D8B;--gold:#D4AE62;--gold-2:#E6C677;--on-gold:#110F0C;--text:#EDE5D6;--ok:#8CC2A0;
-  --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:var(--ink-2);--chip-on-bg:#342A19;--glass:#181511;--track:rgba(236,228,212,.18);--scrim:rgba(0,0,0,.55);
+  --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:var(--ink-2);--chip-on-bg:#342A19;--glass:#29241C;--track:rgba(236,228,212,.18);--scrim:rgba(0,0,0,.55);
   --ai-bg:#241F26;--ai-line:#433A47;--ai-tag:#B8A6C2;--ai-fg:#110F0C;--logo:#F2EBDD;--on-tint:#F2EBDD}
 body[data-skin="calm"][data-alt] .tint{--c1:#1D1913!important;--c2:#29241B!important;--c3:#3A342A!important;--cv-ink:#E6D9BD;--cv-flame:#D4AE62}

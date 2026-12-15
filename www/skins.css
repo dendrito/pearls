@@ -368,7 +368,7 @@ body[data-skin="calm"]{--scheme:light;--ink:#F2EEE7;--ink-2:#FBF8F2;--ink-3:#ECE
   --f-display:"Atkinson Hyperlegible",system-ui,sans-serif;--f-body:"Atkinson Hyperlegible",system-ui,sans-serif;--f-read:var(--f-body);--f-label:var(--f-body);
   --dw:700;--dls:0;--r:12px;--r-hero:14px;--r-pill:12px;--bw:1px;
   --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:var(--ink-2);--hero-line:var(--line);--hero-shadow:none;--shadow:none;--card-shadow:none;--float-shadow:none;--glow:none;
-  --cover-filter:saturate(.45);--chip-on-bg:#F1E6CC;--chip-on-line:var(--gold);--glass:#FBF8F2;--glass-line:var(--line);--track:rgba(35,31,26,.16);--scrim:rgba(35,31,26,.45);
+  --cover-filter:saturate(.45);--chip-on-bg:#F1E6CC;--chip-on-line:var(--gold);--glass:#FFFDF8;--glass-line:var(--line);--track:rgba(35,31,26,.16);--scrim:rgba(35,31,26,.45);
   --ai-bg:#F1ECF0;--ai-line:#D6CCD3;--ai-tag:#5C4A63;--ai-fg:#FFFFFF;--logo:#231F1A;--on-tint:#231F1A;--read-boost:1.08}
 body[data-skin="calm"]{font-size:17px}
 /* nothing moves: no animation, no transition, no gliding scroll; decoration with no meaning is gone */
