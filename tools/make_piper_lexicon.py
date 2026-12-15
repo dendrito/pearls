@@ -9,7 +9,7 @@ device voices (they read through eSpeak's English rules, which say "berakha" as 
 Which words: from the bundled English (www/en, www/books), a word in italics, or with ḥ ĥ ’ and the like, or a
 rare word that looks Hebrew; English words, contractions and EXCLUDE are left alone. How: the Sephardi way, one
 syllable at a time, hyphenated (as in Estante's "Mo-sheh"): a = ah, e = eh, i = ee, o = oh, u = oo, ei = ay,
-a sounded sheva (Shmuel -> Sheh-moo-el, Tzvi -> Tseh-vee), kh/ch and a closing ḥ as k, an opening ḥ as h.
+a sounded sheva (Shmuel -> Sheh-moo-el, Tzvi -> Tseh-vee), kh, ch and ḥ as h (as pearls-say.js does).
 Spellings that eSpeak misreads are worked around (desh -> dehsh, reem -> rheem, closed er -> err). A word whose
 respelling eSpeak would still spell out letter by letter is reported and left out. Fix a word by hand in OVERRIDES.
 """
@@ -29,7 +29,7 @@ def units(w):
     while i<len(L):
         c=L[i]
         if c in "’'ʼʿʾ-": out.append(('B','')); i+=1; continue
-        for dg,rep in (('tzs','ts'),('tz','ts'),('ts','ts'),('sh','sh'),('kh','k'),('ch','H'),('ḥ','H'),('ĥ','H'),('ph','f'),('th','t')):
+        for dg,rep in (('tzs','ts'),('tz','ts'),('ts','ts'),('sh','sh'),('kh','H'),('ch','H'),('ḥ','H'),('ĥ','H'),('ph','f'),('th','t')):
             if L.startswith(dg,i): out.append(('C',rep)); i+=len(dg); break
         else:
             if c in 'ei' and L.startswith('ei',i): out.append(('V','ay')); i+=2
@@ -81,7 +81,7 @@ def syll(m):
         sy+=pieces
     return sy
 def spell_cons(c,final):
-    if c=='H': return 'k' if final else 'h'
+    if c=='H': return 'h'
     if c=='j': return 'j'
     if c=='c': return 'k'
     if c=='q': return 'k'

@@ -26,7 +26,7 @@ with sync_playwright() as p:
     check("Kokoro keeps only its own list", 0 < k < 200, k)
     s = pg.evaluate("""PEARLS.voiceLex('piper').then(lex => PEARLS.forEngine('piper', Voice.prepare(
       'On Shabbat, Moshe says the berakha over the ḥalla, as Peninei Halakha explains (SA OḤ 167:1).', 'eng', lex)))""")
-    check("a sentence comes out respelled, Estante's Moshe kept", all(w in s for w in ("Shah-baht", "Mo-sheh", "beh-rah-kah", "hah-lah", "Peh-nee-nay Hah-lah-kah")), s)
+    check("a sentence comes out respelled, Estante's Moshe kept", all(w in s for w in ("Shah-baht", "Mo-sheh", "beh-rah-hah", "hah-lah", "Peh-nee-nay Hah-lah-hah")), s)
     ms = pg.evaluate("""(async () => { const lex = await PEARLS.voiceLex('piper'); const t = 'Shabbat and the berakhot of Pesaḥ. '.repeat(60);
       const t0 = performance.now(); for (let i = 0; i < 5; i++) Voice.prepare(t, 'eng', lex); return (performance.now() - t0) / 5; })()""")
     check("a 2,000-letter section is prepared in under 150 ms", ms < 150, f"{ms:.0f} ms")

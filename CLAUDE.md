@@ -302,7 +302,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
   - **Hebrew words for Piper and the device voices (15 Dec 2026):** they read through eSpeak's English rules, which say
     "berakha" as "be-RACK-a" and "Peninei" as "PEN-eye-nye". `www/pearls-lexicon-piper.tsv` (about 2,400 words, made by
     `tools/make_piper_lexicon.py` from the bundled English; needs `wordfreq` and `espeak-ng`) respells them the Sephardi way
-    (Shah-baht, beh-rah-kah, Sheh-moo-el), each line checked with eSpeak; `voiceLex("piper")` loads it after Estante's own
+    (Shah-baht, beh-rah-hah, Sheh-moo-el), each line checked with eSpeak; `voiceLex("piper")` loads it after Estante's own
     list, which ships unmodified and keeps its words. Kokoro is untouched. Fix a word in the tool's `OVERRIDES` and re-run it.
     Training a voice wouldn't help: the voice says whatever sounds eSpeak gives it. Test: `python3 test_piper_lexicon.py`,
     which must end "piper lexicon: 7/7".
