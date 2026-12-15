@@ -3156,7 +3156,7 @@ function renderHebrewChapter(t, d, r) {
       const heb = `<div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" ${d.translated ? "hidden" : ""}>${s.body_he != null ? `<h3>${s.title_he}</h3>${s.body_he}${notesHTML((s.notes_he || []).map(n => ({ n: n.n, he: n.he })), "he")}` : ""}</div>`;
       if (!d.translated || !s.body_en) return `<section id="sec-${i + 1}">${heb}<p class="foot"><a href="${esc(s.link)}" target="_blank" rel="noopener">Source: ph.yhb.org.il</a></p></section>`;
       const box = document.createElement("div"); box.innerHTML = s.body_en + notesHTML(s.notes_en); curlyQuotes(box); phNameTree(box); linkCites(box, t); respellTree(box);
-      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">Hebrew source ↗</a>` })}<div class="ai-sec"><h3>${esc(R(s.title_en || ""))} <span class="aitag sm">AI</span></h3>${box.innerHTML}</div>${heb}</section>`;
+      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec"><h3>${esc(R(s.title_en || ""))} <span class="aitag sm">AI</span></h3>${box.innerHTML}</div>${heb}</section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${d.translated ? "Translated into English by AI (changes: translation; footnote markers kept)." : ""}</p>`;
   r.querySelectorAll('.heb-orig').forEach(h => hebDone(h, t));
@@ -3170,6 +3170,13 @@ function hebToggles(t, r) {
   r.onclick = e => { const b = e.target.closest("[data-heb]"); if (!b) return;
     const he = b.closest("section").querySelector(".heb-orig"); he.dataset.user = 1; he.hidden = !he.hidden; b.textContent = he.hidden ? "Show Hebrew" : "Hide Hebrew";
     const resync = () => { if ((state.prefs.read || "en") === "side") sideAlign(r); }; resync();
+    /* the Hebrew sits under the whole English section, often a screen or more below the button, so showing it also
+       takes the reader there (Curió, 15 Dec 2026: "there's no hebrew" after tapping) */
+    if (!he.hidden) requestAnimationFrame(() => {   // below whatever stays stuck at the top (the section bar), not under it
+      const bar = b.closest(".sectools"), top = document.querySelector(".top");
+      const stuck = (top && /sticky|fixed/.test(getComputedStyle(top).position) ? top.offsetHeight : 0) + (bar ? bar.offsetHeight : 0);
+      window.scrollTo({ top: scrollY + he.getBoundingClientRect().top - stuck - 12, behavior: stillMotion() ? "auto" : "smooth" });
+    });
     if (!he.hidden && !he.innerHTML.trim()) {   // lite build: the Hebrew is fetched on demand
       he.innerHTML = `<p class="note">Loading the Hebrew…</p>`;
       hebrewFor(t, +he.dataset.sec).then(h => { he.innerHTML = `<h3>${h.title.rendered}</h3>${cleanHeb(h.content.rendered)}`; hebDone(he, t); resync(); })
@@ -3192,7 +3199,7 @@ function renderXlChapter(t, d, r) {
     <span>Translated into ${esc(x.english)} by AI from Rabbi Melamed's Hebrew. Not an official translation and not reviewed by Yeshivat Har Bracha or a rabbi. It can be wrong: check the Hebrew before relying on it in practice. Each section links to its Hebrew source.</span></div>` +
     secs.map((s, i) => {   // citation links run on the translation too; no respelling or Hebrew tints, which are for English and Hebrew
       const box = document.createElement("div"); box.innerHTML = s.body + notesHTML((s.notes || []).map(n => ({ n: n.n, en: n.t }))); linkCites(box, t);
-      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">Hebrew source ↗</a>` })}<div class="ai-sec" lang="${l}"><h3>${esc(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
+      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec" lang="${l}"><h3>${esc(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. Translated into ${esc(x.english)} by AI from the Hebrew (changes: translation; footnote markers kept).</p>`;
   foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
@@ -3207,7 +3214,7 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
     <span>Yeshivat Har Bracha's own ${esc(x.english)} translation of Rabbi Melamed's Hebrew, from ph.yhb.org.il. Each section links to its ${esc(x.english)} page and to the Hebrew.</span></div>` +
     d.sections.map((s, i) => {
       const box = document.createElement("div"); box.innerHTML = cleanXlHTML(s.body); linkCites(box, t);
-      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button>${s.src ? `<a class="linkbtn" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(x.english)} source ↗</a>` : ""}<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">Hebrew source ↗</a>` })}<div class="ai-sec off-sec" lang="${l}"><h3>${esc(s.title)}</h3>${box.innerHTML}
+      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button>${s.src ? `<a class="linkbtn" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(x.english)} source ↗</a>` : ""}<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec off-sec" lang="${l}"><h3>${esc(s.title)}</h3>${box.innerHTML}
       </div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${esc(x.english)} translation by Yeshivat Har Bracha, as published on ph.yhb.org.il.</p>`;
@@ -4015,8 +4022,10 @@ function applyReadLang(t, r) {
   hebrewChapter(t).then(() => empty.forEach(s => {
     const h = hebCache[`${t.id}-${String(s.dataset.sec).padStart(2, "0")}`];
     if (h) { s.innerHTML = `<h3>${h.title.rendered}</h3>${cleanHeb(h.content.rendered)}`; hebDone(s, t); } else { s.innerHTML = ""; s.hidden = true; missing++; }
-  })).then(() => { if (missing) hebFail(r, `No Hebrew was found for ${missing === empty.length ? "this chapter" : missing + " of its sections"}.`); if ((state.prefs.read || "en") === "side" && document.body.contains(r)) sideAlign(r); }).catch(() => { empty.forEach(s => { s.innerHTML = ""; s.hidden = true; }); hebFail(r, "The Hebrew needs a connection."); });
+  })).then(() => { hebLabels(r); if (missing) hebFail(r, `No Hebrew was found for ${missing === empty.length ? "this chapter" : missing + " of its sections"}.`); if ((state.prefs.read || "en") === "side" && document.body.contains(r)) sideAlign(r); }).catch(() => { empty.forEach(s => { s.innerHTML = ""; s.hidden = true; }); hebLabels(r); hebFail(r, "The Hebrew needs a connection."); });
 }
+/* each section's Show/Hide Hebrew says what that section really shows: a section whose Hebrew didn't load says Show */
+function hebLabels(r) { r.querySelectorAll("section").forEach(sec => { const b = sec.querySelector("[data-heb]"), h = sec.querySelector(".hebslot, .heb-orig"); if (b && h) b.textContent = h.hidden || !h.innerHTML.trim() ? "Show Hebrew" : "Hide Hebrew"; }); }
 /* one notice with one Retry, instead of the same sentence and button row under every section */
 function hebFail(r, msg) {
   r.querySelectorAll(".hebfail").forEach(x => x.remove());
