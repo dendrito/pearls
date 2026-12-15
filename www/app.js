@@ -973,7 +973,10 @@ const NE = (() => {
       else if (m.id && wait.has(m.id)) { const x = wait.get(m.id); wait.delete(m.id); m.type === "error" ? x.rej(new Error(m.message)) : x.res(m); }
       else if (m.type === "error") { const p = pending; pending = null; if (p) p.rej(new Error(m.message)); }
     };
-    w.onerror = e => { const p = pending; pending = null; if (p) p.rej(new Error(e.message || "the voice could not start")); };
+    /* a worker that dies after it started (the browser took its memory back) leaves nothing to answer: fail what was
+       waiting and forget it, so the next piece starts a fresh one instead of waiting for ever */
+    w.onerror = e => { const p = pending; pending = null; const why = new Error(e.message || "the voice could not start"); if (p) p.rej(why);
+      else { vlog(kind, "worker died:", why.message); for (const x of wait.values()) x.rej(why); wait.clear(); if (w) w.terminate(); w = null; ready = null; kind = ""; } };
     return new Promise((res, rej) => { pending = { res, rej }; w.postMessage(msg); });
   }
   const ask = msg => new Promise((res, rej) => { const id = ++seq; wait.set(id, { res, rej }); w.postMessage({ ...msg, id }); });
@@ -1150,7 +1153,15 @@ const Neural = (() => {
   }
   async function playAt(i) {
     const my = ++turn; idx = i; live = false; next = null; other().pause(); paint(); emit("timeupdate");
-    let r; try { r = await gen(i); } catch (e) { if (my === turn) { Neural.lastError = e.message; paused = true; clearInterval(timer); emit("error"); } return; }
+    let r; try { r = await gen(i); }
+    catch (e) {
+      if (my !== turn) return;
+      /* once more before giving up: one failed piece (the worker restarting, a busy moment) used to hand the whole
+         section to the device voice, which started it again from the top */
+      vlog("a piece failed (", e.message, "): trying it once more");
+      const p = cache.get(i); if (p) drop(i, p);
+      try { r = await gen(i); } catch (e2) { if (my === turn) { Neural.lastError = e2.message; paused = true; clearInterval(timer); emit("error"); } return; }
+    }
     if (my !== turn || paused) return;
     el().src = r.url; begin(r, my);
   }
@@ -1202,6 +1213,17 @@ const Neural = (() => {
   return {
     lastError: "",
     get media() { return live && !paused ? el() : null; },
+    /* where the voice is, as text (paragraph, and piece within it), not as time: time is estimated from word counts
+       until a piece has been made, so a new voice put "at the same time" landed a piece or two earlier and read them
+       again. The same text always splits into the same pieces for the same engine. */
+    get place() { if (!ready) return null; const p = paraOf[idx]; let k = 0; for (let j = 0; j < idx; j++) if (paraOf[j] === p) k++; return { p, k }; },
+    set place(pl) {
+      if (!ready || !pl) return;
+      const of = parts.map((_, j) => j).filter(j => paraOf[j] === pl.p); if (!of.length) return;
+      const target = of[Math.min(pl.k, of.length - 1)];
+      for (const [k, p] of [...cache]) if (k !== target) drop(k, p);   // piece 0, made ahead in case, is not wanted now
+      if (!paused) playAt(target); else { turn++; idx = target; live = false; next = null; for (const e of neuralEls) e.pause(); gen(target).catch(() => {}); paint(); emit("timeupdate"); }
+    },
     addEventListener(ty, f) { (L[ty] || (L[ty] = [])).push(f); },
     removeEventListener(ty, f) { if (L[ty]) L[ty] = L[ty].filter(x => x !== f); },
     get src() { return src; }, set src(v) { pause(); load(String(v)); },
@@ -1448,7 +1470,7 @@ audio.addEventListener("error", () => {
   }
   if (P.lang === "en" && enText(t) && aiVoiceOn()) { P.lang = "tts"; audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast("The English recording didn't load: the AI voice is reading this section"); return; }
   if (P.lang === "en") { P.lang = "he"; audio.src = partUrl(t, P.part, "he"); audio.play().catch(() => {}); renderMini(); toast("No English reading for this section — playing the Hebrew"); return; }
-  if (P.lang === "tts" && audio.neural && canSpeak()) { neuralFailed = true; const why = Neural.lastError ? ` (${Neural.lastError.slice(0, 120)})` : ""; audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast(`The ${engineChoice() === "natural" ? "natural voice" : engineChoice() === "piper" ? "light voice" : "voice you chose"} couldn't start${why}, so your ${DEVICE}'s basic voice is reading. Settings → Voice to try again.`); return; }
+  if (P.lang === "tts" && audio.neural && canSpeak()) { neuralFailed = true; const why = Neural.lastError ? ` (${Neural.lastError.slice(0, 120)})` : ""; keepPlace(); audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast(`The ${engineChoice() === "natural" ? "natural voice" : engineChoice() === "piper" ? "light voice" : "voice you chose"} couldn't start${why}, so your ${DEVICE}'s basic voice is reading. Settings → Voice to try again.`); return; }
   if (P.lang === "tts") { if (hasHe(t)) { P.lang = "he"; audio.src = srcFor(t, P.part, "he"); audio.play().catch(() => {}); renderMini(); toast("The AI voice couldn't read this section — playing the Hebrew"); return; }
     toast("The AI voice couldn't read this section."); P.fails++; if (P.fails <= 2 && P.part < nSections(t) - 1) { P.part++; load(true); } return; }
   P.fails++;
@@ -3531,11 +3553,17 @@ function refreshEngines() { document.querySelectorAll("[data-engines]").forEach(
 function voiceStatus() { const V = VX(); if (V) V.status().then(x => { VSTAT = x; refreshEngines(); }).catch(() => {}); checkVoices().then(refreshEngines); }
 /* a new voice takes over where the old one was, not at the start of the section: starting over sounded like the
    reading looping, and it happened by itself when the app's voices arrived after the device voice had begun */
+function keepPlace() {   // call before the AI voice's src changes; it puts the new reading where the old one was
+  const at = audio.currentTime || 0, pl = audio.neural ? Neural.place : null;
+  if (at <= 1 && !(pl && (pl.p || pl.k))) return;
+  audio.addEventListener("loadedmetadata", function keep() {
+    audio.removeEventListener("loadedmetadata", keep);
+    if (pl && audio.neural) Neural.place = pl; else if (at < (audio.duration || 0) - 1) audio.currentTime = at;
+  });
+}
 function reloadVoice() {
   if (!(audio.speaking && cur())) return;
-  const at = audio.currentTime || 0;
-  load(!audio.paused);
-  if (at > 1) audio.addEventListener("loadedmetadata", function keep() { audio.removeEventListener("loadedmetadata", keep); if (at < (audio.duration || 0) - 1) audio.currentTime = at; });
+  keepPlace(); load(!audio.paused);
 }
 function setEngine(id) { state.prefs.voiceEngine = id; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); }
 async function downloadVoice(id) {
@@ -5205,5 +5233,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard, quickVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML };   // handy for debugging
 })();
