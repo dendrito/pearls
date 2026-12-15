@@ -1162,6 +1162,7 @@ function speechPieces(text, first, max = 400) {
 /* two players taking turns: while one speaks a piece, the other already holds the next, so it starts the moment the
    first ends (one player loading each piece after "ended" left a small silence at every join) */
 const neuralEls = [new Audio(), new Audio()]; neuralEls.forEach(e => { e.preload = "auto"; });
+const AHEAD_S = 40, AHEAD_MAX = 8;   // how much reading the natural voice keeps made ahead, on the processor
 const PARA_GAP = 0.3;   // seconds of quiet after a paragraph, like a reader taking a breath; none inside one
 async function padWav(blob, secs) {   // the canonical 44-byte-header WAVs that wav() and the app make, with quiet added at the end
   const b = await blob.arrayBuffer(), v = new DataView(b);
@@ -1201,8 +1202,12 @@ const Neural = (() => {
   }
   function unlock() { if (!live) for (const e of neuralEls) { e.src = SILENT; e.play().catch(() => {}); } }   // inside the tap, so later pieces may play, from either player
   function ahead(i) {   // make the next two pieces, and load the very next one into the other player
-    const n = engineChoice() === "natural" && /graphics/.test(NE.how) ? 1 : 2;   // on the graphics chip, one at a time (see FREEZE_MS)
-    for (let k = 1; k <= n && i + k < parts.length; k++) gen(i + k);
+    /* on the processor, keep making pieces until about AHEAD_S seconds of reading are ready (at most AHEAD_MAX pieces):
+       two pieces ahead was too little where a short piece is followed by a long one, so the long one was still being made
+       when the short one ended, and every join waited (Curió, 15 Dec 2026: "each sentence is taking too long").
+       On the graphics chip, one at a time (see FREEZE_MS). */
+    if (engineChoice() === "natural" && /graphics/.test(NE.how)) { if (i + 1 < parts.length) gen(i + 1); }
+    else for (let k = 1, got = 0; k <= AHEAD_MAX && i + k < parts.length && (k <= 2 || got < AHEAD_S); k++) { gen(i + k); got += secs[i + k] || 0; }
     if (i + 1 >= parts.length) return;
     const my = turn;
     gen(i + 1).then(r => {
