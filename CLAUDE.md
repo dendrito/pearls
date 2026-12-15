@@ -281,6 +281,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     in `pearls.kokoroRun`; Settings says where it runs.
   - A natural voice that fails falls back to the device voice for the session (`neuralFailed`), and the toast says why.
   - **The graphics chip draws the screen too** (15 Dec 2026, Macs froze): on WebGPU Kokoro works in small spaced steps (pieces ≤180 letters, one ahead, `GPU_REST_MS` between pieces), and if the page stands still over `FREEZE_MS` while a piece is made, the voice moves to the processor on that device (`pearls.kokoroNoGpu`) and stays Natural; Settings → Voice has "Use the graphics chip again". It never switches to Light by itself (Curió: keep Natural).
+  - **Compact model (15 Dec 2026):** on the website Kokoro defaults to the 8-bit model (`model_quantized.onnx`, about 92 MB, its own download, on the processor), a quarter of the full model's memory, because a Mac already full of other tabs swapped and froze. Settings → Voice → Model switches to Full (`prefs.kokoroModel = "full"`); both can be on the device. The Apple app's native Kokoro is unaffected.
   - **In the Apple app Kokoro runs natively** (`apple/Pearls/KokoroNative.swift`): ONNX Runtime (Swift package
     `onnxruntime-swift-package-manager`) runs the same fp32 model through Core ML where Core ML takes the graph, else on
     the processor, with no WebKit memory cap. The app downloads the model, the four voices, `tokenizer.json` and eSpeak
@@ -289,7 +290,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     Estante's `english()` plus Pearls' Hebrew rule, so the ḥ stays) and plays the WAV the app returns. `NK` in app.js is
     the client; the page uses it when `PearlsNative.info().kokoro` is true. Piper stays in the web worker.
   - Test: `python3 test_voice.py` (a stand-in for voice.js, since its models come from the network). It must end
-    "voice: 37/37".
+    "voice: 38/38".
   - **The device's own voices in the Apple app** come from the app (`apple/Pearls/AppleVoice.swift`): WKWebView's
     speechSynthesis lists only compact voices, so the app lists the English ones (`AVSpeechSynthesisVoice`, Premium and
     Enhanced labelled, best and male first) and renders each piece to a WAV (`AVSpeechSynthesizer.write`) at
