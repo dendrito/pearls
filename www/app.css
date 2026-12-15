@@ -1213,3 +1213,7 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .recbadge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ai-fg);background:var(--ai-tag)}
 .qadvice{margin:0 0 8px}
 .qspeakers{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 32px}
+.voicetip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:8px 0;border:1px solid var(--line,currentColor);border-radius:10px;font-size:13px;line-height:1.35}
+.voicetip .vt-t{flex:1 1 220px}.voicetip .vt-b{display:flex;gap:8px;align-items:center}
+.voicetip .btn{padding:6px 12px;min-height:0}
+.mini .voicetip{margin:8px 12px}
