@@ -1151,6 +1151,11 @@ async function voiceLex(name) {   // the same lexicon voice.js uses, so its piec
    first sound comes quickly; called per paragraph, that cut the opening sentence of EVERY paragraph mid-phrase, and
    each cut is a new piece: a pause, and the voice starting its intonation over. Here only the first piece of a
    section is short, every later piece is whole sentences, and a sentence is broken (at a comma) only past 400 letters. */
+/* Piper and the device voices read through eSpeak's English rules, which SPELL OUT a word holding a letter they don't
+   know (ḥ, ĥ, é…): "Ḥanukka" came out as letters (Curió, 15 Dec 2026, Norman "spelling words instead of
+   pronouncing"). For them every accent is taken off after the lexicon has had its turn; Kokoro keeps the ḥ, which
+   Pearls' own phoneme rule turns into the guttural sound. */
+function forEngine(engine, t) { return engine === "natural" ? t : t.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC"); }
 function speechPieces(text, first, max = 400) {
   const out = []; let cur = "";
   /* short first, then growing (120, then 200, then the full size): the first sound comes quickly and each later piece
@@ -1280,7 +1285,7 @@ const Neural = (() => {
       /* every paragraph opens with a short piece (up to 120 letters), not only the section's first: tapping a paragraph,
          Read along or a step back starts there, and a short piece is made in a fraction of the time of a 300-letter one,
          so the voice starts almost at once and makes the rest while it speaks (Curió, 15 Dec 2026: too slow to start) */
-      for (const x of paras) for (const pc of speechPieces(V.prepare(/[.!?…:;]["”’)]*$/.test(x.s) ? x.s : x.s + ".", "eng", lex), true, max)) { parts.push(pc); paraOf.push(x.p); }
+      for (const x of paras) for (const pc of speechPieces(forEngine(engineChoice(), V.prepare(/[.!?…:;]["”’)]*$/.test(x.s) ? x.s : x.s + ".", "eng", lex)), true, max)) { parts.push(pc); paraOf.push(x.p); }
       if (!parts.length) throw new Error("no text");
     } catch (e) { if (my === job) { Neural.lastError = e.message; emit("error"); } return; }
     secs = parts.map(pc => pc.split(/\s+/).length / WPS); total = secs.reduce((a, b) => a + b, 0);
@@ -3747,7 +3752,10 @@ function tryNeural(k) {
   if (audio.speaking && !audio.paused) audio.pause();
   trialEl.src = SILENT; trialEl.play().catch(() => {});   // inside the tap, so the sample may play when it's ready
   if (!(NE.loaded && NE.kind === id)) toast(`Loading the ${id === "natural" ? "natural" : "light"} voice…`);
-  NE.say(id, "Shabbat is a day of rest, blessing and holiness. Ḥanukka and Pesaḥ come in their seasons.", voice, state.speed || 1, () => my === trialTurn).then(a => {
+  /* the sample goes through the same preparation as the reading (the lexicon's respellings, then forEngine), so what
+     it shows is how the voice will really read: it was sent raw, and Piper spelled out Ḥanukka and Pesaḥ */
+  const V = VX(), sample = "Shabbat is a day of rest, blessing and holiness. Ḥanukka and Pesaḥ come in their seasons.";
+  voiceLex(id === "natural" ? "kokoro" : "piper").catch(() => []).then(lex => NE.say(id, forEngine(id, V ? V.prepare(sample, "eng", lex) : sample), voice, state.speed || 1, () => my === trialTurn)).then(a => {
     if (my === trialTurn) trialMaking = "";
     if (my !== trialTurn) return;
     trialPlay(a.blob).then(() => vlog("sample playing"), e => toast(`Couldn't play the sample: ${e.message}`)); refreshEngines();
