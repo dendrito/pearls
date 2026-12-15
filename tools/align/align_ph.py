@@ -111,7 +111,7 @@ def model():
 def emissions(x):
     """Log-probabilities per 20 ms frame, in 30-second pieces (the model's memory grows with the square of the length)."""
     import numpy as np
-    M = model(); torch = M["torch"]; sr = 16000; win, hop = 30 * sr, 28 * sr; dev = M["dev"]; BATCH = int(os.environ.get("PEARLS_ALIGN_BATCH", "4"))
+    M = model(); torch = M["torch"]; sr = 16000; win, hop = 30 * sr, 28 * sr; dev = M["dev"]; BATCH = int(os.environ.get("PEARLS_ALIGN_BATCH", "1"))
     segs, starts = [], []
     for s in range(0, max(1, len(x)), hop):
         seg = x[s:s + win]
@@ -197,14 +197,16 @@ def main(id_):
     src = os.path.join(ROOT, "www", "en", f"{id_}.js")
     raw = open(src, encoding="utf-8").read()
     secs = json.loads(raw[raw.index("(") + 1: raw.rindex(")")])
-    res = {}
+    res = {}; failed = 0
     for n, sec in enumerate(secs, 1):
         print(f"{id_} section {n}/{len(secs)} …", flush=True)
         try: r = section(id_, n, sec)
-        except Exception as e: print("   skipped:", e); continue
+        except Exception as e: print("   skipped:", e); failed += 1; continue
         if r: res[str(n)] = r
     if not res:
         sys.exit(f"\nNothing was timed for {id_}, so nothing was written. Fix the error above and run it again.")
+    if failed and os.path.exists(os.path.join(ROOT, "www", "align", f"{id_}.js")):
+        sys.exit(f"\n{failed} section(s) of {id_} failed, so the good file already there was left as it is.")
     os.makedirs(os.path.join(ROOT, "work", "align"), exist_ok=True)
     json.dump(res, open(os.path.join(ROOT, "work", "align", f"{id_}.json"), "w"), ensure_ascii=False, indent=1)
     wdir = os.path.join(ROOT, "www", "align"); os.makedirs(wdir, exist_ok=True)
