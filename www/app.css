@@ -742,6 +742,8 @@ body.has-mini .toast{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + env(
   display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:var(--r-pill);background:var(--pearl);color:var(--ink);border:0;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .reppill svg{width:18px;height:18px}
 .reppill[hidden]{display:none}
+.sharepill{bottom:calc(var(--tab-h) + 138px + env(safe-area-inset-bottom,0px))}
+body.has-mini .sharepill{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 74px + env(safe-area-inset-bottom,0px))}
 body.has-mini .reppill{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + env(safe-area-inset-bottom,0px))}
 .repkinds{flex-wrap:wrap}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
