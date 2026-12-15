@@ -130,7 +130,8 @@ final class PearlsScheme: NSObject, WKURLSchemeHandler {
                 switch r { case .success(let how): json(["how": how], 200); case .failure(let e): json(["error": e.localizedDescription], 500) }
             }
         case "say":
-            K.say(phonemes: q["ph"] ?? "", voice: q["v"] ?? "", speed: Float(q["s"] ?? "") ?? 1) { r in
+            K.say(phonemes: q["ph"] ?? "", voice: q["v"] ?? "", speed: Float(q["s"] ?? "") ?? 1,
+                  cancelled: { [weak self] in self?.isStopped(task) ?? true }) { r in
                 switch r {
                 case .success(let (wav, secs)):
                     DispatchQueue.main.async {
@@ -178,9 +179,17 @@ final class PearlsScheme: NSObject, WKURLSchemeHandler {
         return stopped.contains(ObjectIdentifier(task))
     }
 
+    /// Answered or not, a stopped task is finished with: forget it. The set was never emptied, and a later request
+    /// whose task happened to get a freed task's identity was taken for stopped and never answered (the page then
+    /// waited for the voice until its own timeout).
+    private func finish(_ task: WKURLSchemeTask) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return stopped.remove(ObjectIdentifier(task)) != nil
+    }
+
     private func respond(_ task: WKURLSchemeTask, url: URL, data: Data, mime: String, status: Int,
                          extra: [String: String] = [:]) {
-        guard !isStopped(task) else { return }
+        guard !finish(task) else { return }
         let textual = mime.hasPrefix("text/") || mime.contains("javascript") || mime.contains("json")
         var headers = [
             "Content-Type": textual ? "\(mime); charset=utf-8" : mime,
@@ -196,7 +205,7 @@ final class PearlsScheme: NSObject, WKURLSchemeHandler {
     }
 
     private func fail(_ task: WKURLSchemeTask, _ error: Error) {
-        guard !isStopped(task) else { return }
+        guard !finish(task) else { return }
         task.didFailWithError(error)
     }
 
