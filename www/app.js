@@ -956,7 +956,7 @@ async function kokoroFiles() {
   return Q8HAVE;
 }
 const fullKokoroHas = () => !!VX() && !VX().needsDownload("natural", "eng");
-const naturalHas = () => NK.on() ? NK.has : kokoroModel() === "full" ? fullKokoroHas() : fullKokoroHas() || Q8HAVE;   // compact boots from the full model's neighbours too: it fetches its own 92 MB file then
+const naturalHas = () => NK.on() ? NK.has : fullKokoroHas();   // compact boots from the full model's neighbours too: it fetches its own 92 MB file then
 const engineHas = id => id === "natural" ? naturalHas() : id === "piper" ? !!VX() && piperHas(piperChoice()) : !!VX() && !VX().needsDownload(id, "eng");
 const neuralReady = () => { const V = VX(), e = engineChoice(); if (neuralFailed || !V) return false; return e === "device" ? AV.on() && AV.list.length > 0 : engineHas(e); };
 const ENGINE_NAME = { natural: "Natural (Kokoro)", piper: "Light (Piper)" };
@@ -993,17 +993,16 @@ const FREEZE_MS = 1200, GPU_REST_MS = 250;
    very slightly less polished) takes about a quarter of that and runs on the processor, out of the screen's way. It is
    the website's default; Settings → Voice → Model brings back the full one. The app's own Kokoro (NK) is unaffected. */
 const KOKORO_Q8_MB = 92;
-/* but on a website the processor gets ONE core (several only on a cross-origin-isolated page), and there the compact
-   model was measured on a Mac at about 77 seconds for one six-second sentence: far too slow to read with (Curió,
-   15 Dec 2026, "each sentence is taking too long"). So a computer with a working graphics chip starts on the full model,
-   which runs there; phones and tablets, and a computer whose graphics chip froze it (KGPU_KEY), start on compact.
-   A choice made in Settings always wins. */
+/* The compact model was withdrawn the same day (Curió, 15 Dec 2026, "compact is really never an option"): a website
+   runs it on ONE processor core, and on a Mac it took about 77 seconds for one six-second sentence; phones are slower
+   still. Natural is the full model (on the graphics chip where there is one); a device that can't keep up is pointed
+   to Light. A compact file already downloaded can still be removed (Q8HAVE, data-q8rm). */
 const gpuComputer = () => !!navigator.gpu && !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)
   && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)) && !localStorage.getItem(KGPU_KEY);
-const kokoroModel = () => state.prefs.kokoroModel === "full" || state.prefs.kokoroModel === "compact" ? state.prefs.kokoroModel : gpuComputer() ? "full" : "compact";
+const kokoroModel = () => "full";
 /* what downloading Natural costs here: the Apple app's native model, else the website's chosen model (compact: its own
    8-bit file plus the runtime, a voice and the phonemizer; full: Estante's measured size). Every button that offers it says this. */
-const naturalMb = () => NK.on() ? NK.SIZE_MB : kokoroModel() === "compact" ? KOKORO_Q8_MB + 25 : (VX() ? VX().SIZE_MB : 370);
+const naturalMb = () => NK.on() ? NK.SIZE_MB : (VX() ? VX().SIZE_MB : 370);
 const kokoroOnGpu = () => kokoroModel() === "full" && !(window.PearlsNative && PearlsNative.info && (() => { try { return JSON.parse(PearlsNative.info()).kokoro; } catch { return false; } })())
   && !!navigator.gpu && !localStorage.getItem(KGPU_KEY) && !/^wasm/.test(localStorage.getItem(KDEV_KEY) || "");   // measured speed; how Kokoro last ran here
 const rtfs = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {}; } catch { return {}; } };
@@ -1036,20 +1035,12 @@ const NE = (() => {
   const FP16_URL = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_fp16.onnx";
   const hasFile = async u => { try { return await (await import("./voice-store.js")).has(u); } catch { return false; } };
   const RUNS = [["webgpu", "fp32"], ["webgpu", "fp16"], ["wasm", "fp32"]];
-  const Q8_URL = KOKORO_Q8_URL;
   async function bootKokoro(net) {
     const voices = Object.keys(KOKORO_VOICES).filter(kokoroHas);   // asking for one not on the device would fail the load
     let runs = RUNS.filter(([d]) => d !== "webgpu" || navigator.gpu && !localStorage.getItem(KGPU_KEY));
     const saved = localStorage.getItem(KDEV_KEY); if (saved) runs = runs.filter(r => r.join(":") === saved).concat(runs.filter(r => r.join(":") !== saved));
-    if (kokoroModel() === "compact") runs.unshift(["wasm", "q8"]);
     let last = null;
     for (const [device, dtype] of runs) {
-      if (dtype === "q8") {   // the compact model: its own download (~92 MB) the first time
-        const extra = !(await hasFile(Q8_URL));
-        if (extra) { const ok = VX().mayDownload(KOKORO_Q8_MB); if (!ok.ok) continue; toast(`Fetching the compact natural voice (about ${KOKORO_Q8_MB} MB, once): it uses much less memory…`); }
-        try { const r = await boot("natural", { type: "load", device, dtype, net: net || extra, voices }); how = "processor"; if (extra) kokoroFiles(); return r; }
-        catch (e) { last = e; vlog("natural: the compact model did not load:", e.message); continue; }
-      }
       /* the half-precision model is a second download (~163 MB): only when downloading is allowed now */
       const extra = dtype === "fp16" && !(await hasFile(FP16_URL));
       if (extra) { const ok = VX().mayDownload(163); if (!ok.ok) continue; toast("The full model doesn't fit this graphics chip: fetching the half-size one (about 163 MB, once)…"); }
@@ -3637,18 +3628,10 @@ function piperRow(v) {
 }
 /* Which Kokoro model the website uses, said on the row and switchable right there, before or after downloading:
    Compact (the default, 8-bit, about a quarter of the memory) or Full. Each says whether it is on this device. */
-function kokoroModelRow() {
-  const m = kokoroModel(), full = fullKokoroHas(), here = x => x ? ` · on this ${DEVICE}` : "";
-  return `<div class="note sublabel">Model: ${m === "compact" ? "Compact" : "Full"} is in use</div><div class="qspeakers">`
-    + `<button class="pill ${m === "compact" ? "on" : ""}" data-kmodel="compact" aria-pressed="${m === "compact"}">Compact · less memory · ${KOKORO_Q8_MB + 25} MB${here(Q8HAVE)}</button>`
-    + `<button class="pill ${m === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${m === "full"}">Full · a little richer · ${VX() ? VX().SIZE_MB : 370} MB${here(full)}</button></div>`
-    + `<div class="note">Two versions of the same Natural voice; each size is the whole download, voice engine included. ${modelTradeoff()}</div>`;
-}
-/* the trade-off between the two Kokoro models, said where the choice is made (Curió, 15 Dec 2026) */
-function modelTradeoff() {
-  return gpuComputer()
-    ? `<b>Full</b> is the faster choice here: it runs on this ${DEVICE}'s graphics chip and reads without gaps, but takes about 1 GB of memory while it reads. <b>Compact</b> needs a quarter of the memory, but a website can only run it on one processor core, so here it may pause before each sentence.`
-    : `<b>Compact</b> needs a quarter of the memory and sounds almost the same, so it suits this ${DEVICE}. <b>Full</b> is a little richer but takes about 1 GB of memory while it reads, which can slow or freeze a ${DEVICE} that is already busy.`;
+function kokoroModelRow() {   // the withdrawn compact model, if it is still on this device, and a word where Natural can't keep up
+  const old = Q8HAVE ? `<div class="dlvoice"><span class="note">The old compact model is still on this ${DEVICE} (about ${KOKORO_Q8_MB} MB). Pearls no longer uses it: it was too slow in a browser.</span> <button class="linkbtn" data-q8rm>Remove it</button></div>` : "";
+  const slow = gpuComputer() ? "" : `<div class="note">On a website, Natural keeps up only with a graphics chip to run on. On this ${DEVICE} it will pause between sentences, so Light is the better choice here.</div>`;
+  return old + slow;
 }
 function engineList() {
   const V = VX(), e = engineChoice(), st = VSTAT || {};
@@ -3659,7 +3642,7 @@ function engineList() {
   const dl = (id, size) => {
     if (DLP[id]) return `<div class="note dlvoice">Downloading… ${mb(DLP[id].loaded)}${DLP[id].total ? ` of ${mb(DLP[id].total)}` : ""}</div>`;
     if (!has(id)) return `<div class="dlvoice"><button class="btn gold" data-vdl="${id}">Download (${size})</button> <span class="note">Until it's downloaded, your ${DEVICE}'s voice reads.</span></div>`;
-    const how = (id === "natural" && !NK.on() ? ` · ${kokoroModel() === "compact" ? "compact" : "full"} model` : "") + (NE.kind === id && NE.how ? ` · runs on the ${NE.how}` : "")
+    const how = (NE.kind === id && NE.how ? ` · runs on the ${NE.how}` : "")
       + (id === "natural" && !NK.on() && localStorage.getItem(KGPU_KEY) ? ` (moved off the graphics chip because it froze this ${DEVICE}) <button class="linkbtn" data-kgpu>Use the graphics chip again</button>` : "");
     const bytes = id === "natural" ? (NK.on() ? NK.bytes : st.bytes) : 0;
     return `<div class="dlvoice"><span class="note">On this ${DEVICE}${bytes ? ` · ${mb(bytes)}` : ""}${how}.</span> ${rmCtl(id, "data-vrm", id, bytes ? mb(bytes) : `about ${naturalMb()} MB`, ENGINE_NAME[id] || id)}</div>`;
@@ -3798,7 +3781,7 @@ function wireVoiceField(s) {
     $("[data-aivoice] .switch", f).classList.toggle("on", on); $("[data-aivoice]", f).setAttribute("aria-pressed", on); $("[data-enginefield]", f).hidden = !on; setLang(langPref()); };
   f.onclick = e => {
     const g = x => e.target.closest(x);
-    if (g("[data-kmodel]")) { state.prefs.kokoroModel = g("[data-kmodel]").dataset.kmodel; save.prefs(); if (NE.kind === "natural") NE.stop(); refreshEngines(); reloadVoice(); return; }
+    if (g("[data-q8rm]")) { voiceFilesModule().then(([store]) => store.remove(KOKORO_Q8_URL)).catch(() => {}).then(() => { Q8HAVE = false; delete state.prefs.kokoroModel; save.prefs(); refreshEngines(); toast("Removed the old compact model."); }); return; }
     if (g("[data-kgpu]")) { try { localStorage.removeItem(KGPU_KEY); localStorage.removeItem(KDEV_KEY); } catch {} if (NE.kind === "natural") NE.stop(); refreshEngines(); toast("The natural voice will use the graphics chip again"); return; }
     let b;
     if ((b = g("[data-ktry]"))) { tryNeural(b.dataset.ktry); return; }
@@ -3828,7 +3811,7 @@ function voiceAdvice() {
   if (!V) return { rec: "device", why: `Your ${DEVICE}'s own voice is the one available here.` };
   if (r >= 1) return { rec: "natural", why: `Natural ran at ${nat(r)} on this ${DEVICE}, fast enough to read without pauses.` };
   if (r > 0) return { rec: "piper", why: `Natural ran too slowly on this ${DEVICE} (${nat(r)}), so Light will read without pauses.` };
-  if (NK.on() || ["iPad", "Mac", "Windows PC", "Chromebook", "Linux computer"].includes(DEVICE)) return { rec: "natural", why: `${A_DEVICE[0].toUpperCase() + A_DEVICE.slice(1)} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
+  if (NK.on() || (navigator.gpu || window.PearlsNative) && ["iPad", "Mac", "Windows PC", "Chromebook", "Linux computer"].includes(DEVICE)) return { rec: "natural", why: `${A_DEVICE[0].toUpperCase() + A_DEVICE.slice(1)} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
   return { rec: "piper", why: `On ${A_DEVICE}, Natural can pause between sentences; Light keeps up. You can still try Natural: Pearls measures its speed the first time it reads.` };
 }
 /* Voice tip: when an AI voice is reading with the plain default and a better voice would suit this device, say so once in a
@@ -3886,10 +3869,7 @@ function quickVoiceBody() {
       : `<button class="btn gold" data-qdl="${id}">Download · ${Math.round(sizeOf(id))} MB</button>`;
     return `<div class="voicerow"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>`;
   };
-  /* Compact or Full, right under Natural, so the smaller download is offered here too, not only in Settings */
-  const models = V && !NK.on() && ids.includes("natural") ? `<div class="qspeakers qmodel" role="group" aria-label="Natural voice model">`
-    + `<button class="pill ${kokoroModel() === "compact" ? "on" : ""}" data-kmodel="compact" aria-pressed="${kokoroModel() === "compact"}">Compact · ${KOKORO_Q8_MB + 25} MB · less memory${Q8HAVE ? ` · on this ${DEVICE}` : ""}</button>`
-    + `<button class="pill ${kokoroModel() === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${kokoroModel() === "full"}">Full · ${V.SIZE_MB} MB · a little richer${fullKokoroHas() ? ` · on this ${DEVICE}` : ""}</button></div><p class="note qmodelnote">${modelTradeoff()}</p>` : "";
+  const models = V && !NK.on() && ids.includes("natural") && !gpuComputer() ? `<p class="note qmodelnote">On a website, Natural keeps up only with a graphics chip to run on; on this ${DEVICE} Light reads without pauses.</p>` : "";
   const speakers = e === "natural" && engineHas("natural") ? `<div class="qspeakers">${Object.entries(KOKORO_VOICES).filter(([k]) => kokoroHas(k)).map(([k, n]) => `<button class="pill ${kokoroChoice() === k ? "on" : ""}" data-qk="${k}">${esc(n.split(" · ")[0])}</button>`).join("")}</div>` : "";
   return `<p class="note" style="margin-top:0">Reading now: <b>${esc(currentVoiceLabel())}</b></p>
     <p class="note qadvice">${esc(adv.why)}</p>${ids.map(id => row(id) + (id === "natural" ? models : "")).join("")}${speakers}
@@ -3904,7 +3884,6 @@ function quickVoice() {
       if (g("[data-x]")) return close();
       if (g("[data-qall]")) { close(); voiceDialog(); return; }
       if ((b = g("[data-qtry]"))) { const id = b.dataset.qtry; if (id === "natural") tryNeural(kokoroChoice()); else if (id === "piper") tryNeural("piper:" + piperChoice()); else if (AV.on()) tryVoice(appleChoice()); else { const v = pickVoice(); if (v) tryVoice(v.voiceURI); } return; }
-      if ((b = g("[data-kmodel]"))) { state.prefs.kokoroModel = b.dataset.kmodel; save.prefs(); if (NE.kind === "natural") NE.stop(); refreshEngines(); reloadVoice(); return; }
       if ((b = g("[data-qk]"))) { state.prefs.kokoroVoice = b.dataset.qk; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); return; }
       if ((b = g("[data-qdl]"))) { const id = b.dataset.qdl; if (id === "piper") await downloadOne("p", piperChoice()); else { await downloadVoice(id); if (engineHas(id)) setEngine(id); } refreshEngines(); return; }
       if ((b = g("[data-qeng]"))) { const id = b.dataset.qeng; if (id !== "device" && !engineHas(id)) { toast(`Download ${ENGINE_NAME[id]} first`); return; } if (id !== engineChoice()) setEngine(id); }
