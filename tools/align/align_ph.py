@@ -15,6 +15,7 @@ Usage (on a machine that can reach ph.yhb.org.il and cdn1.yhb.org.il, e.g. the M
   (torch has no wheels for Python 3.13+ on Intel Macs, and none past 2.2.2 there; Python 3.11 or 3.12 works everywhere.
   torchaudio's MMS_FA exists from 2.1 on, so any version pip picks is fine.)
   ~/.pearls-align/bin/python tools/align/align_ph.py 01-04
+Faster: PEARLS_ALIGN_DEVICE=mps uses the Mac's graphics chip; "--all" does every chapter in one run.
 Writes work/align/01-04.json (timings + audit) and www/align/01-04.js (what the app loads), and updates
 www/align/index.js. Audio is cached in work/align/audio/.
 """
@@ -100,21 +101,33 @@ def read_wav(path):
 _M = {}
 def model():
     if not _M:
+        os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")   # an op the Mac's GPU lacks runs on the processor instead of failing
         import torch, torchaudio
         b = torchaudio.pipelines.MMS_FA
-        _M.update(torch=torch, ta=torchaudio, b=b, m=b.get_model(with_star=True).eval(), d=b.get_dict(star="*"))
+        dev = os.environ.get("PEARLS_ALIGN_DEVICE", "cpu")   # "mps" = the Mac's graphics chip; the result is the same, only faster
+        _M.update(torch=torch, ta=torchaudio, b=b, dev=dev, m=b.get_model(with_star=True).eval().to(dev), d=b.get_dict(star="*"))
     return _M
 
 def emissions(x):
     """Log-probabilities per 20 ms frame, in 30-second pieces (the model's memory grows with the square of the length)."""
-    M = model(); torch = M["torch"]; sr = 16000; win, hop = 30 * sr, 28 * sr
-    parts, starts = [], []
+    import numpy as np
+    M = model(); torch = M["torch"]; sr = 16000; win, hop = 30 * sr, 28 * sr; dev = M["dev"]; BATCH = int(os.environ.get("PEARLS_ALIGN_BATCH", "4"))
+    segs, starts = [], []
+    for s in range(0, max(1, len(x)), hop):
+        seg = x[s:s + win]
+        if len(seg) < 400: break
+        segs.append(seg); starts.append(s)
+        if s + win >= len(x): break
+    parts = [None] * len(segs)
     with torch.inference_mode():
-        for s in range(0, max(1, len(x)), hop):
-            seg = torch.from_numpy(x[s:s + win]).unsqueeze(0)
-            if seg.shape[1] < 400: break
-            e, _ = M["m"](seg); parts.append(torch.log_softmax(e[0], -1)); starts.append(s)
-            if s + win >= len(x): break
+        full = [i for i, g in enumerate(segs) if len(g) == win]
+        for b in range(0, len(full), BATCH):   # whole 30-second pieces go through together; the short last one alone (no padding, so no change to its result)
+            idx = full[b:b + BATCH]
+            e, _ = M["m"](torch.from_numpy(np.stack([segs[i] for i in idx])).to(dev))
+            for k, i in enumerate(idx): parts[i] = torch.log_softmax(e[k], -1).cpu()
+        for i, g in enumerate(segs):
+            if parts[i] is None:
+                e, _ = M["m"](torch.from_numpy(g).unsqueeze(0).to(dev)); parts[i] = torch.log_softmax(e[0], -1).cpu()
     # stitch: keep each piece's frames up to the next piece's start, so the overlap is used once
     fps = 50; out = []
     for i, (e, s) in enumerate(zip(parts, starts)):
@@ -207,5 +220,12 @@ def main(id_):
     tot = sum(a["words"] for _, a in allp); print(f"\n{len(res)} sections, {tot} words timed. Wrote www/align/{id_}.js")
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2: sys.exit(__doc__)
-    for a in sys.argv[1:]: main(a)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--all" in sys.argv:   # every chapter with English text, skipping those already timed (--again redoes them); one process, the model loaded once
+        args = sorted(f[:-3] for f in os.listdir(os.path.join(ROOT, "www", "en")) if re.match(r"\d\d-\d\d\.js$", f))
+        if "--again" not in sys.argv: args = [a for a in args if not os.path.exists(os.path.join(ROOT, "www", "align", a + ".js"))]
+    if not args: sys.exit(__doc__)
+    for a in args:
+        try: main(a)
+        except SystemExit as e: print(f"{a}: {e}")   # one chapter without a usable recording does not stop the rest
+        except Exception as e: print(f"{a}: skipped ({e})")
