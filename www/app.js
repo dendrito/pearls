@@ -1469,7 +1469,8 @@ function alignAt(id, sec, time) {   // [paragraph, fraction of its words said] a
 audio.addEventListener("timeupdate", () => {
   const t = cur(); if (!t || audio.speaking || P.lang !== "en" || followMode() === "off") return;
   alignWant(t.id);
-  const a = alignAt(t.id, P.part + 1, audio.currentTime); if (a) paintSpokenPara(a[0], a[1]);
+  const a = alignAt(t.id, P.part + 1, audio.currentTime) || (ALIGN[t.id] === 0 ? null : estimateAt(audio.currentTime, audio.duration));
+  if (a) paintSpokenPara(a[0], a[1]);
 });
 audio.addEventListener("play", () => { if (cur()) { const p = state.plays[cur().id]; if (p) p._t = Date.now(); } renderMini(); refreshPlaying(); syncNP(); pushMedia(); });
 audio.addEventListener("pause", () => { renderMini(); refreshPlaying(); syncNP(); save.plays(); pushMedia(); });
@@ -3861,13 +3862,31 @@ function bandAt(el, f) {   // the range of the sentence f of the way through el,
 function keepInView(box, rc, prevVisible) {   // scroll only when what is said has left the view, and never yank a reader who scrolled away
   if (!prevVisible) return;
   if (box) { const br = box.getBoundingClientRect(); if (rc.top < br.top || rc.bottom > br.bottom) box.scrollBy({ top: rc.top - br.top - br.height / 3, behavior: smooth() }); return; }
-  if (rc.top > innerHeight * .78 || rc.bottom < 80) scrollBy({ top: rc.top - innerHeight * .35, behavior: smooth() });
+  const mini = document.querySelector(".mini"), floor = mini ? Math.min(mini.getBoundingClientRect().top, innerHeight * .78) : innerHeight * .78;   // what the player bar covers is not in view
+  if (rc.bottom > floor - 24 || rc.top < 80) scrollBy({ top: rc.top - innerHeight * .3, behavior: smooth() });
+}
+const blocksIn = body => { const title = body.querySelector(":scope > h3"); return [...body.querySelectorAll("p, li, h2, h3, h4")].filter(b => b !== title && !b.closest(".sectools")); };
+const spokenWords = el => {   // how many words the voice says in one block (references and [bracketed] asides are left out, as in sentenceRanges)
+  let text = ""; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("sup, .fn, .footnotes") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  for (let n; (n = tw.nextNode());) text += n.data;
+  return (text.replace(/\([^()]*\d[^()]*\)/g, " ").replace(/\[[^\]]*\]/g, " ").match(/[\p{L}\p{N}]+/gu) || []).filter(x => !/[֐-׿]/.test(x)).length;
+};
+/* Where a recording with no word timings has got to, estimated: the section's words are spread evenly over its length,
+   with a short breath between paragraphs. Close enough to keep your place; the timed chapters (align/) are exact. */
+function estimateAt(time, dur) {
+  if (!(dur > 0) || !(time >= 0)) return null;
+  const t = cur(), box = location.hash === `#ch-${t && t.id}` ? $(`#sec-${P.part + 1} .en-body, #sec-${P.part + 1} .ai-sec`) : null, npb = $("#npText"), body = box || (npb && npb.querySelector(".en-body"));
+  if (!body) return null;
+  const bl = blocksIn(body), w = bl.map(e => spokenWords(e)), BREATH = 4;
+  const tot = w.reduce((a, x) => a + x + BREATH, 0); if (!tot) return null;
+  let at = Math.min(.999, time / dur) * tot;
+  for (let k = 0; k < bl.length; k++) { if (at < w[k] + BREATH || k === bl.length - 1) return w[k] ? [k, Math.min(1, at / w[k])] : [k, 0]; at -= w[k] + BREATH; }
+  return null;
 }
 function paintSpokenPara(p, f) {
   const npb = $("#npText"); if (npb) npb.dataset.p = p == null ? "" : p;
   if (f == null) f = spokenAt.p === p ? spokenAt.f : 0;
   const t = cur(), mode = followMode();
-  const blocksIn = body => { const title = body.querySelector(":scope > h3"); return [...body.querySelectorAll("p, li, h2, h3, h4")].filter(b => b !== title && !b.closest(".sectools")); };
   const targets = [];   // [paragraph element, scroll box or null]
   if (p != null && p !== "" && +p >= 0 && t && mode !== "off") {
     const nb = npb && npb.querySelector(".en-body"); if (nb) { const e = blocksIn(nb)[+p]; if (e) targets.push([e, npb]); }
@@ -5282,5 +5301,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML };   // handy for debugging
 })();
