@@ -12,6 +12,11 @@ const store = {
    switches study.css on, and the Study skin is its default. The main site and the apps are unchanged. */
 const STUDY = window.PEARLS_EDITION === "study";
 if (STUDY) document.documentElement.dataset.edition = "study";
+/* The third edition, for Yeshivat Har Bracha's review (Curió, 15 Dec 2026): Cloudflare Pages project "pearls-review", private,
+   PEARLS_EDITION=review. It shows only our own how-to guides and "How to light the ḥanukiya", with HB.ownHalakha turned on for
+   this site alone; nothing else of the app is reachable (render() below). The main site and the apps keep ownHalakha off. */
+const REVIEW = window.PEARLS_EDITION === "review";
+if (REVIEW) document.documentElement.dataset.edition = "review";
 const state = {
   plays: store.get("plays", {}),          // id -> {sec, pos, done, n, last}
   likes: new Set(store.get("likes", [])),
@@ -124,7 +129,7 @@ const $ = (s, el = document) => el.querySelector(s);
                 "off": no printing at all; "full": as before (whole chapters, books, playlists).
    downloads    "one": the recordings of one chapter on the device at a time; downloading another removes it, and smart
                 downloads are off; "off": no downloads (any already on the device are removed); "full": as before. */
-const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: false, print: "off", downloads: "off" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
+const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: REVIEW, print: "off", downloads: "off" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
 const PRINT_MAX = 3;
 const PRINT_WEEK = 12;   // Har Bracha's condition 3, Curió 14 Dec: at most this many sections printed per device in any 7 days
 const PRINT_LOG = "pearls.printLog";   // [{at, n}] on this device only: never synced, never sent, no names
@@ -2081,6 +2086,19 @@ function vGuides() {
   view.innerHTML = `<div class="view"><p class="note" style="margin:0">Step by step, with the berakhot and the Peninei Halakha section behind each step. The festival nearest on the calendar comes first.</p>
     ${groups.join("")}
     <p class="note">You can hide the guides in Settings → How-to guides.</p></div>`;
+}
+/* The review site's only Home (REVIEW): says what this is, then every guide and the lighting page, in the order guides.js lists
+   them (not by today's date, so a reviewer always finds them in the same place), Ĥanuka last. */
+function vReviewHome() {
+  setTop(null); setTab("home");
+  const G = window.PEARLS_GUIDES, light = lightTile();
+  const groups = G ? G.GUIDES.map(gd => `<section class="gd-idx"><h2>${esc(R(gd.name))} <span class="gd-ihe" lang="he" dir="rtl">${esc(gd.he)}</span></h2>
+    <div class="gtiles">${gd.rites.map(r => guideTile(riteTile(gd, r))).join("")}</div></section>`) : [];
+  if (light) groups.push(`<section class="gd-idx"><h2>Ĥanuka <span class="gd-ihe" lang="he" dir="rtl">חנוכה</span></h2><div class="gtiles">${guideTile(light)}</div></section>`);
+  view.innerHTML = `<div class="view"><section class="panel rv-intro"><h2 style="margin:0 0 6px">For Yeshivat Har Bracha's review</h2>
+    <p class="note" style="margin:0 0 8px">A private preview of the step-by-step guides and the page on lighting the ĥanukiya, with their animations. Each step names its berakha where there is one and links the Peninei Halakha section it comes from (on this page, and on ph.yhb.org.il). Nothing here is published in Pearls: the main site and the apps do not show these pages.</p>
+    <p class="note" style="margin:0">Open any guide, press "Show me" to play it, and tell us what to change. We will update this site as the guides change, and add new ones here first.</p></section>
+    ${groups.join("")}</div>`;
 }
 function vGuide(path) {
   const G = window.PEARLS_GUIDES, m = /^([a-z]+)(?:-([a-z0-9]+))?$/.exec(path || ""), gd = G && m && G.guide(m[1]);
@@ -4946,6 +4964,7 @@ document.addEventListener("click", e => {
     case "guideson": state.prefs.guides = true; save.prefs(); render(); break;
     case "lightsrc": { const sec = +b.dataset.sec;   // a section of the Ḥanuka chapters: scroll to it if it's this chapter, else open it there
       if (location.hash === `#ch-${id}`) { const el = secEl(sec); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }
+      else if (REVIEW) window.open(phPage(BYID[id], sec, "en"), "_blank", "noopener");   // the review site has no chapters: the section is read on ph.yhb.org.il
       else goSection(id, sec); break; }
     case "jumpsec": { const el = secEl(b.dataset.sec); if (el) el.scrollIntoView({ behavior: "smooth" }); break; }
     case "opensaved": { const s = state.saved[+b.dataset.i]; go(`ch-${s.ch}`); setTimeout(() => { const el = secEl(s.sec); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 700); break; }
@@ -5034,7 +5053,8 @@ function render() {
   if (window.PEARLS_GUIDES) PEARLS_GUIDES.stop();
   const h = location.hash.slice(1);
   document.body.classList.toggle("onch", h.startsWith("ch-"));
-  if (h.startsWith("vol-")) vVol(h.slice(4));
+  if (REVIEW && !(h === "light" || h === "guides" || h.startsWith("guide-"))) vReviewHome();
+  else if (h.startsWith("vol-")) vVol(h.slice(4));
   else if (h.startsWith("ch-")) vChapter(h.slice(3));
   else if (h.startsWith("pl-")) vPlaylist(h.slice(3));
   else if (h === "books") vBooks();
