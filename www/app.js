@@ -2533,16 +2533,27 @@ function secApplyMode() {   // after the sections arrive, or the switch is flipp
   const pg = $(".secpager"); if (pg) pg.hidden = !one;
   if (one) secShow(window._secOne || 1); else r.querySelectorAll(":scope > section.secon").forEach(x => x.classList.remove("secon"));
 }
-function goSection(id, sec) {   // open a chapter and bring section `sec` (1-based) into view once its text has loaded
+function goSection(id, sec, exact) {   // open a chapter and bring section `sec` (1-based) into view once its text has loaded; with `exact`, the very sentence being read (or its paragraph)
   const t = BYID[id]; if (!t) return;
-  go(`ch-${id}`);
-  let n = 0; const seek = () => { const s = secEl(sec); if (s) { s.scrollIntoView({ behavior: smooth(), block: "start" }); s.classList.add("flash"); setTimeout(() => s.classList.remove("flash"), 1600); } else if (n++ < 60) setTimeout(seek, 100); };
+  if (location.hash !== `#ch-${id}`) go(`ch-${id}`);
+  const where = () => {   // the block and sentence the voice is on, from the player (a recording's place is worked out here when Follow along is off)
+    const body = $(`#sec-${sec} .en-body, #sec-${sec} .ai-sec`); if (!body) return null;
+    let p = spokenAt.p, f = spokenAt.f;
+    if (!audio.speaking) { const a = alignAt(id, sec, audio.currentTime) || estimateAt(audio.currentTime, audio.duration); if (a) [p, f] = a; }
+    const e = p != null && p !== "" ? blocksIn(body)[+p] : null; if (!e) return null;
+    const b = bandAt(e, f); return { e, p, f, rc: (b ? b.r : e).getBoundingClientRect() };
+  };
+  let n = 0; const seek = () => { const s = secEl(sec); if (s) {
+      const w = exact && cur() && cur().id === id ? where() : null;
+      if (w) { paintSpokenPara(w.p, w.f); const w2 = where() || w; scrollBy({ top: w2.rc.top - innerHeight * .3, behavior: smooth() }); }
+      else { s.scrollIntoView({ behavior: smooth(), block: "start" }); s.classList.add("flash"); setTimeout(() => s.classList.remove("flash"), 1600); }
+    } else if (n++ < 60) setTimeout(seek, 100); };
   setTimeout(seek, 50);
 }
 function readAlong() {   // from the player: the chapter playing, at the section playing
   const t = cur(); if (!t) return;
   closeNP(); if (history.state && history.state.np) history.replaceState(null, "", location.href);
-  goSection(t.id, P.part + 1);
+  goSection(t.id, P.part + 1, true);
 }
 /* in the chapter view, mark the section the player is on; if you were reading the one before, follow it */
 let nowSecShown = null;
@@ -3831,6 +3842,8 @@ const FOLLOW_LABEL = { off: "Off", sentence: "Sentence", para: "Paragraph" };
 function cycleFollow() {   // the quick Follow along switch (player bar, Now Playing, ⋯ menu): Off → Sentence → Paragraph → Off
   const i = FOLLOW.findIndex(([v]) => v === followMode()); state.prefs.follow = FOLLOW[(i + 1) % FOLLOW.length][0]; save.prefs(); spokenAt.key = "";
   paintSpokenPara(spokenAt.p, spokenAt.f); toast("Follow along: " + FOLLOW_LABEL[followMode()]); renderMini(); syncNP(true);
+  const t = cur();   // switching it on takes you to the very place being read, whatever page you are on (Now Playing's own text already scrolls itself)
+  if (t && followMode() !== "off" && !$("#npText") && P.lang !== "he" && !audio.paused) goSection(t.id, P.part + 1, true);
 }
 const followBtn = (cls) => `<button class="${cls} ${followMode() !== "off" ? "on" : ""}" data-act="follow" aria-pressed="${followMode() !== "off"}" aria-label="Follow along: ${FOLLOW_LABEL[followMode()]}. Tap to change" title="Follow along: ${FOLLOW_LABEL[followMode()]}">${I.follow}${cls === "pill" ? `Follow along${followMode() !== "off" ? " · " + FOLLOW_LABEL[followMode()] : ""}` : ""}</button>`;
 const canBand = () => !!(window.CSS && CSS.highlights && window.Highlight);
