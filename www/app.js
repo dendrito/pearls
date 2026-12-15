@@ -277,8 +277,11 @@ function copyText(text) {
 /* skins: Classic is app.css itself; the rest re-set its tokens in skins.css. `light` is the skin's own (designed) mode;
    modes.css holds each skin's counterpart palette, switched on by body[data-alt] when Appearance asks for the other mode. */
 /* the skins offered first in Settings; the rest sit under "More skins". Night & Pearl (direction G) is the default. */
+/* motion: the reader's "reduce motion" setting, or the Calm skin, keeps everything still and jumps instead of gliding */
+function stillMotion() { return !!((window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) || (document.body && document.body.dataset.skin === "calm")); }
+function smooth() { return stillMotion() ? "auto" : "smooth"; }
 const DEF_SKIN = STUDY ? "study" : "nightpearl";
-const MAIN_SKINS = (STUDY ? ["study"] : []).concat(["nightpearl", "classic", "folio", "parchment", "sunlit", "daf", "pearl", "clear"]);
+const MAIN_SKINS = (STUDY ? ["study"] : []).concat(["nightpearl", "classic", "folio", "parchment", "sunlit", "daf", "pearl", "clear", "calm"]);
 const SKINS = [
   { id: "classic", name: "Classic", bg: "#0b0f1a", acc: "#e2b65c", alt: "#f6f3ec" },
   { id: "pearl", name: "Pearl Minimal", bg: "#f5f5f2", acc: "#ff4f00", light: true, alt: "#0b0b0c" },
@@ -293,6 +296,7 @@ const SKINS = [
   { id: "studio", name: "Studio", note: "dark and audio-first, lime accent", bg: "#0e0e10", acc: "#c6f36b", alt: "#f4f4f2" },
   { id: "daf", name: "Daf", note: "a printed page: black ink, Garamond, Hebrew and English side by side", bg: "#fbfaf7", acc: "#1d1b18", light: true, alt: "#121110" },
   { id: "clear", name: "Clear", note: "black and white, very large type and buttons", bg: "#ffffff", acc: "#ffd400", light: true, alt: "#000000" },
+  { id: "calm", name: "Calm", note: "for a quiet mind: soft colours, a very clear typeface, extra space, nothing moves", bg: "#F3F1EC", acc: "#3E6A75", light: true, alt: "#1C1F23" },
   { id: "nightpearl", name: "Night & Pearl", note: "night and bone; each volume's colour on its hero, a big serif title with the Hebrew beneath", bg: "#12110F", acc: "#EFE7D8", alt: "#F6F1E7" },
   { id: "nacre", name: "Nacre", note: "warm ink and bone, a pearl's sheen on what's playing", bg: "#12110F", acc: "#E9E4EC", alt: "#F6F1E7" },
   { id: "folio", name: "Folio", note: "paper, black type and one vermilion; square and editorial", bg: "#F7F4EE", acc: "#C2311A", light: true, alt: "#111111" },
@@ -1832,7 +1836,7 @@ function flagsClose(now) {
   if (b) b.setAttribute("aria-expanded", "false");
   if (!pop) return;
   document.removeEventListener("keydown", flagsKey, true); document.removeEventListener("pointerdown", flagsAway, true);
-  if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) { pop.remove(); return; }
+  if (now || stillMotion()) { pop.remove(); return; }
   pop.classList.add("out"); setTimeout(() => pop.remove(), 260);
 }
 const flagsKey = e => { if (e.key === "Escape") { flagsClose(); const b = document.getElementById("langBtn"); if (b) b.focus(); } };
@@ -2003,7 +2007,7 @@ function festArt(c, v) {
   /* the first time Home opens the shamash is carried from light to light, the newest (the leftmost) first and on to the right (Shulḥan Arukh OḤ 676:5),
      and the lights stay lit. Once per app open, and never under reduced motion, which shows the lit state. The order it acts out is
      guidance of ours, so it goes with the guides (HB.ownHalakha). */
-  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = stillMotion();
   const animate = HB.ownHalakha && lit > 0 && !still && (PREVIEW || !window.PEARLS_LIT_PLAYED); if (animate) window.PEARLS_LIT_PLAYED = true;
   return (window.PEARLS_COVERS && PEARLS_COVERS.scene(c.id, { lit, animate })) || coverArt(v);
 }
@@ -2015,7 +2019,7 @@ function lightCtx(animate) {
   const h = CAL.find(o => o.id === "hanuka");
   if (lightNight == null) lightNight = h && h.start <= 1 && h.end >= 0 ? Math.max(1, Math.min(8, 2 - h.start)) : 1;
   const L = langPref(), lang = isXl(L) ? L : isPaired() && isXl(pairLang()) ? pairLang() : "en", t = BYID["05-12"];
-  const still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const still = stillMotion();
   return { night: lightNight, lang, animate: animate && !still, still, R, esc, ext: I.ext, play: I.play, vol: R(t.vol.short), style: coverStyle(t.vol),
     svg: (n, o) => (window.PEARLS_COVERS && PEARLS_COVERS.scene("hanuka", { ...o, lit: n })) || "",
     src: (ch, sec, label, aria) => `<button class="lc-src" data-act="lightsrc" data-id="05-${ch}" data-sec="${sec}" aria-label="${esc(aria)}">${esc(label)}</button>${phSrc(BYID[`05-${ch}`], sec)}` };
@@ -2046,7 +2050,7 @@ const guideCustom = {};   // the custom picked per rite (berakha before or after
 function guideCtx(gid, rid, animate, fold) {
   const G = window.PEARLS_GUIDES, gd = G && G.guide(gid), r = gd && G.rite(gid, rid); if (!r) return null;
   const v = VOLS.find(x => x.book === gd.vol), L = langPref(), lang = isXl(L) ? L : isPaired() && isXl(pairLang()) ? pairLang() : "en";
-  const still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const still = stillMotion();
   return { gid, rid: r.id, custom: guideCustom[`${gid}-${r.id}`], lang, animate: animate && !still, still, fold: !!fold, R, esc, ext: I.ext, play: I.play,
     style: v ? coverStyle(v) : "",
     src: (id, sec) => { const t = BYID[id]; if (!t) return ""; const l = `${R(t.vol.short)} ${t.n}:${sec}`;
@@ -2371,9 +2375,9 @@ const SPEC = (() => {
     const note = !audio.speaking || audio.neural ? (url && fail.has(url) ? "Har Bracha's server doesn't let a page measure this stream. Download the chapter to see its spectrum." : "") : "The device voice gives no sound a page can measure. A natural voice (Settings → Voice) or a recording shows it.";
     document.querySelectorAll(".spec-note").forEach(e => { e.textContent = note; e.hidden = !note; });
     const f = d && m && !m.paused ? Math.min(d.n - 1, Math.floor(m.currentTime * FPS)) : -1;
-    const still0 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still0 = stillMotion();
     for (const c of cs) pearls(c, f, d, still0);
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = stillMotion();
     if (m && !m.paused) raf = still ? setTimeout(() => requestAnimationFrame(draw), 250) && 1 : requestAnimationFrame(draw);
     else if (cs.some(c => c._v && (c._v.some(x => x > .01) || c._pk.some(x => x > .01)))) raf = requestAnimationFrame(draw);
   }
@@ -2491,7 +2495,7 @@ function secApplyMode() {   // after the sections arrive, or the switch is flipp
 function goSection(id, sec) {   // open a chapter and bring section `sec` (1-based) into view once its text has loaded
   const t = BYID[id]; if (!t) return;
   go(`ch-${id}`);
-  let n = 0; const seek = () => { const s = secEl(sec); if (s) { s.scrollIntoView({ behavior: "smooth", block: "start" }); s.classList.add("flash"); setTimeout(() => s.classList.remove("flash"), 1600); } else if (n++ < 60) setTimeout(seek, 100); };
+  let n = 0; const seek = () => { const s = secEl(sec); if (s) { s.scrollIntoView({ behavior: smooth(), block: "start" }); s.classList.add("flash"); setTimeout(() => s.classList.remove("flash"), 1600); } else if (n++ < 60) setTimeout(seek, 100); };
   setTimeout(seek, 50);
 }
 function readAlong() {   // from the player: the chapter playing, at the section playing
@@ -2516,7 +2520,7 @@ function paintNowSec() {
   if (!s.classList.contains("nowsec")) {
     s.classList.add("nowsec");
     const prev = was && was.startsWith(t.id + ":") ? $(`#sec-${was.split(":")[1]}`) : null;
-    if (prev && prev !== s) { const rc = prev.getBoundingClientRect(); if (rc.bottom > 0 && rc.top < innerHeight) { secEl(on); s.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+    if (prev && prev !== s) { const rc = prev.getBoundingClientRect(); if (rc.bottom > 0 && rc.top < innerHeight) { secEl(on); s.scrollIntoView({ behavior: smooth(), block: "start" }); } }
   }
 }
 function betaCard() {   // Pearls is a beta until it has its own address; the page of changes is #updates
@@ -2934,7 +2938,7 @@ function fnClicks(root) {
     const wrap = target ? target.closest(".fnfold") : blk.querySelector(".fnfold"); if (!wrap) return;
     if (!target) target = wrap.querySelector(`li[value="${num}"]`) || wrap.querySelector(`a[id$="ftn${num}"]`);
     e.preventDefault(); fnOpen(wrap, true);
-    if (target) { const li = target.closest("li") || target.parentElement || target; li.scrollIntoView({ behavior: "smooth", block: "center" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); }
+    if (target) { const li = target.closest("li") || target.parentElement || target; li.scrollIntoView({ behavior: smooth(), block: "center" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); }
   });
 }
 function cleanHTML(html, t) {
@@ -3018,7 +3022,7 @@ function vChapter(id) {
         new MutationObserver(() => { if (!window._secBusy) { window._secBusy = 1; secApplyMode(); setTimeout(() => window._secBusy = 0, 0); } }).observe(rd, { childList: true }); }
       view.querySelectorAll(".secmode button").forEach(b => b.onclick = () => { state.prefs.secView = b.dataset.secmode === "one" ? "one" : "all"; save.prefs(); secApplyMode(); if (secMode() === "one") scrollTo({ top: 0 }); else { shown = 0; paint(); } }); } }
   const cmb = view.querySelector(".chmorebtn"), cmp = view.querySelector(".chmore-in"); if (cmb && cmp) cmb.onclick = () => { const on = cmp.hidden; cmp.hidden = !on; cmb.setAttribute("aria-expanded", String(on)); state.prefs.chMoreOpen = on; save.prefs(); };
-  view.querySelectorAll(".toc .seclist button").forEach(b => b.onclick = () => { const s = secEl(b.dataset.sec); if (s) s.scrollIntoView({ behavior: "smooth", block: secMode() === "one" ? "start" : "nearest" }); });
+  view.querySelectorAll(".toc .seclist button").forEach(b => b.onclick = () => { const s = secEl(b.dataset.sec); if (s) s.scrollIntoView({ behavior: smooth(), block: secMode() === "one" ? "start" : "nearest" }); });
   const xl = xlOf(t);
   (xl ? loadXl(t, xl) : fetchSections(t)).then(posts => {
     const r = $("#reader"); if (!r || !document.body.contains(r)) return;
@@ -3155,7 +3159,7 @@ function openPHRef(ref) {   // "Peninei Halakhah, Shabbat 21:8" -> that chapter 
   const t = b && BYID[`${b}-${String(+m[2]).padStart(2, "0")}`];
   if (!t) { window.open(sefUrl(ref), "_blank", "noopener"); return; }
   go(`ch-${t.id}`);
-  let n = 0; const seek = () => { const s = secEl(+m[3]); if (s) s.scrollIntoView({ behavior: "smooth" }); else if (n++ < 40) setTimeout(seek, 100); };
+  let n = 0; const seek = () => { const s = secEl(+m[3]); if (s) s.scrollIntoView({ behavior: smooth() }); else if (n++ < 40) setTimeout(seek, 100); };
   setTimeout(seek, 50);
 }
 function citeSheet(h) {
@@ -3813,8 +3817,8 @@ function bandAt(el, f) {   // the range of the sentence f of the way through el,
 }
 function keepInView(box, rc, prevVisible) {   // scroll only when what is said has left the view, and never yank a reader who scrolled away
   if (!prevVisible) return;
-  if (box) { const br = box.getBoundingClientRect(); if (rc.top < br.top || rc.bottom > br.bottom) box.scrollBy({ top: rc.top - br.top - br.height / 3, behavior: "smooth" }); return; }
-  if (rc.top > innerHeight * .78 || rc.bottom < 80) scrollBy({ top: rc.top - innerHeight * .35, behavior: "smooth" });
+  if (box) { const br = box.getBoundingClientRect(); if (rc.top < br.top || rc.bottom > br.bottom) box.scrollBy({ top: rc.top - br.top - br.height / 3, behavior: smooth() }); return; }
+  if (rc.top > innerHeight * .78 || rc.bottom < 80) scrollBy({ top: rc.top - innerHeight * .35, behavior: smooth() });
 }
 function paintSpokenPara(p, f) {
   const npb = $("#npText"); if (npb) npb.dataset.p = p == null ? "" : p;
@@ -5040,11 +5044,11 @@ document.addEventListener("click", e => {
       else guideRedraw(card, false, b); break; }
     case "guideson": state.prefs.guides = true; save.prefs(); render(); break;
     case "lightsrc": { const sec = +b.dataset.sec;   // a section of the Ḥanuka chapters: scroll to it if it's this chapter, else open it there
-      if (location.hash === `#ch-${id}`) { const el = secEl(sec); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }
+      if (location.hash === `#ch-${id}`) { const el = secEl(sec); if (el) { el.scrollIntoView({ behavior: smooth(), block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }
       else if (REVIEW) window.open(phPage(BYID[id], sec, "en"), "_blank", "noopener");   // the review site has no chapters: the section is read on ph.yhb.org.il
       else goSection(id, sec); break; }
-    case "jumpsec": { const el = secEl(b.dataset.sec); if (el) el.scrollIntoView({ behavior: "smooth" }); break; }
-    case "opensaved": { const s = state.saved[+b.dataset.i]; go(`ch-${s.ch}`); setTimeout(() => { const el = secEl(s.sec); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 700); break; }
+    case "jumpsec": { const el = secEl(b.dataset.sec); if (el) el.scrollIntoView({ behavior: smooth() }); break; }
+    case "opensaved": { const s = state.saved[+b.dataset.i]; go(`ch-${s.ch}`); setTimeout(() => { const el = secEl(s.sec); if (el) el.scrollIntoView({ behavior: smooth() }); }, 700); break; }
     case "notesaved": { const s = state.saved[+b.dataset.i];
       dialog(`<h3>Note</h3><p class="note" style="margin:0">${esc(R(s.title))}</p><div class="field"><label for="noteTxt">Your note</label><textarea id="noteTxt" class="ta" rows="4">${esc(s.note)}</textarea></div>
         <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn line" data-del>Remove</button><button class="btn gold" data-ok>Save</button></div>`, (d, close) => {
@@ -5108,7 +5112,7 @@ document.addEventListener("click", e => {
     case "mrepeat": { const order = ["repeatAll", "repeat1", "repeatSec"], i = order.indexOf(playMode()); modeToggle(i === order.length - 1 ? "next" : order[i + 1]); break; }
     case "mbook": modeToggle(playMode() === "book" ? "next" : "book"); break;
     case "secpage": { const n = Math.max(1, (window._secOne || 1) + +b.dataset.d); const el = secEl(n); if (el) { const h = $(".chhead"); scrollTo({ top: Math.max(0, (h ? h.getBoundingClientRect().bottom + scrollY : 0) - 20) }); } break; }
-    case "tonowsec": { const s = cur() && secEl(P.part + 1); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); break; }
+    case "tonowsec": { const s = cur() && secEl(P.part + 1); if (s) s.scrollIntoView({ behavior: smooth(), block: "start" }); break; }
     case "readnp": closeNP(); history.replaceState(null, "", location.href); go(`ch-${id}`); break;
     case "speed": { const S = [.75, 1, 1.25, 1.5, 1.75, 2]; state.speed = S[(S.indexOf(state.speed) + 1) % S.length]; audio.playbackRate = state.speed; store.set("speed", state.speed); if (P.ctx) { state.speedBy[P.ctx] = state.speed; store.set("speedBy", state.speedBy); } b.textContent = state.speed + "×"; break; }
     case "sleep": {

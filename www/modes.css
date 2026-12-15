@@ -182,3 +182,10 @@ body[data-skin="nightpearl"][data-alt] :is(.poster,.chhead) .btn.gold{background
 /* audit 2: Nacre light, the caption on a pale cover was white on beige */
 body[data-skin="nacre"][data-alt] .cover .cap{color:#1D1B18}
 body[data-skin="nacre"][data-alt] .plart .badge{color:#1D1B18}
+
+/* Calm, dark: a soft charcoal, never black; warm grey text, never white; the same muted teal, lighter */
+body[data-skin="calm"][data-alt]{--scheme:dark;--ink:#1C1F23;--ink-2:#23272C;--ink-3:#2C3137;--line:#3E444C;--hair:#33383F;
+  --pearl:#E6E3DC;--mist:#BDBAB3;--dim:#A3A19B;--gold:#8FB8C2;--gold-2:#A9CBD3;--on-gold:#14181B;--text:#DEDBD4;--ok:#8CC2A0;
+  --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:var(--ink-2);--chip-on-bg:#2B3B3F;--glass:#23272C;--track:rgba(230,227,220,.18);--scrim:rgba(0,0,0,.55);
+  --ai-bg:#26252F;--ai-line:#45425A;--ai-tag:#A8A2D6;--ai-fg:#14181B;--logo:#E6E3DC;--on-tint:#E6E3DC}
+body[data-skin="calm"][data-alt] .tint{--c1:#2E3833!important;--c2:#3A453F!important;--c3:#46524B!important;--cv-ink:#D7DDD6;--cv-flame:#D2A85E}
