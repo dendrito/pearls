@@ -4471,41 +4471,72 @@ async function syncDevices(s) {
 }
 
 /* ---------- Settings ---------- */
+/* Settings come in five folds so the page is short: Reading comfort opens first (the options readers who need them look
+   for), the rest stay folded until opened. Which folds are open is kept per device (prefs.setOpen). */
+const SG_DEF = { comfort: true };
+const sgIsOpen = k => (state.prefs.setOpen || SG_DEF)[k] === true;
+const sg = (k, title, sub) => `<details class="sgroup" data-sg="${k}"${sgIsOpen(k) ? " open" : ""}><summary><span><b>${title}</b><small>${sub}</small></span></summary><div class="sgbody">`;
+const skinName = () => (SKINS.find(k => k.id === (state.prefs.skin || DEF_SKIN)) || { name: "" }).name;
+const modeName = () => (MODES.find(([v]) => v === (state.prefs.mode || "design")) || ["", ""])[1];
+const langName = () => READ_LABEL[langPref()] || (XL.langs[langPref()] || {}).name || "English";
+/* One sentence about the language chosen, written in that language (Curió: the old note listed every language). */
+const LANG_NOTE = {
+  en: "Reads the English translation and plays Har Bracha's English recording, or the AI voice where there is none.",
+  he: "קוראים את המקור של הרב מלמד ושומעים את ההקלטה בעברית.",
+  both: "Shows the Hebrew under each section of the language you pick below; listening is in English.",
+  side: "Shows the Hebrew beside the language you pick below; listening is in English.",
+  es: "Lee la traducción de Har Bracha donde la hay; si no, una traducción por IA, o el inglés. Se escucha en inglés.",
+  pt: "Lê a tradução de Har Bracha onde existe; senão, uma tradução por IA, ou o inglês. O áudio é em inglês.",
+  fr: "Lit la traduction de Har Bracha quand elle existe ; sinon une traduction par IA, ou l’anglais. L’écoute est en anglais."
+};
+const langNote = () => LANG_NOTE[langPref()] || LANG_NOTE.en;
+const langNoteAttr = () => { const l = LANG_NOTE[langPref()] ? langPref() : "en"; return l === "he" ? 'lang="he" dir="rtl"' : `lang="${["both", "side"].includes(l) ? "en" : l}"`; };
 function settingsDialog() {
   dialog(`<h3>Settings</h3>
-    <div class="field"><label>Skin</label>${(() => { const btn = k => `<button class="skinbtn ${(state.prefs.skin || DEF_SKIN) === k.id ? "on" : ""}" data-skin="${k.id}" aria-pressed="${(state.prefs.skin || DEF_SKIN) === k.id}"><i style="background:linear-gradient(135deg,${k.bg} 50%,${k.alt} 50%)"><b style="background:${k.acc}"></b></i><span>${k.name}${k.note ? `<small>${k.note}</small>` : ""}</span></button>`;
-      const main = SKINS.filter(k => MAIN_SKINS.includes(k.id)).sort((a, b) => MAIN_SKINS.indexOf(a.id) - MAIN_SKINS.indexOf(b.id)), more = SKINS.filter(k => !MAIN_SKINS.includes(k.id));
-      return `<div class="skins">${main.map(btn).join("")}</div><details class="moreskins"${more.some(k => k.id === (state.prefs.skin || DEF_SKIN)) ? " open" : ""}><summary>More skins (${more.length})</summary><div class="skins">${more.map(btn).join("")}</div></details>`; })()}</div>
-    <div class="field"><label>Appearance</label><div class="chips">${MODES.map(([v, l]) => `<button class="chip ${(state.prefs.mode || "design") === v ? "on" : ""}" data-mode="${v}">${l}</button>`).join("")}</div>
-      <span class="note">Every skin has a light and a dark version. "As designed" uses the one it was drawn in.</span></div>
-    <div class="field"${HB.spelling ? "" : " hidden"}><label>Spelling of Hebrew words</label>
-      ${Object.entries(SCHEMES).map(([k, s]) => `<button class="opt" data-s="${k}"><span class="radio ${k === scheme ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${esc(s.name)}</b><br><span class="note">${esc(s.sub)}</span></span></button>`).join("")}
-      ${enWordsOpt()}
-      <a class="note" href="#spelling" data-credits style="color:var(--gold-2)">All spelling schemes, compared</a></div>
+    ${sg("comfort", "Reading comfort", "Text size, a quieter page, spacing, line focus, contrast")}
     <div class="field"><label>Text size</label><div class="chips">${[[0.9, "Small"], [1, "Normal"], [1.15, "Large"], [1.3, "Larger"]].map(([v, l]) => `<button class="chip ${state.prefs.size === v ? "on" : ""}" data-size="${v}">${l}</button>`).join("")}</div></div>
-    <div class="field"><label>Hebrew typeface</label><div class="hefonts">${HEB_FONTS.map(f => `<button class="hefont ${(state.prefs.hefont || "david") === f.id ? "on" : ""}" data-hefont="${f.id}" aria-pressed="${(state.prefs.hefont || "david") === f.id}"><span class="hs" lang="he" dir="rtl" style="font-family:${f.css.replace(/"/g, "&quot;")}">שְׁמַ֖ע יִשְׂרָאֵ֑ל</span><span><b>${f.name}</b><small>${f.note}</small></span></button>`).join("")}</div></div>
-    <div class="field"><label>Language: reading and listening</label><div class="chips">${[["en", "English"], ["he", "Hebrew"], ["both", "Both"], ["side", "Side by side"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${langPref() === v ? "on" : ""}" data-read="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
-      <div data-pairset ${isPaired() ? "" : "hidden"} style="margin-top:10px"><label>Hebrew with (Both and Side by side)</label><div class="chips">${[["en", "English"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${pairLang() === v ? "on" : ""}" data-pair="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
-      <span class="note">One choice for both: English reads the translation and plays Har Bracha's English recording where there is one, and the AI voice everywhere else. Hebrew reads Rav Melamed's original and plays the Hebrew recording. Both shows the Hebrew under each section of the language you pick beside it (English unless you choose Español, Português or Français), and listens in English.${Object.keys(XL.langs).map(l => ` ${XL.langs[l].name} reads Yeshivat Har Bracha's own translation where it has one, else an AI translation from the Hebrew where a chapter has one, and English where it doesn't yet; listening stays as for English.`).join("")} ${NATIVE ? `A chapter's Hebrew text stays on the ${DEVICE} once it has loaded.` : ""}</span></div>
-    ${voiceField()}
-    <div class="field"><label>Follow along</label><div class="chips">${FOLLOW.map(([v, l]) => `<button class="chip ${followMode() === v ? "on" : ""}" data-follow="${v}" aria-pressed="${followMode() === v}">${l}</button>`).join("")}</div>
-      <span class="note">While the AI voice reads, mark the sentence or the paragraph it is saying, and keep it in view. Har Bracha's recordings show the section playing.</span></div>
-    <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
-    <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
     ${(state.prefs.skin || DEF_SKIN) === "calm" ? "" : `<button class="opt" data-calm><span class="radio"></span><span style="flex:1"><b>A quieter page</b><br><span class="note">The Calm skin: soft paper, a clear typeface, more space, and nothing on the page moves. Many readers find it easier to settle into.${matchMedia("(prefers-reduced-motion: reduce)").matches ? " Your device is set to reduce motion, which Calm already does." : ""}</span></span></button>`}
     <button class="opt" data-pref="wide"><span class="radio ${state.prefs.wide ? "on" : ""}"></span><span style="flex:1"><b>Wide spacing</b><br><span class="note">More room between letters, words and lines, which helps many readers with dyslexia</span></span></button>
     <button class="opt" data-pref="focus"><span class="radio ${state.prefs.focus ? "on" : ""}"></span><span style="flex:1"><b>Line focus</b><br><span class="note">Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a phone, scroll the text through it or tap a line</span></span></button>
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
+    <div class="field"><label>Hebrew typeface</label><div class="hefonts">${HEB_FONTS.map(f => `<button class="hefont ${(state.prefs.hefont || "david") === f.id ? "on" : ""}" data-hefont="${f.id}" aria-pressed="${(state.prefs.hefont || "david") === f.id}"><span class="hs" lang="he" dir="rtl" style="font-family:${f.css.replace(/"/g, "&quot;")}">שְׁמַ֖ע יִשְׂרָאֵ֑ל</span><span><b>${f.name}</b><small>${f.note}</small></span></button>`).join("")}</div></div>
+    </div></details>
+    ${sg("look", "Look", `${esc(skinName())} · ${esc(modeName())}`)}
+    <div class="field"><label>Skin</label>${(() => { const btn = k => `<button class="skinbtn ${(state.prefs.skin || DEF_SKIN) === k.id ? "on" : ""}" data-skin="${k.id}" aria-pressed="${(state.prefs.skin || DEF_SKIN) === k.id}"><i style="background:linear-gradient(135deg,${k.bg} 50%,${k.alt} 50%)"><b style="background:${k.acc}"></b></i><span>${k.name}${k.note ? `<small>${k.note}</small>` : ""}</span></button>`;
+      const main = SKINS.filter(k => MAIN_SKINS.includes(k.id)).sort((a, b) => MAIN_SKINS.indexOf(a.id) - MAIN_SKINS.indexOf(b.id)), more = SKINS.filter(k => !MAIN_SKINS.includes(k.id));
+      return `<div class="skins">${main.map(btn).join("")}</div><details class="moreskins"${more.some(k => k.id === (state.prefs.skin || DEF_SKIN)) ? " open" : ""}><summary>More skins (${more.length})</summary><div class="skins">${more.map(btn).join("")}</div></details>`; })()}</div>
+    <div class="field"><label>Appearance</label><div class="chips">${MODES.map(([v, l]) => `<button class="chip ${(state.prefs.mode || "design") === v ? "on" : ""}" data-mode="${v}">${l}</button>`).join("")}</div>
+      <span class="note">Every skin has a light and a dark version. "As designed" uses the one it was drawn in.</span></div>
+    </div></details>
+    ${sg("lang", "Language", esc(langName()))}
+    <div class="field"><label>Language: reading and listening</label><div class="chips">${[["en", "English"], ["he", "Hebrew"], ["both", "Both"], ["side", "Side by side"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${langPref() === v ? "on" : ""}" data-read="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
+      <div data-pairset ${isPaired() ? "" : "hidden"} style="margin-top:10px"><label>Hebrew with (Both and Side by side)</label><div class="chips">${[["en", "English"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${pairLang() === v ? "on" : ""}" data-pair="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
+      <span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span></div>
+    <div class="field"${HB.spelling ? "" : " hidden"}><label>Spelling of Hebrew words</label>
+      ${Object.entries(SCHEMES).map(([k, s]) => `<button class="opt" data-s="${k}"><span class="radio ${k === scheme ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${esc(s.name)}</b><br><span class="note">${esc(s.sub)}</span></span></button>`).join("")}
+      ${enWordsOpt()}
+      <a class="note" href="#spelling" data-credits style="color:var(--gold-2)">All spelling schemes, compared</a></div>
+    ${HB.spelling ? `<p class="foot" style="margin:0">Neo-Classic S&amp;P re-spells ${LEX.length} recurring terms (${LEX.filter(e => e.st === "a").length} as Keter Shem Tob spells them, the rest derived by the same rules). Book and rabbi names keep their published spelling.</p>` : ""}
+    </div></details>
+    ${sg("listen", "Listening", "Voice, follow along, headphones")}
+    ${voiceField()}
+    <div class="field"><label>Follow along</label><div class="chips">${FOLLOW.map(([v, l]) => `<button class="chip ${followMode() === v ? "on" : ""}" data-follow="${v}" aria-pressed="${followMode() === v}">${l}</button>`).join("")}</div>
+      <span class="note">While the AI voice reads, mark the sentence or the paragraph it is saying, and keep it in view. Har Bracha's recordings show the section playing.</span></div>
+    <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
+    </div></details>
+    ${sg("more", "More", NATIVE ? "Downloads, contact, credits" : "Contact, credits")}
+    <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
     ${syncField()}
     ${transferField()}
     ${FEATURES.meldar ? `<div class="field"><label for="meldarTpl">Open in Meldar: link pattern</label><input id="meldarTpl" placeholder="https://meldar.pages.dev/?ref={ref}" value="${esc(state.prefs.meldar)}">
       <span class="note">Use {ref} for the chapter’s Sefaria reference, such as Berakhot 4:2. Leave empty to hide the Meldar button.</span></div>` : ""}
-    <p class="foot" style="margin:0">Neo-Classic S&amp;P re-spells ${LEX.length} recurring terms (${LEX.filter(e => e.st === "a").length} as Keter Shem Tob spells them, the rest derived by the same rules). Book and rabbi names keep their published spelling.</p>
     ${NATIVE ? `<a class="btn line" href="#downloads" data-credits>${DLI.get}Downloads &amp; offline</a>` : ""}
     <button class="btn line" data-contact>${I.flag}Contact us or report a problem</button>
+    </div></details>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn line" href="#credits" data-credits>Credits &amp; licence</a><a class="btn line" href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy</a></span><button class="btn gold" data-ok>Done</button></div>`, (s, close) => {
     $("[data-contact]", s).onclick = () => { close(); reportDialog(); };
+    s.querySelectorAll("details.sgroup").forEach(d => d.addEventListener("toggle", () => { state.prefs.setOpen = Object.assign({}, state.prefs.setOpen || SG_DEF, { [d.dataset.sg]: d.open }); save.prefs(); }));
     s.querySelectorAll("[data-credits]").forEach(a => a.onclick = () => close());
     syncWire(s);
     const xe = $("[data-xexport]", s); if (xe) xe.onclick = () => exportFile();
@@ -4517,7 +4548,7 @@ function settingsDialog() {
     s.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { state.prefs.skin = b.dataset.skin; if (b.dataset.skin === "daf" && !state.prefs.readSet) state.prefs.read = "both"; save.prefs(); applyPrefs(); s.querySelectorAll("[data-skin]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
     s.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.prefs.mode = b.dataset.mode; save.prefs(); applyPrefs(); s.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-hefont]").forEach(b => b.onclick = () => { state.prefs.hefont = b.dataset.hefont; save.prefs(); applyHebFont(); s.querySelectorAll("[data-hefont]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
-    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => { setLang(b.dataset.read); s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); });
+    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => { setLang(b.dataset.read); const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => setLang(langPref(), b.dataset.pair));
     wireVoiceField(s);
     s.querySelectorAll("[data-follow]").forEach(b => b.onclick = () => { state.prefs.follow = b.dataset.follow; save.prefs(); spokenAt.key = "";
