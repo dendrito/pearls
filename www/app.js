@@ -2467,7 +2467,7 @@ function aboutFoot() {   // the short credit on Home; the full acknowledgement i
     <span class="credit-orb" aria-hidden="true"></span>
     <span><b><i>Peninei Halakha</i> by Rabbi Eliezer Melamed</b>
     <span lang="he">פניני הלכה · הרב אליעזר מלמד · מכון הר ברכה</span>
-    Text and audio from Yeshivat Har Bracha, CC BY 4.0, used with their permission. Pearls is a free reader, still in beta. <u>Credits, licence and thanks</u></span></a>`;
+    Text and audio from Yeshivat Har Bracha, CC BY 4.0, used with their permission. Pearls is a free reader, still in beta, made by Leandro Damasceno. <u>Credits, licence and thanks</u></span></a>`;
 }
 function vCredits() {
   setTop("Credits"); setTab("");
@@ -2489,6 +2489,9 @@ function vCredits() {
     <section><div class="sec-h"><h2>The author</h2></div>
       <p class="reader-p">Rabbi Eliezer Melamed is the Rabbi of the Har Bracha community and Rosh Yeshiva of Yeshivat Har Bracha. Born in 1961, he studied for five years under Rabbi Tzvi Yehuda HaKohen Kook, whom he considers his primary teacher, and also under Rabbi Avraham Shapira. He taught Talmud and emuna for twenty years at the Beit El Yeshiva.</p>
       <p class="foot">Source: ${ext("https://ph.yhb.org.il/en/about-the-author/", "About the Author")}, Peninei Halakha website.</p></section>
+
+    <section><div class="sec-h"><h2>Made by</h2></div>
+      <p class="reader-p">Pearls is made by Leandro Damasceno. © 2026 Leandro Damasceno. He made the app, not the text: the words and recordings are Rabbi Melamed's and Yeshivat Har Bracha's, shared with their permission.</p></section>
 
     <section><div class="sec-h"><h2>What Pearls uses</h2></div>
       <ul class="credlist">
