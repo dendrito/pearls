@@ -13,7 +13,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome"); 
     c = b.new_context(color_scheme="dark", viewport={"width": 390, "height": 800}); pg = c.new_page(); pg.goto(U); pg.wait_for_timeout(1200)
     st = lambda: pg.evaluate("[document.body.dataset.skin||'', document.body.classList.contains('light'), document.body.dataset.alt||'']")
-    chk("new user: Night & Pearl, light", st() == ["nightpearl", True, "light"])
+    chk("new user: Classic, light", st() == ["", True, "light"])
     chk("switch is visible on Home", pg.is_visible("#themeBtn"))
     pg.click("#themeBtn"); chk("one tap gives dark", st()[1] is False)
     pg.reload(); pg.wait_for_timeout(800); chk("the choice is remembered", st()[1] is False)

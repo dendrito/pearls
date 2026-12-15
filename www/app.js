@@ -31,7 +31,7 @@ const state = {
   saved: store.get("saved", []),          // [{ref, id, sec, title, note, at}]
   plan: store.get("plan", null),          // {book:"01"|"all", per:1, start:ts}
   lists: Object.assign({ review: [], later: [] }, store.get("lists", {})),   // review: [{id, at, due, step}], later: [{id, part, pos, at}]
-  prefs: Object.assign({ size: 1, hc: false, tint: false, skin: STUDY ? "study" : "nightpearl", read: "en", mode: (STUDY || store.get("prefs", null)) ? undefined : "light", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
+  prefs: Object.assign({ size: 1, hc: false, tint: false, skin: STUDY ? "study" : "classic", read: "en", mode: (STUDY || store.get("prefs", null)) ? undefined : "light", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
   speedBy: store.get("speedBy", {}),
   where: store.get("where", null),        // {id, sec, at}: the section you were reading last
   pearls: store.get("pearls", {})         // "id:sec" -> {at, how: "read"|"heard", s: a sentence of the section, k: "o"|"a"}: kept on this device only
@@ -280,8 +280,8 @@ function copyText(text) {
 /* motion: the reader's "reduce motion" setting, or the Calm skin, keeps everything still and jumps instead of gliding */
 function stillMotion() { return !!((window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) || (document.body && document.body.dataset.skin === "calm")); }
 function smooth() { return stillMotion() ? "auto" : "smooth"; }
-const DEF_SKIN = STUDY ? "study" : "nightpearl";
-const MAIN_SKINS = (STUDY ? ["study"] : []).concat(["nightpearl", "classic", "folio", "parchment", "sunlit", "daf", "pearl", "clear", "calm"]);
+const DEF_SKIN = STUDY ? "study" : "classic";
+const MAIN_SKINS = (STUDY ? ["study"] : []).concat(["classic", "calm", "nightpearl"]);
 const SKINS = [
   { id: "classic", name: "Classic", bg: "#0b0f1a", acc: "#e2b65c", alt: "#f6f3ec" },
   { id: "pearl", name: "Pearl Minimal", bg: "#f5f5f2", acc: "#ff4f00", light: true, alt: "#0b0b0c" },
@@ -296,7 +296,7 @@ const SKINS = [
   { id: "studio", name: "Studio", note: "dark and audio-first, lime accent", bg: "#0e0e10", acc: "#c6f36b", alt: "#f4f4f2" },
   { id: "daf", name: "Daf", note: "a printed page: black ink, Garamond, Hebrew and English side by side", bg: "#fbfaf7", acc: "#1d1b18", light: true, alt: "#121110" },
   { id: "clear", name: "Clear", note: "black and white, very large type and buttons", bg: "#ffffff", acc: "#ffd400", light: true, alt: "#000000" },
-  { id: "calm", name: "Calm", note: "for a quiet mind: off-white paper, a very clear typeface, extra space, nothing moves", bg: "#F2EEE7", acc: "#7A5C15", light: true, alt: "#16140F" },
+  { id: "calm", name: "Calm", note: "easy on the eyes: soft paper, a clear typeface, more space, nothing moves or flashes", bg: "#F2EEE7", acc: "#7A5C15", light: true, alt: "#16140F" },
   { id: "nightpearl", name: "Night & Pearl", note: "night and bone; each volume's colour on its hero, a big serif title with the Hebrew beneath", bg: "#12110F", acc: "#EFE7D8", alt: "#F6F1E7" },
   { id: "nacre", name: "Nacre", note: "warm ink and bone, a pearl's sheen on what's playing", bg: "#12110F", acc: "#E9E4EC", alt: "#F6F1E7" },
   { id: "folio", name: "Folio", note: "paper, black type and one vermilion; square and editorial", bg: "#F7F4EE", acc: "#C2311A", light: true, alt: "#111111" },
@@ -4492,6 +4492,7 @@ function settingsDialog() {
       <span class="note">While the AI voice reads, mark the sentence or the paragraph it is saying, and keep it in view. Har Bracha's recordings show the section playing.</span></div>
     <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
     <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
+    ${(state.prefs.skin || DEF_SKIN) === "calm" ? "" : `<button class="opt" data-calm><span class="radio"></span><span style="flex:1"><b>A quieter page</b><br><span class="note">The Calm skin: soft paper, a clear typeface, more space, and nothing on the page moves. Many readers find it easier to settle into.${matchMedia("(prefers-reduced-motion: reduce)").matches ? " Your device is set to reduce motion, which Calm already does." : ""}</span></span></button>`}
     <button class="opt" data-pref="wide"><span class="radio ${state.prefs.wide ? "on" : ""}"></span><span style="flex:1"><b>Wide spacing</b><br><span class="note">More room between letters, words and lines, which helps many readers with dyslexia</span></span></button>
     <button class="opt" data-pref="focus"><span class="radio ${state.prefs.focus ? "on" : ""}"></span><span style="flex:1"><b>Line focus</b><br><span class="note">Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a phone, scroll the text through it or tap a line</span></span></button>
     <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
@@ -4512,6 +4513,7 @@ function settingsDialog() {
     const xi = $("[data-ximport]", s); if (xi) xi.onchange = () => { const f = xi.files && xi.files[0]; if (!f) return; f.text().then(importText); xi.value = ""; };
     s.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { setScheme(b.dataset.s); s.querySelectorAll("[data-s] .radio").forEach(r => r.classList.toggle("on", r.parentNode.dataset.s === scheme)); });
     $("[data-enwords]", s).onclick = () => { setEnWords(!enWords); $("[data-enwords] .radio", s).classList.toggle("on", enWords); $("[data-enwords]", s).setAttribute("aria-pressed", enWords); };
+    const cb = $("[data-calm]", s); if (cb) cb.onclick = () => { state.prefs.skin = "calm"; save.prefs(); applyPrefs(); s.querySelectorAll("[data-skin]").forEach(x => { const on = x.dataset.skin === "calm"; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); cb.remove(); };
     s.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { state.prefs.skin = b.dataset.skin; if (b.dataset.skin === "daf" && !state.prefs.readSet) state.prefs.read = "both"; save.prefs(); applyPrefs(); s.querySelectorAll("[data-skin]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
     s.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.prefs.mode = b.dataset.mode; save.prefs(); applyPrefs(); s.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-hefont]").forEach(b => b.onclick = () => { state.prefs.hefont = b.dataset.hefont; save.prefs(); applyHebFont(); s.querySelectorAll("[data-hefont]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
