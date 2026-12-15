@@ -132,6 +132,27 @@ with sync_playwright() as p:
     check("switching it off hides the voice choices", E("document.querySelector('[data-enginefield]').hidden && PEARLS.state.prefs.aiVoice === false"))
     pg.evaluate("document.querySelector('[data-aivoice]').click()")
     check("no page errors", not errs, errs[:3])
+    # Kokoro on the graphics chip freezing the page: it moves to the processor (and stays the natural voice)
+    cg = b.new_context(); cg.add_init_script("""(() => { Object.defineProperty(navigator, 'gpu', { value: {}, configurable: true }); window.__boots = [];
+      const RW = window.Worker;
+      window.Worker = function (u, o) { if (!String(u).includes('voice-worker')) return new RW(u, o);
+        const w = { terminate() { w.dead = true; }, postMessage: m => setTimeout(() => {
+          if (m.type === 'load') { __boots.push(m.device); w.onmessage({ data: { type: 'ready', device: m.device, dtype: m.dtype } }); }
+          else if (m.type === 'english') w.onmessage({ data: { id: m.id, type: 'phonemes', phonemes: 'hi' } });
+          else if (m.type === 'say') { if (window.__freeze) { const t = performance.now(); while (performance.now() - t < 1600) {} }
+            w.onmessage({ data: { id: m.id, type: 'audio', samples: new Float32Array(2400), rate: 24000, genS: 0.05 } }); } }, 20) }; return w; }; })()""")
+    pg = cg.new_page(); pg.route("https://**", lambda r: r.abort()); errsg = []; pg.on("pageerror", lambda e: errsg.append(str(e)))
+    pg.goto(url); pg.wait_for_timeout(600); E = lambda js: pg.evaluate(js)
+    E("localStorage.removeItem('pearls.kokoroNoGpu'); localStorage.removeItem('pearls.kokoroRun')")
+    E("PEARLS.NE.load('natural')"); pg.wait_for_timeout(200)
+    E("PEARLS.NE.say('natural', 'Shabbat is a day of rest.', 'bm_george')"); pg.wait_for_timeout(300)
+    calm = E("PEARLS.NE.how") + "|" + str(E("localStorage.getItem('pearls.kokoroNoGpu')"))
+    E("window.__freeze = true; PEARLS.NE.say('natural', 'Shabbat is a day of rest.', 'bm_george')"); pg.wait_for_timeout(2500)
+    E("window.__freeze = false; PEARLS.NE.say('natural', 'It is holy.', 'bm_george')"); pg.wait_for_timeout(600)
+    check("a page that stands still while the graphics chip makes a piece moves the natural voice to the processor",
+      calm == "graphics chip|None" and E("localStorage.getItem('pearls.kokoroNoGpu') === '1' && PEARLS.NE.kind === 'natural' && /processor/.test(PEARLS.NE.how) && __boots.at(-1) === 'wasm'") and not errsg,
+      (calm, E("[localStorage.getItem('pearls.kokoroNoGpu'), PEARLS.NE.kind, PEARLS.NE.how, __boots]"), errsg[:2]))
+    cg.close()
     # the Apple app's own Kokoro
     c2 = b.new_context(); c2.add_init_script(NATIVE); pg = c2.new_page(); pg.route("https://**", lambda r: r.abort()); errs2 = []; pg.on("pageerror", lambda e: errs2.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(600); E = lambda js: pg.evaluate(js)
