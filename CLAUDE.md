@@ -129,12 +129,14 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - `NODE_PATH=$(npm root -g) xvfb-run -a node test_windows_shell.mjs` (after `cd windows && npm ci`): the real
     Windows shell, `windows/main.js`, launched with this www/. It must end "windows shell: 24/24".
 
+- **The device is always named** (`SHELL_WORD`/`DEVICE`): the apps say iPad, Mac, iPhone or Windows PC; the web and Android ask the browser (`webDevice()`: Android phone/tablet, iPhone, iPad, Mac, Windows PC, Chromebook, Linux computer), "device" only when it can't tell. Never write "phone" for every device.
+
 ## Windows app (2.6.2)
 
 - `windows/main.js` serves www on `app://pearls/` and gives the page Android's `PearlsNative` bridge, answered
   synchronously over IPC (`windows/preload.js`): downloads into `%APPDATA%\Pearls\dl` (served at `/dl/` with byte
   ranges), kept Hebrew in `text/`, `/proxy?u=` for ph.yhb.org.il only. `PEARLS_SHELL = "windows"`, so the page says
-  "this PC" (`SHELL_WORD`) and hides the Wi-Fi-only switches (`DESKTOP`).
+  "this Windows PC" (`SHELL_WORD`) and hides the Wi-Fi-only switches (`DESKTOP`).
 - Voices, sync and the media keys need nothing from the shell: Kokoro/Piper run in Chromium as on the web, sync uses
   the app token flow, and `navigator.mediaSession` reaches Windows' media overlay. The shell adds taskbar
   prev/play/next, a sleep blocker while playing, and a headphones-gone check (an output device vanishes).
@@ -281,7 +283,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     in `pearls.kokoroRun`; Settings says where it runs.
   - A natural voice that fails falls back to the device voice for the session (`neuralFailed`), and the toast says why.
   - **The graphics chip draws the screen too** (15 Dec 2026, Macs froze): on WebGPU Kokoro works in small spaced steps (pieces ≤180 letters, one ahead, `GPU_REST_MS` between pieces), and if the page stands still over `FREEZE_MS` while a piece is made, the voice moves to the processor on that device (`pearls.kokoroNoGpu`) and stays Natural; Settings → Voice has "Use the graphics chip again". It never switches to Light by itself (Curió: keep Natural).
-  - **Compact model (15 Dec 2026):** on the website Kokoro defaults to the 8-bit model (`model_quantized.onnx`, about 92 MB, its own download, on the processor), a quarter of the full model's memory, because a Mac already full of other tabs swapped and froze. Settings → Voice → Model switches to Full (`prefs.kokoroModel = "full"`); both can be on the device. The Apple app's native Kokoro is unaffected.
+  - **Compact model (15 Dec 2026):** on the website Kokoro defaults to the 8-bit model (`model_quantized.onnx`, about 92 MB, its own download, on the processor), a quarter of the full model's memory, because a Mac already full of other tabs swapped and froze. Settings → Voice → Natural shows which model is in use and switches to Full (`prefs.kokoroModel = "full"`), before or after downloading; both can be on the device. Estante's status counts only the full model, so the page checks the compact file itself (`Q8HAVE`, `kokoroFiles()`). The Apple app's native Kokoro is unaffected.
   - **In the Apple app Kokoro runs natively** (`apple/Pearls/KokoroNative.swift`): ONNX Runtime (Swift package
     `onnxruntime-swift-package-manager`) runs the same fp32 model through Core ML where Core ML takes the graph, else on
     the processor, with no WebKit memory cap. The app downloads the model, the four voices, `tokenizer.json` and eSpeak
@@ -290,7 +292,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     Estante's `english()` plus Pearls' Hebrew rule, so the ḥ stays) and plays the WAV the app returns. `NK` in app.js is
     the client; the page uses it when `PearlsNative.info().kokoro` is true. Piper stays in the web worker.
   - Test: `python3 test_voice.py` (a stand-in for voice.js, since its models come from the network). It must end
-    "voice: 40/40".
+    "voice: 41/41".
   - **The device's own voices in the Apple app** come from the app (`apple/Pearls/AppleVoice.swift`): WKWebView's
     speechSynthesis lists only compact voices, so the app lists the English ones (`AVSpeechSynthesisVoice`, Premium and
     Enhanced labelled, best and male first) and renders each piece to a WAV (`AVSpeechSynthesizer.write`) at

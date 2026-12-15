@@ -104,14 +104,14 @@ check("mediaState() and PEARLS_MEDIA work", await page.evaluate(() => { PearlsNa
 await page.evaluate(() => { location.hash = "#downloads"; });
 await page.waitForTimeout(600);
 const dlPage = await page.evaluate(() => document.querySelector("main").innerText);
-check("Downloads says \"this PC\" and has no Wi-Fi-only switch", /this PC/.test(dlPage) && !/Wi-Fi only/i.test(dlPage), dlPage.slice(0, 200).replace(/\n/g, " | "));
+check("Downloads says \"this Windows PC\" and has no Wi-Fi-only switch", /this Windows PC/.test(dlPage) && !/Wi-Fi only/i.test(dlPage), dlPage.slice(0, 200).replace(/\n/g, " | "));
 await page.click('header [data-act="spelling"], [aria-label="Reading settings"]');
 await page.waitForTimeout(600);
 const set = await page.evaluate(() => document.body.innerText);
 check("Settings offers sync (the apps link with a code)", /Sync across devices/i.test(set) && /code/i.test(set), (set.match(/Sync across devices[^\n]*\n?[^\n]*/) || [""])[0].slice(0, 160));
-check("Appearance offers \"Match PC\"", /Match PC/i.test(set));
+check("Appearance offers \"Match Windows PC\"", /Match Windows PC/i.test(set));
 const voice = set;
-check("the voice picker offers Natural (Kokoro), Light (Piper) and this PC's voice", /Natural \(Kokoro\)/.test(voice) && /Light \(Piper\)/.test(voice) && /This PC's voice/i.test(voice), (voice.match(/Natural[^\n]*/) || ["no voice section"])[0].slice(0, 160));
+check("the voice picker offers Natural (Kokoro), Light (Piper) and this Windows PC's voice", /Natural \(Kokoro\)/.test(voice) && /Light \(Piper\)/.test(voice) && /This Windows PC's voice/i.test(voice), (voice.match(/Natural[^\n]*/) || ["no voice section"])[0].slice(0, 160));
 
 /* window size is kept for next time */
 await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; w.setSize(1000, 700); w.emit("resize"); });
