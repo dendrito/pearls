@@ -1205,7 +1205,11 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 
 .credits .lictext{white-space:pre-wrap;font-size:12px;line-height:1.45;max-height:50vh;overflow:auto;margin:8px 0 0;padding:10px;border:1px solid var(--line,currentColor);border-radius:8px;font-family:var(--f-mono,monospace)}
 .credits details{margin-top:6px}
-
+/* Follow along: a quick switch on the player bar (Off → Sentence → Paragraph); lit when on. Settings gear in the header. */
+.mini .mfollow{width:34px;height:34px;background:none;color:var(--pearl)}
+.mini .mfollow svg{width:20px;height:20px}
+.mini .mfollow.on{color:var(--gold-2)}
+.top .setbtn svg{display:block}
 .recbadge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ai-fg);background:var(--ai-tag)}
 .qadvice{margin:0 0 8px}
 .qspeakers{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 32px}
