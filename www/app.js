@@ -994,6 +994,9 @@ const FREEZE_MS = 1200, GPU_REST_MS = 250;
    the website's default; Settings → Voice → Model brings back the full one. The app's own Kokoro (NK) is unaffected. */
 const KOKORO_Q8_MB = 92;
 const kokoroModel = () => state.prefs.kokoroModel === "full" ? "full" : "compact";
+/* what downloading Natural costs here: the Apple app's native model, else the website's chosen model (compact: its own
+   8-bit file plus the runtime, a voice and the phonemizer; full: Estante's measured size). Every button that offers it says this. */
+const naturalMb = () => NK.on() ? NK.SIZE_MB : kokoroModel() === "compact" ? KOKORO_Q8_MB + 25 : (VX() ? VX().SIZE_MB : 370);
 const kokoroOnGpu = () => kokoroModel() === "full" && !(window.PearlsNative && PearlsNative.info && (() => { try { return JSON.parse(PearlsNative.info()).kokoro; } catch { return false; } })())
   && !!navigator.gpu && !localStorage.getItem(KGPU_KEY) && !/^wasm/.test(localStorage.getItem(KDEV_KEY) || "");   // measured speed; how Kokoro last ran here
 const rtfs = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {}; } catch { return {}; } };
@@ -3607,9 +3610,9 @@ function piperRow(v) {
 function kokoroModelRow() {
   const m = kokoroModel(), full = fullKokoroHas(), here = x => x ? ` · on this ${DEVICE}` : "";
   return `<div class="note sublabel">Model: ${m === "compact" ? "Compact" : "Full"} is in use</div><div class="qspeakers">`
-    + `<button class="pill ${m === "compact" ? "on" : ""}" data-kmodel="compact" aria-pressed="${m === "compact"}">Compact · less memory · ${KOKORO_Q8_MB} MB${here(Q8HAVE)}</button>`
-    + `<button class="pill ${m === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${m === "full"}">Full · a little richer · 326 MB${here(full)}</button></div>`
-    + `<div class="note">Compact is the default: the same voices in a quarter of the memory, so it doesn't freeze a busy ${DEVICE}.</div>`;
+    + `<button class="pill ${m === "compact" ? "on" : ""}" data-kmodel="compact" aria-pressed="${m === "compact"}">Compact · less memory · ${KOKORO_Q8_MB + 25} MB${here(Q8HAVE)}</button>`
+    + `<button class="pill ${m === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${m === "full"}">Full · a little richer · ${VX() ? VX().SIZE_MB : 370} MB${here(full)}</button></div>`
+    + `<div class="note">Two versions of the same Natural voice. Compact is the default: it sounds almost the same and needs a quarter of the memory, so it doesn't freeze a busy ${DEVICE}. Each size is the whole download, voice engine included.</div>`;
 }
 function engineList() {
   const V = VX(), e = engineChoice(), st = VSTAT || {};
@@ -3623,7 +3626,7 @@ function engineList() {
     const how = (id === "natural" && !NK.on() ? ` · ${kokoroModel() === "compact" ? "compact" : "full"} model` : "") + (NE.kind === id && NE.how ? ` · runs on the ${NE.how}` : "")
       + (id === "natural" && !NK.on() && localStorage.getItem(KGPU_KEY) ? ` (moved off the graphics chip because it froze this ${DEVICE}) <button class="linkbtn" data-kgpu>Use the graphics chip again</button>` : "");
     const bytes = id === "natural" ? (NK.on() ? NK.bytes : st.bytes) : 0;
-    return `<div class="dlvoice"><span class="note">On this ${DEVICE}${bytes ? ` · ${mb(bytes)}` : ""}${how}.</span> ${rmCtl(id, "data-vrm", id, bytes ? mb(bytes) : `about ${NK.on() ? NK.SIZE_MB : VX().SIZE_MB} MB`, ENGINE_NAME[id] || id)}</div>`;
+    return `<div class="dlvoice"><span class="note">On this ${DEVICE}${bytes ? ` · ${mb(bytes)}` : ""}${how}.</span> ${rmCtl(id, "data-vrm", id, bytes ? mb(bytes) : `about ${naturalMb()} MB`, ENGINE_NAME[id] || id)}</div>`;
   };
   const tri = (k, label) => `<button class="iconbtn" data-ktry="${k}" aria-label="Hear ${esc(label)}">${I.play}</button>`;
   let out = "";
@@ -3631,7 +3634,7 @@ function engineList() {
     const rtf = rtfs();
     const sp = id => rtf[id] ? ` Measured here: ${rtf[id].toFixed(1)}× real time${rtf[id] < 1 ? ", too slow to read without pauses" : ""}.` : "";
     out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. Made on this ${DEVICE}, nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).${sp("natural")}`,
-      (NK.on() ? "" : kokoroModelRow()) + dl("natural", `about ${NK.on() ? NK.SIZE_MB : kokoroModel() === "compact" ? KOKORO_Q8_MB + 25 : V.SIZE_MB} MB`) + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}` : ""), has("natural"));
+      (NK.on() ? "" : kokoroModelRow()) + dl("natural", `about ${naturalMb()} MB`) + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}` : ""), has("natural"));
     out += row("piper", "Light (Piper)", `Made on this ${DEVICE} too, and much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are public domain.${sp("piper")}`,
       `<div class="note sublabel">Voice</div>${piperListed().map(piperRow).join("")}${piperListed().some(piperHas) ? "" : `<span class="note">Until a voice is downloaded, your ${DEVICE}'s voice reads.</span>`}`, piperListed().some(piperHas));
   }
@@ -3659,7 +3662,7 @@ function reloadVoice() {
 function setEngine(id) { state.prefs.voiceEngine = id; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); }
 async function downloadVoice(id) {
   const V = VX(); if (!V || DLP[id]) return;
-  const size = id === "natural" && NK.on() ? NK.SIZE_MB : id === "natural" && kokoroModel() === "compact" ? KOKORO_Q8_MB + 25 : V.sizeMb(id, "eng"), ok = V.mayDownload(size);
+  const size = id === "natural" ? naturalMb() : V.sizeMb(id, "eng"), ok = V.mayDownload(size);
   if (!ok.ok) { toast(ok.why.replace(/ in Aa → Voice downloads/, " below")); return; }
   if (ok.ask && !confirm(`${ok.why} Download it now?`)) return;
   const files = new Map(); DLP[id] = { loaded: 0, total: size * 1e6 }; refreshEngines();
@@ -3803,7 +3806,7 @@ function voiceTipHTML(cls) {
   const a = voiceTip(); if (!a) return "";
   const have = engineHas(a.rec);
   return `<div class="voicetip ${cls || ""}" role="note"><span class="vt-t"><b>${a.rec === "natural" ? "A more natural voice is available." : "A lighter voice would read more smoothly."}</b> ${esc(a.why)}</span>
-    <span class="vt-b"><button class="btn gold" data-act="vtrytip">${have ? "Use it" : `Try it · ${Math.round(a.rec === "natural" ? (NK.on() ? NK.SIZE_MB : VX().SIZE_MB) : (PIPER_VOICES[piperChoice()] || {}).mb || 63)} MB`}</button><button class="btn line" data-act="vlatertip">Later</button><button class="iconbtn" data-act="vnevertip" aria-label="Don't show this again" title="Don't show this again">${I.x}</button></span></div>`;
+    <span class="vt-b"><button class="btn gold" data-act="vtrytip">${have ? "Use it" : `Try it · ${Math.round(a.rec === "natural" ? naturalMb() : (PIPER_VOICES[piperChoice()] || {}).mb || 63)} MB`}</button><button class="btn line" data-act="vlatertip">Later</button><button class="iconbtn" data-act="vnevertip" aria-label="Don't show this again" title="Don't show this again">${I.x}</button></span></div>`;
 }
 async function voiceGet(rec) {   // switch to this engine, downloading it first if it isn't on the device
   if (engineHas(rec)) setEngine(rec);
@@ -3821,13 +3824,13 @@ function onbVoiceHTML() {
   const a = voiceAdvice(); if (a.rec === "device" || engineHas(a.rec) || state.prefs.voiceEngine) return "";
   const t = vtipState(); if (t.onb) return "";
   const nat = a.rec === "natural", id = nat ? "natural" : "p:" + piperChoice(), dl = DLP[id];
-  const mbs = Math.round(nat ? (NK.on() ? NK.SIZE_MB : V.SIZE_MB) : (PIPER_VOICES[piperChoice()] || {}).mb || 63);
+  const mbs = Math.round(nat ? naturalMb() : (PIPER_VOICES[piperChoice()] || {}).mb || 63);
   return `<div class="voicetip onbvoice" role="note"><span class="vt-t"><b>Pick how Pearls sounds.</b> When a chapter has no recording, an AI voice reads it aloud. For your ${DEVICE} we recommend <b>${nat ? "Natural (Kokoro), the most natural voice" : "Light (Piper), a lighter voice"}</b>. ${esc(a.why)} It is made on the ${DEVICE}; nothing is sent anywhere, and until it is downloaded the ${DEVICE}'s own voice reads.</span>
     <span class="vt-b">${dl ? `<span class="note">Downloading… ${mb(dl.loaded)}${dl.total ? ` of ${mb(dl.total)}` : ""}</span>` : `<button class="btn gold" data-onbvget="${a.rec}">Download · ${mbs} MB</button><button class="btn line" data-onbvskip>Not now</button>`}</span></div>`;
 }
 function quickVoiceBody() {
   const V = VX(), e = engineChoice(), adv = voiceAdvice(), st = VSTAT || {};
-  const sizeOf = id => id === "natural" ? (NK.on() ? NK.SIZE_MB : V.SIZE_MB) : (PIPER_VOICES[piperChoice()] || {}).mb || 63;
+  const sizeOf = id => id === "natural" ? naturalMb() : (PIPER_VOICES[piperChoice()] || {}).mb || 63;
   const info = {
     natural: ["Natural (Kokoro)", "The most natural voice. Made on this " + DEVICE + "; nothing is sent anywhere."],
     piper: ["Light (Piper)", "Plainer and lighter, and keeps up on any device."],
@@ -3841,9 +3844,13 @@ function quickVoiceBody() {
       : `<button class="btn gold" data-qdl="${id}">Download · ${Math.round(sizeOf(id))} MB</button>`;
     return `<div class="voicerow"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>`;
   };
+  /* Compact or Full, right under Natural, so the smaller download is offered here too, not only in Settings */
+  const models = V && !NK.on() && ids.includes("natural") ? `<div class="qspeakers qmodel" role="group" aria-label="Natural voice model">`
+    + `<button class="pill ${kokoroModel() === "compact" ? "on" : ""}" data-kmodel="compact" aria-pressed="${kokoroModel() === "compact"}">Compact · ${KOKORO_Q8_MB + 25} MB · less memory${Q8HAVE ? ` · on this ${DEVICE}` : ""}</button>`
+    + `<button class="pill ${kokoroModel() === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${kokoroModel() === "full"}">Full · ${V.SIZE_MB} MB · a little richer${fullKokoroHas() ? ` · on this ${DEVICE}` : ""}</button></div>` : "";
   const speakers = e === "natural" && engineHas("natural") ? `<div class="qspeakers">${Object.entries(KOKORO_VOICES).filter(([k]) => kokoroHas(k)).map(([k, n]) => `<button class="pill ${kokoroChoice() === k ? "on" : ""}" data-qk="${k}">${esc(n.split(" · ")[0])}</button>`).join("")}</div>` : "";
   return `<p class="note" style="margin-top:0">Reading now: <b>${esc(currentVoiceLabel())}</b></p>
-    <p class="note qadvice">${esc(adv.why)}</p>${ids.map(row).join("")}${speakers}
+    <p class="note qadvice">${esc(adv.why)}</p>${ids.map(id => row(id) + (id === "natural" ? models : "")).join("")}${speakers}
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px"><button class="linkbtn" data-qall>All voices and speakers</button><button class="btn gold" data-x>Done</button></div>`;
 }
 function quickVoice() {
@@ -3855,6 +3862,7 @@ function quickVoice() {
       if (g("[data-x]")) return close();
       if (g("[data-qall]")) { close(); voiceDialog(); return; }
       if ((b = g("[data-qtry]"))) { const id = b.dataset.qtry; if (id === "natural") tryNeural(kokoroChoice()); else if (id === "piper") tryNeural("piper:" + piperChoice()); else if (AV.on()) tryVoice(appleChoice()); else { const v = pickVoice(); if (v) tryVoice(v.voiceURI); } return; }
+      if ((b = g("[data-kmodel]"))) { state.prefs.kokoroModel = b.dataset.kmodel; save.prefs(); if (NE.kind === "natural") NE.stop(); refreshEngines(); reloadVoice(); return; }
       if ((b = g("[data-qk]"))) { state.prefs.kokoroVoice = b.dataset.qk; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); tryNeural(b.dataset.qk); setLang(langPref()); reloadVoice(); return; }
       if ((b = g("[data-qdl]"))) { const id = b.dataset.qdl; if (id === "piper") await downloadOne("p", piperChoice()); else { await downloadVoice(id); if (engineHas(id)) setEngine(id); } refreshEngines(); return; }
       if ((b = g("[data-qeng]"))) { const id = b.dataset.qeng; if (id !== "device" && !engineHas(id)) { toast(`Download ${ENGINE_NAME[id]} first`); return; } if (id !== engineChoice()) setEngine(id); }
