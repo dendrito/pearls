@@ -2531,10 +2531,32 @@ function vCredits() {
         <li>The typefaces, from ${ext("https://fonts.google.com/", "Google Fonts")} under the SIL Open Font License, including David Libre and Frank Ruhl Libre for the Hebrew.</li>
         <li>The Hebrew faces Shofar (in the style of Koren) and Keter YG, by Yoram Gnat of the ${ext("https://culmus.sourceforge.io/taamim/", "Culmus project")}, under the GNU GPL v2 with the font exception; included unmodified.</li>
       </ul></section>
+    <section id="oss"><div class="sec-h"><h2>Open-source licences</h2></div>
+      <p class="reader-p">Pearls is built on free and open-source work. Each piece is credited below with its licence; the full licence texts are on one page.</p>
+      ${licenceList(true)}
+      <a class="btn line" href="#licences">All licences, with their full texts</a></section>
     <section><h3>Found a mistake?</h3><p>Every section has a Report button, and selecting words in a chapter offers “Report these words”. Someone reads each report before anything in the text changes.</p>
       <button class="btn line" data-act="contact">${I.flag}Contact us or report a problem</button></section>
     <section><h3>Privacy</h3><p>Pearls keeps no name or email address, and has no ads, analytics or tracking. What you do stays on your device; only a report you choose to send leaves it.</p>
       <p>${ext(PRIVACY_URL, "Read the privacy policy")}</p></section>
+  </div>`;
+}
+/* Open-source licences: the list lives in www/licences.js (PEARLS_LICENCES). compact = names and licences for the Credits
+   page; the full page (#licences) adds what each is used for and a fold with the licence text. */
+function licenceList(compact) {
+  const L = window.PEARLS_LICENCES; if (!L) return "";
+  const link = it => it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name);
+  return L.groups.map(g => `<h3>${esc(g.title)}</h3><ul class="credlist">${g.items.map(it => compact
+    ? `<li><b>${link(it)}</b>, ${esc(it.by)}: ${esc(it.lic)}</li>`
+    : `<li><b>${link(it)}</b>, ${esc(it.by)}. <i>${esc(it.lic)}</i>. ${esc(it.what)}${it.text && L.texts[it.text] ? `<details><summary>Licence text</summary><pre class="lictext">${esc(L.texts[it.text])}</pre></details>` : ""}</li>`).join("")}</ul>`).join("");
+}
+function vLicences() {
+  setTop("Open-source licences"); setTab("");
+  view.innerHTML = `<div class="view credits licences">
+    <div><div class="eyebrow">With thanks</div><h1 class="hello">Open-source <em>licences</em></h1>
+      <p class="sub">What Pearls uses that other people made, who made it and the licence it comes under. <a href="#credits">Back to Credits</a></p></div>
+    <section>${licenceList(false)}</section>
+    <p class="note">Some of this (the voice models and the speech engine) is not part of the app files: it is fetched from its publisher only when you choose to download a voice, and runs on your ${DEVICE}. Pearls is free and is not sold.</p>
   </div>`;
 }
 /* Books not on Sefaria (#missing): the works Peninei Halakha cites that Sefaria does not hold, so their citations
@@ -4916,6 +4938,7 @@ function render() {
   else if (h === "progress") vProgress();
   else if (h === "search") vSearch();
   else if (h === "credits") vCredits();
+  else if (h === "licences") vLicences();
   else if (h === "updates") vUpdates();
   else if (h === "spelling" && HB.spelling) vSpelling();
   else if (h === "missing") vMissing();
