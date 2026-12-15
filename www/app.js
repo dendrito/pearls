@@ -4019,15 +4019,20 @@ function shareSheet(m) {
     ["X", `https://twitter.com/intent/tweet?text=${q}`], ["Instagram (copies the text)", "https://www.instagram.com/direct/inbox/"]];
   dialog(`<h3>Share</h3><p class="note" style="margin:0 0 8px;white-space:pre-line">${esc(m.text.length > 220 ? m.text.slice(0, 220) + "…" : m.text)}</p>
     ${apps.map((a, i) => `<button class="opt" data-sh="${i}"><b>${esc(a[0])}</b></button>`).join("")}
-    <button class="opt" data-shcopy><b>Copy text</b></button>
+    <button class="opt" data-shcopy><b>Copy text</b></button>${navigator.share ? `<button class="opt" data-shmore><b>More…</b></button>` : ""}
     <div style="display:flex;justify-content:flex-end"><button class="btn line" data-x>Close</button></div>`, (sc, close) => {
     sc.querySelectorAll("[data-sh]").forEach(b => b.onclick = () => { const a = apps[+b.dataset.sh]; if (/^Instagram/.test(a[0])) copyText(m.text); close();
       if (/^mailto|^sms/.test(a[1])) location.href = a[1]; else window.open(a[1], "_blank", "noopener"); });
     $("[data-shcopy]", sc).onclick = () => { copyText(m.text); close(); };
+    const more = $("[data-shmore]", sc); if (more) more.onclick = () => { close(); navigator.share({ title: m.title, text: m.text }).catch(() => {}); };
     $("[data-x]", sc).onclick = close; });
 }
+/* Phones, tablets and the apps have a share sheet worth using (it lists WhatsApp, Instagram and the rest). A computer's
+   browser sheet is thin (on a Mac, Chrome offers little more than Copy Link), so there Pearls shows its own sheet first,
+   with "More…" for the system one. */
+const nativeShare = () => !!navigator.share && (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 || !!window.PEARLS_SHELL || !!window.PearlsNative);
 function shareOut(m) {
-  if (navigator.share) return navigator.share({ title: m.title, text: m.text }).catch(e => { if (e && e.name !== "AbortError") shareSheet(m); });
+  if (nativeShare()) return navigator.share({ title: m.title, text: m.text }).catch(e => { if (e && e.name !== "AbortError") shareSheet(m); });
   shareSheet(m);
 }
 function shareSection(t, sec) {
