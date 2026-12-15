@@ -1,1 +1,1 @@
-window.PEARLS_ALIGNED=[];
+window.PEARLS_ALIGNED=["05-06"];
