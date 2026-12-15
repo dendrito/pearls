@@ -3610,9 +3610,9 @@ function piperRow(v) {
 function kokoroModelRow() {
   const m = kokoroModel(), full = fullKokoroHas(), here = x => x ? ` · on this ${DEVICE}` : "";
   return `<div class="note sublabel">Model: ${m === "compact" ? "Compact" : "Full"} is in use</div><div class="qspeakers">`
-    + `<button class="pill ${m === "compact" ? "on" : ""}" data-kmodel="compact" aria-pressed="${m === "compact"}">Compact · less memory · ${KOKORO_Q8_MB} MB${here(Q8HAVE)}</button>`
-    + `<button class="pill ${m === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${m === "full"}">Full · a little richer · 326 MB${here(full)}</button></div>`
-    + `<div class="note">Compact is the default: the same voices in a quarter of the memory, so it doesn't freeze a busy ${DEVICE}.</div>`;
+    + `<button class="pill ${m === "compact" ? "on" : ""}" data-kmodel="compact" aria-pressed="${m === "compact"}">Compact · less memory · ${KOKORO_Q8_MB + 25} MB${here(Q8HAVE)}</button>`
+    + `<button class="pill ${m === "full" ? "on" : ""}" data-kmodel="full" aria-pressed="${m === "full"}">Full · a little richer · ${VX() ? VX().SIZE_MB : 370} MB${here(full)}</button></div>`
+    + `<div class="note">Two versions of the same Natural voice. Compact is the default: it sounds almost the same and needs a quarter of the memory, so it doesn't freeze a busy ${DEVICE}. Each size is the whole download, voice engine included.</div>`;
 }
 function engineList() {
   const V = VX(), e = engineChoice(), st = VSTAT || {};

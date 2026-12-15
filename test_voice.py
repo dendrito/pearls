@@ -206,7 +206,7 @@ with sync_playwright() as p:
             pg.evaluate("PEARLS.state.prefs.kokoroModel = 'compact'")
             pg.evaluate("(() => { const q = document.querySelector('[data-qall]'); if (q) q.click(); })()"); pg.wait_for_timeout(400)
             et = pg.evaluate("(document.querySelector('[data-engines]') || {}).textContent || ''")
-            check("on a Mac the Natural row says Compact is in use, offers Full, and names the Mac", "Compact is in use" in et and "Full" in et and "326 MB" in et and "this Mac" in et and "this phone" not in et, et[:300])
+            check("on a Mac the Natural row says Compact is in use, offers Full, and names the Mac", "Compact is in use" in et and "Full" in et and "370 MB" in et and "Compact · less memory · 117 MB" in et and "this Mac" in et and "this phone" not in et, et[:300])
         cu.close()
     b.close()
 print(f"voice: {ok}/{n}")
