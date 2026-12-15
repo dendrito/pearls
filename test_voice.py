@@ -187,5 +187,14 @@ with sync_playwright() as p:
     check("app voices: reading uses the app's voice through the two players", E("PEARLS.audio.neural && __av.says.length > 0 && __av.says[0].id === 'p.m'"), E("__av.says.slice(0, 2)"))
     E("PEARLS.audio.pause()")
     check("app voices: no page errors", not errs3, errs3[:3])
+    # the website on a Mac is a computer, not a phone: Natural is recommended and worded for a Mac
+    UA = {"mac": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+          "android": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"}
+    for k, want in (("mac", "natural"), ("android", "piper")):
+        cu = b.new_context(user_agent=UA[k]); pg = cu.new_page(); pg.route("https://**", lambda r: r.abort())
+        pg.goto(url); pg.wait_for_timeout(500)
+        a = pg.evaluate("(() => { try { localStorage.removeItem('pearls.voiceRtf'); } catch {} return PEARLS.voiceAdvice(); })()")
+        check(f"website on {k}: recommends {want}" + (", never 'phone'" if k == "mac" else ""), a["rec"] == want and (k != "mac" or ("Mac" in a["why"] and "phone" not in a["why"])), a)
+        cu.close()
     b.close()
 print(f"voice: {ok}/{n}")

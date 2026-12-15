@@ -310,8 +310,20 @@ const SKINS = [
   { id: "thread", name: "Thread", note: "tzitzit strings and tallit stripes in blue", bg: "#F3F6F9", acc: "#2B5D8C", light: true, alt: "#0B1826" }
 ].concat(STUDY ? [{ id: "study", name: "Study", note: "the second site's own: midnight and tekhelet, each book in its own colour, the text on a paper sheet", bg: "#0B1018", acc: "#58A8E6", light: false, alt: "#FBFAF6" }] : []);
 /* the word for the device the app runs on: the Apple and Windows apps say what they are (PEARLS_SHELL, set by apple/ and windows/);
-   Android and the web say "phone" */
-const SHELL_WORD = { ipad: "iPad", mac: "Mac", ios: "iPhone", windows: "PC" }[window.PEARLS_SHELL] || "phone";
+   Android says "phone"; the web asks the browser (webDevice) */
+const SHELL_WORD = { ipad: "iPad", mac: "Mac", ios: "iPhone", windows: "PC" }[window.PEARLS_SHELL] || webDevice();
+/* On the web (and Android, whose shell sets no word) the browser says what it runs on. An iPad's Safari calls itself a Mac,
+   so a "Mac" with a touch screen is an iPad. A computer must not be called a phone: the voice advice depends on it. */
+function webDevice() {
+  const ua = navigator.userAgent || "", touch = (navigator.maxTouchPoints || 0) > 1;
+  if (/Android/i.test(ua)) return "phone";
+  if (/iPhone|iPod/.test(ua)) return "iPhone";
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch)) return "iPad";
+  if (/Macintosh|Mac OS X/.test(ua)) return "Mac";
+  if (/Windows/.test(ua)) return "PC";
+  if (/CrOS|X11|Linux/.test(ua) && !/Mobile/.test(ua)) return "computer";
+  return "phone";
+}
 const MODES = [["design", "As designed"], ["light", "Light"], ["dark", "Dark"], ["auto", "Match " + SHELL_WORD]];
 /* 2.3: the three Pearl Minimal entries became one skin with modes */
 if (state.prefs.skin === "pearl-dark") { state.prefs.skin = "pearl"; state.prefs.mode = state.prefs.mode || "dark"; save.prefs(); }
@@ -1540,7 +1552,7 @@ function mediaSession(t) {
    Files are fetched by Android's DownloadManager (PearlsNative, see android/java) into the app's files folder as
    BB-CC-SS-he.mp3 / -en.mp3 and played from there. dl.idx remembers which chapters were downloaded, in which
    language, and whether smart downloads fetched them (those may be deleted automatically; yours never are). */
-/* The word for the device in "saved on this phone" (SHELL_WORD, above: iPad, Mac, iPhone, PC, else phone). */
+/* The word for the device in "saved on this phone" (SHELL_WORD, above: iPad, Mac, iPhone, PC, computer, else phone). */
 const DEVICE = SHELL_WORD;
 const DESKTOP = window.PEARLS_SHELL === "windows";   // a computer: no mobile data, so no "Wi-Fi only"
 const NATIVE = window.PearlsNative || null;
@@ -3749,7 +3761,7 @@ function voiceAdvice() {
   if (!V) return { rec: "device", why: `Your ${DEVICE}'s own voice is the one available here.` };
   if (r >= 1) return { rec: "natural", why: `Natural ran at ${nat(r)} on this ${DEVICE}, fast enough to read without pauses.` };
   if (r > 0) return { rec: "piper", why: `Natural ran too slowly on this ${DEVICE} (${nat(r)}), so Light will read without pauses.` };
-  if (NK.on() || ["iPad", "Mac", "PC"].includes(DEVICE)) return { rec: "natural", why: `A ${DEVICE} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
+  if (NK.on() || ["iPad", "Mac", "PC", "computer"].includes(DEVICE)) return { rec: "natural", why: `A ${DEVICE} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
   return { rec: "piper", why: `On a ${DEVICE}, Natural can pause between sentences; Light keeps up. You can still try Natural: Pearls measures its speed the first time it reads.` };
 }
 /* Voice tip: when an AI voice is reading with the plain default and a better voice would suit this device, say so once in a
