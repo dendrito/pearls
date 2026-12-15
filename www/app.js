@@ -952,7 +952,16 @@ function wav(samples, rate) {   // 16-bit mono WAV
   return new Blob([b], { type: "audio/wav" });
 }
 const SILENT = URL.createObjectURL(wav(new Float32Array(2400), 24000));
-const RTF_KEY = "pearls.voiceRtf", KDEV_KEY = "pearls.kokoroRun";   // measured speed; how Kokoro last ran here
+const RTF_KEY = "pearls.voiceRtf", KDEV_KEY = "pearls.kokoroRun", KGPU_KEY = "pearls.kokoroNoGpu";   // measured speed; how Kokoro last ran here; the graphics chip froze this device
+/* Kokoro on the graphics chip shares that chip with the screen. A Mac (and an iPhone) draws everything with it, so a
+   long piece made there held back every frame of every app until it was done: the whole machine froze, and the sound
+   repeated while it did. So on the graphics chip the natural voice works in small, spaced steps (shorter pieces, one
+   ahead, a breath between them), and a page that stops ticking for over FREEZE_MS while a piece is made counts as a
+   freeze: the voice then moves to the processor on this device, slower but out of the screen's way, and stays there
+   until the reader moves it back (Settings → Voice). It stays the natural voice either way. */
+const FREEZE_MS = 1200, GPU_REST_MS = 250;
+const kokoroOnGpu = () => !(window.PearlsNative && PearlsNative.info && (() => { try { return JSON.parse(PearlsNative.info()).kokoro; } catch { return false; } })())
+  && !!navigator.gpu && !localStorage.getItem(KGPU_KEY) && !/^wasm/.test(localStorage.getItem(KDEV_KEY) || "");   // measured speed; how Kokoro last ran here
 const rtfs = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {}; } catch { return {}; } };
 const NE = (() => {
   let w = null, kind = "", ready = null, pending = null, seq = 0, cb = null, q = Promise.resolve(), how = "", pvoice = "", busy = 0, idleT = 0;
@@ -985,7 +994,7 @@ const NE = (() => {
   const RUNS = [["webgpu", "fp32"], ["webgpu", "fp16"], ["wasm", "fp32"]];
   async function bootKokoro(net) {
     const voices = Object.keys(KOKORO_VOICES).filter(kokoroHas);   // asking for one not on the device would fail the load
-    let runs = RUNS.filter(([d]) => d !== "webgpu" || navigator.gpu);
+    let runs = RUNS.filter(([d]) => d !== "webgpu" || navigator.gpu && !localStorage.getItem(KGPU_KEY));
     const saved = localStorage.getItem(KDEV_KEY); if (saved) runs = runs.filter(r => r.join(":") === saved).concat(runs.filter(r => r.join(":") !== saved));
     let last = null;
     for (const [device, dtype] of runs) {
@@ -1032,12 +1041,28 @@ const NE = (() => {
      piece nobody wants any more (another section opened, the speed changed, the reader stopped) is dropped there
      instead of being made. Before, every skipped section left its pieces in the queue, and the voice went on making
      them, at full power, long after they could be heard. */
+  let lastEnd = 0;
+  function gpuFroze(ms) {
+    vlog("natural: the page stood still", Math.round(ms) + " ms while a piece was made on the graphics chip: moving it to the processor");
+    try { localStorage.setItem(KGPU_KEY, "1"); localStorage.setItem(KDEV_KEY, "wasm:fp32"); } catch {}
+    toast(`The natural voice was slowing your ${DEVICE} down, so it now runs on the processor. Settings → Voice can move it back.`);
+    q = q.then(() => { if (kind === "natural" && !busy) stop(); });   // after what is queued now; the next piece loads it on the processor
+  }
   function say(k, text, voice, speed, alive) {
     const sp = Math.min(2, Math.max(0.5, +speed || 1));   // made at this speed: stretching a made piece afterwards sounds robotic
     const run = async () => {
       if (alive && !alive()) throw new Error("cancelled");
+      const gpu = k === "natural" && !native(k) && /graphics/.test(how);
+      if (gpu) { const wait = lastEnd + GPU_REST_MS - performance.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait)); if (alive && !alive()) throw new Error("cancelled"); }
       busy++; clearTimeout(idleT);
-      try { return await make(); } finally { busy--; idle(); }
+      let tick = performance.now(), worst = 0;
+      const dog = gpu ? setInterval(() => { const now = performance.now(); worst = Math.max(worst, now - tick); tick = now; }, 100) : 0;
+      try { return await make(); }
+      finally {
+        busy--; lastEnd = performance.now();
+        if (dog) { clearInterval(dog); worst = Math.max(worst, performance.now() - tick); if (worst > FREEZE_MS) gpuFroze(worst); }
+        idle();
+      }
     };
     const make = async () => {
       if (k === "device") {
@@ -1131,7 +1156,8 @@ const Neural = (() => {
   }
   function unlock() { if (!live) for (const e of neuralEls) { e.src = SILENT; e.play().catch(() => {}); } }   // inside the tap, so later pieces may play, from either player
   function ahead(i) {   // make the next two pieces, and load the very next one into the other player
-    for (let k = 1; k <= 2 && i + k < parts.length; k++) gen(i + k);
+    const n = engineChoice() === "natural" && /graphics/.test(NE.how) ? 1 : 2;   // on the graphics chip, one at a time (see FREEZE_MS)
+    for (let k = 1; k <= n && i + k < parts.length; k++) gen(i + k);
     if (i + 1 >= parts.length) return;
     const my = turn;
     gen(i + 1).then(r => {
@@ -1191,7 +1217,7 @@ const Neural = (() => {
       parts = []; paraOf = [];
       /* Kokoro's working memory grows with the length of a piece, so its pieces stop at 300 letters (still whole
          sentences; a longer sentence is broken at a comma), the others at 400 */
-      const max = engineChoice() === "natural" ? 300 : 400;
+      const max = engineChoice() === "natural" ? (kokoroOnGpu() ? 180 : 300) : 400;
       for (const x of paras) for (const pc of speechPieces(V.prepare(/[.!?…:;]["”’)]*$/.test(x.s) ? x.s : x.s + ".", "eng", lex), !parts.length, max)) { parts.push(pc); paraOf.push(x.p); }
       if (!parts.length) throw new Error("no text");
     } catch (e) { if (my === job) { Neural.lastError = e.message; emit("error"); } return; }
@@ -3530,7 +3556,8 @@ function engineList() {
   const dl = (id, size) => {
     if (DLP[id]) return `<div class="note dlvoice">Downloading… ${mb(DLP[id].loaded)}${DLP[id].total ? ` of ${mb(DLP[id].total)}` : ""}</div>`;
     if (!has(id)) return `<div class="dlvoice"><button class="btn gold" data-vdl="${id}">Download (${size})</button> <span class="note">Until it's downloaded, your ${DEVICE}'s voice reads.</span></div>`;
-    const how = NE.kind === id && NE.how ? ` · runs on the ${NE.how}` : "";
+    const how = (NE.kind === id && NE.how ? ` · runs on the ${NE.how}` : "")
+      + (id === "natural" && !NK.on() && localStorage.getItem(KGPU_KEY) ? ` (moved off the graphics chip because it froze this ${DEVICE}) <button class="linkbtn" data-kgpu>Use the graphics chip again</button>` : "");
     const bytes = id === "natural" ? (NK.on() ? NK.bytes : st.bytes) : 0;
     return `<div class="dlvoice"><span class="note">On this ${DEVICE}${bytes ? ` · ${mb(bytes)}` : ""}${how}.</span> ${rmCtl(id, "data-vrm", id, bytes ? mb(bytes) : `about ${NK.on() ? NK.SIZE_MB : VX().SIZE_MB} MB`, ENGINE_NAME[id] || id)}</div>`;
   };
@@ -3662,6 +3689,7 @@ function wireVoiceField(s) {
     $("[data-aivoice] .switch", f).classList.toggle("on", on); $("[data-aivoice]", f).setAttribute("aria-pressed", on); $("[data-enginefield]", f).hidden = !on; setLang(langPref()); };
   f.onclick = e => {
     const g = x => e.target.closest(x);
+    if (g("[data-kgpu]")) { try { localStorage.removeItem(KGPU_KEY); localStorage.removeItem(KDEV_KEY); } catch {} if (NE.kind === "natural") NE.stop(); refreshEngines(); toast("The natural voice will use the graphics chip again"); return; }
     let b;
     if ((b = g("[data-ktry]"))) { tryNeural(b.dataset.ktry); return; }
     if ((b = g("[data-try]"))) { tryVoice(b.dataset.try); return; }
