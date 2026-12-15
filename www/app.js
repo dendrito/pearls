@@ -635,11 +635,11 @@ const LANG_NAME = { en: "English", he: "Hebrew", tts: "English · AI voice" };
    Labelled "AI voice" everywhere, like the AI translations. Nothing leaves the device. */
 const canSpeak = () => typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance === "function";
 const enText = t => !!t && (!heVol(t) || !!t.translated);   // the chapter has English to read
-/* Apple's novelty and Eloquence character voices (Albert, Zarvox, Eddy, Grandpa…) sound robotic and are never offered */
-const NOVELTY_VOICE = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Deranged|Hysterical|Pipe Organ|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i;
+/* Apple's novelty and Eloquence character voices (Albert, Zarvox, Eddy, Grandpa…) sound robotic and are never offered; Rishi and Tessa (en-IN, en-ZA) are left out at Curió's request */
+const NOVELTY_VOICE = /^(Rishi|Tessa|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Deranged|Hysterical|Pipe Organ|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i;
 function voices() { return canSpeak() ? speechSynthesis.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang) && !NOVELTY_VOICE.test(v.name) && !/eloquence|speech\.synthesis/i.test(v.voiceURI || "")) : []; }
 /* the speech engines don't say which voices are male, so by name: Apple's, Microsoft's and Google's English male voices */
-const MALE_VOICE = /\b(male|Daniel|Alex|Arthur|Aaron|Gordon|Oliver|Rishi|Tom|Evan|Nathan|Jamie|Lee|Malcolm|David|Mark|George|Guy|Ryan|Christopher|Eric|Roger|Steffan|Brian|Andrew|William|Thomas|Liam|Connor|Mitchell|Prabhat|Ravi)\b/i;
+const MALE_VOICE = /\b(male|Daniel|Alex|Arthur|Aaron|Gordon|Oliver|Tom|Evan|Nathan|Jamie|Lee|Malcolm|David|Mark|George|Guy|Ryan|Christopher|Eric|Roger|Steffan|Brian|Andrew|William|Thomas|Liam|Connor|Mitchell|Prabhat|Ravi)\b/i;
 function pickVoice() {
   const vs = voices(); if (!vs.length) return null;
   const want = state.prefs.voice;
@@ -885,7 +885,7 @@ if (NK.on()) NK.status().then(x => {
    The web keeps speechSynthesis (Speaker). */
 const AV = (() => {
   const KEEP = "pearls.appleVoices";
-  let on = null, base = "", android = false, loaded = false, list = (() => { try { return JSON.parse(localStorage.getItem(KEEP)) || []; } catch { return []; } })();
+  let on = null, base = "", android = false, loaded = false, list = (() => { try { return (JSON.parse(localStorage.getItem(KEEP)) || []).filter(v => !NOVELTY_VOICE.test(String(v.name||""))); } catch { return []; } })();
   const isOn = () => {
     if (on === null) {
       try { const i = window.PearlsNative ? JSON.parse(PearlsNative.info()) : {}; android = !i.appleVoices && !!i.deviceVoices;
@@ -895,7 +895,7 @@ const AV = (() => {
   };
   async function refresh() {
     if (!isOn()) return [];
-    try { list = await (await fetch(base + "list")).json(); loaded = true; localStorage.setItem(KEEP, JSON.stringify(list)); } catch {}
+    try { list = (await (await fetch(base + "list")).json()).filter(v => !NOVELTY_VOICE.test(String(v.name||""))); loaded = true; localStorage.setItem(KEEP, JSON.stringify(list)); } catch {}
     return list;
   }
   async function say(text, id, speed) {
