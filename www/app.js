@@ -31,7 +31,7 @@ const state = {
   saved: store.get("saved", []),          // [{ref, id, sec, title, note, at}]
   plan: store.get("plan", null),          // {book:"01"|"all", per:1, start:ts}
   lists: Object.assign({ review: [], later: [] }, store.get("lists", {})),   // review: [{id, at, due, step}], later: [{id, part, pos, at}]
-  prefs: Object.assign({ size: 1, hc: false, tint: false, skin: STUDY ? "study" : "classic", read: "en", mode: (STUDY || store.get("prefs", null)) ? undefined : "light", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
+  prefs: Object.assign({ size: 1, hc: false, tint: false, skin: STUDY ? "study" : "classic", read: "en", mode: (STUDY || store.get("prefs", null)) ? undefined : "auto", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
   speedBy: store.get("speedBy", {}),
   where: store.get("where", null),        // {id, sec, at}: the section you were reading last
   pearls: store.get("pearls", {})         // "id:sec" -> {at, how: "read"|"heard", s: a sentence of the section, k: "o"|"a"}: kept on this device only
