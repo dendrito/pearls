@@ -122,7 +122,7 @@ try:
       head = pg.eval_on_selector(".chhead .aiflag", "e => e.textContent")
       foot = pg.eval_on_selector("#reader > p.foot", "e => e.textContent")
       check("chapter header and credit say Har Bracha's translation", "Official translation" in head and "Yeshivat Har Bracha" in foot and "CC BY 4.0" in foot and "AI" not in foot)
-      check("links to the Spanish page and the Hebrew", pg.evaluate("[...document.querySelectorAll('#sec-1 .secfoot a')].map(a => a.textContent).join('|')") == "Spanish source ↗|Hebrew source ↗")
+      check("links to the Spanish page and the Hebrew", pg.evaluate("[...document.querySelectorAll('#sec-1 .secfoot a')].map(a => a.textContent).join('|')") == "Spanish source ↗|On the Peninei Halakha site ↗")
       pg.evaluate("PEARLS.setLang('en')"); pg.wait_for_timeout(700)
       check("back to English redraws the chapter", not pg.query_selector('.ai-sec[lang="es"]') and pg.evaluate("document.querySelectorAll('#reader .ai-sec').length") > 0)
       b.close()
