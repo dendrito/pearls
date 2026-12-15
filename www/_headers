@@ -22,3 +22,10 @@
   Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
+# Code and styles: the browser asks the site every time whether they changed (a cheap 304), so a new version shows on the next open
+/*.js
+  Cache-Control: no-cache
+/*.css
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
