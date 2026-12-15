@@ -12,7 +12,7 @@ def check(c, n):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
     def run(native, ch):
-        pg = b.new_page(viewport={"width": 390, "height": 844})
+        pg = b.new_page(viewport={"width": 390, "height": 844}, user_agent=("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1" if native else None) or None)
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
         pg.add_init_script("window.__sh=[];window.__cp=[];" + ("navigator.share=async d=>{window.__sh.push(d)};" if native else "Object.defineProperty(navigator,'share',{value:undefined});") +
@@ -41,6 +41,19 @@ with sync_playwright() as p:
         sh = pg.evaluate("window.__sh")
         check(len(sh) == 2 and "Peninei Halakha" in sh[1]["text"] and ("AI translation" in sh[1]["text"]) == ai, f"{label}: selection share carries credit{' and AI label' if ai else ''}")
         pg.close()
+    # a computer whose browser HAS navigator.share (Mac Chrome) still gets Pearls' own sheet first
+    pg = b.new_page(viewport={"width": 1100, "height": 800})
+    pg.add_init_script("window.__sh=[];navigator.share=async d=>{window.__sh.push(d)};")
+    pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
+    pg.goto(url); pg.wait_for_timeout(300)
+    if pg.query_selector("#onbGo"): pg.click("#onbGo"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='#ch-05-01'"); pg.wait_for_timeout(1800)
+    pg.click('#sec-1 [data-act="sharesec"]'); pg.wait_for_timeout(300)
+    check(pg.is_visible(".dialog >> text=WhatsApp") and not pg.evaluate("window.__sh").__len__(), "computer with navigator.share: our sheet opens, not the system's copy-link sheet")
+    pg.screenshot(path="/tmp/share-desktop.png")
+    pg.click(".dialog [data-shmore]"); pg.wait_for_timeout(200)
+    check(len(pg.evaluate("window.__sh")) == 1, "More… reaches the system share sheet")
+    pg.close()
     pg = run(False, "05-01")
     pg.click('#sec-1 [data-act="sharesec"]'); pg.wait_for_timeout(300)
     check(pg.is_visible(".dialog") and all(pg.is_visible(f".dialog >> text={n}") for n in ["WhatsApp", "Email", "Telegram", "Instagram"]), "no native share: a sheet offers WhatsApp, Telegram, Email, Instagram")
