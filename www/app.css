@@ -974,6 +974,20 @@ a.btn,a.btn:hover{text-decoration:none}
 .brand .betatag{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 6px;border:1px solid currentColor;border-radius:999px;font-family:var(--f-label);font-size:10px;letter-spacing:.08em;text-transform:uppercase;line-height:1;color:var(--dim)}
 .betacard{display:block;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line,currentColor);border-radius:var(--r,12px);color:var(--mist);text-decoration:none;font-size:14px;line-height:1.45}
 .betacard u{display:block;margin-top:4px;color:var(--dim)}
+
+/* Install Pearls (install.js): a slim flat card on a phone's browser; the steps for iPhone open in place */
+.installcard{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 12px 12px 14px;font-size:14px;line-height:1.4}
+.installcard .ins-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.installcard .ins-b b{color:var(--pearl);font-size:15px}
+.installcard .ins-go{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--pearl);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.installcard .ins-x{flex:none;width:44px;height:44px;margin:-6px -6px -6px 0;display:grid;place-items:center;border:0;background:none;color:var(--dim);cursor:pointer}
+.installcard[dir=rtl] .ins-x{margin:-6px 0 -6px -6px}
+.installcard .ins-steps{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:10px}
+.installcard .ins-steps li{display:flex;align-items:center;gap:10px}
+.installcard .ins-steps svg,.installcard .ins-n{flex:none;width:28px;height:28px;padding:4px;border:1px solid var(--line,currentColor);border-radius:8px;box-sizing:border-box}
+.installcard .ins-n{display:grid;place-items:center;padding:0;font-size:13px}
+.installcard .ins-link{align-self:flex-start;min-height:36px;padding:0;border:0;background:none;color:var(--dim);font:inherit;text-decoration:underline;cursor:pointer}
+.installcard.open{align-items:flex-start}
 .updlist{margin:8px 0 0;padding-left:20px;line-height:1.5}
 .updlist li{margin:4px 0}
 /* Har Bracha's condition 1: the credit and link back to ph.yhb.org.il, on every chapter and on Now Playing */

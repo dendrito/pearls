@@ -85,6 +85,9 @@ def main():
     # web app (favicon, manifest, lock-screen artwork)
     www = os.path.join(ROOT, "www")
     for px in (192, 512): icon(px).save(os.path.join(www, f"icon-{px}.png"))
+    # installing the web app on a home screen: the OS applies its own mask, so these are full-bleed squares
+    icon(180, "square").convert("RGB").save(os.path.join(www, "apple-touch-icon.png"))
+    icon(512, "square").save(os.path.join(www, "icon-maskable-512.png"))
     # Google Play: 512x512, full-bleed square (Play rounds the corners itself)
     icon(512, "square").save(os.path.join(ROOT, "store", "play-icon-512.png"))
     # Apple: iOS 1024 full square; macOS sizes as a rounded body on transparent (Apple's 824/1024 grid)

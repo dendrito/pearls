@@ -1,0 +1,66 @@
+"""Install Pearls from the website: the offer on a phone's browser, and never elsewhere. Must end 'install: N/N'."""
+import http.server, threading, functools, json
+from playwright.sync_api import sync_playwright
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a, **k): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory="www")); threading.Thread(target=srv.serve_forever, daemon=True).start()
+U = f"http://127.0.0.1:{srv.server_port}/"
+ok = 0; total = 0
+def chk(n, c):
+    global ok, total; total += 1; ok += bool(c); print(("  ok  " if c else "  FAIL ") + n)
+IOS = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
+AND = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+FIRE = "setTimeout(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.__prompted=(window.__prompted||0)+1;return Promise.resolve()};e.userChoice=Promise.resolve({outcome:'dismissed'});window.dispatchEvent(e)},300)"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome")
+    def page(ua=None, w=390, init="", prefs=None, touch=True):
+        c = b.new_context(user_agent=ua, viewport={"width": w, "height": 800}, has_touch=touch, is_mobile=touch)
+        pg = c.new_page(); pg.add_init_script("localStorage.setItem('pearls:interests','[\"shabbat\"]');" + (f"localStorage.setItem('pearls:prefs',{json.dumps(json.dumps(prefs))});" if prefs else "") + init)
+        pg.goto(U); pg.wait_for_timeout(1500); return pg
+    has = lambda pg: pg.locator(".installcard").count() > 0
+    # iPhone
+    pg = page(IOS); chk("iPhone browser: the offer shows on Home", has(pg))
+    chk("it is slim (under 90px)", pg.locator(".installcard").bounding_box()["height"] < 90)
+    pg.screenshot(path="/tmp/ins-ios.png")
+    pg.click("[data-act=installhow]"); chk("iPhone: three steps open in place", pg.locator(".installcard .ins-steps li").count() == 3 and "Add to Home Screen" in pg.inner_text(".installcard"))
+    pg.screenshot(path="/tmp/ins-ios-steps.png")
+    pg.click(".installcard .ins-link"); chk("Not now removes it", not has(pg))
+    pg.reload(); pg.wait_for_timeout(1000); chk("and it stays away after a reload", not has(pg))
+    # iPhone, the x button
+    pg = page(IOS); pg.click(".installcard .ins-x"); pg.reload(); pg.wait_for_timeout(1000); chk("the x is remembered too", not has(pg))
+    # Android
+    pg = page(AND, init=FIRE); chk("Android: the offer shows once the browser allows it", has(pg))
+    pg.screenshot(path="/tmp/ins-android.png")
+    pg.click("[data-act=installgo]"); pg.wait_for_timeout(300); chk("Android: Install opens the browser's own prompt", pg.evaluate("window.__prompted") == 1)
+    pg = page(AND); chk("Android with no prompt from the browser: nothing to offer", not has(pg))
+    # never
+    chk("a computer: no offer", not has(page(init=FIRE, touch=False, w=1200)))
+    chk("an installed app (standalone): no offer", not has(page(IOS, init="const mm=matchMedia.bind(window);window.matchMedia=q=>/display-mode/.test(q)?{matches:true,addEventListener(){},removeEventListener(){}}:mm(q)")))
+    chk("iOS home-screen app (navigator.standalone): no offer", not has(page(IOS, init="Object.defineProperty(navigator,'standalone',{value:true})")))
+    chk("the Android app (PearlsNative): no offer", not has(page(AND, init="window.PearlsNative={info:()=>'{}'};" + FIRE)))
+    chk("the Apple / Windows apps (PEARLS_SHELL): no offer", not has(page(IOS, init="window.PEARLS_SHELL='ios'")))
+    chk("an iPad browser (wide, touch): offered", has(page(IOS, w=820)))
+    # languages
+    for lang, word in [("es", "Instalar Pearls"), ("pt", "Instalar o Pearls"), ("fr", "Installer Pearls"), ("he", "להתקין את Pearls")]:
+        pg = page(IOS, prefs={"read": lang}); chk(f"{lang}: {word}", word in pg.inner_text(".installcard"))
+    pg = page(IOS, prefs={"read": "he"}); chk("he: right to left", pg.get_attribute(".installcard", "dir") == "rtl"); pg.screenshot(path="/tmp/ins-he.png")
+    pg.click("[data-act=installhow]"); chk("he: steps in Hebrew", "הוסף למסך הבית" in pg.inner_text(".installcard")); pg.screenshot(path="/tmp/ins-he-steps.png")
+    pg = page(IOS, prefs={"read": "both"}); chk("Both reads as English", "Install Pearls" in pg.inner_text(".installcard"))
+    # the study edition's Home
+    pg = page(IOS, init="window.PEARLS_EDITION='study'"); chk("study edition Home has it too", has(pg))
+    # manifest, icons, service worker
+    pg = page(AND, init="window.PEARLS_SW_FORCE=1;" + FIRE); pg.wait_for_timeout(1500)
+    m = pg.evaluate("fetch('manifest.webmanifest').then(r=>r.json())")
+    chk("manifest: name, standalone, start_url, scope", m["name"] and m["display"] == "standalone" and m["start_url"] and m["scope"])
+    chk("manifest: 192, 512 and a maskable 512", {(i["sizes"], i.get("purpose")) for i in m["icons"]} >= {("192x192", "any"), ("512x512", "any"), ("512x512", "maskable")})
+    st = pg.evaluate("Promise.all(%s.map(i=>fetch(i).then(r=>r.status+r.headers.get('content-type'))))" % json.dumps(["icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"]))
+    chk("all four icons are served as PNG", all(s == "200image/png" for s in st))
+    chk("apple-touch-icon is linked", pg.evaluate("!!document.querySelector('link[rel=apple-touch-icon]')"))
+    chk("service worker registers", pg.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)"))
+    chk("it keeps nothing: the Cache API is empty", pg.evaluate("caches.keys().then(k=>k.length)") == 0)
+    pg.context.set_offline(True)
+    try: pg.goto(U + "?fresh=1", wait_until="domcontentloaded")
+    except Exception: pass
+    chk("offline: a short note, not the browser's error page", "needs a connection" in pg.content() and "Pearls app" in pg.content())
+    b.close()
+print(f"install: {ok}/{total}")

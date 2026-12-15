@@ -17,3 +17,8 @@
   Access-Control-Allow-Origin: *
 /xl/*
   Access-Control-Allow-Origin: *
+# The page that lets a browser install the site as an app: always fetch the current one
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
