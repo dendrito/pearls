@@ -793,7 +793,7 @@ const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_D
    stays listed, marked, until it is removed. Licences, from each MODEL_CARD:
    Ryan CC BY-NC-SA 4.0 (RyanSpeech), Northern English Male CC BY-SA 4.0 (OpenSLR 83), Hi-Fi Male and Female CC BY-NC-SA 4.0
    (NICT's Hi-Fi-CAPTAIN corpus), LJSpeech, Cori, Norman and John public domain (Norman and John: LibriVox audiobooks).
-   Added 16 Dec 2026 (Curió): Joe CC0 (its card asks for Piper 1.5), Bryce and Kristin public domain, Reza Ibrahim CC0
+   Added 16 Dec 2026 (Curió): Joe CC0 (trained with Piper 1.5: its vowel pairs need Estantes' piper-worker.js of 16 Dec 2026), Bryce and Kristin public domain, Reza Ibrahim CC0
    (English Qur'an recordings plus Persian), Sam Apache 2.0.
    Left out: Lessac (its recordings are licensed for research only) and Alan (all rights reserved). Male first; Ryan is the
    default. Medium quality: Piper runs here on one processor core (ONNX Runtime Web without threads), where an iPad made
