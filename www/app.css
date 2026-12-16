@@ -1293,3 +1293,9 @@ body.has-mini .xrback{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 74px + env
 .reader a.pc-cite-internal.xrhere{outline:3px solid var(--gold-2);outline-offset:2px}
 .reader .fnpanel li:focus,.reader .fnpanel div:focus,.reader h3:focus{outline:none}
 .reader .fnpanel li:focus-visible,.reader .fnpanel div:focus-visible,.reader h3:focus-visible{outline:3px solid var(--gold-2);outline-offset:2px}
+
+/* "Where it is reading": a flat chip at the left, above the player, while the playing chapter is open (16 Dec 2026, Curió) */
+.herebtn{position:fixed;z-index:34;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(var(--tab-h) + 14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;height:42px;padding:0 14px 0 12px;border-radius:999px;background:var(--ink-3);color:var(--pearl);border:1px solid var(--gold-2);font-size:13.5px;font-weight:600}
+.herebtn[hidden]{display:none}
+.herebtn svg{width:18px;height:18px;color:var(--gold-2)}
+body.has-mini .herebtn{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10px + env(safe-area-inset-bottom,0px))}
