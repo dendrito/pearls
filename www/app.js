@@ -793,29 +793,29 @@ const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_D
    stays listed, marked, until it is removed. Licences, from each MODEL_CARD:
    Ryan CC BY-NC-SA 4.0 (RyanSpeech), Northern English Male CC BY-SA 4.0 (OpenSLR 83), Hi-Fi Male and Female CC BY-NC-SA 4.0
    (NICT's Hi-Fi-CAPTAIN corpus), LJSpeech, Cori, Norman and John public domain (Norman and John: LibriVox audiobooks).
+   Added 16 Dec 2026 (Curió): Joe CC0 (its card asks for Piper 1.5), Bryce and Kristin public domain, Reza Ibrahim CC0
+   (English Qur'an recordings plus Persian), Sam Apache 2.0.
    Left out: Lessac (its recordings are licensed for research only) and Alan (all rights reserved). Male first; Ryan is the
    default. Medium quality: Piper runs here on one processor core (ONNX Runtime Web without threads), where an iPad made
    the "high" voices at 0.7× real time (Ryan high: 17.8 s of speech in 24.5 s), so reading stalled; the medium ones keep
    up about five times over. Voices already downloaded under an earlier list (Lessac medium, the high ones) stay listed,
    marked, and keep working until they are removed. */
-const PIPER_VOICES = {
+const PIPER_VOICES = {   // male first (Curió: default voices are male)
   "en_US-norman-medium": { name: "Norman", note: "US · an audiobook reader", mb: 63 },
   "en_US-john-medium": { name: "John", note: "US · an audiobook reader", mb: 63 },
+  "en_US-joe-medium": { name: "Joe", note: "US · newer training", mb: 63 },
+  "en_US-bryce-medium": { name: "Bryce", note: "US · one man's own recordings", mb: 63 },
+  "en_US-reza_ibrahim-medium": { name: "Reza Ibrahim", note: "US · also trained on Persian", mb: 63 },
+  "en_US-sam-medium": { name: "Sam", note: "US · a non-binary voice", mb: 63 },
   "en_US-ljspeech-medium": { name: "LJSpeech", note: "US · an audiobook reader", mb: 64 },
   "en_GB-cori-medium": { name: "Cori", note: "UK · an audiobook reader", mb: 64 },
+  "en_US-kristin-medium": { name: "Kristin", note: "US · an audiobook reader", mb: 63 },
 };
 const PIPER_OLD = "en_US-lessac-medium", PIPER_DEFAULT = "en_US-norman-medium";
 for (const [v, n, note] of [["en_US-ryan-medium", "Ryan", "US"], ["en_US-hfc_male-medium", "Hi-Fi Male", "US"],
   ["en_US-hfc_female-medium", "Hi-Fi Female", "US"], ["en_GB-northern_english_male-medium", "Northern English Male", "UK"]])
   PIPER_VOICES[v] = { name: n, note: `${note} · no longer offered`, mb: 63, old: true };
 PIPER_VOICES[PIPER_OLD] = { name: "Lessac", note: "US · the earlier default", mb: 63, old: true };
-/* being tried on #saytry (16 Dec 2026): free voices from the model cards (rhasspy/piper-samples), heard there before any of
-   them is offered in Settings. Joe CC0 (Open Home Foundation's newer training; its card asks for Piper 1.5, so it may not
-   load here), Bryce public domain (his own voice, about 750 lines), Sam Apache 2.0 (Accenture's non-binary voice), Kristin
-   public domain (LibriVox). Downloaded, they show in Settings so they can be removed. */
-for (const [v, n, note] of [["en_US-joe-medium", "Joe", "US · newer training, CC0"], ["en_US-bryce-medium", "Bryce", "US · public domain"],
-  ["en_US-sam-medium", "Sam", "US · a non-binary voice, Apache 2.0"], ["en_US-kristin-medium", "Kristin", "US · a LibriVox reader, public domain"]])
-  PIPER_VOICES[v] = { name: n, note: `${note} · being tried`, mb: 63, old: true, trial: true };
 for (const [v, n] of [["en_US-ryan-high", "Ryan"], ["en_US-ljspeech-high", "LJSpeech"], ["en_GB-cori-high", "Cori"]])
   PIPER_VOICES[v] = { name: `${n}, high quality`, note: "too slow to keep up on most devices", mb: v.includes("ryan") ? 121 : 114, old: true };
 /* which voices are on this device: kept between launches (so Read aloud knows before anything answers) and checked again
@@ -2684,7 +2684,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, LJSpeech and Cori, all public domain (LibriVox and LJ Speech recordings). Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, Kristin, LJSpeech, Cori and Bryce, public domain (LibriVox, LJ Speech and their own recordings); Joe and Reza Ibrahim, CC0; Sam, Apache 2.0. Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
@@ -2769,7 +2769,7 @@ function sayTry(text) {
 }
 function vSayTry() {
   setTop("Hear a word"); setTab("");
-  const cur = sayVoice(), offered = Object.keys(PIPER_VOICES).filter(v => !PIPER_VOICES[v].old || PIPER_VOICES[v].trial || piperHas(v));
+  const cur = sayVoice(), offered = Object.keys(PIPER_VOICES).filter(v => !PIPER_VOICES[v].old || piperHas(v));
   const speaker = v => { const x = PIPER_VOICES[v], have = piperHas(v), dl = DLP["p:" + v];
     return have ? `<button class="btn ${v === cur ? "" : "line"}" data-sayvoice="${v}" aria-pressed="${v === cur}">${esc(x.name)}</button>`
       : `<button class="btn line" data-saydl="${v}"${dl ? " disabled" : ""}>${dl ? `${esc(x.name)}: downloading ${Math.round(100 * dl.loaded / (dl.total || 1))}%` : `Download ${esc(x.name)} (${x.mb} MB)`}</button>`; };
