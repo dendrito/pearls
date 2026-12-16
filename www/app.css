@@ -324,7 +324,7 @@ body[data-skin="calm"] .onb-flags .fp-f{animation:none}
 .ai-sec ol.fn li{font-size:14px;color:var(--mist)}
 .linkbtn{color:var(--gold-2);font-size:13px;font-weight:600;margin:2px 0 8px}
 .hebtitle{font-family:var(--f-heb);font-size:20px;color:var(--gold-2)}
-.xltitle{font-size:18px;line-height:1.35;color:var(--gold-2)}
+
 .aiflag.xlmissing{margin-bottom:14px}
 .aiflag.official,.aibanner.official{background:var(--ink-2);border-color:var(--line)}
 .aitag.off{color:var(--ink);background:var(--pearl)}
