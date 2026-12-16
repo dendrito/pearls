@@ -252,6 +252,8 @@ with sync_playwright() as p:
             pg.click(".mini .mplay"); pg.wait_for_timeout(2000)
             fl = E("[PEARLS.engineChoice(), document.querySelector('.mini .aipill') && document.querySelector('.mini .aipill').textContent, PEARLS.audio.paused, (document.querySelector('.mini .aipill') || {}).className || '', (document.querySelector('.mini .vtline') || {}).innerText || '']")
             check("Natural on the device but failing: the device voice reads, the pill is marked and the caption offers to try Natural again", fl[0] == "natural" and "vtcue" in fl[3] and "didn't start" in fl[4], fl)
+            ow = [E("PEARLS.onbVoiceWords(true)"), E("PEARLS.onbVoiceWords(false)")]
+            check("the first-run offer names the voice, says it is AI, downloaded once, on this device, and Natural's graphics chip", "George" in ow[0] and "Kokoro" in ow[0] and "AI voice" in ow[0] and "graphics chip" in ow[0] and "Mike" in ow[1] and "Piper" in ow[1] and "download it once" in ow[1] and "made on this" not in ow[0] + ow[1], ow)
         else:
             check("under reduced motion the pill is marked but nothing moves", cue and "vtcue" in cue[0] and "pulse" not in cue[0] and cue[1] == "none", cue)
         cv.close()
