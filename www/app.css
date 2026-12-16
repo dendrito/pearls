@@ -1025,7 +1025,7 @@ a.btn,a.btn:hover{text-decoration:none}
 .np .phcredit{margin:2px 0 0;font-size:12.5px}
 .lc-ph{font-size:12px;color:var(--gold-2);margin:0 6px 0 2px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 
-/* Home's "Hey Pearl!" card (sayingCard): flat, like every panel */
+/* Home's saying card (sayingCard): flat, like every panel */
 .saying{display:flex;flex-direction:column;gap:12px}
 .say-hi{display:flex;flex-direction:column;gap:2px}
 .say-hey{font-family:var(--f-display);font-size:30px;line-height:1.1;font-weight:var(--dw);letter-spacing:var(--dls);color:var(--pearl)}
@@ -1100,7 +1100,7 @@ a.btn,a.btn:hover{text-decoration:none}
 @keyframes cv-flick{0%,100%{transform:none}30%{transform:scale(.94,1.07)}55%{transform:scale(1.04,.95)}80%{transform:scale(.97,1.03)}}
 @keyframes cv-drift{from{transform:none}to{transform:translate(-2px,-3px)}}
 @keyframes cv-fall{0%{opacity:1;transform:none}18%{opacity:1;transform:translate(-1px,1px) rotate(-7deg)}30%{opacity:1;transform:translate(1px,0) rotate(4deg)}100%{opacity:0;transform:translate(10px,70px) rotate(38deg)}}
-/* Hey Pearl, slim (13 Dec 2026): a small greeting, the saying, its section as the way in, a round "another one" */
+/* The saying card, slim (13 Dec 2026): a small greeting, the saying, its section as the way in, a round "another one" */
 .panel.saying{display:flex;flex-direction:column;gap:6px;padding:12px 16px}
 .saying .say-hi{flex-direction:row;align-items:center;justify-content:space-between}
 .saying .say-hey{font-size:18px;color:var(--gold-2)}

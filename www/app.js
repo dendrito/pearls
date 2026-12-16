@@ -2036,15 +2036,17 @@ function flagsOpen() {
   document.addEventListener("keydown", flagsKey, true); document.addEventListener("pointerdown", flagsAway, true);
   const f = pop.querySelector(".fp-f.on") || pop.querySelector(".fp-f"); if (f) f.focus({ preventScroll: true });
 }
-/* ---------- Home's "Hey Pearl!" card: a saying from Peninei Halakha, one per app open (sayings.js) ----------
+/* ---------- Home's saying card: a saying from Peninei Halakha, one per app open (sayings.js) ----------
+   Greeting (Curió, 16 Dec 2026): "Hey Pearl!" and its translations are gone everywhere (¡Hola, Perla! and Olá, Pérola!
+   read as offensive in Spanish and Portuguese). SAY_HI is also the welcome screen's heading.
    Every text is copied word for word from a section Pearls carries, in the reading language where we have it (Español,
    Português, Français; English otherwise, Hebrew readers included, since the Hebrew isn't bundled). AI stays marked AI,
    and the credit and link back are on the card (Har Bracha's conditions). It picks once per open and avoids the ones
    shown lately (kept on this device only). Curió, 13 Dec 2026: only Har Bracha's own translations open Home, and only
    short ones (one glance on a phone), so the AI sayings stay in sayings.js unshown and Português gets the English. */
 const SAY_MAX = { en: 140 };   // characters; Spanish and French run longer for the same sentence, so 160 there
+const SAY_HI = { en: "A pearl for you", es: "Una perla para ti", pt: "Uma pérola para você", fr: "Une perle pour vous" };   // offers a pearl, never calls the reader one (Curió)
 const SAY = Object.fromEntries(Object.entries(window.PEARLS_SAYINGS || {}).map(([l, a]) => [l, a.filter(e => e[3] === "o" && e[2].length <= (SAY_MAX[l] || 160))]));
-const SAY_HI = { en: ["Hey Pearl!"], es: ["¡Hola, Perla!"], pt: ["Olá, Pérola!"], fr: ["Salut, Perle !"] };
 const sayLang = () => { const r = langPref(), l = isXl(r) ? r : isPaired() ? pairLang() : "en"; return SAY[l] && SAY[l].length ? l : "en"; };
 const sayPicked = {};   // lang -> index, for this app open
 function sayPick(l, fresh) {
@@ -2065,7 +2067,7 @@ function sayingCard() {
   const phl = ai ? "he" : l;   // Har Bracha's own text links to their page in that language; AI to the Hebrew behind it
   const tag = ai ? `<span class="kindtag k-ai">AI translation</span>` : l === "en" ? "" : `<span class="kindtag k-official">Official translation</span>`;
   return `<section class="panel saying" aria-label="A saying from Peninei Halakha">
-    <div class="say-hi" lang="${l}"><b class="say-hey">${esc(hi[0])}</b><button class="say-next" data-act="saynext" aria-label="Another one" title="Another one"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></svg></button></div>
+    <div class="say-hi" lang="${l}"><b class="say-hey">${esc(hi)}</b><button class="say-next" data-act="saynext" aria-label="Another one" title="Another one"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></svg></button></div>
     <blockquote class="say-q" lang="${l}" dir="ltr"><p>${esc(text)}</p></blockquote>
     <div class="say-src"><button class="say-ref" data-act="resumeread" data-id="${t.id}" data-sec="${sec}" aria-label="Read it: ${esc(R(t.vol.short))} ${t.n}:${sec}">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))} <span aria-hidden="true">›</span></button>${tag}</div>
     ${phCredit(t, sec, phl)}</section>`;
@@ -2993,10 +2995,10 @@ function wireXlLang(xn) { if (!xn) return; xn.onclick = e => {
 /* the welcome screen (Curió, 16 Dec 2026: "more exciting, and less information"): a greeting in the reader's language,
    the language as big flags (a language with voices of its own offers them right here), then a few topics to start */
 const ONB_WORDS = {
-  en: ["Hey Pearl!", "Peninei Halakha, to read and to hear.", "Your language", "What draws you?", "Let's go", "Skip"],
-  es: ["¡Hola, Perla!", "Peninei Halajá, para leer y escuchar.", "Tu idioma", "¿Qué te interesa?", "Empezar", "Omitir"],
-  pt: ["Olá, Pérola!", "Peninei Halachá, para ler e ouvir.", "Seu idioma", "O que te interessa?", "Começar", "Pular"],
-  fr: ["Salut, Perle !", "Peninei Halakha, à lire et à écouter.", "Votre langue", "Qu'est-ce qui vous attire ?", "C'est parti", "Passer"],
+  en: ["Pearls", "Peninei Halakha, to read and to hear.", "Your language", "What draws you?", "Let's go", "Skip"],
+  es: ["Pearls", "Peninei Halajá, para leer y escuchar.", "Tu idioma", "¿Qué te interesa?", "Empezar", "Omitir"],
+  pt: ["Pearls", "Peninei Halachá, para ler e ouvir.", "Seu idioma", "O que te interessa?", "Começar", "Pular"],
+  fr: ["Pearls", "Peninei Halakha, à lire et à écouter.", "Votre langue", "Qu'est-ce qui vous attire ?", "C'est parti", "Passer"],
 };
 function vOnboard() {
   setTop(null); setTab("home");
@@ -3004,7 +3006,7 @@ function vOnboard() {
   const opts = ["shabbat", "prayer", "kiddush", "food", "festival", "pesach", "sukkot", "high-holidays", "teshuva", "hanukkah", "purim", "marriage", "family", "foundations"];
   const langs = [["en", "English"], ["he", "עברית"]].concat(Object.keys(XL.langs || {}).map(l => [l, XL.langs[l].name]));
   const W = () => ONB_WORDS[langPref()] || ONB_WORDS.en, wl = () => ONB_WORDS[langPref()] ? langPref() : "en";
-  const head = () => `<h1 lang="${wl()}">${esc(W()[0]).replace(/(Pearl|Perla|Pérola|Perle)/, "<em>$1</em>")}</h1><p class="sub" lang="${wl()}">${esc(W()[1])}</p>`;
+  const head = () => `<h1 lang="${wl()}">${esc(SAY_HI[wl()] || SAY_HI.en)}</h1><p class="sub" lang="${wl()}">${esc(W()[1])}</p>`;
   view.innerHTML = `<div class="view onb">
     <div class="onb-head" data-onbhead>${head()}</div>
     <section class="onb-step"><h2 data-w="2">${esc(W()[2])}</h2>
