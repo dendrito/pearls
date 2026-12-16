@@ -1245,3 +1245,17 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .voicetip .btn{padding:6px 12px;min-height:0}
 .mini .voicetip{margin:8px 12px}
 .qmodelnote{margin:6px 0 6px 32px}
+
+/* the header never runs into its buttons: on a phone the credit line wraps under "Pearls" instead (it credits
+   Peninei Halakha, so it is never cut short) */
+.brand>div{min-width:0}
+.brand b{white-space:nowrap}
+@media (max-width:600px){.brand small{white-space:normal;line-height:1.3;letter-spacing:.03em}
+  .top{gap:6px}}
+/* on the narrowest phones the light/dark button steps aside (it is also in Settings → Look) */
+@media (max-width:374px){.top .brand .betatag{display:none}.top .themebtn{display:none}}
+/* a toast that says something went wrong stays until closed (app.js toast()) */
+.toast.err{display:flex;align-items:center;gap:8px;padding-right:6px;text-align:left}
+.toast .toastx{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:inherit;background:transparent;border:0;cursor:pointer}
+.toast .toastx:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.dialog:focus{outline:none}
