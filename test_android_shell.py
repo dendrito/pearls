@@ -75,7 +75,7 @@ with sync_playwright() as p:
     pg2.evaluate("PEARLS.state.prefs.read='en'; PEARLS.state.prefs.voiceEngine='device'; delete PEARLS.state.prefs.voice")
     tid = pg2.evaluate("PEARLS.TRACKS.find(t => PEARLS.listenLang(t) === 'tts').id")
     pg2.goto(HOST + "/www/index.html#ch-" + tid); pg2.wait_for_timeout(800)
-    pg2.evaluate("(() => { const b = document.createElement('button'); b.dataset.act = 'voice'; document.querySelector('.view').appendChild(b); b.click(); })()"); pg2.wait_for_timeout(500)
+    pg2.evaluate("(() => { const b = document.createElement('button'); b.dataset.act = 'voice'; document.querySelector('.view').appendChild(b); b.click(); })()"); pg2.wait_for_timeout(500); pg2.click("[data-qall]"); pg2.wait_for_timeout(500)   # the device's voices are under "All voices and speakers"
     vt = pg2.evaluate("(document.querySelector('[data-voices]') || {}).textContent || ''")
     check("Settings lists the phone's voices from the app, the male one chosen", "RJS" in vt and "High quality" in vt and pg2.evaluate("!!document.querySelector('[data-voice=\"en-gb-x-rjs-local\"].on')"), vt[:120])
     pg2.evaluate("PEARLS.audio.src = 'speech:%s:0'; PEARLS.audio.play()" % tid); pg2.wait_for_timeout(1500)

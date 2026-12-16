@@ -4,6 +4,16 @@
 // Plain words for readers; no names of tools or people who built it. Text from Peninei Halakha stays credited to
 // Rabbi Melamed and Yeshivat Har Bracha. (A weekly content update can append to this file; nothing else needs to change.)
 window.PEARLS_UPDATES = [
+  { date: "2026-12-16", title: "Calmer pages and more voices",
+    items: [
+      "Home is laid out like a music app: Read, Listen and Playlists at the top, and \"Jump back in\" to carry on where you stopped.",
+      "Calm, a quieter skin with off-white paper, more space and nothing that moves. It is offered beside the reading options as \"A quieter page\".",
+      "Settings is in five tabs: Comfort, Look, Language, Listening and More.",
+      "More AI voices to choose from, in English, Spanish, French and Portuguese, each downloaded only when you choose it. The English voices say the books' Hebrew words the Hebrew way.",
+      "Follow along highlights the text as it is read, for Har Bracha's recordings too.",
+      "Share a section, or words you select, with the credit and a link to Har Bracha's page.",
+      "At Yeshivat Har Bracha's request, Pearls no longer prints and the recordings stream rather than being kept on the device."
+    ] },
   { date: "2026-12-13", title: "New from Yeshivat Har Bracha",
     items: [
       "New English recordings from Har Bracha: Laws of Pesah 3–4; Laws of the Days of Awe 8–9."
@@ -19,13 +29,12 @@ window.PEARLS_UPDATES = [
     items: [
       "Every chapter, section and recording now credits Peninei Halakha, Rabbi Eliezer Melamed and Yeshivat Har Bracha, with a link to the same page on their website.",
       "Their English text is shown exactly as they publish it, Zemanim included. The spelling options are gone.",
-      "Print is for a section or a few sections at a time, and one chapter's recordings can be kept for listening offline. The full books are on Har Bracha's shop.",
+      "The full books are on Har Bracha's shop.",
       "The how-to guides are put away for now.",
       "AI translations cite sources exactly as the Hebrew does, and name Rav Kook as Har Bracha's own translations do."
     ] },
-  { date: "2026-12-08", title: "Pearls is open to everyone (beta)",
+  { date: "2026-12-08", title: "Pearls is a beta",
     items: [
-      "With the blessing of Yeshivat Har Bracha, Pearls no longer asks for a password. Anyone can read and listen.",
       "Pearls is still a beta. Things will keep changing, and a report button on every section lets you tell us what to fix.",
       "A page for what is new (this one).",
       "Corrected how the Rav's title \"Maran\" appears in AI translations."

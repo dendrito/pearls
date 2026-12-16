@@ -828,11 +828,12 @@ const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_D
    stays listed, marked, until it is removed. Licences, from each MODEL_CARD:
    Ryan CC BY-NC-SA 4.0 (RyanSpeech), Northern English Male CC BY-SA 4.0 (OpenSLR 83), Hi-Fi Male and Female CC BY-NC-SA 4.0
    (NICT's Hi-Fi-CAPTAIN corpus), LJSpeech, Cori, Norman and John public domain (Norman and John: LibriVox audiobooks).
-   Added 16 Dec 2026 (Curió): Joe CC0 (trained with Piper 1.5: its vowel pairs need Estantes' piper-worker.js of 16 Dec 2026), Bryce and Kristin public domain, Reza Ibrahim CC0, Mike and Kathleen CC0, Alba CC BY 4.0 (CSTR, Edinburgh),
+   Added 16 Dec 2026 (Curió): Joe CC0 (trained with Piper 1.5: its vowel pairs need Estantes' piper-worker.js of 16 Dec 2026), Bryce and Kristin public domain, Mike and Kathleen CC0, Alba CC BY 4.0 (CSTR, Edinburgh),
    Jenny's own licence (commercial use allowed; she must be named "Jenny (Dioco)"). Faber, Cadu and Jeff (Brazil) CC0
    (English Qur'an recordings plus Persian), Sam Apache 2.0.
-   Left out: Lessac (its recordings are licensed for research only) and Alan (all rights reserved). Male first; Ryan is the
-   default. Medium quality: Piper runs here on one processor core (ONNX Runtime Web without threads), where an iPad made
+   Left out: Lessac (its recordings are licensed for research only) and Alan (all rights reserved). Reza Ibrahim was
+   offered on 16 Dec and withdrawn the same day (release audit, Curió "drop reza"): its model card says it was fine-tuned
+   from Lessac. Male first; Norman is the default. Medium quality: Piper runs here on one processor core (ONNX Runtime Web without threads), where an iPad made
    the "high" voices at 0.7× real time (Ryan high: 17.8 s of speech in 24.5 s), so reading stalled; the medium ones keep
    up about five times over. Voices already downloaded under an earlier list (Lessac medium, the high ones) stay listed,
    marked, and keep working until they are removed. */
@@ -842,7 +843,6 @@ const PIPER_VOICES = {   // male first (Curió: default voices are male)
   "en_US-joe-medium": { name: "Joe", note: "US · newer training", mb: 63 },
   "en_US-mike-medium": { name: "Mike", note: "US · newer training", mb: 63 },
   "en_US-bryce-medium": { name: "Bryce", note: "US · one man's own recordings", mb: 63 },
-  "en_US-reza_ibrahim-medium": { name: "Reza Ibrahim", note: "US · also trained on Persian", mb: 63 },
   "en_US-sam-medium": { name: "Sam", note: "US · a non-binary voice", mb: 63 },
   "en_US-ljspeech-medium": { name: "LJSpeech", note: "US · an audiobook reader", mb: 64 },
   "en_GB-cori-medium": { name: "Cori", note: "UK · an audiobook reader", mb: 64 },
@@ -878,7 +878,8 @@ const PIPER_VOICES = {   // male first (Curió: default voices are male)
 };
 const PIPER_OLD = "en_US-lessac-medium", PIPER_DEFAULT = "en_US-norman-medium";
 for (const [v, n, note] of [["en_US-ryan-medium", "Ryan", "US"], ["en_US-hfc_male-medium", "Hi-Fi Male", "US"],
-  ["en_US-hfc_female-medium", "Hi-Fi Female", "US"], ["en_GB-northern_english_male-medium", "Northern English Male", "UK"]])
+  ["en_US-hfc_female-medium", "Hi-Fi Female", "US"], ["en_GB-northern_english_male-medium", "Northern English Male", "UK"],
+  ["en_US-reza_ibrahim-medium", "Reza Ibrahim", "US"]])
   PIPER_VOICES[v] = { name: n, note: `${note} · no longer offered`, mb: 63, old: true };
 PIPER_VOICES[PIPER_OLD] = { name: "Lessac", note: "US · the earlier default", mb: 63, old: true };
 for (const [v, n] of [["en_US-ryan-high", "Ryan"], ["en_US-ljspeech-high", "LJSpeech"], ["en_GB-cori-high", "Cori"]])
@@ -2770,7 +2771,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, Kristin, LJSpeech and Bryce, public domain (LibriVox, LJ Speech and their own recordings); Joe, Mike, Kathleen, Reza Ibrahim, the Brazilian Faber, Cadu and Jeff, the Portuguese Antonio, and the Spanish David, CC0; the Spanish Aldo, the Unlicense (public domain); Cori (Hi-Fi TTS, NVIDIA), Alba, Oliver and Thomas (Alba from CSTR, Oliver and Thomas speakers p232 and p243 of VCTK, both University of Edinburgh), the French Siwis (SIWIS, University of Edinburgh), and the French Louis and Henri (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Lucía (speaker F of the Sharvard corpus, University of Edinburgh), CC BY 3.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0. Alba, Jenny, Faber, Antonio, Oliver, Thomas, Lucía and Siwis were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0). Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, Kristin, LJSpeech and Bryce, public domain (LibriVox, LJ Speech and their own recordings); Joe, Mike, Kathleen, the Brazilian Faber, Cadu and Jeff, the Portuguese Antonio, and the Spanish David, CC0; the Spanish Aldo, the Unlicense (public domain); Cori (Hi-Fi TTS, NVIDIA), Alba, Oliver and Thomas (Alba from CSTR, Oliver and Thomas speakers p232 and p243 of VCTK, both University of Edinburgh), the French Siwis (SIWIS, University of Edinburgh), and the French Louis and Henri (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Lucía (speaker F of the Sharvard corpus, University of Edinburgh), CC BY 3.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0. Kathleen, Alba, Jenny, Faber, Antonio, Oliver, Thomas, Lucía and Siwis were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0). Bryce was fine-tuned from an earlier voice of his own that its maker has not published. Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
@@ -4455,7 +4456,7 @@ function vDownloads() {
   const p = DL.prefs, have = TRACKS.filter(isDownloaded), busy = TRACKS.filter(t => ["loading", "waiting"].includes(dlState(t).s));
   const heb = hebSaved(), hebMB = heb.reduce((a, f) => a + f.s, 0), enN = TRACKS.filter(t => !heVol(t)).length, aiN = TRACKS.filter(t => heVol(t) && t.translated).length;
   const sizeOf = t => { const e = DL.idx[t.id]; return e ? dlNames(t, e.lang).reduce((a, n) => a + (DL.files.get(n) || 0), 0) : 0; };
-  const tog = (k, title, note) => `<button class="opt" data-dlpref="${k}"><span class="radio ${p[k] ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${title}</b><br><span class="note">${note}</span></span></button>`;
+  const tog = (k, title, note) => `<button class="opt" data-dlpref="${k}" aria-pressed="${!!p[k]}"><span class="radio ${p[k] ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${title}</b><br><span class="note">${note}</span></span></button>`;
   view.innerHTML = `<div class="view">
     <div><h1 class="hello">Downloads</h1>
       <p class="sub">${have.length} chapter${have.length === 1 ? "" : "s"} · ${fmtMB(dlUsed())} of audio${DL.free ? ` · ${fmtMB(DL.free)} free` : ""} · ${online() ? "online" : "<b>offline</b>"}</p></div>
@@ -4487,7 +4488,7 @@ function vDownloads() {
         <div style="display:flex;justify-content:flex-end"><button class="btn line" data-act="dlrmall">Delete all downloads</button></div>`
         : `<div class="panel empty"><div class="em-orb" aria-hidden="true">${I.plus}</div><span>${HB.downloads === "full" ? "Nothing downloaded yet. Tap <b>Download</b> on a chapter, or <b>Download all</b> on a book or playlist. With smart downloads on, what you're listening to downloads by itself." : dlOn() ? "Nothing downloaded yet. Tap <b>Download</b> on a chapter to keep it for listening offline." : "Nothing is downloaded: the recordings stream."}</span><button class="btn ghost" data-go="books">Browse the books</button></div>`}</section>
   </div>`;
-  view.querySelectorAll("[data-dlpref]").forEach(b => b.onclick = () => { const k = b.dataset.dlpref; p[k] = !p[k]; saveDl(); b.querySelector(".radio").classList.toggle("on", p[k]);
+  view.querySelectorAll("[data-dlpref]").forEach(b => b.onclick = () => { const k = b.dataset.dlpref; p[k] = !p[k]; saveDl(); b.querySelector(".radio").classList.toggle("on", p[k]); b.setAttribute("aria-pressed", !!p[k]);
     if (k === "wifiOnly") toast(p[k] ? "New downloads wait for Wi-Fi" : "Downloads may use mobile data"); smartSoon(300); });
   view.querySelectorAll("[data-ahead]").forEach(b => b.onclick = () => { p.ahead = +b.dataset.ahead; saveDl(); view.querySelectorAll("[data-ahead]").forEach(x => x.classList.toggle("on", x === b)); smartSoon(300); });
   view.querySelectorAll("[data-limit]").forEach(b => b.onclick = () => { p.limitMB = +b.dataset.limit; saveDl(); view.querySelectorAll("[data-limit]").forEach(x => x.classList.toggle("on", x === b)); smartSoon(300); });
@@ -4746,8 +4747,21 @@ function vRead() {
    one file (the same document sync would send, plus the pearls kept); Import merges a file into this device with sync's
    own merge rules, so importing on each device in turn leaves both the same, and importing twice changes nothing.
    Nothing goes to a server: the file stays wherever the reader puts it. */
+/* Where a file can be saved and opened (16 Dec 2026 audit): the website and the Windows app do both. The Android app
+   has no file picker or download handler yet, nor does the Mac app, so the block is left out there rather than offering
+   buttons that do nothing; the iPhone/iPad app keeps it where the system share sheet takes a file (import uses iOS's
+   own picker). */
+function transferWorks() {
+  const shell = window.PEARLS_SHELL;
+  if (!window.PearlsNative || shell === "windows") return true;
+  if (shell === "ios" || shell === "ipad") {
+    try { return !!(navigator.canShare && typeof File === "function" && navigator.canShare({ files: [new File(["{}"], "p.json", { type: "application/json" })] })); }
+    catch { return false; }
+  }
+  return false;
+}
 function transferField() {
-  if (!SM) return "";
+  if (!SM || !transferWorks()) return "";
   return `<div class="field" data-xfer><label>Move your Pearls to another device</label>
     <span class="note">Save a file with where you are, what you've finished, your lists, playlists, saved passages, pearls and settings. Open it on another phone or computer to merge it in. Nothing goes online.</span>
     <div class="row" style="margin-top:8px"><button class="btn line" data-xexport>${I.share}Export file</button><button class="btn line" data-ximportbtn>${I.plus}Import file</button><input type="file" accept=".json,application/json" data-ximport hidden></div></div>`;
@@ -4865,10 +4879,10 @@ function settingsDialog() {
     ${sg("comfort")}
     <div class="field"><label>Text size</label><div class="chips">${[[0.9, "Small"], [1, "Normal"], [1.15, "Large"], [1.3, "Larger"]].map(([v, l]) => `<button class="chip ${state.prefs.size === v ? "on" : ""}" data-size="${v}">${l}</button>`).join("")}</div></div>
     ${(state.prefs.skin || DEF_SKIN) === "calm" ? "" : `<button class="opt" data-calm><span class="radio"></span><span style="flex:1"><b>A quieter page</b><br><span class="note">The Calm skin: soft paper, a clear typeface, more space, and nothing on the page moves. Many readers find it easier to settle into.${matchMedia("(prefers-reduced-motion: reduce)").matches ? " Your device is set to reduce motion, which Calm already does." : ""}</span></span></button>`}
-    <button class="opt" data-pref="wide"><span class="radio ${state.prefs.wide ? "on" : ""}"></span><span style="flex:1"><b>Wide spacing</b><br><span class="note">More room between letters, words and lines, which helps many readers with dyslexia</span></span></button>
-    <button class="opt" data-pref="focus"><span class="radio ${state.prefs.focus ? "on" : ""}"></span><span style="flex:1"><b>Line focus</b><br><span class="note">Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a phone, scroll the text through it or tap a line</span></span></button>
-    <button class="opt" data-pref="hc"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
-    <button class="opt" data-pref="tint"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
+    <button class="opt" data-pref="wide" aria-pressed="${!!state.prefs.wide}"><span class="radio ${state.prefs.wide ? "on" : ""}"></span><span style="flex:1"><b>Wide spacing</b><br><span class="note">More room between letters, words and lines, which helps many readers with dyslexia</span></span></button>
+    <button class="opt" data-pref="focus" aria-pressed="${!!state.prefs.focus}"><span class="radio ${state.prefs.focus ? "on" : ""}"></span><span style="flex:1"><b>Line focus</b><br><span class="note">Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a phone, scroll the text through it or tap a line</span></span></button>
+    <button class="opt" data-pref="hc" aria-pressed="${!!state.prefs.hc}"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
+    <button class="opt" data-pref="tint" aria-pressed="${!!state.prefs.tint}"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     <div class="field"><label>Hebrew typeface</label><div class="hefonts">${HEB_FONTS.map(f => `<button class="hefont ${(state.prefs.hefont || "david") === f.id ? "on" : ""}" data-hefont="${f.id}" aria-pressed="${(state.prefs.hefont || "david") === f.id}"><span class="hs" lang="he" dir="rtl" style="font-family:${f.css.replace(/"/g, "&quot;")}">שְׁמַ֖ע יִשְׂרָאֵ֑ל</span><span><b>${f.name}</b><small>${f.note}</small></span></button>`).join("")}</div></div>
     </div></section>
     ${sg("look")}
@@ -4893,10 +4907,10 @@ function settingsDialog() {
     ${voiceField()}
     <div class="field"><label>Follow along</label><div class="chips">${FOLLOW.map(([v, l]) => `<button class="chip ${followMode() === v ? "on" : ""}" data-follow="${v}" aria-pressed="${followMode() === v}">${l}</button>`).join("")}</div>
       <span class="note">While the AI voice reads, mark the sentence or the paragraph it is saying, and keep it in view. Har Bracha's recordings show the section playing.</span></div>
-    <button class="opt" data-unplug><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
+    <button class="opt" data-unplug aria-pressed="${state.prefs.unplugPause !== false}"><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
     </div></section>
     ${sg("more")}
-    <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"}><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
+    <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"} aria-pressed="${guidesOn()}"><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
     ${syncField()}
     ${transferField()}
     ${FEATURES.meldar ? `<div class="field"><label for="meldarTpl">Open in Meldar: link pattern</label><input id="meldarTpl" placeholder="https://meldar.pages.dev/?ref={ref}" value="${esc(state.prefs.meldar)}">
@@ -4931,10 +4945,10 @@ function settingsDialog() {
       paintSpokenPara(spokenAt.p, spokenAt.f); });
     s.querySelectorAll("[data-size]").forEach(b => b.onclick = () => { state.prefs.size = +b.dataset.size; save.prefs(); applyPrefs(); s.querySelectorAll("[data-size]").forEach(x => x.classList.toggle("on", x === b)); });
     $("[data-unplug]", s).onclick = () => { state.prefs.unplugPause = state.prefs.unplugPause === false; save.prefs();
-      $("[data-unplug] .radio", s).classList.toggle("on", state.prefs.unplugPause); toast(state.prefs.unplugPause ? "Pauses when headphones disconnect" : "Keeps playing when headphones disconnect"); };
+      $("[data-unplug] .radio", s).classList.toggle("on", state.prefs.unplugPause); $("[data-unplug]", s).setAttribute("aria-pressed", state.prefs.unplugPause); toast(state.prefs.unplugPause ? "Pauses when headphones disconnect" : "Keeps playing when headphones disconnect"); };
     $("[data-guides]", s).onclick = () => { state.prefs.guides = !guidesOn(); save.prefs();
-      $("[data-guides] .radio", s).classList.toggle("on", guidesOn()); toast(guidesOn() ? "How-to guides on" : "How-to guides hidden"); };
-    s.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => { const k = b.dataset.pref; state.prefs[k] = !state.prefs[k]; save.prefs(); applyPrefs(); b.querySelector(".radio").classList.toggle("on", state.prefs[k]); });
+      $("[data-guides] .radio", s).classList.toggle("on", guidesOn()); $("[data-guides]", s).setAttribute("aria-pressed", guidesOn()); toast(guidesOn() ? "How-to guides on" : "How-to guides hidden"); };
+    s.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => { const k = b.dataset.pref; state.prefs[k] = !state.prefs[k]; save.prefs(); applyPrefs(); b.querySelector(".radio").classList.toggle("on", state.prefs[k]); b.setAttribute("aria-pressed", !!state.prefs[k]); });
     $("[data-ok]", s).onclick = () => { { const m = $("#meldarTpl", s); if (m) state.prefs.meldar = m.value.trim(); } save.prefs(); close(); renderMini(); render(); };
   });
 }
@@ -5284,10 +5298,38 @@ document.addEventListener("selectionchange", () => {
 });
 
 /* ---------- dialogs ---------- */
+/* Every pop-up (16 Dec 2026 audit, learner audit 1.1): it takes the focus when it opens and keeps Tab inside it, Escape
+   closes it, a screen reader hears it as a dialog named by its heading, and closing it (any way: Escape, the scrim,
+   a button, or code removing it) hands the focus back to whatever opened it. */
+let dlgN = 0;
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
 function dialog(html, onMount) {
-  const s = document.createElement("div"); s.className = "scrim"; s.innerHTML = `<div class="dialog" role="dialog">${html}</div>`;
+  const back = document.activeElement;
+  const s = document.createElement("div"); s.className = "scrim"; s.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
+  const d = s.firstElementChild;
+  const h = d.querySelector("h1,h2,h3"); if (h) { if (!h.id) h.id = "dlgh" + (++dlgN); d.setAttribute("aria-labelledby", h.id); }
+  const top = () => { const all = document.querySelectorAll(".scrim"); return all[all.length - 1] === s; };
+  const onKey = e => {
+    if (!top()) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); s.remove(); return; }
+    if (e.key !== "Tab") return;
+    const f = [...d.querySelectorAll(FOCUSABLE)].filter(x => x.offsetParent !== null || x === document.activeElement);
+    if (!f.length) { e.preventDefault(); d.focus(); return; }
+    const first = f[0], last = f[f.length - 1];
+    if (!d.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && (document.activeElement === first || document.activeElement === d)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  s.remove = function () {
+    if (!this.isConnected) return;
+    Element.prototype.remove.call(this); document.removeEventListener("keydown", onKey, true);
+    if (back && back !== document.body && back.isConnected && !document.querySelector(".scrim")) { try { back.focus({ preventScroll: true }); } catch {} }
+  };
   s.onclick = e => { if (e.target === s) s.remove(); };
-  document.body.appendChild(s); onMount && onMount(s, () => s.remove()); return s;
+  document.addEventListener("keydown", onKey, true);
+  document.body.appendChild(s); onMount && onMount(s, () => s.remove());
+  setTimeout(() => { if (s.isConnected && !d.contains(document.activeElement)) { try { d.focus({ preventScroll: true }); } catch {} } }, 80);
+  return s;
 }
 function askName(title, initial, cb) {
   dialog(`<h3>${esc(title)}</h3><div class="field"><label for="plName">Name</label><input id="plName" maxlength="60" value="${esc(initial || "")}" placeholder="Friday commute"></div>
@@ -5405,7 +5447,27 @@ function like(id) {
   smartSoon();
 }
 let toastT;
-function toast(msg) { if (window.PEARLS_LOG) window.PEARLS_LOG("toast: " + msg); document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600); }
+/* Toasts (16 Dec 2026 audit): a confirmation stays long enough to read (4 to 10 s, by its length); a message saying
+   something went wrong stays until it is closed or the next one replaces it, so a slow reader or a screen reader
+   never misses it. A voice's file name or a download address never reaches the reader: it says "a voice file". */
+const TOAST_ERR = /\b(couldn['’]t|could not|didn['’]t|did not|isn['’]t|wasn['’]t|can['’]t|cannot|failed)\b/i;
+const toastText = msg => String(msg == null ? "" : msg).replace(/https?:\/\/\S+/g, "")
+  .replace(/[^\s/()]+\.(?:onnx(?:\.json)?|bin|wasm|tsv)\b/gi, "a voice file").replace(/\s{2,}/g, " ").replace(/\s+([.,):])/g, "$1").trim();
+function toast(msg, opts) {
+  msg = toastText(msg);
+  if (window.PEARLS_LOG) window.PEARLS_LOG("toast: " + msg);
+  document.querySelectorAll(".toast").forEach(t => t.remove()); clearTimeout(toastT);
+  const err = opts && typeof opts.error === "boolean" ? opts.error : TOAST_ERR.test(msg);
+  const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.setAttribute("role", err ? "alert" : "status");
+  const span = document.createElement("span"); span.textContent = msg; t.appendChild(span);
+  if (err) {
+    const x = document.createElement("button"); x.type = "button"; x.className = "toastx"; x.setAttribute("aria-label", "Close this message");
+    x.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+    x.onclick = () => t.remove(); t.appendChild(x);
+  }
+  document.body.appendChild(t);
+  if (!err) toastT = setTimeout(() => t.remove(), Math.min(10000, Math.max(4000, msg.length * 60)));
+}
 
 /* ---------- actions ---------- */
 const IN_APP = /; wv\)/.test(navigator.userAgent);   // Android WebView shell
@@ -5518,7 +5580,7 @@ document.addEventListener("click", e => {
         .catch(() => { slot.innerHTML = `<p class="note" dir="ltr">Couldn't load the Hebrew for this section. You need a connection.</p>`; }); break; }
     case "markdone": { if (state.read[id]) { delete state.read[id]; syncGoneRead(id); } else { state.read[id] = Date.now(); logDay(0, id); studied(id); } save.read(); render(); toast(state.read[id] ? "Marked as done" : "Unmarked"); break; }
     case "togglelist": toggleList(b.dataset.list, id); break;
-    case "playmode": dialog(`<h3>Playback order</h3>${PLAY_MODES.map(([k, n, d, ic]) => `<button class="opt" data-m="${k}"><span class="radio ${playMode() === k ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${n}</b><br><span class="note">${d}</span></span></button>`).join("")}
+    case "playmode": dialog(`<h3>Playback order</h3>${PLAY_MODES.map(([k, n, d, ic]) => `<button class="opt" data-m="${k}" aria-pressed="${playMode() === k}"><span class="radio ${playMode() === k ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${n}</b><br><span class="note">${d}</span></span></button>`).join("")}
       <p class="foot" style="margin:0">${NATIVE ? `Smart downloads follow this order, so what plays next is already on the ${DEVICE}.` : ""}</p>`, (s2, close) => {
         s2.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { setPlayMode(b.dataset.m); renderMini(); close(); toast(PLAY_MODES.find(x => x[0] === b.dataset.m)[1]); }); }); break;
     case "unlist": if (b.dataset.list === "liked") like(id); else { state.lists[b.dataset.list] = state.lists[b.dataset.list].filter(x => x.id !== id); save.lists(); } render(); break;

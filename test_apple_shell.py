@@ -96,7 +96,7 @@ def run():
           if (!/\\/api\\//.test(u)) return f0(u, o); __calls.push(u);
           return Promise.resolve(new Response(JSON.stringify(/claim/.test(u) ? { token: 't0k', who: 'reader@x.org' } : {}), { status: 200, headers: { 'Content-Type': 'application/json' } })); }; 0""")
         check("Settings offers Link the app", pg.evaluate("PEARLS.SYNC && PEARLS.SYNC.token === true && PEARLS.SYNC.base === 'https://pearls.pages.dev'"))
-        pg.click("[data-act=spelling]"); pg.wait_for_timeout(400)
+        pg.click("[data-act=spelling]"); pg.wait_for_timeout(400); pg.click("[data-sgtab=more]"); pg.wait_for_timeout(300)   # Sync sits under Settings → More
         pg.fill("#syncCode", "ABCD-EFGH"); pg.click("[data-synclink]"); pg.wait_for_timeout(800)
         calls = pg.evaluate("__calls")
         check("linking calls pearls.pages.dev/api/claim", calls[:1] == ["https://pearls.pages.dev/api/claim"])
