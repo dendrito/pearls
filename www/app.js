@@ -4148,12 +4148,14 @@ let VCUE_SEEN = false;
    suits this device, even if the reader once chose the device voice or dismissed the tip. The voice pill pulses on the
    first play after each opening of Pearls, then stays outlined; never moves under stillMotion(). */
 const voiceCueOn = () => {
-  if (P.lang !== "tts" || !VX() || engineChoice() !== "device") return null;
-  const a = voiceAdvice(); if (a.rec === "device") return null;
+  if (P.lang !== "tts" || !VX()) return null;
+  const e = engineChoice(); if (e !== "device" && neuralReady()) return null;   // the device voice reads: chosen, or the chosen voice is missing or failed
+  const a = Object.assign({}, voiceAdvice()); if (a.rec === "device") return null;
+  a.have = engineHas(a.rec);
   if (AV.on()) { const v = AV.list.find(x => x.id === appleChoice()); if (v && (v.quality === "premium" || v.quality === "enhanced")) return null; }
   return a;
 };
-const cuePulse = () => { const on = !VCUE_SEEN && !stillMotion() && !audio.paused; if (on) setTimeout(() => { VCUE_SEEN = true; }, 6500); return on; };
+const cuePulse = () => { const on = !VCUE_SEEN && !stillMotion(); if (on) setTimeout(() => { VCUE_SEEN = true; }, 6500); return on; };
 /* the voice pill itself carries the offer (Curió: "insert pulse here"): outlined in gold, pulsing, and it opens the quick
    Voice dialog with the better voice marked; shown in the compact player too while the offer stands */
 /* the caption under the player row that goes with the pulsing pill; its x hides the caption (not the pill's outline) for 30 days */
@@ -4161,8 +4163,10 @@ const VCAP_KEY = "pearls.voiceCap";
 function voiceCapHTML() {
   const a = voiceCueOn(); if (!a) return "";
   try { const u = +JSON.parse(localStorage.getItem(VCAP_KEY) || "{}").until; if (u && Date.now() < u) return ""; } catch {}
-  const mb = a.rec === "natural" ? 370 : 63;
-  return `<div class="vtline"><button class="vtline-go" data-act="voicecue">${a.rec === "natural" ? "Install a more natural voice" : "Install a smoother voice"} for this ${esc(DEVICE)}<small> · free, about ${mb} MB, once</small></button><button class="iconbtn vtline-x" data-act="vcaphide" aria-label="Hide this note for a month" title="Hide this note for a month">${I.x}</button></div>`;
+  const mb = a.rec === "natural" ? 370 : 63, nm = a.rec === "natural" ? "natural voice" : "light voice";
+  const txt = a.have ? `The ${nm} is on this ${esc(DEVICE)} but didn't start, so its own voice is reading<small> · try it again</small>`
+    : `${a.rec === "natural" ? "Install a more natural voice" : "Install a smoother voice"} for this ${esc(DEVICE)}<small> · free, about ${mb} MB, once</small>`;
+  return `<div class="vtline${cuePulse() ? " pulse" : ""}"><button class="vtline-go" data-act="voicecue">${txt}</button><button class="iconbtn vtline-x" data-act="vcaphide" aria-label="Hide this note for a month" title="Hide this note for a month">${I.x}</button></div>`;
 }
 function aiPillHTML() {
   const a = voiceCueOn(), lbl = `AI voice: ${currentVoiceLabel()}. ${a ? (a.rec === "natural" ? "A more natural voice suits this " + DEVICE + ". " : "A smoother voice suits this " + DEVICE + ". ") : ""}Tap to change`;
@@ -5692,7 +5696,9 @@ document.addEventListener("click", e => {
     case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
     case "voice": quickVoice(); renderMini(); break;
-    case "voicecue": quickVoice(true); renderMini(); break;
+    case "voicecue": { const a = voiceCueOn();
+      if (a && a.have && engineChoice() === a.rec) { setEngine(a.rec); renderMini(); toast(`Trying the ${a.rec === "natural" ? "natural" : "light"} voice again`); }
+      else { quickVoice(true); renderMini(); } break; }
     case "vcaphide": try { localStorage.setItem(VCAP_KEY, JSON.stringify({ until: Date.now() + 30 * 864e5 })); } catch {} renderMini(); break;
     case "xlvoices": state.prefs.setTab = "lang"; save.prefs(); settingsDialog(); break;
     case "vtrytip": voiceTipTry(); break;

@@ -1265,7 +1265,7 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 /* the voice cue (Curió, 16 Dec 2026): a button on the playbar while the plain device voice reads, and a caption on the
    suggested voice in the quick Voice dialog. Flat: a ring with no blur. Pulses 4 times and stops; never under reduced
    motion or the Calm skin (stillMotion() also leaves out the class). */
-.mini .aipill.vtcue{position:relative;overflow:visible;box-shadow:0 0 0 1.5px var(--gold,var(--pearl));cursor:pointer}
+.mini .aipill.vtcue{position:relative;overflow:visible;box-shadow:0 0 0 2px var(--gold,var(--pearl));cursor:pointer}
 .vtdot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--gold,var(--pearl))}
 .mini.compact .aipill.vtcue{display:inline-block!important;max-width:96px;overflow:hidden;text-overflow:ellipsis}.mini.compact .vtdot{display:none}
 .mini.compact .mrow:has(.vtcue){grid-template-columns:44px minmax(0,1fr) auto auto auto}
@@ -1276,12 +1276,14 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .vtline-x{width:24px;height:24px;flex:0 0 auto}.vtline-x svg{width:12px;height:12px}
 @media (max-width:420px){.vtline{margin-left:4px}.vtline-go small{display:none}}
 .vtrow{border-radius:12px;outline:1.5px solid var(--gold,var(--pearl));outline-offset:2px}
-@keyframes vtpulse{0%{box-shadow:0 0 0 1.5px var(--gold,var(--pearl)),0 0 0 1.5px var(--gold,var(--pearl))}70%{box-shadow:0 0 0 1.5px var(--gold,var(--pearl)),0 0 0 10px transparent}100%{box-shadow:0 0 0 1.5px var(--gold,var(--pearl)),0 0 0 1.5px transparent}}
-.vtcue.pulse,.vtrow.pulse{animation:vtpulse 1.6s ease-out 4}
+@keyframes vtpulse{0%{box-shadow:0 0 0 2px var(--gold,var(--pearl)),0 0 0 2px var(--gold,var(--pearl))}60%{box-shadow:0 0 0 2px var(--gold,var(--pearl)),0 0 0 18px transparent}100%{box-shadow:0 0 0 2px var(--gold,var(--pearl)),0 0 0 2px transparent}}
+.vtcue.pulse,.vtrow.pulse{animation:vtpulse 1.4s ease-out 4}
+@keyframes vtlinein{0%,100%{background:transparent;transform:none}25%{background:var(--gold,var(--pearl));color:var(--on-gold,#1a1408);transform:scale(1.06)}}
+.vtline.pulse .vtline-go{animation:vtlinein 1.2s ease-in-out 1;border-radius:6px;padding:2px 6px;margin-left:-6px}
 .vtcap.pulse{animation:vtcapin .4s ease-out both}
 @keyframes vtcapin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.vtcue.pulse,.vtrow.pulse,.vtcap.pulse{animation:none}}
-body[data-skin="calm"] :is(.vtcue,.vtrow,.vtcap).pulse{animation:none}
+@media (prefers-reduced-motion:reduce){.vtcue.pulse,.vtrow.pulse,.vtcap.pulse,.vtline.pulse .vtline-go{animation:none}}
+body[data-skin="calm"] :is(.vtcue,.vtrow,.vtcap).pulse,body[data-skin="calm"] .vtline.pulse .vtline-go{animation:none}
 
 
 /* "Back to where you were" after following one of Peninei Halakha's own cross-references (openPHRef). Flat: a pill, no shadow.
