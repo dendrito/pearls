@@ -1,4 +1,4 @@
-/* Sayings for Home's "Hey Pearl!" card: short, uplifting sentences copied word for word
+/* Sayings for Home's saying card: short, uplifting sentences copied word for word
    from Peninei Halakha as Pearls already carries it (www/en, www/books, www/xl). Each entry is
    [chapter, section, text, "o" official | "a" AI translation]. Chosen by hand; no word is
    changed. test_sayings.py checks that every text still stands word for word in its section. */
