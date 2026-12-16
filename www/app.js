@@ -2724,6 +2724,9 @@ function paintNowSec() {
   document.querySelectorAll(".reader section.nowsec").forEach(s => { if (!on || s.id !== `sec-${on}`) s.classList.remove("nowsec"); });
   document.querySelectorAll(".toc button.nowsec").forEach(b => { if (!on || b.dataset.sec !== String(on)) b.classList.remove("nowsec"); });
   const bar = $("#nowbar"); if (bar) bar.hidden = !on;
+  { let hb = $("#herebtn");   // the same jump, always in reach: a chip above the player while the chapter being listened to is open
+    if (on && !hb) { hb = document.createElement("button"); hb.id = "herebtn"; hb.className = "herebtn"; hb.dataset.act = "tonowsec"; hb.innerHTML = `${I.follow}<span>Where it is reading</span>`; hb.setAttribute("aria-label", "Go to where it is reading"); document.body.appendChild(hb); }
+    if (hb) hb.hidden = !on; }
   if (!on) return;
   const s = $(`#sec-${on}`), b = $(`.toc button[data-sec="${on}"]`);
   if (b) b.classList.add("nowsec");
@@ -4233,7 +4236,7 @@ const followMode = () => FOLLOW.some(([v]) => v === state.prefs.follow) ? state.
 const FOLLOW_LABEL = { off: "Off", sentence: "Sentence", para: "Paragraph" };
 function cycleFollow() {   // the quick Follow along switch (player bar, Now Playing, ⋯ menu): Off → Sentence → Paragraph → Off
   const i = FOLLOW.findIndex(([v]) => v === followMode()); state.prefs.follow = FOLLOW[(i + 1) % FOLLOW.length][0]; save.prefs(); spokenAt.key = "";
-  paintSpokenPara(spokenAt.p, spokenAt.f); toast("Follow along: " + FOLLOW_LABEL[followMode()]); renderMini(); syncNP(true);
+  paintSpokenPara(spokenAt.p, spokenAt.f); toast("Follow along: " + FOLLOW_LABEL[followMode()] + (followMode() !== "off" ? ". Tap any sentence to play from it" : "")); renderMini(); syncNP(true);
 }   // switching it never moves the page (Curió, 16 Dec): "Go there" on the Playing now bar and Read along take you to the place being read
 const followBtn = (cls) => `<button class="${cls} ${followMode() !== "off" ? "on" : ""}" data-act="follow" aria-pressed="${followMode() !== "off"}" aria-label="Follow along: ${FOLLOW_LABEL[followMode()]}. Tap to change" title="Follow along: ${FOLLOW_LABEL[followMode()]}">${I.follow}${cls === "pill" ? `Follow along${followMode() !== "off" ? " · " + FOLLOW_LABEL[followMode()] : ""}` : ""}</button>`;
 const canBand = () => !!(window.CSS && CSS.highlights && window.Highlight);
