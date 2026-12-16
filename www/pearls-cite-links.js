@@ -852,6 +852,179 @@
     return PH_VOL_EN[foldMT(v)] || '';
   }
 
+  /* ── Works found by the full sweep of 16 Dec 2026 (tools/cite_audit.js, every language) ───────────────
+   * Each row is a work Sefaria has, with every spelling the texts use (English, Spanish, Portuguese,
+   * French) and its Hebrew name. A name is matched by its folded form (gfold: no accents, ḥ/ch/kh/j alike,
+   * ts/tz/z alike, doubled letters once), so "Netiv Ha-avoda", "Netiv HaAvodah" and "Netiv HaAvodá" are
+   * one name. A citation is linked only when its numbers fall inside the work's shape on Sefaria
+   * (WORKS_BOUNDS, made by tools/make_cite_works.mjs from /api/shape).
+   * Row: [spellings, Hebrew names, Sefaria title | {part or section: title}, options]
+   *  - a title: "N" is siman/chapter N, "N:M" is chapter N, section M.
+   *  - {1: …, 2: …}: "N:M", "part N, M", "Gate II, M", "ח"ב, M" is part N, item M.
+   *  - {OC: …, YD: …, EH: …, CM: …}: linked only when the citation names its section.
+   *  - options: pre (must stand within 50 letters before), maharal (the Maharal's book, not the Mishnah
+   *    commentary of the same name: needs "Maharal" before it or "ch." in front of the number). */
+  function gfold(s) {
+    return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’‘ʿʾ`´]/g, '')
+      .split(/[^a-z]+/).map(function (w) {
+        return w.replace(/ch|kh|j/g, 'h').replace(/ou/g, 'u').replace(/t[sz]|z/g, 'z').replace(/y/g, 'i').replace(/c/g, 'k')
+          .replace(/q/g, 'k').replace(/ph/g, 'f').replace(/w/g, 'v').replace(/(.)\1+/g, '$1').replace(/(.)h$/, '$1');
+      }).join('').replace(/(.)\1+/g, '$1');
+  }
+  var NETIV = "Netivot Olam, Netiv ";
+  var GEN_WORKS = [
+    [['Netiv HaAvodah', 'Netiv Ha-avoda', 'Netiv HaAvodá', 'Netiv Haavoda'], ['נתיב העבודה'], NETIV + "Ha'Avodah"],
+    [['Netiv HaTorah', 'Netiv Ha-Torah', 'Netiv HaTorá'], ['נתיב התורה'], NETIV + 'Hatorah'],
+    [["Netiv Ahavat HaRe'a", "Netiv Ahavat Re'a", 'Netiv Ahavat Reia', "Netiv Ahavat Ha-Re'a"], [], NETIV + 'Ahavat Reia'],
+    [['Netiv HaTeshuvah', 'Netiv Ha-teshuva'], ['נתיב התשובה'], NETIV + 'Hatshuva'],
+    [['Netiv HaLashon', 'Netiv Ha-lashon'], ['נתיב הלשון'], NETIV + 'Halashon'],
+    [['Netiv HaAnavah', 'Netiv Ha-anava'], ['נתיב הענוה', 'נתיב הענווה'], NETIV + 'Haanava'],
+    [['Netiv Yirat Hashem'], ['נתיב יראת השם', "נתיב יראת ה'"], NETIV + 'Yirat Hashem'],
+    [['Netiv HaTzedakah', 'Netiv Ha-tzedaka'], ['נתיב הצדקה'], NETIV + 'Hatzdaka'],
+    [['Netiv Gemilut Chasadim', 'Netiv Gemilut Ḥasadim'], ['נתיב גמילות חסדים'], NETIV + 'Gmilut Chasadim'],
+    [['Netiv HaEmet', 'Netiv Ha-emet'], ['נתיב האמת'], NETIV + 'Haemet'],
+    [['Netiv HaShalom', 'Netiv Ha-shalom'], ['נתיב השלום'], NETIV + 'Hashalom'],
+    [['Netiv HaBitachon', 'Netiv Ha-bitaḥon'], ['נתיב הבטחון', 'נתיב הביטחון'], NETIV + 'Habitachon'],
+    [['Sefer HaIkkarim', 'Sefer Ha-ikkarim', 'Sefer Ha-ikarim', 'HaIkkarim', 'Ha-ikkarim', 'Ha-ikarim', 'Séfer Ha-Ikarim'], ['ספר העיקרים', 'העיקרים'],
+      {1: 'Sefer HaIkkarim, Maamar 1', 2: 'Sefer HaIkkarim, Maamar 2', 3: 'Sefer HaIkkarim, Maamar 3', 4: 'Sefer HaIkkarim, Maamar 4'}],
+    [['Sefer Chasidim', 'Sefer Chassidim', 'Sefer Ḥasidim', 'Sefer Hasidim', 'Sefer Jasidim', 'Séfer Hassidim', 'Séfer ‘Hassidim'], ['ספר חסידים'], 'Sefer Chasidim'],
+    [['Tzidkat HaTzadik', 'Tzidkat Ha-tzadik', 'Tzidkat Ha-tzaddik', 'Tsidkat HaTsadik'], ['צדקת הצדיק'], 'Tzidkat HaTzadik'],
+    [['Nefesh HaChayim', 'Nefesh HaChaim', 'Nefesh Ha-ḥayim', 'Nefesh HaJaim', 'Nefesh HaHaïm'], ['נפש החיים'],
+      {1: 'Nefesh HaChayim, Gate I', 2: 'Nefesh HaChayim, Gate II', 3: 'Nefesh HaChayim, Gate III', 4: 'Nefesh HaChayim, Gate IV'}],
+    [['Halakhot Ketanot', 'Halachot Ketanot', 'Halajot Ketanot'], ['הלכות קטנות'], {1: 'Halakhot Ketanot, Part I', 2: 'Halakhot Ketanot, Part II'}],
+    [['Tashbetz Katan', 'Tashbets Katan'], ['תשב"ץ קטן', 'תשב״ץ קטן'], 'Tashbetz Katan'],
+    [['Pirkei DeRabbi Eliezer', 'Pirkei de-Rabbi Eliezer', 'Pirkei DeRabí Eliezer', 'Pirqé de-Rabbi Eliézer'], ['פרקי דרבי אליעזר', 'פרקי דר"א', 'פרקי דר״א', 'פדר"א', 'פדר״א'], 'Pirkei DeRabbi Eliezer'],
+    [['Tiferet Yisrael', 'Tiferet Israel'], ['תפארת ישראל'], 'Tiferet Yisrael', {maharal: 1}],
+    [['Netzach Yisrael', 'Netzaḥ Yisrael', 'Netsaj Israel'], ['נצח ישראל'], 'Netzach Yisrael'],
+    [['Avkat Rokhel', 'Avkat Rochel', 'Avkat Rojel'], ['אבקת רוכל', 'אבקת רכל'], 'Avkat Rokhel'],
+    [['Nishmat Adam'], ['נשמת אדם'], 'Nishmat Adam'],
+    [['Orot HaTorah', 'Orot Ha-Torah', 'Orot HaTorá'], ['אורות התורה'], 'Orot HaTorah'],
+    [['Chakham Tzvi', 'Ḥakham Tzvi', 'Jajam Tzvi', 'Jajam Tsví', 'Hakham Tsvi'], ['חכם צבי'], 'Chakham Tzvi'],
+    [['Lishkat HaSofer', 'Lishkat Ha-sofer'], ['לשכת הסופר'], 'Lishkat HaSofer'],
+    [['Resisei Layla', 'Resisei Laila', 'Ressissei Laïla'], ['רסיסי לילה'], 'Resisei Layla'],
+    [['Tanna DeVei Eliyahu Rabbah', 'Tanna De-vei Eliyahu Rabba', 'Tana Devei Eliyahu Rabá'], ['תנא דבי אליהו רבה'], 'Tanna DeBei Eliyahu Rabbah'],
+    [['Derashot HaRan', 'Derashot Ha-Ran', 'Drashot HaRan', 'Derashot HaRán'], ['דרשות הר"ן', 'דרשות הר״ן'], 'Derashot HaRan'],
+    [['Mahari Bruna', 'Maharí Bruna'], ['מהר"י ברונא', 'מהר״י ברונא'], 'Mahari Bruna'],
+    [['Tractate Soferim', 'Masekhet Soferim', 'Masekhet Sofrim', 'Masechet Sofrim', 'Masejet Sofrim', 'Massekhet Sofrim', 'Soferim', 'Sofrim'], ['מסכת סופרים', 'מס\' סופרים'], 'Tractate Soferim',
+      // Kin'at Soferim (R. Shlomo Kluger), Divrei Soferim (R. Tzadok) and the Ḥida's Kisse Raḥamim on it are other books
+      {not: /(?:Kin['’]?at|Divr[eêé]i?|Kiss?[eéê]\s+Ra\S+[^()]{0,25})\s*$/}],
+    [["Da'at Tevunot", 'Daat Tevunot'], ['דעת תבונות'], "Da'at Tevunot"],
+    [['Rashbash', 'Teshuvot HaRashbash', 'Responsa Rashbash'], ['רשב"ש', 'רשב״ש'], 'Teshuvot HaRashbash'],
+    [['Kuntres Acharon', 'Kuntres Aḥaron', 'Kuntrés Ajaron', 'Kountres Aḥaron'], [], 'Shabbat HaAretz, Kuntres Acharon', {pre: /Shab+at Ha-?Ar[eé]t[sz]/}],
+    [['Hilkhot Talmud Torah', 'Hilchot Talmud Torah', 'Hilkhot Talmud Torá', 'Hiljot Talmud Torá'], [], 'Hilkhot Talmud Torah', {pre: /(?:Arukh|Aruj|Aroukh|Aruch) Ha-?[Rr]av|Admor Ha-?[Zz]aken|Alter Rebbe/}],
+    [['HaElef Lekha Shlomo', 'Ha-elef Lekha Shlomo', 'HaElef Lecha Shlomo', 'HaElef Lejá Shlomó'], ['האלף לך שלמה'],
+      {OC: 'HaElef Lekha Shlomo, Orach Chayim', YD: 'HaElef Lekha Shlomo, Yoreh Deah', EH: 'HaElef Lekha Shlomo, Even HaEzer', CM: 'HaElef Lekha Shlomo, Choshen Mishpat'}]
+  ];
+  // spellings in the other languages of works the rules above already read, rewritten to the house form
+  var GEN_ALIAS = [
+    ['Kuzari', ['Kuzarí', 'Kouzari', 'Cuzari', 'Kuzarí']],
+    ['Moreh Nevukhim', ['Moré Nevujim', 'Moré Nevukhim', 'Moré Nevuchim', 'Moreh Nevuchim', 'Moré Névoukhim']],
+    ['Havot Yair', ['Havot Yaïr', 'Javot Yaír', 'Javot Yair', 'Ḥavot Yair', 'Chavot Yair']],
+    ['Minchat Chinukh', ['Minjat Jinuj', 'Minchat Chinuch', 'Minḥat Jinuj', 'Minḥat Ḥinukh', 'Min\'hat \'Hinoukh']],
+    ['Sefer Ha-ḥinukh', ['Sefer HaChinuch', 'Sefer HaJinuj', 'Séfer Ha-’Hinoukh', 'Sefer HaChinukh', 'Séfer HaHinoukh', 'Chinuch', 'Jinuj', 'Hinoukh', 'Ḥinukh']],
+    ['Binyan Tziyon', ['Binyan Tsion', 'Binyán Tzión', 'Binián Tzión', 'Binyan Tsiyon', 'Binyan Tzion']],
+    ["Melamed Leho'il", ['Melamed LeHoíl', 'Melamed LeHoil', 'Melamed Lehoil', "Melamed Le-ho'il"]],
+    ['Or Zarua', ['Or Zarúa', 'Or Zaroua', "Or Zarua'"]],
+    ['Keset HaSofer', ['Kessat Ha-Sofer', 'Késet HaSofer', 'Kesset Ha-Sofer', 'Keset Ha-sofer', 'Kesset HaSofer']],
+    ['Shmonah Kevatzim', ['Shmoná Kvatzim', 'Shmoná Kvatsim', 'Shemona Kevatzim', 'Shmona Kevatzim', 'Shemoneh Kevatzim']],
+    ['Sefer Yereim', ['Yereím', 'Yéréim', 'Yéré’im', 'Yere’im', 'Sefer Yereím']],
+    ['Kol Bo', ['Kolbo', 'Kol Bó']],
+    ['Terumat HaDeshen', ['Terumat Hadeshen', 'Terumat Ha-Deshen', 'Teroumat Hadéchen', 'Terumat HaDéshen']],
+    ["She'ilat Ya'avetz", ['Sheilat Yaavetz', 'Sheilat Yavetz', 'Sheilat Iaavetz', 'Shéilat Yaavets', "Sh'eilat Ya'avetz"]],
+    ['Avot DeRabbi Natan', ['Avot de-Rabbi Natan', 'Avot de-Rabí Natán', 'Avot DeRabí Natán', 'Avot deRabi Natan', 'Avot de-Rabbi Nathan']],
+    ["Sha'arei Teshuva", ['Shaarei Teshuvá', 'Sha’arei Teshuvá', 'Shaarei Teshuva', 'Chaaré Techouva']],
+    ['Shabbat HaAretz', ['Shabat HaAretz', 'Shabat HaArets', 'Shabbat Ha-Arets', 'Shabbat HaArets', 'Shabbat Ha-Aretz']],
+    ['Beur Halakha', ['Biur Halajá', 'Bi’ur Halakha', 'Bi’ur Halachah', 'Biur Halakha', 'Biur Halacha', 'Beur Halajá', 'Biour Halakha']],
+    ['Aruch HaShulchan', ['Aruj Hashulján', 'Aruj HaShulján', 'Arukh Ha-Shoulḥan', 'Aroukh Hachoul’han', 'Arukh Ha-shulḥan', 'Arukh HaShulchan']],
+    ['Beit Yosef', ['Beit Iosef', 'Beit Yossef', 'Bet Yosef']],
+    ['Bach', ['Baj', 'Ba’h']],
+    ['Kaf HaChaim', ['Kaf Ha Jaím', 'Kaf HaHaïm', 'Kaf HaHayim', 'Kaf HaJaím', 'Kaf Ha-ḥayim', 'Kaf Ha-ḥaim']],
+    ['Darkhei Moshe', ['Darkei Moshé', 'Darkei Moshe', 'Darchei Moshe', 'Darké Moché']],
+    ['Chayei Adam', ['Jaiei Adam', 'Jayei Adam', 'Ḥayei Adam', 'Hayé Adam', '’Hayé Adam']],
+    ['Shakh', ['Shach', 'Shaj', 'Chakh']],
+    ['Tashbetz', ['Tashbets', 'Tachbets']]
+  ];
+  var GEN_BY = {}, GEN_AL = {};
+  GEN_WORKS.forEach(function (w) { w[0].forEach(function (n) { GEN_BY[gfold(n)] = w; }); });
+  GEN_ALIAS.forEach(function (a) { a[1].concat([a[0]]).forEach(function (n) { if (!GEN_BY[gfold(n)]) GEN_AL[gfold(n)] = a[0]; }); });
+  // CITE-WORKS (made by tools/make_cite_works.mjs from Sefaria's /api/shape, 2026-12-16)
+  var WORKS_BOUNDS = {"Netivot Olam, Netiv Ha'Avodah":"4.4.4.2.4.11.6.3.4.4.7.5.5.3.7.6.10.15.1","Netivot Olam, Netiv Hatorah":"33.10.22.40.15.18.23.25.22.20.17.18.16.31.48.17.13.14","Netivot Olam, Netiv Ahavat Reia":"10.9.4","Netivot Olam, Netiv Hatshuva":"20.22.14.20.22.24.14.37","Netivot Olam, Netiv Halashon":"7.3.3.4.3.3.7.4.19.2.2","Netivot Olam, Netiv Haanava":"6.3.8.3.2.3.6.3","Netivot Olam, Netiv Yirat Hashem":"8.4.9.5.5.2","Netivot Olam, Netiv Hatzdaka":"2.5.7.12.4.7","Netivot Olam, Netiv Gmilut Chasadim":"13.6.6.11.9","Netivot Olam, Netiv Haemet":"11.3.6","Netivot Olam, Netiv Hashalom":"8.10.4","Netivot Olam, Netiv Habitachon":"9","Sefer HaIkkarim, Maamar 1":"5.9.10.10.3.5.3.17.4.4.20.2.4.7.11.7.11.14.4.5.4.3.8.11.5.8","Sefer HaIkkarim, Maamar 2":"7.5.10.4.8.8.5.10.4.5.11.6.14.11.7.4.8.8.3.7.10.7.10.13.14.10.10.13.9.9.19","Sefer HaIkkarim, Maamar 3":"12.10.9.7.11.5.8.11.10.18.10.6.7.11.10.13.6.15.17.9.3.5.7.8.29.11.7.11.12.12.7.6.10.6.12.8.23","Sefer HaIkkarim, Maamar 4":"6.4.10.10.12.4.8.12.6.13.9.12.33.7.7.9.10.12.13.7.11.13.13.4.16.20.8.8.16.18.10.6.13.3.18.9.10.11.5.8.25.18.9.3.9.9.10.6.5.14.17","Sefer Chasidim":"1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.3.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1","Tzidkat HaTzadik":"3.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.4","Nefesh HaChayim, Gate I":"4.11.7.23.16.42.6.13.8.8.7.17.16.12.14.14.8.10.14.13.9.11","Nefesh HaChayim, Gate II":"11.10.9.16.14.18.15.4.7.8.14.9.7.16.5.20.11.7","Nefesh HaChayim, Gate III":"9.14.8.10.8.7.9.8.14.10.15.11.9.9","Nefesh HaChayim, Gate IV":"11.6.7.5.11.5.3.5.4.11.15.4.5.8.9.11.12.10.5.7.9.13.9.9.6.7.9.14.9.12.13.17.6.11","Halakhot Ketanot, Part I":"6.2.2.11.3.3.1.2.4.5.2.2.2.2.3.2.2.2.2.2.2.2.3.2.2.2.2.2.2.2.2.2.2.2.2.3.2.2.2.2.2.2.2.7.2.2.3.2.2.3.2.2.7.3.3.2.2.2.2.2.3.3.2.5.2.6.17.2.2.3.2.2.2.2.2.2.2.3.2.2.2.2.5.2.2.5.2.2.2.2.2.2.3.2.2.3.4.2.2.2.7.2.7.2.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.3.2.2.2.2.2.2.1.2.3.2.4.2.2.3.3.2.3.4.1.2.2.2.2.2.2.6.2.2.1.2.2.2.2.9.2.3.2.3.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.3.2.2.2.2.2.2.3.2.2.2.1.2.1.1.1.1.2.2.2.2.2.2.2.2.2.2.2.1.3.5.1.2.2.2.1.2.2.2.2.2.4.2.3.2.2.3.2.2.4.3.2.2.2.2.2.2.2.4.2.3.2.2.2.2.2.2.2.2.2.2.2.2.6.2.2.2.2.3.2.2.2.2.2.2.1.2.2.1.2.2.2.2.2.2.4.1.2.2.2.4.9.4.2.2.1.1.1.2.2.2.9.2.3","Halakhot Ketanot, Part II":"7.2.2.2.3.2.2.3.0.1.2.2.3.5.0.0.2.2.2.2.2.2.2.2.2.2.2.2.2.2.3.0.2.2.2.1.2.2.2.2.2.1.2.2.2.3.0.3.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1.0.2.0.0.1.1.2.3.1.1.1.1.2.1.1.2.2.2.2.2.2.2.1.2.2.2.1.2.2.2.2.2.2.2.2.2.2.4.3.0.1.1.2.1.6.2.2.1.2.1.1.2.2.2.2.2.2.2.2.2.2.2.2.0.2.2.2.2.0.0.2.4.0.2.1.10.1.1.1.6.0.0.3.2.1.2.1.2.2.2.15.1.2.1.2.2.2.3.1.2.2.1.2.2.2.5.4.2.2.2.2.2.2.1.2.2.1.2.1.3.1.2.2.2.2.1.2.2.1.1.2.1.3.2.0.0.2.3.0.0.2.1.2.2.2.1.2.2.1.2.1.3.1.1.2.2.2.2.2.2.1.2.2.2.2.2.1.2.1.2.2.0.2.2.2.2.1.2.2.1.2.2.2.2.2.2.0.2.2.1.2.2.1.2.2.2.2.2.0.2.2.2.0.2.0.0.0.2.2.1.2.3.3.2.1.1.2.0.2.0.1.0.6.0.3.2.0.0.8.0.0.0.0.1.2.2.2.2.2.0.0.0.2.3.2.0.0.2.0.2.4.2.1.1.3","Tashbetz Katan":"3.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.3.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.3.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.5.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.3.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.49.1.12.3.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.4.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1","Pirkei DeRabbi Eliezer":"3.5.13.7.5.12.13.10.8.10.20.12.7.8.5.16.16.13.15.9.10.9.14.12.11.9.7.10.18.13.14.16.17.15.9.24.9.26.16.11.17.16.12.12.13.13.11.21.13.12.13.10.10.6","Tiferet Yisrael":"17.8.15.17.9.18.14.8.15.15.16.16.15.10.7.24.11.12.9.15.13.9.11.16.20.19.14.12.8.13.16.12.15.11.17.12.35.31.17.32.18.3.20.11.11.14.15.24.10.13.10.12.7.10.6.29.13.8.11.11.8.18.16.15.7.25.21.14.11.19","Netzach Yisrael":"8.13.17.10.69.18.41.21.19.25.40.6.24.24.17.13.25.18.18.9.11.28.25.16.23.16.7.10.12.8.20.17.10.12.13.11.6.5.10.12.5.16.9.13.9.17.7.8.8.6.11.7.10.8.16.13.20.10.24.14.8.14.6","Avkat Rokhel":"4.11.7.10.14.10.5.3.3.21.3.4.12.9.10.14.9.13.21.11.2.7.8.11.8.3.25.7.3.2.2.1.3.1.7.14.5.1.2.1.3.2.4.2.2.4.38.2.4.9.2.9.5.2.11.9.3.3.3.8.13.4.4.2.6.4.5.7.4.16.13.8.8.8.8.4.9.9.2.33.16.6.7.7.14.4.20.19.20.3.4.7.3.6.2.7.2.7.4.9.3.3.6.3.3.2.5.6.6.17.2.6.2.6.6.11.4.3.9.2.15.13.6.6.4.11.3.4.5.3.6.1.7.10.1.6.6.5.17.13.2.3.12.6.9.4.19.4.3.22.5.2.7.6.7.4.2.13.7.6.3.6.9.2.3.12.2.7.5.2.2.1.2.2.3.3.4.4.53.4.66.7.8.7.5.6.2.14.1.6.6.13.2.6.15.1.8.3.3.12.12.8.10.6.3.24.6.22.1.17.3.9.14.2.53.15.7","Nishmat Adam":"0.0.9.1.14.1.0.0.5.0.3.1.4.3.3.0.0.0.0.2.0.0.0.4.3.2.1.7.1.0.5.3.0.1.0.3.1.0.1.5.1.0.0.1.1.1.5.2.0.6.10.1.2.5.1.1.0.3.1.0.0.0.2.1.1.0.0.3","Orot HaTorah":"3.7.9.5.4.16.8.6.13.17.10.7.8","Chakham Tzvi":"5.2.7.5.5.3.1.1.4.3.2.2.5.3.3.2.3.4.4.2.3.3.2.3.2.5.1.3.1.1.5.4.2.1.1.3.3.4.6.3.19.3.2.5.5.5.1.2.1.1.1.1.4.3.2.3.4.2.2.2.7.3.2.2.2.3.3.3.3.3.1.2.4.4.1.3.7.2.1.2.1.3.3.2.3.3.1.1.1.1.1.1.1.1.5.3.2.1.2.1.2.2.2.4.2.1.1.3.1.2.2.2.1.3.5.4.3.1.1.2.1.1.1.6.1.3.2.1.1.2.2.2.1.3.3.1.1.1.1.2.3.2.2.2.1.4.2.2.2.5.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.2.3.1.2","Lishkat HaSofer":"10.14.6.7.28.1.9.14.14.14.28.12.10.7.6.9.4.5.6.6.8.3.3.4.8.4.6.7","Resisei Layla":"1.1.1.1.1.2.1.3.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.2.2.1.1.1.2.1.1.1.2.4.1.3.4.5.2.2.3.9.5.12.8.28.4.7","Tanna DeBei Eliyahu Rabbah":"3.1.1.1.1.1.1.1.1.2.25.1.1.2.2.1.1.10.1.2.2.1.2.1.1.2.2.1.2.5.3","Derashot HaRan":"54.53.31.32.62.30.43.49.38.32.50.40","Mahari Bruna":"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.4","Tractate Soferim":"14.11.16.9.18.9.4.2.11.7.6.12.14.20.10.12.11.8.12.12.9","Da'at Tevunot":"1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.4.1.1.1.1.1.1.1.1.1.3.1.11.1.2.1.15.1.1.1.4.1.5.1.5.1.1.1.3.1.2.1.4.1.4.1.1.1.1.1.1.1.1.1.1.1.1.1.7.1.1.1.1.1.8.1.6.1.1.1.1.1.1.1.9.1.1.1.1.1.1.1.2.1.1.1.2.1.2.1.1.1.1.1.1.1.1.1.1.1.2.1.6.1.8.1.2.1.1.1.9.1.13.1.3.1.9.1.4.1.5.1.1.1.3.1.4.1.9.1.1.1.9.1.2.1.2.1.8.1.5.1.6.1.16.1.13.1.1.1.1.1.5.1.4.1.10.1.1.1.3.1.1.1.1.1.3.1.1.1.2.1.1.1.2.1.5.1.1.1.2.1","Teshuvot HaRashbash":"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.5.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.1","Shabbat HaAretz, Kuntres Acharon":"28.10.3.2.2.2.7.2.4.2.18.3.2.2.2.2.2.2.2.10.2.2.8.2.2.2.11","Hilkhot Talmud Torah":"14.13.8.19","HaElef Lekha Shlomo, Orach Chayim":"1.1.1.1.1.3.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.2.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.2.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.3.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.2.1.1.3.1.2.1.2.1.1.1.1.1.1.2.2.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.2.1.1.2.2.1.1.1.1","HaElef Lekha Shlomo, Yoreh Deah":"1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.3.2.1.1.1.1.3.1.1.1.2.1.2.1.2.1.1.1.1.1.1.1.1.1.1.1.1.3.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.2.3.2.1.2.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.3.1.1.1.1.1.1.1.1.1.1.2.1.4.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.2.2.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.2.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.2.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1","HaElef Lekha Shlomo, Even HaEzer":"1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.3.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.1.1.1.1.1.1.2.1.1.2.1.1.1.1.2.1.1.1.1.4.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.2.1.3.3.2.2.2.2.1.2.2.1.2.2.1.2.2.2.2.1.1.1.1.1.2.1.1.1.1.1.3.2.2.2.2.1.1.1.2.3.1.3.1.1.1.1.3.1.1.1.2.2.2.2.2.1.2.2.1.2.1.1.1.1.1.1.1.2.2.1.2.2.1.1.2.1.2.1.2.1.1.1.1.1.1","HaElef Lekha Shlomo, Choshen Mishpat":"1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.2.1.2.1"};
+  // /CITE-WORKS
+  var GEN_PARTS = {I: 1, II: 2, III: 3, IV: 4, '1': 1, '2': 2, '3': 3, '4': 4, 'א': 1, 'ב': 2, 'ג': 3, 'ד': 4};
+  function genSec(s) {
+    if (!s) return '';
+    var f = String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+    if (/^(?:o[hck]|ora)/.test(f) || /^או/.test(s)) return 'OC';
+    if (/^(?:yd|yor)/.test(f) || /^יו/.test(s)) return 'YD';
+    if (/^(?:eh|even)/.test(f) || /^אה/.test(s)) return 'EH';
+    if (/^(?:hm|cm|chm|hos|chos|jos)/.test(f) || /^חו/.test(s)) return 'CM';
+    return '';
+  }
+  // the ref for one row, or null when the numbers are not in the work on Sefaria
+  function genRef(w, sec, part, a, b) {
+    var t = w[2], name = typeof t === 'string' ? t : '';
+    if (!name) {
+      if (t.OC) name = t[genSec(sec)] || '';
+      else if (part) name = t[GEN_PARTS[part]] || '';
+      else if (b) { name = t[a] || ''; a = b; b = 0; }
+    } else if (part || sec) return null;
+    var L = name && WORKS_BOUNDS[name];
+    if (!L) return null;
+    L = String(L).split('.');
+    if (!a || a > L.length || !+L[a - 1] || (b && b > +L[a - 1])) return null;
+    return name + ' ' + a + (b ? ':' + b : '');
+  }
+  var GTOK = "(?!(?:O[ḤĤHC]|YD|EH|[ḤĤHC]M)(?![A-Za-zÀ-ÿ\\u1E00-\\u1EFF]))[A-Za-zÀ-ÖØ-öø-ÿĀ-ž\\u1E00-\\u1EFF'’‘ʿ][A-Za-zÀ-ÖØ-öø-ÿĀ-ž\\u1E00-\\u1EFF'’‘ʿ\\-]*";
+  var GPHRASE = '(' + '(?:' + GTOK + '\\s+){0,5}' + GTOK + ')';
+  var GSEC = '(O[ḤĤHC]|YD|EH|[ḤĤHC]M|Ora[jḥch]+ [ḤHJC]h?a[yi]+m|Yoreh De[\'’]?ah?|Even Ha-?[Ee]zer|[ḤHC]h?oshen Mishpat)';
+  var GLOC = '([,\\s]*\\(?\\s*)(?:' + GSEC + '\\.?[,\\s]+)?(?:(?:[Pp]art[e]?|[Vv]ol(?:ume|\\.)?|[Gg]ate|[Ss]ha[\'’]?ar|[Mm]a[\'’]?amar)\\s+([IV]{1,3}|[1-4])[,\\s]+|(I{1,3}|IV)\\s+)?' +
+    '((?:ch(?:apter|ap)?s?|[Cc]ap(?:[ií]tulo)?|[Cc]hapitre|[Ss]iman|[Ss]im[aá]n|klal|[Ss]ermon|[Ss]erm[oó]n|derush|investigation)\\.?\\s*|§§?\\s*|n[º°o]\\.?\\s*)?' +
+    '(\\d{1,4})(?:\\s*:\\s*(\\d{1,4}))?(?![\\d:]|[A-Za-z])';
+  // the longest known name at the end of the words before a location: [row, offset of the name in the match]
+  function genName(phrase, map) {
+    var toks = phrase.split(/(\s+)/);
+    for (var i = 0; i < toks.length; i += 2) {
+      var n = toks.slice(i).join(''), w = map[gfold(n)];
+      if (w) return [w, toks.slice(0, i).join('').length];
+    }
+    return null;
+  }
+  var GEN_EN = [new RegExp('(?:^|(?<=[^A-Za-zÀ-ÿ\\u1E00-\\u1EFF\'’]))' + GPHRASE + GLOC, 'g'),
+    function (m) {
+      var f = genName(m[1], GEN_BY);
+      if (!f) return null;
+      var w = f[0], o = w[3] || {}, before = m.input.slice(Math.max(0, m.index + f[1] - 50), m.index + f[1]);
+      if (o.pre && !o.pre.test(before)) return null;
+      if (o.not && o.not.test(before)) return null;
+      if (o.maharal && !/Mahara?l/.test(before) && !/^c/i.test(m[6] || '')) return null;
+      var ref = genRef(w, m[3], m[4] || m[5], +m[7], +(m[8] || 0));
+      if (!ref) return null;
+      var r = linked(ref, typeof w[2] === 'string' ? w[2] : w[0][0]);
+      r.lead = f[1]; r.close = true;
+      return r;
+    }];
+  var GEN_HE_NAMES = [];
+  GEN_WORKS.forEach(function (w) { w[1].forEach(function (n) { GEN_HE_NAMES.push([n, w]); }); });
+  GEN_HE_NAMES.sort(function (a, b) { return b[0].length - a[0].length; });
+  var GEN_HE = [new RegExp(P + '(' + GEN_HE_NAMES.map(function (n) { return n[0].replace(/["״']/g, '["״\'׳]'); }).join('|') + ')' +
+    '\\s*\\(?\\s*(?:(או["״]ח|יו["״]ד|אה["״]ע|חו["״]מ)\\s*,?\\s*)?(?:ח["״]([א-ד])\\s*,?\\s*|(?:שער|מאמר|חלק)\\s+([א-ד])[\'׳]?\\s*,?\\s*)?' +
+    '(?:סי(?:מן|[\'׳])\\s*|ס["״]\\s*|פרק(?:ים)?\\s+|כלל\\s+)?' + HP + '(?:\\s*,\\s*' + HP + ')?', 'g'),
+    function (m) {
+      var key = m[1].replace(/["״'׳]/g, '"'), w = null;
+      GEN_HE_NAMES.some(function (n) { if (n[0].replace(/["״'׳]/g, '"') === key) { w = n[1]; return true; } return false; });
+      if (!w) return null;
+      var o = w[3] || {}, before = m.input.slice(Math.max(0, m.index - 50), m.index);
+      if (o.pre || (o.maharal && !/מהר["״]ל/.test(before))) return null;
+      var ref = genRef(w, m[2], m[3] || m[4], num(m[5]), m[6] ? num(m[6]) : 0);
+      return ref ? Object.assign(linked(ref, typeof w[2] === 'string' ? w[2] : w[0][0]), {close: true}) : null;
+    }];
+  var GEN_NORM = [new RegExp('(?:^|(?<=[^A-Za-zÀ-ÿ\\u1E00-\\u1EFF\'’]))' + GPHRASE + '(?=[,\\s]*\\(?\\s*(?:' + GSEC + '\\.?[,\\s]+)?(?:[A-Za-zº°§.]{1,9}\\s*)?\\d)', 'g'),
+    function (m) {
+      var f = genName(m[1], GEN_AL);
+      if (!f) return null;
+      var canon = f[0];
+      return m[0].slice(0, f[1]) + canon;
+    }];
   var EN_WORKS = [
     // the Rambam: "Rambam, Hilkhot Shabbat 5:3", "MT, Laws of Kings 10:9", "Hilkhot Melakhim 5:1"
     [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the)?)\s+([A-Z][A-Za-zÀ-ÿḥĥḤĤ'’ ,\-]{1,60}?)[,\s]*(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})/g,
@@ -987,6 +1160,8 @@
     [new RegExp('\\b(' + NOT_ON_SEFARIA.join('|') + ')\\b' + ENS + '(?:(?:vol(?:ume)?\\.?|part)\\s*[IV\\d]+,?\\s*|[A-Z][A-Za-zḤḥ.]{0,6}\\s+|§\\s*)?\\d{1,4}(?:[:.]\\d{1,4})*', 'g'),
       function (m) { return Object.assign(named(m[1] + ' ' + NO_SEF), {work: m[1]}); }]
   ];
+  EN_WORKS.push(GEN_EN);
+  HE_WORKS.push(GEN_HE);
   function pmd(partName, mark, ctx, loc) {
     var part = /^E/.test(partName) ? 'Eshel Avraham' : /^S/.test(partName) ? "Siftei Da'at" : 'Mishbezot Zahav';
     var allowed = part === 'Eshel Avraham' ? ['OC'] : part === "Siftei Da'at" ? ['YD'] : ['OC', 'YD'];
@@ -1135,7 +1310,7 @@
     return [new RegExp('(^|[^A-Za-zÀ-ÿ])(' + w[0] + ')(?=,?\\s+\\d)', 'g'),
       function (m) { return m[1] + w[1](m.slice(2)); }];
   }));
-  EN_NORM = EN_NORM.concat(XL_NORM);
+  EN_NORM = EN_NORM.concat(XL_NORM, [GEN_NORM]);
 
   // returns [{start, end, ...hit}] for the works above; the caller masks them before the grammar runs
   function midrash(text, he, opts) {
@@ -1147,11 +1322,16 @@
       while ((m = re.exec(text))) {
         var s = m.index, e = m.index + m[0].length;
         if (he && m[0] && !/[א-ת]/.test(m[0].charAt(0))) s++;   // the boundary character the pattern consumed
+        var r = rule[1](m, ctx, page);
+        if (!r) { if (re.lastIndex === m.index) re.lastIndex++; continue; }
+        if (r.lead) s += r.lead;
+        delete r.lead;   // words read before the work's name are not part of the link
         var raw = text.slice(s, e).replace(/[\s,(]+$/, '');
         e = s + raw.length;
+        // "Avkat Rokhel (siman 26)": a link that opened a bracket takes the closing one too
+        if (r.close && /\([^)]*$/.test(raw) && text.charAt(e) === ')') { e++; raw += ')'; }
+        delete r.close;
         if (out.some(function (h) { return s < h.end && e > h.start; })) continue;
-        var r = rule[1](m, ctx, page);
-        if (!r) continue;
         r.start = s; r.end = e; r.text = raw; r.sec = r.sec || ''; r.secBy = r.secBy || ''; r.ref = r.ref || '';
         out.push(r);
         if (re.lastIndex === m.index) re.lastIndex++;
@@ -1905,5 +2085,7 @@
   }
 
   window.PEARLS_CITE = {find: find, linkify: linkify, fetchSource: fetchSource,
-    sefariaUrl: sefariaUrl, meldarUrl: meldarUrl, openPopup: openPopup, isHebrew: isHebrew, selftest: selftest};
+    sefariaUrl: sefariaUrl, meldarUrl: meldarUrl, openPopup: openPopup, isHebrew: isHebrew, selftest: selftest,
+    // the Sefaria titles of GEN_WORKS, for tools/make_cite_works.mjs
+    workTitles: function () { var t = []; GEN_WORKS.forEach(function (w) { (typeof w[2] === 'string' ? [w[2]] : Object.keys(w[2]).map(function (k) { return w[2][k]; })).forEach(function (x) { t.push(x); }); }); return t; }};
 })();
