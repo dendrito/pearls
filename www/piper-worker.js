@@ -74,7 +74,7 @@ self.onmessage = async ({ data: m }) => {
       self.postMessage({ type: 'inspected', id: m.id, pointed: pointedText, ipa: await hebrew.toPhonemes(m.text, async t => hebrew.addVowels(t, await vowelModel(), ort)) });
     } else if (m.type === 'say') {
       const g0 = performance.now();
-      const samples = await serial(() => say(m.text, m.rate));
+      const samples = await serial(() => say(m.text, m.rate, m.ipa));
       self.postMessage({ type: 'audio', id: m.id, samples, rate: config.audio.sample_rate, genS: (performance.now() - g0) / 1000 }, [samples.buffer]);
     }
   } catch (e) {
@@ -97,8 +97,17 @@ function clusterIds(ids) {
   return out;
 }
 
-async function say(text, rate = 1) {
-  const ids = config.phoneme_type === 'raw' ? await hebrewIds(text) : clusterIds((await phon.phonemize(text, config.espeak.voice)).ids);
+/* sounds given as IPA, skipping eSpeak: for hearing whether a voice can make a sound its language's rules never
+   produce (the guttural ḥ ħ and kh χ for an English voice). A sound the voice's table lacks is left out. */
+function ipaIds(ipa) {
+  const map = config.phoneme_id_map, ids = [...map['^']];
+  for (const c of ipa) if (map[c]) ids.push(...map[c], ...map['_']);
+  ids.push(...map['$']);
+  return clusterIds(ids);
+}
+
+async function say(text, rate = 1, ipa = false) {
+  const ids = ipa ? ipaIds(text) : config.phoneme_type === 'raw' ? await hebrewIds(text) : clusterIds((await phon.phonemize(text, config.espeak.voice)).ids);
   const inf = config.inference || {};
   const feeds = {
     input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
