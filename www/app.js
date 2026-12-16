@@ -2685,8 +2685,9 @@ function goSection(id, sec, exact) {   // open a chapter and bring section `sec`
   if (location.hash !== `#ch-${id}`) go(`ch-${id}`);
   const where = () => {   // the block and sentence the voice is on, from the player (a recording's place is worked out here when Follow along is off)
     const body = $(`#sec-${sec} .en-body, #sec-${sec} .ai-sec`); if (!body) return null;
-    let p = spokenAt.p, f = spokenAt.f;
-    if (!audio.speaking) { const a = alignAt(id, sec, audio.currentTime) || estimateAt(audio.currentTime, audio.duration); if (a) [p, f] = a; }
+    let p = null, f = 0;
+    if (audio.speaking) { if (spokenAt.at === `${id}:${sec - 1}`) { p = spokenAt.p; f = spokenAt.f; } }   // a voice's place counts only if it was reported for this very section
+    else { const a = alignAt(id, sec, audio.currentTime) || estimateAt(audio.currentTime, audio.duration); if (a) [p, f] = a; }
     const e = p != null && p !== "" ? blocksIn(body)[+p] : null; if (!e) return null;
     const b = bandAt(e, f); return { e, p, f, rc: (b ? b.r : e).getBoundingClientRect() };
   };
@@ -3276,7 +3277,7 @@ function vChapter(id) {
     ${guideFold(t)}
     ${LIGHT_CH.includes(t.id) && window.PEARLS_LIGHT && guidesOn() ? `<details class="lightfold"><summary><span>How to light, night by night</span><span class="more">Open</span></summary>${lightCard()}</details>` : ""}
     <button class="langfab" data-act="langsheet" data-id="${t.id}" aria-label="Language: ${READ_LABEL[state.prefs.read || "en"] || "English"}. Change">${I.lang}<b>${langShort()}</b></button>
-    <button class="nowbar" id="nowbar" data-act="tonowsec" hidden>${I.play}<span>Playing now · <span data-n></span></span><span class="go">Go there</span></button>
+    <button class="nowbar" id="nowbar" data-act="tonowsec" hidden>${I.play}<span>Playing now · <span data-n></span></span><span class="go">Go to where it is reading</span></button>
     ${t.sectionTitles.length > 1 ? `<nav class="toc secchips" aria-label="Sections in this chapter"><div class="secwrap"><div class="secmode" role="group" aria-label="How sections show"><button data-secmode="all" aria-pressed="${secMode() === "all"}">All sections</button><button data-secmode="one" aria-pressed="${secMode() === "one"}">One at a time</button></div><div class="seclist">${(xlOf(t) ? XL.ch[t.id][xlOf(t)].s : t.sectionTitles).map((s, i) => `<button data-sec="${i + 1}"><span>${i + 1}</span>${xlOf(t) ? `<span lang="${xlOf(t)}">${esc(s)}</span>` : `<span>${esc(R(s))}</span>`}</button>`).join("")}</div></div></nav>` : ""}
     <article class="reader" id="reader"><div class="loading"><div class="spin"></div>Loading the English text…</div></article>
     <div class="secpager" hidden><button class="btn line" data-act="secpage" data-d="-1">← Previous section</button><button class="btn line" data-act="secpage" data-d="1">Next section →</button></div>
@@ -4167,12 +4168,10 @@ const FOLLOW_LABEL = { off: "Off", sentence: "Sentence", para: "Paragraph" };
 function cycleFollow() {   // the quick Follow along switch (player bar, Now Playing, ⋯ menu): Off → Sentence → Paragraph → Off
   const i = FOLLOW.findIndex(([v]) => v === followMode()); state.prefs.follow = FOLLOW[(i + 1) % FOLLOW.length][0]; save.prefs(); spokenAt.key = "";
   paintSpokenPara(spokenAt.p, spokenAt.f); toast("Follow along: " + FOLLOW_LABEL[followMode()]); renderMini(); syncNP(true);
-  const t = cur();   // switching it on takes you to the very place being read, whatever page you are on (Now Playing's own text already scrolls itself)
-  if (t && followMode() !== "off" && !$("#npText") && P.lang !== "he" && !audio.paused) goSection(t.id, P.part + 1, true);
-}
+}   // switching it never moves the page (Curió, 16 Dec): "Go there" on the Playing now bar and Read along take you to the place being read
 const followBtn = (cls) => `<button class="${cls} ${followMode() !== "off" ? "on" : ""}" data-act="follow" aria-pressed="${followMode() !== "off"}" aria-label="Follow along: ${FOLLOW_LABEL[followMode()]}. Tap to change" title="Follow along: ${FOLLOW_LABEL[followMode()]}">${I.follow}${cls === "pill" ? `Follow along${followMode() !== "off" ? " · " + FOLLOW_LABEL[followMode()] : ""}` : ""}</button>`;
 const canBand = () => !!(window.CSS && CSS.highlights && window.Highlight);
-let spokenAt = { p: null, f: 0, key: "", els: [] };
+let spokenAt = { p: null, f: 0, key: "", els: [], at: "" };
 function sentenceRanges(el) {   // the sentences of one paragraph as DOM Ranges, each with its count of spoken words
   const nodes = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("sup, .fn, .footnotes") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   let text = ""; for (let n; (n = tw.nextNode());) { nodes.push([n, text.length]); text += n.data; }
@@ -4232,7 +4231,7 @@ function paintSpokenPara(p, f) {
   }
   const band = mode === "sentence" && canBand(), marks = targets.map(([e, box]) => ({ e, box, b: band ? bandAt(e, f) : null }));
   const key = `${mode}|${p}|${marks.map(m => m.b ? m.b.k : "").join(",")}`;
-  spokenAt.p = p; spokenAt.f = f;
+  spokenAt.p = p; spokenAt.f = f; spokenAt.at = t ? `${t.id}:${P.part}` : "";
   if (key === spokenAt.key && marks.length === spokenAt.els.length && marks.every((m, i) => m.e === spokenAt.els[i] && m.e.isConnected)) return;
   const was = spokenAt.els; spokenAt.key = key; spokenAt.els = marks.map(m => m.e);
   document.querySelectorAll(".reader .spoken, .nptext .spoken").forEach(e => e.classList.remove("spoken"));
@@ -5670,7 +5669,7 @@ document.addEventListener("click", e => {
     case "mrepeat": { const order = ["repeatAll", "repeat1", "repeatSec"], i = order.indexOf(playMode()); modeToggle(i === order.length - 1 ? "next" : order[i + 1]); break; }
     case "mbook": modeToggle(playMode() === "book" ? "next" : "book"); break;
     case "secpage": { const n = Math.max(1, (window._secOne || 1) + +b.dataset.d); const el = secEl(n); if (el) { const h = $(".chhead"); scrollTo({ top: Math.max(0, (h ? h.getBoundingClientRect().bottom + scrollY : 0) - 20) }); } break; }
-    case "tonowsec": { const s = cur() && secEl(P.part + 1); if (s) s.scrollIntoView({ behavior: smooth(), block: "start" }); break; }
+    case "tonowsec": { const t = cur(); if (t && secEl(P.part + 1)) goSection(t.id, P.part + 1, true); break; }   // the very sentence being read, whatever Follow along is set to
     case "readnp": closeNP(); history.replaceState(null, "", location.href); go(`ch-${id}`); break;
     case "speed": { const S = [.75, 1, 1.25, 1.5, 1.75, 2]; state.speed = S[(S.indexOf(state.speed) + 1) % S.length]; audio.playbackRate = state.speed; store.set("speed", state.speed); if (P.ctx) { state.speedBy[P.ctx] = state.speed; store.set("speedBy", state.speedBy); } b.textContent = state.speed + "×"; break; }
     case "sleep": {
