@@ -44,6 +44,11 @@ with sync_playwright() as p:
     pg.goto(url + "#search"); pg.fill("#q", "candle"); pg.wait_for_timeout(200)
     print("search hits:", pg.eval_on_selector_all("#results .trk", "els=>els.length"))
     pg.screenshot(path=f"{shots}/6-search.png")
+    # a section a reader remembers is found by its own words, first (a tester could not find "Meat and Fish" / "Fish and Milk")
+    for q, want in [("meat and fish", "Meat and Fish Together"), ("fish and milk", "Fish with Milk"), ("rain", "Rain")]:
+        pg.fill("#q", q); pg.wait_for_timeout(150)
+        top = pg.eval_on_selector("#results .trk", "e=>e.innerText")
+        if want not in top: errors.append(f"search {q!r}: top result is {top!r}")
     w = pg.evaluate("document.documentElement.scrollWidth"); print("scrollWidth", w)
     b.close()
 print("errors:", errors or "none")
