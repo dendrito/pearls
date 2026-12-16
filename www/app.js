@@ -4374,9 +4374,9 @@ function toggleSave(t, sec) {
 }
 /* Share (a section, or selected words). Short on purpose: Har Bracha limited copying whole chapters, so a share is one
    section's opening (SHARE_MAX letters) or the words selected (never more than SHARE_MAX), always with the credit, the
-   "AI translation" label where it is ours, and the link back to the same page on ph.yhb.org.il. The pearlsph.com site is
-   private for now, so the only link is Har Bracha's own page. */
-const SHARE_MAX = 700;
+   "AI translation" label where it is ours, the link back to the same page on ph.yhb.org.il, and Pearls' own link. */
+const SHARE_SITE = "https://pearlsph.com/";
+const SHARE_MAX = 300;
 function shareBody(text) {
   text = String(text || "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   return text.length > SHARE_MAX ? text.slice(0, SHARE_MAX).replace(/\s+\S*$/, "") + "…" : text;
@@ -4384,9 +4384,9 @@ function shareBody(text) {
 function shareMessage(t, sec, text, o = {}) {
   const lang = o.he ? "he" : phLangOf(t);
   const ai = !o.he && !!o.ai, ref = sefRef(t, sec);
-  const credit = `${ai ? "AI translation of " : ""}Peninei Halakha by Rabbi Eliezer Melamed, Yeshivat Har Bracha, ${R(t.vol.title)} ${t.n}:${sec}`;
+  const credit = `Peninei Halakha by Rabbi Eliezer Melamed, Yeshivat Har Bracha, ${R(t.vol.title)} ${t.n}:${sec}`;
   return { title: `${R(t.title)} · Peninei Halakha`,
-    text: `“${shareBody(text)}”\n\n— ${credit}${ai ? "\n(AI translation, not by Rabbi Melamed or Har Bracha)" : ""}\n${phPage(t, sec, lang)}`, ref };
+    text: `“${shareBody(text)}”\n— ${credit}${ai ? " (AI translation)" : ""}\nRead it at: ${phPage(t, sec, lang)}\nShared from Pearls: ${SHARE_SITE}#ch-${t.id}`, ref };
 }
 /* Where there is no native share sheet (most computers), a small sheet of the usual places: each opens that app's own
    web or app link with the text filled in. Instagram has no link that takes text, so it copies and opens Instagram. */
