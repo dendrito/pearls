@@ -706,6 +706,7 @@ function sayPt(s) {
   return String(s || "").normalize("NFC").replace(/\([^()]*\d[^()]*\)/g, "").replace(/\[[^\]]*\]/g, "").replace(/[֐-׿]+/g, "")
     .replace(/[ʿʾ]/g, "").replace(/[ḳḲ]/g, m => m === "ḳ" ? "k" : "K")
     .replace(/[\p{L}’']+/gu, w => /[ḤḥĥĤ]|kh/i.test(w) || W[w.toLowerCase()] ? ptGuttural(w) : w)
+    .replace(/(?<=\p{L})([tT])(?![\p{L}’'])/gu, "$1h")   // Brazilian eSpeak says a final t as "tchi" (Shabbat -> Shabatchi); "th" keeps a pure t (Curió, 16 Dec 2026)
     .replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
 }
 /* Spanish already has the guttural: its j (Janucá, Pesaj, halajá) is said from the throat, so only ḥ and kh become j */
@@ -857,12 +858,12 @@ const PIPER_VOICES = {   // male first (Curió: default voices are male)
   /* the other reading languages (Curió, 16 Dec 2026: two men and a woman each, newer training where there is one).
      xl: the reading language a voice reads; it reads chapters shown in that language, never the English.
      Brazilian Portuguese: Faber, Cadu, Jeff, all CC0, Piper 1.5; no Brazilian woman's voice exists yet.
-     Antonio is Piper's one voice from Portugal (CC0, Piper 1.5). Its file name is an insult in Brazil, so the app
-     only ever calls it Antonio (Curió, 16 Dec 2026). */
+     Duarte is Piper's one voice from Portugal (CC0, Piper 1.5). Its file name is an insult in Brazil, so the app
+     only ever calls it Duarte (Curió, 16 Dec 2026). */
   "pt_BR-faber-medium": { name: "Faber", note: "Brazil · newer training", mb: 63, xl: "pt" },
   "pt_BR-cadu-medium": { name: "Cadu", note: "Brazil · newer training", mb: 63, xl: "pt" },
   "pt_BR-jeff-medium": { name: "Jeff", note: "Brazil · newer training", mb: 63, xl: "pt" },
-  "pt_PT-tug\u00e3o-medium": { name: "Antonio", note: "Portugal · newer training", mb: 63, xl: "pt" },
+  "pt_PT-tug\u00e3o-medium": { name: "Duarte", note: "Portugal · newer training", mb: 63, xl: "pt" },
   /* Spanish: David (davefx, CC0) and Aldo (ald, Unlicense) are men; the woman is speaker F of the Sharvard corpus
      (CC BY 3.0), one of the model's two speakers. All Piper 1.5 */
   "es_ES-davefx-medium": { name: "David", note: "Spain · newer training", mb: 63, xl: "es" },
@@ -901,7 +902,7 @@ const piperChoice = () => { const v = state.prefs.piperVoice; return PIPER_VOICE
 /* the voices of the other reading languages: a chapter shown in Português, Español or Français is read in that
    language once one of its voices is on this device (prefs.xlVoice[lang]; prefs.ptVoice was the Portuguese one) */
 const XL_VOICE_LANGS = ["pt", "es", "fr"];
-const XL_VOICE_NAME = { pt: "Português (Brasil)", es: "Español", fr: "Français" };
+const XL_VOICE_NAME = { pt: "Português", es: "Español", fr: "Français" };
 const xlVoices = l => Object.keys(PIPER_VOICES).filter(v => PIPER_VOICES[v].xl === l);
 const xlChoice = l => { const v = (state.prefs.xlVoice || {})[l] || (l === "pt" ? state.prefs.ptVoice : ""); return PIPER_VOICES[v] && PIPER_VOICES[v].xl === l && piperHas(v) ? v : xlVoices(l).find(piperHas) || ""; };
 /* the language a chapter is read aloud in by one of these voices, else "" */
@@ -2771,7 +2772,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, Kristin, LJSpeech and Bryce, public domain (LibriVox, LJ Speech and their own recordings); Joe, Mike, Kathleen, the Brazilian Faber, Cadu and Jeff, the Portuguese Antonio, and the Spanish David, CC0; the Spanish Aldo, the Unlicense (public domain); Cori (Hi-Fi TTS, NVIDIA), Alba, Oliver and Thomas (Alba from CSTR, Oliver and Thomas speakers p232 and p243 of VCTK, both University of Edinburgh), the French Siwis (SIWIS, University of Edinburgh), and the French Louis and Henri (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Lucía (speaker F of the Sharvard corpus, University of Edinburgh), CC BY 3.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0. Kathleen, Alba, Jenny, Faber, Antonio, Oliver, Thomas, Lucía and Siwis were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0). Bryce was fine-tuned from an earlier voice of his own that its maker has not published. Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, Kristin, LJSpeech and Bryce, public domain (LibriVox, LJ Speech and their own recordings); Joe, Mike, Kathleen, the Brazilian Faber, Cadu and Jeff, the Portuguese Duarte, and the Spanish David, CC0; the Spanish Aldo, the Unlicense (public domain); Cori (Hi-Fi TTS, NVIDIA), Alba, Oliver and Thomas (Alba from CSTR, Oliver and Thomas speakers p232 and p243 of VCTK, both University of Edinburgh), the French Siwis (SIWIS, University of Edinburgh), and the French Louis and Henri (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Lucía (speaker F of the Sharvard corpus, University of Edinburgh), CC BY 3.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0. Kathleen, Alba, Jenny, Faber, Duarte, Oliver, Thomas, Lucía and Siwis were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0). Bryce was fine-tuned from an earlier voice of his own that its maker has not published. Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
