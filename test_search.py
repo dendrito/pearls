@@ -21,15 +21,15 @@ with sync_playwright() as p:
         pg.fill("#q", q); pg.dispatch_event("#q", "input"); pg.wait_for_timeout(60)
         return pg.eval_on_selector_all("#results .trk[data-id]", "es => es.map(e => e.dataset.id)")
     most = lambda: pg.query_selector("#results .searchmost") is not None
-    why = lambda i: pg.eval_on_selector(f'#results .trk[data-id="{i}"] .why', "e => e.textContent")
+    why = lambda i: pg.evaluate(f"(document.querySelector('#results .trk[data-id=\"{i}\"] .why') || {{}}).textContent || ''")
     # the word list: chapters titled in Hebrew are found by the words people type
     r = run("carrying outside on shabbat"); check(r[:1] == ["01-21"], "carrying outside on shabbat -> Hotza'ah first")
     r = run("can I carry my keys"); check(r[:1] == ["01-21"], "a question in a sentence -> Hotza'ah first")
     r = run("tevilat kelim"); check(r[:1] == ["17-31"], "tevilat kelim -> Immersion of Vessels")
-    check("words we list for this chapter" in (why("17-31") or ""), "a chapter found only through the list says so")
-    check("“tevilat”" in (why("17-31") or ""), "and names the words as typed")
     r = run("grace after meals"); check("10-04" in r[:3], "grace after meals -> Birkat Ha-mazon")
     r = run("waiting between meat and milk"); check(r[:1] == ["17-26"], "waiting between meat and milk -> The Laws of the Interval")
+    check("words we list for this chapter" in (why("17-26") or ""), "a chapter found through the list says so")
+    check("“waiting”, “between”" in (why("17-26") or ""), "and names the words as typed")
     check(not most(), "a chapter with every word: no fallback line")
     # AND stays the default: "fish meat" finds only chapters with both
     r = run("fish meat"); check(r and all(pg.evaluate("id => { const t = PEARLS.BYID[id], h = (t.title + ' ' + t.sectionTitles.join(' ')).toLowerCase(); return /fish/.test(h) && /meat/.test(h) }", i) for i in r), "fish meat: every chapter has both")

@@ -5276,9 +5276,20 @@ function heLetters(w) {   // one Hebrew word -> a RegExp; a one-letter prefix (�
   const full = pat(w), bare = /^[והבלמכש][\u05d0-\u05ea]{2}/.test(w) ? pat(w.slice(1)) : "";
   return full ? new RegExp("\\b[aeiouy]*(?:" + full + (bare ? "|" + bare : "") + ")", "i") : null;
 }
+// small words that neither score nor have to match, in English, Spanish, Portuguese, French and Hebrew;
 // question words too ("can I carry my keys" is about carrying and keys), so asking in a sentence still finds the chapter
-const SEARCH_STOP = new Set("a an and or of the in on at to for with by from is are its it as about i my me we you your our can could should may do does did how what when where why which who be allowed permitted".split(" "));
+const SEARCH_STOP = new Set(("a an and or of the in on at to for with by from is are its it as about"
+  + " i my me we you your our can could should may do does did how what when where why which who be allowed permitted"
+  + " y o de del la el los las en con por para un una al su sus que"
+  + " e do da dos das os as em com no na nos nas um uma ao seu sua"
+  + " et du des le les l d au aux avec pour une sur dans"
+  + " של עם על את אל ו").split(" "));
 const SEARCH_WORDS = window.PEARLS_SEARCH_WORDS || {};   // everyday words for chapters titled in Hebrew (search-words.js)
+// operators in each reading language; the Latin ones only in capitals, since "o", "e" and "no" are everyday words
+const SEARCH_OR = new Set(["OR", "|", "O", "OU", "או"]), SEARCH_AND = new Set(["AND", "Y", "E", "ET"]), SEARCH_NOT = new Set(["NOT", "NO", "NÃO", "NAO", "SAUF", "לא"]);
+// a chapter's titles in Spanish, Portuguese and French (PH_XL), so a word in any reading language finds it
+const xlTitles = t => { const c = XL.ch[t.id]; return c ? Object.values(c).map(v => v.t || "").join(" ") : ""; };
+const xlSecs = (t, i) => { const c = XL.ch[t.id]; return c ? Object.values(c).map(v => (v.s || [])[i] || "").join(" ") : ""; };
 const SEARCH_HINT = `<br><span class="note">Tip: put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</span>`;
 function vSearch(q = "") {
   setTop(null); setTab("search");
@@ -5302,7 +5313,7 @@ function vSearch(q = "") {
     const alts = [[]], neg = [];
     { let not = false; for (const m of q.replace(/[,;]+/g, " ").matchAll(/(-?)"([^"]*)"?|(\S+)/g)) {
         const w = m[3];
-        if (w === "OR" || w === "|") { alts.push([]); continue; } if (w === "AND") continue; if (w === "NOT") { not = true; continue; }
+        if (SEARCH_OR.has(w)) { alts.push([]); continue; } if (SEARCH_AND.has(w)) continue; if (SEARCH_NOT.has(w)) { not = true; continue; }
         const minus = m[1] === "-" || (w && w.length > 1 && w[0] === "-"), text = fold(m[3] ? w.replace(/^-/, "") : m[2]).trim();
         if (!text) continue;
         if (not || minus) neg.push(text); else alts[alts.length - 1].push({ text, phrase: !m[3] });
@@ -5325,7 +5336,7 @@ function vSearch(q = "") {
       const fit = (x, base) => { const ph = !p.he && has(x, p.s), all = p.words.every(w => has(x, w));
         return ph ? base + 1 : all ? base - .5 + p.words.join("").length / Math.max(x.length / 2, 1) * .5 : 0; };
       let best = 0, bi = -1;
-      t.sectionTitles.forEach((x, i) => { const f = fit(fold(x + " " + R(x)), 4); if (f > best) { best = f; bi = i; } });
+      t.sectionTitles.forEach((x, i) => { const f = fit(fold(x + " " + R(x) + " " + xlSecs(t, i)), 4); if (f > best) { best = f; bi = i; } });
       // the phrase or every word in the chapter title first, then the phrase or every word in one section title,
       // then some words in the title, then words anywhere in the chapter
       return [Math.max((p.heQ && he.includes(p.heQ) ? 7 : 0), fit(title, 5), best)
@@ -5334,11 +5345,11 @@ function vSearch(q = "") {
     const extra = new Map();   // chapters found only through search-words.js, and the words that found them
     const find = () => TRACKS.map(t => {
         const he = `${t.titleHe || ""} ${t.vol.heb || ""}`;
-        const own = fold(`${t.title} ${R(t.title)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map(R).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
+        const own = fold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
         const hay = own + " " + fold(SEARCH_WORDS[t.id] || "");
         if (neg.some(w => wre(w, /[\u05d0-\u05ea]/.test(w)).test(/[\u05d0-\u05ea]/.test(w) ? hay + " " + he : hay))) return { t, sc: 0 };
         if (!plan.length) return { t, sc: 1, got: 1 };
-        const title = fold(t.title + " " + R(t.title));
+        const title = fold(t.title + " " + R(t.title) + " " + xlTitles(t));
         let sc = 0, bi = -1, got = 0, best = null;
         for (const p of plan) { const [x, i, g] = scoreFor(t, p, hay, title, he); if (x > sc) { sc = x; bi = i; got = g; best = p; } }
         if (bi >= 0) why.set(t, bi);
@@ -5356,7 +5367,7 @@ function vSearch(q = "") {
     else if (k) res = TRACKS.slice();
     res = res.filter(okKind);
     const typed = w => (q.match(/[^\s"]+/g) || []).find(x => fold(x.replace(/^-/, "")) === w) || w;   // the word as the reader typed it, not its folded form
-    const whyOf = t => why.has(t) ? `§${why.get(t) + 1} ${R(t.sectionTitles[why.get(t)])}` : extra.has(t) ? `Matched ${extra.get(t).map(w => `“${typed(w)}”`).join(", ")}, ${extra.get(t).length > 1 ? "words" : "a word"} we list for this chapter` : "";
+    const whyOf = t => why.has(t) ? `§${why.get(t) + 1} ${xlOf(t) ? esc(XL.ch[t.id][xlOf(t)].s[why.get(t)] || "") : R(t.sectionTitles[why.get(t)])}` : extra.has(t) ? `Matched ${extra.get(t).map(w => `“${typed(w)}”`).join(", ")}, ${extra.get(t).length > 1 ? "words" : "a word"} we list for this chapter` : "";
     $("#results").innerHTML = (most ? `<p class="note searchmost">No chapter has all your words. These have some of them, most words first.</p>` : "")
       + (res.length ? res.slice(0, s.length > 1 || act ? 40 : 400).map(t => trackRow(t, { why: whyOf(t) })).join("")
       : (s || act ? `<div class="empty">Nothing matches “${esc(q)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : `<div class="empty"><div class="em-orb" aria-hidden="true">${I.plus}</div>Search ${TRACKS.length} chapters by title, section or topic.${SEARCH_HINT}</div>`
