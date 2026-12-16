@@ -82,8 +82,23 @@ self.onmessage = async ({ data: m }) => {
   }
 };
 
+/* Voices trained with Piper 1.5 or later (Joe, Sam) add sounds to the table: vowel pairs such as aɪ and oʊ are one
+   sound each ("vowel_clusters"), with ids after the old table's. Their single sounds keep the old ids, so the
+   phonemizer's ids are taken as they are and each pair it wrote as two sounds (a, pad, ɪ) becomes the pair's own id,
+   as Piper merges them. Voices without pairs are untouched. */
+function clusterIds(ids) {
+  const map = config.phoneme_id_map, pairs = Object.keys(map).filter(k => [...k].length > 1);
+  if (!pairs.length) return ids;
+  const pad = map['_'][0], name = new Map(Object.entries(map).map(([k, v]) => [v[0], k])), out = [];
+  for (let i = 0; i < ids.length; i++) {
+    const two = ids[i + 1] === pad && name.get(ids[i]) + name.get(ids[i + 2]);
+    if (two && map[two]) { out.push(map[two][0]); i += 2; } else out.push(ids[i]);
+  }
+  return out;
+}
+
 async function say(text, rate = 1) {
-  const ids = config.phoneme_type === 'raw' ? await hebrewIds(text) : (await phon.phonemize(text, config.espeak.voice)).ids;
+  const ids = config.phoneme_type === 'raw' ? await hebrewIds(text) : clusterIds((await phon.phonemize(text, config.espeak.voice)).ids);
   const inf = config.inference || {};
   const feeds = {
     input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
