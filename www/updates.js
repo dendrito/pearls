@@ -13,6 +13,12 @@ window.PEARLS_UPDATES = [
       "Follow along highlights the text as it is read, for Har Bracha's recordings too.",
       "Share a section, or words you select, with the credit and a link to Har Bracha's page.",
       "Search now finds a section by its title. Put words in quotes to find them together, OR to find either word, and a minus to leave one out.",
+      "Search looks inside the text of every chapter too, in English and in the language you read in. Titles still come first, then section titles, then the text.",
+      "Search knows the many ways a Hebrew word is spelled, and its translations: Shabbos, Shabbat and Sabbath find the same chapters, and so do Esrog and Etrog, or Pinhos and Pinḥas.",
+      "A misspelled word is corrected, with a link to search for what you typed instead. Where a word could mean two things, Search asks \"Did you mean…?\"",
+      "Your recent searches appear under the search box, on this device only. Remove one with ×, or clear them all.",
+      "Search suggests titles as you type, lists the books that match, and shows the best chapter first with a Play button. On a computer, ↑ and ↓ move through the results and Enter opens one. The × clears the box.",
+      "Every chapter's ⋯ menu can now add it to the end of the queue, go to its book or share it. On a computer, right-click a chapter to open the menu, and each line has a letter key.",
       "History, in Library, lists the chapters you have opened, newest first. The latest also appear on the Search page.",
       "At Yeshivat Har Bracha's request, Pearls no longer prints and the recordings stream rather than being kept on the device."
     ] },
