@@ -1,4 +1,4 @@
-// node test_cite_links.js  -> must end "cite links: 116/116"
+// node test_cite_links.js  -> must end "cite links: 117/117"
 global.window = global;
 global.localStorage = {getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0};
 require('./www/meldar-cite.js');
@@ -200,7 +200,31 @@ const xrBad = XREF.filter(([text, page, want]) => {
   if (JSON.stringify(got) === JSON.stringify(want)) return false;
   r.failures.push({xref: text, want, got}); return true;
 });
-const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + XREF.length - xrBad.length, total = r.pass + r.fail + 3 + XREF.length;
+// works the grammar does not know, linked by their own Sefaria shape (sweep of 16 Dec 2026); [text, refs] in every language
+const WORKS = [
+ ['(Maharal, Netiv Ha-avoda 16)', ["Netivot Olam, Netiv Ha'Avodah 16"]],
+ ['(Maharal, Netiv HaAvodá cap. 4)', ["Netivot Olam, Netiv Ha'Avodah 4"]],
+ ['(עי\' מהר"ל נתיב העבודה טז)', ["Netivot Olam, Netiv Ha'Avodah 16"]],
+ ['Sefer Ha-ikkarim 4:1', ['Sefer HaIkkarim, Maamar 4 1']],
+ ['(Nefesh Ha-ḥayim 1:12)', ['Nefesh HaChayim, Gate I 12']],
+ ['(נפש החיים ג, יב)', ['Nefesh HaChayim, Gate III 12']],
+ ['(Sefer Jasidim 770)', ['Sefer Chasidim 770']],
+ ['Halakhot Ketanot 2:163', ['Halakhot Ketanot, Part II 163']],
+ ['(Ha-elef Lekha Shlomo OḤ 93)', ['HaElef Lekha Shlomo, Orach Chayim 93']],
+ ['Shabbat Ha-Aretz, Kuntres Aḥaron 9', ['Shabbat HaAretz, Kuntres Acharon 9']],
+ ['(Shulḥan Arukh Ha-Rav, Hilkhot Talmud Torah 1:5)', ['Hilkhot Talmud Torah 1:5']],
+ ['(Avkat Rokhel (siman 26))', ['Avkat Rokhel 26']],
+ ['Megilla 23b and Sofrim 10:7', ['Megillah 23b', 'Tractate Soferim 10:7']],
+ ['(Kin’at Soferim 118)', []],
+ ['(Divrei Sofrim 14)', []],
+ ['(Tiferet Yisrael 40)', []],
+ ['(Maharal, Tiferet Yisrael ch. 40)', ['Tiferet Yisrael 40']],
+ ['(Mahari Bruna 5)', []],
+];
+const worksBad = WORKS.filter(([t, want]) => JSON.stringify(PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'}).filter(h => h.resolved).map(h => h.ref)) !== JSON.stringify(want));
+const okWorks = worksBad.length === 0;
+if (!okWorks) r.failures.push({works: worksBad.map(([t]) => t + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'}).map(h => h.ref)))});
+const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + XREF.length - xrBad.length, total = r.pass + r.fail + 4 + XREF.length;
 if (r.failures.length) console.log(JSON.stringify(r.failures, null, 1));
 console.log('cite links: ' + pass + '/' + total);
 process.exit(pass === total ? 0 : 1);
