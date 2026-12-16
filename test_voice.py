@@ -213,9 +213,9 @@ with sync_playwright() as p:
             if gpu:
                 pg.evaluate("document.querySelector('[data-qch=\"piper\"]').click()"); pg.wait_for_timeout(300)
                 qs = pg.evaluate("(document.querySelector('[data-qvoice] .qspeakers') || {}).textContent || ''")
-                check("the quick Voice dialog names each engine's speaker, and Change opens that engine's speakers", "Speaker: George (default)" in qt and "Mike" in qs and "Kristin" in qs, (qt[:300], qs[:200]))
+                check("the quick Voice dialog names each engine's speaker, and Change opens that engine's speakers", "Speaker: George (default)" in qt and "Mike" in qs and "Cori" in qs and "Kristin" not in qs, (qt[:300], qs[:200]))
                 sc = pg.evaluate("(() => { const q = document.querySelector('[data-qvoice] .qspeakers'); return q ? q.scrollHeight - q.clientHeight : -1; })()")
-                check("every speaker shows in the speaker list itself, Lucy too, with no inner box to scroll", "Lucy" in qs and 0 <= sc <= 1, (sc, qs[-120:]))
+                check("every speaker shows in the speaker list itself, Cori last too, with no inner box to scroll", "Cori" in qs and 0 <= sc <= 1, (sc, qs[-120:]))
             else: check("without a graphics chip the quick Voice dialog says Light reads without pauses here", "Light reads without pauses" in qt and "Compact" not in qt, qt[:400])
             pg.evaluate("(() => { const q = document.querySelector('[data-qall]'); if (q) q.click(); })()"); pg.wait_for_timeout(400)
             et = pg.evaluate("(document.querySelector('[data-engines]') || {}).textContent || ''")
