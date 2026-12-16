@@ -230,7 +230,25 @@
     return res;
   }
 
+  // ---------- a word still being typed: the book words it begins (shabbo -> Shabbos, cand -> candle, candles) ----------
+  function prefix(w, langs, max = 12) {
+    const q = isHe(w) ? hfold(w) : fold(w), out = [];
+    if (q.length < 2) return out;
+    for (const l of langs) {
+      const ix = IDX[l]; if (!ix || isHe(q) !== (l === "he")) continue;
+      if (!ix.sorted) ix.sorted = ix.words.map((x, i) => i).sort((a, b) => ix.words[a] < ix.words[b] ? -1 : ix.words[a] > ix.words[b] ? 1 : 0);
+      const S = ix.sorted; let lo = 0, hi = S.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (ix.words[S[m]] < q) lo = m + 1; else hi = m; }
+      const hits = [];
+      for (let j = lo; j < S.length && ix.words[S[j]].startsWith(q); j++) hits.push(S[j]);
+      // the most used words first: a reader typing "cand" means candles, not candelabra
+      hits.sort((a, b) => ix.post[b].length - ix.post[a].length);
+      for (const i of hits.slice(0, max)) out.push({ l, i, wt: ix.words[i] === q ? 1 : .85, how: "prefix" });
+    }
+    return out;
+  }
+
   const isTerm = w => !!DICT && DICT.names.has(fold(w));   // a name the books capitalise (Sukkot, Pinḥas), shown so
-  window.PEARLS_SEARCH = { IDX, put, dict, need, has, fold, keys, lookup, chapters, dist, typo, isTerm,
+  window.PEARLS_SEARCH = { IDX, put, dict, need, has, fold, keys, lookup, prefix, chapters, dist, typo, isTerm,
     get ready() { return !!DICT; } };
 })();

@@ -5306,22 +5306,22 @@ function searchLog(add, drop) {
 // the words a search can be finished with: book, chapter and section titles, as the reader sees them
 let SUGG_LIST = null;
 const SUGG = () => SUGG_LIST || (SUGG_LIST = [...new Set([...VOLS.map(v => R(v.title)), ...TRACKS.map(t => R(t.title)), ...TRACKS.flatMap(t => t.sectionTitles.map(R))].filter(x => x && x.length < 60))]);
-let TW = null;
-const TITLE_WORDS = fold => TW || (TW = new Set(SUGG().flatMap(x => fold(x).split(/[^\p{L}\p{N}]+/u)).filter(x => x.length > 2)));
 const KEYS_HINT = matchMedia("(pointer:fine)").matches ? `<div class="keyshint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> Move <kbd>Enter</kbd> Open</div>` : "";
 function vSearch(q = "") {
   setTop(null); setTab("search");
   view.innerHTML = `<div class="view">
     <h1 class="hello">Search</h1>
-    <label class="search">${I.search}<input id="q" type="search" placeholder="Kiddush, shofar, rain, muktze…" value="${esc(q)}" autocomplete="off"><span class="sr">Search chapters</span><button class="sclear" type="button" aria-label="Clear the search"${q ? "" : " hidden"}>${I.x}</button></label>
+    <div class="sbox"><label class="search">${I.search}<input id="q" type="search" placeholder="Kiddush, shofar, rain, muktze…" value="${esc(q)}" autocomplete="off"><span class="sr">Search chapters</span><button class="sclear" type="button" aria-label="Clear the search"${q ? "" : " hidden"}>${I.x}</button></label><div class="suggs" id="suggs" hidden></div></div>
     ${kindChips(KIND[state.prefs.searchKind] ? state.prefs.searchKind : "all", kindCounts(TRACKS), "skind")}
-    <div class="chips" id="topics">${Object.keys(TOPIC_LABEL).filter(g => TRACKS.some(t => t.tags.includes(g))).slice(0, 24).map(g => `<button class="chip" data-tag="${g}">${esc(TOPIC_LABEL[g])}</button>`).join("")}</div>
+    <div class="chips stopics" id="topics" aria-label="Browse by topic">${Object.keys(TOPIC_LABEL).filter(g => TRACKS.some(t => t.tags.includes(g))).slice(0, 24).map(g => `<button class="chip" data-tag="${g}">${esc(TOPIC_LABEL[g])}</button>`).join("")}</div>
     <div class="list" id="results"></div></div>`;
-  const run = () => {
+  const run = () => { if (!view.querySelector("#q") || !view.querySelector("#suggs")) return;
     // ח and כ are written ḥ, ĥ, ch, kh or h across the books, so search folds them (and doubled letters, a final -h) to one form
     const fold = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'-]/g, "")
       .replace(/[ck]h/g, "h").replace(/([a-z])\1/g, "$1").replace(/ah\b/g, "a");
     const q = $("#q").value.trim(), s = fold(q), act = view.querySelector("#topics .chip.on");
+    // nothing typed: only the box, the topics and your recent searches; the translation filter shows once there are results to filter
+    view.querySelector(".kindchips").hidden = !(s || act); $("#topics").hidden = !!s;
     const k = KIND[state.prefs.searchKind] ? state.prefs.searchKind : null, okKind = t => !k || kindOf(t) === k;
     let res = [];
     // operators: "an exact phrase", OR (or |) between alternatives, -word or NOT word to leave chapters out; AND is the default.
@@ -5363,12 +5363,15 @@ function vSearch(q = "") {
         const chOf = terms => { const m = FZ.chapters(terms), top = Math.max(0, ...[...m.values()].map(o => o.s)) || 1;
           return new Map([...m].map(([id, o]) => [id, { n: o.s / top, sec: o.sec, as: o.t }])); };
         const surf = t => { const ix = FZ.IDX[t.l], x = ix.shown.get(t.i) || ix.words[t.i]; return x; };
-        // the word still being typed that begins a title word (kash, Kashrut) is not a typo: search it as typed, not as "wash"
-        const lastW = fold((q.match(/[^\s"]+$/) || [""])[0].replace(/^-/, "")), tw = TITLE_WORDS(fold);
-        const typing = w => w === lastW && !/\s$/.test($("#q").value) && w.length > 2 && !tw.has(w) && [...tw].some(x => x.startsWith(w));
+        // the word still being typed (no space after it yet) is read as the start of a word, as in a music app: shabbo finds
+        // Shabbos, cand finds candles. It is never "corrected" while it is being typed (kash is not wash); a typo fix waits
+        // until no book word begins with it.
+        const lastW = fold((q.match(/[^\s"]+$/) || [""])[0].replace(/^-/, "")), open = !/\s$/.test($("#q").value);
+        const typing = (w, r) => open && w === lastW && w.length > 1 && (r.fix || !r.terms.some(t => t.how === "word" && t.wt === 1));
         for (const [w, r] of look) {
-          let terms = r.terms;
-          if (typing(w) && !terms.some(t => FZ.fold(surf(t)) === FZ.fold(orig(w)))) terms = [];
+          let terms = r.terms, pre;
+          // and the likeliest word it begins counts with its spellings and translations, as if typed whole (shabbo: Shabbos, so Shabbat too)
+          if (typing(w, r) && (pre = FZ.prefix(orig(w), flangs)).length) terms = [...pre, ...FZ.lookup(surf(pre[0]), flangs).terms.filter(t => !t.fix).map(t => ({ ...t, wt: t.wt * .9 }))];
           else if (exact.has(w)) terms = terms.filter(t => t.how === "word");
           else if (r.fix) notes.push({ w, show: r.fix });
           else if (terms.length && !terms.some(t => t.how === "word")) {
@@ -5465,21 +5468,30 @@ function vSearch(q = "") {
       for (const c of [...searchLog(), ...SUGG()]) { const f = fold(c); if (seen.has(f) || !(f.startsWith(s) || f.includes(" " + s))) continue; seen.add(f); suggs.push(c); if (suggs.length === 4) break; }
     }
     const bold = c => c.toLowerCase().startsWith(q.toLowerCase()) ? `<b>${esc(c.slice(0, q.length))}</b>${esc(c.slice(q.length))}` : esc(c);
-    const suggHTML = suggs.length ? `<div class="suggs" role="listbox" aria-label="Suggestions">${KEYS_HINT}${suggs.map(c => `<button class="sugg" role="option" data-sg="${esc(c)}">${I.search}<span>${bold(c)}</span></button>`).join("")}</div>` : "";
+    // the suggestions open over the page, under the box, so the results below never move while typing
+    const sgEl = $("#suggs"); sgEl.hidden = !suggs.length;
+    sgEl.innerHTML = suggs.length ? `${KEYS_HINT}${suggs.map(c => `<button class="sugg" role="option" data-sg="${esc(c)}">${I.search}<span>${bold(c)}</span></button>`).join("")}` : "";
+    const suggHTML = "";
     const books = sw.length && !act ? VOLS.filter(v => { const f = fold(R(v.title)) + " " + fold(v.short || ""); return sw.every(w => f.split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w))); }) : [];
     const booksHTML = books.length ? `<div class="sbooks">${books.map(v => `<button class="brow" data-act="vol" data-id="${v.book}">${cover(v)}<span><b>${esc(R(v.title))}</b><span class="m">Book · ${volTracks(v).length} chapters</span></span></button>`).join("")}</div>` : "";
     const shown = res.slice(0, s.length > 1 || act ? 40 : 400), top = s.length > 1 && !most && shown.length > 1;
     $("#results").innerHTML = suggHTML + fixLine + meanLine + loadLine + (most ? `<p class="note searchmost">No chapter has all your words. These have some of them, most words first.</p>` : "") + booksHTML
       + (res.length ? shown.map((t, i) => trackRow(t, { why: whyOf(t), top: top && !i })).join("")
-      : (s || act ? `<div class="empty">Nothing matches “${esc(q)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : `<div class="empty"><div class="em-orb" aria-hidden="true">${I.plus}</div>Search the titles, sections and full text of ${TRACKS.length} chapters.${SEARCH_HINT}</div>`
-        + (searchLog().length ? `<section><div class="sec-h"><h2>Recent searches</h2><button class="btn line" data-sclear>Clear</button></div><div class="chips recentq">${searchLog().map(x => `<span class="chip rq"><button class="rqgo" data-rq="${esc(x)}">${esc(x)}</button><button class="rqx" data-rqx="${esc(x)}" aria-label="Remove “${esc(x)}”">${I.x}</button></span>`).join("")}</div></section>` : "")
-        + (state.history.some(h => BYID[h.id]) ? `<section><div class="sec-h"><h2>Recently opened</h2><button class="btn line" data-go="history">All history</button></div><div class="panel readch histlist">${state.history.filter(h => BYID[h.id]).slice(0, 5).map(h => historyRow(h)).join("")}</div></section>` : "")));
+      : (s || act ? `<div class="empty">Nothing matches “${esc(q)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : ""
+        + (searchLog().length ? `<section class="scomp"><div class="sec-h"><h2>Recent searches</h2><button class="linkbtn" data-sclear>Clear</button></div><div class="chips recentq">${searchLog().map(x => `<span class="chip rq"><button class="rqgo" data-rq="${esc(x)}">${esc(x)}</button><button class="rqx" data-rqx="${esc(x)}" aria-label="Remove “${esc(x)}”">${I.x}</button></span>`).join("")}</div></section>` : "")
+        + (state.history.some(h => BYID[h.id]) ? `<section class="scomp"><div class="sec-h"><h2>Recently opened</h2><button class="linkbtn" data-go="history">All history</button></div><div class="panel readch histlist">${state.history.filter(h => BYID[h.id]).slice(0, 3).map(h => historyRow(h)).join("")}</div></section>` : "")
+        + `<p class="note stip">Searches the titles, sections and full text of ${TRACKS.length} chapters. Put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</p>`));
   };
   const clr = view.querySelector(".sclear");
-  $("#q").oninput = () => { view._exact = new Set(); view._alt = new Set(); clr.hidden = !$("#q").value; run(); };
+  // results follow the typing after a short pause, so the list doesn't redraw on every letter
+  let tick = 0;
+  $("#q").oninput = () => { view._exact = new Set(); view._alt = new Set(); clr.hidden = !$("#q").value; clearTimeout(tick); tick = setTimeout(() => { if (view.querySelector("#q")) run(); }, $("#q").value.trim().length > 1 ? 110 : 0); };
+  const sgClose = () => setTimeout(() => { const sg = view.querySelector("#suggs"); if (!sg) return; const a = document.activeElement; if (a !== $("#q") && !(a && a.closest && a.closest("#suggs"))) sg.hidden = true; }, 120);
+  $("#q").addEventListener("blur", sgClose); $("#suggs").addEventListener("focusout", sgClose);
+  view.firstElementChild.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#suggs").hidden) { e.preventDefault(); e.stopPropagation(); $("#suggs").hidden = true; $("#q").focus(); } });
   clr.onclick = () => { $("#q").value = ""; clr.hidden = true; view._exact = new Set(); view._alt = new Set(); run(); $("#q").focus(); };
   // ↑ ↓ move through the suggestions and results, Enter opens one; ↑ from the first goes back to the box
-  const stops = () => [...view.querySelectorAll("#results .sugg, #results .trk .txt")];
+  const stops = () => [...view.querySelectorAll("#suggs:not([hidden]) .sugg, #results .trk .txt")];
   view.firstElementChild.addEventListener("keydown", e => {   // the page's own box, rebuilt on each visit, so the handler is never added twice
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     const all = stops(), i = all.indexOf(document.activeElement), inBox = document.activeElement === $("#q");
@@ -5490,14 +5502,16 @@ function vSearch(q = "") {
   $("#q").addEventListener("focus", () => { if ($("#q").value.trim().length > 1 && !view.querySelector(".suggs")) run(); });
   // a search is remembered once the reader acts on it: opens a result, or presses Enter
   const keep = () => { const v = $("#q") && $("#q").value.trim(); if (v.length > 1) searchLog(v); };
-  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") keep(); });
+  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { clearTimeout(tick); keep(); run(); $("#suggs").hidden = true; } });
   $("#results").addEventListener("click", e => {
     if (e.target.closest(".trk")) keep();
     const g = e.target.closest("[data-rq]"), x = e.target.closest("[data-rqx]");
     if (x) { searchLog(null, x.dataset.rqx); run(); return; }
     if (g) { $("#q").value = g.dataset.rq; view._exact = new Set(); view._alt = new Set(); run(); return; }
     if (e.target.closest("[data-sclear]")) { searchLog(null, true); run(); return; }
-    const sg = e.target.closest("[data-sg]"); if (sg) { $("#q").value = sg.dataset.sg; clr.hidden = false; view._exact = new Set(); view._alt = new Set(); searchLog(sg.dataset.sg); $("#q").focus(); run(); } });
+  });
+  $("#suggs").addEventListener("click", e => { const sg = e.target.closest("[data-sg]"); if (!sg) return;
+    $("#q").value = sg.dataset.sg; clr.hidden = false; view._exact = new Set(); view._alt = new Set(); searchLog(sg.dataset.sg); $("#suggs").hidden = true; run(); });
   $("#results").addEventListener("click", e => { const b = e.target.closest("[data-exact],[data-alt]"); if (!b) return;
     if (b.dataset.alt) (view._alt || (view._alt = new Set())).add(b.dataset.alt); else (view._exact || (view._exact = new Set())).add(b.dataset.exact); run(); });
   view.querySelector(".kindchips").onclick = e => { const b = e.target.closest("[data-skind]"); if (!b) return;
@@ -5505,6 +5519,9 @@ function vSearch(q = "") {
     view.querySelectorAll(".kindchips .chip").forEach(c => { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", c === b); }); run(); };
   $("#topics").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; const on = b.classList.contains("on"); view.querySelectorAll("#topics .chip").forEach(c => c.classList.remove("on")); if (!on) b.classList.add("on"); $("#q").value = ""; run(); };
   run();
+  // the word indexes load while the page opens, not on the first letter, so results don't reshuffle when they arrive
+  const FZ0 = window.PEARLS_SEARCH, rl0 = state.prefs.read, fl0 = ["en", ...(["es", "pt", "fr"].includes(rl0) ? [rl0] : []), ...(rl0 === "he" || rl0 === "both" ? ["he"] : [])];
+  if (FZ0 && !(FZ0.ready && fl0.every(FZ0.has))) (window.requestIdleCallback || setTimeout)(() => FZ0.need(fl0).then(() => { if (view.querySelector("#q") && $("#q").value.trim().length > 1) run(); }));
 }
 
 /* ---------- mini player & now playing ---------- */
@@ -5818,7 +5835,7 @@ function addTo(id) {
   });
 }
 const K = k => matchMedia("(pointer:fine)").matches ? `<kbd class="optk" aria-hidden="true">${k}</kbd>` : "";
-function trackMenu(id) {
+function trackMenu(id, at) {
   const t = BYID[id], liked = state.likes.has(id);
   dialog(`<h3>${esc(R(t.title))}</h3><p class="note" style="margin:0">${esc(R(t.vol.title))} · chapter ${t.n}</p>
     <button class="opt" data-a="add" data-k="p">${I.plus}<b>Add to playlist</b>${K("P")}</button>
@@ -5830,12 +5847,18 @@ function trackMenu(id) {
     <button class="opt" data-a="read">${I.read}<b>${cur() && cur().id === id ? `Read along · section ${P.part + 1}` : "Read the text"}</b></button>
     ${cur() && cur().id === id && P.lang !== "he" ? `<button class="opt" data-a="follow">${I.follow}<b>Follow along: ${FOLLOW_LABEL[followMode()]}</b></button>` : ""}
     <button class="opt" data-a="settings">${I.gear}<b>Settings</b></button>
+    <hr class="mhr">
     <button class="opt" data-a="radio" data-k="m">${I.shuffle}<b>Start a mix from this chapter</b>${K("M")}</button>
     <button class="opt" data-a="book" data-k="b">${I.read}<b>Go to the book</b>${K("B")}</button>
+    <hr class="mhr">
     <button class="opt" data-a="share" data-k="s">${I.share}<b>Share this chapter</b>${K("S")}</button>
     ${printOn() ? `<button class="opt" data-a="print">${I.print}<b>${printLimited() ? "Print a few sections" : "Print for Shabbat"}</b></button>` : ""}
     ${NATIVE && dlOn() && (hasHe(t) || hasEn(t)) ? (dlState(t).s === "none" ? `<button class="opt" data-a="dl">${DLI.get}<b>Download</b></button>` : `<button class="opt" data-a="undl">${I.x}<b>Remove download</b></button>`) : ""}
     ${(state.plays[id] || {}).done ? `<button class="opt" data-a="unheard">${I.x}<b>Mark as not heard</b></button>` : ""}`, (s, close) => {
+    // a compact menu, grouped like a music app's; on a right-click it opens where the pointer is
+    s.classList.add("menuscrim"); const d = s.firstElementChild; d.classList.add("tmenu");
+    if (at) { s.classList.add("at"); const r = d.getBoundingClientRect(), x = Math.min(at.x, innerWidth - r.width - 8), y = Math.min(at.y, innerHeight - r.height - 8);
+      d.style.left = Math.max(8, x) + "px"; d.style.top = Math.max(8, y) + "px"; s.addEventListener("pointerdown", e => { if (e.target === s) close(); }); }
     // on a computer, each line's letter does it, as in a music app's menu
     s.addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return; const b = s.querySelector(`[data-k="${e.key.toLowerCase()}"]`); if (b) { e.preventDefault(); b.click(); } });
     s.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
@@ -5941,7 +5964,7 @@ function toast(msg, opts) {
 /* ---------- actions ---------- */
 const IN_APP = /; wv\)/.test(navigator.userAgent);   // Android WebView shell
 // right-click (or a long press on a computer's trackpad) on any chapter row opens its menu, as in a music app
-document.addEventListener("contextmenu", e => { const r = e.target.closest(".trk[data-id]"); if (!r || !BYID[r.dataset.id] || getSelection().toString()) return; e.preventDefault(); trackMenu(r.dataset.id); });
+document.addEventListener("contextmenu", e => { const r = e.target.closest(".trk[data-id]"); if (!r || !BYID[r.dataset.id] || getSelection().toString()) return; e.preventDefault(); trackMenu(r.dataset.id, { x: e.clientX, y: e.clientY }); });
 document.addEventListener("click", e => {
   const ext = e.target.closest('a[href^="http"]');
   if (ext && IN_APP) { e.preventDefault(); location.href = ext.href; return; }   // the shell hands this to the browser
