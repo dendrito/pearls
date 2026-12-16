@@ -29,8 +29,8 @@ with sync_playwright() as p:
         check(len(sh) == 1, f"{label}: Share opens the native sheet")
         t = sh[0]["text"] if sh else ""
         check("Rabbi Eliezer Melamed" in t and "Yeshivat Har Bracha" in t, f"{label}: credit")
-        check(f"https://ph.yhb.org.il/" in t and f"{ch}-01/" in t and "pearlsph" not in t and "pearls.pages" not in t, f"{label}: link back to the PH page only")
-        check(len(t) < 1100, f"{label}: short ({len(t)} letters)")
+        check(f"https://ph.yhb.org.il/" in t and f"{ch}-01/" in t and "pearlsph.com/#ch-" in t and "pearls.pages" not in t, f"{label}: links to the PH page and to Pearls")
+        check(len(t) < 600, f"{label}: short ({len(t)} letters)")
         check(("AI translation" in t) == ai, f"{label}: AI label {'present' if ai else 'absent'}")
         check("Save" not in t.split("\n\n—")[0][-12:] and "Report" not in t, f"{label}: no button words")
         # selection
@@ -68,7 +68,7 @@ with sync_playwright() as p:
     pg.evaluate("""()=>{const s=document.querySelector('#sec-1');const r=document.createRange();r.selectNodeContents(s);const x=getSelection();x.removeAllRanges();x.addRange(r)}""")
     pg.wait_for_timeout(300); pg.click(".sharepill"); pg.wait_for_timeout(300); pg.click('.dialog [data-shcopy]'); pg.wait_for_timeout(300)
     cp = pg.evaluate("window.__cp")
-    check(len(cp) == 2 and len(cp[1]) < 1100, "a huge selection is cut short")
+    check(len(cp) == 2 and len(cp[1]) < 600, "a huge selection is cut short")
     check(not errors, f"no page errors {errors}")
     b.close()
 print(f"share: {ok}/{ok+len(fails)}")
