@@ -229,7 +229,8 @@
     'קהלת': 'Kohelet', 'קהר': 'Kohelet', 'רות': 'Ruth', 'רור': 'Ruth', 'איכה': 'Eikhah', 'איכר': 'Eikhah',
     'אסתר': 'Esther', 'אסתר2': 'Esther', 'שיר השירים': 'Shir HaShirim', 'שהשר': 'Shir HaShirim'};
 
-  var CAP = "[A-Z][A-Za-zḥĥḤĤ’'\\-]+", NAME1 = '(' + CAP + '(?:\\s+' + CAP + ')?)';
+  // a name may open with Ḥ or an apostrophe ("Ḥalla", "’Haguiga"), and carry accents ("Chevi’it", "Bikourim")
+  var CAP = "[A-ZÀ-ÝḤĤ’'‘][A-Za-zÀ-ÿḥĥḤĤ’'‘\\-]+", NAME1 = '(' + CAP + '(?:\\s+' + CAP + ')?)';
   var SEC = '(?:§\\s*|chapter\\s+|piska\\s+|siman\\s+)?';
   var HN = '([א-ת]{1,3}(?:["״][א-ת])?|[א-ת][׳\'])(?![א-ת])';   // a Hebrew numeral, checked by gematria()
   function named(why) { return {resolved: false, why: why}; }
@@ -243,10 +244,13 @@
         if (!b || !m[2]) return null;
         return linked(b + ' Rabbah ' + m[2] + (m[3] ? ':' + m[3] : ''), b + ' Rabbah');
       }],
-    [new RegExp('\\b(?:Talmud\\s+)?(?:Yerushalmi|Jerusalem Talmud)\\b[,\\s]*\\(?\\s*(?:Tractate\\s+)?' + NAME1 +
-      '[,\\s]+(?:(\\d{1,2})\\s*:\\s*(\\d{1,2})|chapter\\s+(\\d{1,2}),?\\s*halac?k?hah?\\s+(\\d{1,2}))', 'g'),
+    // also "Yeroushalmi, Bava Metsia 2:5", "Talmud de Jerusalém (Shabat 1:4)", "Yerushalmi, Ḥalla 1:3"
+    [new RegExp('(?<![\\p{L}])(?:(?:Talmud\\s+)?(?:Yerushalmi|Yeroushalmi|Yerouchalmi|Ierushalmi|Jerusalem Talmud)|Talmud\\s+(?:de\\s+)?J[eé]rusal[eé][mn]|Talmud Jerosolimitano)(?![\\p{L}])[,\\s]*\\(?\\s*(?:(?:Tractate|Tratado|trait[ée])\\s+(?:de\\s+)?)?' + NAME1 +
+      '[,\\s]+(?:(\\d{1,2})\\s*:\\s*(\\d{1,2})|chapter\\s+(\\d{1,2}),?\\s*halac?k?hah?\\s+(\\d{1,2}))', 'gu'),
       function (m) {
-        var t = tractEn(m[1]), c = m[2] || m[4], h = m[3] || m[5];
+        var nm = m[1].replace(/^(?:Yerushalmi|Yeroushalmi|Yerouchalmi)\s+/, '');   // "Jerusalem Talmud (Yerushalmi Berakhot 4:4)"
+        var t = tractEn(nm) || tractXl(nm) || tractXl(nm, true), c = m[2] || m[4], h = m[3] || m[5];
+        if (/^Targ/i.test(m.input.slice(Math.max(0, m.index - 7), m.index).trim())) return null;   // Targum Yerushalmi
         if (!t) return named('This is the Jerusalem Talmud, and we could not read the name of the tractate.');
         return linked('Jerusalem Talmud ' + t + ' ' + c + ':' + h, 'Jerusalem Talmud');
       }],
@@ -263,9 +267,9 @@
         if (m[1] && /^Rabb/.test(m[1])) return linked('Tanna DeBei Eliyahu Rabbah ' + m[2], 'Tanna DeBei Eliyahu');
         return named('Tanna De-vei Eliyahu has two parts (Rabbah and Zuta), and this reference does not say which.');
       }],
-    [new RegExp('\\bTosefta\\b[,\\s]*\\(?\\s*' + NAME1 + '[,\\s]+(?:(\\d{1,2})\\s*:\\s*(\\d{1,2})|chapter\\s+(\\d{1,2}),?\\s*halac?k?hah?\\s+(\\d{1,2}))', 'g'),
+    [new RegExp('(?<![\\p{L}])Tos?seft[aá](?![\\p{L}])[,\\s]*\\(?\\s*(?:d[eoau]\\s+)?' + NAME1 + '[,\\s]+(?:(\\d{1,2})\\s*:\\s*(\\d{1,2})|chapter\\s+(\\d{1,2}),?\\s*halac?k?hah?\\s+(\\d{1,2}))', 'gu'),
       function (m) {
-        var t = tractEn(m[1]);
+        var t = tractEn(m[1]) || tractXl(m[1]) || tractXl(m[1], true);
         return t ? linked('Tosefta ' + t + ' ' + (m[2] || m[4]) + ':' + (m[3] || m[5]), 'Tosefta')
           : named('This is the Tosefta, and we could not read the name of the tractate.');
       }],
@@ -396,7 +400,9 @@
    * (יו"ד יז)"), so reading it as the Shulchan Arukh would send a real passage under the wrong name. */
   var HE_TR_ABBR = {'ע"ז': 'עבודה זרה', 'ב"מ': 'בבא מציעא', 'ב"ב': 'בבא בתרא', 'ב"ק': 'בבא קמא',
     'מו"ק': 'מועד קטן', 'ר"ה': 'ראש השנה'};
-  var HE_WORK_ABBR = {'א"ר': 'אליה רבה', 'חכ"א': 'חכמת אדם', 'מג"א': 'מגן אברהם'};
+  var HE_WORK_ABBR = {'א"ר': 'אליה רבה', 'חכ"א': 'חכמת אדם', 'מג"א': 'מגן אברהם',
+    'ברא"ר': 'בראשית רבה', 'ב"ר': 'בראשית רבה', 'שמו"ר': 'שמות רבה', 'ויק"ר': 'ויקרא רבה', 'במדב"ר': 'במדבר רבה', 'במ"ר': 'במדבר רבה',
+    'דב"ר': 'דברים רבה', 'שהש"ר': 'שיר השירים רבה'};
   var HN_SRC = '[א-ת]{1,3}(?:["״][א-ת])?|[א-ת][׳\']';
   var HE_NORM = (function () {
     var tr = TRACTATES.map(function (r) { return r[1]; }).sort(function (a, b) { return b.length - a.length; }).join('|');
@@ -412,7 +418,13 @@
         }],
       // a work's abbreviation the grammar does not hold, before a siman and se'if
       [new RegExp('(^|[^א-ת"״\'׳])([ובלה]?)(' + wk + ')(?=\\s+(?:' + HN_SRC + ')(?:\\s*,\\s*(?:' + HN_SRC + '))?(?![א-ת]))', 'g'),
-        function (m) { return m[1] + (m[2] ? m[2] + ' ' : '') + HE_WORK_ABBR[m[3].replace('״', '"')]; }]
+        function (m) { return m[1] + (m[2] ? m[2] + ' ' : '') + HE_WORK_ABBR[m[3].replace('״', '"')]; }],
+      // "ובאו"ה קכח, לה" is the Beur Halakha (with ב only: a bare או"ה may be Issur ve-Heter)
+      [new RegExp('(^|[^א-ת"״\'׳])(ו?)באו["״]ה(?=\\s+(?:' + HN_SRC + ')\\s*,\\s*(?:' + HN_SRC + ')(?![א-ת]))', 'g'),
+        function (m) { return m[1] + (m[2] ? '; ' : '') + 'ביאור הלכה'; }],
+      // a work the grammar reads, with its siman and se'if in brackets: "שו"ע (רא, ג)", "ערוה"ש (טו, י)"
+      [new RegExp('(^|[^א-ת"״\'׳])([ובלה]{0,2}(?:שו["״]ע|ערוה["״]ש|מ["״]ב|בה["״]ל|מג["״]א|רמ["״]א|ט["״]ז|ש["״]ך))\\s*\\(\\s*(?=(?:' + HN_SRC + ')\\s*,\\s*(?:' + HN_SRC + ')(?![א-ת]))', 'g'),
+        function (m) { return m[1] + m[2] + ' '; }]
     ];
   })();
   // returns {t, at(i)}: the rewritten text and a function from a position in it to one in the original
@@ -477,7 +489,7 @@
     'תשובה': 'Repentance', 'קריאת שמע': 'Reading the Shema', 'ק"ש': 'Reading the Shema',
     'תפילה': 'Prayer and the Priestly Blessing', 'תפלה': 'Prayer and the Priestly Blessing',
     'תפילין': 'Tefillin, Mezuzah and the Torah Scroll', 'תפילין ומזוזה וספר תורה': 'Tefillin, Mezuzah and the Torah Scroll',
-    'מזוזה': 'Tefillin, Mezuzah and the Torah Scroll', 'ספר תורה': 'Tefillin, Mezuzah and the Torah Scroll',
+    'מזוזה': 'Tefillin, Mezuzah and the Torah Scroll', 'ספר תורה': 'Tefillin, Mezuzah and the Torah Scroll', 'ס"ת': 'Tefillin, Mezuzah and the Torah Scroll',
     'ציצית': 'Fringes', 'ברכות': 'Blessings', 'מילה': 'Circumcision', 'שבת': 'Sabbath', 'עירובין': 'Eruvin',
     'שביתת עשור': 'Rest on the Tenth of Tishrei', 'שביתת יום טוב': 'Rest on a Holiday', 'יום טוב': 'Rest on a Holiday', 'יו"ט': 'Rest on a Holiday',
     'חמץ ומצה': 'Leavened and Unleavened Bread', 'שופר וסוכה ולולב': 'Shofar, Sukkah and Lulav', 'שופר': 'Shofar, Sukkah and Lulav',
@@ -556,11 +568,28 @@
         return linked((part ? 'II ' : 'I ') + b[1] + ' ' + c + ':' + v, b[1]);
       }],
     // Mishnah when the footnote says so: "משנה שביעית ב, י"
-    [new RegExp(P + '(?:ב?משנה|מתני[\'׳])\\s+(?:מסכת\\s+)?(' + TRACT_ALT + ')\\s+' + HPAIR, 'g'),
-      function (m) { var t = tractHe(m[1]), c = num(m[2]), h = num(m[3]); return t && c && h && c <= 30 ? linked('Mishnah ' + t + ' ' + c + ':' + h, 'Mishnah') : null; }],
+    // also "במשנה (עדויות ה, ו)", "משנה מקוואות ח, ה" (spelt with two vavs), "משנה ע"ז יג, ב" (a folio: the Bavli page)
+    [new RegExp(P + '(?:ב?משנה|מתני[\'׳])\\s*\\(?\\s*(?:ב?מסכת\\s+)?(' + TRACT_ALT + '|[א-ת]["״][א-ת]|[א-ת]{2,8}(?:\\s+[א-ת]{2,6})?)\\s*\\(?\\s*' + HPAIR, 'g'),
+      function (m) {
+        var t = tractHe(m[1]) || (/^ב./.test(m[1]) ? tractHe(m[1].slice(1)) : ''), c = num(m[2]), h = num(m[3]);
+        if (!t || !c || !h) return null;
+        if (/(?:כסף|מגיד|לחם|מרכבת|קרית|ערוך|פני)\s*$/.test(m.input.slice(Math.max(0, m.index - 8), m.index + 1))) return null;
+        var ch = BOUNDS.m[t] ? BOUNDS.m[t].split('.').length : 30;
+        if (c <= ch) return Object.assign(linked('Mishnah ' + t + ' ' + c + ':' + h, 'Mishnah'), {close: true});
+        var last = BOUNDS.d[t]; if (!last || h > 2) return null;   // past the chapters: "יג, ב" is a page of the Bavli
+        var L = parseInt(last, 10), side = h === 1 ? 'a' : 'b';
+        return c >= 2 && (c < L || (c === L && (side === 'a' || last.slice(-1) === 'b'))) ? Object.assign(linked(t + ' ' + c + side, t), {close: true}) : null;
+      }],
     // Rambam by book: "רמב"ם הל' איסורי ביאה ה, ג", "רמב"ם איסו"ב ה, ג"
-    [new RegExp(P + '(?:ה?רמב["״]ם|משנה תורה)\\s*,?\\s*(?:(?:הל[\'׳]|הלכות)\\s+)?(' + MT_HE_ALT + ')\\s+' + HPAIR, 'g'),
+    // also with the book in brackets, "הרמב"ם (מלכים ח, י)", and "ובהל' ע"ז י, ד" straight after the Rambam
+    [new RegExp(P + '(?:ה?רמב["״]ם|משנה תורה)\\s*,?\\s*\\(?\\s*(?:(?:הל[\'׳]|הלכות)\\s+)?(' + MT_HE_ALT + ')\\s+' + HPAIR, 'g'),
       function (m) { var b = mtHe(m[1]), c = num(m[2]), h = num(m[3]); return b && c && h ? linked('Mishneh Torah, ' + b + ' ' + c + ':' + h, 'Mishneh Torah') : null; }],
+    [new RegExp('(?:^|[^א-ת"״\'׳])ו?ב?(?:הל[\'׳]|הלכות)\\s+(' + MT_HE_ALT + ')\\s+' + HPAIR, 'g'),
+      function (m) {
+        var before = m.input.slice(Math.max(0, m.index - 60), m.index + 1);
+        if (!/רמב["״]ם[^;]*$/.test(before) || /(?:מגיד|כסף|לחם|מרכבת|ראב["״]ד|שו["״]ע)[^;]*$/.test(before.replace(/^[\s\S]*רמב["״]ם/, ''))) return null;
+        var b = mtHe(m[1]), c = num(m[2]), h = num(m[3]); return b && c && h ? linked('Mishneh Torah, ' + b + ' ' + c + ':' + h, 'Mishneh Torah') : null;
+      }],
     // Shibbolei HaLeket
     [new RegExp(P + '(?:שבולי|שבלי)\\s+הלקט\\s*,?\\s*' + SIM + HP, 'g'),
       function (m) { var n = num(m[1]); return n ? linked('Shibbolei HaLeket ' + n, 'Shibbolei HaLeket') : null; }],
@@ -736,7 +765,7 @@
     ['Fasts', "Ta'aniyot", 'Taaniyot', 'Fasts', 'Fast Days'], [ME, 'Megilla', 'Megillah', 'Ḥanuka', 'Chanukah', 'Megilla Ve-Ḥanuka', 'Megillah and Chanukah'],
     ['Marriage', 'Ishut', 'Marriage'], ['Divorce', 'Gerushin', 'Divorce'], ['Levirate Marriage and Release', 'Yibum Ve-Ḥalitza', 'Yibbum'],
     ['Virgin Maiden', "Na'ara Betula"], ['Woman Suspected of Infidelity', 'Sota', 'Sotah'],
-    [FI, "Issurei Bi'ah", "Issurei Bi'a", 'Isurei Biah', 'Forbidden Relations', 'Forbidden Sexual Relations', 'Sexual Prohibitions', 'Forbidden Intercourse', 'Prohibited Relations'],
+    [FI, "Issurei Bi'ah", "Issurei Bi'a", 'Isurei Biah', 'Forbidden Relations', 'Forbidden Sexual Relations', 'Sexual Prohibitions', 'Forbidden Intercourse', 'Prohibited Relations', 'Issurê Biá'],
     [FF, "Ma'akhalot Asurot", "Ma'akhalot Assurot", 'Maachalot Asurot', 'Forbidden Foods', 'Forbidden Food'],
     ['Ritual Slaughter', 'Sheḥita', 'Shechita', 'Ritual Slaughter', 'Slaughter'], ['Oaths', "Shevu'ot", 'Oaths'], ['Vows', 'Nedarim', 'Vows'],
     ['Nazariteship', 'Nezirut'], ['Appraisals and Devoted Property', 'Arakhin Va-Ḥaramin'],
@@ -1027,7 +1056,7 @@
     }];
   var EN_WORKS = [
     // the Rambam: "Rambam, Hilkhot Shabbat 5:3", "MT, Laws of Kings 10:9", "Hilkhot Melakhim 5:1"
-    [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the)?)\s+([A-Z][A-Za-zÀ-ÿḥĥḤĤ'’ ,\-]{1,60}?)[,\s]*(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})/g,
+    [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the)?)\s+([A-ZḤĤ][A-Za-zÀ-ÿḥĥḤĤ'’ ,\-]{1,60}?)[,\s]*(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})/g,
       function (m) {
         var before = m.input.slice(Math.max(0, m.index - 30), m.index);
         var aw = /([A-Z][\wḥĥḤĤ'’\-]*)\s*[,(]\s*$/.exec(before);
@@ -1042,7 +1071,7 @@
       }],
     // "Rambam (Tzitzit 3:11)": a book name straight after the Rambam. A name that is also a tractate
     // ("Rambam, Berakhot 1:1") may be his commentary on the Mishnah, so it is left to the grammar.
-    [/\b(?:Rambam|MT)(?:['’]s)?(?:\s*,\s*|\s*\(\s*)([A-Z][A-Za-zḥĥḤĤ'’\- ]{2,40}?)\s*,?\s*(\d{1,2}):(\d{1,3})/g,
+    [/\b(?:Rambam|MT)(?:['’]s)?(?:\s*,\s*|\s*\(\s*|\s+)([A-ZÀ-ÝḤĤ][A-Za-zÀ-ÿḥĥḤĤ'’\- ]{2,40}?)\s*,?\s*(\d{1,2}):(\d{1,3})/g,
       function (m) {
         if (/^(?:Hilkhot|Hilchot|Hil\.|Laws)\b/.test(m[1]) || tractEn(m[1])) return null;
         var b = MT_EN[foldMT(m[1])], c = +m[2], h = +m[3];
@@ -1061,9 +1090,29 @@
         var i = /^(?:I|1|Alef)$/.test(p) ? 0 : 1;
         return c >= 1 && c <= two[1][i] && v ? linked(['I ', 'II '][i] + two[0] + ' ' + c + ':' + v + to, two[0]) : null;
       }],
-    // a Mishnah: "Mishna Shevi'it 9:2", "Mishnah Berakhot 1:1"
-    [/\bMishnah?\s+([A-Z][A-Za-zḥĥḤĤ'’\-]+(?:\s+[A-Z][A-Za-zḥĥḤĤ'’\-]+)?)\s+(\d{1,2}):(\d{1,2})\b/g,
-      function (m) { var t = tractEn(m[1]), c = +m[2], h = +m[3]; return t && c && h && c <= 30 ? linked('Mishnah ' + t + ' ' + c + ':' + h, 'Mishnah') : null; }],
+    // a Mishnah, in every language and form: "Mishna Shevi'it 9:2", "Mishna, Kilayim 1:2", "the Mishna (Eduyot 5:6)",
+    // "Mishná de Shabat 7:2", "Michna (Edouyot 5:6)", "Michna ’Haguiga 2:1". The tractate is checked against the 63
+    // in English, Spanish/Portuguese and French spelling. "Commentary on the Mishna, Avoda Zara 2:6" after the Rambam is
+    // his commentary; after anyone else it is left alone. A folio ("Mishna Berakhot 51b") is the Bavli page.
+    [/(?<![\p{L}])(?:Mishn[aáà]h?|Michn[aá]h?)(?![\p{L}])(?!\s+Berur|\s+Beroura)[,\s]*\(?\s*(?:d[eoau]\s+(?:la\s+)?)?(?:(?:Tratado|Tractate|Masekhet|Massekhet|trait[ée])\s+(?:de\s+)?)?([\p{Lu}'’‘][\p{L}'’‘\-]+(?:\s+[\p{Lu}][\p{L}'’‘\-]+)?)\s+(\d{1,3})(?::(\d{1,2})(?:[-–](\d{1,2})(?!:))?|([ab])(?![\p{L}]))/gu,
+      function (m) {
+        var t = tractEn(m[1]) || tractXl(m[1]) || tractXl(m[1], true), c = +m[2];
+        if (!t || !c) return null;
+        if (m[5]) {   // a folio: the Bavli page the Mishnah stands on
+          var last = BOUNDS.d[t]; if (!last) return null;
+          var L = parseInt(last, 10), a = last.slice(-1);
+          return c >= 2 && (c < L || (c === L && (m[5] === 'a' || a === 'b'))) ? linked(t + ' ' + c + m[5], t) : null;
+        }
+        var h = +m[3]; if (!h || c > 30) return null;
+        var to = m[4] && +m[4] > h ? '-' + m[4] : '';
+        var before = m.input.slice(Math.max(0, m.index - 160), m.index);
+        var com = /comment(ar(?:y|ies|ios?)|aires?|ários?)\s+(?:on|to|sur|à|a|al|de)\s+(?:the\s+|la\s+|a\s+)?$/i.exec(before);
+        if (com) {
+          return !/(?:ies|s)$/.test(com[1]) && (/\b(?:Rambam|Rambám|Maimonides|Maïmonide)\b/.test(before) || /^C/.test(before.slice(com.index))) && !/\b(?:Rash|Ra['’]av|Bartenura|Tiferet|Tosafot Yom Tov|Meiri)\b/.test(before.slice(-60))
+            ? linked('Rambam on Mishnah ' + t + ' ' + c + ':' + h + to, 'Rambam on Mishnah') : null;
+        }
+        return linked('Mishnah ' + t + ' ' + c + ':' + h + to, 'Mishnah');
+      }],
     [/\bTerumat Ha-?[Dd]eshen\b[,\s]*\(?\s*(Pesakim[^\d]{0,20})?§?\s*(\d{1,3})\b(?!:)/g,
       function (m) { var n = +m[2]; return n && n <= 354 ? linked('Terumat HaDeshen, Part ' + (m[1] ? 'II ' : 'I ') + n, 'Terumat HaDeshen') : null; }],
     [/\b(?:Sefer\s+)?Ha-?[ḥĥ]inukh\b[,\s]*\(?\s*(?:§\s*|mitzva[h]?\s+)?(\d{1,3})\b(?!:)/gi,
@@ -1184,8 +1233,15 @@
       }],
     [/\bArukh Ha-?[Ss]hul(?:ch|ḥ)an\b/g, function () { return 'Aruch HaShulchan'; }],
     [/\bShabbat Ha-Aretz\b/g, function () { return 'Shabbat HaAretz'; }],
-    [/\bBiur Hala(?:kh|ch)a\b/g, function () { return 'Beur Halakha'; }]
+    [/\bBiur Hala(?:kh|ch)a\b/g, function () { return 'Beur Halakha'; }],
+    // Zemanim's own short forms (16 Dec 2026): dotted "M.B. 489:5", "Sh.A., O.C. 489:7", "K.H.C. 489:83" and
+    // lower-case "sa oĥ 696:3", "mb 551:6", "bhl", "ahs", read only right before a number
+    [/\b(M\.B|B\.H|M\.A|K\.H\.C|Sh\.A|S\.A|O\.C|Y\.D|E\.H)\.(?=,?\s*(?:(?:O\.C|Y\.D|E\.H)\.,?\s*)?\d{1,3}:\d)/g,
+      function (m) { return ABBR_DOT[m[1]]; }],
+    [/(?<![A-Za-zÀ-ÿḥĥḤĤ])(sa|mb|ma|bhl|ahs|sah|khc|o[ĥḥ]|yd)(?=,?\s+(?:(?:o[ĥḥ]|yd)\s+)?\d{1,3}:\d)/g,
+      function (m) { return /^o/.test(m[1]) ? 'OḤ' : m[1].toUpperCase(); }]
   ];
+  var ABBR_DOT = {'M.B': 'MB', 'B.H': 'BHL', 'M.A': 'MA', 'K.H.C': 'KHC', 'Sh.A': 'SA', 'S.A': 'SA', 'O.C': 'OC', 'Y.D': 'YD', 'E.H': 'EH'};
 
   /* ── Har Bracha's own Spanish and French citation forms (2026-11-22) ─────────────────────────────────
    * The official es/fr chapters cite in their own spelling, which the grammar does not read: measured,
@@ -1205,6 +1261,9 @@
   var TR_XL = {};
   TRACTATES.forEach(function (r) { [r[0]].concat(r.slice(2)).forEach(function (n) { TR_XL[foldXl(n)] = r[0]; }); });
   ['Beitsa', 'Betsa', 'Bétsa'].forEach(function (n) { TR_XL[foldXl(n, true)] = 'Beitzah'; });
+  // spellings the books use that the list does not hold (measured across every language, 2026-12-16)
+  [['Ohalot', 'Oholot'], ['Ahalot', 'Oholot'], ['Uktzin', 'Oktzin'], ['Uktsin', 'Oktzin'], ['Ouktsin', 'Oktzin'], ['Dmai', 'Demai'], ['Taharot', 'Tahorot'], ['Teharot', 'Tahorot'], ['Toharot', 'Tahorot'], ['Shvuot', 'Shevuot']].forEach(function (p) {
+    TR_XL[foldXl(p[0])] = p[1]; TR_XL[foldXl(p[0], true)] = p[1]; TR_EN[foldTr(p[0])] = p[1]; });
   function tractXl(s, fr) { return TR_XL[foldXl(s, fr)] || ''; }
   var SEC_XL = function (s) {   // a section named in Spanish or French
     var f = foldXl(s || '', /['‘’]h|ou/i.test(s || ''));
@@ -1298,6 +1357,8 @@
     [/\bRashb[aá](?![A-Za-zÀ-ÿ])/g, function () { return 'Rashba'; }],
     [/\bRit[bv][aá](?![A-Za-zÀ-ÿ])/g, function () { return 'Ritva'; }],
     [/\bRash[ií](?![A-Za-zÀ-ÿ])/g, function () { return 'Rashi'; }],
+    // "Leyes del Sefer Torá 7:1" · "Leis de Tefilin 4:1": the Spanish and Portuguese for "Hilkhot"
+    [/\b(?:Leyes|Leis)\s+(?:d[eao]s?\s+(?:l[ao]s?\s+)?|del\s+)(?=[A-ZÁÉÍÓÚ][^\d,;()]{1,40}?\s*,?\s*\d{1,2}:\d)/g, function () { return 'Hilkhot '; }],
     [/\bHi(?:lj|jl)ot\s+([A-ZÁÉÍÓÚ][^\d,;()]{1,40}?)(?=\s*,?\s*\d{1,2}:\d)/g,
       function (m) { return 'Hilkhot ' + m[1].replace(/j/g, 'ch').replace(/J/g, 'Ch').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC'); }],
     // French Tanakh: "Dt 8, 10" · "Deutéronome 8, 10"
@@ -1394,6 +1455,37 @@
     }
     return true;
   }
+  /* Meldar's grammar explains an unlinked book in its own working notes ("Named at 6:48. We have not checked
+   * whether Sefaria holds Az Nidberu…"). A reader needs one plain sentence. Every book the grammar names but
+   * cannot link was checked against Sefaria on 16 Dec 2026 (titles, Hebrew names, the index): these are there,
+   * so their sentence says we can't point to the place yet; every other one is not on Sefaria. */
+  var ON_SEFARIA = /^(?:Rif|Raavad|Meiri|Ritva|Rosh|Ran|Beit Yosef|Rema|Semag|Biur HaGra|Kesef Mishneh|Sheelat Yaavetz|Sh(?:e|')?['’]?elat Ya['’]?avetz|Radbaz|Bartenura|Eshel Avraham|Sha['’]arei Teshuva|Beit Shmuel|Mishneh Torah|Mishnah Berurah)$/;
+  var PLAIN_WHY = [
+    [/^Named\b.*this footnote does not give the division/, function (w) { return 'Sefaria has ' + w + ', but this citation does not say which part, so it is not linked.'; }],
+    [/Not in Sefaria’s catalogue|not in Sefaria’s catalogue|is not on Sefaria \(checked|not in Sefaria’s catalogue/i, absentWhy],
+    [/^Named\b.*We have not checked/, function (w) { return ON_SEFARIA.test(w) ? hasWhy(w) : absentWhy(w); }],
+    [/^Named\b/, hasWhy],
+    [/location with no book named|chapter but no book named/, function () { return 'This citation does not say which book of the Mishneh Torah, so it is not linked.'; }],
+    [/cannot map that book name/, function () { return 'This book name could not be matched to the Mishneh Torah on Sefaria, so it is not linked.'; }],
+    [/cannot map that parasha name/, function () { return 'This parasha could not be matched to the Ben Ish Ḥai on Sefaria, so it is not linked.'; }],
+    [/BOTH yearly cycles|runs by parasha within two yearly cycles/, function () { return 'The Ben Ish Ḥai has two yearly cycles, and this citation does not say which, so it is not linked.'; }],
+    [/^“ad loc\.”/, function () { return 'This “ibid.” has nothing before it to point to, so it is not linked.'; }],
+    [/Mapah/, function () { return 'Sefaria prints the Rema inside the Shulchan Arukh, and this citation does not give enough to find the place, so it is not linked.'; }],
+    [/Rabbeinu Yonah’s ethical work/, function () { return 'Sefaria has Sha’arei Teshuva only on part of the Shulchan Arukh, and Pearls cannot point to this place in it, so it is not linked.'; }],
+    [/^This is the Rosh on|“Rosh on Torah”/, function () { return 'Sefaria has the Rosh, but Pearls cannot point to this place in it yet, so it is not linked.'; }],
+    [/five separate volumes/, function () { return 'Sefaria has the Radbaz’s responsa in five volumes, and this citation does not say which, so it is not linked.'; }],
+    [/parts IV–VII/, function () { return 'Sefaria has only parts IV–VII of the Rashba’s responsa, so this is not linked.'; }],
+    [/^A chapter-and-paragraph division of/, function () { return 'This is another work’s own numbering, not the Mishnah’s, so it is not linked.'; }],
+    [/the same absence as the rest of that corpus/, absentWhy]
+  ];
+  function absentWhy(w) { return (w || 'This book') + ' is not on Sefaria, so there is no text to show here.'; }
+  function hasWhy(w) { return 'Sefaria has ' + (w || 'this book') + ', but Pearls cannot point to this place in it yet, so it is not linked.'; }
+  function plainWhy(why, work) {
+    if (!why) return why;
+    for (var i = 0; i < PLAIN_WHY.length; i++) if (PLAIN_WHY[i][0].test(why)) return PLAIN_WHY[i][1](work);
+    return why;
+  }
+
   var OUT_WHY = 'Sefaria has no text at this number. It may be a misprint, or the numbering of another work, so it is not linked.';
   var SK_REF = /^(Mishnah Berurah|Beur Halakha|Magen Avraham|Kaf HaChaim|Turei Zahav on Shulchan Arukh, [A-Za-z' ]+|Siftei Kohen on Shulchan Arukh, [A-Za-z' ]+|Arukh HaShulchan, [A-Za-z' ]+|Shulchan Arukh HaRav, [A-Za-z' ]+|Shulchan Arukh, [A-Za-z' ]+) (\d+):(\d+)$/;
   // a citation by siman and se'if (not a verse, a mishna or a folio): its siman is m[1]
@@ -1812,7 +1904,7 @@
           res = {resolved: true, ref: res.ref.replace(/^Mishnah /, 'Jerusalem Talmud ')};
         out.push({start: c.at, end: end, text: text.slice(c.at, end),
           ref: res.resolved ? res.ref : '', resolved: !!res.resolved,
-          why: res.resolved ? '' : (res.why || (c.id < 0 ? 'This abbreviation names more than one work, so it is not linked.' : 'This reference could not be turned into a text address.')),
+          why: res.resolved ? '' : (plainWhy(res.why, w && w.t) || (c.id < 0 ? 'This abbreviation names more than one work, so it is not linked.' : 'This reference could not be turned into a text address.')),
           work: w ? w.t : (c.tract || c.lit), sec: res.sec || '', secBy: res.secBy || '',
           loc: c.loc || ''});
       });

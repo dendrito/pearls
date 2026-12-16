@@ -220,8 +220,33 @@ const WORKS = [
  ['(Tiferet Yisrael 40)', []],
  ['(Maharal, Tiferet Yisrael ch. 40)', ['Tiferet Yisrael 40']],
  ['(Mahari Bruna 5)', []],
+ // the name-blind audit of 16 Dec 2026: a Mishnah, Tosefta or Yerushalmi in any form, and the places no name rule caught
+ ['the Mishna (Eduyot 5:6)', ['Mishnah Eduyot 5:6']],
+ ['(Michna Edouyot 5:6)', ['Mishnah Eduyot 5:6']],
+ ['(Mishná Pe’a 1:1-2)', ['Mishnah Peah 1:1-2']],
+ ['(Mishna, Ohalot 2:3)', ['Mishnah Oholot 2:3']],
+ ['Rash and Ra’av commentaries on the Mishna Shabbat 2:1', ['Mishnah Shabbat 2:1']],
+ ['(במשנה עדויות ה, ו)', ['Mishnah Eduyot 5:6']],
+ ['(הכסף משנה ס"ת י, א)', []],
+ ['Talmud de Jerusalém (Shabat 1:4)', ['Jerusalem Talmud Shabbat 1:4']],
+ ['Jerusalem Talmud (Yerushalmi Berakhot 4:4)', ['Jerusalem Talmud Berakhot 4:4']],
+ ['(Tossefta Shabat 8:11)', ['Tosefta Shabbat 8:11']],
+ ['(MT, Laws of Ḥametz and Matza 1:4)', ['Mishneh Torah, Leavened and Unleavened Bread 1:4']],
+ ['(Rambám (Tefilá 7:9); Leyes del Sefer Torá 7:1)', ['Mishneh Torah, Prayer and the Priestly Blessing 7:9', 'Mishneh Torah, Tefillin, Mezuzah and the Torah Scroll 7:1']],
+ ['(see M.B. 489:5 and Sh.A., O.C. 489:7)', ['Mishnah Berurah 489:5', 'Shulchan Arukh, Orach Chayim 489:7']],
+ ['(sa oĥ 696:3; mb 551:6; bhl 551:2)', ['Shulchan Arukh, Orach Chayim 696:3', 'Mishnah Berurah 551:6', 'Beur Halakha 551:2']],
+ ['(הרמב"ם (מלכים ח, י); רמב"ם (מאכ"א ז, ה))', ['Mishneh Torah, Kings and Wars 8:10', 'Mishneh Torah, Forbidden Foods 7:5']],
+ ['הרמב"ם בהל\' עבדים ח, ט. ובהל\' ע"ז י, ד', ['Mishneh Torah, Slaves 8:9', 'Mishneh Torah, Foreign Worship and Customs of the Nations 10:4']],
+ ['(שו"ע הרב הל\' ת"ת א, ה)', []],
+ ['אבל בשו"ע (רא, ג) לא; ערוה"ש (טו, י); ובאו"ה קכח, לה', ['Shulchan Arukh, Orach Chayim 201:3', 'Arukh HaShulchan, Orach Chaim 15:10', 'Beur Halakha 128:35']],
+ ['(ברא"ר א, א; במדב"ר ח, ב)', ['Bereshit Rabbah 1:1', 'Bamidbar Rabbah 8:2']],
 ];
-const worksBad = WORKS.filter(([t, want]) => JSON.stringify(PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'}).filter(h => h.resolved).map(h => h.ref)) !== JSON.stringify(want));
+// a book Sefaria does not have is said so in one plain sentence, never in the grammar's working notes
+const WHY = [['(Az Nidberu 6:48)', 'Az Nidberu is not on Sefaria, so there is no text to show here.'],
+ ['(Igrot Moshe OḤ 1:168)', 'Igrot Moshe is not on Sefaria, so there is no text to show here.'],
+ ['(Rambam 4:11)', 'This citation does not say which book of the Mishneh Torah, so it is not linked.']];
+let worksBad = WORKS.filter(([t, want]) => JSON.stringify(PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'}).filter(h => h.resolved).map(h => h.ref)) !== JSON.stringify(want));
+WHY.forEach(([t, want]) => { const h = PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'})[0]; if (!h || h.why !== want) worksBad.push([t + ' (why: ' + (h && h.why) + ')', []]); });
 const okWorks = worksBad.length === 0;
 if (!okWorks) r.failures.push({works: worksBad.map(([t]) => t + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'}).map(h => h.ref)))});
 const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + XREF.length - xrBad.length, total = r.pass + r.fail + 4 + XREF.length;

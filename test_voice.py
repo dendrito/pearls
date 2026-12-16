@@ -245,6 +245,13 @@ with sync_playwright() as p:
             E("PEARLS.state.prefs.voiceEngine = 'device'; localStorage.setItem('pearls.voiceTip', JSON.stringify({ never: true }))"); E("PEARLS.audio.pause()"); E("PEARLS.audio.play()"); pg.wait_for_timeout(300)
             chose = E("(document.querySelector('.mini .aipill') || {}).className || ''")
             check("the caption's x hides it for a month while the pill stays marked; a reader who once picked the device voice still sees the mark", not gone[0] and "vtcue" in gone[1] and "vtcue" in chose, (gone, chose))
+            pg.reload(); pg.wait_for_timeout(800)
+            paused = E("[PEARLS.audio.paused, (document.querySelector('.mini .aipill') || {}).className || '', !!document.querySelector('.mini .vtline')]")
+            check("after a reload the paused player still marks the voice pill", paused[0] and "vtcue" in paused[1], paused)
+            E("localStorage.removeItem('pearls.voiceCap'); delete PEARLS.state.prefs.voiceEngine; window.__have = ['natural']; window.__fail = true"); E(STUB)
+            pg.click(".mini .mplay"); pg.wait_for_timeout(2000)
+            fl = E("[PEARLS.engineChoice(), document.querySelector('.mini .aipill') && document.querySelector('.mini .aipill').textContent, PEARLS.audio.paused, (document.querySelector('.mini .aipill') || {}).className || '', (document.querySelector('.mini .vtline') || {}).innerText || '']")
+            check("Natural on the device but failing: the device voice reads, the pill is marked and the caption offers to try Natural again", fl[0] == "natural" and "vtcue" in fl[3] and "didn't start" in fl[4], fl)
         else:
             check("under reduced motion the pill is marked but nothing moves", cue and "vtcue" in cue[0] and "pulse" not in cue[0] and cue[1] == "none", cue)
         cv.close()
