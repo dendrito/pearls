@@ -5531,10 +5531,9 @@ function renderMini() {
   document.body.classList.add("has-mini"); document.body.classList.toggle("mini-full", full);
   requestAnimationFrame(() => document.body.style.setProperty("--mini-h", mini.offsetHeight + "px"));
   mini.classList.toggle("compact", !full); mini.classList.add("tint"); mini.setAttribute("style", coverStyle(t.vol));
-  const both = hasHe(t) && (hasEn(t) || (enText(t) && aiVoiceOn()));
   mini.innerHTML = `<div class="mgrip" role="slider" tabindex="0" aria-valuetext="Arrow keys move the player" aria-label="Drag to move the player. Double-tap to put it back." title="Drag to move the player"><i></i></div><div class="mrow">${art(t)}<button class="txtbtn" data-act="np" aria-label="Open player"><div class="t">${esc(R(t.title))}</div><div class="m">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${nSections(t)}</div></button>
       <span class="mwide">${mTools(t)}</span>
-      <button class="langpill ${both ? "" : "fixed"}" ${both ? 'data-act="audiolang"' : "disabled"} aria-label="Language: reading and listening">${P.lang === "he" ? "עב" : "EN"}</button>${P.lang === "tts" ? aiPillHTML() : ""}${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}
+      <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="Language: ${esc(langPillName())}. Change"><b>${esc(langShort())}</b></button>${P.lang === "tts" ? aiPillHTML() : ""}${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}
       <button class="iconbtn mplay" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}</button>
       <button class="iconbtn mexp" data-act="miniexp" aria-label="${full ? "Fewer controls" : "More controls"}" aria-expanded="${full}">${full ? I.down : I.up}</button>
       <button class="iconbtn mclose" data-act="closeplayer" aria-label="Close player">${I.x}</button></div>
@@ -6062,9 +6061,6 @@ document.addEventListener("click", e => {
       <p class="foot" style="margin:0">${NATIVE ? `Smart downloads follow this order, so what plays next is already on the ${DEVICE}.` : ""}</p>`, (s2, close) => {
         s2.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { setPlayMode(b.dataset.m); renderMini(); close(); toast(PLAY_MODES.find(x => x[0] === b.dataset.m)[1]); }); }); break;
     case "unlist": if (b.dataset.list === "liked") like(id); else { state.lists[b.dataset.list] = state.lists[b.dataset.list].filter(x => x.id !== id); save.lists(); } render(); break;
-    case "audiolang": { const t = cur() || BYID[id], xls = Object.keys(XL.langs), p = langPref();   // English → Hebrew → Español… → English
-      setLang(isXl(p) ? (xls[xls.indexOf(p) + 1] || "en") : t && listenLang(t) === "he" ? (xls[0] || "en") : "he");
-      toast(isXl(langPref()) ? `${XL.langs[langPref()].name}: reading Har Bracha's translation or an AI one where there is one; listening ${t ? listenName(t) : "English"}` : langPref() === "he" ? "Hebrew: reading and listening" : t && listenLang(t) === "tts" ? "English: the AI voice reads it" : "English: reading and listening"); break; }
     case "dl": { const t = BYID[id], st = dlState(t);
       if (st.s === "none") { if (!DL.ok) { toast("Storage isn't available for downloads"); break; }
         downloadTrack(t); toast(DL.prefs.wifiOnly && !online() ? "Will download when you're back online" : `Downloading in ${dlLang(t) === "en" ? "English" : "Hebrew"} · about ${fmtMB(dlBytes(t, dlLang(t)))}`); }
