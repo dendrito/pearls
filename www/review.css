@@ -8,3 +8,5 @@ html[data-edition="review"] .top [data-act="spelling"],
 html[data-edition="review"] .top #langBtn { display: none !important; }
 html[data-edition="review"] body { padding-bottom: 24px; }
 html[data-edition="review"] .rv-intro { margin-bottom: 14px; }
+/* the release candidate: the whole app, with a one-line banner saying what it is */
+.rc-bar { background: #58A8E6; color: #0B1018; font: 600 13px/1.35 system-ui, sans-serif; padding: 6px 12px; text-align: center; }
