@@ -809,6 +809,13 @@ for (const [v, n, note] of [["en_US-ryan-medium", "Ryan", "US"], ["en_US-hfc_mal
   ["en_US-hfc_female-medium", "Hi-Fi Female", "US"], ["en_GB-northern_english_male-medium", "Northern English Male", "UK"]])
   PIPER_VOICES[v] = { name: n, note: `${note} · no longer offered`, mb: 63, old: true };
 PIPER_VOICES[PIPER_OLD] = { name: "Lessac", note: "US · the earlier default", mb: 63, old: true };
+/* being tried on #saytry (16 Dec 2026): free voices from the model cards (rhasspy/piper-samples), heard there before any of
+   them is offered in Settings. Joe CC0 (Open Home Foundation's newer training; its card asks for Piper 1.5, so it may not
+   load here), Bryce public domain (his own voice, about 750 lines), Sam Apache 2.0 (Accenture's non-binary voice), Kristin
+   public domain (LibriVox). Downloaded, they show in Settings so they can be removed. */
+for (const [v, n, note] of [["en_US-joe-medium", "Joe", "US · newer training, CC0"], ["en_US-bryce-medium", "Bryce", "US · public domain"],
+  ["en_US-sam-medium", "Sam", "US · a non-binary voice, Apache 2.0"], ["en_US-kristin-medium", "Kristin", "US · a LibriVox reader, public domain"]])
+  PIPER_VOICES[v] = { name: n, note: `${note} · being tried`, mb: 63, old: true, trial: true };
 for (const [v, n] of [["en_US-ryan-high", "Ryan"], ["en_US-ljspeech-high", "LJSpeech"], ["en_GB-cori-high", "Cori"]])
   PIPER_VOICES[v] = { name: `${n}, high quality`, note: "too slow to keep up on most devices", mb: v.includes("ryan") ? 121 : 114, old: true };
 /* which voices are on this device: kept between launches (so Read aloud knows before anything answers) and checked again
@@ -2749,26 +2756,43 @@ const SAYTRY = [
   ["beh-rah-hah-", "long ah, cut short"],
   ["beh-rah-ha'", "ah with a catch at the end"],
 ];
+let trySpeaker = "";   // the speaker picked on #saytry (any Light voice on this device), else the reader's own
+const sayVoice = () => trySpeaker && piperHas(trySpeaker) ? trySpeaker : piperChoice();
 function sayTry(text) {
   const my = ++trialTurn;
   if (audio.speaking && !audio.paused) audio.pause();
   trialEl.src = SILENT; trialEl.play().catch(() => {});
   if (!(NE.loaded && NE.kind === "piper")) toast("Loading the light voice…");
-  NE.say("piper", text, piperChoice(), state.speed || 1, () => my === trialTurn).then(a => {
+  NE.say("piper", text, sayVoice(), state.speed || 1, () => my === trialTurn).then(a => {
     if (my === trialTurn) trialPlay(a.blob).catch(e => toast(`Couldn't play it: ${e.message}`));
   }).catch(e => { if (my === trialTurn && e.message !== "cancelled") toast(`Couldn't make it: ${e.message}`); });
 }
 function vSayTry() {
   setTop("Hear a word"); setTab("");
+  const cur = sayVoice(), offered = Object.keys(PIPER_VOICES).filter(v => !PIPER_VOICES[v].old || PIPER_VOICES[v].trial || piperHas(v));
+  const speaker = v => { const x = PIPER_VOICES[v], have = piperHas(v), dl = DLP["p:" + v];
+    return have ? `<button class="btn ${v === cur ? "" : "line"}" data-sayvoice="${v}" aria-pressed="${v === cur}">${esc(x.name)}</button>`
+      : `<button class="btn line" data-saydl="${v}"${dl ? " disabled" : ""}>${dl ? `${esc(x.name)}: downloading ${Math.round(100 * dl.loaded / (dl.total || 1))}%` : `Download ${esc(x.name)} (${x.mb} MB)`}</button>`; };
   view.innerHTML = `<div class="view credits">
     <div><div class="eyebrow">Light voice</div><h1 class="hello">Which <em>ending</em> sounds right?</h1>
-      <p class="sub">Each button has the light voice (${esc(piperChoice())}) say one spelling, exactly as written. Tell me the number you like best.</p></div>
+      <p class="sub">Pick a speaker, then each button has that voice say one spelling, exactly as written. Tell me the speaker and the number you like best.</p></div>
+    <section><h2>Speaker</h2><div class="panel" style="display:flex;flex-wrap:wrap;gap:8px">${offered.map(speaker).join("")}</div>
+      <p class="note">Now speaking: ${esc(PIPER_VOICES[cur].name)} (${esc(PIPER_VOICES[cur].note)}). Each new speaker is a download of its own; remove it later in Settings → Listening → Voice.</p></section>
     <section><div class="list">${SAYTRY.map(([t, why], i) => `<div class="panel"><button class="btn line" data-saytry="${i}">▶ ${i + 1}. ${esc(t.trim())}</button> <span class="note">${esc(why)}</span></div>`).join("")}
-      <div class="panel"><input id="saytxt" value="Say the beh-rah-hah before eating." style="width:100%" aria-label="Your own spelling"> <button class="btn line" data-saytry="own">▶ Say my spelling</button></div>
+      <div class="panel"><input id="saytxt" value="${esc(view.querySelector?.("#saytxt")?.value || "Say the beh-rah-hah before eating.")}" style="width:100%" aria-label="Your own spelling"> <button class="btn line" data-saytry="own">▶ Say my spelling</button></div>
     </div></section></div>`;
   view.querySelectorAll("[data-saytry]").forEach(b => b.onclick = () => {
     const k = b.dataset.saytry;
     sayTry(k === "own" ? view.querySelector("#saytxt").value : `Say the ${SAYTRY[+k][0]} before eating.`);
+  });
+  view.querySelectorAll("[data-sayvoice]").forEach(b => b.onclick = () => { trySpeaker = b.dataset.sayvoice; vSayTry(); });
+  view.querySelectorAll("[data-saydl]").forEach(b => b.onclick = async () => {
+    const v = b.dataset.saydl, again = () => { if (location.hash === "#saytry") vSayTry(); };
+    const tick = setInterval(again, 1000); again();
+    const keep = state.prefs.piperVoice;   // trying a speaker here doesn't change the reading voice
+    try { await downloadOne("p", v); } finally { clearInterval(tick); }
+    if (keep && keep !== v) { state.prefs.piperVoice = keep; save.prefs(); }
+    if (piperHas(v)) trySpeaker = v; again();
   });
 }
 function vMissing() {
