@@ -2739,6 +2739,38 @@ function vLicences() {
 }
 /* Books not on Sefaria (#missing): the works Peninei Halakha cites that Sefaria does not hold, so their citations
    are named but not linked. The list is made by tools/make_missing_books.js (www/cite-missing.js). */
+/* #saytry: a hidden page (no link to it) for hearing how Light (Piper) says a respelling, exactly as typed, with no
+   lexicon in between. Curió picks the ending of words like berakha by ear here (16 Dec 2026). */
+const SAYTRY = [
+  ["beh-rah-hah", "long ah (said as \"har\" before)"],
+  ["beh-rah-huh", "short uh (now: closed and dull)"],
+  ["beh-rah-[[h'a]]", "a written as a sound, not a spelling (open a, if the voice takes it)"],
+  ["beh-rah-hah, ", "long ah with a pause after it"],
+  ["beh-rah-hah-", "long ah, cut short"],
+  ["beh-rah-ha'", "ah with a catch at the end"],
+];
+function sayTry(text) {
+  const my = ++trialTurn;
+  if (audio.speaking && !audio.paused) audio.pause();
+  trialEl.src = SILENT; trialEl.play().catch(() => {});
+  if (!(NE.loaded && NE.kind === "piper")) toast("Loading the light voice…");
+  NE.say("piper", text, piperChoice(), state.speed || 1, () => my === trialTurn).then(a => {
+    if (my === trialTurn) trialPlay(a.blob).catch(e => toast(`Couldn't play it: ${e.message}`));
+  }).catch(e => { if (my === trialTurn && e.message !== "cancelled") toast(`Couldn't make it: ${e.message}`); });
+}
+function vSayTry() {
+  setTop("Hear a word"); setTab("");
+  view.innerHTML = `<div class="view credits">
+    <div><div class="eyebrow">Light voice</div><h1 class="hello">Which <em>ending</em> sounds right?</h1>
+      <p class="sub">Each button has the light voice (${esc(piperChoice())}) say one spelling, exactly as written. Tell me the number you like best.</p></div>
+    <section><div class="list">${SAYTRY.map(([t, why], i) => `<div class="panel"><button class="btn line" data-saytry="${i}">▶ ${i + 1}. ${esc(t.trim())}</button> <span class="note">${esc(why)}</span></div>`).join("")}
+      <div class="panel"><input id="saytxt" value="Say the beh-rah-hah before eating." style="width:100%" aria-label="Your own spelling"> <button class="btn line" data-saytry="own">▶ Say my spelling</button></div>
+    </div></section></div>`;
+  view.querySelectorAll("[data-saytry]").forEach(b => b.onclick = () => {
+    const k = b.dataset.saytry;
+    sayTry(k === "own" ? view.querySelector("#saytxt").value : `Say the ${SAYTRY[+k][0]} before eating.`);
+  });
+}
 function vMissing() {
   setTop("Books not on Sefaria"); setTab("");
   const M = window.PEARLS_MISSING || {books: []}, books = M.books;
@@ -5388,6 +5420,7 @@ function render() {
   else if (h === "updates") vUpdates();
   else if (h === "spelling" && HB.spelling) vSpelling();
   else if (h === "missing") vMissing();
+  else if (h === "saytry") vSayTry();
   else if (h === "calendar") vCalendar();
   else if (h === "daily") vDaily();
   else if (h === "read") vRead();
