@@ -10,7 +10,7 @@
 
    english(text), for the voices that only speak English (Light, and the device's own voices such as Daniel): they read
    "berakha" as "buh-RACK-uh". Each Hebrew word with kh is written out the way an English reader says Hebrew:
-   be-ra-kha -> "beh-rah-hah", syllable by syllable, every vowel at its Hebrew value, the kh as an h (the nearest sound
+   be-ra-kha -> "beh-rah-huh", syllable by syllable, every vowel at its Hebrew value, the kh as an h (the nearest sound
    these voices have; they cannot say kh). Words without kh are left to the voice. */
 (function () {
   const CH = new Set(window.PEARLS_SAY_CH || []);
@@ -57,7 +57,10 @@
     }
     if (cur) syl.push(cur + pend.join("")); else if (pend.length) syl.push(pend.join(""));
     /* a closed syllable keeps a short e (desh, mets), and a final kh is the h that ends it (Peh-sah, Ah-rooh) */
-    return syl.map(s => s.replace(/eh(?=[^aeiouh-])/, "e").replace(/hh$/, "h").replace(/^h$/, "")).filter(Boolean).join("-");
+    const out = syl.map(s => s.replace(/eh(?=[^aeiouh-])/, "e").replace(/hh$/, "h").replace(/^h$/, "")).filter(Boolean).join("-");
+    /* a word-final "ah" (be-ra-kha, Pesaḥ): the English voices say a closing ɑː as "ar" (Curió, 16 Dec: beh-rah-har), so
+       it ends on the short "uh" instead; "tsuh" would be read "tsoo", so its t closes the syllable before (bayt-suh) */
+    return out.replace(/ah$/, "uh").replace(/-tsuh$/, "t-suh");
   }
   const HEB = /[A-Za-z'’]*[Kk]h[A-Za-z'’]*(?:-[A-Za-z'’]+)*|[A-Za-z]+(?:-[A-Za-z'’]+)*-[A-Za-z'’]*[Kk]h[A-Za-z'’]*/g;
   function english(text) {
