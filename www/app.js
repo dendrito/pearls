@@ -793,16 +793,23 @@ const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_D
    stays listed, marked, until it is removed. Licences, from each MODEL_CARD:
    Ryan CC BY-NC-SA 4.0 (RyanSpeech), Northern English Male CC BY-SA 4.0 (OpenSLR 83), Hi-Fi Male and Female CC BY-NC-SA 4.0
    (NICT's Hi-Fi-CAPTAIN corpus), LJSpeech, Cori, Norman and John public domain (Norman and John: LibriVox audiobooks).
+   Added 16 Dec 2026 (Curió): Joe CC0 (its card asks for Piper 1.5), Bryce and Kristin public domain, Reza Ibrahim CC0
+   (English Qur'an recordings plus Persian), Sam Apache 2.0.
    Left out: Lessac (its recordings are licensed for research only) and Alan (all rights reserved). Male first; Ryan is the
    default. Medium quality: Piper runs here on one processor core (ONNX Runtime Web without threads), where an iPad made
    the "high" voices at 0.7× real time (Ryan high: 17.8 s of speech in 24.5 s), so reading stalled; the medium ones keep
    up about five times over. Voices already downloaded under an earlier list (Lessac medium, the high ones) stay listed,
    marked, and keep working until they are removed. */
-const PIPER_VOICES = {
+const PIPER_VOICES = {   // male first (Curió: default voices are male)
   "en_US-norman-medium": { name: "Norman", note: "US · an audiobook reader", mb: 63 },
   "en_US-john-medium": { name: "John", note: "US · an audiobook reader", mb: 63 },
+  "en_US-joe-medium": { name: "Joe", note: "US · newer training", mb: 63 },
+  "en_US-bryce-medium": { name: "Bryce", note: "US · one man's own recordings", mb: 63 },
+  "en_US-reza_ibrahim-medium": { name: "Reza Ibrahim", note: "US · also trained on Persian", mb: 63 },
+  "en_US-sam-medium": { name: "Sam", note: "US · a non-binary voice", mb: 63 },
   "en_US-ljspeech-medium": { name: "LJSpeech", note: "US · an audiobook reader", mb: 64 },
   "en_GB-cori-medium": { name: "Cori", note: "UK · an audiobook reader", mb: 64 },
+  "en_US-kristin-medium": { name: "Kristin", note: "US · an audiobook reader", mb: 63 },
 };
 const PIPER_OLD = "en_US-lessac-medium", PIPER_DEFAULT = "en_US-norman-medium";
 for (const [v, n, note] of [["en_US-ryan-medium", "Ryan", "US"], ["en_US-hfc_male-medium", "Hi-Fi Male", "US"],
@@ -2677,7 +2684,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, LJSpeech and Cori, all public domain (LibriVox and LJ Speech recordings). Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, Kristin, LJSpeech, Cori and Bryce, public domain (LibriVox, LJ Speech and their own recordings); Joe and Reza Ibrahim, CC0; Sam, Apache 2.0. Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
@@ -2749,26 +2756,43 @@ const SAYTRY = [
   ["beh-rah-hah-", "long ah, cut short"],
   ["beh-rah-ha'", "ah with a catch at the end"],
 ];
+let trySpeaker = "";   // the speaker picked on #saytry (any Light voice on this device), else the reader's own
+const sayVoice = () => trySpeaker && piperHas(trySpeaker) ? trySpeaker : piperChoice();
 function sayTry(text) {
   const my = ++trialTurn;
   if (audio.speaking && !audio.paused) audio.pause();
   trialEl.src = SILENT; trialEl.play().catch(() => {});
   if (!(NE.loaded && NE.kind === "piper")) toast("Loading the light voice…");
-  NE.say("piper", text, piperChoice(), state.speed || 1, () => my === trialTurn).then(a => {
+  NE.say("piper", text, sayVoice(), state.speed || 1, () => my === trialTurn).then(a => {
     if (my === trialTurn) trialPlay(a.blob).catch(e => toast(`Couldn't play it: ${e.message}`));
   }).catch(e => { if (my === trialTurn && e.message !== "cancelled") toast(`Couldn't make it: ${e.message}`); });
 }
 function vSayTry() {
   setTop("Hear a word"); setTab("");
+  const cur = sayVoice(), offered = Object.keys(PIPER_VOICES).filter(v => !PIPER_VOICES[v].old || piperHas(v));
+  const speaker = v => { const x = PIPER_VOICES[v], have = piperHas(v), dl = DLP["p:" + v];
+    return have ? `<button class="btn ${v === cur ? "" : "line"}" data-sayvoice="${v}" aria-pressed="${v === cur}">${esc(x.name)}</button>`
+      : `<button class="btn line" data-saydl="${v}"${dl ? " disabled" : ""}>${dl ? `${esc(x.name)}: downloading ${Math.round(100 * dl.loaded / (dl.total || 1))}%` : `Download ${esc(x.name)} (${x.mb} MB)`}</button>`; };
   view.innerHTML = `<div class="view credits">
     <div><div class="eyebrow">Light voice</div><h1 class="hello">Which <em>ending</em> sounds right?</h1>
-      <p class="sub">Each button has the light voice (${esc(piperChoice())}) say one spelling, exactly as written. Tell me the number you like best.</p></div>
+      <p class="sub">Pick a speaker, then each button has that voice say one spelling, exactly as written. Tell me the speaker and the number you like best.</p></div>
+    <section><h2>Speaker</h2><div class="panel" style="display:flex;flex-wrap:wrap;gap:8px">${offered.map(speaker).join("")}</div>
+      <p class="note">Now speaking: ${esc(PIPER_VOICES[cur].name)} (${esc(PIPER_VOICES[cur].note)}). Each new speaker is a download of its own; remove it later in Settings → Listening → Voice.</p></section>
     <section><div class="list">${SAYTRY.map(([t, why], i) => `<div class="panel"><button class="btn line" data-saytry="${i}">▶ ${i + 1}. ${esc(t.trim())}</button> <span class="note">${esc(why)}</span></div>`).join("")}
-      <div class="panel"><input id="saytxt" value="Say the beh-rah-hah before eating." style="width:100%" aria-label="Your own spelling"> <button class="btn line" data-saytry="own">▶ Say my spelling</button></div>
+      <div class="panel"><input id="saytxt" value="${esc(view.querySelector?.("#saytxt")?.value || "Say the beh-rah-hah before eating.")}" style="width:100%" aria-label="Your own spelling"> <button class="btn line" data-saytry="own">▶ Say my spelling</button></div>
     </div></section></div>`;
   view.querySelectorAll("[data-saytry]").forEach(b => b.onclick = () => {
     const k = b.dataset.saytry;
     sayTry(k === "own" ? view.querySelector("#saytxt").value : `Say the ${SAYTRY[+k][0]} before eating.`);
+  });
+  view.querySelectorAll("[data-sayvoice]").forEach(b => b.onclick = () => { trySpeaker = b.dataset.sayvoice; vSayTry(); });
+  view.querySelectorAll("[data-saydl]").forEach(b => b.onclick = async () => {
+    const v = b.dataset.saydl, again = () => { if (location.hash === "#saytry") vSayTry(); };
+    const tick = setInterval(again, 1000); again();
+    const keep = state.prefs.piperVoice;   // trying a speaker here doesn't change the reading voice
+    try { await downloadOne("p", v); } finally { clearInterval(tick); }
+    if (keep && keep !== v) { state.prefs.piperVoice = keep; save.prefs(); }
+    if (piperHas(v)) trySpeaker = v; again();
   });
 }
 function vMissing() {
