@@ -73,7 +73,7 @@
   var SAH_RE = /Shul(?:ch|ḥ|h)an [ʿ’']?Ar[uo](?:kh|ch|ḥ) Ha-?Rav\s+(\d{1,3}):(\d{1,3})(?:\s*[-\u2013]\s*(\d{1,3}))?/g;
 
   // PH citing itself: "Peninei Halakha: Shabbat 21:8" / "Peninei Halakhah, Shabbat 21:8"
-  var PH_SELF = /Peninei Hala(?:kh|ch)a?h?(?:\s*[:,]|\s+on)?\s*([A-Z][A-Za-z’'\- ]{2,30}?),?\s+(\d{1,2}):(\d{1,3})/g;
+  var PH_SELF = /Peninei Hala(?:kh|ch|j)[aá]?h?(?:\s*[:,]|\s+on)?\s*([A-Z][A-Za-zÀ-ÿḥĥ’'\- ]{2,30}?),?\s+(\d{1,2}):(\d{1,3})(?:(?:[-–]\d{1,3})?,?\s+(?:n\.|notes?|nota)\s*(\d{1,3})\b)?/g;
 
   // What the reader sees says "Peninei Halakha"; the ref itself keeps Sefaria's "Peninei Halakhah" for lookups.
   function shown(s) { return String(s || '').replace(/\bPeninei\s+Hala(?:kh|ch|k)(?:a|ah)\b/gi, 'Peninei Halakha'); }
@@ -595,19 +595,25 @@
   var HP = '(' + HN_SRC + ')(?![א-ת])';                         // one Hebrew numeral
   var HPAIR = HP + '\\s*,\\s*' + HP;
   var SIM = '(?:סי(?:מן|[\'׳])\\s*|ס["״]\\s*)?';
+  // the length of a range end the pattern read ("ז - ראה", "ז-ב") when it is not a later verse
+  function rangeCut(m) { return m[0].length - m[0].replace(/\s*[-–]\s*[^\s\-–]+$/, '').length; }
   var HE_WORKS = [
     // Tanakh: "דברים יא, יב", "שמואל א ב, ג"
-    [new RegExp('(?:^|[^א-ת"״\'׳])[ובל]{0,2}(' + TANAKH_HE.map(function (r) { return r[0]; }).sort(function (a, b) { return b.length - a.length; }).join('|') + ')\\s+' + HPAIR, 'g'),
+    [new RegExp('(?:^|[^א-ת"״\'׳])[ובל]{0,2}(' + TANAKH_HE.map(function (r) { return r[0]; }).sort(function (a, b) { return b.length - a.length; }).join('|') + ')\\s+' + HPAIR + '(?:\\s*[-–]\\s*' + HP + ')?', 'g'),
       function (m) {
-        var b = TNK_HE[m[1]], c = num(m[2]), v = num(m[3]);
+        var b = TNK_HE[m[1]], c = num(m[2]), v = num(m[3]), to = m[4] ? num(m[4]) : 0;
         if (!b || !c || !v || c > b[2] || v > 176) return null;
-        return linked(b[1] + ' ' + c + ':' + v, b[1]);
+        var r = linked(b[1] + ' ' + c + ':' + v + (to > v && to <= 176 ? '-' + to : ''), b[1]);
+        if (m[4] && !(to > v && to <= 176)) r.cut = rangeCut(m);
+        return r;
       }],
-    [new RegExp('(?:^|[^א-ת"״\'׳])[ובל]{0,2}(שמואל|מלכים|דברי הימים)\\s+([אב])[\'׳]?\\s+' + HPAIR, 'g'),
+    [new RegExp('(?:^|[^א-ת"״\'׳])[ובל]{0,2}(שמואל|מלכים|דברי הימים)\\s+([אב])[\'׳]?\\s+' + HPAIR + '(?:\\s*[-–]\\s*' + HP + ')?', 'g'),
       function (m) {
-        var b = TNK_HE_P[m[1]], part = m[2] === 'א' ? 0 : 1, c = num(m[3]), v = num(m[4]);
+        var b = TNK_HE_P[m[1]], part = m[2] === 'א' ? 0 : 1, c = num(m[3]), v = num(m[4]), to = m[5] ? num(m[5]) : 0;
         if (!b || !c || !v || c > b[2][part] || v > 176) return null;
-        return linked((part ? 'II ' : 'I ') + b[1] + ' ' + c + ':' + v, b[1]);
+        var r = linked((part ? 'II ' : 'I ') + b[1] + ' ' + c + ':' + v + (to > v && to <= 176 ? '-' + to : ''), b[1]);
+        if (m[5] && !(to > v && to <= 176)) r.cut = rangeCut(m);
+        return r;
       }],
     // Mishnah when the footnote says so: "משנה שביעית ב, י"
     // also "במשנה (עדויות ה, ו)", "משנה מקוואות ח, ה" (spelt with two vavs), "משנה ע"ז יג, ב" (a folio: the Bavli page)
@@ -910,7 +916,12 @@
     // Hebrew names as the English and French text spell them: "Ha-am Ve-ha'aretz", "Shevi'it Ve-yovel", "Chabbat"
     ["Ha-am Ve-ha'aretz", 'The Nation and the Land'], ["Ha'am Veha'aretz", 'The Nation and the Land'], ['HaAm VeHaAretz', 'The Nation and the Land'],
     ["Shevi'it Ve-yovel", 'Shemitah and Yovel'], ["Chevi'it veYovel", 'Shemitah and Yovel'], ['Sheviit veYovel', 'Shemitah and Yovel'],
-    ['Chabbat', 'Shabbat']].forEach(function (r) { PH_VOL_EN[foldMT(r[0])] = r[1]; });
+    ['Chabbat', 'Shabbat'],
+    // Spanish and Portuguese spellings ("Peninei Halajá Tefilá 12:6", "Berajot", "Pésaj")
+    ['Tefila', 'Prayer'], ['Berajot', 'Berakhot'], ['Pesaj', 'Pesach'], ['Sucot', 'Sukkot'], ['Iamim Noraim', 'Days of Awe'],
+    ['Emuna uMitzvoteiha', 'Emunah Umitzvoteha'], ['Emuna uMitsvoteha', 'Emunah Umitzvoteha'], ['Emuna uMitzvoteha', 'Emunah Umitzvoteha'],
+    ['Simchat HaBait UVirchato', "Simchat Habayit U'Virkhato"], ['Simjat HaBait UVirjato', "Simchat Habayit U'Virkhato"],
+    ['Taharat Hamishpaja', 'Family Purity'], ['Taharat Hamishpacha', 'Family Purity'], ['Tefilat Hanashim', "Women's Prayer"]].forEach(function (r) { PH_VOL_EN[foldMT(r[0])] = r[1]; });
   var PH_TITLES = {}; Object.keys(PH_VOL_HE).forEach(function (k) { PH_TITLES[PH_VOL_HE[k]] = 1; });
   // the numbered collections, matched apart because folding would make "I" and "II" one word
   var PH_PARTS = {'likutim': ['Likkutim I', 'Likkutim II'], 'likkutim': ['Likkutim I', 'Likkutim II'], 'likoutim': ['Likkutim I', 'Likkutim II'],
@@ -1234,11 +1245,13 @@
     [/\bIgrot Moshe\b[,\s]*(?:Ora[ḥc]h? [ḤC]h?ay?y?im|Yoreh De['’]?ah|Even Ha-?[Ee]zer|[ḤC]h?oshen Mishpat)[,\s]+part\s+\d,\s*\d{1,3}/g,
       function () { return Object.assign(named('Igrot Moshe ' + NO_SEF), {work: 'Igrot Moshe'}); }],
     // another volume of Peninei Halakha by chapter: "Peninei Halakha: Prayer ch. 11"
-    [/\bPeninei Hala(?:kh|ch)ah?(?:[:,]|\s+on)?\s*([A-Z][A-Za-zḥḤ’'\- ]{2,40}?),?\s+(?:ch(?:apter|\.)\s*)?(\d{1,2})\b(?![:\d])/g,
+    [/\bPeninei Hala(?:kh|ch|j)[aá]h?(?:[:,]|\s+on)?\s*([A-Z][A-Za-zÀ-ÿḥḤ’'\- ]{2,40}?),?\s+(?:ch(?:apter|\.)\s*)?(\d{1,2})\b(?![:\d])(?:,?\s+(?:n\.|notes?|nota)\s*(\d{1,3})\b)?/g,
       function (m) {
         var v = PH_VOL_EN[foldMT(m[1])], c = +m[2];
         if (!v || !c || c > 40) return null;
-        return {resolved: true, internal: true, ref: 'Peninei Halakhah, ' + v + ' ' + c + ':1', work: 'Peninei Halakha'};
+        var h = {resolved: true, internal: true, ref: 'Peninei Halakhah, ' + v + ' ' + c + ':1', work: 'Peninei Halakha'};
+        if (m[3]) h.note = +m[3];
+        return h;
       }],
     // divided by section of the Shulchan Arukh: the citation's own section, else the chapter's
     [new RegExp('\\bDarkhei Moshe\\b' + ENS + EN_SECRE + '(\\d{1,3})(?::(\\d{1,2}))?\\b', 'g'),
@@ -1434,7 +1447,8 @@
         var r = rule[1](m, ctx, page);
         if (!r) { if (re.lastIndex === m.index) re.lastIndex++; continue; }
         if (r.lead) s += r.lead;
-        delete r.lead;   // words read before the work's name are not part of the link
+        if (r.cut) e -= r.cut;   // a range end that was read but is not part of the place ("ז - ראה")
+        delete r.lead; delete r.cut;   // words read before the work's name are not part of the link
         var raw = text.slice(s, e).replace(/[\s,(]+$/, '');
         e = s + raw.length;
         // "Avkat Rokhel (siman 26)": a link that opened a bracket takes the closing one too
@@ -1984,10 +1998,10 @@
       out.push(h);
       masked = masked.slice(0, h.start) + new Array(h.end - h.start + 1).join('\u0000') + masked.slice(h.end);
     });
-    masked = masked.replace(PH_SELF, function (m, vol, ch, se, at) {
+    masked = masked.replace(PH_SELF, function (m, vol, ch, se, note, at) {
       var v = phVol(vol);
       out.push(v ? {start: at, end: at + m.length, text: m, internal: true, resolved: true,
-        ref: 'Peninei Halakhah, ' + v + ' ' + ch + ':' + se, work: 'Peninei Halakha'}
+        ref: 'Peninei Halakhah, ' + v + ' ' + ch + ':' + se, work: 'Peninei Halakha', note: note ? +note : undefined}
         : {start: at, end: at + m.length, text: m, resolved: false, ref: '', work: 'Peninei Halakha',
           why: 'This volume of Peninei Halakha is not in Pearls, and Sefaria does not carry it, so it is not linked.'});
       return new Array(m.length + 1).join('\u0000');
@@ -2105,7 +2119,7 @@
     // a Pearls page that the book does not have (chapter or section past its end) is left as text
     if (opts && opts.phHas) out = out.filter(function (h) {
       var p = h.internal && /^Peninei Halakhah, (.+) (\d+):(\d+)$/.exec(h.ref || '');
-      return !p || opts.phHas(p[1], +p[2], h.note ? 0 : +p[3]);
+      return !p || opts.phHas(p[1], +p[2], h.note ? 0 : +p[3], h.note || 0);
     });
     out.sort(function (a, b) { return a.start - b.start; });
     // a citation whose literal we could not place (end <= start) is dropped from the page only
