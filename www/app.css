@@ -1241,7 +1241,7 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .qadvice{margin:0 0 8px}
 .qspeaker{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 6px 32px}
 .qspeaker .btn{min-height:36px;padding:4px 14px}
-.qspeakers{margin:0 0 10px 32px;max-height:40vh;overflow:auto}
+.qspeakers{margin:0 0 10px 32px}   /* no box of its own to scroll: Lucy sat out of sight below Cori */
 .voicetip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:8px 0;border:1px solid var(--line,currentColor);border-radius:10px;font-size:13px;line-height:1.35}
 .voicetip .vt-t{flex:1 1 220px}.voicetip .vt-b{display:flex;gap:8px;align-items:center}
 .voicetip .btn{padding:6px 12px;min-height:0}
@@ -1261,3 +1261,4 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .toast .toastx{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:inherit;background:transparent;border:0;cursor:pointer}
 .toast .toastx:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 .dialog:focus{outline:none}
+.rmask .rmalso{display:block;margin-top:4px}

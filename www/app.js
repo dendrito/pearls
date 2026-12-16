@@ -3808,8 +3808,11 @@ let VSTAT = null;
 const DLP = {};   // "natural", "p:<piper voice>" or "k:<kokoro voice>" -> {loaded, total} while downloading
 let RMASK = "";   // the item whose Remove was tapped once: its row asks to confirm (no browser dialog)
 /* Remove in two taps: "Remove" then "Confirm · frees N MB" (or Cancel) */
+/* speakers that share one Piper download (Thomas, Emily, Charlotte, Lucy, Oliver): removing one removes them all, so
+   the confirm names the others; without that they seemed to vanish from the list for no reason */
+const rmAlso = id => id.startsWith("p:") && id.includes("#") ? piperSiblings(id.slice(2)).filter(w => w !== id.slice(2) && (!PIPER_VOICES[w].old || piperHas(w))).map(w => PIPER_VOICES[w].name) : [];
 const rmCtl = (id, attr, value, frees, label) => RMASK === id
-  ? `<span class="rmask"><button class="btn line" ${attr}="${value}" aria-label="Confirm removing ${esc(label)}">Confirm · frees ${frees}</button> <button class="linkbtn" data-rmcancel>Cancel</button></span>`
+  ? `<span class="rmask"><button class="btn line" ${attr}="${value}" aria-label="Confirm removing ${esc(label)}">Confirm · frees ${frees}</button> <button class="linkbtn" data-rmcancel>Cancel</button>${rmAlso(id).length ? `<span class="note rmalso">One download holds ${esc(label)}, ${esc(rmAlso(id).join(", "))}: all of them go.</span>` : ""}</span>`
   : `<button class="linkbtn" data-rmask="${id}" aria-label="Remove ${esc(label)}">Remove</button>`;
 const triBtn = (k, label) => `<button class="iconbtn" data-ktry="${k}" aria-label="Hear ${esc(label)}">${I.play}</button>`;
 const dlNote = id => DLP[id] ? `<span class="note">Downloading… ${mb(DLP[id].loaded)}${DLP[id].total ? ` of ${mb(DLP[id].total)}` : ""}</span>` : "";
