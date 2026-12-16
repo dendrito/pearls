@@ -4144,11 +4144,29 @@ function voiceTipHTML(cls) {
    good. Kind to every reader: it pulses 4 times and stops, not at all under reduced motion or the Calm skin, and not
    again this session once the dialog has been opened. */
 let VCUE_SEEN = false;
-const voiceCueOn = () => { const a = voiceTip(); return a && engineChoice() === "device" ? a : null; };
-const cuePulse = () => !VCUE_SEEN && !stillMotion() && !audio.paused;
-function voiceCueHTML() {
+/* The playbar's better-voice offer (Curió, 16 Dec 2026): whenever the device's own voice is reading and a better voice
+   suits this device, even if the reader once chose the device voice or dismissed the tip. The voice pill pulses on the
+   first play after each opening of Pearls, then stays outlined; never moves under stillMotion(). */
+const voiceCueOn = () => {
+  if (P.lang !== "tts" || !VX() || engineChoice() !== "device") return null;
+  const a = voiceAdvice(); if (a.rec === "device") return null;
+  if (AV.on()) { const v = AV.list.find(x => x.id === appleChoice()); if (v && (v.quality === "premium" || v.quality === "enhanced")) return null; }
+  return a;
+};
+const cuePulse = () => { const on = !VCUE_SEEN && !stillMotion() && !audio.paused; if (on) setTimeout(() => { VCUE_SEEN = true; }, 6500); return on; };
+/* the voice pill itself carries the offer (Curió: "insert pulse here"): outlined in gold, pulsing, and it opens the quick
+   Voice dialog with the better voice marked; shown in the compact player too while the offer stands */
+/* the caption under the player row that goes with the pulsing pill; its x hides the caption (not the pill's outline) for 30 days */
+const VCAP_KEY = "pearls.voiceCap";
+function voiceCapHTML() {
   const a = voiceCueOn(); if (!a) return "";
-  return `<span class="vtcue-w"><button class="vtcue ${cuePulse() ? "pulse" : ""}" data-act="voicecue" title="${esc(a.why)}"><span class="vtl">${a.rec === "natural" ? "Hear a more natural voice" : "Hear a smoother voice"}</span><span class="vts">Better voice</span></button><button class="iconbtn vtcue-x" data-act="vnevertip" aria-label="Don't show this again" title="Don't show this again">${I.x}</button></span>`;
+  try { const u = +JSON.parse(localStorage.getItem(VCAP_KEY) || "{}").until; if (u && Date.now() < u) return ""; } catch {}
+  const mb = a.rec === "natural" ? 370 : 63;
+  return `<div class="vtline"><button class="vtline-go" data-act="voicecue">${a.rec === "natural" ? "Install a more natural voice" : "Install a smoother voice"} for this ${esc(DEVICE)}<small> · free, about ${mb} MB, once</small></button><button class="iconbtn vtline-x" data-act="vcaphide" aria-label="Hide this note for a month" title="Hide this note for a month">${I.x}</button></div>`;
+}
+function aiPillHTML() {
+  const a = voiceCueOn(), lbl = `AI voice: ${currentVoiceLabel()}. ${a ? (a.rec === "natural" ? "A more natural voice suits this " + DEVICE + ". " : "A smoother voice suits this " + DEVICE + ". ") : ""}Tap to change`;
+  return `<button class="aipill${a ? " vtcue" + (cuePulse() ? " pulse" : "") : ""}" data-act="${a ? "voicecue" : "voice"}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${esc(shortVoiceLabel())}${a ? '<span class="vtdot" aria-hidden="true"></span>' : ""}</button>`;
 }
 async function voiceGet(rec) {   // switch to this engine, downloading it first if it isn't on the device
   if (engineHas(rec)) setEngine(rec);
@@ -5219,12 +5237,11 @@ function renderMini() {
   const both = hasHe(t) && (hasEn(t) || (enText(t) && aiVoiceOn()));
   mini.innerHTML = `<div class="mgrip" role="slider" tabindex="0" aria-valuetext="Arrow keys move the player" aria-label="Drag to move the player. Double-tap to put it back." title="Drag to move the player"><i></i></div><div class="mrow">${art(t)}<button class="txtbtn" data-act="np" aria-label="Open player"><div class="t">${esc(R(t.title))}</div><div class="m">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${nSections(t)}</div></button>
       <span class="mwide">${mTools(t)}</span>
-      <button class="langpill ${both ? "" : "fixed"}" ${both ? 'data-act="audiolang"' : "disabled"} aria-label="Language: reading and listening">${P.lang === "he" ? "עב" : "EN"}</button>${P.lang === "tts" ? `<button class="aipill" data-act="voice" title="AI voice: ${esc(currentVoiceLabel())}. Tap to change" aria-label="AI voice: ${esc(currentVoiceLabel())}. Tap to change">${esc(shortVoiceLabel())}</button>` : ""}
-      ${voiceCueHTML()}${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}
+      <button class="langpill ${both ? "" : "fixed"}" ${both ? 'data-act="audiolang"' : "disabled"} aria-label="Language: reading and listening">${P.lang === "he" ? "עב" : "EN"}</button>${P.lang === "tts" ? aiPillHTML() : ""}${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}
       <button class="iconbtn mplay" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}</button>
       <button class="iconbtn mexp" data-act="miniexp" aria-label="${full ? "Fewer controls" : "More controls"}" aria-expanded="${full}">${full ? I.down : I.up}</button>
       <button class="iconbtn mclose" data-act="closeplayer" aria-label="Close player">${I.x}</button></div>
-    <div class="mbar" aria-hidden="true"><i id="mBar"></i></div>
+    ${voiceCapHTML()}<div class="mbar" aria-hidden="true"><i id="mBar"></i></div>
     <div class="mtools">${mTools(t, true)}</div>
     <div class="mseek"><span id="mCur">0:00</span><input type="range" id="miniSeek" min="0" step="1" value="0" aria-label="Seek"><span id="mLeft">–</span></div>
     <div class="mctl">
@@ -5676,6 +5693,7 @@ document.addEventListener("click", e => {
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
     case "voice": quickVoice(); renderMini(); break;
     case "voicecue": quickVoice(true); renderMini(); break;
+    case "vcaphide": try { localStorage.setItem(VCAP_KEY, JSON.stringify({ until: Date.now() + 30 * 864e5 })); } catch {} renderMini(); break;
     case "xlvoices": state.prefs.setTab = "lang"; save.prefs(); settingsDialog(); break;
     case "vtrytip": voiceTipTry(); break;
     case "vlatertip": vtipSet({ until: Date.now() + 7 * 864e5 }); renderMini(); if (npEl) syncNP(true); break;
