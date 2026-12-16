@@ -1,0 +1,64 @@
+# Twice a week, ask Sefaria what it has added and whether any of it lets Pearls link a book it could not link before.
+# A plain script (tools/sefaria_watch.mjs): no AI, no paid service. It changes nothing in the repository.
+# - The full report (new books, missing books Sefaria now has, linked books that gained text) is on the run's summary page.
+# - When a book on Pearls' missing list matches a Sefaria title, or a linked book gained text, it opens an issue
+#   "Sefaria watch: something to look at" (or comments on the open one), once per new finding.
+# The last run's title list is kept in the Actions cache, so "new books" means new since the last run.
+# Run it by hand: Actions -> Sefaria watch -> Run workflow.
+name: Sefaria watch
+on:
+  schedule:
+    - cron: "23 6 * * 1,4"   # Monday and Thursday, 06:23 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: sefaria-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Last run's list
+        uses: actions/cache/restore@v4
+        with:
+          path: .sefaria-watch
+          key: sefaria-watch-${{ github.run_id }}
+          restore-keys: sefaria-watch-
+      - name: Ask Sefaria
+        run: |
+          node tools/sefaria_watch.mjs --snapshot .sefaria-watch/titles.json --out build
+          cat build/sefaria-watch.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Issue when there is something to look at
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+          r = json.load(open("build/sefaria-watch.json"))
+          if not r["act"]: raise SystemExit(0)
+          # report a finding once: skip when it is the same as last time
+          fp = hashlib.sha256(json.dumps([[f["name"], f["titles"]] for f in r["found"]] + [[g["title"], g["chapters"]] for g in r["grew"]]).encode()).hexdigest()
+          last = ".sefaria-watch/reported"
+          if os.path.exists(last) and open(last).read() == fp: raise SystemExit(0)
+          open(last, "w").write(fp)
+          repo, title = os.environ["GITHUB_REPOSITORY"], "Sefaria watch: something to look at"
+          body = open("build/sefaria-watch.md").read()
+          found = subprocess.run(["gh", "issue", "list", "--repo", repo, "--state", "open", "--search", f'in:title "{title}"',
+                                  "--json", "number"], capture_output=True, text=True, check=True).stdout
+          nums = [i["number"] for i in json.loads(found or "[]")]
+          if nums: subprocess.run(["gh", "issue", "comment", str(nums[0]), "--repo", repo, "--body", body], check=True)
+          else: subprocess.run(["gh", "issue", "create", "--repo", repo, "--title", title, "--body", body], check=True)
+          PY
+      - name: Keep this run's list
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .sefaria-watch
+          key: sefaria-watch-${{ github.run_id }}
