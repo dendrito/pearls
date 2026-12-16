@@ -57,7 +57,8 @@ with sync_playwright() as p:
     # Now Playing has the order pill and the list buttons
     pg.goto(url + "#ch-01-02"); pg.wait_for_timeout(400); pg.click('[data-act="playch"]'); pg.wait_for_timeout(700)
     E("PEARLS.audio.pause()"); pg.click('#mini [data-act="np"]'); pg.wait_for_timeout(400)
-    check("Now Playing: order, Favorite, Review and Study later", all(E(f"!!document.querySelector('.sheet {q}')") for q in ['[data-act=playmode]', '.pill[data-act=like]', '[data-list=review]', '[data-list=later]']))
+    pg.click('.sheet .np-more > summary'); pg.wait_for_timeout(200)
+    check("Now Playing: order, Favorite, Review and Study later", all(E(f"!!document.querySelector('.sheet {q}')") for q in ['[data-act=playmode]', '#npLike', '[data-list=review]', '[data-list=later]']))
     pg.click('.sheet [data-list="later"]'); pg.wait_for_timeout(200)
     check("Study later from Now Playing remembers the section", E("PEARLS.state.lists.later.some(x => x.id === '01-02' && 'part' in x)"))
     pg.screenshot(path=os.path.join(here, "build", "np-lists.png"))

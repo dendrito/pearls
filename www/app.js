@@ -1679,8 +1679,13 @@ audio.addEventListener("error", () => {
   if (P.lang === "tts" && audio.neural && canSpeak()) { neuralFailed = true; const why = Neural.lastError ? ` (${Neural.lastError.slice(0, 120)})` : ""; keepPlace(); audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast(`The ${engineChoice() === "natural" ? "natural voice" : engineChoice() === "piper" ? "light voice" : "voice you chose"} couldn't start${why}, so your ${DEVICE}'s basic voice is reading. Settings → Voice to try again.`); return; }
   if (P.lang === "tts") { if (hasHe(t)) { P.lang = "he"; audio.src = srcFor(t, P.part, "he"); audio.play().catch(() => {}); renderMini(); toast("The AI voice couldn't read this section — playing the Hebrew"); return; }
     toast("The AI voice couldn't read this section."); P.fails++; if (P.fails <= 2 && P.part < nSections(t) - 1) { P.part++; load(true); } return; }
+  // a missing section file: skip it, but only when the connection is there (offline, every section would fail the same way)
+  if (!P.fails) P.failFrom = P.part;
   P.fails++;
-  if (P.fails <= 2 && P.part < nSections(t) - 1) { P.part++; load(true); return; }   // a missing section file: skip it
+  if (online() && P.fails <= 2 && P.part < nSections(t) - 1) { P.part++; load(true); return; }
+  // giving up: the place goes back to the section that failed first, not two sections on
+  if (P.failFrom != null) P.part = P.failFrom;
+  P.failFrom = null; P.fails = 0; P.wants = false; P.idleFail = true;   // Play tries this section again
   try { audio.pause(); } catch {}   // nothing is playing, so the player must not keep showing Pause
   renderMini();
   toast(`Couldn't load the audio for “${R(t.title)}”. Check your connection.`);
@@ -2032,7 +2037,7 @@ function langBtnSync(show) {
   const b = document.getElementById("langBtn"); if (!b) return;
   b.hidden = !show; const l = b.querySelector("b");
   if (l) l.textContent = langShort();   // the Settings gear stays in the header on every view
-  b.setAttribute("aria-label", `Language: ${READ_LABEL[state.prefs.read || "en"] || (XL.langs[state.prefs.read] || {}).name || "English"}. Change`);
+  b.setAttribute("aria-label", `${langShort()}: language ${READ_LABEL[state.prefs.read || "en"] || (XL.langs[state.prefs.read] || {}).name || "English"}. Change`);
   if (!show) flagsClose(true);
 }
 function flagsClose(now) {
@@ -2091,7 +2096,7 @@ function sayingCard() {
   return `<section class="panel saying" aria-label="A saying from Peninei Halakha">
     <div class="say-hi" lang="${l}"><b class="say-hey">${esc(hi)}</b><button class="say-next" data-act="saynext" aria-label="Another one" title="Another one"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></svg></button></div>
     <blockquote class="say-q" lang="${l}" dir="ltr"><p>${esc(text)}</p></blockquote>
-    <div class="say-src"><button class="say-ref" data-act="resumeread" data-id="${t.id}" data-sec="${sec}" aria-label="Read it: ${esc(R(t.vol.short))} ${t.n}:${sec}">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))} <span aria-hidden="true">›</span></button>${tag}</div>
+    <div class="say-src"><button class="say-ref" data-act="resumeread" data-id="${t.id}" data-sec="${sec}" aria-label="${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))}. Read it">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))} <span aria-hidden="true">›</span></button>${tag}</div>
     ${phCredit(t, sec, phl)}</section>`;
 }
 function vHome() {
@@ -3031,6 +3036,9 @@ function vOnboard() {
   const picks = new Set();
   const opts = ["shabbat", "prayer", "kiddush", "food", "festival", "pesach", "sukkot", "high-holidays", "teshuva", "hanukkah", "purim", "marriage", "family", "foundations"];
   const langs = [["en", "English"], ["he", "עברית"]].concat(Object.keys(XL.langs || {}).map(l => [l, XL.langs[l].name]));
+  // a first open starts in the browser's own language when Pearls reads in it (Español, Português, Français, עברית)
+  if (!state.prefs.read) { const b = (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0, 2).toLowerCase())
+      .find(x => langs.some(([v]) => v === x)); if (b && b !== "en") setLang(b); }
   const W = () => ONB_WORDS[langPref()] || ONB_WORDS.en, wl = () => ONB_WORDS[langPref()] ? langPref() : "en";
   const head = () => `<h1 lang="${wl()}">${esc(SAY_HI[wl()] || SAY_HI.en)}</h1><p class="sub" lang="${wl()}">${esc(W()[1])}</p>`;
   view.innerHTML = `<div class="view onb">
@@ -3223,15 +3231,35 @@ let fnSeq = 0;
 function foldNotes(root) {
   if (!root) return;
   const found = new Set();
-  root.querySelectorAll("ol.fn").forEach(o => found.add(o));
+  root.querySelectorAll("ol.fn, div.footnotes").forEach(o => found.add(o));
   root.querySelectorAll("hr").forEach(h => { const p = h.parentElement; if (p && p.querySelector("a[id*='ftn']")) found.add(p); });
   found.forEach(box => {
     if (box.closest(".fnfold") || box.querySelector(".fnfold")) return;
     const lang = (box.closest("[lang]") || {}).lang || "en", L = NOTES_BTN[lang] || NOTES_BTN.en, he = lang === "he";
-    const id = `fnp-${++fnSeq}`, n = box.matches("ol") ? box.children.length : box.querySelectorAll(":scope > div > a[id*='ftn']").length;
+    const id = `fnp-${++fnSeq}`, n = box.matches("ol") ? box.children.length : box.matches("div.footnotes") ? box.querySelectorAll("li").length : box.querySelectorAll(":scope > div > a[id*='ftn']").length;
     const wrap = document.createElement("div"); wrap.className = "fnfold"; if (he) wrap.dir = "rtl";
     wrap.innerHTML = `<button type="button" class="fnbtn" aria-expanded="false" aria-controls="${id}" data-show="${L[0]}" data-hide="${L[1]}">${L[0]}${n ? ` <span class="fnn">(${n})</span>` : ""}</button>`;
     box.before(wrap); const panel = document.createElement("div"); panel.className = "fnpanel"; panel.id = id; panel.hidden = true; panel.appendChild(box); wrap.appendChild(panel);
+  });
+}
+/* Women's Prayer and Zemanim come from ph.yhb.org.il, where each section is its own page and its notes start at 1 again
+   (the site's footnote plugin, <sup class="footnote"> and <div class="footnotes">). The book numbers notes through the chapter,
+   and the text's own cross-references ("see above ch. 3 n. 7", "above, n. 7") count that way. So the numbers shown are counted
+   through the chapter here, on screen only: the words and the notes stay exactly as Har Bracha publishes them. */
+function numberNotesThrough(r) {
+  if (!r || !r.querySelector(".en-body div.footnotes")) return;
+  let n = 0;
+  r.querySelectorAll("section > .en-body").forEach(body => {
+    const map = new Map();
+    body.querySelectorAll("div.footnotes > ol").forEach(ol => {
+      const lis = [...ol.children].filter(li => li.tagName === "LI");
+      if (lis.length) ol.setAttribute("start", String(n + 1));
+      lis.forEach(li => { n++; li.setAttribute("value", String(n)); if (li.id) map.set(li.id, n); });
+    });
+    body.querySelectorAll("sup.footnote a[href^='#fn-']").forEach(a => {
+      const k = map.get(a.getAttribute("href").slice(1)); if (k) a.textContent = String(k);
+      a.removeAttribute("onclick");
+    });
   });
 }
 function fnOpen(wrap, on) {
@@ -3344,7 +3372,7 @@ function vChapter(id) {
     if (!posts.length) { r.innerHTML = `<p class="note">The English text for this chapter isn't published online yet. <a href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">Open the site</a></p>`; return; }
     r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}">${secTools(t, i, { hebrew: true, ph: /ph\.yhb\.org\.il/.test(p.link || "") ? p.link : phPage(t, i + 1, "en") })}<div class="en-body"><h3>${Rof(p.title.rendered)}</h3>${cleanHTML(p.content.rendered, t)}</div><div class="hebslot" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`).join("") +
       `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד — official English translation by Yeshivat Har Bracha, licensed CC BY 4.0. This chapter on Peninei Halakha's website: <a href="${phPage(t, null, "en")}" target="_blank" rel="noopener">${phPage(t, null, "en").replace("https://", "")}</a>${/sefaria\.org/.test(posts[0].link) ? `. The text shown is Har Bracha's later edit of this volume, as published on <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">Sefaria</a>` : ""}.</p>`;
-    foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
+    numberNotesThrough(r); foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
     applyReadLang(t, r);
     nowSecShown = null; paintNowSec();
   }).catch(() => {
@@ -3461,7 +3489,8 @@ function cleanXlHTML(html) {   // the site's HTML, as cleanHTML treats the Engli
 const SEF_BOOK = {}; for (const b in SEF) SEF_BOOK[SEF[b].t] = b;
 function linkCites(root, t) {
   if (!window.PEARLS_CITE || !root || !t) return;
-  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", phHas }); } catch (e) { /* a page without links beats no page */ }
+  const lang = (root.closest && root.closest("[lang]") || {}).lang || "en";
+  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", phHas: (v, c, s, n) => phHas(v, c, s, n, lang) }); } catch (e) { /* a page without links beats no page */ }
 }
 function hebDone(el, t) { linkCites(el, t); ilApply(el, t); tintHebrew(el); foldNotes(el); citeClicks(el); }
 function citeClicks(root) {
@@ -3477,9 +3506,12 @@ function citeClicks(root) {
 /* Peninei Halakha pointing inside itself ("see below 3, note 4", "above 12:7", "לעיל הערה 13", "plus haut 3:2, note 5"):
    the link opens that chapter of Pearls at the section, or opens the chapter's notes at that note (notes are numbered through
    the chapter). The page you left is kept, and a "Back to where you were" button stays on screen until you use it or move on. */
-function phHas(vol, c, s) {   // does Pearls have this chapter (and section)? A citation past the end of a book stays plain text
+function phHas(vol, c, s, note, lang) {   // does Pearls have this chapter (and section, and note)? A citation past the end stays plain text
   const b = SEF_BOOK[vol], t = b && BYID[`${b}-${String(+c).padStart(2, "0")}`];
-  return !!t && (!s || s <= Math.max(t.sectionTitles.length, t.sections || 0, 1));
+  if (!t || (s && s > Math.max(t.sectionTitles.length, t.sections || 0, 1))) return false;
+  // a note past the chapter's last one (PH_NOTES, made by tools/make_note_counts.py) is a slip: no link
+  const max = note && window.PH_NOTES && (PH_NOTES[String(lang || "en").slice(0, 2)] || {})[t.id];
+  return !(max && note > max);
 }
 function noteEl(n) {   // footnote n of the open chapter, in the language on screen
   const r = $("#reader"); if (!r) return null;
@@ -3581,7 +3613,7 @@ function secTools(t, i, opts = {}) {
   const ref = sefRef(t, i + 1), slug = `${t.id}-${String(i + 1).padStart(2, "0")}`, saved = state.saved.some(s => s.id === slug);
   return `<div class="sectools" data-slug="${slug}" data-sec="${i + 1}">
     ${opts.bar ? `<div class="secfoot" lang="en">${opts.bar}</div>` : ""}
-    ${playable(t) ? `<button class="tool" data-act="playsec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Listen from this section">${I.play}<span>Listen from here</span></button>` : ""}
+    ${playable(t) ? `<button class="tool" data-act="playsec" data-id="${t.id}" data-sec="${i + 1}">${I.play}<span>Listen from here</span></button>` : ""}
     <button class="tool ${saved ? "on" : ""}" data-act="savesec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Save this section">${saved ? I.bookOn : I.book}<span>${saved ? "Saved" : "Save"}</span></button>
     <button class="tool" data-act="sharesec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Share this section">${I.share}<span>Share</span></button>
     ${printOn() ? `<button class="tool" data-act="printsec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Print this section">${I.print}<span>Print</span></button>` : ""}
@@ -4639,7 +4671,7 @@ function offlineCard() {
 }
 function vDownloads() {
   setTop("Downloads"); setTab("library");
-  if (!NATIVE) { view.innerHTML = `<div class="view"><h1 class="hello">Downloads</h1><p class="note">Downloading audio for offline listening works in the Pearls app for Android, iPhone and iPad.</p></div>`; return; }
+  if (!NATIVE) { view.innerHTML = `<div class="view"><h1 class="hello">Downloads</h1><p class="note">The recordings stream from Yeshivat Har Bracha; they aren't downloaded. This is at Har Bracha's request, so that people still buy the books and recordings: <a href="${SHOP_URL}" target="_blank" rel="noopener">Har Bracha's shop</a>.</p></div>`; return; }
   dlRefresh();
   const p = DL.prefs, have = TRACKS.filter(isDownloaded), busy = TRACKS.filter(t => ["loading", "waiting"].includes(dlState(t).s));
   const heb = hebSaved(), hebMB = heb.reduce((a, f) => a + f.s, 0), enN = TRACKS.filter(t => !heVol(t)).length, aiN = TRACKS.filter(t => heVol(t) && t.translated).length;
@@ -5201,6 +5233,15 @@ function suggestFor(pl) {
   return TRACKS.filter(t => !have.has(t.id)).map(t => ({ t, s: cosine(w, t.tags) + (pl.tracks.some(id => BYID[id].vol === t.vol && Math.abs(BYID[id].n - t.n) === 1) ? .4 : 0) }))
     .sort((a, b) => b.s - a.s).slice(0, 5).map(r => ({ ...r, why: `Matches “${pl.name}”` }));
 }
+/* Hebrew letters -> a pattern over the folded English spellings: consonants in order, any vowels between, א ע ה ו י optional */
+const HE_LAT = { "א": "", "ע": "", "ב": "(?:b|v)", "ג": "g", "ד": "d", "ה": "h?", "ו": "(?:v|o|u)?", "ז": "z", "ח": "h", "ט": "t", "י": "(?:y|i|e)?",
+  "כ": "(?:k|h)", "ך": "(?:k|h)", "ל": "l", "מ": "m", "ם": "m", "נ": "n", "ן": "n", "ס": "s", "פ": "(?:p|f)", "ף": "(?:p|f)", "צ": "(?:tz|ts|z|s)",
+  "ץ": "(?:tz|ts|z|s)", "ק": "k", "ר": "r", "ש": "(?:sh|s)", "ת": "(?:t|s)" };
+function heLetters(w) {   // one Hebrew word -> a RegExp; a one-letter prefix (ו ה ב ל מ כ ש) may be left off
+  const pat = x => [...x].map(c => HE_LAT[c] || "").filter(Boolean).join("[aeiouy]*");
+  const full = pat(w), bare = /^[והבלמכש][\u05d0-\u05ea]{2}/.test(w) ? pat(w.slice(1)) : "";
+  return full ? new RegExp("\\b[aeiouy]*(?:" + full + (bare ? "|" + bare : "") + ")", "i") : null;
+}
 function vSearch(q = "") {
   setTop(null); setTab("search");
   view.innerHTML = `<div class="view">
@@ -5216,8 +5257,21 @@ function vSearch(q = "") {
     const s = fold($("#q").value.trim()), act = view.querySelector("#topics .chip.on");
     const k = KIND[state.prefs.searchKind] ? state.prefs.searchKind : null, okKind = t => !k || kindOf(t) === k;
     let res = [];
-    if (s.length > 1) res = TRACKS.map(t => { const hay = fold(`${t.title} ${R(t.title)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map(R).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
-        const sc = (fold(t.title + " " + R(t.title)).includes(s) ? 3 : 0) + (hay.includes(s) ? 1 : 0) + s.split(/\s+/).filter(w => hay.includes(w)).length * .5; return { t, sc }; })
+    // a Hebrew query ("קידוש") is read two ways: as Hebrew against the Hebrew titles, and by its letters against the English
+    // spellings (ק-י-ד-ו-ש finds "Kiddush"), since most chapters have English titles only
+    const heQ = /[\u05d0-\u05ea]/.test(s) ? s.replace(/[\u0591-\u05c7"'׳״]/g, "") : "";
+    const heRe = heQ ? heQ.split(/\s+/).filter(Boolean) : null, heW = {};
+    const has = (hay, w) => heRe ? !!(heW[w] = heW[w] || heLetters(w) || /$^/) && heW[w].test(hay) : hay.includes(w);
+    if (s.length > 1) res = TRACKS.map(t => {
+        const he = `${t.titleHe || ""} ${t.vol.heb || ""}`;
+        const hay = fold(`${t.title} ${R(t.title)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map(R).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
+        const title = fold(t.title + " " + R(t.title)), words = heRe || s.split(/\s+/).filter(Boolean);
+        const inTitle = words.filter(w => has(title, w)).length, all = inTitle === words.length;
+        // whole phrase in the title first, then every word in the title (a title the words fill more of, before a longer one),
+        // then the phrase or the words in the section titles
+        const sc = (heQ && he.includes(heQ) ? 4 : 0) + (!heRe && title.includes(s) ? 3 : 0) + inTitle + (all ? 2 + words.join("").length / Math.max(title.length / 2, 1) * .5 : 0)
+          + (!all && !heRe && hay.includes(s) ? 1 : 0) + words.filter(w => has(hay, w)).length * .5;
+        return { t, sc }; })
       .filter(r => r.sc > .4).sort((a, b) => b.sc - a.sc).map(r => r.t);
     else if (act) res = TRACKS.filter(t => t.tags.includes(act.dataset.tag));
     else if (k) res = TRACKS.slice();
@@ -5242,11 +5296,11 @@ function mTools(t, labelled) {   // the mini player's Read along / Favorite / Pl
   const on = state.likes.has(t.id);
   const m = playMode(), rep = { repeatAll: ["repeat", "Repeat: the queue"], repeat1: ["repeat1", "Repeat: this chapter"], repeatSec: ["repeat1", "Repeat: this section"] }[m];
   return `<button class="${labelled ? "mreadl" : "iconbtn mread"}" data-act="readalong" data-id="${t.id}" aria-label="Where it is reading: section ${P.part + 1}" title="Where it is reading">${I.here}${labelled ? "<span>Where it is reading</span>" : ""}</button>
-      <button class="iconbtn mact ${m === "shuffle" ? "on" : ""}" data-act="mshuffle" aria-pressed="${m === "shuffle"}" aria-label="Shuffle" title="Shuffle">${I.shuffle}</button>
+      ${labelled ? `<button class="iconbtn mact ${m === "shuffle" ? "on" : ""}" data-act="mshuffle" aria-pressed="${m === "shuffle"}" aria-label="Shuffle" title="Shuffle">${I.shuffle}</button>
       <button class="iconbtn mact ${rep ? "on" : ""} ${m === "repeatSec" ? "sec" : ""}" data-act="mrepeat" aria-pressed="${!!rep}" aria-label="${rep ? rep[1] : "Repeat: off"}" title="${rep ? rep[1] : "Repeat: off"}">${I[rep ? rep[0] : "repeat"]}</button>
-      <button class="iconbtn mact ${m === "book" ? "on" : ""}" data-act="mbook" aria-pressed="${m === "book"}" aria-label="Continue the book, then the next book" title="Continue the book, then the next book">${PLAY_ICON_BOOK}</button>
+      <button class="iconbtn mact ${m === "book" ? "on" : ""}" data-act="mbook" aria-pressed="${m === "book"}" aria-label="Continue the book, then the next book" title="Continue the book, then the next book">${PLAY_ICON_BOOK}</button>` : ""}
       <button class="iconbtn mact ${on ? "on" : ""}" data-act="like" data-id="${t.id}" aria-label="Favorite" title="Favorite">${on ? I.heartOn : I.heart}</button>
-      <button class="iconbtn mact" data-act="addto" data-id="${t.id}" aria-label="Add to playlist" title="Add to playlist">${I.plus}</button>
+      ${labelled ? `<button class="iconbtn mact" data-act="addto" data-id="${t.id}" aria-label="Add to playlist" title="Add to playlist">${I.plus}</button>` : ""}
       <button class="iconbtn mact" data-act="trackmenu" data-id="${t.id}" aria-label="More: Review, Study later, Play next" title="More: Review, Study later, Play next">${I.more}</button>`;
 }
 function renderMini() {
@@ -5367,21 +5421,22 @@ function syncNP(full) {
         ${langBar(t)}${voiceTipHTML("np-tip")}
         <div class="nptext" id="npText" aria-label="The text of this section"><div class="loading"><div class="spin"></div></div></div>
         <div class="np-tools"><button class="pill ${pm[0] !== "next" ? "on" : ""}" data-act="playmode">${I[pm[3]] || I.order}${pm[1]}</button>
-          <button class="pill ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}">${I.wave || ""}Spectrum</button>
           ${P.lang !== "he" ? followBtn("pill") : ""}
           <button class="pill" data-act="speed" id="speedPill">${state.speed}×</button>
           ${P.lang === "tts" ? `<button class="pill" data-act="voice">Voice</button>` : ""}
           <button class="pill ${P.sleepAt || P.sleepEnd ? "on" : ""}" data-act="sleep" id="sleepPill">${I.moon}${P.sleepEnd ? "End of chapter" : P.sleepAt ? "Sleep" : "Sleep timer"}</button>
+          <details class="np-more"${state.prefs.npMore ? " open" : ""}><summary class="pill">${I.more}More</summary><div class="np-tools">
           <button class="pill" data-act="addto" data-id="${t.id}">${I.plus}Playlist</button>
-          <button class="pill ${liked ? "on" : ""}" data-act="like" data-id="${t.id}">${liked ? I.heartOn : I.heart}Favorite</button>
+          <button class="pill ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}">${I.wave || ""}Spectrum</button>
           <button class="pill ${onList("review", t.id) ? "on" : ""}" data-act="togglelist" data-list="review" data-id="${t.id}" aria-pressed="${onList("review", t.id)}">${I.repeat}Review</button>
-          <button class="pill ${onList("later", t.id) ? "on" : ""}" data-act="togglelist" data-list="later" data-id="${t.id}" aria-pressed="${onList("later", t.id)}">${I.clock}Study later</button></div>
+          <button class="pill ${onList("later", t.id) ? "on" : ""}" data-act="togglelist" data-list="later" data-id="${t.id}" aria-pressed="${onList("later", t.id)}">${I.clock}Study later</button></div></details></div>
         ${upnext.length ? `<div><div class="eyebrow" style="margin-bottom:4px">Up next</div><div class="list">${upnext.map(u => trackRow(u, { openChapter: false })).join("")}</div></div>`
           : `<p class="note">${pm[0] === "repeat1" ? "This chapter will play again." : pm[0] === "repeatSec" ? "This section will play again." : "When this ends, Pearls keeps going with a recommendation."}</p>`}
       </div>`;
     const sk = $("#seek", npEl);
     sk.oninput = () => { sk._drag = true; $("#tCur").textContent = fmt(+sk.value); };
     sk.onchange = () => { audio.currentTime = +sk.value; sk._drag = false; };
+    const nm = $(".np-more", npEl); if (nm) nm.addEventListener("toggle", () => { state.prefs.npMore = nm.open; save.prefs(); });
   } else {
     const pb = $("#npPlay", npEl); if (pb) pb.innerHTML = audio.paused ? I.play : I.pause;
   }
@@ -5949,3 +6004,20 @@ syncStart();
 setTimeout(dailyLook, 5000);
 window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, voiceTip, voiceCueOn, onbVoiceWords, engineChoice, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking };   // handy for debugging
 })();
+
+/* Rows that scroll sideways (the section chips, a section's tools) show a flat "›" at the right edge while more is hidden
+   there (16 Dec 2026 audit: "Fulfilling the Mitzva of Zakho…" and "ph.yhb.o…" were cut with no sign the row scrolls).
+   Tapping it moves the row on; it hides at the end. Screen readers skip it: every button in the row is in the tab order. */
+const HCUE_SEL = ".toc.secchips .seclist, .sectools";
+function hcueSet(row) {
+  let c = row.querySelector(":scope > .hcue");
+  const more = row.scrollWidth - row.clientWidth - row.scrollLeft > 4 && getComputedStyle(row).overflowX !== "hidden" && getComputedStyle(row).flexDirection !== "column";
+  if (!c && !more) return;
+  if (!c) { c = document.createElement("span"); c.className = "hcue"; c.setAttribute("aria-hidden", "true"); c.textContent = "›";
+    c.onclick = e => { e.stopPropagation(); row.scrollBy({ left: row.clientWidth * .8, behavior: stillMotion() ? "auto" : "smooth" }); }; row.appendChild(c); }
+  c.hidden = !more;
+}
+function hcueAll() { document.querySelectorAll(HCUE_SEL).forEach(hcueSet); }
+document.addEventListener("scroll", e => { const r = e.target; if (r && r.matches && r.matches(HCUE_SEL)) hcueSet(r); }, true);
+addEventListener("resize", () => requestAnimationFrame(hcueAll));
+{ let hq = 0; new MutationObserver(() => { cancelAnimationFrame(hq); hq = requestAnimationFrame(hcueAll); }).observe(document.getElementById("view"), { childList: true, subtree: true }); }
