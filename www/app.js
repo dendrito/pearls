@@ -5293,10 +5293,11 @@ function vSearch(q = "") {
     const k = KIND[state.prefs.searchKind] ? state.prefs.searchKind : null, okKind = t => !k || kindOf(t) === k;
     let res = [];
     // operators: "an exact phrase", OR (or |) between alternatives, -word or NOT word to leave chapters out; AND is the default.
-    // With an operator every word and phrase must be there; without one, search ranks and forgives as below.
-    const strict = /"|\bOR\b|\bAND\b|\bNOT\b|(?:^|\s)-\S|\|/.test(q);
+    // Every word and phrase must be in the chapter (Curió, 16 Dec: "fish meat" finds only chapters with both); commas count as spaces.
+    // Small words ("and", "with") are left out first, so "fish and milk" still finds "Fish with Milk".
+    const strict = true;
     const alts = [[]], neg = [];
-    { let not = false; for (const m of q.matchAll(/(-?)"([^"]*)"?|(\S+)/g)) {
+    { let not = false; for (const m of q.replace(/[,;]+/g, " ").matchAll(/(-?)"([^"]*)"?|(\S+)/g)) {
         const w = m[3];
         if (w === "OR" || w === "|") { alts.push([]); continue; } if (w === "AND") continue; if (w === "NOT") { not = true; continue; }
         const minus = m[1] === "-" || (w && w.length > 1 && w[0] === "-"), text = fold(m[3] ? w.replace(/^-/, "") : m[2]).trim();
