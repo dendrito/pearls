@@ -49,6 +49,11 @@ with sync_playwright() as p:
         pg.fill("#q", q); pg.wait_for_timeout(150)
         top = pg.eval_on_selector("#results .trk", "e=>e.innerText")
         if want not in top: errors.append(f"search {q!r}: top result is {top!r}")
+    # History: a chapter opened above is listed, and the empty Search page shows it
+    pg.goto(url + "#history"); pg.wait_for_timeout(200)
+    if not pg.query_selector(".view .readsec"): errors.append("history: empty after opening chapters")
+    pg.goto(url + "#search"); pg.wait_for_timeout(200)
+    if "Recently opened" not in pg.inner_text("#results"): errors.append("search: no Recently opened")
     w = pg.evaluate("document.documentElement.scrollWidth"); print("scrollWidth", w)
     b.close()
 print("errors:", errors or "none")

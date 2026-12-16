@@ -12,6 +12,8 @@ window.PEARLS_UPDATES = [
       "More AI voices to choose from, in English, Spanish, French and Portuguese, each downloaded only when you choose it. The English voices say the books' Hebrew words the Hebrew way.",
       "Follow along highlights the text as it is read, for Har Bracha's recordings too.",
       "Share a section, or words you select, with the credit and a link to Har Bracha's page.",
+      "Search now finds a section by its title. Put words in quotes to find them together, OR to find either word, and a minus to leave one out.",
+      "History, in Library, lists the chapters you have opened, newest first. The latest also appear on the Search page.",
       "At Yeshivat Har Bracha's request, Pearls no longer prints and the recordings stream rather than being kept on the device."
     ] },
   { date: "2026-12-13", title: "New from Yeshivat Har Bracha",
