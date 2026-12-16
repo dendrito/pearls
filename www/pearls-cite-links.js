@@ -237,7 +237,49 @@
   function linked(ref, work) { return {resolved: true, ref: ref, work: work}; }
   var ZOHAR_WHY = 'Sefaria numbers the Zohar by parasha, not by volume and page, so this reference is not linked.';
 
+  // Ben Ish Ḥai's halakhot run by year and parasha ("Year 2, Toldot 10", "segundo año, Shoftim 3", "deuxième année,
+  // Pinḥas 4"). BIH_LEN is how many halakhot Sefaria has under each parasha of each year (/api/shape, 16 Dec 2026);
+  // in the first year Tazria and Metzora, Aḥarei Mot and Kedoshim, Behar and Beḥukotai are one parasha each.
+  // With no year, a parasha he wrote on in one year only (Vayelekh, Ha'azinu, Bamidbar…) is that year; a parasha in
+  // both years with no year stays named, since either could be meant.
+  var BIH_LEN = {"1":{"Bereshit":10,"Noach":18,"Lech Lecha":21,"Vayera":26,"Chayei Sara":19,"Toldot":17,"Vayetzei":16,"Vayishlach":19,"Vayeshev":15,"Chanukah":28,"Miketz":25,"Vayigash":25,"Vayechi":16,"Shemot":9,"Vaera":22,"Bo":28,"Beshalach":25,"Yitro":19,"Mishpatim":22,"Terumah":16,"Tetzaveh":46,"Ki Tisa":18,"Vayakhel":13,"Pekudei":15,"Vayikra":17,"Tzav":58,"Shmini":19,"Tazria Metzora":20,"Achrei Mot Kedoshim":26,"Emor":17,"Behar Bechukotai":17,"Bamidbar":30,"Nasso":12,"Beha'alotcha":12,"Sh'lach":24,"Korach":14,"Chukat":22,"Balak":13,"Pinchas":22,"Matot":16,"Masei":16,"Devarim":28,"Vaetchanan":15,"Eikev":19,"Re'eh":17,"Shoftim":28,"Ki Teitzei":15,"Ki Tavo":26,"Nitzavim":25,"Vayeilech":27,"Ha'Azinu":15,"V'Zot HaBerachah":18},"2":{"Bereshit":32,"Noach":21,"Lech Lecha":23,"Vayera":27,"Chayei Sara":14,"Toldot":23,"Vayetzei":27,"Vayishlach":19,"Vayeshev":1,"Miketz":16,"Vayigash":16,"Vayechi":19,"Shemot":12,"Vaera":16,"Bo":20,"Beshalach":20,"Yitro":17,"Mishpatim":19,"Terumah":17,"Tetzaveh":16,"Ki Tisa":16,"Vayakhel":14,"Pekudei":15,"Vayikra":28,"Tzav":25,"Shmini":26,"Tazria":20,"Metzora":23,"Achrei Mot":22,"Kedoshim":19,"Emor":18,"Behar Bechukotai":13,"Nasso":21,"Beha'alotcha":20,"Sh'lach":17,"Korach":19,"Chukat":28,"Balak":19,"Pinchas":18,"Matot":19,"Masei":16,"Vaetchanan":27,"Eikev":19,"Re'eh":40,"Shoftim":30,"Ki Teitzei":25,"Ki Tavo":23}};
+  var BIH_JOIN = {'Tazria': 'Tazria Metzora', 'Metzora': 'Tazria Metzora', 'Achrei Mot': 'Achrei Mot Kedoshim',
+    'Kedoshim': 'Achrei Mot Kedoshim', 'Behar': 'Behar Bechukotai', 'Bechukotai': 'Behar Bechukotai'};
+  var BIH_YR = {'1': '1', 'i': '1', 'one': '1', 'uno': '1', 'um': '1', 'un': '1', 'first': '1', '1st': '1', 'primer': '1',
+    'primera': '1', 'primero': '1', 'primeiro': '1', '1re': '1', '1ère': '1', 'première': '1', 'premiere': '1',
+    '2': '2', 'ii': '2', 'two': '2', 'dos': '2', 'dois': '2', 'deux': '2', 'second': '2', '2nd': '2', 'segundo': '2',
+    'segunda': '2', '2e': '2', '2ème': '2', 'deuxième': '2', 'deuxieme': '2', 'seconde': '2'};
+  function bihNode(par, yr) {
+    // Spanish j for ch (Pinjás), kh at the end (Vayelekh), Vaigash for Vayigash
+    var r = null;
+    [par, par.replace(/kh\b/gi, 'ch'), par.replace(/j/g, 'ch').replace(/J/g, 'Ch'), par.replace(/ai/i, 'ayi')]
+      .forEach(function (c) { r = r || parEn(c); });
+    if (!r && /^vezot|^v.?zot/i.test(foldEn(par))) r = parEn("V'Zot HaBerachah");
+    if (!r) { var ch = foldEn(par); if (ch === foldEn('Chanukah') || ch === foldEn('Hanuka')) r = ['Chanukah']; }
+    if (!r) return null;
+    var p = r[0], y = BIH_LEN[yr];
+    return y[p] ? p : (BIH_JOIN[p] && y[BIH_JOIN[p]] ? BIH_JOIN[p] : null);
+  }
+  function bihRef(par, yr, n) {
+    var years = yr ? [yr] : ['1', '2'].filter(function (y) { return bihNode(par, y); });
+    if (years.length !== 1) return null;
+    var node = bihNode(par, years[0]);
+    if (!node || !(n >= 1 && n <= BIH_LEN[years[0]][node])) return null;
+    return 'Ben Ish Hai, Halachot ' + (years[0] === '1' ? '1st' : '2nd') + ' Year, ' + node + ' ' + n;
+  }
+  var BIH_PAR = "([A-ZÀ-ÝḤĤ’'][\\p{L}’'\\-]*(?:\\s+[\\p{L}’'\\-]+){0,2}?)";
+  var BIH_RE = new RegExp("\\bBen\\s+Ish\\s+(?:Ḥ|Ĥ|H|Ch|J|Kh)a[iïí]y?(?![\\p{L}])[,\\s]*\\(?\\s*(?:" +
+    "(?:Year|year|Año|año|Ano|ano|Année|année)\\s+(1|2|II|I|One|one|Two|two|uno|dos|um|dois|un|deux)(?![\\p{L}\\d])|" +
+    "(1st|2nd|[Ff]irst|[Ss]econd|[Pp]rimera?|[Pp]rimero|[Pp]rimeiro|[Ss]egund[oa]|1re|1ère|2e|2ème|[Pp]remi[eè]re|[Dd]euxi[eè]me|[Ss]econde)\\s+(?:year|Year|año|ano|année)" +
+    ")?[,\\s]*\\(?\\s*(?:Parash(?:at|a|ah)\\s+)?" + BIH_PAR + "\\)?[,\\s]*(?:§\\s*|n\\.?\\s*|halakh?a\\s+)?(\\d{1,3})(?![\\d:])", 'gu');
+  var BIH_RULE = [BIH_RE, function (m) {
+    var yr = m[1] || m[2]; yr = yr ? BIH_YR[yr.toLowerCase()] : '';
+    var ref = bihRef(m[3], yr, +m[4]);
+    return ref ? linked(ref, 'Ben Ish Hai') : null;
+  }];
+
   var EN_RULES = [
+    BIH_RULE,
     [/\b(Bereishit|Bereshit|Bereishis|Reishit|Genesis|Shemot|Exodus|Vayikra|Leviticus|Bamidbar|Numbers|Devarim|Deuteronomy|Kohelet|Koheles|Ecclesiastes|Ruth|Rut|Eichah?|Eikhah?|Lamentations|Esther|Shir Ha-?[Ss]hirim|Ha-?[Ss]hirim|Song of Songs) Rabb(?:a|ah)\b(?:[,\s]*\(?\s*(?:parashah?\s+|chapter\s+|§\s*)?(\d{1,3})(?:\s*:\s*(\d{1,3}))?)?/g,
       function (m) {
         var b = RABBAH[m[1].toLowerCase().replace(/[^a-z]/g, '')];
@@ -1498,6 +1540,20 @@
       var after = text.slice(h.end), before = text.slice(0, h.start), m;
       // 0 · the Rid's Tosafot is filed by Sefaria as "Tosafot Rid on …"; a dangling hyphen is not part of a ref
       h.ref = h.ref.replace(/^Tosafot on Rid on /, 'Tosafot Rid on ').replace(/-$/, '');
+      // the grammar's Ben Ish Ḥai parashot ("Shelach", a halakha past the parasha's end) checked against Sefaria's
+      if ((m = /^Ben Ish Hai, Halachot (1st|2nd) Year, (.+) (\d+)$/.exec(h.ref))) {
+        var bih = bihRef(m[2], m[1].charAt(0), +m[3]);
+        if (bih) h.ref = bih;
+        else { h.resolved = false; h.ref = ''; h.why = 'Sefaria has no halakha ' + m[3] + ' under this parasha in that year of the Ben Ish Ḥai, so it is not linked.'; return; }
+      }
+      // 0b · French chapter-comma-verse ranges across chapters: "Gn 1, 1 – 2, 3" is 1:1–2:3, not 1:1-2
+      if ((m = /(\d+)\s*,\s*(\d+)\s*[–-]\s*(\d+)$/.exec(h.text || text.slice(h.start, h.end))) && /^(.* )\d+:\d+(?:-\d+)?$/.test(h.ref)) {
+        var x0 = /^\s*,\s*(\d+)/.exec(after);
+        if (x0) {
+          h.ref = h.ref.replace(/\d+:\d+(?:-\d+)?$/, m[1] + ':' + m[2] + '-' + m[3] + ':' + x0[1]);
+          h.end += x0[0].length; h.text = text.slice(h.start, h.end); after = text.slice(h.end);
+        }
+      }
       // 1 · short and cross-chapter ranges
       if ((m = /^(.*? )(\d+):(\d+)-(\d+)$/.exec(h.ref))) {
         var x = /^\s*:\s*(\d+)/.exec(after), from = m[3], to = m[4];
@@ -1642,7 +1698,48 @@
 
   function find(text, opts) {
     var t = String(text || ''), he = isHebrew(t);
-    return ibids(otherWorks(commentaries(fixHits(findNorm(text, opts).map(mishnahBound), t), t, he), t), t, he, opts);
+    var hits = findNorm(text, opts);
+    if (!he) hits = continued(hits, t);
+    return ibids(otherWorks(commentaries(fixHits(hits.map(mishnahBound), t), t, he), t), t, he, opts);
+  }
+
+  /* A list after a link goes on in the same work: "Rema 17:2 and 38:3", "SA 4:17; 46:1", "MB 408:3, 7, 10",
+   * "Shabbat 21b, 22a". A bare number after siman:se'if is another se'if of that siman; a full n:m is another siman.
+   * Only numbers that stand alone are read (followed by punctuation, the end, or "and"), so "SA 4:17, 2 Kings 3:1"
+   * and "and 3 others" stay plain. Each new link then goes through the same checks as the rest (Sefaria's bounds). */
+  var CONT_RE = /^(\s*(?:[;,]\s*(?:and|y|e|et)?|and|y|e|et)\s+|\s*[;,]\s*)(\d{1,4})(?::(\d{1,3}))?([ab])?(?:-(\d{1,3}))?(?=\s*(?:$|[;,.)\]]|(?:and|y|e|et)\s+\d))/;
+  function continued(hits, text) {
+    hits = hits.slice().sort(function (a, b) { return a.start - b.start; });
+    var out = [];
+    for (var i = 0; i < hits.length; i++) {
+      var h = hits[i]; out.push(h);
+      if (!h.resolved || h.internal || h.ibid || !h.ref) continue;
+      var cur = h, guard = 0;
+      while (guard++ < 12) {
+        var mRef = /^(.* )(\d+):(\d+)(?:-\d+)?$/.exec(cur.ref), mFol = /^(.* )(\d+)([ab])(?:-\d+[ab]?)?$/.exec(cur.ref);
+        if (!mRef && !mFol) break;
+        // "Gn 1, 1 – 2, 3", "Kaf Ha'haïm 17, 4 et 589, 23": with a comma between chapter and verse, a comma after
+        // it is not a list, so nothing goes on from there
+        var bt = text.slice(cur.start, cur.end);
+        if (/\d\s*,\s*\d+\s*$|[–—]/.test(bt)) break;
+        var m = CONT_RE.exec(text.slice(cur.end));
+        if (!m) break;
+        var ref;
+        if (mRef && m[3] && !m[4]) ref = mRef[1] + m[2] + ':' + m[3];
+        else if (mRef && !m[3] && !m[4]) ref = mRef[1] + mRef[2] + ':' + m[2];
+        else if (mFol && m[4] && !m[3]) ref = mFol[1] + m[2] + m[4];
+        else break;
+        if (m[5]) ref += '-' + m[5];
+        var s = cur.end + m[1].length, e = cur.end + m[0].length;
+        var next = hits[i + 1];
+        if (next && next.start < e) break;
+        var c = {start: s, end: e, text: text.slice(s, e), resolved: true, ref: ref, work: h.work || '', sec: h.sec || '',
+          secBy: h.secBy || '', base: h.base, cont: true};
+        if (!inBounds(ref)) break;
+        out.push(c); cur = c;
+      }
+    }
+    return out;
   }
 
   /* ── "ibid." (ibíd., Russian "tam zhe") ──────────────────────────────────────────────────────────────────────
@@ -1931,6 +2028,12 @@
         if (sm && w && !bareSK && !bareBach && (w.loc === 'simanSeif' || w.loc === 'secNum'))
           lastSim = {siman: sm[1], sec: c.sec || (lastSim && lastSim.sec) || null};
         var end = endOf(text, c, next, he);
+        // "SA 4:17; 46:1; MB 5": a list after the link (continued() links it) moves the siman on for what follows
+        if (!he && res.resolved && sm && lastSim && w && (w.loc === 'simanSeif' || w.loc === 'secNum')) {
+          var lm = /^(?:\s*(?:[;,]\s*(?:and|y|e|et)?|and|y|e|et)\s*\d{1,4}(?::\d{1,3})?(?:-\d{1,3})?)+/.exec(text.slice(end, next));
+          var sims = lm ? lm[0].match(/\d{1,4}(?=:)/g) : null;
+          if (sims) { lastSim = {siman: sims[sims.length - 1], sec: lastSim.sec}; if (prev) prev = {siman: lastSim.siman, sec: prev.sec}; }
+        }
         if (res.drop) return;
         // A bare name ("Rashi", "the Ran") is how the footnotes credit an opinion, not a reference to a place;
         // marking every one would bury the real links. A located reference that cannot be resolved IS marked.
