@@ -1322,3 +1322,10 @@ body.has-mini .herebtn{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10p
 /* a row that scrolls sideways says so: a flat "›" at its right edge while there is more to see */
 .hcue{position:sticky;right:0;flex:none;align-self:stretch;display:grid;place-items:center;width:30px;margin-left:-30px;background:var(--ink);border-left:1px solid var(--line);color:var(--mist);font-size:20px;line-height:1;cursor:pointer;z-index:1}
 .hcue[hidden]{display:none}
+/* Now Playing: Order, Speed, Follow, Voice and Sleep up front; Playlist, Spectrum, Review and Study later in one fold */
+.np-more{display:inline-block}
+.np-more[open]{display:block;flex-basis:100%}
+.np-more>summary{list-style:none;cursor:pointer}
+.np-more>summary::-webkit-details-marker{display:none}
+.np-more[open]>summary{margin-bottom:8px}
+.np-more>.np-tools{margin:0}
