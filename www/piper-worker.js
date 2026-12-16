@@ -3,6 +3,7 @@
    Every file comes from the device store (voice-store.js); without net:true the worker refuses the network,
    so a language that is not downloaded says so instead of fetching 75 MB behind the reader's back.
 
+   in:  {type:'load', voice, net}           (voice 'model#speaker' picks one speaker of a many-speaker model)
    in:  {type:'load', voice, net}           out: {type:'bytes', url, loaded, total} … {type:'ready', voice, loadS}
    in:  {type:'say', id, text, espeak, rate}   out: {type:'audio', id, samples, rate, genS}  (samples transferred)
    in:  {type:'inspect', id, text}          out: {type:'inspected', id, pointed, ipa}   (Hebrew voices: what would be said)
@@ -12,7 +13,7 @@ import * as phon from './voice-phonemize.js';
 import { ORT, piperVoice, NAKDIMON } from './voice-files.js';
 import * as hebrew from './voice-hebrew.js';
 
-let net = false, ort = null, session = null, config = null, current = '', nakdimon = null, vowelsUrl = null;
+let net = false, ort = null, session = null, config = null, current = '', sid = 0, nakdimon = null, vowelsUrl = null;
 async function get(url) {
   const hit = await store.read(url).catch(() => null);
   if (hit) return hit;
@@ -29,8 +30,9 @@ async function load(voice) {
     // loaded from a blob, the runtime cannot work out where its own files are, so it is told each one
     ort.env.wasm.wasmPaths = { mjs: await blobUrl(`${ORT}ort-wasm-simd-threaded.mjs`, 'text/javascript'), wasm: await blobUrl(`${ORT}ort-wasm-simd-threaded.wasm`, 'application/wasm') };
   }
-  if (current !== voice) {
-    const [model, json, vowels] = piperVoice(voice);
+  const [file, speaker] = voice.split('#');   // 'en_GB-vctk-medium#p232' = speaker p232 of that model
+  if (current !== file) {
+    const [model, json, vowels] = piperVoice(file);
     config = await (await get(json)).json();
     session = await ort.InferenceSession.create(await (await get(model)).arrayBuffer(), { executionProviders: ['wasm'] });
     // a voice trained on raw IPA (Phonikud's Hebrew) gets its sounds from voice-hebrew.js, not from eSpeak
@@ -40,8 +42,10 @@ async function load(voice) {
       vowelsUrl = vowels; nakdimon = null;
       if (net && vowels) await get(vowels);
     } else await phon.init(get);
-    current = voice;
+    current = file;
   }
+  // a many-speaker model plays the speaker named after '#', else its first; an unknown name also falls back to the first
+  sid = (speaker && config.speaker_id_map && config.speaker_id_map[speaker]) || 0;
 }
 
 // Piper's own order: start, then each sound followed by the pad, then end
@@ -114,7 +118,7 @@ async function say(text, rate = 1, ipa = false) {
     input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
     scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale ?? 0.667, (inf.length_scale ?? 1) / (rate || 1), inf.noise_w ?? 0.8]), [3]),
   };
-  if (config.num_speakers > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
+  if (config.num_speakers > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(sid)]), [1]);
   const out = await session.run(feeds);
   return Float32Array.from(out.output.data);
 }
