@@ -92,3 +92,43 @@ links those); Benei Banim volume 1 only.
 - Excluded after checking: Yesodei Ha-Torah in pt (it is the Rambam), Sha'arei Tzedek (a Kabbalah book), Pardes Rimonim
   in Kashrut (another book), Binat Adam (siman numbering differs), Ner Mitzva, Mishpetei Uziel (section unclear),
   Torat Ha-bayit, Emunot Ve-de'ot, Ahavat Ḥesed, Maḥzor Vitry, Orot Ha-teshuva, Kol Ha-tor (shapes don't match the citations).
+
+## Name-blind audit (16 Dec 2026, after "no eduyot?!")
+
+Every earlier audit asked "which known names have a number after them and no link". A rule and an audit that share
+the same idea of what a citation looks like can't see what they both miss: "the Mishna (Eduyot 5:6)" has a word and a
+bracket between the name and the number, so neither the linker nor the audit counted it. This pass ignored names and
+listed every place-shaped number in the books (Latin `12:3` or `45b`; Hebrew `X, Y` pairs), all 142,819 of them, then
+grouped the unlinked ones by the two words before them.
+
+Covered before → after, by language: en 2,839 → 2,346 unlinked, ai-en 4,033 → 3,982, he 31,663 → 30,991,
+es 5,878 → 5,492, pt 5,483 → 5,024, fr 4,975 → 4,801. In all, 87,948 → 90,183 covered (+2,235).
+`tools/cite_audit.js` (en, ai-en, he): linked 39,183 → 40,362.
+
+What the audit found and what was fixed:
+
+- **Mishnah, Tosefta, Yerushalmi in any form**: words or brackets between the keyword and the tractate ("the Mishna
+  (Eduyot 5:6)", "Mishná de Shabat", "Michna ’Haguiga", "Talmud de Jerusalém", "Tossefta d'Shabat", Hebrew
+  "במשנה (עדויות ה, ו)", "משנה מקוואות"), es/pt/fr tractate spellings (Ohalot, Uktsin, Dmai, Teharot, Shvuot), and a
+  Mishnah pair past the tractate's chapters read as a Bavli folio ("משנה ע"ז יג, ב"). "Rambam's commentary on the
+  Mishna" links to his commentary; the plural ("Rash and Ra'av commentaries") is left alone.
+- **Names that start with Ḥ or Ĥ**: the name patterns began with `[A-Z]`, so "Laws of Ḥametz and Matza" and "Ḥagiga"
+  never matched.
+- **Zemanim's own short forms**: "M.B. 489:5", "Sh.A., O.C. 489:7", "K.H.C.", and lower-case "sa oĥ 696:3", "mb", "bhl".
+- **The Rambam in Spanish and Portuguese**: "Rambám (Tefilá 7:9)", "Leyes del Sefer Torá 7:1", "Rambám Isurei Biá
+  21:8", "Issurê Biá".
+- **Hebrew**: the Rambam with his book in brackets ("הרמב"ם (מלכים ח, י)", "(הל' ס"ת ז, א)") or continued after him
+  ("ובהל' ע"ז י, ד"); a work with its siman in brackets ("בשו"ע (רא, ג)", "ערוה"ש (טו, י)"); "ובאו"ה" (Beur Halakha);
+  the Midrash Rabba abbreviations (ברא"ר, במדב"ר, ב"ר).
+
+Mostly left unlinked on purpose: a section with no work before it ("יו"ד תנד, ו" after Avnei Nezer), שם with no clear
+antecedent, works not on Sefaria, Peninei Halakha's own cross-references, and mistranslated references (Berajot 11:1).
+
+### Plain words for books we can't link
+
+The grammar's notes for an unlinked book were written for its developers ("Named at 6:48. We have not checked whether
+Sefaria holds Az Nidberu…"). Every book the grammar names but can't link was checked against Sefaria (English and
+Hebrew titles, the index). `plainWhy()` in `pearls-cite-links.js` now gives readers one sentence: "Az Nidberu is not on
+Sefaria, so there is no text to show here.", "Sefaria has the Rosh, but Pearls cannot point to this place in it yet, so
+it is not linked.", "This citation does not say which book of the Mishneh Torah, so it is not linked." `meldar-cite.js`
+is unchanged. The "Books not on Sefaria" page (`www/cite-missing.js`) now lists the books whose old note said "not checked".
