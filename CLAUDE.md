@@ -310,8 +310,8 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     list, which ships unmodified and keeps its words. Kokoro is untouched. Fix a word in the tool's `OVERRIDES` and re-run it.
     Training a voice wouldn't help: the voice says whatever sounds eSpeak gives it. Test: `python3 test_piper_lexicon.py`,
     which must end "piper lexicon: 7/7".
-  - **Voices are downloads of their own:** each Piper voice (medium quality, which keeps up on an iPad; Ryan is the
-    default) and each extra Kokoro speaker (about 0.5 MB; George is the default) downloads only when chosen, and every
+  - **Voices are downloads of their own:** each Piper voice (medium quality, which keeps up on an iPad; English offers Mike (the
+    default), Thomas, Edward, William, James (Thomas's download), Sam, Kristin, Alba and Jenny) and each extra Kokoro speaker (about 0.5 MB; George is the default) downloads only when chosen, and every
     download has its own Remove (two taps). Default voices are male. Licences are on the Credits page.
 - The Apple app (2.7) has the same bridge: `apple/Pearls/PearlsNative.swift` plus `native-shim.js`, which gives the page
   Android's synchronous interface on top of WKWebView's asynchronous messages (state pushed by the app, requests posted to
