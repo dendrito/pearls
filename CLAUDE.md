@@ -303,6 +303,13 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     `pearls://app/native/apple-voice/` (list · say). `AV` in app.js is the client (on when `PearlsNative.info().appleVoices`);
     reading goes through `Neural`'s two players like the natural voices. With no Premium or Enhanced English voice,
     Settings → Voice shows how to download one. The web and Android keep speechSynthesis (`Speaker`).
+  - **Hebrew words for Piper and the device voices (15 Dec 2026):** they read through eSpeak's English rules, which say
+    "berakha" as "be-RACK-a" and "Peninei" as "PEN-eye-nye". `www/pearls-lexicon-piper.tsv` (about 2,400 words, made by
+    `tools/make_piper_lexicon.py` from the bundled English; needs `wordfreq` and `espeak-ng`) respells them the Sephardi way
+    (Shah-baht, beh-rah-hah, Sheh-moo-el), each line checked with eSpeak; `voiceLex("piper")` loads it after Estante's own
+    list, which ships unmodified and keeps its words. Kokoro is untouched. Fix a word in the tool's `OVERRIDES` and re-run it.
+    Training a voice wouldn't help: the voice says whatever sounds eSpeak gives it. Test: `python3 test_piper_lexicon.py`,
+    which must end "piper lexicon: 7/7".
   - **Voices are downloads of their own:** each Piper voice (medium quality, which keeps up on an iPad; Ryan is the
     default) and each extra Kokoro speaker (about 0.5 MB; George is the default) downloads only when chosen, and every
     download has its own Remove (two taps). Default voices are male. Licences are on the Credits page.

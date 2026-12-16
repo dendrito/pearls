@@ -1137,7 +1137,11 @@ const lexCache = {};
 async function voiceLex(name) {   // the same lexicon voice.js uses, so its pieces read the same
   if (lexCache[name]) return lexCache[name];
   let rows = [];
-  try { rows = (await (await fetch(`voice/lexicon-${name}.tsv`)).text()).split("\n").filter(l => l.trim() && !l.startsWith("#") && l.includes("\t")).map(l => l.split("\t").map(x => x.trim())); } catch {}
+  /* Piper and the device voices also get Pearls' own list (tools/make_piper_lexicon.py): the Hebrew words in the books,
+     respelled the Sephardi way, which eSpeak's English rules otherwise say as English ("be-RACK-a", "PEN-eye-nye").
+     Estante's file comes first and keeps its words; it ships unmodified. */
+  const files = [`voice/lexicon-${name}.tsv`].concat(name === "piper" ? ["pearls-lexicon-piper.tsv"] : []);
+  for (const f of files) try { rows = rows.concat((await (await fetch(f)).text()).split("\n").filter(l => l.trim() && !l.startsWith("#") && l.includes("\t")).map(l => l.split("\t").map(x => x.trim()))); } catch {}
   const qq = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return (lexCache[name] = rows.flatMap(([a, b]) => [[a, b], [a[0].toUpperCase() + a.slice(1), b[0].toUpperCase() + b.slice(1)]])
     .map(([a, b]) => [new RegExp(`(?<![\\w-])${qq(a)}(?![\\w-])`, "g"), b]).sort((x, y) => y[0].source.length - x[0].source.length));
@@ -5473,5 +5477,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, stopTrial, trialBusy: () => !!trialMaking };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, stopTrial, voiceLex, forEngine, trialBusy: () => !!trialMaking };   // handy for debugging
 })();
