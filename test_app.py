@@ -49,6 +49,9 @@ with sync_playwright() as p:
         pg.fill("#q", q); pg.wait_for_timeout(150)
         top = pg.eval_on_selector("#results .trk", "e=>e.innerText")
         if want not in top: errors.append(f"search {q!r}: top result is {top!r}")
+    # several words: only chapters that have all of them ("Eating Meat" has no fish)
+    pg.fill("#q", "fish, meat"); pg.wait_for_timeout(150)
+    if "Eating Meat" in pg.inner_text("#results"): errors.append("search 'fish, meat': a chapter without fish is listed")
     # History: a chapter opened above is listed, and the empty Search page shows it
     pg.goto(url + "#history"); pg.wait_for_timeout(200)
     if not pg.query_selector(".view .readsec"): errors.append("history: empty after opening chapters")
