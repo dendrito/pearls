@@ -5271,10 +5271,10 @@ function suggestFor(pl) {
 const HE_LAT = { "א": "", "ע": "", "ב": "(?:b|v)", "ג": "g", "ד": "d", "ה": "h?", "ו": "(?:v|o|u)?", "ז": "z", "ח": "h", "ט": "t", "י": "(?:y|i|e)?",
   "כ": "(?:k|h)", "ך": "(?:k|h)", "ל": "l", "מ": "m", "ם": "m", "נ": "n", "ן": "n", "ס": "s", "פ": "(?:p|f)", "ף": "(?:p|f)", "צ": "(?:tz|ts|z|s)",
   "ץ": "(?:tz|ts|z|s)", "ק": "k", "ר": "r", "ש": "(?:sh|s)", "ת": "(?:t|s)" };
-function heLetters(w) {   // one Hebrew word -> a RegExp; a one-letter prefix (ו ה ב ל מ כ ש) may be left off
+function heLetters(w, whole) {   // one Hebrew word -> a RegExp; a one-letter prefix (ו ה ב ל מ כ ש) may be left off, unless whole
   const pat = x => [...x].map(c => HE_LAT[c] || "").filter(Boolean).join("[aeiouy]*");
-  const full = pat(w), bare = /^[והבלמכש][\u05d0-\u05ea]{2}/.test(w) ? pat(w.slice(1)) : "";
-  return full ? new RegExp("\\b[aeiouy]*(?:" + full + (bare ? "|" + bare : "") + ")", "i") : null;
+  const full = pat(w), bare = !whole && /^[והבלמכש][\u05d0-\u05ea]{2}/.test(w) ? pat(w.slice(1)) : "";
+  return full ? new RegExp("\\b[aeiouy]*(?:" + full + (bare ? "|" + bare : "") + ")" + (whole ? "[aeiouy]*\\b" : ""), "i") : null;
 }
 // small words that neither score nor have to match, in English, Spanish, Portuguese, French and Hebrew
 const SEARCH_STOP = new Set(("a an and or of the in on at to for with by from is are its it as about"
@@ -5335,7 +5335,9 @@ function vSearch(q = "") {
       t.sectionTitles.forEach((x, i) => { const f = fit(fold(x + " " + R(x) + " " + xlSecs(t, i)), 4); if (f > best) { best = f; bi = i; } });
       // the phrase or every word in the chapter title first, then the phrase or every word in one section title,
       // then some words in the title, then words anywhere in the chapter
-      return [Math.max((p.heQ && he.includes(p.heQ) ? 7 : 0), fit(title, 5), best)
+      // a Hebrew word read whole, as a whole word (שופר as shofar), outranks the same word read without a prefix letter (ש + ופר, "Preface")
+      const whole = p.he ? p.words.filter(w => (heW["w:" + w] = heW["w:" + w] || heLetters(w, true) || /$^/).test(title)).length * 1.5 : 0;
+      return [Math.max((p.heQ && he.includes(p.heQ) ? 7 : 0), fit(title, 5), best) + whole
         + p.words.filter(w => has(title, w)).length * .6 + p.words.filter(w => has(hay, w)).length * .3, bi];
     };
     if (s.length > 1 && (plan.length || neg.length)) res = TRACKS.map(t => {
@@ -5352,7 +5354,7 @@ function vSearch(q = "") {
     else if (act) res = TRACKS.filter(t => t.tags.includes(act.dataset.tag));
     else if (k) res = TRACKS.slice();
     res = res.filter(okKind);
-    $("#results").innerHTML = res.length ? res.slice(0, s.length > 1 || act ? 40 : 400).map(t => trackRow(t, { why: why.has(t) ? `§${why.get(t) + 1} ${xlOf(t) ? esc(XL.ch[t.id][xlOf(t)].s[why.get(t)] || "") : R(t.sectionTitles[why.get(t)])}` : "" })).join("")
+    $("#results").innerHTML = res.length ? res.slice(0, s.length > 1 || act ? 40 : 400).map(t => trackRow(t, { why: why.has(t) ? `§${why.get(t) + 1} ${xlOf(t) ? (XL.ch[t.id][xlOf(t)].s[why.get(t)] || "") : R(t.sectionTitles[why.get(t)])}` : "" })).join("")
       : (s || act ? `<div class="empty">Nothing matches “${esc(q)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : `<div class="empty"><div class="em-orb" aria-hidden="true">${I.plus}</div>Search ${TRACKS.length} chapters by title, section or topic.${SEARCH_HINT}</div>`
         + (state.history.some(h => BYID[h.id]) ? `<section><div class="sec-h"><h2>Recently opened</h2><button class="btn line" data-go="history">All history</button></div><div class="panel readch histlist">${state.history.filter(h => BYID[h.id]).slice(0, 5).map(h => historyRow(h)).join("")}</div></section>` : ""));
   };
