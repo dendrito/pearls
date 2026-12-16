@@ -3218,15 +3218,35 @@ let fnSeq = 0;
 function foldNotes(root) {
   if (!root) return;
   const found = new Set();
-  root.querySelectorAll("ol.fn").forEach(o => found.add(o));
+  root.querySelectorAll("ol.fn, div.footnotes").forEach(o => found.add(o));
   root.querySelectorAll("hr").forEach(h => { const p = h.parentElement; if (p && p.querySelector("a[id*='ftn']")) found.add(p); });
   found.forEach(box => {
     if (box.closest(".fnfold") || box.querySelector(".fnfold")) return;
     const lang = (box.closest("[lang]") || {}).lang || "en", L = NOTES_BTN[lang] || NOTES_BTN.en, he = lang === "he";
-    const id = `fnp-${++fnSeq}`, n = box.matches("ol") ? box.children.length : box.querySelectorAll(":scope > div > a[id*='ftn']").length;
+    const id = `fnp-${++fnSeq}`, n = box.matches("ol") ? box.children.length : box.matches("div.footnotes") ? box.querySelectorAll("li").length : box.querySelectorAll(":scope > div > a[id*='ftn']").length;
     const wrap = document.createElement("div"); wrap.className = "fnfold"; if (he) wrap.dir = "rtl";
     wrap.innerHTML = `<button type="button" class="fnbtn" aria-expanded="false" aria-controls="${id}" data-show="${L[0]}" data-hide="${L[1]}">${L[0]}${n ? ` <span class="fnn">(${n})</span>` : ""}</button>`;
     box.before(wrap); const panel = document.createElement("div"); panel.className = "fnpanel"; panel.id = id; panel.hidden = true; panel.appendChild(box); wrap.appendChild(panel);
+  });
+}
+/* Women's Prayer and Zemanim come from ph.yhb.org.il, where each section is its own page and its notes start at 1 again
+   (the site's footnote plugin, <sup class="footnote"> and <div class="footnotes">). The book numbers notes through the chapter,
+   and the text's own cross-references ("see above ch. 3 n. 7", "above, n. 7") count that way. So the numbers shown are counted
+   through the chapter here, on screen only: the words and the notes stay exactly as Har Bracha publishes them. */
+function numberNotesThrough(r) {
+  if (!r || !r.querySelector(".en-body div.footnotes")) return;
+  let n = 0;
+  r.querySelectorAll("section > .en-body").forEach(body => {
+    const map = new Map();
+    body.querySelectorAll("div.footnotes > ol").forEach(ol => {
+      const lis = [...ol.children].filter(li => li.tagName === "LI");
+      if (lis.length) ol.setAttribute("start", String(n + 1));
+      lis.forEach(li => { n++; li.setAttribute("value", String(n)); if (li.id) map.set(li.id, n); });
+    });
+    body.querySelectorAll("sup.footnote a[href^='#fn-']").forEach(a => {
+      const k = map.get(a.getAttribute("href").slice(1)); if (k) a.textContent = String(k);
+      a.removeAttribute("onclick");
+    });
   });
 }
 function fnOpen(wrap, on) {
@@ -3339,7 +3359,7 @@ function vChapter(id) {
     if (!posts.length) { r.innerHTML = `<p class="note">The English text for this chapter isn't published online yet. <a href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">Open the site</a></p>`; return; }
     r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}">${secTools(t, i, { hebrew: true, ph: /ph\.yhb\.org\.il/.test(p.link || "") ? p.link : phPage(t, i + 1, "en") })}<div class="en-body"><h3>${Rof(p.title.rendered)}</h3>${cleanHTML(p.content.rendered, t)}</div><div class="hebslot" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`).join("") +
       `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד — official English translation by Yeshivat Har Bracha, licensed CC BY 4.0. This chapter on Peninei Halakha's website: <a href="${phPage(t, null, "en")}" target="_blank" rel="noopener">${phPage(t, null, "en").replace("https://", "")}</a>${/sefaria\.org/.test(posts[0].link) ? `. The text shown is Har Bracha's later edit of this volume, as published on <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">Sefaria</a>` : ""}.</p>`;
-    foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
+    numberNotesThrough(r); foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
     applyReadLang(t, r);
     nowSecShown = null; paintNowSec();
   }).catch(() => {
