@@ -2674,7 +2674,7 @@ function alongCard() {
   const n = nSections(t), st = t.sectionTitles[P.part];
   return `<section class="panel along"><div class="along-txt"><div class="eyebrow">${audio.paused ? "In the player" : "Listening now"}</div>
       <b>${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${n}${st ? `: ${esc(R(st))}` : ""}</span></div>
-    <button class="btn line" data-act="readalong" data-id="${t.id}">${I.read}Read along</button></section>`;
+    <button class="btn line" data-act="readalong" data-id="${t.id}">${I.here}Read along</button></section>`;
 }
 /* sections view (prefs.secView): "all" scrolls the whole chapter (the default); "one" shows a single section at a time, chosen from the sections list */
 function secMode() { return state.prefs.secView === "one" ? "one" : "all"; }
@@ -5319,7 +5319,7 @@ function syncNP(full) {
           <div class="vv" style="color:var(--gold-2)">Section ${P.part + 1} of ${nSections(t)}${t.sectionTitles[P.part] ? ` · ${esc(R(t.sectionTitles[P.part]))}` : ""}</div>
           <p class="phcredit">${P.lang === "tts" ? `AI voice reading ${heVol(t) ? "an AI translation of" : "Har Bracha's English of"} <i>Peninei Halakha</i> by Rabbi Eliezer Melamed` : `Recording: Yeshivat Har Bracha · <i>Peninei Halakha</i> by Rabbi Eliezer Melamed`} · <a href="${phPage(t, P.part + 1, P.lang === "en" || (P.lang === "tts" && !heVol(t)) ? "en" : "he")}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a></p></div>
           <button class="iconbtn ${liked ? "on" : ""}" id="npLike" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button></div>
-        <button class="btn line readalong" data-act="readalong" data-id="${t.id}">${I.read}<span>Read along<small>${heVol(t) && !t.translated ? "The Hebrew text" : "The text"} of section ${P.part + 1}, where you are</small></span></button>
+        <button class="btn line readalong" data-act="readalong" data-id="${t.id}">${I.here}<span>Read along<small>${heVol(t) && !t.translated ? "The Hebrew text" : "The text"} of section ${P.part + 1}, where you are</small></span></button>
         <div><input type="range" class="seek" id="seek" min="0" step="1" aria-label="Seek"><div class="times"><span id="tCur">0:00</span><span id="tLeft">–</span></div></div>
         <div class="ctrls"><button class="sm" data-act="prev" aria-label="Previous">${I.prev}</button>
           <button class="skip" data-act="b15" aria-label="Back 15 seconds">${I.back15}</button>
@@ -5513,7 +5513,7 @@ function trackMenu(id) {
     <button class="opt" data-a="like">${liked ? I.heartOn : I.heart}<b>${liked ? "Remove from liked" : "Like"}</b></button>
     <button class="opt" data-a="review">${I.repeat}<b>${onList("review", id) ? "Remove from Review" : "Add to Review"}</b></button>
     <button class="opt" data-a="later">${I.clock}<b>${onList("later", id) ? "Remove from Study later" : "Study later"}</b></button>
-    <button class="opt" data-a="read">${I.read}<b>${cur() && cur().id === id ? `Read along · section ${P.part + 1}` : "Read the text"}</b></button>
+    <button class="opt" data-a="read">${cur() && cur().id === id ? I.here : I.read}<b>${cur() && cur().id === id ? `Read along · section ${P.part + 1}` : "Read the text"}</b></button>
     ${cur() && cur().id === id && P.lang !== "he" ? `<button class="opt" data-a="follow">${I.follow}<b>Follow along: ${FOLLOW_LABEL[followMode()]}</b></button>` : ""}
     <button class="opt" data-a="settings">${I.gear}<b>Settings</b></button>
     <button class="opt" data-a="radio">${I.shuffle}<b>Start a mix from this chapter</b></button>
