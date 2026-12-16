@@ -17,6 +17,11 @@ if (STUDY) document.documentElement.dataset.edition = "study";
    this site alone; nothing else of the app is reachable (render() below). The main site and the apps keep ownHalakha off. */
 const REVIEW = window.PEARLS_EDITION === "review";
 if (REVIEW) document.documentElement.dataset.edition = "review";
+/* The release candidate (Curió, 16 Dec 2026): the whole of Pearls as the main site has it, with the illustrated guides and
+   How to light switched on, on a private Pages project of its own (PEARLS_EDITION=candidate) so Har Bracha can audit them
+   in place. Nothing else differs from "main", so it follows main on every deploy. */
+const CANDIDATE = window.PEARLS_EDITION === "candidate";
+if (CANDIDATE) { document.documentElement.dataset.edition = "candidate"; document.addEventListener("DOMContentLoaded", () => { const b = document.createElement("div"); b.className = "rc-bar"; b.textContent = "Release candidate for Yeshivat Har Bracha's review: shows the illustrated guides, which are not on pearlsph.com yet."; document.body.prepend(b); }); }
 const state = {
   plays: store.get("plays", {}),          // id -> {sec, pos, done, n, last}
   likes: new Set(store.get("likes", [])),
@@ -129,7 +134,7 @@ const $ = (s, el = document) => el.querySelector(s);
                 "off": no printing at all; "full": as before (whole chapters, books, playlists).
    downloads    "one": the recordings of one chapter on the device at a time; downloading another removes it, and smart
                 downloads are off; "off": no downloads (any already on the device are removed); "full": as before. */
-const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: REVIEW, print: "off", downloads: "off" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
+const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false, ownHalakha: REVIEW || CANDIDATE, print: "off", downloads: "off" }, window.PEARLS_HB || {});   // a test may set window.PEARLS_HB first
 const PRINT_MAX = 3;
 const PRINT_WEEK = 12;   // Har Bracha's condition 3, Curió 14 Dec: at most this many sections printed per device in any 7 days
 const PRINT_LOG = "pearls.printLog";   // [{at, n}] on this device only: never synced, never sent, no names
