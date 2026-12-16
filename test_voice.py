@@ -222,5 +222,31 @@ with sync_playwright() as p:
             if gpu: check("on a Mac the Natural row offers only the full model and names the Mac", "Compact" not in et and "370 MB" in et and "this Mac" in et and "this phone" not in et, et[:300])
             else: check("without a graphics chip Settings says Light is the better choice", "Light is the better choice" in et, et[:300])
         cu.close()
+    # while the device voice reads and the reader never chose an engine, the playbar offers a better voice: it pulses a few
+    # times, opens the quick Voice dialog with the suggested voice outlined and captioned, then stops pulsing; never under
+    # reduced motion; the x hides it for good
+    for still in (False, True):
+        cv = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce" if still else "no-preference")
+        cv.add_init_script(APPLE); pg = cv.new_page(); pg.route("https://**", lambda r: r.abort()); E = pg.evaluate
+        pg.goto(url); pg.wait_for_timeout(500)
+        tid = E("PEARLS.TRACKS.find(t => PEARLS.listenLang(t) === 'tts' && (t.sections || 1) > 1).id")
+        E("window.__have = []"); E(STUB); E("delete PEARLS.state.prefs.voiceEngine; localStorage.removeItem('pearls.voiceTip')")
+        pg.goto(url + "#ch-" + tid); pg.wait_for_timeout(500); E("window.__have = []"); E(STUB)
+        pg.click('[data-act="playch"]'); pg.wait_for_timeout(1200)
+        cue = E("(() => { const c = document.querySelector('.mini .vtcue'); return c ? [c.className, getComputedStyle(c).animationName, c.textContent] : null; })()")
+        if not still:
+            check("the device voice reading and nothing chosen: the playbar offers a better voice, pulsing, short on a phone", cue and "pulse" in cue[0] and cue[1] == "vtpulse" and "Better voice" in cue[2], cue)
+            pg.click(".mini .vtcue"); pg.wait_for_timeout(300)
+            d = E("[(document.querySelector('[data-qvoice] .vtcap') || {}).textContent || '', (document.querySelector('[data-qvoice] .vtrow') || {}).className || '', (document.querySelector('[data-qvoice] .vtrow [data-qdl], [data-qvoice] .vtrow [data-qeng]') || {}).outerHTML || '', (document.querySelector('.mini .vtcue') || {}).className || '']")
+            check("tapping it opens the quick Voice dialog with the suggested voice outlined and captioned, and the playbar stops pulsing", "Sounds more natural" in d[0] and "pulse" in d[1] and "natural" in d[2] and "pulse" not in d[3], d)
+            E("document.querySelector('.dialog-x, [data-close], .dlg .x') && document.querySelector('.dialog-x, [data-close], .dlg .x').click()"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+            E("document.querySelector('.mini .vtcue-x').click()"); pg.wait_for_timeout(200)
+            gone = E("[!!document.querySelector('.mini .vtcue'), JSON.parse(localStorage.getItem('pearls.voiceTip') || '{}').never === true]")
+            E("PEARLS.state.prefs.voiceEngine = 'device'; localStorage.removeItem('pearls.voiceTip')"); E("PEARLS.audio.pause()"); E("PEARLS.audio.play()"); pg.wait_for_timeout(300)
+            chose = E("!!document.querySelector('.mini .vtcue')")
+            check("the x hides it for good, and a reader who chose a voice never sees it", gone == [False, True] and not chose, (gone, chose))
+        else:
+            check("under reduced motion the offer is there but nothing moves", cue and "pulse" not in cue[0] and cue[1] == "none", cue)
+        cv.close()
     b.close()
 print(f"voice: {ok}/{n}")
