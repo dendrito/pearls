@@ -39,6 +39,7 @@ const state = {
   prefs: Object.assign({ size: 1, hc: false, tint: false, skin: STUDY ? "study" : "classic", read: "en", mode: (STUDY || store.get("prefs", null)) ? undefined : "auto", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
   speedBy: store.get("speedBy", {}),
   where: store.get("where", null),        // {id, sec, at}: the section you were reading last
+  history: store.get("history", []),      // [{id, sec, at}]: chapters opened, newest first, one row each, kept on this device only (not synced)
   pearls: store.get("pearls", {})         // "id:sec" -> {at, how: "read"|"heard", s: a sentence of the section, k: "o"|"a"}: kept on this device only
 };
 const save = {
@@ -3293,8 +3294,39 @@ function cleanHTML(html, t) {
   if (!HB.asPublished) respellTree(d);
   return d.innerHTML;
 }
+/* Recently opened (Curió, 16 Dec 2026, after a tester could not find two sections he had just read): every chapter opened, with
+   the section reached, newest first; reopening a chapter moves it to the top. Device-only, capped at HISTORY_MAX. */
+const HISTORY_MAX = 100;
+function noteOpened(id, sec) {
+  const old = state.history.find(h => h.id === id);
+  state.history = [{ id, sec: sec || (old && old.sec) || 1, at: Date.now() }, ...state.history.filter(h => h.id !== id)].slice(0, HISTORY_MAX);
+  store.set("history", state.history);
+}
+function historyRow(h, time) {
+  const t = BYID[h.id]; if (!t) return "";
+  const st = t.sectionTitles[h.sec - 1];
+  return `<button class="readsec" data-act="gosec" data-id="${h.id}" data-sec="${h.sec}"><span><span class="t">${esc(R(t.title))}</span>`
+    + `<span class="m">${esc(R(t.vol.short || t.vol.title))} ${t.n} · section ${h.sec}${st ? ` · ${esc(R(st))}` : ""}${time ? ` · ${time}` : ""}</span></span></button>`;
+}
+function vHistory() {
+  setTop("History"); setTab("library");
+  const byDay = new Map(), today = dayKey(), yday = dayKey(new Date(Date.now() - 864e5));
+  state.history.filter(h => BYID[h.id]).forEach(h => { const d = dayKey(new Date(h.at)); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(h); });
+  const dayName = d => d === today ? "Today" : d === yday ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  view.innerHTML = `<div class="view">
+    <div><h1 class="hello">History</h1><p class="note" style="margin:6px 0 0">The chapters you have opened, newest first, each with the section you reached. Kept on this device only.</p></div>
+    ${byDay.size ? [...byDay].map(([d, hs]) => `<section><div class="sec-h"><h2>${dayName(d)}</h2></div><div class="panel readch histlist">${hs.map(h => historyRow(h, new Date(h.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))).join("")}</div></section>`).join("")
+      + `<div class="row"><button class="btn line" id="histClear">Clear history</button></div>`
+      : `<section class="panel"><p class="note" style="margin:0">Nothing here yet. Chapters you open appear here.</p><div class="row"><button class="btn gold" data-go="books">${I.read}Find something to read</button></div></section>`}
+  </div>`;
+  const c = $("#histClear"); if (c) c.onclick = () => {   // two taps, like every Remove in Pearls
+    if (!c.dataset.sure) { c.dataset.sure = 1; c.textContent = "Tap again to clear all history"; return; }
+    state.history = []; store.set("history", state.history); vHistory(); toast("History cleared");
+  };
+}
 function vChapter(id) {
   const t = BYID[id]; if (!t) return vBooks();
+  noteOpened(id, state.where && state.where.id === id ? state.where.sec : 0);
   setTop(`${t.vol.short} · ${t.n}`); setTab("books");
   const d = dur(t), liked = state.likes.has(t.id), sim = similar(t, 5);
   const prevT = BYID[`${t.vol.book}-${String(t.n - 1).padStart(2, "0")}`], nextT = BYID[`${t.vol.book}-${String(t.n + 1).padStart(2, "0")}`];
@@ -4863,7 +4895,7 @@ window.addEventListener("scroll", () => {
     const id = location.hash.slice(4), r = $("#reader"); if (!BYID[id] || !r) return;
     let sec = 0; for (const s of r.querySelectorAll("section[id^='sec-']")) if (s.getBoundingClientRect().top < innerHeight / 3) sec = +s.id.slice(4);
     if (!sec || (state.where && state.where.id === id && state.where.sec === sec)) return;
-    state.where = { id, sec, at: Date.now() }; store.set("where", state.where);
+    state.where = { id, sec, at: Date.now() }; store.set("where", state.where); noteOpened(id, sec);
   }, 700);
 }, { passive: true });
 var pendingSec = null;
@@ -5178,6 +5210,7 @@ function vLibrary() {
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><h1 class="hello">Playlists</h1>
       <button class="btn gold" data-act="newpl">${I.plus}New</button></div>
     ${NATIVE ? `<button class="panel progresslink" data-go="downloads"><span><b>Downloads</b><br><span class="note">${dlSummary()}</span></span><span class="dur">›</span></button>` : ""}
+    <button class="panel progresslink" data-go="history"><span><b>History</b><br><span class="note">${state.history.length ? `${state.history.length} chapter${state.history.length > 1 ? "s" : ""} opened · newest first` : "Every chapter you open is listed here"}</span></span><span class="dur">›</span></button>
     <button class="panel progresslink" data-go="read"><span><b>Read</b><br><span class="note">${pearlCount() ? `${pearlCount()} pearl${pearlCount() > 1 ? "s" : ""} kept · what you've read, by day` : "Every section you finish keeps a pearl here"}</span></span><span class="dur">›</span></button>
     <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${TRACKS.filter(t => isDone(t.id)).length} chapters done · badges</span></span><span class="dur">›</span></button>
     ${pinnedPls().length ? `<section><div class="sec-h"><h2>Pinned</h2></div><div class="shelf">${pinnedPls().map(plCard).join("")}</div></section>` : ""}
@@ -5243,6 +5276,7 @@ function heLetters(w) {   // one Hebrew word -> a RegExp; a one-letter prefix (�
   return full ? new RegExp("\\b[aeiouy]*(?:" + full + (bare ? "|" + bare : "") + ")", "i") : null;
 }
 const SEARCH_STOP = new Set("a an and or of the in on at to for with by from is are its it as about".split(" "));
+const SEARCH_HINT = `<br><span class="note">Tip: put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</span>`;
 function vSearch(q = "") {
   setTop(null); setTab("search");
   view.innerHTML = `<div class="view">
@@ -5307,7 +5341,8 @@ function vSearch(q = "") {
     else if (k) res = TRACKS.slice();
     res = res.filter(okKind);
     $("#results").innerHTML = res.length ? res.slice(0, s.length > 1 || act ? 40 : 400).map(t => trackRow(t, { why: why.has(t) ? `§${why.get(t) + 1} ${R(t.sectionTitles[why.get(t)])}` : "" })).join("")
-      : (s || act ? `<div class="empty">Nothing matches “${esc(q)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.</div>` : `<div class="empty"><div class="em-orb" aria-hidden="true">${I.plus}</div>Search ${TRACKS.length} chapters by title, section or topic.<br><span class="note">“Exact words” in quotes · OR for either word · -word leaves it out</span></div>`);
+      : (s || act ? `<div class="empty">Nothing matches “${esc(q)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : `<div class="empty"><div class="em-orb" aria-hidden="true">${I.plus}</div>Search ${TRACKS.length} chapters by title, section or topic.${SEARCH_HINT}</div>`
+        + (state.history.some(h => BYID[h.id]) ? `<section><div class="sec-h"><h2>Recently opened</h2><button class="btn line" data-go="history">All history</button></div><div class="panel readch histlist">${state.history.filter(h => BYID[h.id]).slice(0, 5).map(h => historyRow(h)).join("")}</div></section>` : ""));
   };
   $("#q").oninput = run;
   view.querySelector(".kindchips").onclick = e => { const b = e.target.closest("[data-skind]"); if (!b) return;
@@ -5945,6 +5980,7 @@ function render() {
   else if (h === "calendar") vCalendar();
   else if (h === "daily") vDaily();
   else if (h === "read") vRead();
+  else if (h === "history") vHistory();
   else if (h === "quiz" && FEATURES.quiz) vQuiz();
   else if (h === "light") vLight();
   else if (h === "guides") vGuides();
