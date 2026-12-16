@@ -803,6 +803,12 @@ const Speaker = (() => {
     get currentTime() { if (!ready) return 0; const into = paused || !utt ? 0 : Math.min(secs[i] || 0, (Date.now() - began) / 1000 * rate); return (startOf(i) + into) / rate; },
     set currentTime(s) { if (!ready) return; let x = Math.max(0, s * rate), k = 0; while (k < chunks.length - 1 && x >= secs[k]) { x -= secs[k]; k++; } i = k; if (!paused) speak(); else { paintSpoken(); emit("timeupdate"); } },
     get playbackRate() { return rate; }, set playbackRate(r) { if (r === rate) return; const at = this.currentTime; rate = r; if (!paused) { this.currentTime = at; } },
+    placeAt(p, f) {   // start from the piece holding paragraph p, f of the way through its words
+      if (!ready) return false; const of = chunks.map((c, j) => j).filter(j => chunks[j].p === p); if (!of.length) return false;
+      const ws = of.map(j => wc(chunks[j].s)), all = ws.reduce((x, y) => x + y, 0); let acc = 0, k = 0;
+      for (; k < of.length - 1; k++) { acc += ws[k]; if (f * all < acc) break; }
+      i = of[k]; if (!paused) speak(); else { paintSpoken(); emit("timeupdate"); } return true;
+    },
     play, pause,
     stop() { want = false; job++; const was = !paused; paused = true; clearInterval(timer); stopSpeech(); src = ""; ready = false; if (typeof paintSpokenPara === "function") paintSpokenPara(null); return was; },
   };
@@ -1403,6 +1409,12 @@ const Neural = (() => {
     /* where the voice is, as text (paragraph, and piece within it), not as time: time is estimated from word counts
        until a piece has been made, so a new voice put "at the same time" landed a piece or two earlier and read them
        again. The same text always splits into the same pieces for the same engine. */
+    placeAt(p, f) {   // start from the piece holding paragraph p, f of the way through its words
+      if (!ready) return false; const of = parts.map((_, j) => j).filter(j => paraOf[j] === p); if (!of.length) return false;
+      const ws = of.map(j => wc(parts[j])), all = ws.reduce((x, y) => x + y, 0); let acc = 0, k = 0;
+      for (; k < of.length - 1; k++) { acc += ws[k]; if (f * all < acc) break; }
+      this.place = { p, k }; return true;
+    },
     get place() { if (!ready) return null; const p = paraOf[idx]; let k = 0; for (let j = 0; j < idx; j++) if (paraOf[j] === p) k++; return { p, k }; },
     set place(pl) {
       if (!ready || !pl) return;
@@ -4301,6 +4313,47 @@ function paintSpokenPara(p, f) {
     keepInView(m.box, rc, !prev || (pr.bottom > vb.top && pr.top < vb.bottom));
   }
 }
+/* Tap a sentence to play from it (16 Dec 2026, Curió): with Follow along on and the chapter playing, a plain tap on the text of the
+   section being read moves the reading to that sentence: a recording to its timing (or its estimate), an AI voice to the piece
+   holding it. Selecting words to share or report is untouched: nothing moves while words are selected, on a double tap (which
+   selects a word) or on a link, button, note or the tools. */
+function seekToSentence(blockIdx, f) {
+  const t = cur(); if (!t) return false;
+  if (audio.speaking) return audio.neural ? Neural.placeAt(blockIdx, f) : Speaker.placeAt(blockIdx, f);
+  const sec = P.part + 1, d = ALIGN[t.id] && ALIGN[t.id][sec];
+  if (d) { const hit = d.find(x => x[0] === blockIdx); if (hit && hit[1].length) { audio.currentTime = hit[1][Math.min(hit[1].length - 1, Math.round(f * hit[1].length))] / 100; return true; } }
+  const body = location.hash === `#ch-${t.id}` ? $(`#sec-${sec} .en-body, #sec-${sec} .ai-sec`) : (() => { const n = $("#npText"); return n && n.querySelector(".en-body"); })();
+  if (!body || !(audio.duration > 0)) return false;
+  const bl = blocksIn(body), w = bl.map(e => spokenWords(e)), BREATH = 4, tot = w.reduce((a, x) => a + x + BREATH, 0); if (!tot || w[blockIdx] == null) return false;
+  let at = 0; for (let k = 0; k < blockIdx; k++) at += w[k] + BREATH;
+  audio.currentTime = Math.min(.999, (at + f * w[blockIdx]) / tot) * audio.duration; return true;
+}
+let tapSeek = 0;
+document.addEventListener("dblclick", () => { clearTimeout(tapSeek); });
+document.addEventListener("click", e => {
+  clearTimeout(tapSeek);
+  const t = cur(); if (!t || followMode() === "off" || P.lang === "he" || e.detail > 1 || e.button) return;
+  const tg = e.target; if (!tg || !tg.closest || tg.closest("a, button, summary, label, input, textarea, select, sup, .fn, .footnotes, .sectools, .tools, [data-act], .heb-orig, .hebslot, [lang^='he'], .reppill")) return;
+  const body = tg.closest(".en-body, .ai-sec"); if (!body) return;
+  const inNP = !!body.closest("#npText"), sx = body.closest("section[id^='sec-']");
+  if (!inNP && !(location.hash === `#ch-${t.id}` && sx && sx.id === `sec-${P.part + 1}`)) return;
+  const block = tg.closest("p, li, h2, h3, h4"); if (!block || !body.contains(block)) return;
+  const cp = document.caretPositionFromPoint ? document.caretPositionFromPoint(e.clientX, e.clientY) : null;
+  const cr = !cp && document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+  const node = cp ? cp.offsetNode : cr && cr.startContainer, off = cp ? cp.offset : cr ? cr.startOffset : 0;
+  const idx = blocksIn(body).indexOf(block); if (idx < 0) return;
+  tapSeek = setTimeout(() => {
+    const sel = getSelection(); if (sel && !sel.isCollapsed) return;   // words were selected: that is for sharing or reporting
+    const ss = sentenceRanges(block); let f = 0;
+    if (ss.length && node && block.contains(node)) {
+      const all = ss.reduce((a, x) => a + x.w, 0); let acc = 0, k = ss.length - 1;
+      for (let j = 0; j < ss.length; j++) if (ss[j].r.comparePoint(node, off) <= 0) { k = j; break; }
+      for (let j = 0; j < k; j++) acc += ss[j].w;
+      f = all ? acc / all : 0;
+    }
+    if (seekToSentence(idx, f)) { spokenAt.key = ""; paintSpokenPara(idx, f); }
+  }, 260);
+});
 /* language picker: one segmented control on the chapter page and in the player */
 function langBar(t) {
   const r = state.prefs.read || "en";
