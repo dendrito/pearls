@@ -839,23 +839,13 @@ const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_D
    up about five times over. Voices already downloaded under an earlier list (Lessac medium, the high ones) stay listed,
    marked, and keep working until they are removed. */
 const PIPER_VOICES = {   // male first (Curió: default voices are male)
-  /* Curió, 16 Dec 2026: "remove all english speakers except kristin, sam, mike, thomas, jenny, alba"; Sam went too; Kathleen and Cori came back).
-     Mike is the default. Most are Piper 1.5 voices (fine-tuned with MRD and SDP from one clean single-speaker base);
-     Kristin was trained from scratch for 2000 epochs on 11.5 hours of one LibriVox reader */
+  /* Curió, 16 Dec 2026: "final list of piper english speakers: mike, thomas, cori". Mike is the default; Mike and
+     Thomas are Piper 1.5 voices (fine-tuned with MRD and SDP from one clean single-speaker base) */
   "en_US-mike-medium": { name: "Mike", note: "US · newer training", mb: 63 },
   /* British man from VCTK (CSTR, University of Edinburgh; CC BY 4.0): one model of 109 speakers; "#p243" names the
      speaker (Curió, 16 Dec 2026: "do you have male uk voice?") */
   "en_GB-vctk-medium#p243": { name: "Thomas", note: "London · newer training", mb: 77 },
-  "en_US-kristin-medium": { name: "Kristin", note: "US · an audiobook reader", mb: 63 },
-  "en_US-kathleen-medium": { name: "Kathleen", note: "US · newer training", mb: 63 },
-  "en_GB-alba-medium": { name: "Alba", note: "Scottish · newer training", mb: 63 },
   "en_GB-cori-medium": { name: "Cori", note: "UK · an audiobook reader", mb: 64 },
-  "en_GB-jenny_dioco-medium": { name: "Jenny (Dioco)", note: "Irish · newer training", mb: 63 },
-  /* Englishwomen from the VCTK model Thomas comes in, so no extra download beside him (Curió, 16 Dec 2026: "add VCTK
-     speakers p225, p228 and p229"); about 400 sentences each */
-  "en_GB-vctk-medium#p225": { name: "Emily", note: "Southern English · newer training", mb: 77 },
-  "en_GB-vctk-medium#p228": { name: "Charlotte", note: "Southern English · newer training", mb: 77 },
-  "en_GB-vctk-medium#p229": { name: "Lucy", note: "Southern English · newer training", mb: 77 },
   /* the other reading languages (Curió, 16 Dec 2026: two men and a woman each, newer training where there is one).
      xl: the reading language a voice reads; it reads chapters shown in that language, never the English.
      Brazilian Portuguese: Faber, Cadu, Jeff, all CC0, Piper 1.5; no Brazilian woman's voice exists yet.
@@ -884,8 +874,11 @@ for (const [v, n, note] of [["en_US-ryan-medium", "Ryan", "US"], ["en_US-hfc_mal
   ["en_US-reza_ibrahim-medium", "Reza Ibrahim", "US"], ["en_US-norman-medium", "Norman", "US"],
   ["en_US-john-medium", "John", "US"], ["en_US-joe-medium", "Joe", "US"], ["en_US-bryce-medium", "Bryce", "US"],
   ["en_US-ljspeech-medium", "LJSpeech", "US"],
-  ["en_GB-vctk-medium#p232", "Oliver", "Southern English"], ["en_US-sam-medium", "Sam", "US"]])
-  PIPER_VOICES[v] = { name: n, note: `${note} · no longer offered`, mb: 63, old: true };
+  ["en_GB-vctk-medium#p232", "Oliver", "Southern English"], ["en_US-sam-medium", "Sam", "US"],
+  ["en_US-kristin-medium", "Kristin", "US"], ["en_US-kathleen-medium", "Kathleen", "US"], ["en_GB-alba-medium", "Alba", "Scottish"],
+  ["en_GB-jenny_dioco-medium", "Jenny (Dioco)", "Irish"], ["en_GB-vctk-medium#p225", "Emily", "Southern English"],
+  ["en_GB-vctk-medium#p228", "Charlotte", "Southern English"], ["en_GB-vctk-medium#p229", "Lucy", "Southern English"]])
+  PIPER_VOICES[v] = { name: n, note: `${note} · no longer offered`, mb: v.includes("#") ? 77 : 63, old: true };
 PIPER_VOICES[PIPER_OLD] = { name: "Lessac", note: "US · the earlier default", mb: 63, old: true };
 for (const [v, n] of [["en_US-ryan-high", "Ryan"], ["en_US-ljspeech-high", "LJSpeech"], ["en_GB-cori-high", "Cori"]])
   PIPER_VOICES[v] = { name: `${n}, high quality`, note: "too slow to keep up on most devices", mb: v.includes("ryan") ? 121 : 114, old: true };
@@ -2776,7 +2769,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Kristin, public domain (LibriVox); Mike and Kathleen, the Brazilian Faber, Cadu and Jeff, the Portuguese Duarte, and the Spanish David, CC0; the Spanish Aldo, the Unlicense (public domain); Cori (Hi-Fi TTS, NVIDIA), Alba, Thomas, Emily, Charlotte and Lucy (Alba from CSTR; Thomas, Emily, Charlotte and Lucy speakers p243, p225, p228 and p229 of VCTK; both University of Edinburgh), the French Siwis (SIWIS, University of Edinburgh), and the French Louis and Henri (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Lucía (speaker F of the Sharvard corpus, University of Edinburgh), CC BY 3.0; Jenny (Dioco), her own licence, which asks that she be named so. Kathleen, Alba, Jenny, Faber, Duarte, Thomas, Emily, Charlotte, Lucy, Lucía and Siwis were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0). Voices offered before and still on a device keep their own licences: Norman, John, LJSpeech and Bryce, public domain; Joe, CC0; Oliver, CC BY 4.0; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Mike, CC0; Cori (Hi-Fi TTS, NVIDIA, from her LibriVox recordings) and Thomas (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Faber, Cadu and Jeff, the Portuguese Duarte, and the Spanish David, CC0; the Spanish Aldo, the Unlicense (public domain); the French Siwis (SIWIS, University of Edinburgh), and the French Louis and Henri (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Lucía (speaker F of the Sharvard corpus, University of Edinburgh), CC BY 3.0. Thomas, Faber, Duarte, Lucía and Siwis were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
@@ -3808,8 +3801,11 @@ let VSTAT = null;
 const DLP = {};   // "natural", "p:<piper voice>" or "k:<kokoro voice>" -> {loaded, total} while downloading
 let RMASK = "";   // the item whose Remove was tapped once: its row asks to confirm (no browser dialog)
 /* Remove in two taps: "Remove" then "Confirm · frees N MB" (or Cancel) */
+/* speakers that share one Piper download (Thomas, and the old Emily, Charlotte, Lucy and Oliver): removing one removes them all, so
+   the confirm names the others; without that they seemed to vanish from the list for no reason */
+const rmAlso = id => id.startsWith("p:") && id.includes("#") ? piperSiblings(id.slice(2)).filter(w => w !== id.slice(2) && (!PIPER_VOICES[w].old || piperHas(w))).map(w => PIPER_VOICES[w].name) : [];
 const rmCtl = (id, attr, value, frees, label) => RMASK === id
-  ? `<span class="rmask"><button class="btn line" ${attr}="${value}" aria-label="Confirm removing ${esc(label)}">Confirm · frees ${frees}</button> <button class="linkbtn" data-rmcancel>Cancel</button></span>`
+  ? `<span class="rmask"><button class="btn line" ${attr}="${value}" aria-label="Confirm removing ${esc(label)}">Confirm · frees ${frees}</button> <button class="linkbtn" data-rmcancel>Cancel</button>${rmAlso(id).length ? `<span class="note rmalso">One download holds ${esc(label)}, ${esc(rmAlso(id).join(", "))}: all of them go.</span>` : ""}</span>`
   : `<button class="linkbtn" data-rmask="${id}" aria-label="Remove ${esc(label)}">Remove</button>`;
 const triBtn = (k, label) => `<button class="iconbtn" data-ktry="${k}" aria-label="Hear ${esc(label)}">${I.play}</button>`;
 const dlNote = id => DLP[id] ? `<span class="note">Downloading… ${mb(DLP[id].loaded)}${DLP[id].total ? ` of ${mb(DLP[id].total)}` : ""}</span>` : "";
