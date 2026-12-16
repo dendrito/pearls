@@ -91,7 +91,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - `node test_say.js`: how the AI voice says Hebrew words (`www/pearls-say.js`): ĥ and the Hebrew words the books
     spell with "ch" (berachah, Shulchan, Chodesh; list in `www/say-words.js`, made by `tools/make_say_words.py`) reach
     every voice as kh, and the English-only voices (the device's own, Light) get kh words written out the Hebrew way
-    (berakha -> "beh-rah-huh"). It must end "say: 17/17".
+    (berakha -> "beh-rah-hah"). It must end "say: 17/17".
   - `python3 tts/test_speech.py`: Hebrew terms in any spelling reach the AI voice in a sayable form, English words
     untouched. It must end "speech: 6/6".
   - `python3 test_xl.py`: other reading languages. Choosing Español, a Spanish chapter with its AI label and credit,
@@ -306,7 +306,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
   - **Hebrew words for Piper and the device voices (15 Dec 2026):** they read through eSpeak's English rules, which say
     "berakha" as "be-RACK-a" and "Peninei" as "PEN-eye-nye". `www/pearls-lexicon-piper.tsv` (about 2,400 words, made by
     `tools/make_piper_lexicon.py` from the bundled English; needs `wordfreq` and `espeak-ng`) respells them the Sephardi way
-    (Shah-baht, beh-rah-huh, Sheh-moo-el; a closing "ah" is written "uh" because Norman said it as "ar"), each line checked with eSpeak; `voiceLex("piper")` loads it after Estante's own
+    (Shah-baht, beh-rah-hah, Sheh-moo-el; a closing "ah" keeps a slight r in Norman, but "uh" was dull and no spelling did better: hear one on the hidden `#saytry` page), each line checked with eSpeak; `voiceLex("piper")` loads it after Estante's own
     list, which ships unmodified and keeps its words. Kokoro is untouched. Fix a word in the tool's `OVERRIDES` and re-run it.
     Training a voice wouldn't help: the voice says whatever sounds eSpeak gives it. Test: `python3 test_piper_lexicon.py`,
     which must end "piper lexicon: 7/7".

@@ -110,11 +110,8 @@ def respell(w):
         if s=='es': s='ess'
         if o.endswith('r') and co and vv=='ee': s=s[:-len(vv)-len(''.join(co))]+'h'+vv+''.join(co)
         if v=='ay' and not o: s='eh'+s[2:]
-        # a word-final open "ah" (berakha, Torah): Norman says a closing ɑː as "ar" (Curió, 16 Dec: beh-rah-har), so it ends on
-        # the short "uh" (ʌ) instead, still an a and still stressed
-        if k==len(sy)-1 and v=='a' and re.search(r'ahh?$',s) and co in ([],['h']):
-            s=re.sub(r'ahh?$','uh',s)
-            if s.startswith('ts') and out: out[-1]+='t'; s=s[1:]   # bay-tsuh is read "tsoo"; bayt-suh is not
+        # a word-final "ah" stays "ah" (Curió, 16 Dec 2026): Norman says it with a slight r ("har"), but "uh" sounded closed
+        # and dull, and no spelling (#saytry) gave a clean open a; the Natural voice is the one that says it right
         out.append(s)
     r='-'.join(out)
     return r[0].upper()+r[1:] if w[:1].isupper() else r
