@@ -4386,7 +4386,7 @@ function shareMessage(t, sec, text, o = {}) {
   const ai = !o.he && !!o.ai, ref = sefRef(t, sec);
   const credit = `Peninei Halakha by Rabbi Eliezer Melamed, Yeshivat Har Bracha, ${R(t.vol.title)} ${t.n}:${sec}`;
   return { title: `${R(t.title)} · Peninei Halakha`,
-    text: `“${shareBody(text)}”\n— ${credit}${ai ? " (AI translation)" : ""}\n${phPage(t, sec, lang)}\nPearls: ${SHARE_SITE}#ch-${t.id}`, ref };
+    text: `“${shareBody(text)}”\n— ${credit}${ai ? " (AI translation)" : ""}\nRead it at: ${phPage(t, sec, lang)}\nShared from Pearls: ${SHARE_SITE}#ch-${t.id}`, ref };
 }
 /* Where there is no native share sheet (most computers), a small sheet of the usual places: each opens that app's own
    web or app link with the text filled in. Instagram has no link that takes text, so it copies and opens Instagram. */
