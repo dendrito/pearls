@@ -4067,6 +4067,18 @@ function voiceTipHTML(cls) {
   return `<div class="voicetip ${cls || ""}" role="note"><span class="vt-t"><b>${a.rec === "natural" ? "A more natural voice is available." : "A lighter voice would read more smoothly."}</b> ${esc(a.why)}</span>
     <span class="vt-b"><button class="btn gold" data-act="vtrytip">${have ? "Use it" : `Try it · ${Math.round(a.rec === "natural" ? naturalMb() : (PIPER_VOICES[piperChoice()] || {}).mb || 63)} MB`}</button><button class="btn line" data-act="vlatertip">Later</button><button class="iconbtn" data-act="vnevertip" aria-label="Don't show this again" title="Don't show this again">${I.x}</button></span></div>`;
 }
+/* Voice cue (Curió, 16 Dec 2026): while the plain device voice reads and the reader never chose a voice, a button on the
+   playbar says a better voice is here, and pulses a few times while playing so it is noticed. It opens the quick Voice
+   dialog, where the suggested voice pulses with a caption. Same rules as the tip: gone once a voice is chosen, "x" is for
+   good. Kind to every reader: it pulses 4 times and stops, not at all under reduced motion or the Calm skin, and not
+   again this session once the dialog has been opened. */
+let VCUE_SEEN = false;
+const voiceCueOn = () => { const a = voiceTip(); return a && engineChoice() === "device" ? a : null; };
+const cuePulse = () => !VCUE_SEEN && !stillMotion() && !audio.paused;
+function voiceCueHTML() {
+  const a = voiceCueOn(); if (!a) return "";
+  return `<span class="vtcue-w"><button class="vtcue ${cuePulse() ? "pulse" : ""}" data-act="voicecue" title="${esc(a.why)}"><span class="vtl">${a.rec === "natural" ? "Hear a more natural voice" : "Hear a smoother voice"}</span><span class="vts">Better voice</span></button><button class="iconbtn vtcue-x" data-act="vnevertip" aria-label="Don't show this again" title="Don't show this again">${I.x}</button></span>`;
+}
 async function voiceGet(rec) {   // switch to this engine, downloading it first if it isn't on the device
   if (engineHas(rec)) setEngine(rec);
   else if (rec === "piper") await downloadOne("p", piperChoice());
@@ -4113,7 +4125,8 @@ function quickVoiceBody() {
       : `<button class="btn gold" data-qdl="${id}">Download · ${Math.round(sizeOf(id))} MB</button>`;
     const [who, dflt] = speakerOf(id), open = QOPEN === id;
     const spk = who ? `<div class="qspeaker"><span class="note">Speaker: <b>${esc(who)}</b>${dflt ? " (default)" : ""}</span><button class="btn line small" data-qch="${id}" aria-expanded="${open}">${open ? "Close" : "Change"}</button></div>` : "";
-    return `<div class="voicerow"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>${spk}${open ? `<div class="qspeakers">${speakersOf(id)}</div>` : ""}`;
+    const cue = isRec && voiceCueOn() ? `<p class="vtcap ${VCUE_PULSE_ROW ? "pulse" : ""}">${id === "natural" ? "Sounds more natural" : "Reads more smoothly"} on this ${DEVICE}: ${engineHas(id) ? "tap it to switch" : "download it to switch"}</p>` : "";
+    return `${cue}<div class="voicerow ${cue ? "vtrow" + (VCUE_PULSE_ROW ? " pulse" : "") : ""}"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>${spk}${open ? `<div class="qspeakers">${speakersOf(id)}</div>` : ""}`;
   };
   const models = V && !NK.on() && ids.includes("natural") && !gpuComputer() ? `<p class="note qmodelnote">On a website, Natural keeps up only with a graphics chip to run on; on this ${DEVICE} Light reads without pauses.</p>` : "";
   return `<p class="note" style="margin-top:0">Reading now: <b>${esc(currentVoiceLabel())}</b></p>
@@ -4121,8 +4134,9 @@ function quickVoiceBody() {
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px"><button class="linkbtn" data-qall>All voices and speakers</button><button class="btn gold" data-x>Done</button></div>`;
 }
 let QOPEN = "";   // the engine whose speakers are open in the quick Voice dialog
-function quickVoice() {
-  QOPEN = "";
+let VCUE_PULSE_ROW = false;   // the dialog was opened from the voice cue: its suggested voice pulses (once)
+function quickVoice(fromCue) {
+  QOPEN = ""; VCUE_PULSE_ROW = !!fromCue && !stillMotion(); VCUE_SEEN = true;
   dialog(`<h3>Voice</h3><div data-qvoice>${quickVoiceBody()}</div>`, (s, close) => {
     voiceStatus();
     $("[data-x]", s).onclick = close;
@@ -5096,11 +5110,10 @@ function renderMini() {
   mini.innerHTML = `<div class="mgrip" role="slider" tabindex="0" aria-valuetext="Arrow keys move the player" aria-label="Drag to move the player. Double-tap to put it back." title="Drag to move the player"><i></i></div><div class="mrow">${art(t)}<button class="txtbtn" data-act="np" aria-label="Open player"><div class="t">${esc(R(t.title))}</div><div class="m">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${nSections(t)}</div></button>
       <span class="mwide">${mTools(t)}</span>
       <button class="langpill ${both ? "" : "fixed"}" ${both ? 'data-act="audiolang"' : "disabled"} aria-label="Language: reading and listening">${P.lang === "he" ? "עב" : "EN"}</button>${P.lang === "tts" ? `<button class="aipill" data-act="voice" title="AI voice: ${esc(currentVoiceLabel())}. Tap to change" aria-label="AI voice: ${esc(currentVoiceLabel())}. Tap to change">${esc(shortVoiceLabel())}</button>` : ""}
-      ${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}
+      ${voiceCueHTML()}${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}
       <button class="iconbtn mplay" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}</button>
       <button class="iconbtn mexp" data-act="miniexp" aria-label="${full ? "Fewer controls" : "More controls"}" aria-expanded="${full}">${full ? I.down : I.up}</button>
       <button class="iconbtn mclose" data-act="closeplayer" aria-label="Close player">${I.x}</button></div>
-    ${voiceTipHTML("mini-tip")}
     <div class="mbar" aria-hidden="true"><i id="mBar"></i></div>
     <div class="mtools">${mTools(t, true)}</div>
     <div class="mseek"><span id="mCur">0:00</span><input type="range" id="miniSeek" min="0" step="1" value="0" aria-label="Seek"><span id="mLeft">–</span></div>
@@ -5551,7 +5564,8 @@ document.addEventListener("click", e => {
     case "ilopen": state.prefs.ilTr = state.prefs.ilGl = true; save.prefs(); location.hash = `#ch-${id}`; break;
     case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
-    case "voice": quickVoice(); break;
+    case "voice": quickVoice(); renderMini(); break;
+    case "voicecue": quickVoice(true); renderMini(); break;
     case "xlvoices": state.prefs.setTab = "lang"; save.prefs(); settingsDialog(); break;
     case "vtrytip": voiceTipTry(); break;
     case "vlatertip": vtipSet({ until: Date.now() + 7 * 864e5 }); renderMini(); if (npEl) syncNP(true); break;
@@ -5782,5 +5796,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, voiceTip, voiceCueOn, engineChoice, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking };   // handy for debugging
 })();

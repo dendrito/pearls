@@ -296,8 +296,9 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     (status · download · load · say · remove · phonemizer.js). The page still makes the phonemes (`www/pearls-phonemes.js`,
     Estante's `english()` plus Pearls' Hebrew rule, so the ḥ stays) and plays the WAV the app returns. `NK` in app.js is
     the client; the page uses it when `PearlsNative.info().kokoro` is true. Piper stays in the web worker.
+  - **"Better voice" on the playbar (16 Dec 2026, Curió):** while the device's own voice reads and the reader never chose an engine (`voiceCueOn()`: `voiceTip()` plus `engineChoice()` = device), the mini player shows "Hear a more natural voice" ("Better voice" on a phone) that pulses 4 times while playing; it opens the quick Voice dialog with the recommended engine outlined and captioned. It stops pulsing once the dialog has opened (`VCUE_SEEN`); nothing moves under `stillMotion()` (reduced motion, Calm); the x is for good (`pearls.voiceTip` never).
   - Test: `python3 test_voice.py` (a stand-in for voice.js, since its models come from the network). It must end
-    "voice: 50/50".
+    "voice: 54/54".
   - **The device's own voices in the Apple app** come from the app (`apple/Pearls/AppleVoice.swift`): WKWebView's
     speechSynthesis lists only compact voices, so the app lists the English ones (`AVSpeechSynthesisVoice`, Premium and
     Enhanced labelled, best and male first) and renders each piece to a WAV (`AVSpeechSynthesizer.write`) at
