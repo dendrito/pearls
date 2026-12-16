@@ -18,7 +18,7 @@ cluster against Sefaria's title list, and checked each candidate's shape before 
 - Guards: Tiferet Yisrael and Netzaḥ Yisrael link only after "Maharal" or a chapter label (the Mishna commentary
   shares the name); Kuntres Aḥaron only after Shabbat Ha-Aretz; Hilkhot Talmud Torah only after Shulḥan Arukh
   Ha-Rav; Soferim not after Kin'at / Divrei Soferim or Kisse Raḥamim.
-- Official text is untouched: only link markup is added. `test_cite_links.js` has the fixtures (106/106).
+- Official text is untouched: only link markup is added. `test_cite_links.js` has the fixtures (117/117).
 
 ## Coverage, before and after (`node tools/cite_audit.js --xl www/xl --fr work/fr`)
 

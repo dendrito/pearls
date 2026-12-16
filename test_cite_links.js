@@ -1,4 +1,4 @@
-// node test_cite_links.js  -> must end "cite links: 106/106"
+// node test_cite_links.js  -> must end "cite links: 117/117"
 global.window = global;
 global.localStorage = {getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0};
 require('./www/meldar-cite.js');
@@ -172,6 +172,34 @@ const fixBad = IBID_FIXED.filter(([chap, text, ref]) => !PEARLS_CITE.find(text, 
 const okFix = fixBad.length === 0;
 if (!okFix) r.failures.push({ibidFixed: fixBad.map(x => x[0] + ' -> ' + x[2])});
 global.window.PEARLS_IBID_MAP = undefined;
+// Peninei Halakha pointing inside itself: [text, page, [link text -> target (#note)]]. Notes run through the chapter.
+const has = (vol, c, s) => vol !== 'Berakhot' || (c <= 18 && (!s || s <= 14));   // Berakhot has 18 chapters
+const XREF = [
+  ['(SA 213:2-3; and see below 3, note 4, regarding one who spoke; and below 12:7).', 'Peninei Halakhah, Berakhot 1',
+    ['see below 3, note 4 -> Berakhot 3:1#4', 'below 12:7 -> Berakhot 12:7']],
+  ['see above, ch. 3, end of n. 1; above, section 5; (see above n.3); as I wrote above (ch. 9 n. 7), and', 'Peninei Halakhah, Berakhot 7',
+    ['see above, ch. 3, end of n. 1 -> Berakhot 3:1#1', 'above, section 5 -> Berakhot 7:5', 'see above n.3 -> Berakhot 7:1#3', 'ch. 9 n. 7 -> Berakhot 9:1#7']],
+  ['(see 14:5 above and 28:8 below; n. 11 above)', 'Peninei Halakhah, Shabbat 17', ['14:5 above -> Shabbat 14:5', '28:8 below -> Shabbat 28:8', 'n. 11 above -> Shabbat 17:1#11']],
+  ['(see above 8.13); about 3.5 kilos above 2.5 kilos', 'Peninei Halakhah, Zemanim 9', ['see above 8.13 -> Zemanim 8:13']],
+  ['(see above 8.13)', 'Peninei Halakhah, Shabbat 9', []],                           // dotted chapter.section is the Zemanim English's form only
+  ['as explained below in chapter 7. And below 40:2 and above 2 and below, 19:20', 'Peninei Halakhah, Berakhot 3',
+    ['below in chapter 7 -> Berakhot 7:1']],                                          // no chapter 40, a bare 2, no section 20: not linked
+  ['ver más adelante capítulo 2 incisos 10 y 11; más arriba 3, nota 4; (arriba halajá 5); arriba 9', 'Peninei Halakhah, Shabbat 1',
+    ['ver más adelante capítulo 2 incisos 10 -> Shabbat 2:10', 'más arriba 3, nota 4 -> Shabbat 3:1#4', 'arriba halajá 5 -> Shabbat 1:5']],
+  ['(cf. ci-dessus chap. 1 § 16 ; plus haut 3:2, note 5) ; ci-dessus, paragraphe 2 ; plus haut, fin de la note 4', 'Peninei Halakhah, Shabbat 5',
+    ['cf. ci-dessus chap. 1 § 16 -> Shabbat 1:16', 'plus haut 3:2, note 5 -> Shabbat 3:2#5', 'ci-dessus, paragraphe 2 -> Shabbat 5:2', 'plus haut, fin de la note 4 -> Shabbat 5:1#4']],
+  ['Ver acima, 1, nota 8; (acima, halachá 3); abaixo, 2:4; acima, 2', 'Peninei Halakhah, Giyur 3',
+    ['Ver acima, 1, nota 8 -> Giyur 1:1#8', 'acima, halachá 3 -> Giyur 3:3', 'abaixo, 2:4 -> Giyur 2:4']],
+  ['נחשבת הפסק (לעיל הערה 13). וראו להלן ג, הערה 4 ועוד לעיל בהלכה ג וגם להלן פרק טו', 'Peninei Halakhah, Berakhot 1',
+    ['לעיל הערה 13 -> Berakhot 1:1#13', 'וראו להלן ג, הערה 4 -> Berakhot 3:1#4', 'לעיל בהלכה ג -> Berakhot 1:3', 'להלן פרק טו -> Berakhot 15:1']],
+  ['see below 3, note 4', '', []]                                                      // no page: nothing to point inside
+];
+const xrBad = XREF.filter(([text, page, want]) => {
+  const got = PEARLS_CITE.find(text, {ref: page, phHas: has}).filter(h => h.internal)
+    .map(h => h.text + ' -> ' + h.ref.replace('Peninei Halakhah, ', '') + (h.note ? '#' + h.note : ''));
+  if (JSON.stringify(got) === JSON.stringify(want)) return false;
+  r.failures.push({xref: text, want, got}); return true;
+});
 // works the grammar does not know, linked by their own Sefaria shape (sweep of 16 Dec 2026); [text, refs] in every language
 const WORKS = [
  ['(Maharal, Netiv Ha-avoda 16)', ["Netivot Olam, Netiv Ha'Avodah 16"]],
@@ -196,7 +224,7 @@ const WORKS = [
 const worksBad = WORKS.filter(([t, want]) => JSON.stringify(PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'}).filter(h => h.resolved).map(h => h.ref)) !== JSON.stringify(want));
 const okWorks = worksBad.length === 0;
 if (!okWorks) r.failures.push({works: worksBad.map(([t]) => t + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'}).map(h => h.ref)))});
-const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0), total = r.pass + r.fail + 4;
+const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + XREF.length - xrBad.length, total = r.pass + r.fail + 4 + XREF.length;
 if (r.failures.length) console.log(JSON.stringify(r.failures, null, 1));
 console.log('cite links: ' + pass + '/' + total);
 process.exit(pass === total ? 0 : 1);

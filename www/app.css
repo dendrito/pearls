@@ -1278,3 +1278,18 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 body[data-skin="calm"] :is(.vtcue,.vtrow,.vtcap).pulse{animation:none}
 .vtcue .vts{display:none}
 @media (max-width:420px){.vtcue{padding:0 9px}.vtcue .vtl{display:none}.vtcue .vts{display:inline}}
+
+/* "Back to where you were" after following one of Peninei Halakha's own cross-references (openPHRef). Flat: a pill, no shadow.
+   It stays until used or closed, so a reader who wanders off in the new page can still find the way back. */
+.xrback{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);bottom:calc(var(--tab-h) + 138px + env(safe-area-inset-bottom,0px));z-index:74;
+  display:flex;align-items:center;border-radius:var(--r-pill);background:var(--pearl);color:var(--ink);border:2px solid var(--ink)}
+body.has-mini .xrback{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 74px + env(safe-area-inset-bottom,0px))}
+.xrback button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.xrback .xrgo{padding:0 8px 0 18px;font-size:15px;font-weight:700}
+.xrback[dir="rtl"] .xrgo{padding:0 18px 0 8px}
+.xrback .xrx{width:44px;display:grid;place-items:center}
+.xrback .xrx svg{width:16px;height:16px}
+.xrback button:focus-visible{outline:3px solid var(--gold-2);outline-offset:2px;border-radius:var(--r-pill)}
+.reader a.pc-cite-internal.xrhere{outline:3px solid var(--gold-2);outline-offset:2px}
+.reader .fnpanel li:focus,.reader .fnpanel div:focus,.reader h3:focus{outline:none}
+.reader .fnpanel li:focus-visible,.reader .fnpanel div:focus-visible,.reader h3:focus-visible{outline:3px solid var(--gold-2);outline-offset:2px}
