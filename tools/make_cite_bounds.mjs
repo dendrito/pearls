@@ -21,8 +21,18 @@ async function shape(t) {
 const out = {v: {}, m: {}, d: {}, s: {}};
 // works cited by siman and se'if, under the titles Pearls' refs use
 const SIMAN = ['Shulchan Arukh, Orach Chayim', "Shulchan Arukh, Yoreh De'ah", 'Shulchan Arukh, Even HaEzer', 'Shulchan Arukh, Choshen Mishpat',
-  'Mishnah Berurah', 'Arukh HaShulchan, Orach Chaim', "Arukh HaShulchan, Yoreh De'ah", 'Shulchan Arukh HaRav, Orach Chayim', 'Magen Avraham'];
-for (const t of SIMAN) { const s = await shape(t); out.s[t] = s.chapters.join('.'); }
+  'Mishnah Berurah', 'Arukh HaShulchan, Orach Chaim', "Arukh HaShulchan, Yoreh De'ah", 'Shulchan Arukh HaRav, Orach Chayim', 'Magen Avraham',
+  'Turei Zahav on Shulchan Arukh, Orach Chayim', "Turei Zahav on Shulchan Arukh, Yoreh De'ah", 'Turei Zahav on Shulchan Arukh, Even HaEzer',
+  "Siftei Kohen on Shulchan Arukh, Yoreh De'ah", 'Siftei Kohen on Shulchan Arukh, Choshen Mishpat', 'Eliyah Rabbah on Shulchan Arukh, Orach Chayim',
+  // Pearls' ref title -> Sefaria's
+  ['Beur Halakha', 'Biur Halacha'], ['Kaf HaChaim', 'Kaf HaChayim on Shulchan Arukh, Orach Chayim']];
+out.z = {};
+for (const w of SIMAN) {
+  const [t, sef] = Array.isArray(w) ? w : [w, w], s = await shape(sef);
+  // by siman and se'if: a count per siman; by siman and comment, with gaps: a "1"/"0" per comment (has text or not)
+  if (s.chapters.every(x => typeof x === 'number')) out.s[t] = s.chapters.join('.');
+  else out.z[t] = s.chapters.map(x => Array.isArray(x) ? x.map(y => (Array.isArray(y) ? y.length : y) ? '1' : '0').join('') : '').join('.');
+}
 for (const t of TANAKH) { const s = await shape(t); out.v[t] = s.chapters.join('.'); }
 for (const t of [...new Set(tract)]) {
   const m = await shape('Mishnah ' + t); if (m) out.m[t] = m.chapters.join('.');

@@ -568,7 +568,7 @@ body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size
 .kindtag.k-he{color:var(--mist);background:var(--ink-3);border-color:var(--line)}
 .kinds{display:inline-flex;gap:4px;margin-right:6px}
 .volcard .meta .kinds{display:flex;margin:0 0 4px}
-.kindchips .chip small{font-size:12px;opacity:.75}
+.kindchips .chip small{font-size:12px;opacity:1;font-weight:600}
 
 .kindsec{display:flex;flex-direction:column;gap:10px}
 .kinddesc{margin:0;max-width:62ch}
@@ -1306,3 +1306,26 @@ body.has-mini .xrback{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 74px + env
 .herebtn[hidden]{display:none}
 .herebtn svg{width:18px;height:18px;color:var(--gold-2)}
 body.has-mini .herebtn{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10px + env(safe-area-inset-bottom,0px))}
+/* 16 Dec 2026 audit: on a phone the chapter text came only at 764 px of an 844 px screen. The art band is a slim strip, the
+   topic tags (which only repeat the book's subject) are left to the book page, the section mode buttons are smaller, and the
+   text starts within the first screen */
+@media (max-width:560px){
+  .chband{height:76px;padding:8px 12px;margin-bottom:10px}
+  .chband .chnum{font-size:56px}
+  .chhead{gap:8px}
+  .chhead h1{font-size:30px}
+  .chacts .chip.chmeta{display:none}
+  .secmode{margin-bottom:6px}
+  .secmode button{min-height:32px}
+  .toc.secchips{margin:0 0 6px}
+}
+/* a row that scrolls sideways says so: a flat "›" at its right edge while there is more to see */
+.hcue{position:sticky;right:0;flex:none;align-self:stretch;display:grid;place-items:center;width:30px;margin-left:-30px;background:var(--ink);border-left:1px solid var(--line);color:var(--mist);font-size:20px;line-height:1;cursor:pointer;z-index:1}
+.hcue[hidden]{display:none}
+/* Now Playing: Order, Speed, Follow, Voice and Sleep up front; Playlist, Spectrum, Review and Study later in one fold */
+.np-more{display:inline-block}
+.np-more[open]{display:block;flex-basis:100%}
+.np-more>summary{list-style:none;cursor:pointer}
+.np-more>summary::-webkit-details-marker{display:none}
+.np-more[open]>summary{margin-bottom:8px}
+.np-more>.np-tools{margin:0}
