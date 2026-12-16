@@ -210,6 +210,10 @@ with sync_playwright() as p:
             pg.evaluate("(() => { const b = document.createElement('button'); b.dataset.act = 'voice'; document.querySelector('.view').appendChild(b); b.click(); })()"); pg.wait_for_timeout(300)
             qt = pg.evaluate("(document.querySelector('[data-qvoice]') || {}).textContent || ''")
             if gpu: check("the quick Voice dialog offers no Compact model, and Natural's download is the full 370 MB", "Compact" not in qt and "Download · 370 MB" in qt and "117" not in qt, qt[:400])
+            if gpu:
+                pg.evaluate("document.querySelector('[data-qch=\"piper\"]').click()"); pg.wait_for_timeout(300)
+                qs = pg.evaluate("(document.querySelector('[data-qvoice] .qspeakers') || {}).textContent || ''")
+                check("the quick Voice dialog names each engine's speaker, and Change opens that engine's speakers", "Speaker: George (default)" in qt and "Mike" in qs and "Kristin" in qs, (qt[:300], qs[:200]))
             else: check("without a graphics chip the quick Voice dialog says Light reads without pauses here", "Light reads without pauses" in qt and "Compact" not in qt, qt[:400])
             pg.evaluate("(() => { const q = document.querySelector('[data-qall]'); if (q) q.click(); })()"); pg.wait_for_timeout(400)
             et = pg.evaluate("(document.querySelector('[data-engines]') || {}).textContent || ''")
