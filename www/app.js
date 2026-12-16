@@ -839,19 +839,13 @@ const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_D
    up about five times over. Voices already downloaded under an earlier list (Lessac medium, the high ones) stay listed,
    marked, and keep working until they are removed. */
 const PIPER_VOICES = {   // male first (Curió: default voices are male)
-  /* Curió, 16 Dec 2026: "remove all english speakers except kristin, sam, mike, thomas, jenny, alba". Mike is the
-     default. Five of the six are Piper 1.5 voices (fine-tuned with MRD and SDP from one clean single-speaker base);
+  /* Curió, 16 Dec 2026: "remove all english speakers except kristin, sam, mike, thomas, jenny, alba"; Sam went too).
+     Mike is the default. Four of the five are Piper 1.5 voices (fine-tuned with MRD and SDP from one clean single-speaker base);
      Kristin was trained from scratch for 2000 epochs on 11.5 hours of one LibriVox reader */
   "en_US-mike-medium": { name: "Mike", note: "US · newer training", mb: 63 },
   /* British man from VCTK (CSTR, University of Edinburgh; CC BY 4.0): one model of 109 speakers; "#p243" names the
      speaker (Curió, 16 Dec 2026: "do you have male uk voice?") */
   "en_GB-vctk-medium#p243": { name: "Thomas", note: "London · newer training", mb: 77 },
-  /* more Englishmen from the same VCTK model, so no extra download once Thomas is on the device (Curió, 16 Dec 2026:
-     "thomas is on the device here. so you can activate more voices"); speakers and accents from VCTK's speaker-info */
-  "en_GB-vctk-medium#p226": { name: "Edward", note: "Surrey · newer training", mb: 77 },
-  "en_GB-vctk-medium#p254": { name: "William", note: "Surrey · newer training", mb: 77 },
-  "en_GB-vctk-medium#p258": { name: "James", note: "Southern English · newer training", mb: 77 },
-  "en_US-sam-medium": { name: "Sam", note: "US · a non-binary voice", mb: 63 },
   "en_US-kristin-medium": { name: "Kristin", note: "US · an audiobook reader", mb: 63 },
   "en_GB-alba-medium": { name: "Alba", note: "Scottish · newer training", mb: 63 },
   "en_GB-jenny_dioco-medium": { name: "Jenny (Dioco)", note: "Irish · newer training", mb: 63 },
@@ -883,7 +877,7 @@ for (const [v, n, note] of [["en_US-ryan-medium", "Ryan", "US"], ["en_US-hfc_mal
   ["en_US-reza_ibrahim-medium", "Reza Ibrahim", "US"], ["en_US-norman-medium", "Norman", "US"],
   ["en_US-john-medium", "John", "US"], ["en_US-joe-medium", "Joe", "US"], ["en_US-bryce-medium", "Bryce", "US"],
   ["en_US-ljspeech-medium", "LJSpeech", "US"], ["en_GB-cori-medium", "Cori", "UK"], ["en_US-kathleen-medium", "Kathleen", "US"],
-  ["en_GB-vctk-medium#p232", "Oliver", "Southern English"]])
+  ["en_GB-vctk-medium#p232", "Oliver", "Southern English"], ["en_US-sam-medium", "Sam", "US"]])
   PIPER_VOICES[v] = { name: n, note: `${note} · no longer offered`, mb: 63, old: true };
 PIPER_VOICES[PIPER_OLD] = { name: "Lessac", note: "US · the earlier default", mb: 63, old: true };
 for (const [v, n] of [["en_US-ryan-high", "Ryan"], ["en_US-ljspeech-high", "LJSpeech"], ["en_GB-cori-high", "Cori"]])
@@ -2775,7 +2769,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Kristin, public domain (LibriVox); Mike, the Brazilian Faber, Cadu and Jeff, the Portuguese Duarte, and the Spanish David, CC0; the Spanish Aldo, the Unlicense (public domain); Alba, Thomas, Edward, William and James (Alba from CSTR; Thomas, Edward, William and James speakers p243, p226, p254 and p258 of VCTK; both University of Edinburgh), the French Siwis (SIWIS, University of Edinburgh), and the French Louis and Henri (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Lucía (speaker F of the Sharvard corpus, University of Edinburgh), CC BY 3.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0. Alba, Jenny, Faber, Duarte, Thomas, Edward, William, James, Lucía and Siwis were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0). Voices offered before and still on a device keep their own licences: Norman, John, LJSpeech and Bryce, public domain; Joe and Kathleen, CC0; Cori and Oliver, CC BY 4.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Kristin, public domain (LibriVox); Mike, the Brazilian Faber, Cadu and Jeff, the Portuguese Duarte, and the Spanish David, CC0; the Spanish Aldo, the Unlicense (public domain); Alba and Thomas (Alba from CSTR, Thomas speaker p243 of VCTK, both University of Edinburgh), the French Siwis (SIWIS, University of Edinburgh), and the French Louis and Henri (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Lucía (speaker F of the Sharvard corpus, University of Edinburgh), CC BY 3.0; Jenny (Dioco), her own licence, which asks that she be named so. Alba, Jenny, Faber, Duarte, Thomas, Lucía and Siwis were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0). Voices offered before and still on a device keep their own licences: Norman, John, LJSpeech and Bryce, public domain; Joe and Kathleen, CC0; Cori and Oliver, CC BY 4.0; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
@@ -4003,7 +3997,11 @@ function wireVoiceField(s) {
   voiceStatus();
   $("[data-aivoice]", f).onclick = () => { state.prefs.aiVoice = state.prefs.aiVoice === false; save.prefs(); const on = state.prefs.aiVoice !== false;
     $("[data-aivoice] .switch", f).classList.toggle("on", on); $("[data-aivoice]", f).setAttribute("aria-pressed", on); $("[data-enginefield]", f).hidden = !on; setLang(langPref()); };
-  f.onclick = e => {
+  f.onclick = voiceClicks;
+}
+/* the clicks of a voice list: the speaker and voice rows (choose, hear, download, remove), also inside the quick Voice dialog */
+function voiceClicks(e) {
+  {
     const g = x => e.target.closest(x);
     if (g("[data-q8rm]")) { voiceFilesModule().then(([store]) => store.remove(KOKORO_Q8_URL)).catch(() => {}).then(() => { Q8HAVE = false; delete state.prefs.kokoroModel; save.prefs(); refreshEngines(); toast("Removed the old compact model."); }); return; }
     if (g("[data-kgpu]")) { try { localStorage.removeItem(KGPU_KEY); localStorage.removeItem(KDEV_KEY); } catch {} if (NE.kind === "natural") NE.stop(); refreshEngines(); toast("The natural voice will use the graphics chip again"); return; }
@@ -4025,10 +4023,11 @@ function wireVoiceField(s) {
     if ((b = g("[data-pvoicedl]"))) { downloadOne("p", b.dataset.pvoicedl); return; }
     if ((b = g("[data-kvoicerm]"))) { RMASK = ""; removeOne("k", b.dataset.kvoicerm); return; }
     if ((b = g("[data-pvoicerm]"))) { RMASK = ""; removeOne("p", b.dataset.pvoicerm); return; }
-    if (!(b = g("[data-voice]"))) return;
+    if (!(b = g("[data-voice]"))) return false;
     state.prefs.voice = b.dataset.voice; save.prefs();
     refreshEngines(); setLang(langPref()); reloadVoice();
-  };
+    return true;
+  }
 }
 function refreshVoiceUI() { document.querySelectorAll("[data-voices]").forEach(n => { n.innerHTML = voiceList(); }); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
 /* Quick voice: one small sheet from the player bar, Now Playing and Pearls FM. It says which voice suits this device and why,
@@ -4089,20 +4088,33 @@ function quickVoiceBody() {
     device: [`This ${DEVICE}'s voice`, "Nothing to download. How it sounds depends on the voices installed."]
   };
   const ids = (V ? ["natural", "piper"] : []).concat(canSpeak() || AV.on() ? ["device"] : []);
+  /* each engine says which speaker reads with it (the default one until the reader picks), and Change opens that
+     engine's speakers right under its row (Curió, 16 Dec 2026) */
+  const speakerOf = id => {
+    if (id === "natural") { const k = kokoroChoice(); return [KOKORO_VOICES[k].split(" · ")[0], k === KOKORO_DEFAULT]; }
+    if (id === "piper") { const v = piperChoice(); return [PIPER_VOICES[v].name, v === PIPER_DEFAULT]; }
+    if (AV.on()) { const v = AV.list.find(x => x.id === appleChoice()); return [v ? avName(v) : "", !state.prefs.voice]; }
+    const v = pickVoice(); return [v ? v.name.replace(/\s*\(.*\)$/, "") : "", !state.prefs.voice];
+  };
+  const speakersOf = id => id === "natural" ? Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")
+    : id === "piper" ? piperListed().map(piperRow).join("") : `<div class="voicelist" data-voices>${voiceList()}</div>`;
   const row = id => {
     const have = id === "device" || engineHas(id), on = e === id && (id === "device" || have), isRec = adv.rec === id;
     const dl = DLP[id === "piper" ? "p:" + piperChoice() : id], act = dl ? `<span class="note">Downloading… ${mb(dl.loaded)}</span>`
       : have ? `<button class="iconbtn" data-qtry="${id}" aria-label="Hear ${esc(info[id][0])}">${I.play}</button>`
       : `<button class="btn gold" data-qdl="${id}">Download · ${Math.round(sizeOf(id))} MB</button>`;
-    return `<div class="voicerow"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>`;
+    const [who, dflt] = speakerOf(id), open = QOPEN === id;
+    const spk = who ? `<div class="qspeaker"><span class="note">Speaker: <b>${esc(who)}</b>${dflt ? " (default)" : ""}</span><button class="btn line small" data-qch="${id}" aria-expanded="${open}">${open ? "Close" : "Change"}</button></div>` : "";
+    return `<div class="voicerow"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>${spk}${open ? `<div class="qspeakers">${speakersOf(id)}</div>` : ""}`;
   };
   const models = V && !NK.on() && ids.includes("natural") && !gpuComputer() ? `<p class="note qmodelnote">On a website, Natural keeps up only with a graphics chip to run on; on this ${DEVICE} Light reads without pauses.</p>` : "";
-  const speakers = e === "natural" && engineHas("natural") ? `<div class="qspeakers">${Object.entries(KOKORO_VOICES).filter(([k]) => kokoroHas(k)).map(([k, n]) => `<button class="pill ${kokoroChoice() === k ? "on" : ""}" data-qk="${k}">${esc(n.split(" · ")[0])}</button>`).join("")}</div>` : "";
   return `<p class="note" style="margin-top:0">Reading now: <b>${esc(currentVoiceLabel())}</b></p>
-    <p class="note qadvice">${esc(adv.why)}</p>${ids.map(id => row(id) + (id === "natural" ? models : "")).join("")}${speakers}
+    <p class="note qadvice">${esc(adv.why)}</p>${ids.map(id => row(id) + (id === "natural" ? models : "")).join("")}
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px"><button class="linkbtn" data-qall>All voices and speakers</button><button class="btn gold" data-x>Done</button></div>`;
 }
+let QOPEN = "";   // the engine whose speakers are open in the quick Voice dialog
 function quickVoice() {
+  QOPEN = "";
   dialog(`<h3>Voice</h3><div data-qvoice>${quickVoiceBody()}</div>`, (s, close) => {
     voiceStatus();
     $("[data-x]", s).onclick = close;
@@ -4111,7 +4123,8 @@ function quickVoice() {
       if (g("[data-x]")) return close();
       if (g("[data-qall]")) { close(); voiceDialog(); return; }
       if ((b = g("[data-qtry]"))) { const id = b.dataset.qtry; if (id === "natural") tryNeural(kokoroChoice()); else if (id === "piper") tryNeural("piper:" + piperChoice()); else if (AV.on()) tryVoice(appleChoice()); else { const v = pickVoice(); if (v) tryVoice(v.voiceURI); } return; }
-      if ((b = g("[data-qk]"))) { state.prefs.kokoroVoice = b.dataset.qk; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); return; }
+      if ((b = g("[data-qch]"))) { QOPEN = QOPEN === b.dataset.qch ? "" : b.dataset.qch; refreshEngines(); return; }
+      if (voiceClicks(ev) !== false) { if (g("[data-voice]") && engineChoice() !== "device") setEngine("device"); return; }
       if ((b = g("[data-qdl]"))) { const id = b.dataset.qdl; if (id === "piper") await downloadOne("p", piperChoice()); else { await downloadVoice(id); if (engineHas(id)) setEngine(id); } refreshEngines(); return; }
       if ((b = g("[data-qeng]"))) { const id = b.dataset.qeng; if (id !== "device" && !engineHas(id)) { toast(`Download ${ENGINE_NAME[id]} first`); return; } if (id !== engineChoice()) setEngine(id); }
     });

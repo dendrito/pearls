@@ -296,7 +296,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     Estante's `english()` plus Pearls' Hebrew rule, so the ḥ stays) and plays the WAV the app returns. `NK` in app.js is
     the client; the page uses it when `PearlsNative.info().kokoro` is true. Piper stays in the web worker.
   - Test: `python3 test_voice.py` (a stand-in for voice.js, since its models come from the network). It must end
-    "voice: 48/48".
+    "voice: 49/49".
   - **The device's own voices in the Apple app** come from the app (`apple/Pearls/AppleVoice.swift`): WKWebView's
     speechSynthesis lists only compact voices, so the app lists the English ones (`AVSpeechSynthesisVoice`, Premium and
     Enhanced labelled, best and male first) and renders each piece to a WAV (`AVSpeechSynthesizer.write`) at
@@ -311,7 +311,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     Training a voice wouldn't help: the voice says whatever sounds eSpeak gives it. Test: `python3 test_piper_lexicon.py`,
     which must end "piper lexicon: 7/7".
   - **Voices are downloads of their own:** each Piper voice (medium quality, which keeps up on an iPad; English offers Mike (the
-    default), Thomas, Edward, William, James (Thomas's download), Sam, Kristin, Alba and Jenny) and each extra Kokoro speaker (about 0.5 MB; George is the default) downloads only when chosen, and every
+    default), Thomas, Kristin, Alba and Jenny) and each extra Kokoro speaker (about 0.5 MB; George is the default) downloads only when chosen, and every
     download has its own Remove (two taps). Default voices are male. Licences are on the Credits page.
 - The Apple app (2.7) has the same bridge: `apple/Pearls/PearlsNative.swift` plus `native-shim.js`, which gives the page
   Android's synchronous interface on top of WKWebView's asynchronous messages (state pushed by the app, requests posted to
