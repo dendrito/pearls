@@ -1882,7 +1882,7 @@
       note: '(?:(?:(?:à\\s+)?la\\s+)?fin\\s+de\\s+)?(?:la\\s+)?notes?\\s*', and: 'et'},
     pt: {dir: '(?:(?:ver|veja|cf\\.?)\\s+)?(?:acima|abaixo|adiante|anteriormente)',
       lead: '(?:\\s*,)?\\s*(?:(?:na|no|nas|nos)\\s+)?(?:\\(\\s*)?', ch: 'cap(?:[ií]tulo|\\.)\\s*', sec: '(?:halach(?:[aá]|ot)|§)\\s*',
-      note: '(?:(?:na|a)\\s+)?notas?\\s*', and: 'e'}
+      note: '(?:(?:no\\s+)?fim\\s+da\\s+)?(?:(?:na|a)\\s+)?notas?\\s*', and: 'e'}
   };
   var XR_N = '(\\d{1,3})(?![\\d:.,]?\\d)';
   function xrRe(L) {
@@ -1892,14 +1892,17 @@
     var noteTail = '(?:\\s*,?\\s*(?:(?:' + L.and + ')\\s+)?' + L.note + '(\\d{1,3}))?';
     return new RegExp('(^|[^\\wÀ-ÿ-])(' + L.dir + ')' + L.lead + '(?:' +
       '(?:' + L.ch + ')?' + cs + noteTail +                                   // 1 C:S [note N]       -> m3 m4 m5
-      '|' + L.ch + '(\\d{1,2})\\s*,?\\s*' + L.sec + '(\\d{1,3})' +             // 2 ch. C § S          -> m6 m7
-      '|(?:' + L.ch + ')?(\\d{1,2})\\s*,?\\s*' + L.note + '(\\d{1,3})' +      // 3 C, note N          -> m8 m9
-      '|' + L.ch + '(\\d{1,2})(?![\\d:]|\\.\\d)' +                                  // 4 ch. C              -> m10
-      '|' + L.sec + '(\\d{1,3})(?![\\d:])(?:' + R + ')?' +                     // 5 section S          -> m11
-      '|' + L.note + '(\\d{1,3})(?![\\d:])' +                                 // 6 note N             -> m12
+      '|' + L.ch + '(\\d{1,2})\\s*,?\\s*' + L.sec + '(\\d{1,3})' + noteTail +  // 2 ch. C § S [note N] -> m6 m7 m8
+      '|(?:' + L.ch + ')?(\\d{1,2})\\s*,?\\s*' + L.note + '(\\d{1,3})' +      // 3 C, note N          -> m9 m10
+      '|' + L.ch + '(\\d{1,2})(?![\\d:]|\\.\\d)' +                                  // 4 ch. C              -> m11
+      '|' + L.sec + '(\\d{1,3})(?![\\d:])(?:' + R + ')?' +                     // 5 section S          -> m12
+      '|' + L.note + '(\\d{1,3})(?![\\d:])' +                                 // 6 note N             -> m13
       ')', 'gi');
   }
   var XR_RE = {}; Object.keys(XR_LANG).forEach(function (k) { XR_RE[k] = xrRe(XR_LANG[k]); });
+  var XR_NOTE = new RegExp('(^|[^\\wÀ-ÿ-])((?:(?:see|cf\\.|v[eé]ase|ver|veja|voir)\\s+(?:(?:in|en\\s+la|na|em|dans|à)\\s+)?|(?:in|en\\s+la|na|em|dans|à)\\s+)' +
+    '(?:(?:the|la)\\s+)?(?:(?:end\\s+of|(?:o\\s+)?fim\\s+da|fin\\s+de\\s+la|final\\s+de\\s+la)\\s+)?(?:note|n\\.|nota)\\s*(\\d{1,3})(?![\\d:,.]?\\d)' +
+    '(?!\\s*(?:of|to|in|on|de|da|do|du|del)\\b))', 'g');
   // English also puts the direction last: "see 14:5 above", "n. 11 above", "ch. 4 below"
   var XR_EN_POST = /(^|[^\w:.])(?:(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})(?:\s*[-–]\s*\d{1,3})?|(?:notes?|n\.)\s*(\d{1,3})|ch(?:apter|\.)\s*(\d{1,2}))\s+(?:above|below)\b/g;
   // Hebrew: "להלן ג, הערה 4" · "לעיל הערה 13" · "לעיל בהלכה ג" · "להלן פרק טו" ("לעיל ג, ד" is in PH_HE_RULES)
@@ -1917,7 +1920,7 @@
       // "above (ch. 9 n. 7)": the link takes what is inside the bracket, so it never opens one it does not close
       var br = text.slice(s, e).lastIndexOf('(');
       if (br >= 0) { s += br + 1; while (/\s/.test(text.charAt(s))) s++; }
-      if (c > 40 || !ok(page.vol, c, note ? 0 : sec)) return;
+      if (c > 40 || !ok(page.vol, c, note ? 0 : sec, note || 0)) return;
       var h = {start: s, end: e, text: text.slice(s, e), internal: true, resolved: true, work: 'Peninei Halakha',
         ref: 'Peninei Halakhah, ' + page.vol + ' ' + c + ':' + sec, sec: '', secBy: ''};
       if (note) h.note = note;
@@ -1943,11 +1946,11 @@
         // "C.S" is how the Zemanim English writes chapter and section; anywhere else a dotted number is a quantity
         if (m[3] && /\d\.\d/.test(m[0]) && page.vol !== 'Zemanim') continue;
         if (m[3]) hit(s, e, +m[3], +m[4], m[5] ? +m[5] : 0);
-        else if (m[6]) hit(s, e, +m[6], +m[7]);
-        else if (m[8]) hit(s, e, +m[8], 1, +m[9]);
-        else if (m[10]) hit(s, e, +m[10], 1);
-        else if (m[11]) hit(s, e, 0, +m[11]);
-        else if (m[12]) hit(s, e, 0, 1, +m[12]);
+        else if (m[6]) hit(s, e, +m[6], +m[7], m[8] ? +m[8] : 0);
+        else if (m[9]) hit(s, e, +m[9], 1, +m[10]);
+        else if (m[11]) hit(s, e, +m[11], 1);
+        else if (m[12]) hit(s, e, 0, +m[12]);
+        else if (m[13]) hit(s, e, 0, 1, +m[13]);
       }
     });
     XR_EN_POST.lastIndex = 0;
@@ -1957,6 +1960,13 @@
       if (m[2]) hit(ps, pe, +m[2], +m[3]);
       else if (m[4]) hit(ps, pe, 0, 1, +m[4]);
       else if (m[5]) hit(ps, pe, +m[5], 1);
+    }
+    // a note of this chapter with no direction word: "(see n. 18)", "in n. 18", "cf. note 14", "na nota 9", "dans la note 4"
+    XR_NOTE.lastIndex = 0;
+    while ((m = XR_NOTE.exec(text))) {
+      var ns = m.index + m[1].length, ne = m.index + m[0].length;
+      if (out.some(function (h) { return ns < h.end && ne > h.start; })) continue;
+      hit(ns, ne, 0, 1, +m[3]);
     }
     return out;
   }

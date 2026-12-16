@@ -3476,7 +3476,8 @@ function cleanXlHTML(html) {   // the site's HTML, as cleanHTML treats the Engli
 const SEF_BOOK = {}; for (const b in SEF) SEF_BOOK[SEF[b].t] = b;
 function linkCites(root, t) {
   if (!window.PEARLS_CITE || !root || !t) return;
-  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", phHas }); } catch (e) { /* a page without links beats no page */ }
+  const lang = (root.closest && root.closest("[lang]") || {}).lang || "en";
+  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", phHas: (v, c, s, n) => phHas(v, c, s, n, lang) }); } catch (e) { /* a page without links beats no page */ }
 }
 function hebDone(el, t) { linkCites(el, t); ilApply(el, t); tintHebrew(el); foldNotes(el); citeClicks(el); }
 function citeClicks(root) {
@@ -3492,9 +3493,12 @@ function citeClicks(root) {
 /* Peninei Halakha pointing inside itself ("see below 3, note 4", "above 12:7", "לעיל הערה 13", "plus haut 3:2, note 5"):
    the link opens that chapter of Pearls at the section, or opens the chapter's notes at that note (notes are numbered through
    the chapter). The page you left is kept, and a "Back to where you were" button stays on screen until you use it or move on. */
-function phHas(vol, c, s) {   // does Pearls have this chapter (and section)? A citation past the end of a book stays plain text
+function phHas(vol, c, s, note, lang) {   // does Pearls have this chapter (and section, and note)? A citation past the end stays plain text
   const b = SEF_BOOK[vol], t = b && BYID[`${b}-${String(+c).padStart(2, "0")}`];
-  return !!t && (!s || s <= Math.max(t.sectionTitles.length, t.sections || 0, 1));
+  if (!t || (s && s > Math.max(t.sectionTitles.length, t.sections || 0, 1))) return false;
+  // a note past the chapter's last one (PH_NOTES, made by tools/make_note_counts.py) is a slip: no link
+  const max = note && window.PH_NOTES && (PH_NOTES[String(lang || "en").slice(0, 2)] || {})[t.id];
+  return !(max && note > max);
 }
 function noteEl(n) {   // footnote n of the open chapter, in the language on screen
   const r = $("#reader"); if (!r) return null;

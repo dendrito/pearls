@@ -338,6 +338,7 @@ def main():
     json.dump(new_state, open(STATE, "w"), ensure_ascii=False, indent=0, sort_keys=True)
     run(sys.executable, "make_catalog.py"); run(sys.executable, "make_en_books.py")
     run(sys.executable, "make_he_books.py"); run(sys.executable, "make_xl_books.py")
+    run(sys.executable, os.path.join("tools", "make_note_counts.py"))
     after_en, after_xl, lang_names = flags()
 
     # 4. recordings (after the rebuild, so a chapter that just became official English is looked for too)
