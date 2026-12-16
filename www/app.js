@@ -4354,7 +4354,7 @@ document.addEventListener("click", e => {
       for (let j = 0; j < k; j++) acc += ss[j].w;
       f = all ? acc / all : 0;
     }
-    if (seekToSentence(idx, f)) { spokenAt.key = ""; paintSpokenPara(idx, f); }
+    if (seekToSentence(idx, f)) { spokenAt.key = ""; paintSpokenPara(idx, f); toast("Playing from here"); } else toast("Could not place that sentence yet");   // always says what a tap did
   }, 260);
 });
 /* language picker: one segmented control on the chapter page and in the player */
