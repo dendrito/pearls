@@ -563,9 +563,9 @@ function madeForYou() {
   const out = [{ id: "daily-mix", kind: "auto", name: "Your Daily Mix", blurb: "Rebuilt every day from what you finish, like and skip.", tracks: daily }];
   if (CAL_NOW.length) out.push(calPl(CAL_NOW[0]));
   else if (seasonIds.length) out.push({ id: "season-mix", kind: "auto", name: SEASON.label, blurb: `What the calendar is pointing at${HEB ? ` · ${HEB.day} ${HEB.month}` : ""}.`, tracks: seasonIds });
-  if (quick.length >= 3) out.push({ id: "quick-mix", kind: "auto", name: "Commute Length", blurb: "Recommended chapters that fit one sitting.", tracks: quick });
+  if (quick.length >= 3) out.push({ id: "quick-mix", kind: "auto", name: "Fits one sitting", blurb: "Chapters about as long as you usually listen.", tracks: quick });
   const liked = [...state.likes].filter(id => BYID[id]);
-  if (liked.length) out.push({ id: "liked", kind: "auto", name: "Liked Pearls", blurb: "Everything you've hearted.", tracks: liked });
+  if (liked.length) out.push({ id: "liked", kind: "auto", name: "Liked Pearls", blurb: "Chapters you tapped ♥ on.", tracks: liked });
   return out;
 }
 function rankedPresets(list = PRESETS) {
@@ -580,7 +580,7 @@ function calCard(o) {
   const done = o.ids.filter(isDone).length, now = o.inWindow;
   return `<button class="calcard ${now ? "now" : ""}" data-act="playlist" data-id="cal-${o.id}">
     <span class="cd"><b>${o.hd}</b><i>${esc(o.hm)}</i></span>
-    <span class="ct"><em>${now && o.start > 0 ? "Study now · " : ""}${esc(calWhen(o))}</em><b>${esc(R(o.name))}</b>
+    <span class="ct"><em>${esc(calWhen(o))}${now && o.start > 0 ? " · a good time to learn it" : ""}</em><b>${esc(R(o.name))}</b>
       <span>${o.ids.length} chapter${o.ids.length > 1 ? "s" : ""}${mins(plDur(o.ids)) ? ` · ${mins(plDur(o.ids))}` : ""}${done ? ` · ${done} read` : ""}</span></span></button>`;
 }
 function calShelf() {
@@ -602,7 +602,7 @@ function vCalendar() {
       return `<button class="calrow ${o.inWindow ? "now" : ""}" data-act="playlist" data-id="cal-${o.id}">
         <span class="cd"><b>${o.hd}</b><i>${esc(o.hm)}</i></span>
         <span class="ct"><b>${esc(R(o.name))}</b><span lang="he" dir="rtl" class="hn">${esc(o.he)}</span>
-          <span class="m">${esc(o.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }))} · ${esc(calWhen(o))}${o.inWindow && o.start > 0 ? " · study now" : ""}</span>
+          <span class="m">${esc(o.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }))} · ${esc(calWhen(o))}${o.inWindow && o.start > 0 ? " · a good time to learn it" : ""}</span>
           <span class="m">${o.ids.length} chapter${o.ids.length > 1 ? "s" : ""}${done ? ` · ${done} read` : ""}${o.extra.length ? ` · ${esc(o.extra.join("; "))}` : ""}</span></span></button>`; }).join("")}</div></section>`).join("")}
   </div>`;
 }
@@ -1190,7 +1190,7 @@ const NE = (() => {
   function gpuFroze(ms) {
     vlog("natural: the page stood still", Math.round(ms) + " ms while a piece was made on the graphics chip: moving it to the processor");
     try { localStorage.setItem(KGPU_KEY, "1"); localStorage.setItem(KDEV_KEY, "wasm:fp32"); } catch {}
-    toast(`The natural voice was slowing your ${DEVICE} down, so it now runs on the processor. Settings → Voice can move it back.`);
+    toast(`The natural voice was slowing your ${DEVICE}, so it now runs on the processor. You can change this in Settings → Listening.`);
     q = q.then(() => { if (kind === "natural" && !busy) stop(); });   // after what is queued now; the next piece loads it on the processor
   }
   function say(k, text, voice, speed, alive, ipa) {   // ipa: Piper reads text as sounds, not spelling (#saytry)
@@ -1677,7 +1677,7 @@ audio.addEventListener("error", () => {
   }
   if (P.lang === "en" && enText(t) && aiVoiceOn()) { P.lang = "tts"; audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast("The English recording didn't load: the AI voice is reading this section"); return; }
   if (P.lang === "en") { P.lang = "he"; audio.src = partUrl(t, P.part, "he"); audio.play().catch(() => {}); renderMini(); toast("No English reading for this section — playing the Hebrew"); return; }
-  if (P.lang === "tts" && audio.neural && canSpeak()) { neuralFailed = true; const why = Neural.lastError ? ` (${Neural.lastError.slice(0, 120)})` : ""; keepPlace(); audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast(`The ${engineChoice() === "natural" ? "natural voice" : engineChoice() === "piper" ? "light voice" : "voice you chose"} couldn't start${why}, so your ${DEVICE}'s basic voice is reading. Settings → Voice to try again.`); return; }
+  if (P.lang === "tts" && audio.neural && canSpeak()) { neuralFailed = true; const why = Neural.lastError ? ` (${Neural.lastError.slice(0, 120)})` : ""; keepPlace(); audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast(`The ${engineChoice() === "natural" ? "natural voice" : engineChoice() === "piper" ? "light voice" : "voice you chose"} didn't start${why}, so your ${DEVICE}'s own voice is reading. To try again: Settings → Listening.`); return; }
   if (P.lang === "tts") { if (hasHe(t)) { P.lang = "he"; audio.src = srcFor(t, P.part, "he"); audio.play().catch(() => {}); renderMini(); toast("The AI voice couldn't read this section — playing the Hebrew"); return; }
     toast("The AI voice couldn't read this section."); P.fails++; if (P.fails <= 2 && P.part < nSections(t) - 1) { P.part++; load(true); } return; }
   // a missing section file: skip it, but only when the connection is there (offline, every section would fail the same way)
@@ -2004,7 +2004,7 @@ function plArt(pl) {
   const four = [0, 1, 2, 3].map(i => vols[i % Math.max(1, vols.length)] || VOLS[i]);
   return `<div class="plart">${four.map((v, i) => { const a = coverArt(v); return a ? `<i class="drawn" style="${coverStyle(v)}">${a}</i>` : `<i style="--c1:${v.c1};background:${i % 3 ? v.c1 : v.c2}" data-g="${v.glyph}"></i>`; }).join("")}<div class="shade"></div><div class="badge">${esc(pl.name)}</div></div>`;
 }
-const plCard = pl => `<button class="plcard" data-act="playlist" data-id="${pl.id}">${plArt(pl)}<span>${pl.tracks.length} chapters · ${mins(plDur(pl.tracks)) || "–"}</span></button>`;
+const plCard = pl => `<button class="plcard" data-act="playlist" data-id="${pl.id}">${plArt(pl)}<span>${pl.tracks.length} chapters · ${mins(plDur(pl.tracks)) || "no recordings"}</span></button>`;
 const volCard = (v, k) => { if (!KIND[k]) k = null;   // also called as .map(volCard), so k may be an index
   const all = volTracks(v), ts = k ? volTracks(v, k) : all, ks = volKinds(v), heard = ts.filter(t => (state.plays[t.id] || {}).done).length;
   const n = ts.length < all.length ? `${ts.length} of ${all.length} chapters` : `${all.length} chapters`;
@@ -3027,7 +3027,7 @@ function wireXlLang(xn) { if (!xn) return; xn.onclick = e => {
 /* the welcome screen (Curió, 16 Dec 2026: "more exciting, and less information"): a greeting in the reader's language,
    the language as big flags (a language with voices of its own offers them right here), then a few topics to start */
 const ONB_WORDS = {
-  en: ["Pearls", "Peninei Halakha, to read and to hear.", "Your language", "What draws you?", "Let's go", "Skip"],
+  en: ["Pearls", "Peninei Halakha, to read and to hear.", "Your language", "What would you like to learn?", "Let's go", "Skip"],
   es: ["Pearls", "Peninei Halajá, para leer y escuchar.", "Tu idioma", "¿Qué te interesa?", "Empezar", "Omitir"],
   pt: ["Pearls", "Peninei Halachá, para ler e ouvir.", "Seu idioma", "O que te interessa?", "Começar", "Pular"],
   fr: ["Pearls", "Peninei Halakha, à lire et à écouter.", "Votre langue", "Qu'est-ce qui vous attire ?", "C'est parti", "Passer"],
@@ -3348,7 +3348,7 @@ function vChapter(id) {
         ${FEATURES.meldar && sefRef(t, null) ? `<button class="chmorebtn" aria-expanded="${state.prefs.chMoreOpen ? "true" : "false"}">More</button>` : ""}</div>
       ${xlOfficial(t) ? `<div class="aiflag official"><b>Official translation</b> The ${esc(XL.langs[xlOf(t)].english)} below is Yeshivat Har Bracha's own translation of Rabbi Melamed's Hebrew.</div>`
         : xlOf(t) ? `<div class="aiflag"><b>AI translation</b> ${(state.prefs.read || "en") === "he" ? `You're reading Rabbi Melamed's Hebrew; the ${esc(XL.langs[xlOf(t)].english)} version is an AI translation.` : `The ${esc(XL.langs[xlOf(t)].english)} below is an AI translation of Rabbi Melamed's Hebrew, marked AI throughout.`}</div>`
-        : heVol(t) ? `<div class="aiflag"><b>AI translation</b> This book has no official English edition. ${t.translated ? ((state.prefs.read || "en") === "he" ? "You're reading Rabbi Melamed's Hebrew; the English translation of it, if you switch back, is an AI translation." : "The English below is an AI translation of the Hebrew, marked AI throughout.") : "This chapter is in Hebrew until its AI translation is added."}</div>` : ""}
+        : heVol(t) ? `<div class="aiflag"><b>AI translation</b> This book has no official English yet. ${t.translated ? ((state.prefs.read || "en") === "he" ? "You're reading Rabbi Melamed's Hebrew; the English translation of it, if you switch back, is an AI translation." : "") : "This chapter is in Hebrew until its AI translation is added."}</div>` : ""}
       ${phCredit(t, null)}
       <div class="chmore-in"${FEATURES.meldar && state.prefs.chMoreOpen ? "" : " hidden"}>
         ${FEATURES.meldar && sefRef(t, null) ? `<div class="meldarrow"><a class="tool" href="https://meldar.pages.dev/?ref=${encodeURIComponent(sefRef(t, null))}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a>
@@ -3417,7 +3417,7 @@ function vChapter(id) {
 function aiBanner() {
   const heOnly = (state.prefs.read || "en") === "he";
   return `<div class="aibanner" role="note"><span class="aitag">AI translation</span>
-    <span>${heOnly ? "The Hebrew is Rabbi Melamed's own. The English you can switch to is an AI translation from the Hebrew. " : "AI translation from Rabbi Melamed's Hebrew. Not an official translation and not reviewed by Yeshivat Har Bracha or a rabbi. It can be wrong: check the Hebrew before relying on it in practice. Each section links to its Hebrew source."}</span></div>`;
+    <span>${heOnly ? "The Hebrew is Rabbi Melamed's own. The English you can switch to is an AI translation from the Hebrew. " : "The English below was made by AI from Rabbi Melamed's Hebrew. Har Bracha has not reviewed it, and it can be wrong. Check the Hebrew before you rely on it. Each section links to its Hebrew."}</span></div>`;
 }
 const notesHTML = (notes, cls) => notes && notes.length ? `<ol class="fn ${cls || ""}">${notes.map(n => `<li value="${n.n}">${n.en ?? n.he}</li>`).join("")}</ol>` : "";
 /* the AI translations came with straight quotes and the official text has curly ones: make them read the same */
@@ -4340,7 +4340,7 @@ const followMode = () => FOLLOW.some(([v]) => v === state.prefs.follow) ? state.
 const FOLLOW_LABEL = { off: "Off", sentence: "Sentence", para: "Paragraph" };
 function cycleFollow() {   // the quick Follow along switch (player bar, Now Playing, ⋯ menu): Off → Sentence → Paragraph → Off
   const i = FOLLOW.findIndex(([v]) => v === followMode()); state.prefs.follow = FOLLOW[(i + 1) % FOLLOW.length][0]; save.prefs(); spokenAt.key = "";
-  paintSpokenPara(spokenAt.p, spokenAt.f); toast("Follow along: " + FOLLOW_LABEL[followMode()] + (followMode() !== "off" ? ". Tap any sentence to play from it" : "")); renderMini(); syncNP(true);
+  paintSpokenPara(spokenAt.p, spokenAt.f); toast("Follow along: " + FOLLOW_LABEL[followMode()] + (followMode() !== "off" ? ". Tap a sentence to play from there." : "")); renderMini(); syncNP(true);
 }   // switching it never moves the page (Curió, 16 Dec): "Go there" on the Playing now bar and Read along take you to the place being read
 const followBtn = (cls) => `<button class="${cls} ${followMode() !== "off" ? "on" : ""}" data-act="follow" aria-pressed="${followMode() !== "off"}" aria-label="Follow along: ${FOLLOW_LABEL[followMode()]}. Tap to change" title="Follow along: ${FOLLOW_LABEL[followMode()]}">${I.follow}${cls === "pill" ? `Follow along${followMode() !== "off" ? " · " + FOLLOW_LABEL[followMode()] : ""}` : ""}</button>`;
 const canBand = () => !!(window.CSS && CSS.highlights && window.Highlight);
@@ -4530,7 +4530,7 @@ function toggleSave(t, sec) {
   const slug = `${t.id}-${String(sec).padStart(2, "0")}`, k = state.saved.findIndex(s => s.id === slug);
   if (k >= 0) { state.saved.splice(k, 1); save.saved(); toast("Removed from Saved"); return false; }
   state.saved.unshift({ id: slug, ch: t.id, sec, ref: sefRef(t, sec), title: t.sectionTitles[sec - 1] || `${t.title} §${sec}`, note: "", at: Date.now() });
-  save.saved(); toast("Saved · add a note from Playlists → Saved"); return true;
+  save.saved(); toast("Saved. To add a note, go to Playlists → Saved passages."); return true;
 }
 /* Share (a section, or selected words). Short on purpose: Har Bracha limited copying whole chapters, so a share is one
    section's opening (SHARE_MAX letters) or the words selected (never more than SHARE_MAX), always with the credit, the
@@ -4604,7 +4604,7 @@ function todayItems() {
 function todayCard() {
   const pl = state.plan;
   if (!pl) return `<section class="today panel"><div class="eyebrow">Today</div><h3 class="ttl">Learn a little every day</h3>
-    <p class="note" style="margin:0">Pick a book and a pace; Pearls hands you the next chapter each day and shows what you've finished.</p>
+    <p class="note" style="margin:0">Pick a book and how many chapters a day. Each day Pearls shows your next chapter.</p>
     <div><button class="btn gold" data-act="plan">Set a daily plan</button></div></section>`;
   const items = todayItems().map(id => BYID[id]).filter(Boolean), s = streak();
   const all = planTrack(), done = all.filter(isDone).length;
@@ -4634,14 +4634,16 @@ function planDialog() {
 }
 
 /* ---------- Progress ---------- */
+/* meldar-record.js ships unmodified and names Meldar; here it is Pearls' record */
+const recEsc = x => esc(String(x == null ? "" : x).replace(/\bMeldar\b/g, "Pearls"));
 function vProgress() {
   setTop("Progress"); setTab("library");
   const doneN = TRACKS.filter(t => isDone(t.id)).length, totalMin = Object.values(state.days).reduce((x, d) => x + d.min, 0);
   const v = recView(), choice = REC ? REC.choice() : "off";
   const recordHTML = !REC ? "" : choice !== "on" ? `<section class="panel"><div class="eyebrow">${esc(REC.ASK.kicker)}</div><h3 class="ttl">${esc(REC.ASK.title)}</h3>
-      <p class="note">${esc(REC.ASK.intro)}</p><ul class="risks">${REC.ASK.risks.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+      <p class="note">${recEsc(REC.ASK.intro)}</p><ul class="risks">${REC.ASK.risks.map(r => `<li>${recEsc(r)}</li>`).join("")}</ul>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" data-act="recyes">${esc(REC.ASK.yes)}</button>${choice === null ? `<button class="btn line" data-act="recno">${esc(REC.ASK.no)}</button>` : ""}</div>
-      <p class="foot">${esc(REC.ASK.note)} The same record Meldar keeps, kept separately on this device.</p></section>`
+      <p class="foot">${recEsc(REC.ASK.note)}</p></section>`
     : `<section class="panel record"><h3 class="ttl">${esc(v.head)}</h3>${v.today ? `<p class="note">${esc(v.today)}</p>` : ""}${v.since ? `<p class="note">${esc(v.since)}</p>` : ""}
       <p class="note">${esc(v.runLine)}${v.longestLine ? ` · ${esc(v.longestLine)}` : ""}</p><p class="foot">${esc(v.runNote)}</p>
       <div class="chain">${v.chain.map(l => `<i class="${l.today ? "today" : ""}" title="${l.iso}"></i>`).join("")}</div>${v.chainMore ? `<p class="foot">${esc(v.chainMore)}</p>` : ""}
@@ -4654,9 +4656,9 @@ function vProgress() {
     <section><div class="sec-h"><h2>Books</h2></div><div class="list">${VOLS.map(v => { const ts = TRACKS.filter(t => t.vol === v), n = ts.filter(t => isDone(t.id)).length;
       return `<button class="trk" data-act="vol" data-id="${v.book}" style="grid-template-columns:48px 1fr auto"><div class="art" style="${coverStyle(v)}"><span>${v.glyph}</span></div>
         <div class="txt"><div class="t">${esc(R(v.title))}${v.he && v.chapters.some(c => c.translated) ? ' <span class="aitag sm">AI</span>' : ""}</div><div class="strand" role="img" aria-label="${n} of ${ts.length} chapters done">${ts.map(t => `<i class="${isDone(t.id) ? "on" : ""}"></i>`).join("")}</div></div><span class="dur">${n}/${ts.length}</span></button>`; }).join("")}</div></section>
-    <section class="panel"><div class="eyebrow">Meldar</div><h3 class="ttl">Take your learning with you</h3>
+    ${FEATURES.meldar ? `<section class="panel"><div class="eyebrow">Meldar</div><h3 class="ttl">Take your learning with you</h3>
       <p class="note">Every section has an <b>Open in Meldar</b> button that opens the same text in Meldar's reader. Your study log (chapters, minutes, saved passages, Sefaria references) can be copied as open data for Meldar to import.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" data-act="exportlog">Copy study log</button>${FEATURES.meldar ? `<a class="btn line" href="https://meldar.pages.dev/?view=myLearning" target="_blank" rel="noopener">My Learning in Meldar ↗</a>` : ""}</div></section>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" data-act="exportlog">Copy study log</button>${FEATURES.meldar ? `<a class="btn line" href="https://meldar.pages.dev/?view=myLearning" target="_blank" rel="noopener">My Learning in Meldar ↗</a>` : ""}</div></section>` : ""}
   </div>`;
 }
 function studyLog() {
@@ -4935,7 +4937,7 @@ function keepPearl(t, sec, how) {
   state.pearls[k] = { at: Date.now(), how }; pearlFor(t, sec); save.pearls(); logDay(0, null);
   const el = document.getElementById(`sec-${sec}`);
   if (el && location.hash === `#ch-${t.id}`) { paintPearl(t, el); const m = el.querySelector(".secpearl"); if (m) { m.classList.add("just"); setTimeout(() => m.classList.remove("just"), 1400); } }
-  if (how === "read") toast(`Pearl kept · section ${sec} of ${nSections(t)}`);
+  if (how === "read") toast(`Sentence kept from section ${sec} of ${nSections(t)}`);
   return true;
 }
 function paintPearl(t, el) {
@@ -4943,8 +4945,8 @@ function paintPearl(t, el) {
   const kind = p && (p.k === "a" || (!p.k && kindOf(t) !== "official")) ? `<span class="aitag sm">AI translation</span>` : "";
   m.classList.toggle("kept", !!p);
   m.innerHTML = p
-    ? `<div class="sp-row">${PEARL_SVG(true)}<span><b>Pearl kept</b> · section ${sec} of ${n}${p.how === "heard" ? " · heard" : ""}</span></div>${p.s ? `<blockquote class="sp-q">${esc(p.s)}</blockquote><div class="sp-cite">Peninei Halakha, ${esc(R(t.vol.short || t.vol.title))} ${t.n}:${sec} · Rabbi Eliezer Melamed, Yeshivat Har Bracha ${kind}</div>` : ""}`
-    : `<div class="sp-row">${PEARL_SVG(false)}<span>Section ${sec} of ${n} · read to here to keep its pearl</span></div>`;
+    ? `<div class="sp-row">${PEARL_SVG(true)}<span><b>Sentence kept</b> from section ${sec} of ${n}${p.how === "heard" ? " · you listened to it" : ""}</span></div>${p.s ? `<blockquote class="sp-q">${esc(p.s)}</blockquote><div class="sp-cite">Peninei Halakha, ${esc(R(t.vol.short || t.vol.title))} ${t.n}:${sec} · Rabbi Eliezer Melamed, Yeshivat Har Bracha ${kind}</div>` : ""}`
+    : `<div class="sp-row">${PEARL_SVG(false)}<span>Section ${sec} of ${n} · Finish this section to keep a sentence from it</span></div>`;
 }
 let pearlIO = null;
 function decorateSections(t) {
@@ -4991,8 +4993,8 @@ function vRead() {
       ${xs.sort((a, b) => a.sec - b.sec).map(x => `<button class="readsec" data-act="gosec" data-id="${id}" data-sec="${x.sec}">${PEARL_SVG(true)}<span><span class="t">${x.sec}. ${esc(R(t.sectionTitles[x.sec - 1] || `Section ${x.sec}`))}</span>${x.s ? `<span class="q">“${esc(x.s)}”</span>` : ""}<span class="m">${x.how === "heard" ? "Heard" : "Read"} ${new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></span></button>`).join("")}</div>`;
   }).join("")}</section>`).join("");
   view.innerHTML = `<div class="view">
-    <div><h1 class="hello">Read</h1><p class="note" style="margin:6px 0 0">Every section you finish, by reading to its end or hearing it through, keeps a pearl: a sentence of it, in Rabbi Melamed's words. Kept on this device only.</p></div>
-    ${days || `<section class="panel"><p class="note" style="margin:0">Nothing here yet. Read a section to its end and its pearl appears here.</p><div class="row"><button class="btn gold" data-go="books">${I.read}Find something to read</button></div></section>`}
+    <div><h1 class="hello">Read</h1><p class="note" style="margin:6px 0 0">When you finish a section, by reading or listening to the end, Pearls keeps one sentence from it here, in Rabbi Melamed's words. These sentences stay on this device.</p></div>
+    ${days || `<section class="panel"><p class="note" style="margin:0">Nothing here yet. Finish a section and a sentence from it appears here.</p><div class="row"><button class="btn gold" data-go="books">${I.read}Find something to read</button></div></section>`}
   </div>`;
 }
 /* Move your Pearls by file (Curió, 13 Dec 2026): with sync off, a reader carries their progress themselves. Export writes
@@ -5119,9 +5121,9 @@ const LANG_NOTE = {
   he: "קוראים את המקור של הרב מלמד ושומעים את ההקלטה בעברית.",
   both: "Shows the Hebrew under each section of the language you pick below; listening is in English.",
   side: "Shows the Hebrew beside the language you pick below; listening is in English.",
-  es: "Lee la traducción de Har Bracha donde la hay; si no, una traducción por IA, o el inglés. Se escucha en inglés.",
-  pt: "Lê a tradução de Har Bracha onde existe; senão, uma tradução por IA, ou o inglês.",
-  fr: "Lit la traduction de Har Bracha quand elle existe ; sinon une traduction par IA, ou l’anglais. L’écoute est en anglais."
+  es: "Lee la traducción de Har Bracha donde la hay; si no, una traducción por IA, o el inglés. Se escucha con una voz IA en español, si la descargas; si no, en inglés.",
+  pt: "Lê a tradução de Har Bracha onde existe; senão, uma tradução por IA, ou o inglês. Ouve-se com uma voz IA em português, se você a baixar; senão, em inglês.",
+  fr: "Lit la traduction de Har Bracha quand elle existe ; sinon une traduction par IA, ou l’anglais. L’écoute se fait avec une voix IA en français si vous la téléchargez ; sinon en anglais."
 };
 const langNote = () => LANG_NOTE[langPref()] || LANG_NOTE.en;
 const langNoteAttr = () => { const l = LANG_NOTE[langPref()] ? langPref() : "en"; return l === "he" ? 'lang="he" dir="rtl"' : `lang="${["both", "side"].includes(l) ? "en" : l}"`; };
@@ -5142,7 +5144,7 @@ function settingsDialog() {
       const main = SKINS.filter(k => MAIN_SKINS.includes(k.id)).sort((a, b) => MAIN_SKINS.indexOf(a.id) - MAIN_SKINS.indexOf(b.id)), more = SKINS.filter(k => !MAIN_SKINS.includes(k.id));
       return `<div class="skins">${main.map(btn).join("")}</div><details class="moreskins"${more.some(k => k.id === (state.prefs.skin || DEF_SKIN)) ? " open" : ""}><summary>More skins (${more.length})</summary><div class="skins">${more.map(btn).join("")}</div></details>`; })()}</div>
     <div class="field"><label>Appearance</label><div class="chips">${MODES.map(([v, l]) => `<button class="chip ${(state.prefs.mode || "design") === v ? "on" : ""}" data-mode="${v}">${l}</button>`).join("")}</div>
-      <span class="note">Every skin has a light and a dark version. "As designed" uses the one it was drawn in.</span></div>
+      <span class="note">Every skin has a light and a dark version. As designed shows the skin's own one.</span></div>
     </div></section>
     ${sg("lang")}
     <div class="field"><label>Language: reading and listening</label><div class="chips">${[["en", "English"], ["he", "Hebrew"], ["both", "Both"], ["side", "Side by side"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${langPref() === v ? "on" : ""}" data-read="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
@@ -5158,7 +5160,7 @@ function settingsDialog() {
     ${sg("listen")}
     ${voiceField()}
     <div class="field"><label>Follow along</label><div class="chips">${FOLLOW.map(([v, l]) => `<button class="chip ${followMode() === v ? "on" : ""}" data-follow="${v}" aria-pressed="${followMode() === v}">${l}</button>`).join("")}</div>
-      <span class="note">While the AI voice reads, mark the sentence or the paragraph it is saying, and keep it in view. Har Bracha's recordings show the section playing.</span></div>
+      <span class="note">Marks the sentence or paragraph being read, and keeps it in view.</span></div>
     <button class="opt" data-unplug aria-pressed="${state.prefs.unplugPause !== false}"><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
     </div></section>
     ${sg("more")}
@@ -5210,9 +5212,8 @@ function vLibrary() {
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><h1 class="hello">Playlists</h1>
       <button class="btn gold" data-act="newpl">${I.plus}New</button></div>
     ${NATIVE ? `<button class="panel progresslink" data-go="downloads"><span><b>Downloads</b><br><span class="note">${dlSummary()}</span></span><span class="dur">›</span></button>` : ""}
-    <button class="panel progresslink" data-go="history"><span><b>History</b><br><span class="note">${state.history.length ? `${state.history.length} chapter${state.history.length > 1 ? "s" : ""} opened · newest first` : "Every chapter you open is listed here"}</span></span><span class="dur">›</span></button>
-    <button class="panel progresslink" data-go="read"><span><b>Read</b><br><span class="note">${pearlCount() ? `${pearlCount()} pearl${pearlCount() > 1 ? "s" : ""} kept · what you've read, by day` : "Every section you finish keeps a pearl here"}</span></span><span class="dur">›</span></button>
-    <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${TRACKS.filter(t => isDone(t.id)).length} chapters done · badges</span></span><span class="dur">›</span></button>
+    <button class="panel progresslink" data-go="read"><span><b>Read</b><br><span class="note">${pearlCount() ? `${pearlCount()} pearl${pearlCount() > 1 ? "s" : ""} kept · what you've read, by day` : "Finish a section and a sentence from it is kept here"}</span></span><span class="dur">›</span></button>
+    <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${TRACKS.filter(t => isDone(t.id)).length} chapters done</span></span><span class="dur">›</span></button>
     ${pinnedPls().length ? `<section><div class="sec-h"><h2>Pinned</h2></div><div class="shelf">${pinnedPls().map(plCard).join("")}</div></section>` : ""}
     <section><div class="sec-h"><h2>Your lists</h2></div><div class="list">${["review", "later", "liked"].map(k => { const pl = listPl(k), due = k === "review" ? state.lists.review.filter(r => r.due <= Date.now()).length : 0;
       return `<button class="trk" data-act="playlist" data-id="${k}" style="grid-template-columns:44px 1fr auto"><span class="listic ${k}">${k === "review" ? I.repeat : k === "later" ? I.clock : I.heartOn}</span>
@@ -5226,7 +5227,7 @@ function vLibrary() {
     <section><div class="sec-h"><h2>Yours</h2></div>
       ${state.mine.length ? `<div class="list">${state.mine.map(pl => `<button class="trk" data-act="playlist" data-id="${pl.id}" style="grid-template-columns:56px 1fr auto">
         <div style="width:56px">${plArt(pl).replace('class="plart"', 'class="plart" style="border-radius:12px"').replace(/<div class="badge">.*?<\/div>/, "")}</div>
-        <div class="txt"><div class="t">${esc(pl.name)}</div><div class="m">${pl.tracks.length} chapters · ${mins(plDur(pl.tracks)) || "empty"}</div></div><span class="dur">›</span></button>`).join("")}</div>`
+        <div class="txt"><div class="t">${esc(pl.name)}</div><div class="m">${pl.tracks.length} chapters · ${mins(plDur(pl.tracks)) || "no recordings"}</div></div><span class="dur">›</span></button>`).join("")}</div>`
       : `<div class="panel empty"><div class="em-orb" aria-hidden="true">${I.plus}</div><b style="color:var(--pearl)">No playlists yet</b><span>Make one, then add chapters from any book with the + button.</span>
           <button class="btn gold" data-act="newpl">${I.plus}Create a playlist</button></div>`}</section>
     <section><div class="sec-h"><h2>Made for you</h2></div><div class="shelf">${madeForYou().map(plCard).join("")}</div></section>
@@ -5243,7 +5244,7 @@ function vPlaylist(id) {
   view.innerHTML = `<div class="view">
     <div class="vhead">${plArt(pl)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
       <div class="eyebrow">${own ? "Your playlist" : pl.kind === "list" ? "Your list" : pl.cal ? "On the calendar" : pl.kind === "auto" ? "Made for you" : pl.group === "topic" ? "Playlist by topic" : pl.group === "book" ? "The whole book" : "Curated"}</div><h1>${esc(R(pl.name))}</h1>
-      <div class="stats"><span>${ts.length} chapters</span><span>${mins(plDur(pl.tracks)) || "–"}</span></div></div></div>
+      <div class="stats"><span>${ts.length} chapters</span><span>${mins(plDur(pl.tracks)) || "no recordings"}</span></div></div></div>
     ${pl.blurb ? `<p class="sub" style="margin:0">${esc(pl.blurb)}</p>` : ""}
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn gold" data-act="playpl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.play}Play</button>
@@ -5721,7 +5722,7 @@ const onList = (k, id) => state.lists[k].some(x => x.id === id);
 function toggleList(k, id) {
   const L = state.lists[k];
   if (onList(k, id)) { state.lists[k] = L.filter(x => x.id !== id); toast(k === "review" ? "Removed from Review" : "Removed from Study later"); }
-  else if (k === "review") { L.push({ id, at: Date.now(), due: Date.now() + REVIEW_STEPS[0] * DAY, step: 0 }); toast("Added to Review · back tomorrow, then after 3, 7, 14 and 30 days"); }
+  else if (k === "review") { L.push({ id, at: Date.now(), due: Date.now() + REVIEW_STEPS[0] * DAY, step: 0 }); toast("Added to Review. It comes back tomorrow, then after 3, 7, 14 and 30 days."); }
   else { const c = cur(), here = c && c.id === id; L.push({ id, at: Date.now(), part: here ? P.part : 0, pos: here ? Math.floor(audio.currentTime) : 0 });
     toast(here ? `Study later · saved at section ${P.part + 1}` : "Added to Study later"); }
   save.lists(); paintLists(id); smartSoon();
@@ -5736,7 +5737,7 @@ function paintLists(id) {
   document.querySelectorAll(`[data-act="togglelist"][data-id="${id}"]`).forEach(b => { const on = onList(b.dataset.list, id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
 }
 function listPl(k) {
-  if (k === "liked") return { id: "liked", kind: "list", list: "liked", name: "Favorites", blurb: "Everything you've hearted. Your recommendations lean this way.", tracks: [...state.likes].filter(id => BYID[id]) };
+  if (k === "liked") return { id: "liked", kind: "list", list: "liked", name: "Favorites", blurb: "Chapters you tapped ♥ on. You'll be offered more like them.", tracks: [...state.likes].filter(id => BYID[id]) };
   if (k === "review") {
     const L = state.lists.review.filter(r => BYID[r.id]).sort((a, b) => a.due - b.due);
     return { id: "review", kind: "list", list: "review", name: "Review", blurb: "Chapters to go over again. Each comes back after 1, 3, 7, 14 and 30 days; finish it when it's due and it moves on.", tracks: L.map(r => r.id),
@@ -5748,7 +5749,7 @@ function listPl(k) {
 }
 function like(id) {
   state.likes.has(id) ? state.likes.delete(id) : state.likes.add(id); save.likes();
-  toast(state.likes.has(id) ? "Liked · your recommendations will lean this way" : "Removed from liked");
+  toast(state.likes.has(id) ? "Liked. You'll be offered more chapters like this." : "Removed from liked");
   document.querySelectorAll(`[data-act="like"][data-id="${id}"]`).forEach(b => { const on = state.likes.has(id); b.classList.toggle("on", on); b.innerHTML = b.classList.contains("pill") ? `${on ? I.heartOn : I.heart}Favorite` : on ? I.heartOn : I.heart; });
   smartSoon();
 }
@@ -5887,7 +5888,7 @@ document.addEventListener("click", e => {
       slot.dataset.user = 1; if (!slot.hidden) { slot.hidden = true; if ((state.prefs.read || "en") === "side") sideAlign(sec.parentNode); break; }
       slot.hidden = false; slot.innerHTML = `<div class="loading"><div class="spin"></div>טוען…</div>`;
       hebrewFor(BYID[id], +b.dataset.sec).then(h => { slot.innerHTML = `<h3>${h.title.rendered}</h3>${cleanHeb(h.content.rendered)}<p class="foot"><a href="${esc(h.link)}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a></p>`; hebDone(slot, BYID[id]); if ((state.prefs.read || "en") === "side") sideAlign(sec.parentNode); })
-        .catch(() => { slot.innerHTML = `<p class="note" dir="ltr">Couldn't load the Hebrew for this section. You need a connection.</p>`; }); break; }
+        .catch(() => { slot.innerHTML = `<p class="note" dir="ltr">The Hebrew didn't load. Connect to the internet and try again.</p>`; }); break; }
     case "markdone": { if (state.read[id]) { delete state.read[id]; syncGoneRead(id); } else { state.read[id] = Date.now(); logDay(0, id); studied(id); } save.read(); render(); toast(state.read[id] ? "Marked as done" : "Unmarked"); break; }
     case "togglelist": toggleList(b.dataset.list, id); break;
     case "playmode": dialog(`<h3>Playback order</h3>${PLAY_MODES.map(([k, n, d, ic]) => `<button class="opt" data-m="${k}" aria-pressed="${playMode() === k}"><span class="radio ${playMode() === k ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${n}</b><br><span class="note">${d}</span></span></button>`).join("")}
@@ -6043,7 +6044,7 @@ async function contentSync(force) {
   const u = { v: remote.v, files: kept, partial: failed > 0 };
   try { localStorage.setItem("pearls.contentUpd", JSON.stringify(u)); localStorage.setItem("pearls.contentCheck", String(Date.now())); } catch {}
   window.PEARLS_CONTENT_UPD = u;
-  if (todo.some(([p]) => CONTENT_GLOBALS.includes(p))) toast("New from Har Bracha: it shows the next time you open Pearls");
+  if (todo.some(([p]) => CONTENT_GLOBALS.includes(p))) toast("Har Bracha updated the text. You'll see it next time you open Pearls.");
 }
 async function sameFile(t, h, n) {
   const b = new TextEncoder().encode(t);
