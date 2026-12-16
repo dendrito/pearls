@@ -3439,7 +3439,7 @@ function cleanXlHTML(html) {   // the site's HTML, as cleanHTML treats the Engli
 const SEF_BOOK = {}; for (const b in SEF) SEF_BOOK[SEF[b].t] = b;
 function linkCites(root, t) {
   if (!window.PEARLS_CITE || !root || !t) return;
-  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "" }); } catch (e) { /* a page without links beats no page */ }
+  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", phHas }); } catch (e) { /* a page without links beats no page */ }
 }
 function hebDone(el, t) { linkCites(el, t); ilApply(el, t); tintHebrew(el); foldNotes(el); citeClicks(el); }
 function citeClicks(root) {
@@ -3448,17 +3448,71 @@ function citeClicks(root) {
     const a = e.target.closest("a.pc-cite"); if (!a || !root.contains(a)) return;
     e.preventDefault(); e.stopPropagation();
     const ref = a.dataset.ref || "";
-    if (a.classList.contains("pc-cite-internal")) return openPHRef(ref);
+    if (a.classList.contains("pc-cite-internal")) return openPHRef(ref, +a.dataset.note || 0, a);
     citeSheet({ ref, base: a.dataset.base || "", text: a.textContent, resolved: !!ref, why: ref ? "" : a.title, secBy: a.dataset.secby || "", sec: a.dataset.sec || "" });
   });
 }
-function openPHRef(ref) {   // "Peninei Halakhah, Shabbat 21:8" -> that chapter in Pearls, scrolled to the section
+/* Peninei Halakha pointing inside itself ("see below 3, note 4", "above 12:7", "לעיל הערה 13", "plus haut 3:2, note 5"):
+   the link opens that chapter of Pearls at the section, or opens the chapter's notes at that note (notes are numbered through
+   the chapter). The page you left is kept, and a "Back to where you were" button stays on screen until you use it or move on. */
+function phHas(vol, c, s) {   // does Pearls have this chapter (and section)? A citation past the end of a book stays plain text
+  const b = SEF_BOOK[vol], t = b && BYID[`${b}-${String(+c).padStart(2, "0")}`];
+  return !!t && (!s || s <= Math.max(t.sectionTitles.length, t.sections || 0, 1));
+}
+function noteEl(n) {   // footnote n of the open chapter, in the language on screen
+  const r = $("#reader"); if (!r) return null;
+  const shown = e => { for (let p = e.parentElement; p && p !== r; p = p.parentElement) if (p.hidden && !p.classList.contains("fnpanel")) return false; return true; };
+  return [...r.querySelectorAll(`.fnpanel li[value="${n}"], .fnpanel a[id*="ftn" i]:not([id*="ftnref" i])`)]
+    .filter(e => e.tagName === "LI" || (e.textContent.match(/\d+/) || [])[0] === String(n)).find(shown) || null;
+}
+const XR_BACK = { en: "Back to where you were", es: "Volver a donde estabas", pt: "Voltar para onde você estava", fr: "Revenir là où vous étiez", he: "חזרה למקום שקראתם" };
+function xrBack(from, lang) {
+  document.querySelectorAll("body > .xrback").forEach(x => x.remove());
+  const w = document.createElement("div"); w.className = "xrback"; w.setAttribute("role", "region"); w.setAttribute("aria-label", XR_BACK.en);
+  if (lang === "he") w.dir = "rtl";
+  w.innerHTML = `<button type="button" class="xrgo" lang="${lang}">${lang === "he" ? "→" : "←"} ${esc(XR_BACK[lang] || XR_BACK.en)}</button><button type="button" class="xrx" aria-label="Close">${I.x}</button>`;
+  document.body.appendChild(w);
+  w.querySelector(".xrx").onclick = () => w.remove();
+  w.querySelector(".xrgo").onclick = () => {
+    w.remove();
+    const land = () => {
+      if (secMode() === "one" && from.sec) secShow(from.sec);
+      scrollTo({ top: from.y, behavior: "auto" });
+      const a = from.key && [...document.querySelectorAll("#reader a.pc-cite-internal")].find(x => x.dataset.ref === from.key.ref && x.textContent === from.key.text);
+      if (a) { a.focus({ preventScroll: true }); a.classList.add("xrhere"); setTimeout(() => a.classList.remove("xrhere"), 1800); }
+    };
+    if (location.hash === `#ch-${from.id}`) return land();
+    const old = $("#reader");   // the chapter is drawn after the hash changes: wait for the new reader, not the old one
+    go(`ch-${from.id}`); xrWait(() => { const r = $("#reader"); return r && r !== old && r.querySelector(":scope > section"); }, () => setTimeout(land, 60));
+  };
+}
+function xrWait(test, then, n = 0) { const v = test(); if (v) return then(v); if (n < 60) setTimeout(() => xrWait(test, then, n + 1), 100); }
+function openPHRef(ref, note, link) {   // "Peninei Halakhah, Shabbat 21:8" -> that chapter in Pearls, at the section (or at the note)
   const m = /^Peninei Halakhah, (.+?) (\d+):(\d+)$/.exec(ref), b = m && SEF_BOOK[m[1]];
   const t = b && BYID[`${b}-${String(+m[2]).padStart(2, "0")}`];
   if (!t) { window.open(sefUrl(ref), "_blank", "noopener"); return; }
+  const here = (location.hash.match(/^#ch-(\d\d-\d\d)/) || [])[1];
+  const lang = ((link && link.closest("[lang]")) || {}).lang || "en";
+  const from = here ? { id: here, y: scrollY, sec: window._secOne, key: link ? { ref: link.dataset.ref, text: link.textContent } : null } : null;
+  const flash = el => { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1800); };
+  const arrive = () => {
+    if (note) {
+      const el = noteEl(note);
+      if (el) {
+        const box = el.closest("li") || el.parentElement || el, sec = el.closest("section[id^='sec-']");
+        if (sec && secMode() === "one") secShow(+sec.id.slice(4));
+        const w = el.closest(".fnfold"); if (w) fnOpen(w, true);
+        box.setAttribute("tabindex", "-1"); box.scrollIntoView({ behavior: smooth(), block: "center" }); box.focus({ preventScroll: true }); flash(box);
+      } else { const s = secEl(1); if (s) s.scrollIntoView({ behavior: smooth() }); toast(`Note ${note} isn't in the text of this chapter as shown here.`); }
+    } else {
+      const s = secEl(+m[3]); if (s) { s.scrollIntoView({ behavior: smooth() }); const h = s.querySelector("h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } flash(s); }
+    }
+    if (from) xrBack(from, lang);
+  };
+  const old = $("#reader"), ready = () => { const r = $("#reader"); return r && r.querySelector(":scope > section") && (here === t.id || r !== old); };   // notes are folded in the same step as the sections are drawn
+  if (here === t.id && ready()) return arrive();
   go(`ch-${t.id}`);
-  let n = 0; const seek = () => { const s = secEl(+m[3]); if (s) s.scrollIntoView({ behavior: smooth() }); else if (n++ < 40) setTimeout(seek, 100); };
-  setTimeout(seek, 50);
+  xrWait(ready, () => setTimeout(arrive, 60));
 }
 function citeSheet(h) {
   const lic = (v, l) => v ? `<div class="pc-lic">${esc(v)} · ${esc(l || "licence not stated by the source")}</div>` : "";
@@ -5688,7 +5742,7 @@ backBtn.onclick = () => history.length > 1 ? history.back() : go("");
 /* ---------- routing (hash) ---------- */
 function go(h) { if (("#" + h) === location.hash || (!h && !location.hash)) render(); else location.hash = h; }
 function render() {
-  closeNP(); document.querySelectorAll(".scrim, body > .langfab").forEach(s => s.remove());
+  closeNP(); document.querySelectorAll(".scrim, body > .langfab, body > .xrback").forEach(s => s.remove());
   if (window.PEARLS_GUIDES) PEARLS_GUIDES.stop();
   const h = location.hash.slice(1);
   document.body.classList.toggle("onch", h.startsWith("ch-"));
