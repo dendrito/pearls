@@ -88,6 +88,10 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     It must end "19/19 checks passed".
   - `python3 test_spelling.py`: the spelling schemes (Original, Neo-Classic S&P), "Use English words where the book
     does", the Ashkenaz exception and the `#spelling` page. It must end "spelling: 11/11".
+  - `node test_say.js`: how the AI voice says Hebrew words (`www/pearls-say.js`): ĥ and the Hebrew words the books
+    spell with "ch" (berachah, Shulchan, Chodesh; list in `www/say-words.js`, made by `tools/make_say_words.py`) reach
+    every voice as kh, and the English-only voices (the device's own, Light) get kh words written out the Hebrew way
+    (berakha -> "beh-rah-hah"). It must end "say: 17/17".
   - `python3 tts/test_speech.py`: Hebrew terms in any spelling reach the AI voice in a sayable form, English words
     untouched. It must end "speech: 6/6".
   - `python3 test_xl.py`: other reading languages. Choosing Español, a Spanish chapter with its AI label and credit,

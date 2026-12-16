@@ -678,7 +678,8 @@ function speechParas(html, title) {
   const d = document.createElement("div"); d.innerHTML = html || "";
   const hr = d.querySelector("hr"); if (hr) { let n = hr; while (n) { const x = n.nextSibling; n.remove(); n = x; } }
   d.querySelectorAll("sup,script,style,.footnotes,.fn").forEach(e => e.remove());
-  const say = s => (s || "").normalize("NFD").replace(/ḥ|ḥ/g, "kh").replace(/Ḥ|Ḥ/g, "Kh")
+  /* PEARLS_SAY.hebrew: ḥ and ĥ become kh, and the Hebrew words the books spell with "ch" (berachah) too (pearls-say.js) */
+  const say = s => (window.PEARLS_SAY ? PEARLS_SAY.hebrew(s || "") : s || "").normalize("NFD").replace(/ḥ|ḥ/g, "kh").replace(/Ḥ|Ḥ/g, "Kh")
     .replace(/\([^()]*\d[^()]*\)/g, "").replace(/\[[^\]]*\]/g, "").replace(/[֐-׿]+/g, "")
     .replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
   const out = [];
@@ -697,6 +698,9 @@ function speechChunks(paras) {   // short utterances: some engines stop a long o
   }
   return out;
 }
+/* the device's voices and Light speak only English: Hebrew words with kh written out so they say be-ra-kha, not
+   "buh-RACK-uh" (PEARLS_SAY.english). The natural voice says them itself, sound by sound. */
+const sayEnglish = s => window.PEARLS_SAY ? PEARLS_SAY.english(s) : s;
 const WPS = 2.6;   // words a second at 1×, to estimate a duration (speech engines report none)
 const Speaker = (() => {
   const L = {}, emit = ty => (L[ty] || []).slice().forEach(f => { try { f({ type: ty }); } catch (e) { console.error(e); } });
@@ -734,7 +738,7 @@ const Speaker = (() => {
       const sec = Array.isArray(d) ? d[k] && { html: d[k].content.rendered, title: d[k].title.rendered } : d.sections[k] && { html: d.sections[k].body_en, title: d.sections[k].title_en };
       if (my !== job) return;
       if (!sec || !sec.html) throw new Error("no text");
-      chunks = speechChunks(speechParas(sec.html, sec.title));
+      chunks = speechChunks(speechParas(sec.html, sec.title).map(x => ({ ...x, s: sayEnglish(x.s) })));
       if (!chunks.length) throw new Error("no text");
     } catch (e) { if (my === job) emit("error"); return; }
     secs = chunks.map(c => c.s.split(/\s+/).length / WPS); total = secs.reduce((a, b) => a + b, 0);
@@ -1265,7 +1269,7 @@ const Neural = (() => {
       const d = await fetchSections(t), k = +part;
       const sec = Array.isArray(d) ? d[k] && { html: d[k].content.rendered, title: d[k].title.rendered } : d.sections[k] && { html: d.sections[k].body_en, title: d.sections[k].title_en };
       if (!sec || !sec.html) throw new Error("no text");
-      const paras = speechParas(sec.html, sec.title);
+      const paras = speechParas(sec.html, sec.title).map(x => engineChoice() === "natural" ? x : { ...x, s: sayEnglish(x.s) });
       const lex = await voiceLex(engineChoice() === "natural" ? "kokoro" : "piper");   // plain English respellings for Piper and the device voices
       if (my !== job) return;
       /* pieces as voice.js makes them (a sentence or two, short at first so the first is ready quickly), each mapped to its paragraph */
