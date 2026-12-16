@@ -273,14 +273,14 @@
         return t ? linked('Tosefta ' + t + ' ' + (m[2] || m[4]) + ':' + (m[3] || m[5]), 'Tosefta')
           : named('This is the Tosefta, and we could not read the name of the tractate.');
       }],
-    [new RegExp('\\bSifr(?:ei|e|i)\\b[,\\s]*\\(?\\s*' + NAME1 + '[,\\s]+' + SEC + '(\\d{1,3})', 'g'),
+    [new RegExp('\\bSifr(?:ei|e|é|i)(?![A-Za-z])[,\\s]*\\(?\\s*' + NAME1 + '[,\\s]+' + SEC + '(\\d{1,3})', 'g'),
       function (m) {
         var p = parEn(m[1]), bk = p ? p[2] : 0;
         if (bk === 4) return linked('Sifrei Bamidbar ' + m[2], 'Sifrei');
         if (bk === 5) return linked('Sifrei Devarim ' + m[2], 'Sifrei');
         return named('Sifrei covers Bamidbar and Devarim, and we could not tell which part this is.');
       }],
-    [new RegExp('\\b(?:Midrash\\s+)?Tanc?huma\\b[,\\s]*\\(?\\s*(Buber[,\\s]+)?' + NAME1 + '[,\\s]+' + SEC + '(\\d{1,2})', 'g'),
+    [new RegExp('\\b(?:Midrash\\s+)?Tan(?:c?h|ḥ|j)uma\\b[,\\s]*\\(?\\s*(Buber[,\\s]+)?' + NAME1 + '[,\\s]+' + SEC + '(\\d{1,2})', 'g'),
       function (m) {
         var p = parEn(m[2]);
         if (m[1]) return named('This is the Buber edition of Tanchuma, which numbers its sections differently.');
@@ -1518,7 +1518,7 @@
         h.ref = h.ref.replace(', ' + m[1] + ' ', /^Arukh HaShulchan/.test(h.ref) ? ', Orach Chaim ' : ', Orach Chayim '); h.sec = 'OC';
       }
       var sk = SK_REF.exec(h.ref), pk = prev && SIMAN_REF.exec(prev.ref);
-      if (sk && !/:/.test(h.text)) {
+      if (sk && !/:|[א-ת]\s*,\s*[א-ת]/.test(h.text)) {   // Hebrew writes siman, se'if with a comma
         // 4 · "X ad loc. 7; MB ad loc. 33": the grammar took X's 7 for the siman; it is the last linked siman's
         var lastN = before1 && /(?:ad loc\.?|ibid\.?)\s*(\d+)\D*$/i.exec(before1.text);
         if (/ad loc|ibid/i.test(h.text) && lastN && lastN[1] === sk[2] && pk && pk[1] !== sk[2]) h.ref = sk[1] + ' ' + pk[1] + ':' + sk[3];
@@ -1554,7 +1554,9 @@
     ['Ramban', 'Ramb[aá]n|Nachmanides', 'רמב[״"]ן', 'torah'],
     ['Ibn Ezra', 'Ibn Ezra', 'אבן עזרא|ראב[״"]ע', 'torah'],
     ['Sforno', 'S(?:e)?forno', 'ספורנו', 'torah'],
-    ['Or HaChaim', 'O(?:h)?r Ha-?(?:[Cc]h|ḥ|Ḥ)ay?(?:y)?im', 'אור החיים', 'torah'],
+    ['Or HaChaim', 'O(?:h)?r Ha-?(?:[Cc]h|ḥ|Ḥ|[Jj])ay?(?:y)?im', 'אור החיים', 'torah'],
+    ['Abarbanel on Torah,', 'Abarbanel|Abravanel|Abrabanel', 'אברבנאל', 'torah'],
+    ['Targum Jonathan', 'Targum (?:Yonatan|Jonathan|Jonatán|Yonatán)(?: ben Uziel)?', 'תרגום יונתן', 'all'],
     ['Rashbam', 'Rashbam', 'רשב[״"]ם', 'torah'],
     ['Kli Yakar', 'K(?:e)?li Yakar', 'כלי יקר', 'torah'],
     ['Baal HaTurim', 'Ba[\'’]?al Ha-?[Tt]urim', 'בעל הטורים', 'torah'],
@@ -1570,7 +1572,8 @@
     return kind === 'all' || (kind === 'torah' ? !!TORAH[book] : kind === 'nach' ? !TORAH[book] : false);
   }
   function commentOn(name, ref, base) {   // "Rashi on Beitzah 16a" (a folio needs no verse range)
-    return {resolved: true, ref: name + ' on ' + ref.replace(/-\d+$/, ''), work: name, base: base, why: '', sec: '', secBy: ''};
+    var r = /,$/.test(name) ? name + ' ' + ref.replace(/-\d+$/, '') : name + ' on ' + ref.replace(/-\d+$/, '');   // "Abarbanel on Torah, Exodus 4:10"
+    return {resolved: true, ref: r, work: name.replace(/ on Torah,$/, ''), base: base, why: '', sec: '', secBy: ''};
   }
   function commentaries(hits, text, he) {
     hits.sort(function (a, b) { return a.start - b.start; });
@@ -1581,7 +1584,7 @@
         var before = text.slice(Math.max(0, h.start - 40), h.start);
         for (i = 0; i < COMMS.length; i++) {
           var c = COMMS[i];
-          var re = he ? new RegExp('(?:^|[\\s(;,])ו?(' + c[2] + ')[\\s,:]*(?:על\\s+)?$') : new RegExp('\\b(' + c[1] + ')(?:\\s*(?:,|on|to|\\()\\s*|\\s+)$');
+          var re = he ? new RegExp('(?:^|[\\s(;,])ו?(' + c[2] + ')[\\s,:]*(?:על\\s+)?$') : new RegExp('\\b(' + c[1] + ')(?:\\s*(?:,|on|to|\\(|sobre|a|al|à|em|en|sur|no|na|ad)\\s*(?:(?:o|a|el|la|le|l[’\'])\\s*)?|\\s+)$');
           var m = re.exec(before);
           if (m && c[3] !== 'tal' && fits(c[3], h.ref)) {
             var s = h.start - before.length + m.index + m[0].indexOf(m[1]);
@@ -1617,9 +1620,29 @@
     return out.sort(function (a, b) { return a.start - b.start; });
   }
 
+  /* A place number that belongs to another work named just before it: "Knesset Yechezkel 37" is responsa, not Ezekiel 37;
+   * "Ein Ayá, Berachot 9:1" is Rav Kook's commentary, not the Mishnah; "Mekhilta… Vayikra 2" without a verse is not a chapter
+   * of the Torah. The words stay; they are just not linked to the wrong text. */
+  var OTHER_BEFORE = [
+    [/\bKn?ess?et\s+$/i, /^Ezekiel /, 'Knesset Yechezkel is a book of responsa, not the book of Ezekiel, so this is not linked.'],
+    [/\b(?:Ein|Eyn|E[ií]n)\s+A[yi][aá]h?,?\s*$/i, /^(?:Mishnah |Jerusalem Talmud )?[A-Z][a-z]+ \d/, 'Ein Aya is Rav Kook’s commentary. Sefaria has it, but not numbered by tractate like this, so it is not linked.'],
+    [/(?:Tan(?:c?h|ḥ|j)uma|Mekh?ilta|Mejilta|Mechilta|Midrash(?: Rab+a)?|Yalkut(?: Shim[’']?oni)?|Pesikta(?: Rabbati| de-?Rav Kahana)?)[,\s]*\(?\s*$/i, /^(?:Genesis|Exodus|Leviticus|Numbers|Deuteronomy) \d+$/, 'This is a section of the midrash, not a chapter of the Torah, so it is not linked.']
+  ];
+  function otherWorks(hits, text) {
+    return hits.map(function (h) {
+      if (!h.resolved || h.internal) return h;
+      var before = text.slice(Math.max(0, h.start - 30), h.start);
+      for (var i = 0; i < OTHER_BEFORE.length; i++) {
+        var o = OTHER_BEFORE[i];
+        if (o[0].test(before) && o[1].test(h.ref || '')) return Object.assign({}, h, {resolved: false, ref: '', why: o[2]});
+      }
+      return h;
+    });
+  }
+
   function find(text, opts) {
     var t = String(text || ''), he = isHebrew(t);
-    return ibids(commentaries(fixHits(findNorm(text, opts).map(mishnahBound), t), t, he), t, he, opts);
+    return ibids(otherWorks(commentaries(fixHits(findNorm(text, opts).map(mishnahBound), t), t, he), t), t, he, opts);
   }
 
   /* ── "ibid." (ibíd., Russian "tam zhe") ──────────────────────────────────────────────────────────────────────
@@ -1835,6 +1858,10 @@
     return out;
   }
 
+  function heNumeral(tok) {   // קפח, ל, ט"ו, תקס"ג yes; כה"ח, שטוב no
+    var t = String(tok).replace(/["״׳']/g, '');
+    return /^ת{0,4}[קרש]?(?:[יכלמנסעפצ]?[א-ט]?|טו|טז)$/.test(t) && t.length > 0;
+  }
   function findIn(text, opts, he) {
     var cite = C(), out = [];
 
@@ -1865,6 +1892,13 @@
       cites.forEach(function (c, i) {
         var next = i + 1 < cites.length ? cites[i + 1].at : text.length;
         var res = {};
+        // "מ"ב ל, כה"ח לח" / "בא"ר ו, שטוב": the grammar can take the next work's abbreviation, or a word, as a second number.
+        // A second number must be written as a Hebrew numeral (hundreds, tens, units in order); else only the first counts.
+        if (he && /^\d+:\d+$/.test(String(c.loc || ''))) {
+          var tail = text.slice(c.at + String(c.lit || '').length, c.at + 60);
+          var mm = /^\s*\(?\s*(?:סי(?:מן|')\s*)?[א-ת"״׳']+\s*,\s*(?:סעי(?:ף|')\s*|ס"ק\s*)?([א-ת"״׳']+)/.exec(tail);
+          if (mm && !heNumeral(mm[1])) c = Object.assign({}, c, {loc: String(c.loc).split(':')[0], form: 'num1'});
+        }
         var w = c.id >= 0 ? cite.WORKS[c.id] : null;
         var bareSK = !!(w && SK_WORKS[w.t] && /^\d{1,3}$/.test(String(c.loc || '')));
         if (bareSK) {
@@ -1873,14 +1907,18 @@
             var c2 = Object.assign({}, c, {loc: lastSim.siman + ':' + c.loc, form: 'num2', sec: c.sec || lastSim.sec || null});
             try { res = cite.resolve(c2, ctx, prev) || {}; } catch (e) { res = {}; }
           } else res = {resolved: false, why: 'After the ' + w.t + ' a bare number is a se’if katan, and this citation does not say which siman it belongs to, so it is not linked.'};
+        } else if (w && w.t === 'Bach' && lastSim && !c.sec && /^\d{1,3}$/.test(String(c.loc || ''))) {
+          // "SA YD 139:9; Baḥ 6": the Baḥ's paragraph on that siman, or a siman of its own? The text does not say.
+          res = {resolved: false, why: 'After a siman, a bare number after the Baḥ may be its paragraph on that siman, so it is not linked.'};
         } else if (c.id >= 0) { try { res = cite.resolve(c, ctx, prev) || {}; } catch (e) { res = {}; } }
         var sm = String(c.loc || '').match(/^(\d{1,4})(?::|$)/);
-        if (sm && w && !bareSK && (w.loc === 'simanSeif' || w.loc === 'secNum')) {
+        var bareBach = w && w.t === 'Bach' && !res.resolved;
+        if (sm && w && !bareSK && !bareBach && (w.loc === 'simanSeif' || w.loc === 'secNum')) {
           prev = {siman: sm[1], sec: c.sec || w.sec || ctx.sec};
         }
         // Beit Yosef is on Sefaria by section and siman. Its section is the citation's own, else the one the
         // previous citation named, else the chapter's. "Hagahot Beit Yosef" is another work (Knesset HaGedola).
-        var hagahot = /(?:Hagahot|הגהות)\s*$/.test(text.slice(Math.max(0, c.at - 12), c.at));
+        var hagahot = /(?:Hag+ahot|הגהות)\s*$/.test(text.slice(Math.max(0, c.at - 12), c.at));
         if (w && w.t === 'Beit Yosef' && hagahot)
           res = {resolved: false, why: 'Hagahot Beit Yosef is a different work from the Beit Yosef, so this is not linked to it.'};
         else if (w && w.t === 'Beit Yosef' && !res.resolved && sm) {
@@ -1890,7 +1928,7 @@
           else res = {resolved: false, why: 'Beit Yosef is divided by section of the Tur, and neither this citation nor this chapter says which.'};
         }
         // the section a run of citations has named so far carries to the next one that names none
-        if (sm && w && !bareSK && (w.loc === 'simanSeif' || w.loc === 'secNum'))
+        if (sm && w && !bareSK && !bareBach && (w.loc === 'simanSeif' || w.loc === 'secNum'))
           lastSim = {siman: sm[1], sec: c.sec || (lastSim && lastSim.sec) || null};
         var end = endOf(text, c, next, he);
         if (res.drop) return;
