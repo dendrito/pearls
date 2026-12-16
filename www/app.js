@@ -649,6 +649,7 @@ function listenLang(t) {
 }
 const playable = t => !!t && (hasHe(t) || hasEn(t) || (enText(t) && aiVoiceOn()));
 const LANG_NAME = { en: "English", he: "Hebrew", tts: "English · AI voice" };
+const listenName = t => { const l = listenLang(t); return l === "tts" && ptListen(t) ? "Português · AI voice" : LANG_NAME[l]; };
 /* ---------- AI voice: the device reads the English aloud ----------
    Har Bracha recorded English for some chapters only. Every other chapter with English text (the official
    translation or an AI translation) is read by the device's own speech engine (speechSynthesis), section by section,
@@ -674,12 +675,12 @@ function pickVoice() {
 function voiceLabel(v) { return v ? `${v.name.replace(/\s*\(.*\)$/, "")} · ${v.lang.replace("_", "-")}` : "Device voice"; }
 if (canSpeak()) { try { speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", () => { if (typeof refreshVoiceUI === "function") refreshVoiceUI(); }); } catch {} }
 /* the words to say for one section: title, then each paragraph; footnotes, citations in brackets and Hebrew script left out */
-function speechParas(html, title) {
+function speechParas(html, title, lang) {
   const d = document.createElement("div"); d.innerHTML = html || "";
   const hr = d.querySelector("hr"); if (hr) { let n = hr; while (n) { const x = n.nextSibling; n.remove(); n = x; } }
   d.querySelectorAll("sup,script,style,.footnotes,.fn").forEach(e => e.remove());
   /* PEARLS_SAY.hebrew: ḥ and ĥ become kh, and the Hebrew words the books spell with "ch" (berachah) too (pearls-say.js) */
-  const say = s => (window.PEARLS_SAY ? PEARLS_SAY.hebrew(s || "") : s || "").normalize("NFD").replace(/ḥ|ḥ/g, "kh").replace(/Ḥ|Ḥ/g, "Kh")
+  const say = lang === "pt" ? sayPt : s => (window.PEARLS_SAY ? PEARLS_SAY.hebrew(s || "") : s || "").normalize("NFD").replace(/ḥ|ḥ/g, "kh").replace(/Ḥ|Ḥ/g, "Kh")
     .replace(/\([^()]*\d[^()]*\)/g, "").replace(/\[[^\]]*\]/g, "").replace(/[֐-׿]+/g, "")
     .replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
   const out = [];
@@ -687,6 +688,25 @@ function speechParas(html, title) {
   const blocks = d.querySelectorAll("p, li, h2, h3, h4");
   (blocks.length ? [...blocks] : [d]).forEach((b, i) => { const s = say(b.textContent); if (s) out.push({ p: i, s }); });
   return out.filter(x => x.s);
+}
+/* Brazilian Portuguese already has a guttural sound: eSpeak's pt-br rules (like most of Brazil) say rr between vowels
+   and r at the start of a word as [x]. So for the Portuguese voices ḥ, kh and the "ch" of Hebrew words (halachá,
+   berachá, Shulchan; never chegar or chamado: the list in say-words-pt.js, from tools/make_say_words_pt.py) become
+   r or rr, and the voice says them from the throat. Accents stay: Portuguese needs them. */
+function ptGuttural(w) {
+  const V = /[aeiouáéíóúâêôãõàAEIOUÁÉÍÓÚÂÊÔ]/;
+  return w.replace(/([ḤḥĥĤ]|[KkCc]h)/gu, (m, x, i, all) => {
+    const up = m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase();
+    if (i === 0) return up ? "R" : "r";
+    return V.test(all[i - 1]) ? "rr" : "r";
+  });
+}
+function sayPt(s) {
+  const W = window.PEARLS_SAY_PT || {};
+  return String(s || "").normalize("NFC").replace(/\([^()]*\d[^()]*\)/g, "").replace(/\[[^\]]*\]/g, "").replace(/[֐-׿]+/g, "")
+    .replace(/[ʿʾ]/g, "").replace(/[ḳḲ]/g, m => m === "ḳ" ? "k" : "K")
+    .replace(/[\p{L}’']+/gu, w => /[ḤḥĥĤ]|kh/i.test(w) || W[w.toLowerCase()] ? ptGuttural(w) : w)
+    .replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
 }
 function speechChunks(paras) {   // short utterances: some engines stop a long one after ~15 seconds
   const out = [];
@@ -793,7 +813,8 @@ const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_D
    stays listed, marked, until it is removed. Licences, from each MODEL_CARD:
    Ryan CC BY-NC-SA 4.0 (RyanSpeech), Northern English Male CC BY-SA 4.0 (OpenSLR 83), Hi-Fi Male and Female CC BY-NC-SA 4.0
    (NICT's Hi-Fi-CAPTAIN corpus), LJSpeech, Cori, Norman and John public domain (Norman and John: LibriVox audiobooks).
-   Added 16 Dec 2026 (Curió): Joe CC0 (trained with Piper 1.5: its vowel pairs need Estantes' piper-worker.js of 16 Dec 2026), Bryce and Kristin public domain, Reza Ibrahim CC0, Mike and Kathleen CC0, Alba CC BY 4.0 (CSTR, Edinburgh)
+   Added 16 Dec 2026 (Curió): Joe CC0 (trained with Piper 1.5: its vowel pairs need Estantes' piper-worker.js of 16 Dec 2026), Bryce and Kristin public domain, Reza Ibrahim CC0, Mike and Kathleen CC0, Alba CC BY 4.0 (CSTR, Edinburgh),
+   Jenny's own licence (commercial use allowed; she must be named "Jenny (Dioco)"). Faber, Cadu and Jeff (Brazil) CC0
    (English Qur'an recordings plus Persian), Sam Apache 2.0.
    Left out: Lessac (its recordings are licensed for research only) and Alan (all rights reserved). Male first; Ryan is the
    default. Medium quality: Piper runs here on one processor core (ONNX Runtime Web without threads), where an iPad made
@@ -813,6 +834,11 @@ const PIPER_VOICES = {   // male first (Curió: default voices are male)
   "en_US-kristin-medium": { name: "Kristin", note: "US · an audiobook reader", mb: 63 },
   "en_US-kathleen-medium": { name: "Kathleen", note: "US · newer training", mb: 63 },
   "en_GB-alba-medium": { name: "Alba", note: "Scottish · newer training", mb: 63 },
+  "en_GB-jenny_dioco-medium": { name: "Jenny (Dioco)", note: "Irish · newer training", mb: 63 },
+  /* Brazilian Portuguese (Curió, 16 Dec 2026): read the chapters shown in Português. All three CC0, trained with Piper 1.5 */
+  "pt_BR-faber-medium": { name: "Faber", note: "Brazil · newer training", mb: 63, pt: true },
+  "pt_BR-cadu-medium": { name: "Cadu", note: "Brazil · newer training", mb: 63, pt: true },
+  "pt_BR-jeff-medium": { name: "Jeff", note: "Brazil · newer training", mb: 63, pt: true },
 };
 const PIPER_OLD = "en_US-lessac-medium", PIPER_DEFAULT = "en_US-norman-medium";
 for (const [v, n, note] of [["en_US-ryan-medium", "Ryan", "US"], ["en_US-hfc_male-medium", "Hi-Fi Male", "US"],
@@ -833,8 +859,12 @@ const VHAVE = (() => {
 const kokoroHas = v => KOKORO_CORE.includes(v) || VHAVE.has("k:" + v);
 const kokoroChoice = () => { const v = state.prefs.kokoroVoice; return KOKORO_VOICES[v] && kokoroHas(v) ? v : KOKORO_DEFAULT; };
 const piperHas = v => v === PIPER_OLD ? VHAVE.has("p:" + v) || (!!VX() && !VX().needsDownload("piper", "eng")) : VHAVE.has("p:" + v);
-const piperListed = () => Object.keys(PIPER_VOICES).filter(v => !PIPER_VOICES[v].old || piperHas(v));
-const piperChoice = () => { const v = state.prefs.piperVoice; return PIPER_VOICES[v] && piperHas(v) ? v : piperListed().find(piperHas) || PIPER_DEFAULT; };
+const piperListed = () => Object.keys(PIPER_VOICES).filter(v => !PIPER_VOICES[v].pt && (!PIPER_VOICES[v].old || piperHas(v)));
+const piperChoice = () => { const v = state.prefs.piperVoice; return PIPER_VOICES[v] && !PIPER_VOICES[v].pt && piperHas(v) ? v : piperListed().find(piperHas) || PIPER_DEFAULT; };
+/* the Brazilian voices: a chapter shown in Português is read in Portuguese once one of them is on this device */
+const ptVoices = () => Object.keys(PIPER_VOICES).filter(v => PIPER_VOICES[v].pt);
+const ptChoice = () => { const v = state.prefs.ptVoice; return PIPER_VOICES[v] && PIPER_VOICES[v].pt && piperHas(v) ? v : ptVoices().find(piperHas) || ""; };
+const ptListen = t => !!t && langPref() === "pt" && !!(XL.ch[t.id] && XL.ch[t.id].pt) && !!VX() && !!ptChoice() && state.prefs.aiVoice !== false && !neuralFailed;
 async function voiceFilesModule() { return [await import("./voice-store.js"), await import("./voice-files.js")]; }
 async function checkVoices() {   // what is really on this device
   try {
@@ -975,6 +1005,7 @@ const engineHas = id => id === "natural" ? naturalHas() : id === "piper" ? !!VX(
 const neuralReady = () => { const V = VX(), e = engineChoice(); if (neuralFailed || !V) return false; return e === "device" ? AV.on() && AV.list.length > 0 : engineHas(e); };
 const ENGINE_NAME = { natural: "Natural (Kokoro)", piper: "Light (Piper)" };
 function currentVoiceLabel() {
+  if (typeof cur === "function" && ptListen(cur())) return `${ENGINE_NAME.piper}, ${PIPER_VOICES[ptChoice()].name} (Português)`;
   if (neuralReady() && engineChoice() === "device") { const v = AV.list.find(x => x.id === appleChoice()); return v ? `${avName(v)}${QUALITY[v.quality] ? ` (${QUALITY[v.quality]})` : ""} · ${v.lang}` : "Device voice"; }
   if (neuralReady()) return engineChoice() === "natural" ? `${ENGINE_NAME.natural}, ${KOKORO_VOICES[kokoroChoice()]}` : `${ENGINE_NAME.piper}, ${PIPER_VOICES[piperChoice()].name}`;
   return voiceLabel(pickVoice());
@@ -982,6 +1013,7 @@ function currentVoiceLabel() {
 /* the short name of the voice reading now, for the player bar's pill: "George · Natural", "Norman · Light", "Daniel · Device" */
 function shortVoiceLabel() {
   const e = engineChoice();
+  if (typeof cur === "function" && ptListen(cur())) return `${PIPER_VOICES[ptChoice()].name} · PT`;
   if (neuralReady() && e === "device") { const v = AV.list.find(x => x.id === appleChoice()); return `${v ? avName(v) : "Voice"} · Device`; }
   if (neuralReady()) return e === "natural" ? `${KOKORO_VOICES[kokoroChoice()].split(" · ")[0]} · Natural` : `${PIPER_VOICES[piperChoice()].name} · Light`;
   const v = pickVoice(); return `${v ? v.name.replace(/\s*\(.*\)$/, "") : "Voice"} · Device`;
@@ -1105,7 +1137,7 @@ const NE = (() => {
     toast(`The natural voice was slowing your ${DEVICE} down, so it now runs on the processor. Settings → Voice can move it back.`);
     q = q.then(() => { if (kind === "natural" && !busy) stop(); });   // after what is queued now; the next piece loads it on the processor
   }
-  function say(k, text, voice, speed, alive) {
+  function say(k, text, voice, speed, alive, ipa) {   // ipa: Piper reads text as sounds, not spelling (#saytry)
     const sp = Math.min(2, Math.max(0.5, +speed || 1));   // made at this speed: stretching a made piece afterwards sounds robotic
     const run = async () => {
       if (alive && !alive()) throw new Error("cancelled");
@@ -1132,7 +1164,7 @@ const NE = (() => {
       let a;
       if (native(k)) a = await NK.say(await phonemes(text, true), v, sp);
       else {
-        a = k === "piper" ? await ask({ type: "say", text, rate: sp }) : await ask({ type: "say", phonemes: await phonemes(text), voice: v, speed: sp });
+        a = k === "piper" ? await ask({ type: "say", text, rate: sp, ipa: !!ipa }) : await ask({ type: "say", phonemes: await phonemes(text), voice: v, speed: sp });
         a = { blob: wav(a.samples, a.rate), dur: a.samples.length / a.rate, genS: a.genS };
       }
       const r = rtfs(); r[k] = a.dur / Math.max(0.01, a.genS); try { localStorage.setItem(RTF_KEY, JSON.stringify(r)); } catch {}
@@ -1197,7 +1229,8 @@ async function padWav(blob, secs) {   // the canonical 44-byte-header WAVs that 
 const Neural = (() => {
   const L = {}, emit = ty => (L[ty] || []).slice().forEach(f => { try { f({ type: ty }); } catch (e) { console.error(e); } });
   let src = "", parts = [], paraOf = [], secs = [], total = 0, idx = 0, paused = true, ready = false, want = false,
-    rate = 1, made = 1, job = 0, turn = 0, live = false, timer = null, cache = new Map(), cur = 0, next = null;   // next: {i, r} loaded in the other player
+    rate = 1, made = 1, job = 0, turn = 0, live = false, timer = null, cache = new Map(), cur = 0, next = null,   // next: {i, r} loaded in the other player
+    eng = "", ev = "";   // the engine and voice this reading uses (a Portuguese chapter: Light, in a Brazilian voice)
   const el = () => neuralEls[cur], other = () => neuralEls[1 - cur];
   const startOf = k => secs.slice(0, k).reduce((a, b) => a + b, 0);
   const wc = s => (s.match(/[\p{L}\p{N}]+/gu) || []).length;
@@ -1215,7 +1248,7 @@ const Neural = (() => {
     if (!cache.has(i)) {
       const endsPara = i + 1 < parts.length && paraOf[i + 1] !== paraOf[i];
       let p;
-      p = NE.say(engineChoice(), parts[i], engineChoice() === "piper" ? piperChoice() : engineChoice() === "device" ? appleChoice() : kokoroChoice(), rate, () => !p.dead).then(async a => {
+      p = NE.say(eng, parts[i], ev, rate, () => !p.dead).then(async a => {
         const blob = endsPara ? await padWav(a.blob, PARA_GAP) : a.blob, sp = a.speed || 1;
         return { url: URL.createObjectURL(blob), dur: a.dur + (endsPara ? PARA_GAP : 0), speed: sp };
       });
@@ -1229,7 +1262,7 @@ const Neural = (() => {
        two pieces ahead was too little where a short piece is followed by a long one, so the long one was still being made
        when the short one ended, and every join waited (Curió, 15 Dec 2026: "each sentence is taking too long").
        On the graphics chip, one at a time (see FREEZE_MS). */
-    if (engineChoice() === "natural" && /graphics/.test(NE.how)) { if (i + 1 < parts.length) gen(i + 1); }
+    if (eng === "natural" && /graphics/.test(NE.how)) { if (i + 1 < parts.length) gen(i + 1); }
     else for (let k = 1, got = 0; k <= AHEAD_MAX && i + k < parts.length && (k <= 2 || got < AHEAD_S); k++) { gen(i + k); got += secs[i + k] || 0; }
     if (i + 1 >= parts.length) return;
     const my = turn;
@@ -1277,24 +1310,32 @@ const Neural = (() => {
   }
   async function load(v) {
     const my = ++job; turn++; clear(); src = v; ready = false; live = false; parts = []; secs = []; total = 0; idx = 0;
-    const [, id, part] = v.split(":"), t = BYID[id], V = VX();
+    const [, id, part, lang] = v.split(":"), t = BYID[id], V = VX(), pt = lang === "pt";
+    eng = pt ? "piper" : engineChoice();
+    ev = pt ? ptChoice() : eng === "piper" ? piperChoice() : eng === "device" ? appleChoice() : kokoroChoice();
     try {
       if (!V) throw new Error("no engine");
-      const d = await fetchSections(t), k = +part;
-      const sec = Array.isArray(d) ? d[k] && { html: d[k].content.rendered, title: d[k].title.rendered } : d.sections[k] && { html: d.sections[k].body_en, title: d.sections[k].title_en };
+      const k = +part;
+      let sec;
+      if (pt) { const x = await loadXl(t, "pt"), s = x && x.sections && x.sections[k]; sec = s && { html: s.body, title: s.title }; }
+      else {
+        const d = await fetchSections(t);
+        sec = Array.isArray(d) ? d[k] && { html: d[k].content.rendered, title: d[k].title.rendered } : d.sections[k] && { html: d.sections[k].body_en, title: d.sections[k].title_en };
+      }
       if (!sec || !sec.html) throw new Error("no text");
-      const paras = speechParas(sec.html, sec.title).map(x => engineChoice() === "natural" ? x : { ...x, s: sayEnglish(x.s) });
-      const lex = await voiceLex(engineChoice() === "natural" ? "kokoro" : "piper");   // plain English respellings for Piper and the device voices
+      const paras = pt ? speechParas(sec.html, sec.title, "pt") : speechParas(sec.html, sec.title).map(x => eng === "natural" ? x : { ...x, s: sayEnglish(x.s) });
+      const lex = pt ? [] : await voiceLex(eng === "natural" ? "kokoro" : "piper");   // plain English respellings for Piper and the device voices
       if (my !== job) return;
       /* pieces as voice.js makes them (a sentence or two, short at first so the first is ready quickly), each mapped to its paragraph */
       parts = []; paraOf = [];
       /* Kokoro's working memory grows with the length of a piece, so its pieces stop at 300 letters (still whole
          sentences; a longer sentence is broken at a comma), the others at 400 */
-      const max = engineChoice() === "natural" ? (kokoroOnGpu() ? 180 : 300) : 400;
+      const max = eng === "natural" ? (kokoroOnGpu() ? 180 : 300) : 400;
       /* every paragraph opens with a short piece (up to 120 letters), not only the section's first: tapping a paragraph,
          Read along or a step back starts there, and a short piece is made in a fraction of the time of a 300-letter one,
          so the voice starts almost at once and makes the rest while it speaks (Curió, 15 Dec 2026: too slow to start) */
-      for (const x of paras) for (const pc of speechPieces(forEngine(engineChoice(), V.prepare(/[.!?…:;]["”’)]*$/.test(x.s) ? x.s : x.s + ".", "eng", lex)), true, max)) { parts.push(pc); paraOf.push(x.p); }
+      const stop = s => /[.!?…:;]["”’)]*$/.test(s) ? s : s + ".";
+      for (const x of paras) for (const pc of speechPieces(pt ? stop(x.s) : forEngine(eng, V.prepare(stop(x.s), "eng", lex)), true, max)) { parts.push(pc); paraOf.push(x.p); }
       if (!parts.length) throw new Error("no text");
     } catch (e) { if (my === job) { Neural.lastError = e.message; emit("error"); } return; }
     secs = parts.map(pc => pc.split(/\s+/).length / WPS); total = secs.reduce((a, b) => a + b, 0);
@@ -1354,7 +1395,7 @@ const audio = (() => {
     get src() { return on.src; },
     set src(v) {
       if (String(v).startsWith("speech:")) {
-        const nx = neuralReady() ? Neural : Speaker;
+        const nx = neuralReady() || /:pt$/.test(v) ? Neural : Speaker;
         vlog("reading", v, "with", nx === Neural ? engineChoice() : "the device voice", "(engine", engineChoice() + ", ready", neuralReady() + ", failed", neuralFailed + ")");
         if (on === audioEl) { audioEl.pause(); audioEl.removeAttribute("src"); } else if (on !== nx) on.stop();
         on = nx; nx.src = v;
@@ -1653,7 +1694,7 @@ function dlState(t) {
 }
 const isDownloaded = t => dlState(t).s === "done";
 const localSrc = (t, i, lang) => { const n = dlName(t, i, lang); return DL.files.has(n) && DL.dir ? DL.dir + n : null; };
-const srcFor = (t, i, lang) => lang === "tts" ? `speech:${t.id}:${i}` : localSrc(t, i, lang) || partUrl(t, i, lang);
+const srcFor = (t, i, lang) => lang === "tts" ? `speech:${t.id}:${i}${ptListen(t) ? ":pt" : ""}` : localSrc(t, i, lang) || partUrl(t, i, lang);
 function dlBytes(t, lang) {                    // what a chapter will take: Hebrew 64 kbit/s, English ~107 kbit/s
   const e = DL.idx[t.id]; if (e && e.lang === lang) { const s = dlNames(t, lang).reduce((a, n) => a + (DL.files.get(n) || 0), 0); if (s) return s; }
   const d = dur(t); return d ? d * (lang === "en" ? 16000 : 8000) : nSections(t) * 2e6;
@@ -2687,7 +2728,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, Kristin, LJSpeech and Bryce, public domain (LibriVox, LJ Speech and their own recordings); Joe, Mike, Kathleen and Reza Ibrahim, CC0; Cori (Hi-Fi TTS, NVIDIA) and Alba (CSTR, University of Edinburgh), CC BY 4.0; Sam, Apache 2.0. Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Norman, John, Kristin, LJSpeech and Bryce, public domain (LibriVox, LJ Speech and their own recordings); Joe, Mike, Kathleen, Reza Ibrahim and the Brazilian Faber, Cadu and Jeff, CC0; Cori (Hi-Fi TTS, NVIDIA) and Alba (CSTR, University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0. Alba, Jenny and Faber were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0). Voices offered before and still on a device keep their own licences: Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
@@ -2761,18 +2802,26 @@ const SAYTRY = [
 ];
 let trySpeaker = "";   // the speaker picked on #saytry (any Light voice on this device), else the reader's own
 const sayVoice = () => trySpeaker && piperHas(trySpeaker) ? trySpeaker : piperChoice();
-function sayTry(text) {
+/* the guttural sounds sent to the voice as sounds (IPA), not spellings: eSpeak's English rules never make them, so
+   this is the only way to hear whether a voice learned them (Curió, 16 Dec 2026) */
+const SAYGUT = [   // [the sounds, written as \u escapes so no letter outside the fonts reaches the page, what to listen for]
+  ["be\u027Ea\u02C8\u0127a", "berakha with ḥ: the deep throat sound of ח"],
+  ["be\u027Ea\u02C8\u03C7a", "berakha with kh: back of the mouth, like the Spanish j"],
+  ["be\u027Ea\u02C8xa", "berakha with a soft kh: as in Scottish \"loch\""],
+  ["be\u027Ea\u02C8ha", "berakha with h: a plain h, to compare"],
+];
+function sayTry(text, ipa) {
   const my = ++trialTurn;
   if (audio.speaking && !audio.paused) audio.pause();
   trialEl.src = SILENT; trialEl.play().catch(() => {});
   if (!(NE.loaded && NE.kind === "piper")) toast("Loading the light voice…");
-  NE.say("piper", text, sayVoice(), state.speed || 1, () => my === trialTurn).then(a => {
+  NE.say("piper", text, sayVoice(), state.speed || 1, () => my === trialTurn, ipa).then(a => {
     if (my === trialTurn) trialPlay(a.blob).catch(e => toast(`Couldn't play it: ${e.message}`));
   }).catch(e => { if (my === trialTurn && e.message !== "cancelled") toast(`Couldn't make it: ${e.message}`); });
 }
 function vSayTry() {
   setTop("Hear a word"); setTab("");
-  const cur = sayVoice(), offered = Object.keys(PIPER_VOICES).filter(v => !PIPER_VOICES[v].old || piperHas(v));
+  const cur = sayVoice(), offered = piperListed();
   const speaker = v => { const x = PIPER_VOICES[v], have = piperHas(v), dl = DLP["p:" + v];
     return have ? `<button class="btn ${v === cur ? "" : "line"}" data-sayvoice="${v}" aria-pressed="${v === cur}">${esc(x.name)}</button>`
       : `<button class="btn line" data-saydl="${v}"${dl ? " disabled" : ""}>${dl ? `${esc(x.name)}: downloading ${Math.round(100 * dl.loaded / (dl.total || 1))}%` : `Download ${esc(x.name)} (${x.mb} MB)`}</button>`; };
@@ -2782,12 +2831,15 @@ function vSayTry() {
     <section><h2>Speaker</h2><div class="panel" style="display:flex;flex-wrap:wrap;gap:8px">${offered.map(speaker).join("")}</div>
       <p class="note">Now speaking: ${esc(PIPER_VOICES[cur].name)} (${esc(PIPER_VOICES[cur].note)}). Each new speaker is a download of its own; remove it later in Settings → Listening → Voice.</p></section>
     <section><div class="list">${SAYTRY.map(([t, why], i) => `<div class="panel"><button class="btn line" data-saytry="${i}">▶ ${i + 1}. ${esc(t.trim())}</button> <span class="note">${esc(why)}</span></div>`).join("")}
+      <h2>Guttural sounds</h2><p class="note">Each sound goes to the voice as a sound, not a spelling. An English voice never heard these in training, so it may say an h, a hiss or nothing at all.</p>
+      ${SAYGUT.map(([, why], i) => `<div class="panel"><button class="btn line" data-saygut="${i}">▶ ${i + 1}. ${esc(why.split(": ")[0])}</button> <span class="note">${esc(why.split(": ")[1] || "")}</span></div>`).join("")}
       <div class="panel"><input id="saytxt" value="${esc(view.querySelector?.("#saytxt")?.value || "Say the beh-rah-hah before eating.")}" style="width:100%" aria-label="Your own spelling"> <button class="btn line" data-saytry="own">▶ Say my spelling</button></div>
     </div></section></div>`;
   view.querySelectorAll("[data-saytry]").forEach(b => b.onclick = () => {
     const k = b.dataset.saytry;
     sayTry(k === "own" ? view.querySelector("#saytxt").value : `Say the ${SAYTRY[+k][0]} before eating.`);
   });
+  view.querySelectorAll("[data-saygut]").forEach(b => b.onclick = () => { const w = SAYGUT[+b.dataset.saygut][0]; sayTry(`${w}. ${w}.`, true); });
   view.querySelectorAll("[data-sayvoice]").forEach(b => b.onclick = () => { trySpeaker = b.dataset.sayvoice; vSayTry(); });
   view.querySelectorAll("[data-saydl]").forEach(b => b.onclick = async () => {
     const v = b.dataset.saydl, again = () => { if (location.hash === "#saytry") vSayTry(); };
@@ -3125,7 +3177,7 @@ function vChapter(id) {
       <div class="eyebrow">Chapter ${t.n} of ${volTracks(t.vol).length}${d ? ` · ${mins(d)}` : ""} ${kindTag(kindOf(t))}</div>
       <h1>${esc(R(t.title))}</h1>${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<div class="xltitle" lang="${xlOf(t)}">${esc(XL.ch[t.id][xlOf(t)].t)}</div>` : ""}${t.titleHe ? `<div class="hebtitle" lang="he" dir="rtl">${esc(t.titleHe)}</div>` : ""}
       <div class="chacts">
-        ${playable(t) ? `<button class="btn gold" data-act="playch" data-id="${t.id}">${I.play}Listen<span class="plang"> · ${LANG_NAME[listenLang(t)]}</span></button>` : `<span class="note">No recording of this chapter</span>`}
+        ${playable(t) ? `<button class="btn gold" data-act="playch" data-id="${t.id}">${I.play}Listen<span class="plang"> · ${listenName(t)}</span></button>` : `<span class="note">No recording of this chapter</span>`}
         <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="Language: ${esc(langPillName())}. Change"><b>${esc(langPillName())}</b></button>
         ${!HB.spelling || (HB.asPublished && kindOf(t) === "official") ? "" : `<button class="chip chmeta" data-act="spelling">Spelling · ${esc(SCHEMES[scheme].name)}</button>`}${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip chmeta">${esc(topicFor(g, t))}</span>`).join("")}
         ${state.where && state.where.id === t.id && state.where.sec > 1 ? `<button class="chip chcont" data-act="jumpsec" data-sec="${state.where.sec}">Continue at section ${state.where.sec}</button>` : ""}
@@ -3649,7 +3701,7 @@ function setLang(v, pair) {   // pair: the language to put beside the Hebrew in 
   document.querySelectorAll(".langpill b").forEach(x => { x.textContent = langPillName(); });
   document.querySelectorAll(".langfab b, .langtop b").forEach(x => { x.textContent = langShort(); });
   document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); });
-  document.querySelectorAll('[data-act="playch"] .plang').forEach(pl => { const x = BYID[pl.parentNode.dataset.id]; if (x) pl.textContent = ` · ${LANG_NAME[listenLang(x)]}`; });
+  document.querySelectorAll('[data-act="playch"] .plang').forEach(pl => { const x = BYID[pl.parentNode.dataset.id]; if (x) pl.textContent = ` · ${listenName(x)}`; });
   const t = cur();
   if (t && listenLang(t) !== P.lang && (online() || listenLang(t) === "tts")) load(!audio.paused);
   renderMini(); syncNP(true);
@@ -3658,6 +3710,8 @@ function audioNote(t) {   // under the language control: what you'll hear
   if (!playable(t)) return "No recording of this chapter yet.";
   const l = listenLang(t), en = langPref() !== "he";
   if (l === "en") return `You'll hear Har Bracha's English recording.`;
+  if (l === "tts" && ptListen(t)) return `There's no recording in Portuguese, so the <b>AI voice</b> on your ${DEVICE} reads the Portuguese (voice: ${esc(PIPER_VOICES[ptChoice()].name)}). <button class="linkbtn" data-act="voice">Change voice</button>`;
+  if (l === "tts" && langPref() === "pt" && XL.ch[t.id] && XL.ch[t.id].pt && VX()) return `There's no recording in Portuguese. Until a Brazilian voice is on this ${DEVICE}, the <b>AI voice</b> reads the English (voice: ${esc(currentVoiceLabel())}). <button class="linkbtn" data-act="voice">Get a Brazilian voice</button>`;
   if (l === "tts") return `There's no English recording of this chapter, so the <b>AI voice</b> on your ${DEVICE} reads the English (voice: ${esc(currentVoiceLabel())}). <button class="linkbtn" data-act="voice">Change voice</button>`;
   return en ? `You'll hear the Hebrew recording; this chapter has no English to read aloud.` : `You'll hear the Hebrew recording.`;
 }
@@ -3721,8 +3775,12 @@ function engineList() {
     const sp = id => rtf[id] ? ` Measured here: ${rtf[id].toFixed(1)}× real time${rtf[id] < 1 ? ", too slow to read without pauses" : ""}.` : "";
     out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. Made on this ${DEVICE}, nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).${sp("natural")}`,
       (NK.on() ? "" : kokoroModelRow()) + dl("natural", `about ${naturalMb()} MB`) + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}` : ""), has("natural"));
-    out += row("piper", "Light (Piper)", `Made on this ${DEVICE} too, and much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are public domain.${sp("piper")}`,
+    out += row("piper", "Light (Piper)", `Made on this ${DEVICE} too, and much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are free to use (licences on the Credits page).${sp("piper")}`,
       `<div class="note sublabel">Voice</div>${piperListed().map(piperRow).join("")}${piperListed().some(piperHas) ? "" : `<span class="note">Until a voice is downloaded, your ${DEVICE}'s voice reads.</span>`}`, piperListed().some(piperHas));
+  }
+  if (V && XL.langs && XL.langs.pt) {   // the Brazilian voices: their own block, whichever engine reads English
+    const rowPt = v => { const x = PIPER_VOICES[v]; return voiceRow({ id: "p:" + v, attr: "data-ptv", name: x.name, note: x.note, on: ptChoice() === v, have: piperHas(v), size: `${x.mb} MB`, extraRemove: true, tryKey: "pt:" + v }); };
+    out += `<div class="note sublabel">Português (Brasil)</div><span class="note">For chapters you read in Português. A Light voice that says the guttural ḥ the Brazilian way, like rr. About 63 MB each.</span>${ptVoices().map(rowPt).join("")}`;
   }
   if (canSpeak() || AV.on()) out += row("device", `This ${DEVICE}'s voice`, "Always there, nothing to download. How it sounds depends on the voices installed.",
     `<div class="voicelist" data-voices>${voiceList()}</div>${AV.on() ? "" : `<span class="note">More voices: on iPhone and iPad, Settings → Accessibility → Spoken Content → Voices → English (the "Enhanced" and "Premium" ones sound best). On a Mac, System Settings → Accessibility → Spoken Content. On Android, the Text-to-speech settings. On Windows, Settings → Time &amp; language → Speech → Manage voices.</span>`}`);
@@ -3774,7 +3832,8 @@ async function downloadOne(kind, v) {
     else if (NK.on()) await NK.voice(v, V.wifiOnly());
     else { const [store, f] = await voiceFilesModule(); await store.save(f.kokoroVoice(v), m => { DLP[id] = { loaded: m.loaded, total: m.total || size * 1e6 }; refreshEngines(); }); }
     VHAVE.set(id, true); delete DLP[id];
-    if (kind === "p") { state.prefs.piperVoice = v; if (engineChoice() !== "piper") state.prefs.voiceEngine = "piper"; } else state.prefs.kokoroVoice = v;
+    if (kind === "p" && PIPER_VOICES[v].pt) state.prefs.ptVoice = v;   // a Brazilian voice reads Português only: the English voice stays
+    else if (kind === "p") { state.prefs.piperVoice = v; if (engineChoice() !== "piper") state.prefs.voiceEngine = "piper"; } else state.prefs.kokoroVoice = v;
     save.prefs(); neuralFailed = false; toast(`${name} is on this ${DEVICE}`); setLang(langPref()); reloadVoice();
   } catch (err) { delete DLP[id]; toast(`${name} didn't download: ${err.message}`); }
   refreshEngines();
@@ -3793,11 +3852,13 @@ const trialPlay = blob => { if (trialUrl) URL.revokeObjectURL(trialUrl); trialEl
 /* choosing a voice or speaker only chooses it: a sample plays only from its ▶ button. Pressing play stops a sample
    still being made or playing, so the reading starts at once (Curió, 15 Dec 2026). */
 function stopTrial() { trialTurn++; trialMaking = ""; try { trialEl.pause(); } catch {} }
+const PT_SAMPLE = "O Shabat é um dia de descanso, de bênção e de santidade. Chanucá e Pêssach chegam em seu tempo, e a berachá é dita antes de comer.";
 function tryNeural(k) {
   /* the same sample already being made (a second tap, or a tap that reached two handlers): wait for it rather than
      queue a second one, which played the sample twice and kept the model busy for nothing */
   if (trialMaking === String(k)) return;
-  const id = String(k).startsWith("piper") ? "piper" : "natural", my = ++trialTurn, voice = id === "piper" ? String(k).split(":")[1] || piperChoice() : k;
+  const isPt = String(k).startsWith("pt:");
+  const id = String(k).startsWith("piper") || isPt ? "piper" : "natural", my = ++trialTurn, voice = id === "piper" ? String(k).split(":")[1] || piperChoice() : k;
   trialMaking = String(k);
   if (audio.speaking && !audio.paused) audio.pause();
   trialEl.src = SILENT; trialEl.play().catch(() => {});   // inside the tap, so the sample may play when it's ready
@@ -3805,7 +3866,7 @@ function tryNeural(k) {
   /* the sample goes through the same preparation as the reading (the lexicon's respellings, then forEngine), so what
      it shows is how the voice will really read: it was sent raw, and Piper spelled out Ḥanukka and Pesaḥ */
   const V = VX(), sample = "Shabbat is a day of rest, blessing and holiness. Ḥanukka and Pesaḥ come in their seasons.";
-  voiceLex(id === "natural" ? "kokoro" : "piper").catch(() => []).then(lex => NE.say(id, forEngine(id, V ? V.prepare(sample, "eng", lex) : sample), voice, state.speed || 1, () => my === trialTurn)).then(a => {
+  voiceLex(id === "natural" ? "kokoro" : "piper").catch(() => []).then(lex => NE.say(id, isPt ? sayPt(PT_SAMPLE) : forEngine(id, V ? V.prepare(sample, "eng", lex) : sample), voice, state.speed || 1, () => my === trialTurn)).then(a => {
     if (my === trialTurn) trialMaking = "";
     if (my !== trialTurn) return;
     trialPlay(a.blob).then(() => vlog("sample playing"), e => toast(`Couldn't play the sample: ${e.message}`)); refreshEngines();
@@ -3861,6 +3922,9 @@ function wireVoiceField(s) {
     if ((b = g("[data-engine]"))) { if (b.dataset.engine !== engineChoice()) setEngine(b.dataset.engine); return; }
     if ((b = g("[data-kvoice]"))) { state.prefs.kokoroVoice = b.dataset.kvoice; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); return; }
     if ((b = g("[data-pvoice]"))) { state.prefs.piperVoice = b.dataset.pvoice; state.prefs.voiceEngine = "piper"; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); return; }
+    if ((b = g("[data-ptv]"))) { state.prefs.ptVoice = b.dataset.ptv; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); return; }
+    if ((b = g("[data-ptvdl]"))) { downloadOne("p", b.dataset.ptvdl); return; }
+    if ((b = g("[data-ptvrm]"))) { RMASK = ""; removeOne("p", b.dataset.ptvrm); return; }
     if ((b = g("[data-kvoicedl]"))) { downloadOne("k", b.dataset.kvoicedl); return; }
     if ((b = g("[data-pvoicedl]"))) { downloadOne("p", b.dataset.pvoicedl); return; }
     if ((b = g("[data-kvoicerm]"))) { RMASK = ""; removeOne("k", b.dataset.kvoicerm); return; }
@@ -5366,7 +5430,7 @@ document.addEventListener("click", e => {
     case "unlist": if (b.dataset.list === "liked") like(id); else { state.lists[b.dataset.list] = state.lists[b.dataset.list].filter(x => x.id !== id); save.lists(); } render(); break;
     case "audiolang": { const t = cur() || BYID[id], xls = Object.keys(XL.langs), p = langPref();   // English → Hebrew → Español… → English
       setLang(isXl(p) ? (xls[xls.indexOf(p) + 1] || "en") : t && listenLang(t) === "he" ? (xls[0] || "en") : "he");
-      toast(isXl(langPref()) ? `${XL.langs[langPref()].name}: reading Har Bracha's translation or an AI one where there is one; listening stays ${t ? LANG_NAME[listenLang(t)] : "English"}` : langPref() === "he" ? "Hebrew: reading and listening" : t && listenLang(t) === "tts" ? "English: the AI voice reads it" : "English: reading and listening"); break; }
+      toast(isXl(langPref()) ? `${XL.langs[langPref()].name}: reading Har Bracha's translation or an AI one where there is one; listening ${t ? listenName(t) : "English"}` : langPref() === "he" ? "Hebrew: reading and listening" : t && listenLang(t) === "tts" ? "English: the AI voice reads it" : "English: reading and listening"); break; }
     case "dl": { const t = BYID[id], st = dlState(t);
       if (st.s === "none") { if (!DL.ok) { toast("Storage isn't available for downloads"); break; }
         downloadTrack(t); toast(DL.prefs.wifiOnly && !online() ? "Will download when you're back online" : `Downloading in ${dlLang(t) === "en" ? "English" : "Hebrew"} · about ${fmtMB(dlBytes(t, dlLang(t)))}`); }
@@ -5537,5 +5601,5 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, stopTrial, voiceLex, forEngine, trialBusy: () => !!trialMaking };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, stopTrial, voiceLex, forEngine, srcFor, ptListen, ptChoice, sayPt, listenName, VHAVE, trialBusy: () => !!trialMaking };   // handy for debugging
 })();
