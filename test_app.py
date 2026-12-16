@@ -45,13 +45,18 @@ with sync_playwright() as p:
     print("search hits:", pg.eval_on_selector_all("#results .trk", "els=>els.length"))
     pg.screenshot(path=f"{shots}/6-search.png")
     # a section a reader remembers is found by its own words, first (a tester could not find "Meat and Fish" / "Fish and Milk")
-    for q, want in [("meat and fish", "Meat and Fish Together"), ("fish and milk", "Fish with Milk"), ("rain", "Rain"), ('"fish with milk"', "Fish with Milk"), ("fish NOT bones", "FISH"), ("shofar OR lulav", "Lulav"), ("pescado leche", "Fish with Milk"), ("poisson ET lait", "Fish with Milk"), ("שופר", "Shofar")]:
+    for q, want in [("meat and fish", "Meat and Fish Together"), ("fish and milk", "Fish with Milk"), ("rain", "Rain"), ('"fish with milk"', "Fish with Milk"), ("fish NOT bones", "FISH"), ("pescado leche", "Fish with Milk"), ("poisson ET lait", "Fish with Milk"), ("שופר", "Shofar")]:
         pg.fill("#q", q); pg.wait_for_timeout(150)
         top = pg.eval_on_selector("#results .trk", "e=>e.innerText")
         if want not in top: errors.append(f"search {q!r}: top result is {top!r}")
-    # several words: only chapters that have all of them ("Eating Meat" has no fish)
+    # OR: either word may lead; both kinds of chapter are listed
+    pg.fill("#q", "shofar OR lulav"); pg.wait_for_timeout(150)
+    top = pg.eval_on_selector("#results .trk", "e=>e.innerText"); allr = pg.inner_text("#results")
+    if not ("Shofar" in top or "Lulav" in top) or "Lulav" not in allr or "Shofar" not in allr: errors.append(f"search 'shofar OR lulav': top {top!r}")
+    # several words: chapters with both in their titles come before one that has fish only in its text ("Eating Meat")
     pg.fill("#q", "fish, meat"); pg.wait_for_timeout(150)
-    if "Eating Meat" in pg.inner_text("#results"): errors.append("search 'fish, meat': a chapter without fish is listed")
+    top = pg.eval_on_selector("#results .trk", "e=>e.innerText")
+    if "Eating Meat" in top or "Fish" not in top: errors.append(f"search 'fish, meat': top result is {top!r}")
     # History: a chapter opened above is listed, and the empty Search page shows it
     pg.goto(url + "#history"); pg.wait_for_timeout(200)
     if not pg.query_selector(".view .readsec"): errors.append("history: empty after opening chapters")

@@ -1988,14 +1988,14 @@ const kindChips = (on, counts, attr = "kind") => `<div class="chips kindchips" r
 function trackRow(t, o = {}) {
   const p = state.plays[t.id] || {}, d = dur(t), pct = !p.done && (p.part || p.pos > 30) ? Math.min(100, ((p.part || 0) + .5) / nSections(t) * 100) : 0;
   const playing = cur() && cur().id === t.id;
-  return `<div class="trk ${playing ? "playing" : ""} ${playing && audio.paused ? "paused" : ""}" data-id="${t.id}">
+  return `<div class="trk ${o.top ? "top" : ""} ${playing ? "playing" : ""} ${playing && audio.paused ? "paused" : ""}" data-id="${t.id}">
     <button class="trk-play" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${art(t)}</button>
     <button class="txt" data-act="${o.openChapter === false ? "play" : "chapter"}" data-id="${t.id}" style="text-align:left">
-      <div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${esc(R(t.title))}${dlBadge(t)}</div>
+      ${o.top ? `<div class="eyebrow">Top result</div>` : ""}<div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${esc(R(t.title))}${dlBadge(t)}</div>
       <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindOf(t))} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindOf(t))} ` : ""}${o.inBook ? "Chapter" : "ch."} ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
       ${pct ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </button>
-    <div class="end">${o.end || `<button class="iconbtn" style="background:none" data-act="trackmenu" data-id="${t.id}" aria-label="More options">${I.more}</button>`}</div>
+    <div class="end">${o.top && playable(t) ? `<button class="topplay" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${I.play}</button>` : ""}${o.end || `<button class="iconbtn" style="background:none" data-act="trackmenu" data-id="${t.id}" aria-label="More options">${I.more}</button>`}</div>
   </div>`;
 }
 function plArt(pl) {
@@ -5291,11 +5291,29 @@ const SEARCH_OR = new Set(["OR", "|", "O", "OU", "או"]), SEARCH_AND = new Set(
 const xlTitles = t => { const c = XL.ch[t.id]; return c ? Object.values(c).map(v => v.t || "").join(" ") : ""; };
 const xlSecs = (t, i) => { const c = XL.ch[t.id]; return c ? Object.values(c).map(v => (v.s || [])[i] || "").join(" ") : ""; };
 const SEARCH_HINT = `<br><span class="note">Tip: put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</span>`;
+/* Recent searches (Curió, 16 Dec 2026): the last 8, on this device only, never synced or sent. A search is kept when
+   the reader opens one of its results or presses Enter, not on every keystroke. searchLog() reads, searchLog(q) adds,
+   searchLog(null, q) removes one, searchLog(null, true) clears. */
+const SEARCH_LOG = "pearls.searches";
+function searchLog(add, drop) {
+  let a = []; try { a = JSON.parse(localStorage.getItem(SEARCH_LOG)) || []; } catch {}
+  if (add == null && drop == null) return a;
+  a = drop === true ? [] : a.filter(x => x.toLowerCase() !== String(add || drop).toLowerCase());
+  if (add) a.unshift(add);
+  try { a.length ? localStorage.setItem(SEARCH_LOG, JSON.stringify(a.slice(0, 8))) : localStorage.removeItem(SEARCH_LOG); } catch {}
+  return a;
+}
+// the words a search can be finished with: book, chapter and section titles, as the reader sees them
+let SUGG_LIST = null;
+const SUGG = () => SUGG_LIST || (SUGG_LIST = [...new Set([...VOLS.map(v => R(v.title)), ...TRACKS.map(t => R(t.title)), ...TRACKS.flatMap(t => t.sectionTitles.map(R))].filter(x => x && x.length < 60))]);
+let TW = null;
+const TITLE_WORDS = fold => TW || (TW = new Set(SUGG().flatMap(x => fold(x).split(/[^\p{L}\p{N}]+/u)).filter(x => x.length > 2)));
+const KEYS_HINT = matchMedia("(pointer:fine)").matches ? `<div class="keyshint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> Move <kbd>Enter</kbd> Open</div>` : "";
 function vSearch(q = "") {
   setTop(null); setTab("search");
   view.innerHTML = `<div class="view">
     <h1 class="hello">Search</h1>
-    <label class="search">${I.search}<input id="q" type="search" placeholder="Kiddush, shofar, rain, muktze…" value="${esc(q)}" autocomplete="off"><span class="sr">Search chapters</span></label>
+    <label class="search">${I.search}<input id="q" type="search" placeholder="Kiddush, shofar, rain, muktze…" value="${esc(q)}" autocomplete="off"><span class="sr">Search chapters</span><button class="sclear" type="button" aria-label="Clear the search"${q ? "" : " hidden"}>${I.x}</button></label>
     ${kindChips(KIND[state.prefs.searchKind] ? state.prefs.searchKind : "all", kindCounts(TRACKS), "skind")}
     <div class="chips" id="topics">${Object.keys(TOPIC_LABEL).filter(g => TRACKS.some(t => t.tags.includes(g))).slice(0, 24).map(g => `<button class="chip" data-tag="${g}">${esc(TOPIC_LABEL[g])}</button>`).join("")}</div>
     <div class="list" id="results"></div></div>`;
@@ -5328,9 +5346,60 @@ function vSearch(q = "") {
       const raw = a.flatMap(x => x.phrase ? [x.text] : x.text.split(/\s+/)), content = he ? raw : a.flatMap(x => x.phrase ? [x.text] : x.text.split(/\s+/).filter(w => !SEARCH_STOP.has(w)));
       return { s, heQ, he, words: content.length ? content : raw };
     });
+    // ---- the text of every chapter (www/search.js): each word, its spellings in every tradition, its translations, a typo
+    // fixed. Titles still come first: a word found only in the text ranks below any title or section-title match.
+    const FZ = window.PEARLS_SEARCH, rl = state.prefs.read, exact = view._exact || (view._exact = new Set());
+    const flangs = ["en", ...(["es", "pt", "fr"].includes(rl) ? [rl] : []), ...(/[\u05d0-\u05ea]/.test(q) || rl === "he" || rl === "both" ? ["he"] : [])];
+    let loading = false;
+    const CT = new Map(), notes = [], means = [], textAs = new Map(), fullSec = new Set();   // textAs: chapter -> the spelling its text has   // word -> {ids: Map(chapter id -> {n: 0..1, sec}), alt: [title regexes]}
+    if (FZ && s.length > 1 && plan.length) {
+      if (!FZ.ready || !flangs.every(FZ.has)) {
+        loading = true; FZ.need(flangs).then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q && FZ.ready && flangs.every(FZ.has)) run(); });
+      } else {
+        const ws = [...new Set(plan.flatMap(p => p.words).filter(w => !/\s/.test(w)))];
+        // the word as typed (Shabbos), not search's own folded form (shabos), which loses the letters the spellings differ by
+        const orig = w => (q.match(/[^\s"]+/g) || []).find(x => fold(x.replace(/^-/, "")) === w) || w;
+        const look = ws.map(w => [w, FZ.lookup(orig(w), flangs)]);
+        const chOf = terms => { const m = FZ.chapters(terms), top = Math.max(0, ...[...m.values()].map(o => o.s)) || 1;
+          return new Map([...m].map(([id, o]) => [id, { n: o.s / top, sec: o.sec, as: o.t }])); };
+        const surf = t => { const ix = FZ.IDX[t.l], x = ix.shown.get(t.i) || ix.words[t.i]; return x; };
+        // the word still being typed that begins a title word (kash, Kashrut) is not a typo: search it as typed, not as "wash"
+        const lastW = fold((q.match(/[^\s"]+$/) || [""])[0].replace(/^-/, "")), tw = TITLE_WORDS(fold);
+        const typing = w => w === lastW && !/\s$/.test($("#q").value) && w.length > 2 && !tw.has(w) && [...tw].some(x => x.startsWith(w));
+        for (const [w, r] of look) {
+          let terms = r.terms;
+          if (typing(w) && !terms.some(t => FZ.fold(surf(t)) === FZ.fold(orig(w)))) terms = [];
+          else if (exact.has(w)) terms = terms.filter(t => t.how === "word");
+          else if (r.fix) notes.push({ w, show: r.fix });
+          else if (terms.length && !terms.some(t => t.how === "word")) {
+            // not in the books as typed (milc, esrog, Pinhos): say which word was searched, as a search engine does
+            const b = terms.filter(t => t.l !== "he").sort((a, b) => b.wt - a.wt || (b.l === "en") - (a.l === "en"))[0];
+            if (b) notes.push({ w, show: surf(b) });
+          }
+          else if (r.ambig) {
+            // two readings (Portuguese sucos, juices, or Sukkot): the reader's other words decide, else the one the books use more
+            const E = terms.filter(t => t.how === "word"), A = terms.filter(t => t.how !== "word"), cE = chOf(E), cA = chOf(A);
+            const others = look.filter(([x]) => x !== w).map(([, o]) => new Set(FZ.chapters(o.terms).keys()));
+            const ctx = c => others.length ? [...c.keys()].filter(id => others.every(o => o.has(id))).length : 0;
+            // how likely the reader's other words are beside each reading (PMI): sucos with fruta are juices, sucos with cabana Sukkot
+            const xE = ctx(cE), xA = ctx(cA), useA = xE + xA ? xA / cA.size > xE / cE.size : cA.size > cE.size;
+            if (useA || (view._alt && view._alt.has(w))) { terms = A; notes.push({ w, show: surf(A[0]) }); } else { terms = E; means.push({ w, show: surf(A[0]) }); }
+          }
+          const alt = [...new Set(terms.filter(t => t.wt >= .85 && t.l !== "he").map(t => fold(surf(t))))].filter(x => x && x !== w).slice(0, 16)
+            .map(x => new RegExp("\\b" + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+          CT.set(w, { ids: chOf(terms), alt });
+        }
+      }
+    }
+    const listOf = t => fold(SEARCH_WORDS[t.id] || "");
+    // every word somewhere in the chapter's own titles (its title and section titles, in every reading language) beats
+    // the text alone: titles first, then section titles, then the text (Curió, 16 Dec)
+    const HEADS = new Map(), heads = t => HEADS.get(t) || HEADS.set(t, fold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")}`)).get(t);
     const scoreFor = (t, p, hay, title, he) => {
-      const has = (x, w) => wre(w, p.he).test(x);
-      const got = p.words.filter(w => has(hay, w)).length;
+      // a word is in a title or section title as typed or as any of its spellings and translations (Passover finds Pesach)
+      const has = (x, w) => wre(w, p.he).test(x) || (CT.has(w) && CT.get(w).alt.some(r => r.test(x)));
+      const inText = w => CT.has(w) && CT.get(w).ids.get(t.id);
+      const got = p.words.filter(w => has(hay, w) || inText(w)).length;
       if (strict ? got < p.words.length : got < Math.min(2, p.words.length)) return [0, -1, 0];
       // a section is scored like a title: the whole phrase, or every word, in one section title lifts its chapter, and the row names it
       const fit = (x, base) => { const ph = !p.he && has(x, p.s), all = p.words.every(w => has(x, w));
@@ -5341,8 +5410,19 @@ function vSearch(q = "") {
       // then some words in the title, then words anywhere in the chapter
       // a Hebrew word read whole, as a whole word (שופר as shofar), outranks the same word read without a prefix letter (ש + ופר, "Preface")
       const whole = p.he ? p.words.filter(w => (heW["w:" + w] = heW["w:" + w] || heLetters(w, true) || /$^/).test(title)).length * 1.5 : 0;
+      // the text: up to 2.5 in all, always below a title (5+) or a whole section title (3.5+); its best section names the row
+      // a word from the chapter's own word list (search-words.js: "keys" for Hotza'ah) was chosen for it by hand, so it ranks
+      // above a word that is only somewhere in the text, still below the titles
+      const list = Math.min(3, p.words.filter(w => !p.he && wre(w, false).test(listOf(t)) && !wre(w, false).test(title)).length * 1.2);
+      let as = null; const tx = p.words.map(inText).filter(Boolean), text = Math.min(2.5, tx.reduce((a, o) => a + .2 + .8 * o.n, 0));
+      const fullSec = bi >= 0;
+      if (bi < 0) {   // no section title has every word: the one with the most of them names the row
+        // (on a tie, the section where the text has the words most)
+        const ts = tx.length ? tx.reduce((a, b) => b.n > a.n ? b : a).sec : -1;
+        let m = 0; t.sectionTitles.forEach((x, i) => { const f = fold(x + " " + R(x) + " " + xlSecs(t, i)), c = p.words.filter(w => has(f, w)).length + (i === ts ? .5 : 0); if (c > m && c >= 1) { m = c; bi = i; } }); }
+      if (bi < 0 && tx.length) { const o = tx.reduce((a, b) => b.n > a.n ? b : a); if (o.sec < t.sectionTitles.length) { bi = o.sec; as = o.as; } }
       return [Math.max((p.heQ && he.includes(p.heQ) ? 7 : 0), fit(title, 5), best) + whole
-        + p.words.filter(w => has(title, w)).length * .6 + got * .3, bi, got];
+        + p.words.filter(w => has(title, w)).length * .6 + got * .3 + text + list + (p.words.every(w => has(heads(t), w)) ? 3 : 0), bi, got, as, fullSec];
     };
     const extra = new Map();   // chapters found only through search-words.js, and the words that found them
     const find = () => TRACKS.map(t => {
@@ -5353,8 +5433,9 @@ function vSearch(q = "") {
         if (!plan.length) return { t, sc: 1, got: 1 };
         const title = fold(t.title + " " + R(t.title) + " " + xlTitles(t));
         let sc = 0, bi = -1, got = 0, best = null;
-        for (const p of plan) { const [x, i, g] = scoreFor(t, p, hay, title, he); if (x > sc) { sc = x; bi = i; got = g; best = p; } }
-        if (bi >= 0) why.set(t, bi);
+        let as = null, fs = false;
+        for (const p of plan) { const [x, i, g, a, f] = scoreFor(t, p, hay, title, he); if (x > sc) { sc = x; bi = i; got = g; best = p; as = a; fs = f; } }
+        if (bi >= 0) why.set(t, bi); if (as) textAs.set(t, as); else textAs.delete(t); if (fs) fullSec.add(t); else fullSec.delete(t);
         if (best && !best.he) { const w = best.words.filter(w => wre(w, false).test(hay) && !wre(w, false).test(own)); if (w.length) extra.set(t, w); }
         return { t, sc, got }; })
       .filter(r => r.sc > .4).sort((a, b) => (strict ? 0 : b.got - a.got) || b.sc - a.sc).map(r => r.t);
@@ -5369,13 +5450,56 @@ function vSearch(q = "") {
     else if (k) res = TRACKS.slice();
     res = res.filter(okKind);
     const typed = w => (q.match(/[^\s"]+/g) || []).find(x => fold(x.replace(/^-/, "")) === w) || w;   // the word as the reader typed it, not its folded form
-    const whyOf = t => why.has(t) ? `§${why.get(t) + 1} ${xlOf(t) ? (XL.ch[t.id][xlOf(t)].s[why.get(t)] || "") : R(t.sectionTitles[why.get(t)])}` : extra.has(t) ? `Matched ${extra.get(t).map(w => `“${typed(w)}”`).join(", ")}, ${extra.get(t).length > 1 ? "words" : "a word"} we list for this chapter` : "";
-    $("#results").innerHTML = (most ? `<p class="note searchmost">No chapter has all your words. These have some of them, most words first.</p>` : "")
-      + (res.length ? res.slice(0, s.length > 1 || act ? 40 : 400).map(t => trackRow(t, { why: whyOf(t) })).join("")
-      : (s || act ? `<div class="empty">Nothing matches “${esc(q)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : `<div class="empty"><div class="em-orb" aria-hidden="true">${I.plus}</div>Search ${TRACKS.length} chapters by title, section or topic.${SEARCH_HINT}</div>`
+    // found in the text, not a title: say so, and in which spelling or language when it is not the one typed (Sabbath, as Shabbat)
+    const asOf = t => { const m = textAs.get(t); if (!m) return ""; const ix = FZ.IDX[m.l], f = ix.shown.get(m.i) || ix.words[m.i], typedW = (q.match(/[^\s"]+/g) || []).map(x => FZ.fold(x));
+      return ` · in the text${typedW.includes(FZ.fold(f)) ? "" : `, as “${FZ.isTerm(f) ? f[0].toUpperCase() + f.slice(1) : f}”`}`; };
+    const whyOf = t => why.has(t) && (fullSec.has(t) || !extra.has(t)) ? `§${why.get(t) + 1} ${xlOf(t) ? (XL.ch[t.id][xlOf(t)].s[why.get(t)] || "") : R(t.sectionTitles[why.get(t)])}${asOf(t)}` : extra.has(t) ? `Matched ${extra.get(t).map(w => `“${typed(w)}”`).join(", ")}, ${extra.get(t).length > 1 ? "words" : "a word"} we list for this chapter` : "";
+    // like a search engine: the corrected word is searched, and what was typed is one tap away
+    const fixLine = notes.length && res.length ? `<p class="note searchfix">Showing results for ${notes.map(n => `<b>${esc(/^\p{Lu}/u.test(typed(n.w)) || FZ.isTerm(n.show) ? n.show[0].toUpperCase() + n.show.slice(1) : n.show)}</b>`).join(", ")} · Search for ${notes.map(n => `<button class="linkbtn" data-exact="${esc(n.w)}">“${esc(typed(n.w))}”</button>`).join(", ")} instead</p>` : "";
+    const meanLine = means.length && !notes.length ? `<p class="note searchfix">Did you mean ${means.map(n => `<button class="linkbtn" data-alt="${esc(n.w)}">${esc(n.show[0].toUpperCase() + n.show.slice(1))}</button>`).join(", ")}?</p>` : "";
+    const loadLine = loading ? `<p class="note searchload">Also searching the text of every chapter…</p>` : "";
+    // like a music app: a few ways to finish what is being typed, the books whose name matches, and the best chapter as a top result
+    const sw = s.split(/\s+/).filter(Boolean), suggs = [];
+    if (s.length > 1 && !act && document.activeElement === $("#q")) {
+      const seen = new Set([s]);
+      for (const c of [...searchLog(), ...SUGG()]) { const f = fold(c); if (seen.has(f) || !(f.startsWith(s) || f.includes(" " + s))) continue; seen.add(f); suggs.push(c); if (suggs.length === 4) break; }
+    }
+    const bold = c => c.toLowerCase().startsWith(q.toLowerCase()) ? `<b>${esc(c.slice(0, q.length))}</b>${esc(c.slice(q.length))}` : esc(c);
+    const suggHTML = suggs.length ? `<div class="suggs" role="listbox" aria-label="Suggestions">${KEYS_HINT}${suggs.map(c => `<button class="sugg" role="option" data-sg="${esc(c)}">${I.search}<span>${bold(c)}</span></button>`).join("")}</div>` : "";
+    const books = sw.length && !act ? VOLS.filter(v => { const f = fold(R(v.title)) + " " + fold(v.short || ""); return sw.every(w => f.split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w))); }) : [];
+    const booksHTML = books.length ? `<div class="sbooks">${books.map(v => `<button class="brow" data-act="vol" data-id="${v.book}">${cover(v)}<span><b>${esc(R(v.title))}</b><span class="m">Book · ${volTracks(v).length} chapters</span></span></button>`).join("")}</div>` : "";
+    const shown = res.slice(0, s.length > 1 || act ? 40 : 400), top = s.length > 1 && !most && shown.length > 1;
+    $("#results").innerHTML = suggHTML + fixLine + meanLine + loadLine + (most ? `<p class="note searchmost">No chapter has all your words. These have some of them, most words first.</p>` : "") + booksHTML
+      + (res.length ? shown.map((t, i) => trackRow(t, { why: whyOf(t), top: top && !i })).join("")
+      : (s || act ? `<div class="empty">Nothing matches “${esc(q)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : `<div class="empty"><div class="em-orb" aria-hidden="true">${I.plus}</div>Search the titles, sections and full text of ${TRACKS.length} chapters.${SEARCH_HINT}</div>`
+        + (searchLog().length ? `<section><div class="sec-h"><h2>Recent searches</h2><button class="btn line" data-sclear>Clear</button></div><div class="chips recentq">${searchLog().map(x => `<span class="chip rq"><button class="rqgo" data-rq="${esc(x)}">${esc(x)}</button><button class="rqx" data-rqx="${esc(x)}" aria-label="Remove “${esc(x)}”">${I.x}</button></span>`).join("")}</div></section>` : "")
         + (state.history.some(h => BYID[h.id]) ? `<section><div class="sec-h"><h2>Recently opened</h2><button class="btn line" data-go="history">All history</button></div><div class="panel readch histlist">${state.history.filter(h => BYID[h.id]).slice(0, 5).map(h => historyRow(h)).join("")}</div></section>` : "")));
   };
-  $("#q").oninput = run;
+  const clr = view.querySelector(".sclear");
+  $("#q").oninput = () => { view._exact = new Set(); view._alt = new Set(); clr.hidden = !$("#q").value; run(); };
+  clr.onclick = () => { $("#q").value = ""; clr.hidden = true; view._exact = new Set(); view._alt = new Set(); run(); $("#q").focus(); };
+  // ↑ ↓ move through the suggestions and results, Enter opens one; ↑ from the first goes back to the box
+  const stops = () => [...view.querySelectorAll("#results .sugg, #results .trk .txt")];
+  view.firstElementChild.addEventListener("keydown", e => {   // the page's own box, rebuilt on each visit, so the handler is never added twice
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const all = stops(), i = all.indexOf(document.activeElement), inBox = document.activeElement === $("#q");
+    if (!inBox && i < 0) return; e.preventDefault();
+    if (inBox) { if (e.key === "ArrowDown" && all[0]) all[0].focus(); return; }
+    if (e.key === "ArrowUp" && i === 0) { $("#q").focus(); return; }
+    const n = all[i + (e.key === "ArrowDown" ? 1 : -1)]; if (n) { n.focus(); n.scrollIntoView({ block: "nearest" }); } });
+  $("#q").addEventListener("focus", () => { if ($("#q").value.trim().length > 1 && !view.querySelector(".suggs")) run(); });
+  // a search is remembered once the reader acts on it: opens a result, or presses Enter
+  const keep = () => { const v = $("#q") && $("#q").value.trim(); if (v.length > 1) searchLog(v); };
+  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") keep(); });
+  $("#results").addEventListener("click", e => {
+    if (e.target.closest(".trk")) keep();
+    const g = e.target.closest("[data-rq]"), x = e.target.closest("[data-rqx]");
+    if (x) { searchLog(null, x.dataset.rqx); run(); return; }
+    if (g) { $("#q").value = g.dataset.rq; view._exact = new Set(); view._alt = new Set(); run(); return; }
+    if (e.target.closest("[data-sclear]")) { searchLog(null, true); run(); return; }
+    const sg = e.target.closest("[data-sg]"); if (sg) { $("#q").value = sg.dataset.sg; clr.hidden = false; view._exact = new Set(); view._alt = new Set(); searchLog(sg.dataset.sg); $("#q").focus(); run(); } });
+  $("#results").addEventListener("click", e => { const b = e.target.closest("[data-exact],[data-alt]"); if (!b) return;
+    if (b.dataset.alt) (view._alt || (view._alt = new Set())).add(b.dataset.alt); else (view._exact || (view._exact = new Set())).add(b.dataset.exact); run(); });
   view.querySelector(".kindchips").onclick = e => { const b = e.target.closest("[data-skind]"); if (!b) return;
     state.prefs.searchKind = b.dataset.skind; save.prefs();
     view.querySelectorAll(".kindchips .chip").forEach(c => { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", c === b); }); run(); };
@@ -5693,25 +5817,34 @@ function addTo(id) {
     });
   });
 }
+const K = k => matchMedia("(pointer:fine)").matches ? `<kbd class="optk" aria-hidden="true">${k}</kbd>` : "";
 function trackMenu(id) {
   const t = BYID[id], liked = state.likes.has(id);
   dialog(`<h3>${esc(R(t.title))}</h3><p class="note" style="margin:0">${esc(R(t.vol.title))} · chapter ${t.n}</p>
-    <button class="opt" data-a="playnext">${I.queue}<b>Play next</b></button>
-    <button class="opt" data-a="add">${I.plus}<b>Add to playlist</b></button>
-    <button class="opt" data-a="like">${liked ? I.heartOn : I.heart}<b>${liked ? "Remove from liked" : "Like"}</b></button>
+    <button class="opt" data-a="add" data-k="p">${I.plus}<b>Add to playlist</b>${K("P")}</button>
+    <button class="opt" data-a="like" data-k="l">${liked ? I.heartOn : I.heart}<b>${liked ? "Remove from liked" : "Like"}</b>${K("L")}</button>
+    <button class="opt" data-a="playnext" data-k="n">${I.queue}<b>Play next</b>${K("N")}</button>
+    <button class="opt" data-a="queue" data-k="q">${I.queue}<b>Add to the end of the queue</b>${K("Q")}</button>
     <button class="opt" data-a="review">${I.repeat}<b>${onList("review", id) ? "Remove from Review" : "Add to Review"}</b></button>
     <button class="opt" data-a="later">${I.clock}<b>${onList("later", id) ? "Remove from Study later" : "Study later"}</b></button>
     <button class="opt" data-a="read">${I.read}<b>${cur() && cur().id === id ? `Read along · section ${P.part + 1}` : "Read the text"}</b></button>
     ${cur() && cur().id === id && P.lang !== "he" ? `<button class="opt" data-a="follow">${I.follow}<b>Follow along: ${FOLLOW_LABEL[followMode()]}</b></button>` : ""}
     <button class="opt" data-a="settings">${I.gear}<b>Settings</b></button>
-    <button class="opt" data-a="radio">${I.shuffle}<b>Start a mix from this chapter</b></button>
+    <button class="opt" data-a="radio" data-k="m">${I.shuffle}<b>Start a mix from this chapter</b>${K("M")}</button>
+    <button class="opt" data-a="book" data-k="b">${I.read}<b>Go to the book</b>${K("B")}</button>
+    <button class="opt" data-a="share" data-k="s">${I.share}<b>Share this chapter</b>${K("S")}</button>
     ${printOn() ? `<button class="opt" data-a="print">${I.print}<b>${printLimited() ? "Print a few sections" : "Print for Shabbat"}</b></button>` : ""}
     ${NATIVE && dlOn() && (hasHe(t) || hasEn(t)) ? (dlState(t).s === "none" ? `<button class="opt" data-a="dl">${DLI.get}<b>Download</b></button>` : `<button class="opt" data-a="undl">${I.x}<b>Remove download</b></button>`) : ""}
     ${(state.plays[id] || {}).done ? `<button class="opt" data-a="unheard">${I.x}<b>Mark as not heard</b></button>` : ""}`, (s, close) => {
+    // on a computer, each line's letter does it, as in a music app's menu
+    s.addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return; const b = s.querySelector(`[data-k="${e.key.toLowerCase()}"]`); if (b) { e.preventDefault(); b.click(); } });
     s.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
       close(); const a = b.dataset.a;
       if (a === "playnext") { if (!cur()) playQueue([id], 0); else { P.queue.splice(P.idx + 1, 0, id); toast("Plays next"); syncNP(true); } }
       if (a === "add") addTo(id);
+      if (a === "queue") { if (!cur()) playQueue([id], 0); else { P.queue.push(id); toast("Added to the end of the queue"); syncNP(true); } }
+      if (a === "book") { closeNP(); go(`vol-${t.vol.book}`); }
+      if (a === "share") shareOut({ title: `${R(t.title)} · Peninei Halakha`, text: `${R(t.title)}\nPeninei Halakha by Rabbi Eliezer Melamed, Yeshivat Har Bracha, ${R(t.vol.title)} ${t.n}\n${phPage(t, 1, phLangOf(t))}\nRead and listen free on Pearls: ${SHARE_SITE}#ch-${t.id}` });
       if (a === "like") like(id);
       if (a === "review") toggleList("review", id);
       if (a === "later") toggleList("later", id);
@@ -5807,6 +5940,8 @@ function toast(msg, opts) {
 
 /* ---------- actions ---------- */
 const IN_APP = /; wv\)/.test(navigator.userAgent);   // Android WebView shell
+// right-click (or a long press on a computer's trackpad) on any chapter row opens its menu, as in a music app
+document.addEventListener("contextmenu", e => { const r = e.target.closest(".trk[data-id]"); if (!r || !BYID[r.dataset.id] || getSelection().toString()) return; e.preventDefault(); trackMenu(r.dataset.id); });
 document.addEventListener("click", e => {
   const ext = e.target.closest('a[href^="http"]');
   if (ext && IN_APP) { e.preventDefault(); location.href = ext.href; return; }   // the shell hands this to the browser

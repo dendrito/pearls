@@ -23,6 +23,7 @@ python3 test_flat.py || exit 1           # hard rule: flat skins, no soft gradie
 python3 make_en_books.py
 python3 make_he_books.py
 python3 tools/make_note_counts.py       # notes per chapter, so a cross-reference past the last note stays plain
+python3 tools/make_search_index.py      # word indexes of every chapter (no text) + spellings/translations -> www/search (~90 s)
 python3 android/build_apk.py
 VER=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' android/AndroidManifest.xml)
 python3 android/build_aab.py
