@@ -39,6 +39,7 @@ const state = {
   prefs: Object.assign({ size: 1, hc: false, tint: false, skin: STUDY ? "study" : "classic", read: "en", mode: (STUDY || store.get("prefs", null)) ? undefined : "auto", meldar: "https://meldar.pages.dev/?ref={ref}" }, store.get("prefs", {})),
   speedBy: store.get("speedBy", {}),
   where: store.get("where", null),        // {id, sec, at}: the section you were reading last
+  history: store.get("history", []),      // [{id, sec, at}]: chapters opened, newest first, one row each, kept on this device only (not synced)
   pearls: store.get("pearls", {})         // "id:sec" -> {at, how: "read"|"heard", s: a sentence of the section, k: "o"|"a"}: kept on this device only
 };
 const save = {
@@ -3293,8 +3294,39 @@ function cleanHTML(html, t) {
   if (!HB.asPublished) respellTree(d);
   return d.innerHTML;
 }
+/* Recently opened (Curió, 16 Dec 2026, after a tester could not find two sections he had just read): every chapter opened, with
+   the section reached, newest first; reopening a chapter moves it to the top. Device-only, capped at HISTORY_MAX. */
+const HISTORY_MAX = 100;
+function noteOpened(id, sec) {
+  const old = state.history.find(h => h.id === id);
+  state.history = [{ id, sec: sec || (old && old.sec) || 1, at: Date.now() }, ...state.history.filter(h => h.id !== id)].slice(0, HISTORY_MAX);
+  store.set("history", state.history);
+}
+function historyRow(h, time) {
+  const t = BYID[h.id]; if (!t) return "";
+  const st = t.sectionTitles[h.sec - 1];
+  return `<button class="readsec" data-act="gosec" data-id="${h.id}" data-sec="${h.sec}"><span><span class="t">${esc(R(t.title))}</span>`
+    + `<span class="m">${esc(R(t.vol.short || t.vol.title))} ${t.n} · section ${h.sec}${st ? ` · ${esc(R(st))}` : ""}${time ? ` · ${time}` : ""}</span></span></button>`;
+}
+function vHistory() {
+  setTop("History"); setTab("library");
+  const byDay = new Map(), today = dayKey(), yday = dayKey(new Date(Date.now() - 864e5));
+  state.history.filter(h => BYID[h.id]).forEach(h => { const d = dayKey(new Date(h.at)); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(h); });
+  const dayName = d => d === today ? "Today" : d === yday ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  view.innerHTML = `<div class="view">
+    <div><h1 class="hello">History</h1><p class="note" style="margin:6px 0 0">The chapters you have opened, newest first, each with the section you reached. Kept on this device only.</p></div>
+    ${byDay.size ? [...byDay].map(([d, hs]) => `<section><div class="sec-h"><h2>${dayName(d)}</h2></div><div class="panel readch histlist">${hs.map(h => historyRow(h, new Date(h.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))).join("")}</div></section>`).join("")
+      + `<div class="row"><button class="btn line" id="histClear">Clear history</button></div>`
+      : `<section class="panel"><p class="note" style="margin:0">Nothing here yet. Chapters you open appear here.</p><div class="row"><button class="btn gold" data-go="books">${I.read}Find something to read</button></div></section>`}
+  </div>`;
+  const c = $("#histClear"); if (c) c.onclick = () => {   // two taps, like every Remove in Pearls
+    if (!c.dataset.sure) { c.dataset.sure = 1; c.textContent = "Tap again to clear all history"; return; }
+    state.history = []; store.set("history", state.history); vHistory(); toast("History cleared");
+  };
+}
 function vChapter(id) {
   const t = BYID[id]; if (!t) return vBooks();
+  noteOpened(id, state.where && state.where.id === id ? state.where.sec : 0);
   setTop(`${t.vol.short} · ${t.n}`); setTab("books");
   const d = dur(t), liked = state.likes.has(t.id), sim = similar(t, 5);
   const prevT = BYID[`${t.vol.book}-${String(t.n - 1).padStart(2, "0")}`], nextT = BYID[`${t.vol.book}-${String(t.n + 1).padStart(2, "0")}`];
@@ -4865,7 +4897,7 @@ window.addEventListener("scroll", () => {
     const id = location.hash.slice(4), r = $("#reader"); if (!BYID[id] || !r) return;
     let sec = 0; for (const s of r.querySelectorAll("section[id^='sec-']")) if (s.getBoundingClientRect().top < innerHeight / 3) sec = +s.id.slice(4);
     if (!sec || (state.where && state.where.id === id && state.where.sec === sec)) return;
-    state.where = { id, sec, at: Date.now() }; store.set("where", state.where);
+    state.where = { id, sec, at: Date.now() }; store.set("where", state.where); noteOpened(id, sec);
   }, 700);
 }, { passive: true });
 var pendingSec = null;
@@ -5244,6 +5276,8 @@ function heLetters(w) {   // one Hebrew word -> a RegExp; a one-letter prefix (�
   const full = pat(w), bare = /^[והבלמכש][\u05d0-\u05ea]{2}/.test(w) ? pat(w.slice(1)) : "";
   return full ? new RegExp("\\b[aeiouy]*(?:" + full + (bare ? "|" + bare : "") + ")", "i") : null;
 }
+const SEARCH_STOP = new Set("a an and or of the in on at to for with by from is are its it as about".split(" "));
+const SEARCH_HINT = `<br><span class="note">Tip: put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</span>`;
 function vSearch(q = "") {
   setTop(null); setTab("search");
   view.innerHTML = `<div class="view">
@@ -5256,31 +5290,61 @@ function vSearch(q = "") {
     // ח and כ are written ḥ, ĥ, ch, kh or h across the books, so search folds them (and doubled letters, a final -h) to one form
     const fold = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'-]/g, "")
       .replace(/[ck]h/g, "h").replace(/([a-z])\1/g, "$1").replace(/ah\b/g, "a");
-    const s = fold($("#q").value.trim()), act = view.querySelector("#topics .chip.on");
+    const q = $("#q").value.trim(), s = fold(q), act = view.querySelector("#topics .chip.on");
     const k = KIND[state.prefs.searchKind] ? state.prefs.searchKind : null, okKind = t => !k || kindOf(t) === k;
     let res = [];
-    // a Hebrew query ("קידוש") is read two ways: as Hebrew against the Hebrew titles, and by its letters against the English
-    // spellings (ק-י-ד-ו-ש finds "Kiddush"), since most chapters have English titles only
-    const heQ = /[\u05d0-\u05ea]/.test(s) ? s.replace(/[\u0591-\u05c7"'׳״]/g, "") : "";
-    const heRe = heQ ? heQ.split(/\s+/).filter(Boolean) : null, heW = {};
-    const has = (hay, w) => heRe ? !!(heW[w] = heW[w] || heLetters(w) || /$^/) && heW[w].test(hay) : hay.includes(w);
-    if (s.length > 1) res = TRACKS.map(t => {
+    // operators: "an exact phrase", OR (or |) between alternatives, -word or NOT word to leave chapters out; AND is the default.
+    // Every word and phrase must be in the chapter (Curió, 16 Dec: "fish meat" finds only chapters with both); commas count as spaces.
+    // Small words ("and", "with") are left out first, so "fish and milk" still finds "Fish with Milk".
+    const strict = true;
+    const alts = [[]], neg = [];
+    { let not = false; for (const m of q.replace(/[,;]+/g, " ").matchAll(/(-?)"([^"]*)"?|(\S+)/g)) {
+        const w = m[3];
+        if (w === "OR" || w === "|") { alts.push([]); continue; } if (w === "AND") continue; if (w === "NOT") { not = true; continue; }
+        const minus = m[1] === "-" || (w && w.length > 1 && w[0] === "-"), text = fold(m[3] ? w.replace(/^-/, "") : m[2]).trim();
+        if (!text) continue;
+        if (not || minus) neg.push(text); else alts[alts.length - 1].push({ text, phrase: !m[3] });
+        not = false; } }
+    const why = new Map(), heW = {};
+    // an English word matches where a word starts ("rain" finds "Rain" and "Raining", not "grain" or "train");
+    // a Hebrew word ("קידוש") matches by its letters against the English spellings (ק-י-ד-ו-ש finds "Kiddush"), since most chapters have English titles only
+    const wre = (w, he) => heW[(he ? "h:" : "e:") + w] = heW[(he ? "h:" : "e:") + w] || (he ? heLetters(w) || /$^/ : new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    const plan = alts.filter(a => a.length).map(a => {
+      const s = a.map(x => x.text).join(" "), heQ = /[\u05d0-\u05ea]/.test(s) ? s.replace(/[\u0591-\u05c7"'׳״]/g, "") : "", he = !!heQ;
+      // words like "and", "of", "with" are in half the titles, so they neither score nor have to match ("fish and milk" finds "Fish with Milk")
+      const raw = a.flatMap(x => x.phrase ? [x.text] : x.text.split(/\s+/)), content = he ? raw : a.flatMap(x => x.phrase ? [x.text] : x.text.split(/\s+/).filter(w => !SEARCH_STOP.has(w)));
+      return { s, heQ, he, words: content.length ? content : raw };
+    });
+    const scoreFor = (t, p, hay, title, he) => {
+      const has = (x, w) => wre(w, p.he).test(x);
+      if (strict && !p.words.every(w => has(hay, w))) return [0, -1];
+      // a section is scored like a title: the whole phrase, or every word, in one section title lifts its chapter, and the row names it
+      const fit = (x, base) => { const ph = !p.he && has(x, p.s), all = p.words.every(w => has(x, w));
+        return ph ? base + 1 : all ? base - .5 + p.words.join("").length / Math.max(x.length / 2, 1) * .5 : 0; };
+      let best = 0, bi = -1;
+      t.sectionTitles.forEach((x, i) => { const f = fit(fold(x + " " + R(x)), 4); if (f > best) { best = f; bi = i; } });
+      // the phrase or every word in the chapter title first, then the phrase or every word in one section title,
+      // then some words in the title, then words anywhere in the chapter
+      return [Math.max((p.heQ && he.includes(p.heQ) ? 7 : 0), fit(title, 5), best)
+        + p.words.filter(w => has(title, w)).length * .6 + p.words.filter(w => has(hay, w)).length * .3, bi];
+    };
+    if (s.length > 1 && (plan.length || neg.length)) res = TRACKS.map(t => {
         const he = `${t.titleHe || ""} ${t.vol.heb || ""}`;
         const hay = fold(`${t.title} ${R(t.title)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map(R).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
-        const title = fold(t.title + " " + R(t.title)), words = heRe || s.split(/\s+/).filter(Boolean);
-        const inTitle = words.filter(w => has(title, w)).length, all = inTitle === words.length;
-        // whole phrase in the title first, then every word in the title (a title the words fill more of, before a longer one),
-        // then the phrase or the words in the section titles
-        const sc = (heQ && he.includes(heQ) ? 4 : 0) + (!heRe && title.includes(s) ? 3 : 0) + inTitle + (all ? 2 + words.join("").length / Math.max(title.length / 2, 1) * .5 : 0)
-          + (!all && !heRe && hay.includes(s) ? 1 : 0) + words.filter(w => has(hay, w)).length * .5;
+        if (neg.some(w => wre(w, /[\u05d0-\u05ea]/.test(w)).test(/[\u05d0-\u05ea]/.test(w) ? hay + " " + he : hay))) return { t, sc: 0 };
+        if (!plan.length) return { t, sc: 1 };
+        const title = fold(t.title + " " + R(t.title));
+        let sc = 0, bi = -1;
+        for (const p of plan) { const [x, i] = scoreFor(t, p, hay, title, he); if (x > sc) { sc = x; bi = i; } }
+        if (bi >= 0) why.set(t, bi);
         return { t, sc }; })
       .filter(r => r.sc > .4).sort((a, b) => b.sc - a.sc).map(r => r.t);
     else if (act) res = TRACKS.filter(t => t.tags.includes(act.dataset.tag));
     else if (k) res = TRACKS.slice();
     res = res.filter(okKind);
-    const sec = s.length > 1 ? TRACKS.flatMap(t => t.sectionTitles.map((x, i) => ({ t, x: R(x), i, raw: x })).filter(o => fold(o.x + ' ' + o.raw).includes(s))).slice(0, 6) : [];
-    $("#results").innerHTML = res.length ? res.slice(0, s.length > 1 || act ? 40 : 400).map(t => trackRow(t, { why: sec.find(o => o.t === t) ? `§${sec.find(o => o.t === t).i + 1} ${sec.find(o => o.t === t).x}` : "" })).join("")
-      : (s || act ? `<div class="empty">Nothing matches “${esc(s)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.</div>` : `<div class="empty"><div class="em-orb" aria-hidden="true">${I.plus}</div>Search ${TRACKS.length} chapters by title, section or topic.</div>`);
+    $("#results").innerHTML = res.length ? res.slice(0, s.length > 1 || act ? 40 : 400).map(t => trackRow(t, { why: why.has(t) ? `§${why.get(t) + 1} ${R(t.sectionTitles[why.get(t)])}` : "" })).join("")
+      : (s || act ? `<div class="empty">Nothing matches “${esc(q)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : `<div class="empty"><div class="em-orb" aria-hidden="true">${I.plus}</div>Search ${TRACKS.length} chapters by title, section or topic.${SEARCH_HINT}</div>`
+        + (state.history.some(h => BYID[h.id]) ? `<section><div class="sec-h"><h2>Recently opened</h2><button class="btn line" data-go="history">All history</button></div><div class="panel readch histlist">${state.history.filter(h => BYID[h.id]).slice(0, 5).map(h => historyRow(h)).join("")}</div></section>` : ""));
   };
   $("#q").oninput = run;
   view.querySelector(".kindchips").onclick = e => { const b = e.target.closest("[data-skind]"); if (!b) return;
@@ -5918,6 +5982,7 @@ function render() {
   else if (h === "calendar") vCalendar();
   else if (h === "daily") vDaily();
   else if (h === "read") vRead();
+  else if (h === "history") vHistory();
   else if (h === "quiz" && FEATURES.quiz) vQuiz();
   else if (h === "light") vLight();
   else if (h === "guides") vGuides();
