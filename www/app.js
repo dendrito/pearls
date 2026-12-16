@@ -1093,12 +1093,12 @@ const KOKORO_Q8_MB = 92;
    runs it on ONE processor core, and on a Mac it took about 77 seconds for one six-second sentence; phones are slower
    still. Natural is the full model (on the graphics chip where there is one); a device that can't keep up is pointed
    to Light. A compact file already downloaded can still be removed (Q8HAVE, data-q8rm). */
-/* navigator.gpu can exist with no graphics chip behind it (a browser without one, a remote desktop): ask once for an adapter, and
-   where none answers treat this device as having no graphics chip, so Natural is not offered as the voice that suits it */
-let GPU_NONE = false;
-if (navigator.gpu && navigator.gpu.requestAdapter) navigator.gpu.requestAdapter().then(a => { if (!a) { GPU_NONE = true; try { refreshEngines(); } catch {} } }, () => { GPU_NONE = true; });
-const hasGpu = () => !!navigator.gpu && !GPU_NONE;
-const gpuComputer = () => hasGpu() && !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)
+/* navigator.gpu only says the browser knows WebGPU, not that there is a graphics chip behind it: ask once for an adapter.
+   None, or the browser's software stand-in (isFallbackAdapter), means no chip to run Natural on, so Light is advised. */
+let GPU_ADAPTER = null;   // null: not known yet; true / false once the browser has answered
+if (navigator.gpu && navigator.gpu.requestAdapter) navigator.gpu.requestAdapter().then(ad => { GPU_ADAPTER = !!ad && !ad.isFallbackAdapter; }, () => { GPU_ADAPTER = false; });
+const gpuThere = () => !!navigator.gpu && GPU_ADAPTER !== false;
+const gpuComputer = () => gpuThere() && !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)
   && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)) && !localStorage.getItem(KGPU_KEY);
 const kokoroModel = () => "full";
 /* what downloading Natural costs here: the Apple app's native model, else the website's chosen model (compact: its own
@@ -3973,9 +3973,9 @@ function engineList() {
   if (V) {
     const rtf = rtfs();
     const sp = id => rtf[id] ? ` Measured here: ${rtf[id].toFixed(1)}× real time${rtf[id] < 1 ? ", too slow to read without pauses" : ""}.` : "";
-    out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. Made on this ${DEVICE}, nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).${sp("natural")}`,
+    out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. It runs on this ${DEVICE}, so nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).${sp("natural")}`,
       (NK.on() ? "" : kokoroModelRow()) + dl("natural", `about ${naturalMb()} MB`) + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}` : ""), has("natural"));
-    out += row("piper", "Light (Piper)", `Made on this ${DEVICE} too, and much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are free to use (licences on the Credits page).${sp("piper")}`,
+    out += row("piper", "Light (Piper)", `It also runs on this ${DEVICE} and is much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are free to use (licences on the Credits page).${sp("piper")}`,
       `<div class="note sublabel">Voice</div>${piperListed().map(piperRow).join("")}${piperListed().some(piperHas) ? "" : `<span class="note">Until a voice is downloaded, your ${DEVICE}'s voice reads.</span>`}`, piperListed().some(piperHas));
   }
   const XL_WHY = { pt: "It says the guttural ḥ the Brazilian way, like rr.", es: "It says the guttural ḥ like the Spanish j.", fr: "It says the guttural ḥ like the French r." };
@@ -4153,7 +4153,7 @@ function voiceAdvice() {
   if (!V) return { rec: "device", why: `Your ${DEVICE}'s own voice is the one available here.` };
   if (r >= 1) return { rec: "natural", why: `Natural ran at ${nat(r)} on this ${DEVICE}, fast enough to read without pauses.` };
   if (r > 0) return { rec: "piper", why: `Natural ran too slowly on this ${DEVICE} (${nat(r)}), so Light will read without pauses.` };
-  if (NK.on() || (hasGpu() || window.PearlsNative) && ["iPad", "Mac", "Windows PC", "Chromebook", "Linux computer"].includes(DEVICE)) return { rec: "natural", why: `${A_DEVICE[0].toUpperCase() + A_DEVICE.slice(1)} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
+  if (NK.on() || (gpuThere() || window.PearlsNative) && ["iPad", "Mac", "Windows PC", "Chromebook", "Linux computer"].includes(DEVICE)) return { rec: "natural", why: `${A_DEVICE[0].toUpperCase() + A_DEVICE.slice(1)} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
   return { rec: "piper", why: `On ${A_DEVICE}, Natural can pause between sentences; Light keeps up. You can still try Natural: Pearls measures its speed the first time it reads.` };
 }
 /* Voice tip: when an AI voice is reading with the plain default and a better voice would suit this device, say so once in a
@@ -4220,20 +4220,32 @@ async function voiceTipTry() {
 }
 /* First run: the same recommendation, offered once on the "What would you like to learn?" screen. Optional: nothing is
    downloaded unless the reader taps, "Not now" sets the voice tip back a week, and with nothing to recommend it isn't shown. */
+/* What the first-run offer says: which voice it is (the speaker and the engine), that it is AI, that it is downloaded once
+   and runs here, and for Natural that it uses the graphics chip (Curió, 16 Dec 2026: the old line named only "Natural"). */
+function onbVoiceWords(nat) {
+  const accent = c => /UK/.test(c) ? "British" : "American";
+  if (nat) {
+    const v = KOKORO_VOICES[kokoroChoice()] || "George · UK", who = v.split(" · ")[0];
+    const where = NK.on() ? `on this ${DEVICE}` : `on this ${DEVICE}'s graphics chip`;
+    return `<b>Add a more natural reading voice?</b> Chapters with no recording are read aloud by an AI voice. The Natural voice (${who}, ${accent(v)} English, made with Kokoro) sounds most like a person. You download it once; it then runs ${where}, and nothing is sent anywhere.`;
+  }
+  const pk = piperChoice(), p = PIPER_VOICES[pk] || { name: "Mike", note: "US" };
+  return `<b>Add a clearer reading voice?</b> Chapters with no recording are read aloud by an AI voice. The Light voice (${p.name}, ${/^en_GB/.test(pk) ? "British" : "American"} English, made with Piper) is clearer than this ${DEVICE}'s own voice and keeps up on any device. You download it once; it then runs on this ${DEVICE}, and nothing is sent anywhere.`;
+}
 function onbVoiceHTML() {
   const V = VX(); if (!V) return "";
   const a = voiceAdvice(); if (a.rec === "device" || engineHas(a.rec) || state.prefs.voiceEngine) return "";
   const t = vtipState(); if (t.onb) return "";
   const nat = a.rec === "natural", id = nat ? "natural" : "p:" + piperChoice(), dl = DLP[id];
   const mbs = Math.round(nat ? naturalMb() : (PIPER_VOICES[piperChoice()] || {}).mb || 63);
-  return `<div class="voicetip onbvoice" role="note"><span class="vt-t"><b>Add a reading voice?</b> It reads aloud the chapters with no recording, made on this ${DEVICE}: <b>${nat ? "Natural" : "Light"}</b>.</span>
+  return `<div class="voicetip onbvoice" role="note"><span class="vt-t">${onbVoiceWords(nat)}</span>
     <span class="vt-b">${dl ? `<span class="note">Downloading… ${mb(dl.loaded)}${dl.total ? ` of ${mb(dl.total)}` : ""}</span>` : `<button class="btn gold" data-onbvget="${a.rec}">Download · ${mbs} MB</button><button class="btn line" data-onbvskip>Not now</button>`}</span></div>`;
 }
 function quickVoiceBody() {
   const V = VX(), e = engineChoice(), adv = voiceAdvice(), st = VSTAT || {};
   const sizeOf = id => id === "natural" ? naturalMb() : (PIPER_VOICES[piperChoice()] || {}).mb || 63;
   const info = {
-    natural: ["Natural (Kokoro)", "The most natural voice. Made on this " + DEVICE + "; nothing is sent anywhere."],
+    natural: ["Natural (Kokoro)", "The most natural voice. It runs on this " + DEVICE + ", so nothing is sent anywhere."],
     piper: ["Light (Piper)", "Plainer and lighter, and keeps up on any device."],
     device: [`This ${DEVICE}'s voice`, "Nothing to download. How it sounds depends on the voices installed."]
   };
@@ -5990,7 +6002,7 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, voiceTip, voiceCueOn, engineChoice, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, voiceTip, voiceCueOn, onbVoiceWords, engineChoice, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking };   // handy for debugging
 })();
 
 /* Rows that scroll sideways (the section chips, a section's tools) show a flat "›" at the right edge while more is hidden
