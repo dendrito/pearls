@@ -1462,11 +1462,117 @@
   var SK_WORKS = {'Mishnah Berurah': 1, 'Turei Zahav': 1, 'Siftei Kohen': 1, 'Magen Avraham': 1, 'Kaf HaChaim': 1,
     'Eliya Rabba': 1, 'Pitḥei Teshuva': 1, 'Ḥelkat Meḥokek': 1, 'Beit Shmuel': 1, 'Shaar HaTziyun': 1};
 
+  /* ── Peninei Halakha pointing inside itself: "see below 3, note 4", "above 12:7", "above, halakha 5" ───────────
+   * Rabbi Melamed sends the reader on within the same book in every language Pearls shows. Measured across the
+   * bundled text (16 Dec 2026): English "above/below C:S" ~700, Spanish "arriba / más adelante" ~600, French
+   * "plus haut / plus loin / ci-dessus" ~900, Portuguese "acima / abaixo / adiante" ~700, and Hebrew לעיל / להלן.
+   * Notes are numbered through the CHAPTER, not the section (Berakhot 3 runs notes 1–15 over its 12 sections),
+   * so "below 3, note 4" is chapter 3, note 4. Every form names its target outright; these are linked:
+   *     C:S (or C.S, Zemanim's form) · ch. C · C, note N · C:S, note N · section/halakha S · note N
+   * A bare number ("above 2", "adelante 17-19") could be a chapter or a section, so it is NOT linked.
+   * A chapter or section the book does not have (opts.phHas) is not linked either. The words are never changed:
+   * the link only wraps them. Each hit carries the page ref and, for a note, its number. */
+  var XR_LANG = {
+    en: {dir: '(?:(?:see|cf\\.?)\\s+)?(?:above|below|earlier|later)(?:\\s+in\\s+this\\s+(?:book|volume|chapter))?',
+      lead: '(?:\\s*,)?\\s*(?:in\\s+)?(?:the\\s+)?(?:\\(\\s*)?', ch: 'ch(?:apters?|\\.)\\s*', sec: '(?:sections?|halakh(?:a|ot)|halach(?:a|ot)|§)\\s*',
+      note: '(?:(?:the\\s+)?end\\s+of\\s+)?(?:notes?|n\\.)\\s*', and: 'and'},
+    es: {dir: '(?:(?:v[eé]ase|ver|vea)\\s+)?(?:m[aá]s\\s+)?(?:arriba|abajo|adelante)|anteriormente|supra|infra',
+      lead: '(?:\\s*,)?\\s*(?:en\\s+(?:el|la|los|las)\\s+)?(?:\\(\\s*)?', ch: 'cap(?:[ií]tulo|\\.)\\s*', sec: '(?:halaj(?:[aá]s?|ot)|incisos?|§)\\s*',
+      note: '(?:la\\s+)?notas?\\s*', and: 'y'},
+    fr: {dir: '(?:(?:voir|cf\\.?)\\s+)?(?:ci-dessus|ci-dessous|ci-après|ci-avant|plus\\s+haut|plus\\s+loin|supra|infra)',
+      lead: '(?:\\s*,)?\\s*(?:(?:au|à\\s+la|dans\\s+la|en)\\s+)?(?:\\(\\s*)?', ch: 'chap(?:itre|\\.)\\s*', sec: '(?:halakh(?:a|ot)|§|paragraphes?)\\s*',
+      note: '(?:(?:(?:à\\s+)?la\\s+)?fin\\s+de\\s+)?(?:la\\s+)?notes?\\s*', and: 'et'},
+    pt: {dir: '(?:(?:ver|veja|cf\\.?)\\s+)?(?:acima|abaixo|adiante|anteriormente)',
+      lead: '(?:\\s*,)?\\s*(?:(?:na|no|nas|nos)\\s+)?(?:\\(\\s*)?', ch: 'cap(?:[ií]tulo|\\.)\\s*', sec: '(?:halach(?:[aá]|ot)|§)\\s*',
+      note: '(?:(?:na|a)\\s+)?notas?\\s*', and: 'e'}
+  };
+  var XR_N = '(\\d{1,3})(?![\\d:.,]?\\d)';
+  function xrRe(L) {
+    var R = '\\s*[-–]\\s*\\d{1,3}';
+    // C:S (C.S only before punctuation, so "above 3.5 kilos" is not a chapter and a section)
+    var cs = '(\\d{1,2})(?::|\\.(?=\\d{1,3}(?:' + R + ')?(?:[)\\];,]|\\.(?:\\s|$)|$)))(\\d{1,3})(?:' + R + ')?';
+    var noteTail = '(?:\\s*,?\\s*(?:(?:' + L.and + ')\\s+)?' + L.note + '(\\d{1,3}))?';
+    return new RegExp('(^|[^\\wÀ-ÿ-])(' + L.dir + ')' + L.lead + '(?:' +
+      '(?:' + L.ch + ')?' + cs + noteTail +                                   // 1 C:S [note N]       -> m3 m4 m5
+      '|' + L.ch + '(\\d{1,2})\\s*,?\\s*' + L.sec + '(\\d{1,3})' +             // 2 ch. C § S          -> m6 m7
+      '|(?:' + L.ch + ')?(\\d{1,2})\\s*,?\\s*' + L.note + '(\\d{1,3})' +      // 3 C, note N          -> m8 m9
+      '|' + L.ch + '(\\d{1,2})(?![\\d:]|\\.\\d)' +                                  // 4 ch. C              -> m10
+      '|' + L.sec + '(\\d{1,3})(?![\\d:])(?:' + R + ')?' +                     // 5 section S          -> m11
+      '|' + L.note + '(\\d{1,3})(?![\\d:])' +                                 // 6 note N             -> m12
+      ')', 'gi');
+  }
+  var XR_RE = {}; Object.keys(XR_LANG).forEach(function (k) { XR_RE[k] = xrRe(XR_LANG[k]); });
+  // English also puts the direction last: "see 14:5 above", "n. 11 above", "ch. 4 below"
+  var XR_EN_POST = /(^|[^\w:.])(?:(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})(?:\s*[-–]\s*\d{1,3})?|(?:notes?|n\.)\s*(\d{1,3})|ch(?:apter|\.)\s*(\d{1,2}))\s+(?:above|below)\b/g;
+  // Hebrew: "להלן ג, הערה 4" · "לעיל הערה 13" · "לעיל בהלכה ג" · "להלן פרק טו" ("לעיל ג, ד" is in PH_HE_RULES)
+  var XR_HE = new RegExp('(?:^|[^א-ת"״\'׳])(?:[ו]?(?:כמבואר\\s+|ראו\\s+|ועי[\'׳]\\s+|עי[\'׳]\\s+|וראו\\s+))?(?:ו?ל?עיל|ו?ל?הלן)\\s+(?:' +
+    '(?:פרק\\s+)?' + HP + '\\s*,\\s*(?:וב?|ב)?הערה\\s+(\\d{1,3})' +
+    '|(?:ב)?הערה\\s+(\\d{1,3})' +
+    '|(?:ב)?הלכה\\s+' + HP +
+    '|פרק\\s+' + HP + ')', 'g');
+  function xrefs(text, he, opts) {
+    var page = pageOf(opts && opts.ref), out = [];
+    if (!page) return out;
+    var ok = (opts && opts.phHas) || function () { return true; };
+    function hit(s, e, c, sec, note) {
+      c = c || page.n; sec = sec || 1;
+      // "above (ch. 9 n. 7)": the link takes what is inside the bracket, so it never opens one it does not close
+      var br = text.slice(s, e).lastIndexOf('(');
+      if (br >= 0) { s += br + 1; while (/\s/.test(text.charAt(s))) s++; }
+      if (c > 40 || !ok(page.vol, c, note ? 0 : sec)) return;
+      var h = {start: s, end: e, text: text.slice(s, e), internal: true, resolved: true, work: 'Peninei Halakha',
+        ref: 'Peninei Halakhah, ' + page.vol + ' ' + c + ':' + sec, sec: '', secBy: ''};
+      if (note) h.note = note;
+      out.push(h);
+    }
+    var m;
+    if (he) {
+      XR_HE.lastIndex = 0;
+      while ((m = XR_HE.exec(text))) {
+        var hs = m.index + (/[א-ת]/.test(m[0].charAt(0)) ? 0 : 1), he2 = m.index + m[0].length;
+        if (m[2]) hit(hs, he2, num(m[1]), 1, +m[2]);
+        else if (m[3]) hit(hs, he2, 0, 1, +m[3]);
+        else if (m[4]) hit(hs, he2, 0, num(m[4]));
+        else if (m[5]) hit(hs, he2, num(m[5]), 1);
+      }
+      return out;
+    }
+    Object.keys(XR_RE).forEach(function (k) {
+      var re = XR_RE[k]; re.lastIndex = 0;
+      while ((m = re.exec(text))) {
+        var s = m.index + m[1].length, e = m.index + m[0].length;
+        if (out.some(function (h) { return s < h.end && e > h.start; })) continue;
+        // "C.S" is how the Zemanim English writes chapter and section; anywhere else a dotted number is a quantity
+        if (m[3] && /\d\.\d/.test(m[0]) && page.vol !== 'Zemanim') continue;
+        if (m[3]) hit(s, e, +m[3], +m[4], m[5] ? +m[5] : 0);
+        else if (m[6]) hit(s, e, +m[6], +m[7]);
+        else if (m[8]) hit(s, e, +m[8], 1, +m[9]);
+        else if (m[10]) hit(s, e, +m[10], 1);
+        else if (m[11]) hit(s, e, 0, +m[11]);
+        else if (m[12]) hit(s, e, 0, 1, +m[12]);
+      }
+    });
+    XR_EN_POST.lastIndex = 0;
+    while ((m = XR_EN_POST.exec(text))) {
+      var ps = m.index + m[1].length, pe = m.index + m[0].length;
+      if (out.some(function (h) { return ps < h.end && pe > h.start; })) continue;
+      if (m[2]) hit(ps, pe, +m[2], +m[3]);
+      else if (m[4]) hit(ps, pe, 0, 1, +m[4]);
+      else if (m[5]) hit(ps, pe, +m[5], 1);
+    }
+    return out;
+  }
+
   function findIn(text, opts, he) {
     var cite = C(), out = [];
 
     // Pearls' own chapters first, so the grammar never reads them as a tractate.
-    var masked = text.replace(PH_SELF, function (m, vol, ch, se, at) {
+    var masked = text;
+    xrefs(text, he, opts).forEach(function (h) {
+      out.push(h);
+      masked = masked.slice(0, h.start) + new Array(h.end - h.start + 1).join('\u0000') + masked.slice(h.end);
+    });
+    masked = masked.replace(PH_SELF, function (m, vol, ch, se, at) {
       var v = phVol(vol);
       out.push(v ? {start: at, end: at + m.length, text: m, internal: true, resolved: true,
         ref: 'Peninei Halakhah, ' + v + ' ' + ch + ':' + se, work: 'Peninei Halakha'}
@@ -1561,6 +1667,11 @@
       }
     }
 
+    // a Pearls page that the book does not have (chapter or section past its end) is left as text
+    if (opts && opts.phHas) out = out.filter(function (h) {
+      var p = h.internal && /^Peninei Halakhah, (.+) (\d+):(\d+)$/.exec(h.ref || '');
+      return !p || opts.phHas(p[1], +p[2], h.note ? 0 : +p[3]);
+    });
     out.sort(function (a, b) { return a.start - b.start; });
     // a citation whose literal we could not place (end <= start) is dropped from the page only
     return out.filter(function (h, i) {
@@ -1631,6 +1742,7 @@
         if (h.secBy) a.setAttribute('data-secby', h.secBy);
         if (h.sec) a.setAttribute('data-sec', h.sec);
         if (h.base) a.setAttribute('data-base', h.base);
+        if (h.note) a.setAttribute('data-note', h.note);
         (function (h) {
           a.addEventListener('click', function (ev) {
             ev.preventDefault();
