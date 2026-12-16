@@ -111,7 +111,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - `python3 test_guides.py`: How-to guides. The Home shelf and `#guides`, each Shabbat rite's page, berakha before or after
     lighting, the steps in order, tapping a step, the 39 melakhot and their groups, every section link real, the chapter folds,
     the festival, fast, month and kashrut pages, the lulav and shofar animations, reduced motion and the Settings switch (which also hides the Ḥanuka card). It must end "guides: 69/69".
-  - `python3 test_sayings.py`: Home's saying card (opens with "Here's a pearl", never calling the reader a pearl; "Hey Pearl!" was removed 16 Dec 2026). Every saying in `www/sayings.js` stands word for word in its
+  - `python3 test_sayings.py`: Home's saying card (opens with "A pearl for you", never calling the reader a pearl; "Hey Pearl!" was removed 16 Dec 2026). Every saying in `www/sayings.js` stands word for word in its
     section with the right kind (official or AI), Home shows only short official ones, the card greets, credits and links back, follows the reading language
     (es, pt, fr; English otherwise) and shows a different saying on each open. It must end "sayings: 34/34".
   - `python3 test_daily.py`: the Daily Pearl schedule against the catalogue, the Home card and `#daily`, and finding

@@ -2045,7 +2045,7 @@ function flagsOpen() {
    shown lately (kept on this device only). Curió, 13 Dec 2026: only Har Bracha's own translations open Home, and only
    short ones (one glance on a phone), so the AI sayings stay in sayings.js unshown and Português gets the English. */
 const SAY_MAX = { en: 140 };   // characters; Spanish and French run longer for the same sentence, so 160 there
-const SAY_HI = { en: "Here's a pearl", es: "Aquí tienes una perla", pt: "Aqui vai uma pérola", fr: "Voici une perle" };   // offers a pearl, never calls the reader one (Curió)
+const SAY_HI = { en: "A pearl for you", es: "Una perla para ti", pt: "Uma pérola para você", fr: "Une perle pour vous" };   // offers a pearl, never calls the reader one (Curió)
 const SAY = Object.fromEntries(Object.entries(window.PEARLS_SAYINGS || {}).map(([l, a]) => [l, a.filter(e => e[3] === "o" && e[2].length <= (SAY_MAX[l] || 160))]));
 const sayLang = () => { const r = langPref(), l = isXl(r) ? r : isPaired() ? pairLang() : "en"; return SAY[l] && SAY[l].length ? l : "en"; };
 const sayPicked = {};   // lang -> index, for this app open

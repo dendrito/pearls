@@ -1,5 +1,5 @@
 """Home's saying card: the sayings are word for word from the sections they cite, AI ones are marked AI, the card
-offers "Here's a pearl", credits and links back, shows only short sayings in Har Bracha's own translation, follows the reading language and doesn't repeat a recent saying.
+offers "A pearl for you", credits and links back, shows only short sayings in Har Bracha's own translation, follows the reading language and doesn't repeat a recent saying.
 Must end "sayings: N/N"."""
 import os, re, json, html
 from playwright.sync_api import sync_playwright
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     first = pg.evaluate("[...document.querySelector('.view').children].find(e => !e.classList.contains('homechips')).className")   # under the filter chips
     check("saying" in first, f"the card opens Home ({first})")
     card = lambda: pg.query_selector(".saying")
-    check("Here's a pearl" in card().inner_text() and "Hey Pearl" not in card().inner_text(), "offers Here's a pearl (Hey Pearl! was removed)")
+    check("A pearl for you" in card().inner_text() and "Hey Pearl" not in card().inner_text(), "offers A pearl for you (Hey Pearl! was removed)")
     q = lambda: pg.inner_text(".say-q")
     t0 = q(); e0 = next((e for e in S["en"] if e[2] == t0), None)
     check(e0 is not None, "the quote is one of the English sayings, unchanged")
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     # Spanish reader
     pg.evaluate("""() => { const p = JSON.parse(localStorage.getItem('pearls:prefs') || '{}'); p.read = 'es'; localStorage.setItem('pearls:prefs', JSON.stringify(p)); }""")
     pg.goto(url + "#home"); pg.reload(); pg.wait_for_timeout(300)
-    check("Aquí tienes una perla" in card().inner_text() and "Hola, Perla" not in card().inner_text(), "Español offers Aquí tienes una perla")
+    check("Una perla para ti" in card().inner_text() and "Hola, Perla" not in card().inner_text(), "Español offers Una perla para ti")
     te = q(); ee = next((e for e in S["es"] if e[2] == te), None)
     check(ee is not None and pg.get_attribute(".say-q", "lang") == "es", "and quotes a Spanish saying")
     if ee: check(ee[3] == "o" and len(ee[2]) <= 160 and "official translation" in card().inner_text().lower() and "ai translation" not in card().inner_text().lower(), "Spanish: short, official, labelled official")
