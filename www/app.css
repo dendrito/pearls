@@ -296,6 +296,17 @@ body.hc .mini .mctl .iconbtn.big{background:#fff;color:#000}
 .onb{display:flex;flex-direction:column;gap:20px;padding-top:12px}
 .onb h1{font-family:var(--f-display);font-size:44px;line-height:1}
 .onb h1 em{color:var(--gold-2)}
+.onb-head h1{font-size:clamp(44px,12vw,72px)}
+.onb-step{display:flex;flex-direction:column;gap:12px}
+.onb-step h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mist);font-weight:600}
+.onb-flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:14px 6px}
+.onb-flags .fp-f{font-size:13px}
+.onb-flags .fp-f svg{width:52px;height:52px}
+.onb-flags .fp-f.on svg{outline-width:3px}
+.onb-go{display:flex;align-items:center;gap:18px}
+.onb-go .btn{font-size:17px;padding:14px 30px}
+@media (prefers-reduced-motion:reduce){.onb-flags .fp-f{animation:none}}
+body[data-skin="calm"] .onb-flags .fp-f{animation:none}
 
 .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
 .radio.on{border-color:var(--gold)}.radio.on::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold)}

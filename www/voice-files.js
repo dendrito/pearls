@@ -17,6 +17,7 @@ export const ORT_HE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/dist/
 export const KOKORO_HE_RUNTIME = [`${ORT_HE}ort.webgpu.min.mjs`, `${ORT_HE}ort-wasm-simd-threaded.asyncify.mjs`, `${ORT_HE}ort-wasm-simd-threaded.asyncify.wasm`];
 export const HEBREW_PIPER = { 'he_IL-shaul-phonikud': [`${PK}shaul.onnx`, `${PK}model.config.json`, NAKDIMON] };
 export function piperVoice(v) {   // en_US-lessac-medium → .../en/en_US/lessac/medium/en_US-lessac-medium.onnx (+ .json)
+  v = v.split('#')[0];   // en_GB-vctk-medium#p232: one speaker of a many-speaker model, whose files are the model's
   if (HEBREW_PIPER[v]) return HEBREW_PIPER[v];
   const [loc, name, ...q] = v.split('-');
   const p = `https://huggingface.co/rhasspy/piper-voices/resolve/main/${loc.split('_')[0]}/${loc}/${name}/${q.join('-')}/${v}.onnx`;
