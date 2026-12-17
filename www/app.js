@@ -2067,10 +2067,12 @@ const FLAG_BODY = {
   pt: `<rect width="44" height="44" fill="#009c3b"/><path d="M22 6L40 22 22 38 4 22z" fill="#ffdf00"/><circle cx="22" cy="22" r="8" fill="#002776"/>`,
   fr: `<rect width="44" height="44" fill="#fff"/><rect width="15" height="44" fill="#0055a4"/><rect x="29" width="15" height="44" fill="#ef4135"/>`
 };
+let flagN = 0;
 function flagSvg(v) {
-  const body = v === "both" ? `<g clip-path="url(#fcb)">${FLAG_BODY[pairLang() === "he" ? "en" : pairLang()] || FLAG_BODY.en}</g><g clip-path="url(#fch)">${FLAG_BODY.he}</g><path d="M30 0L14 44" stroke="var(--ink,#111)" stroke-width="2"/>`
+  const k = ++flagN;   // clip ids unique per drawing: several flags share a page
+  const body = v === "both" ? `<g clip-path="url(#fcb${k})">${FLAG_BODY[pairLang() === "he" ? "en" : pairLang()] || FLAG_BODY.en}</g><g clip-path="url(#fch${k})">${FLAG_BODY.he}</g><path d="M30 0L14 44" stroke="var(--ink,#111)" stroke-width="2"/>`
     : FLAG_BODY[v] || `<rect width="44" height="44" fill="#5b6177"/><text x="22" y="27" text-anchor="middle" font-size="14" fill="#fff" font-family="sans-serif">${esc(v.toUpperCase())}</text>`;
-  return `<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><defs><clipPath id="fc${v}"><circle cx="22" cy="22" r="21"/></clipPath><clipPath id="fcb"><path d="M0 0H30L14 44H0z"/></clipPath><clipPath id="fch"><path d="M30 0H44V44H14z"/></clipPath></defs><g clip-path="url(#fc${v})">${body}</g><circle cx="22" cy="22" r="21" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/></svg>`;
+  return `<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><defs><clipPath id="fc${v}${k}"><circle cx="22" cy="22" r="21"/></clipPath>${v === "both" ? `<clipPath id="fcb${k}"><path d="M0 0H30L14 44H0z"/></clipPath><clipPath id="fch${k}"><path d="M30 0H44V44H14z"/></clipPath>` : ""}</defs><g clip-path="url(#fc${v}${k})">${body}</g><circle cx="22" cy="22" r="21" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/></svg>`;
 }
 function langBtnSync(show) {
   const b = document.getElementById("langBtn"); if (!b) return;
@@ -3946,7 +3948,7 @@ function setLang(v, pair) {   // pair: the language to put beside the Hebrew in 
   save.prefs();
   if (t0 && (v !== prev || xlLang() !== prevXl) && $("#reader") && (was || xlOf(t0) || xlLang() !== prevXl || isXl(v) !== isXl(prev))) {   // the text itself changes language: redraw it where you were
     const secs = [...document.querySelectorAll("#reader section[id^='sec-']")], at = secs.find(x => x.getBoundingClientRect().bottom > 80);
-    if (at && scrollY > 200) pendingSec = { id: t0.id, sec: +at.id.slice(4) };
+    if (at && scrollY > 200) { const r = at.getBoundingClientRect(); pendingSec = { id: t0.id, sec: +at.id.slice(4), frac: r.height > 0 ? Math.max(0, Math.min(1, (80 - r.top) / r.height)) : 0 }; }   // how far through the section, so a long one isn't restarted
     vChapter(t0.id);
   }
   document.querySelectorAll('[data-act="setread"]').forEach(x => { const on = x.dataset.v === v; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
@@ -4027,11 +4029,17 @@ const xlKokoroRows = l => xlKokoro(l).map(v => voiceRow({ id: "k:" + v, attr: "d
 const xlRows = l => xlPiperRows(l)
   + (!xlKokoro(l).length ? "" : naturalHas()
     ? xlKokoroRows(l)
-    : `<span class="note">Natural voices (${xlKokoro(l).map(v => KOKORO_XL[v].name).join(", ")}) come with the Natural model: download it under Listening → Voice, then one of them (about 0.5 MB each).</span>`);
+    : (n => XL_NATURAL[l] ? `<span class="note" lang="${l}">${XL_NATURAL[l](n)}</span>` : `<span class="note">Natural voices (${n}) come with the Natural model: download it under Listening → Voice, then one of them (about 0.5 MB each).</span>`)(xlKokoro(l).map(v => KOKORO_XL[v].name).join(", ")));
+/* the same sentence in the language it is about, for the welcome screen and the Language tab (Settings' tab names stay as they show) */
+const XL_NATURAL = {
+  es: n => `Las voces naturales (${n}) vienen con el modelo Natural: descárguelo en Settings → Listening → Voice y luego una de ellas (unos 0,5 MB cada una).`,
+  pt: n => `As vozes naturais (${n}) vêm com o modelo Natural: baixe-o em Settings → Listening → Voice e depois uma delas (cerca de 0,5 MB cada).`,
+  fr: n => n.includes(",") ? `Les voix naturelles (${n}) viennent avec le modèle Natural : téléchargez-le dans Settings → Listening → Voice, puis l’une d’elles (environ 0,5 Mo chacune).` : `La voix naturelle (${n}) vient avec le modèle Natural : téléchargez-le dans Settings → Listening → Voice, puis la voix elle-même (environ 0,5 Mo).`,
+};
 const XL_LISTEN = {
   pt: ["Ouvir em português", "Baixe uma voz (cerca de 63 MB). Ela lê em voz alta os capítulos em português."],
-  es: ["Escuchar en español", "Descargue una voz (unos 63 MB). Lee en voz alta los capítulos en español."],
-  fr: ["Écouter en français", "Téléchargez une voix (environ 63 Mo). Elle lit à voix haute les chapitres en français."],
+  es: ["Escuchar en español", "Descargue una voz (de 63 a 77 MB). Lee en voz alta los capítulos en español."],
+  fr: ["Écouter en français", "Téléchargez une voix (de 63 à 77 Mo). Elle lit à voix haute les chapitres en français."],
 };
 const xlLangBody = () => { const l = langPref(); return xlOffered(l) ? `<label lang="${l}">${XL_LISTEN[l][0]}</label><span class="note" lang="${l}">${XL_LISTEN[l][1]}</span>${xlRows(l)}` : ""; };
 function engineList() {
@@ -4958,8 +4966,8 @@ var pendingSec = null;
 function jumpPending(t) {
   decorateSections(t);
   if (!pendingSec || pendingSec.id !== t.id) return;
-  const el = document.getElementById(`sec-${pendingSec.sec}`); pendingSec = null;
-  if (el) setTimeout(() => el.scrollIntoView(), 50);
+  const el = document.getElementById(`sec-${pendingSec.sec}`), frac = pendingSec.frac || 0; pendingSec = null;
+  if (el) setTimeout(() => { el.scrollIntoView(); if (frac) { const r = el.getBoundingClientRect(); scrollBy(0, r.top + frac * r.height - 80); } }, 50);
 }
 /* Pearls kept. Finishing a section, by reading to its end or hearing it through, keeps a pearl: a sentence of that
    section, word for word, with its credit. It is the check mark, and the "Read" page lists them by day, so it doubles as
