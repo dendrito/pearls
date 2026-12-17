@@ -1515,7 +1515,7 @@ const audio = (() => {
   };
   return a;
 })();
-const P = { queue: [], idx: -1, ctx: null, sleepAt: null, sleepEnd: false, part: 0, lang: "he", fails: 0 };
+const P = { queue: [], idx: -1, ctx: null, sleepAt: null, sleepEnd: false, sleepSec: 0, part: 0, lang: "he", fails: 0 };
 const cur = () => BYID[P.queue[P.idx]];
 /* Playback order (Now Playing → the order pill). Smart downloads follow it: they fetch what will actually play next. */
 const PLAY_MODES = [
@@ -1575,18 +1575,20 @@ function playQueue(ids, start = 0, ctx = null, part = null) {
 }
 function load(autoplay, fresh) {
   const t = cur(); if (!t) return;
-  P.wants = !!autoplay; P.idleFail = false;
+  P.wants = !!autoplay; P.idleFail = false; P.pausedAt = 0;
   const p = state.plays[t.id];
   if (fresh) { P.part = p && !p.done && p.part != null ? Math.min(p.part, nSections(t) - 1) : 0; P.fails = 0; P.fin = null; }
   if (fresh) { const L = state.lists.later.find(x => x.id === t.id); if (L && L.part && (!p || p.done || (p.part || 0) < L.part)) P.part = Math.min(L.part, nSections(t) - 1); }
   P.lang = playLang(t);
   audio.src = srcFor(t, P.part, P.lang); audio.playbackRate = state.speed;
   if (fresh) smartSoon(2500);
-  const resumeAt = fresh && p && !p.done && p.part === P.part ? p.pos : 0;
+  const dz = P.dozed && P.dozed.id === t.id && P.dozed.part === P.part ? P.dozed.to : null;
+  const resumeAt = dz != null ? dz : fresh && p && !p.done && p.part === P.part ? p.pos : 0;
   audio.addEventListener("loadedmetadata", function once() {
     audio.removeEventListener("loadedmetadata", once);
     if (resumeAt > 5 && resumeAt < audio.duration - 5) audio.currentTime = resumeAt;
-    audio.playbackRate = state.speed;
+    const sk = P.seekTo; if (sk && sk.id === t.id && sk.part === P.part) { P.seekTo = null; if (sk.t < audio.duration) audio.currentTime = sk.t; }
+    audio.playbackRate = state.speed; levelWant();
   });
   if (autoplay) { stopTrial(); audio.play().catch(() => {}); }
   mediaSession(t); renderMini(); refreshPlaying(); syncNP(); pushMedia();
@@ -1601,6 +1603,8 @@ function toggle() { if (!cur()) return; audio.paused ? resume() : audio.pause();
 function resume() {
   stopTrial();
   if (P.idleFail) { load(true); return; }
+  if (betweenMode() !== "off") actxWarm();
+  stepBack();
   P.wants = true; audio.play().catch(() => {});
 }
 function nextTrack(skipped) {
@@ -1640,7 +1644,6 @@ audio.addEventListener("timeupdate", () => {
     P.fin = t.id; if (!p.done) { p.done = true; p.n = (p.n || 0) + 1; } else p.n = (p.n || 0) + 1;
     logDay(0, t.id); studied(t.id); smartSoon(5000); }
   if (++tick % 8 === 0) save.plays();
-  if (P.sleepAt && now >= P.sleepAt) { P.sleepAt = null; audio.pause(); toast("Sleep timer: paused"); renderMini(); }
   updateProgress();
 });
 /* Follow along for Har Bracha's own English recordings: where a chapter has word timings (www/align/BB-CC.js, made by
@@ -1670,8 +1673,8 @@ audio.addEventListener("timeupdate", () => {
   const a = alignAt(t.id, P.part + 1, audio.currentTime) || (ALIGN[t.id] === 0 ? null : estimateAt(audio.currentTime, audio.duration));
   if (a) paintSpokenPara(a[0], a[1]);
 });
-audio.addEventListener("play", () => { if (cur()) { const p = state.plays[cur().id]; if (p) p._t = Date.now(); } renderMini(); refreshPlaying(); syncNP(); pushMedia(); });
-audio.addEventListener("pause", () => { renderMini(); refreshPlaying(); syncNP(); save.plays(); pushMedia(); });
+audio.addEventListener("play", () => { if (cur()) { const p = state.plays[cur().id]; if (p) p._t = Date.now(); } bedtimeCheck(); renderMini(); refreshPlaying(); syncNP(); pushMedia(); });
+audio.addEventListener("pause", () => { P.pausedAt = Date.now(); if (document.getElementById("stillBar")) { stillBar(false); setVol(1); } renderMini(); refreshPlaying(); syncNP(); save.plays(); pushMedia(); });
 /* Headphones (Android app). The shell calls PEARLS_MEDIA("noisy") when the audio output is about to switch to the
    phone's speaker (Bluetooth earbuds disconnected, wired headphones unplugged), and "play"/"pause"/"next"/"prev" for
    earbud buttons and in-ear detection. Pausing on disconnect is a setting (Settings → Pause when headphones disconnect). */
@@ -1693,10 +1696,233 @@ audio.addEventListener("ended", () => {
   const t = cur(); if (!t) return;
   keepPearl(t, P.part + 1, "heard");
   if (P.sleepEnd && P.part >= nSections(t) - 1) { P.sleepEnd = false; toast("Sleep timer: stopped after the chapter"); renderMini(); return; }
-  if (P.sleepSec) { P.sleepSec = false; if (P.part < nSections(t) - 1) { P.part++; load(false); } toast("Sleep timer: stopped after the section"); renderMini(); return; }
+  if (P.sleepSec && !--P.sleepSec) { if (P.part < nSections(t) - 1) { P.part++; load(false); } toast("Sleep timer: stopped after the section"); renderMini(); return; }
   if (playMode() === "repeatSec") { audio.currentTime = 0; audio.play().catch(() => {}); return; }
-  next(false);
+  next(false); betweenCue();
 });
+/* ---------- Listening extras (17 Dec 2026; Curió picked all eleven ideas borrowed from other listening apps) ----------
+   The sleep timer fades out and can be extended with a tap (or a shake), can stop after 2 or 3 sections, starts by
+   itself at bedtime and stops before sunset on Fridays; after the timer, Play starts from the paragraph where you
+   fell asleep; after an ordinary pause it steps back a few seconds. Skip lengths are a choice. Car mode, a chime
+   between sections, even volume and shorter pauses for Har Bracha's recordings (worked out on the device while
+   playing; the recording itself is untouched), and Save this moment. Everything here stays on the device. */
+const FADE_MS = 30000, EXTEND_MIN = 10;
+let fadeVol = 1;
+const skipB = () => +state.prefs.skipBack || 15, skipF = () => +state.prefs.skipFwd || 30;
+function skipIc(d) { const n = d === "b" ? skipB() : skipF(); return (d === "b" ? I.back15 : I.fwd30).replace(/>(15|30)<\/text>/, `>${n}</text>`); }
+function setVol(v) {   // the fade times even volume, on whatever is sounding now
+  fadeVol = v; const m = audio.media; if (m) try { m.volume = Math.max(0, Math.min(1, v * evenVol())); } catch {}
+}
+function sleepSet(m, auto) {
+  P.sleepAt = null; P.sleepEnd = false; P.sleepSec = 0; setVol(1); stillBar(false);
+  if (m === "end") P.sleepEnd = true; else if (/^s\d$/.test(m)) P.sleepSec = +m[1]; else if (m !== "off") P.sleepAt = Date.now() + m * 60000;
+  const say = m === "off" ? "Sleep timer off" : P.sleepAt ? `Pauses in ${m} minutes` : sleepLabel();
+  toast(auto ? `Bedtime: ${say.charAt(0).toLowerCase() + say.slice(1)}. Tap the moon to change it.` : say);
+  syncNP(true); renderMini();
+}
+function sleepTick() {
+  if (!P.sleepAt) return;
+  const left = P.sleepAt - Date.now();
+  if (left <= 0) { sleepStop(); return; }
+  if (audio.paused) return;
+  if (left <= FADE_MS) { setVol(Math.max(.08, left / FADE_MS)); stillBar(true); }
+  else if (fadeVol < 1) { setVol(1); stillBar(false); }
+}
+function sleepStop() {   // the minutes ran out: pause, and remember the paragraph to start from next time
+  P.sleepAt = null; stillBar(false);
+  const t = cur(), was = !audio.paused;
+  if (t && was) { audio.pause(); markDozed(t); }
+  setVol(1);
+  if (was) toast("Sleep timer: paused. Play starts again from the beginning of that paragraph.");
+  renderMini(); syncNP(true);
+}
+function sleepExtend() { P.sleepAt = Date.now() + EXTEND_MIN * 60000; setVol(1); stillBar(false); toast(`${EXTEND_MIN} more minutes`); renderMini(); syncNP(true); }
+function sleepDialog() {
+  const o = (m, label, ic = I.moon) => `<button class="opt" data-m="${m}">${ic}<b>${label}</b></button>`;
+  dialog(`<h3>Sleep timer</h3>${[10, 20, 30, 45, 60].map(m => o(m, `${m} minutes`)).join("")}
+    ${o("s1", "End of this section")}${o("s2", "After 2 sections")}${o("s3", "After 3 sections")}${o("end", "End of this chapter")}${sleepOn() ? o("off", "Turn off", I.x) : ""}
+    <p class="note">A timer in minutes fades the sound over its last 30 seconds; tap the screen then for ${EXTEND_MIN} more minutes. Next time, Play starts again from the paragraph you were hearing.</p>
+    <p class="note">A sleep timer that starts by itself at bedtime, and a stop before sunset on Fridays: Settings → Listening.</p>`, (s, close) => {
+    s.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { close(); sleepSet(b.dataset.m); });
+  });
+}
+const touchy = () => matchMedia("(pointer: coarse)").matches;
+function stillBar(on) {   // the last 30 seconds: one big target, as a half-asleep listener needs
+  let b = document.getElementById("stillBar");
+  if (!on) { if (b) b.remove(); motionOff(); return; }
+  if (b) return;
+  b = document.createElement("div"); b.id = "stillBar"; b.className = "stillov"; b.setAttribute("role", "dialog"); b.setAttribute("aria-live", "polite");
+  b.innerHTML = `<button class="still-go" type="button">${I.moon}<b>Still listening?</b><span>Tap anywhere for ${EXTEND_MIN} more minutes${touchy() && typeof DeviceMotionEvent !== "undefined" ? `, or shake your ${DEVICE}` : ""}.</span></button>
+    <button class="still-stop" type="button">Stop now</button>`;
+  b.querySelector(".still-go").onclick = sleepExtend; b.querySelector(".still-stop").onclick = sleepStop;
+  document.body.appendChild(b); motionOn();
+}
+let motionH = null;
+function motionOn() {
+  if (motionH || typeof DeviceMotionEvent === "undefined" || !touchy()) return; let last = 0;
+  motionH = e => { const a = e.acceleration; if (!a) return; if (Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 12 && Date.now() - last > 1500) { last = Date.now(); sleepExtend(); } };
+  addEventListener("devicemotion", motionH);
+}
+function motionOff() { if (motionH) removeEventListener("devicemotion", motionH); motionH = null; }
+setInterval(sleepTick, 250);
+
+/* Where you dozed off: the start of the paragraph being read (from the recording's word timings, where it has
+   them), else 45 seconds back. Kept on the device, so it survives closing Pearls. */
+P.dozed = (() => { try { return JSON.parse(localStorage.getItem("pearls:dozed")); } catch { return null; } })();
+function paraStartAt(t, at) {
+  if (P.lang !== "en" || audio.speaking) return null;
+  const d = ALIGN[t.id] && ALIGN[t.id][P.part + 1]; if (!d) return null;
+  let s = null; for (const [, ts] of d) { if (ts[0] / 100 <= at + .3) s = ts[0] / 100; else break; }
+  return s;
+}
+function markDozed(t) {
+  const at = audio.currentTime || 0, s = paraStartAt(t, at);
+  P.dozed = { id: t.id, part: P.part, to: Math.max(0, s != null ? s : at - 45) };
+  try { localStorage.setItem("pearls:dozed", JSON.stringify(P.dozed)); } catch {}
+}
+function stepBack() {   // on Play: back to the dozed paragraph, or a little back after a pause
+  const t = cur(), d = P.dozed;
+  if (d) { P.dozed = null; try { localStorage.removeItem("pearls:dozed"); } catch {} }
+  if (t && d && d.id === t.id && d.part === P.part) { audio.currentTime = d.to; P.pausedAt = 0; toast("From the beginning of the paragraph where you fell asleep"); return; }
+  const gap = P.pausedAt ? Date.now() - P.pausedAt : 0; P.pausedAt = 0;
+  if (state.prefs.backAfterPause === false || gap < 1500 || !(audio.currentTime > 4)) return;
+  audio.currentTime = Math.max(0, audio.currentTime - (gap > 60000 ? 10 : 3));
+}
+
+/* Bedtime: from the chosen time until 5 in the morning, Play starts the chosen sleep timer, once a night. */
+const BED_OPTS = [["20", "20 minutes"], ["30", "30 minutes"], ["45", "45 minutes"], ["s1", "End of the section"], ["end", "End of the chapter"]];
+function bedtimeCheck() {
+  const b = state.prefs.bedtime; if (!b || !b.on || sleepOn()) return;
+  const now = new Date(), [h, mi] = String(b.at || "22:00").split(":").map(Number), mins = now.getHours() * 60 + now.getMinutes(), from = h * 60 + (mi || 0);
+  const inWin = from >= 300 ? (mins >= from || mins < 300) : (mins >= from && mins < 300); if (!inWin) return;
+  const night = new Date(now - 5 * 3600e3).toDateString(); if (P.bedNight === night) return;
+  P.bedNight = night; sleepSet(b.m || "30", true);
+}
+
+/* Fridays: stop a chosen time before sunset. Sunset comes from KosherJava's NOAA calculator (kosher-zmanim, loaded
+   only when this is on), at sea level, for where the device was when the reader turned it on, in the device's own
+   time zone. No candle-lighting time is shown or implied: only sunset. */
+const SUN = { loc: (() => { try { return JSON.parse(localStorage.getItem("pearls:sunLoc")); } catch { return null; } })(), kz: null, day: "", at: 0 };
+function kzLoad() {
+  return SUN.kz || (SUN.kz = new Promise((ok, no) => {
+    if (window.KosherZmanim) return ok(window.KosherZmanim);
+    const s = document.createElement("script"); s.src = "kosher-zmanim-0.9.0.min.js";
+    s.onload = () => window.KosherZmanim ? ok(window.KosherZmanim) : no(new Error("no calculator")); s.onerror = () => { SUN.kz = null; no(new Error("not loaded")); };
+    document.head.appendChild(s);
+  }));
+}
+async function sunsetToday() {
+  const d = new Date(), key = d.toDateString(); if (SUN.day === key) return SUN.at;
+  if (!SUN.loc) return 0;
+  const KZ = await kzLoad(), tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const c = new KZ.ComplexZmanimCalendar(new KZ.GeoLocation("pearls", SUN.loc.lat, SUN.loc.lon, 0, tz));
+  c.setDate(KZ.Luxon.DateTime.fromObject({ year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() }, { zone: tz }));
+  const s = c.getSeaLevelSunset(), ms = s ? (typeof s.toMillis === "function" ? s.toMillis() : +s) : 0;
+  SUN.day = key; SUN.at = isFinite(ms) ? ms : 0; return SUN.at;
+}
+const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+function fridayCheck() {
+  const m = +state.prefs.sunStop || 0, today = new Date().toDateString();
+  if (!m || audio.paused || new Date().getDay() !== 5 || !SUN.loc || P.sunDone === today) return;
+  sunsetToday().then(at => {
+    if (!at || audio.paused || P.sunDone === today) return; const now = Date.now();
+    if (now >= at - m * 60000 && now < at + 4 * 3600e3) { P.sunDone = today; audio.pause(); toast(`Paused ${m === 60 ? "an hour" : m + " minutes"} before sunset (${hhmm(at)}). Shabbat shalom.`); }
+  }).catch(() => {});
+}
+setInterval(fridayCheck, 20000);
+function sunAsk(done) {   // the location, asked once when the reader turns this on, rounded and kept on the device
+  if (!navigator.geolocation) { toast(`This ${DEVICE} can't share its location, so this stays off.`); return done(false); }
+  navigator.geolocation.getCurrentPosition(p => {
+    SUN.loc = { lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100 }; SUN.day = "";
+    try { localStorage.setItem("pearls:sunLoc", JSON.stringify(SUN.loc)); } catch {} done(true);
+  }, () => { toast("Pearls needs your location once to work out sunset. It wasn't shared, so this stays off."); done(false); }, { timeout: 15000, maximumAge: 864e5 });
+}
+
+/* Car mode: three big buttons and nothing else. The screen stays on while it is open, where the browser allows. */
+let wake = null;
+function carMode(on) {
+  let el = document.getElementById("carmode");
+  if (!on) { if (el) el.remove(); try { if (wake) wake.release(); } catch {} wake = null; return; }
+  if (!cur()) return;
+  if (!el) { el = document.createElement("div"); el.id = "carmode"; el.className = "carmode"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Car mode"); document.body.appendChild(el); }
+  paintCar();
+  try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(w => { wake = w; }).catch(() => {}); } catch {}
+}
+function paintCar() {
+  const el = document.getElementById("carmode"), t = cur(); if (!el) return; if (!t) { carMode(false); return; }
+  const st = secTitle(t, P.part);
+  el.innerHTML = `<div class="car-h"><div class="car-t"><b>${esc(R(t.title))}</b><span>Section ${P.part + 1} of ${nSections(t)}${st ? ` · ${esc(st)}` : ""}</span></div><button class="car-x" data-act="carclose">Close</button></div>
+    <div class="car-b"><button data-act="b15" aria-label="Back ${skipB()} seconds">${skipIc("b")}<span>Back ${skipB()} s</span></button>
+      <button class="car-play" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}<span>${audio.paused ? "Play" : "Pause"}</span></button>
+      <button data-act="next" aria-label="Next section">${I.next}<span>Next section</span></button></div>`;
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && document.getElementById("carmode") && !wake) carMode(true); });
+
+/* Between sections: a soft two-note chime, and the new section's name if the reader wants it. */
+let actx = null;
+function actxWarm() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch {} }
+function chime() {
+  try { actxWarm(); if (!actx) return; const t0 = actx.currentTime + .03;
+    [[660, 0], [880, .17]].forEach(([f, d]) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.12, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.0005, t0 + d + .5);
+      o.connect(g).connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + .55); });
+  } catch {}
+}
+const BETWEEN = [["off", "Nothing"], ["chime", "A soft chime"], ["name", "A chime, and the section's name on screen"]];
+const betweenMode = () => state.prefs.between || "chime";
+function betweenCue() {
+  const v = betweenMode(), t = cur(); if (v === "off" || !t) return;
+  chime(); if (v === "name") { const st = secTitle(t, P.part); toast(`Section ${P.part + 1}${st ? `: ${st}` : ""}`); }
+}
+
+/* Even volume and shorter pauses, for Har Bracha's recordings. Each section is measured once on the device (fetched
+   and decoded as the Spectrum does): how loud its speech is, and where its silences of 0.8 s or more fall. Even
+   volume turns a loud section down to the others' level (a page can only lower a recording's volume, never raise
+   it); shorter pauses play those silences at triple speed. The words keep their speed. */
+const LEVEL = (() => {
+  const SR = 8000, F = 400, cache = new Map(), busy = new Set();
+  function measure(pcm, sr = SR) {
+    const fr = Math.round(sr / 20), n = Math.floor(pcm.length / fr), db = new Float32Array(n);
+    for (let f = 0; f < n; f++) { let e = 0; for (let i = f * fr; i < f * fr + fr; i++) e += pcm[i] * pcm[i]; db[f] = 10 * Math.log10(e / fr + 1e-12); }
+    const speech = n ? Float32Array.from(db).sort()[Math.floor(n * .8)] : -60, quiet = speech - 28, sil = [];
+    for (let f = 0, s = -1; f <= n; f++) { const q = f < n && db[f] < quiet; if (q && s < 0) s = f; if (!q && s >= 0) { const a = s * fr / sr, b = f * fr / sr; if (b - a >= .8) sil.push([a + .3, b - .25]); s = -1; } }
+    return { speech, sil };
+  }
+  async function analyse(url) {
+    const buf = await (await fetch(url, /^(blob:|file:)/.test(url) || url.startsWith(location.origin) ? {} : { mode: "cors" })).arrayBuffer();
+    return measure((await new OfflineAudioContext(1, 1, SR).decodeAudioData(buf)).getChannelData(0), SR);
+  }
+  function get(url) {
+    if (!url || url.startsWith("speech:")) return null;
+    if (cache.has(url)) return cache.get(url);
+    if (!busy.has(url)) { busy.add(url); analyse(url).then(d => { cache.set(url, d); setVol(fadeVol); }, () => cache.set(url, null)).finally(() => { busy.delete(url); if (cache.size > 40) cache.delete(cache.keys().next().value); }); }
+    return null;
+  }
+  return { get, measure, F };
+})();
+const EVEN_TARGET = -24;
+function evenVol() {
+  if (!state.prefs.evenVol || audio.speaking) return 1;
+  const d = LEVEL.get(audioEl.currentSrc || audioEl.src); if (!d) return 1;
+  return Math.max(.35, Math.min(1, Math.pow(10, (EVEN_TARGET - d.speech) / 20)));
+}
+setInterval(() => {   // shorter pauses: 20 times a second while a recording plays
+  const on = state.prefs.shortPause && !audio.paused && !audio.speaking;
+  if (!on) { if (P.fastSil) { P.fastSil = false; audioEl.playbackRate = state.speed; } return; }
+  const d = LEVEL.get(audioEl.currentSrc || audioEl.src); if (!d) return;
+  const x = audioEl.currentTime, inSil = d.sil.some(([a, b]) => x >= a && x < b);
+  if (inSil !== !!P.fastSil) { P.fastSil = inSil; audioEl.playbackRate = inSil ? Math.min(4, state.speed * 3) : state.speed; }
+}, 50);
+function levelWant() { if ((state.prefs.evenVol || state.prefs.shortPause) && !audio.speaking) { LEVEL.get(audioEl.currentSrc || audioEl.src); } setVol(fadeVol); }
+
+/* Save this moment: the section and the second, in Saved passages, with a button that plays from there. */
+function saveMoment() {
+  const t = cur(); if (!t) return;
+  const sec = P.part + 1, at = Math.max(0, Math.floor(audio.currentTime || 0)), id = `${t.id}-${String(sec).padStart(2, "0")}@${at}`;
+  if (state.saved.some(s => s.id === id)) { toast("This moment is already saved"); return; }
+  state.saved.unshift({ id, ch: t.id, sec, ref: sefRef(t, sec), title: t.sectionTitles[sec - 1] || `${t.title} §${sec}`, note: "", at: Date.now(), t: at });
+  save.saved(); toast(`Saved: section ${sec} at ${fmt(at)}. Find it in Playlists → Saved passages.`);
+}
 audio.addEventListener("error", () => {
   const t = cur(); if (!t || !audio.getAttribute("src")) return;
   /* a queue restored paused (at start, or from another device) that won't load: leave the place as it is and try again on Play */
@@ -1735,7 +1961,7 @@ function mediaSession(t) {
     const ms = navigator.mediaSession;
     ms.setActionHandler("play", resume); ms.setActionHandler("pause", () => audio.pause());
     ms.setActionHandler("nexttrack", () => next(true)); ms.setActionHandler("previoustrack", prev);
-    ms.setActionHandler("seekbackward", () => audio.currentTime -= 15); ms.setActionHandler("seekforward", () => audio.currentTime += 30);
+    ms.setActionHandler("seekbackward", () => audio.currentTime -= skipB()); ms.setActionHandler("seekforward", () => audio.currentTime += skipF());
   } catch {}
 }
 
@@ -1983,6 +2209,8 @@ const I = {
   books: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h4v15H4zM10 5h4v15h-4zM16 6l3.5-.8 2.6 14.6-3.5.8z"/></svg>',
   lists: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h11M4 12h11M4 17h7"/><circle cx="18" cy="16" r="2.5"/><path d="M20.5 16V6l-3 1"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM5 11h14"/><path d="M7 19v2M17 19v2"/></svg>',
+  mark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" width="18" height="18"><path d="M6 3h12v18l-6-5-6 5z"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" width="18" height="18"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg>',
   queue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="18" height="18"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M6 15l6-6 6 6"/></svg>',
@@ -4731,7 +4959,7 @@ function studyLog() {
   });
   return { schema: "pearls-study-log/1", source: "Pearls — Peninei Halakha reader", generated: new Date().toISOString(),
     streak: streak(), days: state.days, chapters,
-    saved: state.saved.map(s => ({ ref: s.ref, id: s.id, title: s.title, note: s.note, at: new Date(s.at).toISOString() })),
+    saved: state.saved.map(s => ({ ref: s.ref, id: s.id, title: s.title, note: s.note, ...(s.t != null ? { recordingAt: s.t } : {}), at: new Date(s.at).toISOString() })),
     playlists: state.mine.map(p => ({ name: p.name, items: p.tracks.map(id => ({ id, ref: BYID[id] ? sefRef(BYID[id], null) : null })) })) };
 }
 
@@ -5189,6 +5417,47 @@ const LANG_NOTE = {
 };
 const langNote = () => LANG_NOTE[langPref()] || LANG_NOTE.en;
 const langNoteAttr = () => { const l = LANG_NOTE[langPref()] ? langPref() : "en"; return l === "he" ? 'lang="he" dir="rtl"' : `lang="${["both", "side"].includes(l) ? "en" : l}"`; };
+/* Settings → Listening: the options added with the sleep timer ideas (17 Dec 2026). */
+function lxChips(key, opts, cur) { return `<div class="chips">${opts.map(([v, l]) => `<button class="chip ${String(cur) === String(v) ? "on" : ""}" data-lx="${key}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join("")}</div>`; }
+function lxOpt(key, on, title, note) { return `<button class="opt" data-lxo="${key}" aria-pressed="${on}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${title}</b><br><span class="note">${note}</span></span></button>`; }
+function listenExtrasHTML() {
+  const p = state.prefs, bed = p.bedtime || {}, sun = +p.sunStop || 0;
+  return `<div class="field"><label>Skip back</label>${lxChips("skipBack", [5, 10, 15, 30].map(n => [n, `${n} s`]), skipB())}</div>
+    <div class="field"><label>Skip forward</label>${lxChips("skipFwd", [10, 15, 30, 45].map(n => [n, `${n} s`]), skipF())}</div>
+    ${lxOpt("backAfterPause", p.backAfterPause !== false, "Step back a little when you resume", "After a pause, Play starts 3 seconds back, or 10 seconds back after a minute or more, so you pick up the thread.")}
+    <div class="field"><label>Between sections</label>${lxChips("between", BETWEEN, betweenMode())}
+      <span class="note">So you can tell, with your eyes closed, that a new section has begun.</span></div>
+    ${lxOpt("evenVol", !!p.evenVol, "Even volume", "Brings loud recordings down to the level of quieter ones. Works on Har Bracha's recordings; the recording itself is not changed.")}
+    ${lxOpt("shortPause", !!p.shortPause, "Shorter pauses", "Passes through long silences in the recordings more quickly. The words themselves play at your chosen speed.")}
+    ${lxOpt("bedtime", !!bed.on, "Bedtime sleep timer", "From the time you choose until 5 in the morning, the first Play starts the sleep timer by itself.")}
+    <div class="field lx-bed"${bed.on ? "" : " hidden"}><label for="lxBedAt">From</label><input type="time" id="lxBedAt" value="${esc(bed.at || "22:00")}">
+      ${lxChips("bedM", BED_OPTS, bed.m || "30")}</div>
+    <div class="field"><label>On Fridays, stop before sunset</label>${lxChips("sunStop", [[0, "Off"], [30, "30 minutes before"], [60, "An hour before"]], sun)}
+      <span class="note">Playback pauses on its own. Pearls asks for your location once, rounds it, and keeps it only on this ${DEVICE}; sunset is worked out on the ${DEVICE} with KosherJava's calculator.${SUN.loc && sun ? ` <button class="linkbtn" data-lxsunreset>Use where I am now</button>` : ""}</span></div>`;
+}
+function wireListenExtras(s) {
+  const p = state.prefs;
+  const mark = (key, b) => s.querySelectorAll(`[data-lx="${key}"]`).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+  s.querySelectorAll("[data-lx]").forEach(b => b.onclick = () => {
+    const k = b.dataset.lx, v = b.dataset.v;
+    if (k === "skipBack" || k === "skipFwd") { p[k] = +v; save.prefs(); mark(k, b); renderMini(); syncNP(true); return; }
+    if (k === "between") { p.between = v; save.prefs(); mark(k, b); if (v !== "off") { actxWarm(); chime(); } return; }
+    if (k === "bedM") { p.bedtime = { ...(p.bedtime || {}), m: v }; save.prefs(); mark(k, b); return; }
+    if (k === "sunStop") {
+      const set = () => { p.sunStop = +v; save.prefs(); mark(k, b); if (+v) toast(`On Fridays, playback pauses ${+v === 60 ? "an hour" : v + " minutes"} before sunset`); };
+      if (+v && !SUN.loc) sunAsk(ok => { if (ok) set(); }); else set();
+    }
+  });
+  s.querySelectorAll("[data-lxo]").forEach(b => b.onclick = () => {
+    const k = b.dataset.lxo; let on;
+    if (k === "backAfterPause") { on = p.backAfterPause === false; p.backAfterPause = on; }
+    else if (k === "bedtime") { on = !(p.bedtime && p.bedtime.on); p.bedtime = { at: "22:00", m: "30", ...(p.bedtime || {}), on }; const f = $(".lx-bed", s); if (f) f.hidden = !on; }
+    else { on = !p[k]; p[k] = on; levelWant(); }
+    save.prefs(); b.querySelector(".radio").classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  });
+  const at = $("#lxBedAt", s); if (at) at.onchange = () => { p.bedtime = { ...(p.bedtime || {}), at: at.value || "22:00" }; save.prefs(); };
+  const rs = $("[data-lxsunreset]", s); if (rs) rs.onclick = () => sunAsk(ok => { if (ok) toast("Sunset now follows where you are"); });
+}
 function settingsDialog() {
   dialog(`<h3>Settings</h3>
     ${sgTabs()}
@@ -5224,6 +5493,7 @@ function settingsDialog() {
     <div class="field"><label>Follow along</label><div class="chips">${FOLLOW.map(([v, l]) => `<button class="chip ${followMode() === v ? "on" : ""}" data-follow="${v}" aria-pressed="${followMode() === v}">${l}</button>`).join("")}</div>
       <span class="note">Marks the sentence or paragraph being read, and keeps it in view.</span></div>
     <button class="opt" data-unplug${window.PearlsNative ? "" : " hidden"} aria-pressed="${state.prefs.unplugPause !== false}"><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.</span></span></button>
+    ${listenExtrasHTML()}
     </div></section>
     ${sg("more")}
     <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"} aria-pressed="${guidesOn()}"><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
@@ -5262,6 +5532,7 @@ function settingsDialog() {
     s.querySelectorAll("[data-size]").forEach(b => b.onclick = () => { state.prefs.size = +b.dataset.size; save.prefs(); applyPrefs(); s.querySelectorAll("[data-size]").forEach(x => x.classList.toggle("on", x === b)); });
     $("[data-unplug]", s).onclick = () => { state.prefs.unplugPause = state.prefs.unplugPause === false; save.prefs();
       $("[data-unplug] .radio", s).classList.toggle("on", state.prefs.unplugPause); $("[data-unplug]", s).setAttribute("aria-pressed", state.prefs.unplugPause); toast(state.prefs.unplugPause ? "Pauses when headphones disconnect" : "Keeps playing when headphones disconnect"); };
+    wireListenExtras(s);
     $("[data-guides]", s).onclick = () => { state.prefs.guides = !guidesOn(); save.prefs();
       $("[data-guides] .radio", s).classList.toggle("on", guidesOn()); $("[data-guides]", s).setAttribute("aria-pressed", guidesOn()); toast(guidesOn() ? "How-to guides on" : "How-to guides hidden"); };
     s.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => { const k = b.dataset.pref; state.prefs[k] = !state.prefs[k]; save.prefs(); applyPrefs(); b.querySelector(".radio").classList.toggle("on", state.prefs[k]); b.setAttribute("aria-pressed", !!state.prefs[k]); });
@@ -5282,10 +5553,11 @@ function vLibrary() {
         <div class="txt"><div class="t">${pl.name}</div><div class="m">${pl.tracks.length ? `${pl.tracks.length} chapter${pl.tracks.length > 1 ? "s" : ""}${due ? ` · ${due} due today` : ""}` : k === "review" ? "Tap Review while listening" : k === "later" ? "Tap Study later while listening" : "Tap ♥ on any chapter"}</div></div><span class="dur">›</span></button>`; }).join("")}</div></section>
     <section><div class="sec-h"><h2>Saved passages</h2></div>
       ${state.saved.length ? `<div class="list">${state.saved.map((s, i) => { const t = BYID[s.ch]; return t ? `<div class="savedrow">
-        <button class="txt" data-act="opensaved" data-i="${i}" style="text-align:left"><b>${esc(R(s.title))}</b><span class="m">${esc(R(t.vol.short))} ${t.n}:${s.sec}${heVol(t) ? " · AI translation" : ""}</span>
+        <button class="txt" data-act="opensaved" data-i="${i}" style="text-align:left"><b>${esc(R(s.title))}</b><span class="m">${esc(R(t.vol.short))} ${t.n}:${s.sec}${s.t != null ? ` · at ${fmt(s.t)}` : ""}${heVol(t) ? " · AI translation" : ""}</span>
         ${s.note ? `<span class="savednote">${esc(s.note)}</span>` : ""}</button>
+        ${s.t != null ? `<button class="iconbtn" style="background:none" data-act="playmoment" data-i="${i}" aria-label="Play from ${fmt(s.t)}">${I.play}</button>` : ""}
         <button class="iconbtn" style="background:none" data-act="notesaved" data-i="${i}" aria-label="Edit note">✎</button></div>` : ""; }).join("")}</div>`
-        : `<p class="note">Tap Save under any section to keep it here, with your own note.</p>`}</section>
+        : `<p class="note">Tap Save under any section to keep it here, with your own note. While listening, Save this moment keeps the exact place in the recording.</p>`}</section>
     <section><div class="sec-h"><h2>Yours</h2></div>
       ${state.mine.length ? `<div class="list">${state.mine.map(pl => `<button class="trk" data-act="playlist" data-id="${pl.id}" style="grid-template-columns:56px 1fr auto">
         <div style="width:56px">${plArt(pl).replace('class="plart"', 'class="plart" style="border-radius:12px"').replace(/<div class="badge">.*?<\/div>/, "")}</div>
@@ -5691,7 +5963,7 @@ const mini = $("#mini");
 const PLAY_ICON_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h10M4 17h10M17 9l3 3-3 3"/></svg>';   // the chapters in a row and an arrow on: continue the book, then the next one
 function sleepOn() { return !!(P.sleepAt || P.sleepEnd || P.sleepSec); }
 function sleepLeft() { return fmt(Math.max(0, (P.sleepAt - Date.now()) / 1000)); }
-function sleepLabel() { return P.sleepAt ? `Sleep timer: ${sleepLeft()}` : P.sleepEnd ? "Stops after this chapter" : P.sleepSec ? "Stops after this section" : "Sleep timer"; }
+function sleepLabel() { return P.sleepAt ? `Sleep timer: ${sleepLeft()}` : P.sleepEnd ? "Stops after this chapter" : P.sleepSec > 1 ? `Stops after this section and ${P.sleepSec - 1} more` : P.sleepSec ? "Stops after this section" : "Sleep timer"; }
 function sleepBtn() {   // the sleep timer sits in the mini player's own row, not only in Now Playing (Curió had never found it there); while it runs it shows what is left
   const on = sleepOn(), lab = sleepLabel();
   return on ? `<button class="sleepchip" data-act="sleep" aria-pressed="true" aria-label="${lab}" title="${lab}">${I.moon}${P.sleepAt ? `<span class="sleepcd">${sleepLeft()}</span>` : ""}</button>`
@@ -5710,6 +5982,7 @@ function mTools(t, labelled) {   // the mini player's Read along / Favorite / Pl
       <button class="iconbtn mact" data-act="trackmenu" data-id="${t.id}" aria-label="More: Review, Study later, Play next" title="More: Review, Study later, Play next">${I.more}</button>`;
 }
 function renderMini() {
+  paintCar();
   const t = cur(); mini.hidden = !t; if (!t) { document.body.classList.remove("has-mini"); return; }
   const full = !!state.prefs.miniFull;   // 2.8: one row by default, the whole control bar when opened
   document.body.classList.add("has-mini"); document.body.classList.toggle("mini-full", full);
@@ -5726,11 +5999,11 @@ function renderMini() {
     <div class="mseek"><span id="mCur">0:00</span><input type="range" id="miniSeek" min="0" step="1" value="0" aria-label="Seek"><span id="mLeft">–</span></div>
     <div class="mctl">
       <button class="speedbtn" data-act="speed" aria-label="Speed">${state.speed}×</button>
-      <button class="iconbtn" data-act="b15" aria-label="Back 15 seconds">${I.back15}</button>
+      <button class="iconbtn" data-act="b15" aria-label="Back ${skipB()} seconds">${skipIc("b")}</button>
       <button class="iconbtn" data-act="prev" aria-label="Previous section">${I.prev}</button>
       <button class="iconbtn big" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}</button>
       <button class="iconbtn" data-act="next" aria-label="Next section">${I.next}</button>
-      <button class="iconbtn" data-act="f30" aria-label="Forward 30 seconds">${I.fwd30}</button>
+      <button class="iconbtn" data-act="f30" aria-label="Forward ${skipF()} seconds">${skipIc("f")}</button>
     </div>`;
   const ms = $("#miniSeek", mini);
   ms.oninput = () => { ms._drag = true; $("#mCur").textContent = fmt(+ms.value); };
@@ -5819,9 +6092,9 @@ function syncNP(full) {
         <button class="btn line readalong" data-act="readalong" data-id="${t.id}">${I.read}<span>Read along<small>${heVol(t) && !t.translated ? "The Hebrew text" : "The text"} of section ${P.part + 1}, where you are</small></span></button>
         <div><input type="range" class="seek" id="seek" min="0" step="1" aria-label="Seek"><div class="times"><span id="tCur">0:00</span><span id="tLeft">–</span></div></div>
         <div class="ctrls"><button class="sm" data-act="prev" aria-label="Previous">${I.prev}</button>
-          <button class="skip" data-act="b15" aria-label="Back 15 seconds">${I.back15}</button>
+          <button class="skip" data-act="b15" aria-label="Back ${skipB()} seconds">${skipIc("b")}</button>
           <button class="play" data-act="toggle" id="npPlay" aria-label="Play or pause">${audio.paused ? I.play : I.pause}</button>
-          <button class="skip" data-act="f30" aria-label="Forward 30 seconds">${I.fwd30}</button>
+          <button class="skip" data-act="f30" aria-label="Forward ${skipF()} seconds">${skipIc("f")}</button>
           <button class="sm" data-act="next" aria-label="Next">${I.next}</button></div>
         ${langBar(t)}${voiceTipHTML("np-tip")}
         <div class="nptext" id="npText" aria-label="The text of this section"><div class="loading"><div class="spin"></div></div></div>
@@ -5830,6 +6103,8 @@ function syncNP(full) {
           <button class="pill" data-act="speed" id="speedPill">${state.speed}×</button>
           ${P.lang === "tts" ? `<button class="pill" data-act="voice">Voice</button>` : ""}
           <button class="pill ${sleepOn() ? "on" : ""}" data-act="sleep" id="sleepPill" aria-pressed="${sleepOn()}">${I.moon}<span>${sleepLabel()}</span></button>
+          <button class="pill" data-act="savemoment">${I.mark}Save this moment</button>
+          <button class="pill" data-act="carmode">${I.car}Car mode</button>
           <details class="np-more"${state.prefs.npMore ? " open" : ""}><summary class="pill">${I.more}More</summary><div class="np-tools">
           <button class="pill" data-act="addto" data-id="${t.id}">${I.plus}Playlist</button>
           <button class="pill ${state.prefs.spectrum ? "on" : ""}" data-act="spectrum" aria-pressed="${!!state.prefs.spectrum}">${I.wave || ""}Spectrum</button>
@@ -6277,14 +6552,14 @@ document.addEventListener("click", e => {
     case "closeplayer": {   // stop, hide the bar; "Continue listening" on Home still remembers where you were
       audio.pause();
       const lq = store.get("lastQueue", null); if (lq) { lq.closed = true; store.set("lastQueue", lq); state.lastQueue = lq; }
-      P.queue = []; P.idx = -1; P.sleepAt = null; P.sleepEnd = false; P.sleepSec = false;
+      P.queue = []; P.idx = -1; P.sleepAt = null; P.sleepEnd = false; P.sleepSec = 0; stillBar(false); setVol(1); carMode(false);
       if ("mediaSession" in navigator) { try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; } catch {} }
       audio.removeAttribute("src"); audio.load();
       closeNP(); renderMini(); refreshPlaying(); pushMedia(); break; }
     case "next": next(true); break;
     case "prev": prev(); break;
-    case "b15": audio.currentTime = Math.max(0, audio.currentTime - 15); break;
-    case "f30": audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + 30); break;
+    case "b15": audio.currentTime = Math.max(0, audio.currentTime - skipB()); break;
+    case "f30": audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + skipF()); break;
     case "np": openNP(); break;
     case "npclose": history.back(); break;
     case "readalong": readAlong(); break;
@@ -6298,13 +6573,11 @@ document.addEventListener("click", e => {
     case "tonowsec": { const t = cur(); if (!t) break; if (location.hash !== `#ch-${t.id}`) readAlong(); else if (secEl(P.part + 1)) goSection(t.id, P.part + 1, true); break; }   // the very sentence being read, whatever Follow along is set to
     case "readnp": closeNP(); history.replaceState(null, "", location.href); go(`ch-${id}`); break;
     case "speed": { const S = [.75, 1, 1.25, 1.5, 1.75, 2]; state.speed = S[(S.indexOf(state.speed) + 1) % S.length]; audio.playbackRate = state.speed; store.set("speed", state.speed); if (P.ctx) { state.speedBy[P.ctx] = state.speed; store.set("speedBy", state.speedBy); } b.textContent = state.speed + "×"; break; }
-    case "sleep": {
-      dialog(`<h3>Sleep timer</h3>${[10, 20, 30, 45, 60].map(m => `<button class="opt" data-m="${m}">${I.moon}<b>${m} minutes</b></button>`).join("")}
-        <button class="opt" data-m="sec">${I.moon}<b>End of this section</b></button><button class="opt" data-m="end">${I.moon}<b>End of this chapter</b></button>${sleepOn() ? `<button class="opt" data-m="off">${I.x}<b>Turn off</b></button>` : ""}`, (s, close) => {
-        s.querySelectorAll("[data-m]").forEach(o => o.onclick = () => { const m = o.dataset.m; P.sleepAt = null; P.sleepEnd = false; P.sleepSec = false;
-          if (m === "end") P.sleepEnd = true; else if (m === "sec") P.sleepSec = true; else if (m !== "off") P.sleepAt = Date.now() + m * 60000;
-          close(); toast(m === "off" ? "Sleep timer off" : m === "end" ? "Stops after this chapter" : m === "sec" ? "Stops after this section" : `Pauses in ${m} minutes`); syncNP(true); renderMini(); });
-      }); break; }
+    case "sleep": sleepDialog(); break;
+    case "carmode": carMode(true); break;
+    case "carclose": carMode(false); break;
+    case "savemoment": saveMoment(); break;
+    case "playmoment": { const sv = state.saved[+b.dataset.i]; if (!sv) break; P.seekTo = { id: sv.ch, part: sv.sec - 1, t: sv.t || 0 }; playQueue([sv.ch], 0, null, sv.sec - 1); break; }
   }
 });
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.tab === "home" ? "" : b.dataset.tab); });
@@ -6422,7 +6695,7 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, voiceTip, voiceCueOn, onbVoiceWords, engineChoice, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking, renderMini };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, voiceTip, voiceCueOn, onbVoiceWords, engineChoice, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking, renderMini, sleepSet, sleepExtend, sleepStop, stillBar, carMode, saveMoment, stepBack, bedtimeCheck, sunsetToday, SUN, LEVEL, evenVol, skipB, skipF, fridayCheck, betweenCue, sleepLabel };   // handy for debugging
 })();
 
 /* Rows that scroll sideways (the section chips, a section's tools) show a flat "›" at the right edge while more is hidden

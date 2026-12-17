@@ -99,6 +99,12 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
     for 18-01, put back afterwards), and back to English. It must end "other languages: 29/29".
   - `python3 test_licences.py`: open-source credits. Everything third-party Pearls ships or fetches is listed in `www/licences.js` (Credits → Open-source licences, `#licences`, with licence texts). Add an entry when you add a library, font or voice; audit notes in `docs/licences-audit.md`. It must end "licences: 18/18".
+  - `python3 test_listening.py`: the listening extras (17 Dec 2026): the sleep timer's fade and "Still listening?" screen, Play
+    from the paragraph where the timer stopped, stop after 2 or 3 sections, the bedtime timer, the Friday stop before sunset
+    (sunset from `www/kosher-zmanim-0.9.0.min.js`, KosherJava's NOAA calculator, LGPL-3.0, shipped unmodified and loaded only
+    when that option is on), step back after a pause, car mode, the cue between sections, even volume and shorter pauses
+    (Har Bracha's recordings, measured on the device, never changed), Save this moment and the skip lengths. Recordings are a
+    stand-in WAV. It must end "listening: 46/46".
   - `python3 test_flat.py`: the flat rule (see Rules). It must end "flat: no soft gradients or blurs".
   - `python3 test_fonts.py`: the font hard rule (see Rules). It must end "fonts: all letters covered".
   - `python3 test_print.py`: Print for Shabbat. Every layout lays out with no line clipped and no links, a booklet comes

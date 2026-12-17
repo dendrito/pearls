@@ -1393,3 +1393,24 @@ body.has-mini .herebtn{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10p
 .kindchips[hidden],.stopics[hidden]{display:none}
 .scomp{margin-top:4px}.scomp .sec-h{margin-bottom:6px}.scomp .sec-h h2{font-size:20px}
 .stip{font-size:12.5px;color:var(--mist);margin:18px 0 6px;max-width:60ch}
+
+/* Listening extras (17 Dec 2026): the "still listening?" overlay in a sleep timer's last 30 seconds, and car mode.
+   Big flat targets for a half-asleep or driving listener; no gradients, no blur. */
+.stillov{box-sizing:border-box;position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:1fr auto;background:var(--ink);color:var(--pearl);padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+.stillov .still-go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:inherit;font-size:17px;line-height:1.45;padding:20px}
+.stillov .still-go svg{width:56px;height:56px;color:var(--gold)}
+.stillov .still-go b{font-size:28px;font-weight:600}
+.stillov .still-go span{max-width:22em;color:var(--mist)}
+.stillov .still-stop{justify-self:center;min-height:52px;padding:0 28px;border:1.5px solid var(--line);border-radius:999px;color:var(--pearl);font-size:16px;font-weight:600}
+.carmode{box-sizing:border-box;position:fixed;inset:0;z-index:95;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px;background:var(--ink);color:var(--pearl);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.carmode .car-h{display:flex;align-items:flex-start;gap:12px}
+.carmode .car-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.carmode .car-t b{font-size:22px;line-height:1.25}
+.carmode .car-t span{color:var(--mist);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.carmode .car-x{min-height:48px;padding:0 20px;border:1.5px solid var(--line);border-radius:999px;color:var(--pearl);font-size:16px;font-weight:600}
+.carmode .car-b{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px;min-height:0}
+.carmode .car-b button{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:2px solid var(--line);border-radius:22px;color:var(--pearl);font-size:18px;font-weight:600;min-height:160px}
+.carmode .car-b button svg{width:56px;height:56px}
+.carmode .car-b .car-play{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.carmode .car-b .car-play svg{width:72px;height:72px}
+@media (max-width:560px) and (orientation:portrait){.carmode .car-b{grid-template-columns:1fr;grid-template-rows:1fr 1.4fr 1fr}.carmode .car-b button{min-height:0;flex-direction:row}}
