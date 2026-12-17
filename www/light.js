@@ -141,7 +141,7 @@ const BLESS = [
       pt: "asher kideshánu bemitsvotav vetsivánu lehadlik ner Chanucá.", fr: "acher qidechanou bemitsvotav vetsivanou lehadliq ner ‘Hanouka." },
     tr: { en: "Who has sanctified us with His mitzvot and commanded us to light the Ḥanuka light.",
       es: "que nos santificaste con Tus preceptos y nos ordenaste encender la luz de Janucá.",
-      pt: "que nos santificou com Seus preceitos e nos ordenou acender a luz de Chanucá.",
+      pt: "que nos santificou com Seus mandamentos e nos ordenou acender a luz de Chanucá.",
       fr: "qui nous as sanctifiés par Ses commandements et nous as ordonné d’allumer la lumière de ‘Hanouka." } },
   { he: "בָּרוּךְ אַתָּה ה' אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה.",
     tl: { en: "she-asa nisim la-avoteinu ba-yamim ha-hem ba-zeman ha-zeh.", es: "sheasá nisim laavotenu bayamim hahem bazmán hazé.",

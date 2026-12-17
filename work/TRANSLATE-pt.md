@@ -74,9 +74,12 @@ PH has no Portuguese, so these follow what was measured in Har Bracha's 67 Spani
 
 ## Terms translated as Har Bracha's Spanish translates them (Curió, 22 Nov 2026)
 PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRANSLATE-es.md`):
-- מצוה → **preceito** (masculine: o preceito, este preceito, cumpri-lo, os 613 preceitos). Keep **mitsvá** only in fixed
-  Hebrew phrases: Bar/Bat Mitsvá, se'udat mitsvá, beilat mitsvá, met mitsvá, Ner Mitsvá, tashmishei mitsvá, hidur mitsvá,
-  Sefer Mitsvot Gadol/Katan, mitsvot hateluiot, and inside an italic Hebrew phrase (<i>mitsvá min hamuvchar</i>).
+- מצוה → **mitsvá**, plural **mitsvot** (Curió, 17 Dec 2026: Portuguese speakers say mitsvá, not "preceito"). Feminine: a mitsvá,
+  esta mitsvá, cumpri-la, as 613 mitsvot. Not italicised in running text. Like Har Bracha's English, write **mandamento** where
+  their English writes "commandment": the kind of obligation (mandamento da Torá, mandamento bíblico, mandamento rabínico,
+  mandamento positivo / negativo, mandamento positivo dependente do tempo), **os Dez Mandamentos**, and the blessing formula
+  ("que nos santificou com Seus mandamentos"). Fixed Hebrew phrases stay as they are: Bar/Bat Mitsvá, se'udat mitsvá, met
+  mitsvá, Ner Mitsvá, hidur mitsvá, Sefer Mitsvot Gadol/Katan, and any italic Hebrew phrase (<i>mitsvá min hamuvchar</i>).
 - פוסקים → **juristas**; חז"ל → **os nossos sábios**.
 - מעשר → **dízimo** (primeiro dízimo, segundo dízimo, dízimo do pobre); תרומה → **oferta** (grande oferta, oferta do
   dízimo); an italic Hebrew gloss keeps the Hebrew (<i>maasser kesafim</i>).
