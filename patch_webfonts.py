@@ -3,7 +3,7 @@ one typeface instead of borrowing ḥ from a fallback font (the "weird dotted le
 
 For every Latin face in www/fonts/web/fonts.css it adds, when the face has neither the letter nor a latin-ext file with
 it, a composite glyph built from the font's own parts:
-  ḥ Ḥ ḳ Ḳ  = h H k K + the font's period, scaled, centred under the letter
+  ḥ Ḥ ḳ Ḳ ẓ Ẓ = h H k K z Z + the font's period, scaled, centred under the letter
   ĥ Ĥ      = h H + the font's circumflex, raised above the letter
   ʿ ʾ ʼ ˮ  = the font's ‘ ’ ’ ” (same glyph, extra cmap entries)
   ½ ¼ ¾    = the font's figures, small, around its fraction slash
@@ -16,7 +16,7 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WEB = os.path.join(HERE, "www", "fonts", "web")
-BELOW = {0x1E25: 0x68, 0x1E24: 0x48, 0x1E33: 0x6B, 0x1E32: 0x4B}
+BELOW = {0x1E25: 0x68, 0x1E24: 0x48, 0x1E33: 0x6B, 0x1E32: 0x4B, 0x1E93: 0x7A, 0x1E92: 0x5A}   # ḥ Ḥ ḳ Ḳ ẓ Ẓ
 ABOVE = {0x125: 0x68, 0x124: 0x48}
 ALIAS = {0x2BF: 0x2018, 0x2BE: 0x2019, 0x2BC: 0x2019, 0x2EE: 0x201D}   # ʿ ʾ ʼ ˮ (the last two in Har Bracha's French)
 FRAC = {0xBD: (0x31, 0x32), 0xBC: (0x31, 0x34), 0xBE: (0x33, 0x34)}   # ½ ¼ ¾ = small figures around a slash
