@@ -38,6 +38,8 @@ window.PEARLS_LICENCES = {
         what: "All the text and recordings, used with Har Bracha's permission. See the Licence section of Credits." },
       { name: "Sefaria", by: "Sefaria and the editors of each text", lic: "per text (public domain, CC0, CC BY, CC BY-SA, CC BY-NC)", text: "", url: "https://www.sefaria.org/",
         what: "Passages opened from a citation come live from Sefaria. The sheet shows each version's own licence and editor; Pearls keeps a copy on your device for reading offline and does not resell it." },
+      { name: "kosher-zmanim 0.9.0", by: "BehindTheMath, porting KosherJava by Eliyahu Hershfeld", lic: "LGPL-3.0", text: "", url: "https://github.com/BehindTheMath/KosherZmanim",
+        what: "Works out today's sunset for the Friday option in Settings → Listening (NOAA calculator, at sea level, in this device's time zone). It loads only when that option is on, ships unmodified as its own file (kosher-zmanim-0.9.0.min.js), and its licence text, the LGPL-3.0 with the GPL-3.0 it builds on, ships beside it as kosher-zmanim-LICENSE.txt. It bundles Luxon (MIT)." },
       { name: "AI translations", by: "made for Pearls", lic: "labelled AI", text: "", url: "",
         what: "Not by Rabbi Melamed or Har Bracha. See What Pearls uses, in Credits." }
     ]},
