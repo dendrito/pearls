@@ -9,8 +9,8 @@ pesach | passover | he:פסח | es:pesaj | pt:pessach | fr:pessah | fr:pâque | 
 sukkot | tabernacles | feast of booths | he:סוכות | es:sucot | pt:sucot | fr:souccot | fr:cabanes | es:cabañas | pt:cabanas
 sukka | booth | he:סוכה | es:suca | pt:suca | fr:souccah | fr:cabane | es:cabaña | pt:cabana
 shavuot | pentecost | feast of weeks | he:שבועות | es:shavuot | pt:shavuot | fr:chavouot
-rosh hashana | new year | jewish new year | he:ראש השנה | es:rosh hashaná | pt:rosh hashaná | fr:roch hachana
-yom kippur | day of atonement | he:יום כיפור | he:יום הכיפורים | es:yom kipur | pt:yom kipur | fr:yom kippour | es:día del perdón | fr:grand pardon
+rosh hashana | new year | jewish new year | he:ראש השנה | es:rosh hashaná | pt:rosh hashaná | fr:roch hachana | es:año nuevo | pt:ano novo | fr:nouvel an
+yom kippur | day of atonement | he:יום כיפור | he:יום הכיפורים | es:yom kipur | pt:yom kipur | fr:yom kippour | es:día del perdón | fr:grand pardon | pt:dia do perdão | es:yom kipur
 hanuka | chanukah | festival of lights | he:חנוכה | es:janucá | pt:chanucá | fr:hanouka
 purim | he:פורים | es:purim | pt:purim | fr:pourim
 megilla | scroll of esther | he:מגילה | es:meguilá | pt:meguilá | fr:méguila
@@ -30,7 +30,7 @@ shaharit | morning prayer | he:שחרית | es:shajarit | pt:shacharit | fr:chah
 minha | afternoon prayer | mincha | he:מנחה | es:minjá | pt:minchá | fr:minha
 arvit | maariv | evening prayer | he:ערבית | es:arvit | pt:arvit | fr:arvit
 amida | shemoneh esrei | he:עמידה | es:amidá | pt:amidá | fr:amida
-shema | he:שמע | es:shemá | pt:shemá | fr:chéma
+shema | keriat shema | kriat shema | krias shema | he:שמע | es:shemá | pt:shemá | fr:chéma
 kaddish | he:קדיש | es:kadish | pt:cadish | fr:kaddich
 minyan | quorum | he:מנין | es:minián | pt:minian | fr:minyane
 beit knesset | synagogue | shul | he:בית כנסת | es:sinagoga | pt:sinagoga | fr:synagogue
@@ -41,7 +41,7 @@ mitzva | commandment | precept | he:מצוה | he:מצווה | es:precepto | pt:
 halakha | jewish law | halacha | he:הלכה | es:halajá | pt:halachá | fr:halakha
 kashrut | kosher laws | kashrus | he:כשרות | es:kashrut | pt:cashrut | fr:cacherout
 kosher | kasher | he:כשר | es:casher | pt:casher | fr:cacher
-treif | terefa | non-kosher | traif | he:טרפה | he:טריפה | es:taref | pt:taref | fr:taref
+treif | terefa | non-kosher | traif | he:טרפה | he:טריפה | es:taref | pt:taref | fr:taref | tereifa | tereifot | treifos
 meat and milk | basar behalav | milchig and fleishig | he:בשר בחלב | es:carne con leche | pt:carne com leite | fr:viande et lait
 milk | dairy | milchig | halavi | he:חלב | he:חלבי | es:leche | es:lácteo | pt:leite | pt:laticínio | fr:lait | fr:laitier
 meat | fleishig | besari | he:בשר | he:בשרי | es:carne | pt:carne | fr:viande
@@ -52,7 +52,7 @@ wine | he:יין | es:vino | pt:vinho | fr:vin
 bread | he:לחם | es:pan | pt:pão | fr:pain
 hamotzi | ha-motzi | he:המוציא | es:hamotzí | pt:hamotsi | fr:hamotsi
 hala | challah | dough offering | he:חלה | es:jalá | pt:chalá | fr:hala
-netilat yadayim | hand washing | washing hands | he:נטילת ידיים | es:netilat iadaim | pt:netilat iadáyim | fr:nétilat yadayim
+netilat yadayim | hand washing | washing hands | he:נטילת ידיים | es:netilat iadaim | pt:netilat iadáyim | fr:nétilat yadayim | negel vasser | negel vaser
 mikve | ritual bath | mikvah | he:מקוה | he:מקווה | es:mikve | pt:micvê | fr:mikvé
 tevila | immersion | he:טבילה | es:inmersión | pt:imersão | fr:immersion | fr:tévila
 niddah | menstruation | he:נידה | he:נדה | es:nidá | pt:nidá | fr:nida
@@ -65,9 +65,9 @@ shofar | ram's horn | he:שופר | es:shofar | pt:shofar | fr:chofar
 lulav | palm branch | he:לולב | es:lulav | pt:lulav | fr:loulav
 etrog | citron | esrog | he:אתרוג | es:etrog | pt:etrog | fr:etrog | es:cidra | fr:cédrat
 hanukkiya | menorah | hanukka lamp | he:חנוכיה | es:janukiá | pt:chanukiá | fr:hanoukia
-neirot | candles | candle lighting | he:נרות | he:הדלקת נרות | es:velas | pt:velas | fr:bougies | fr:veilleuses
+neirot | candles | candle lighting | he:נרות | he:הדלקת נרות | es:velas | pt:velas | fr:bougies | fr:veilleuses | es:encendido de velas | pt:acendimento das velas | fr:allumage des bougies
 eruv | eiruv | he:עירוב | es:eruv | pt:eruv | fr:érouv
-muktze | muktzeh | he:מוקצה | es:muktzé | pt:muktsê | fr:mouktsé
+muktze | muktzeh | muktza | muktsa | muktzah | he:מוקצה | es:muktzé | pt:muktsê | fr:mouktsé
 melakha | forbidden labor | work on shabbat | he:מלאכה | es:melajá | pt:melachá | fr:mélakha
 hotzaa | carrying | he:הוצאה | es:transportar | pt:carregar | fr:porter
 borer | sorting | separating | selecting | he:בורר | es:seleccionar | pt:separar | fr:trier
@@ -84,11 +84,11 @@ bar mitzva | he:בר מצוה | es:bar mitzvá | pt:bar mitsvá | fr:bar mitsva
 huppa | wedding | marriage | chuppah | he:חופה | he:נישואין | es:boda | es:matrimonio | pt:casamento | fr:mariage
 ketubba | marriage contract | he:כתובה | es:ketubá | pt:ketubá | fr:kétouba
 get | divorce | he:גט | he:גירושין | es:divorcio | pt:divórcio | fr:divorce
-giyur | conversion | convert | ger | he:גיור | he:גר | es:conversión | pt:conversão | fr:conversion
+giyur | conversion | convert | ger | he:גיור | he:גר | es:conversión | pt:conversão | fr:conversion | geirus | gerut
 tzedaka | charity | he:צדקה | es:caridad | pt:caridade | fr:charité | fr:tsédaka
-maaser | tithe | tithes | he:מעשר | he:מעשרות | es:diezmo | pt:dízimo | fr:dîme
+maaser | tithe | tithes | he:מעשר | he:מעשרות | es:diezmo | pt:dízimo | fr:dîme | maasrot | ma'asrot
 teruma | terumot | he:תרומה | he:תרומות | es:terumá | pt:terumá | fr:térouma
-shemita | sabbatical year | shmita | he:שמיטה | es:shemitá | pt:shemitá | fr:chemita
+shemita | sabbatical year | shmita | he:שמיטה | es:shemitá | pt:shemitá | fr:chemita | es:año sabático | pt:ano sabático | fr:année sabbatique | sheviit | shevi'it | he:שביעית
 yovel | jubilee | he:יובל | es:jubileo | pt:jubileu | fr:jubilé
 orla | he:ערלה | es:orlá | pt:orlá | fr:orla
 kilayim | mixed species | he:כלאים | es:kilaim | pt:kilaim | fr:kilayim
@@ -97,7 +97,7 @@ kashering | koshering | hagala | libun | he:הכשרה | he:הגעלה | he:לי
 melikha | salting meat | salting | he:מליחה | es:salado | pt:salga | fr:salage
 shehita | slaughter | shechita | he:שחיטה | es:faena | pt:abate | fr:abattage
 lashon hara | gossip | evil speech | slander | he:לשון הרע | es:maledicencia | pt:maledicência | fr:médisance
-kibbud av vaem | honoring parents | he:כיבוד אב ואם | es:honrar a los padres | pt:honrar os pais | fr:honorer ses parents
+kibbud av vaem | honoring parents | kibud av vaem | kibud av va'em | kibbud av va'em | he:כיבוד אב ואם | es:honrar a los padres | pt:honrar os pais | fr:honorer ses parents
 eretz yisrael | land of israel | israel | he:ארץ ישראל | es:tierra de israel | pt:terra de israel | fr:terre d'israël
 yishuv haaretz | settling the land | he:ישוב הארץ | es:asentamiento de la tierra | pt:assentamento da terra | fr:peuplement de la terre
 emuna | faith | belief | he:אמונה | es:fe | pt:fé | fr:foi
@@ -133,11 +133,23 @@ refua | medicine | healing | he:רפואה | es:medicina | pt:medicina | fr:méd
 holeh | sick person | patient | illness | he:חולה | es:enfermo | pt:doente | fr:malade
 tzniut | modesty | he:צניעות | es:recato | pt:recato | fr:pudeur
 avoda zara | idolatry | he:עבודה זרה | es:idolatría | pt:idolatria | fr:idolâtrie
-bishul akum | food cooked by non-jews | he:בישול עכו"ם | he:בישול גויים | es:cocción de no judíos | pt:cozimento de não judeus | fr:cuisson des non-juifs
+bishul akum | food cooked by non-jews | gentile cooking | bishul nokhrim | he:בישול עכו"ם | he:בישול גויים | es:cocción de no judíos | pt:cozimento de não judeus | fr:cuisson des non-juifs
 stam yeinam | non-jewish wine | he:סתם יינם | es:vino de no judíos | pt:vinho de não judeus | fr:vin des non-juifs
 gid hanashe | sciatic nerve | he:גיד הנשה | es:nervio ciático | pt:nervo ciático | fr:nerf sciatique
 helev | forbidden fat | he:חלב | es:grasa prohibida | pt:gordura proibida | fr:graisse interdite
 blood | he:דם | es:sangre | pt:sangue | fr:sang
-insects | bugs | checking produce | he:תולעים | he:חרקים | es:insectos | pt:insetos | fr:insectes
+insects | bugs | checking produce | he:תולעים | he:חרקים | es:insectos | pt:insetos | fr:insectes | sheratzim | creeping creatures
 electricity | electric | he:חשמל | es:electricidad | pt:eletricidade | fr:électricité
 four species | arba'at ha-minim | arba minim | he:ארבעת המינים | es:cuatro especies | pt:quatro espécies | fr:quatre espèces
+shidduch | matchmaking | dating | shiduch | shidduchim | he:שידוך | es:shiduj | pt:shiduch | fr:chidoukh
+sheimot | genizah | sheimos | shemos | sacred names | he:גניזה | he:שמות | es:guenizá | pt:guenizá | fr:guenizah
+shehecheyanu | shehechiyanu | sheheheyanu | he:שהחיינו | es:shehejeianu | pt:shehecheyanu | fr:chéhé'héyanou
+after-blessing | after blessing | bracha achrona | berakha aharona | he:ברכה אחרונה | es:bendición final | pt:bênção final | fr:bénédiction finale
+vestot | vestos | onot | he:וסתות | es:vestot | pt:vestot | fr:vestot
+ona | onah | marital relations | he:עונה | es:oná | pt:oná | fr:ona
+hagomel | gomel | birkat hagomel | he:הגומל | es:hagomel | pt:hagomel | fr:haguomel
+kalla | bride | kallah | he:כלה | es:novia | pt:noiva | fr:mariée
+peru urevu | pru urvu | procreation | be fruitful and multiply | he:פרו ורבו | es:procreación | pt:procriação | fr:procréation
+pat akum | pas akum | gentile bread | pat nokhrim | pas palter | he:פת עכו"ם | he:פת נכרים
+chalav yisrael | cholov yisroel | halav yisrael | chalav akum | halav akum | he:חלב ישראל | he:חלב עכו"ם
+hechsher | kosher certification | kosher supervision | hashgacha | hashgaha | mashgiach | he:הכשר | he:השגחה

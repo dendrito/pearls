@@ -2025,7 +2025,7 @@ function trackRow(t, o = {}) {
   return `<div class="trk ${o.top ? "top" : ""} ${playing ? "playing" : ""} ${playing && audio.paused ? "paused" : ""}" data-id="${t.id}">
     <button class="trk-play" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${art(t)}</button>
     <button class="txt" data-act="${o.openChapter === false ? "play" : "chapter"}" data-id="${t.id}" style="text-align:left">
-      ${o.top ? `<div class="eyebrow">Top result</div>` : ""}<div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${esc(R(t.title))}${dlBadge(t)}</div>
+      ${o.top ? `<div class="eyebrow">Top result</div>` : ""}<div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<span lang="${xlOf(t)}">${xlText(XL.ch[t.id][xlOf(t)].t)}</span>` : esc(R(t.title))}${dlBadge(t)}</div>
       <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindOf(t))} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindOf(t))} ` : ""}${o.inBook ? "Chapter" : "ch."} ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
       ${pct ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </button>
@@ -5415,6 +5415,8 @@ function vSearch(q = "") {
       r = x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'-]/g, "")
         .replace(/[ck]h/g, "h").replace(/([a-z])\1/g, "$1").replace(/ah\b/g, "a");
       if (SEARCH_FOLD.size > 30000) SEARCH_FOLD.clear(); SEARCH_FOLD.set(x, r); return r; };
+    // a title's hyphenated words also count as two (The After-Blessing: "after blessing"; Ha-motzi: "ha motzi" and "hamotzi")
+    const tfold = x => { x = String(x); return /\p{L}-\p{L}/u.test(x) ? fold(x) + " " + fold(x.replace(/(\p{L})-(?=\p{L})/gu, "$1 ")) : fold(x); };
     const q = $("#q").value.trim(), s = fold(q), act = view.querySelector("#topics .chip.on");
     // nothing typed: only the box, the topics and your recent searches; the translation filter shows once there are results to filter
     view.querySelector(".kindchips").hidden = !(s || act); $("#topics").hidden = !!s;
@@ -5448,6 +5450,7 @@ function vSearch(q = "") {
     });
     // ---- the text of every chapter (www/search.js): each word, its spellings in every tradition, its translations, a typo
     // fixed. Titles still come first: a word found only in the text ranks below any title or section-title match.
+    const HEADS = new Map(), heads = t => HEADS.get(t) || HEADS.set(t, tfold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")}`)).get(t);
     const FZ = window.PEARLS_SEARCH, rl = state.prefs.read, exact = view._exact || (view._exact = new Set());
     const flangs = ["en", ...(["es", "pt", "fr"].includes(rl) ? [rl] : []), ...(/[\u05d0-\u05ea]/.test(q) || rl === "he" || rl === "both" ? ["he"] : [])];
     let loading = false;
@@ -5472,7 +5475,11 @@ function vSearch(q = "") {
         const lastW = fold((q.match(/[^\s"]+$/) || [""])[0].replace(/^-/, "")), open = !/\s$/.test($("#q").value);
         // the word still being typed is not checked for typos yet (that scan is the slow part on a phone); only if no book word begins with it
         // (the dictionary's other names are never "corrected": a spelling the books don't use, like bentch, just finds nothing)
-        const look = ws.map(w => [w, FZ.lookup(orig(w), flangs, (open && w === lastW) || !ownW.has(w) ? { noTypo: true } : null)]);
+        // a word of a phrase the dictionary knows (negel vasser, kibud av vaem) is searched through that phrase, and a word
+        // that stands in a chapter or section title (grooming) is searched as typed: neither is "corrected" to another word
+        const inPhrase = new Set(plan.filter(p => !p.syn && !p.quoted.length && p.words.length > 1 && FZ.same(p.raw, flangs).length).flatMap(p => p.words));
+        const inTitle = w => !/[\u05d0-\u05ea]/.test(w) && TRACKS.some(t => wre(w, false).test(heads(t)));
+        const look = ws.map(w => [w, FZ.lookup(orig(w), flangs, (open && w === lastW) || !ownW.has(w) || inPhrase.has(w) || inTitle(w) ? { noTypo: true } : null)]);
         const chOf = terms => { const m = FZ.chapters(terms), top = Math.max(0, ...[...m.values()].map(o => o.s)) || 1;
           return new Map([...m].map(([id, o]) => [id, { n: o.s / top, sec: o.sec, as: o.t }])); };
         const surf = t => { const ix = FZ.IDX[t.l], x = ix.shown.get(t.i) || ix.words[t.i]; return x; };
@@ -5481,17 +5488,23 @@ function vSearch(q = "") {
         // until no book word begins with it.
         const typing = (w, r) => open && w === lastW && w.length > 1 && (r.fix || !r.terms.some(t => t.how === "word" && t.wt === 1));
         for (let [w, r] of look) {
-          let terms = r.terms, pre;
+          let terms = r.terms, pre, noted = false;
           // and the likeliest word it begins counts with its spellings and translations, as if typed whole (shabbo: Shabbos, so Shabbat too)
           if (open && w === lastW && ownW.has(w) && !r.found && !(FZ.prefix(orig(w), flangs).length)) { r = FZ.lookup(orig(w), flangs); terms = r.terms; }
           if (typing(w, r) && (pre = FZ.prefix(orig(w), flangs)).length) terms = [...pre, ...FZ.lookup(surf(pre[0]), flangs).terms.filter(t => !t.fix).map(t => ({ ...t, wt: t.wt * .9 }))];
           else if (exact.has(w)) terms = terms.filter(t => t.how === "word");
           else if (!ownW.has(w)) {}
+          else if (inPhrase.has(w) || inTitle(w)) terms = terms.filter(t => t.how === "word" || t.how === "translation" || (t.how === "spelling" && FZ.near(w, FZ.IDX[t.l].words[t.i]) <= .25));
           else if (r.fix) notes.push({ w, show: r.fix });
           else if (terms.length && !terms.some(t => t.how === "word")) {
             // not in the books as typed (milc, esrog, Pinhos): say which word was searched, as a search engine does
-            const b = terms.filter(t => t.l !== "he").sort((a, b) => b.wt - a.wt || (b.l === "en") - (a.l === "en"))[0];
-            if (b) notes.push({ w, show: surf(b) });
+            // (the nearest spelling, Shavu'ot for shavuout, not a translation of something it sounds like)
+            // the likeliest word (weight, nearest in sound), and the books' own English spelling where two are as likely (caxerut: Kashrut)
+            const nr = t => FZ.near(w, FZ.IDX[t.l].words[t.i]), sc = t => t.wt - .1 * nr(t) + (t.l === "en" ? .1 : 0);
+            const b = terms.filter(t => t.l !== "he").sort((a, b) => sc(b) - sc(a))[0];
+            if (b) { notes.push({ w, show: surf(b) });
+              // search the spelling the note names, not a weaker sound-alike beside it (shavuout: Shavu'ot, not Shvut)
+              if (b.how !== "translation") { const sb = surf(b); terms = terms.filter(t => t.how === "translation" || t.wt >= b.wt - .03 || FZ.near(sb, surf(t)) <= .25); noted = true; } }
           }
           else if (r.ambig) {
             // two readings (Portuguese sucos, juices, or Sukkot): the reader's other words decide, else the one the books use more
@@ -5502,7 +5515,7 @@ function vSearch(q = "") {
             const xE = ctx(cE), xA = ctx(cA), useA = xE + xA ? xA / cA.size > xE / cE.size : cA.size > cE.size;
             if (useA || (view._alt && view._alt.has(w))) { terms = A; notes.push({ w, show: surf(A[0]) }); } else { terms = E; means.push({ w, show: surf(A[0]) }); }
           }
-          const alt = [...new Set(terms.filter(t => t.wt >= .85 && t.l !== "he").map(t => fold(surf(t))))].filter(x => x && x !== w).slice(0, 16)
+          const alt = [...new Set(terms.filter(t => (t.wt >= .85 || noted) && t.l !== "he").map(t => fold(surf(t))))].filter(x => x && x !== w).slice(0, 16)
             .map(x => wordRe(x));
           CT.set(w, { ids: chOf(terms), alt });
         }
@@ -5517,7 +5530,6 @@ function vSearch(q = "") {
     const listOf = t => fold(SEARCH_WORDS[t.id] || "");
     // every word somewhere in the chapter's own titles (its title and section titles, in every reading language) beats
     // the text alone: titles first, then section titles, then the text (Curió, 16 Dec)
-    const HEADS = new Map(), heads = t => HEADS.get(t) || HEADS.set(t, fold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")}`)).get(t);
     const scoreFor = (t, p, hay, title, he, titleX, volT) => {
       // a word is in a title or section title as typed or as any of its spellings and translations (Passover finds Pesach)
       const has = (x, w) => wre(w, p.he).test(x) || (CT.has(w) && CT.get(w).alt.some(r => r.test(x)));
@@ -5527,11 +5539,11 @@ function vSearch(q = "") {
       // a section is scored like a title: the whole phrase, or every word, in one section title lifts its chapter, and the row names it
       // (how much of the title the words fill is measured on the English title alone, not its translations beside it)
       const fit = (x, base, en = x) => { const ph = !p.he && has(x, p.s), all = p.words.every(w => has(x, w));
-        return ph ? base + 1 : all ? base - .5 + Math.min(1, p.words.join("").length / Math.max(en.length, 1)) * 1.2 : 0; };
+        return ph ? base + 1 : all ? base - .5 + Math.min(1, p.words.join("").length / Math.max(en.length, 1)) * 2 : 0; };
       // a Hebrew word is matched in the English titles only by its letters (ספירת as s-f-r-t), which is loose, so in a Hebrew
       // search the titles count less and the Hebrew text more (ספירת העומר finds Counting the Omer, not Borer)
       let best = 0, bi = -1;
-      t.sectionTitles.forEach((x, i) => { const f = fit(fold(x + " " + R(x) + " " + xlSecs(t, i)), p.he ? 2.5 : 4, fold(x)); if (f > best) { best = f; bi = i; } });
+      t.sectionTitles.forEach((x, i) => { const f = fit(tfold(x + " " + R(x) + " " + xlSecs(t, i)), p.he ? 2.5 : 4, fold(x)); if (f > best) { best = f; bi = i; } });
       // the phrase or every word in the chapter title first, then the phrase or every word in one section title,
       // then some words in the title, then words anywhere in the chapter
       // a Hebrew word read whole, as a whole word (שופר as shofar), outranks the same word read without a prefix letter (ש + ופר, "Preface")
@@ -5559,11 +5571,11 @@ function vSearch(q = "") {
     const extra = new Map();   // chapters found only through search-words.js, and the words that found them
     const find = () => TRACKS.map(t => {
         const he = `${t.titleHe || ""} ${t.vol.heb || ""}`;
-        const own = fold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
+        const own = tfold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
         const hay = own + " " + fold(SEARCH_WORDS[t.id] || "");
         if (neg.some(w => wre(w, /[\u05d0-\u05ea]/.test(w)).test(/[\u05d0-\u05ea]/.test(w) ? hay + " " + he : hay))) return { t, sc: 0 };
         if (!plan.length) return { t, sc: 1, got: 1 };
-        const title = fold(t.title + " " + R(t.title) + " " + xlTitle(t, rl)), titleX = fold(xlTitles(t)), volT = fold(`${t.vol.title} ${R(t.vol.title)} ${t.vol.short || ""}`);
+        const title = tfold(t.title + " " + R(t.title) + " " + xlTitle(t, rl)), titleX = tfold(xlTitles(t)), volT = fold(`${t.vol.title} ${R(t.vol.title)} ${t.vol.short || ""}`);
         let sc = 0, bi = -1, got = 0, best = null;
         let as = null, fs = false;
         for (const p of plan) { const [x0, i, g, a, f] = scoreFor(t, p, hay, title, he, titleX, volT), x = p.syn && x0 > 0 ? x0 - p.syn : x0; if (x > sc) {   // another name for the word counts a little less than the word itself (lulav: Taking the Lulav before The Four Species)
@@ -5586,14 +5598,16 @@ function vSearch(q = "") {
     // found in the text, not a title: say so, and in which spelling or language when it is not the one typed (Sabbath, as Shabbat)
     const asOf = t => { const m = textAs.get(t); if (!m) return ""; const ix = FZ.IDX[m.l], f = ix.shown.get(m.i) || ix.words[m.i], typedW = (q.match(/[^\s"]+/g) || []).map(x => FZ.fold(x));
       return ` · in the text${typedW.includes(FZ.fold(f)) ? "" : `, as “${FZ.isTerm(f) ? f[0].toUpperCase() + f.slice(1) : f}”`}`; };
-    const whyOf = t => why.has(t) && (fullSec.has(t) || !extra.has(t)) ? `§${why.get(t) + 1} ${xlOf(t) ? (XL.ch[t.id][xlOf(t)].s[why.get(t)] || "").replace(/<\/?i>/g, "") : R(t.sectionTitles[why.get(t)])}${asOf(t)}` : extra.has(t) ? `Matched ${extra.get(t).map(w => `“${typed(w)}”`).join(", ")}, ${extra.get(t).length > 1 ? "words" : "a word"} we list for this chapter` : "";
+    const whyOf = t => why.has(t) && (fullSec.has(t) || !extra.has(t)) ? `§${why.get(t) + 1} ${(xlOf(t) ? (XL.ch[t.id][xlOf(t)].s[why.get(t)] || "").replace(/<\/?i>/g, "") : R(t.sectionTitles[why.get(t)])).replace(/^\s*\d+\s*(?:\.|–|-)\s+/, "")}${asOf(t)}` : extra.has(t) ? `Matched ${extra.get(t).map(w => `“${typed(w)}”`).join(", ")}, ${extra.get(t).length > 1 ? "words" : "a word"} we list for this chapter` : "";
     // like a search engine: the corrected word is searched, and what was typed is one tap away
     const fixLine = notes.length && res.length ? `<p class="note searchfix">Showing results for ${notes.map(n => `<b>${esc(/^\p{Lu}/u.test(typed(n.w)) || FZ.isTerm(n.show) ? n.show[0].toUpperCase() + n.show.slice(1) : n.show)}</b>`).join(", ")} · Search for ${notes.map(n => `<button class="linkbtn" data-exact="${esc(n.w)}">“${esc(typed(n.w))}”</button>`).join(", ")} instead</p>` : "";
     const meanLine = means.length && !notes.length ? `<p class="note searchfix">Did you mean ${means.map(n => `<button class="linkbtn" data-alt="${esc(n.w)}">${esc(n.show[0].toUpperCase() + n.show.slice(1))}</button>`).join(", ")}?</p>` : "";
     const loadLine = loading ? `<p class="note searchload">Also searching the text of every chapter…</p>` : "";
     // like a music app: a few ways to finish what is being typed, the books whose name matches, and the best chapter as a top result
     const sw = s.split(/\s+/).filter(Boolean), suggs = [];
-    if (s.length > 1 && !act && document.activeElement === $("#q")) {
+    // (only while a word is unfinished: once the last word is a whole word of the books, kiddush, the results show uncovered)
+    const lastWhole = FZ && FZ.ready && (w => w && flangs.some(l => FZ.IDX[l] && FZ.IDX[l].at.has(/[\u05d0-\u05ea]/.test(w) ? w.replace(/[\u0591-\u05c7"'׳״]/g, "") : FZ.fold(w))))((q.match(/[^\s"]+$/) || [""])[0]);
+    if (s.length > 1 && !act && !lastWhole && document.activeElement === $("#q")) {
       const seen = new Set([s]);
       for (const c of [...searchLog(), ...SUGG()]) { const f = fold(c); if (seen.has(f) || !(f.startsWith(s) || f.includes(" " + s))) continue; seen.add(f); suggs.push(c); if (suggs.length === 4) break; }
     }
@@ -5602,7 +5616,10 @@ function vSearch(q = "") {
     const sgEl = $("#suggs"); sgEl.hidden = !suggs.length;
     sgEl.innerHTML = suggs.length ? `${KEYS_HINT}${suggs.map(c => `<button class="sugg" role="option" data-sg="${esc(c)}">${I.search}<span>${bold(c)}</span></button>`).join("")}` : "";
     const suggHTML = "";
-    const books = sw.length && !act ? VOLS.filter(v => { const f = fold(R(v.title)) + " " + fold(v.short || ""); return sw.every(w => f.split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w))); }) : [];
+    // a book whose name has every word, or one of their spellings and other names (passover, shabbos: Laws of Pesah, Laws of Shabbat)
+    const bookHas = (f, w) => wre(w, false).test(f) || (CT.has(w) && CT.get(w).alt.some(r => r.test(f)));
+    const books = sw.length && !act ? VOLS.filter(v => { const f = tfold(R(v.title)) + " " + tfold(v.short || "");
+      return sw.every(w => f.split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w))) || plan.some(p => !p.he && p.words.length && p.words.every(w => bookHas(f, w))); }) : [];
     const booksHTML = books.length ? `<div class="sbooks">${books.map(v => `<button class="brow" data-act="vol" data-id="${v.book}">${cover(v)}<span><b>${esc(R(v.title))}</b><span class="m">Book · ${volTracks(v).length} chapters</span></span></button>`).join("")}</div>` : "";
     const shown = res.slice(0, s.length > 1 || act ? 40 : 400), top = s.length > 1 && !most && shown.length > 1;
     $("#results").innerHTML = suggHTML + fixLine + meanLine + loadLine + (most ? `<p class="note searchmost">No chapter has all your words. These have some of them, most words first.</p>` : "") + booksHTML

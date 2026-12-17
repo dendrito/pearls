@@ -108,7 +108,7 @@ window.PEARLS_SEARCH_WORDS = {
   "12-02": "yom tov obligations simcha joy honour festival",
   "12-04": "yom tov cooking food melakha ochel nefesh",
   "12-05": "yom tov fire electricity flame transferring",
-  "12-06": "yom tov carrying muktzeh",
+  "12-06": "carrying muktzeh",
   "12-08": "eruv tavshilin cooking friday yom tov shabbat",
   "12-09": "yom tov sheni second day diaspora israel visitor",
   "12-10": "chol hamoed intermediate days mitzvot",
