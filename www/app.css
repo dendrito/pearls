@@ -723,6 +723,9 @@ body.has-mini .langfab{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10p
 .sgtab[aria-selected="true"]{color:var(--pearl);border-bottom-color:var(--gold)}
 .sgtab:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .sgroup{margin:0 0 10px}
+/* Settings keeps one height whichever tab is open, so the tab row never moves under the finger */
+.dialog:has(.sgtabs){height:85vh}
+.sgfoot{margin-top:auto}
 .sgroup[hidden]{display:none}
 .sgroup:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .sgbody{padding:0 0 6px;display:flex;flex-direction:column;gap:12px}
