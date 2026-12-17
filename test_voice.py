@@ -213,9 +213,9 @@ with sync_playwright() as p:
             if gpu:
                 pg.evaluate("document.querySelector('[data-qch=\"piper\"]').click()"); pg.wait_for_timeout(300)
                 qs = pg.evaluate("(document.querySelector('[data-qvoice] .qspeakers') || {}).textContent || ''")
-                check("the quick Voice dialog names each engine's speaker, and Change opens that engine's speakers", "Speaker: George (default)" in qt and "Mike" in qs and "Cori" in qs and "Kristin" not in qs, (qt[:300], qs[:200]))
+                check("the quick Voice dialog names each engine's speaker, and Change opens that engine's speakers", "Speaker: Reuben (default)" in qt and "Joshua" in qs and "Leah" in qs and "Kristin" not in qs, (qt[:300], qs[:200]))
                 sc = pg.evaluate("(() => { const q = document.querySelector('[data-qvoice] .qspeakers'); return q ? q.scrollHeight - q.clientHeight : -1; })()")
-                check("every speaker shows in the speaker list itself, Cori last too, with no inner box to scroll", "Cori" in qs and 0 <= sc <= 1, (sc, qs[-120:]))
+                check("every speaker shows in the speaker list itself, Leah last too, with no inner box to scroll", "Leah" in qs and 0 <= sc <= 1, (sc, qs[-120:]))
             else: check("without a graphics chip the quick Voice dialog says Light reads without pauses here", "Light reads without pauses" in qt and "Compact" not in qt, qt[:400])
             pg.evaluate("(() => { const q = document.querySelector('[data-qall]'); if (q) q.click(); })()"); pg.wait_for_timeout(400)
             et = pg.evaluate("(document.querySelector('[data-engines]') || {}).textContent || ''")
@@ -253,7 +253,7 @@ with sync_playwright() as p:
             fl = E("[PEARLS.engineChoice(), document.querySelector('.mini .aipill') && document.querySelector('.mini .aipill').textContent, PEARLS.audio.paused, (document.querySelector('.mini .aipill') || {}).className || '', (document.querySelector('.mini .vtline') || {}).innerText || '']")
             check("Natural on the device but failing: the device voice reads, the pill is marked and the caption offers to try Natural again", fl[0] == "natural" and "vtcue" in fl[3] and "didn't start" in fl[4], fl)
             ow = [E("PEARLS.onbVoiceWords(true)"), E("PEARLS.onbVoiceWords(false)")]
-            check("the first-run offer names the voice, says it is AI, downloaded once, on this device, and Natural's graphics chip", "George" in ow[0] and "Kokoro" in ow[0] and "AI voice" in ow[0] and "graphics chip" in ow[0] and "Mike" in ow[1] and "Piper" in ow[1] and "download it once" in ow[1] and "made on this" not in ow[0] + ow[1], ow)
+            check("the first-run offer names the voice, says it is AI, downloaded once, on this device, and Natural's graphics chip", "Reuben" in ow[0] and "Kokoro" in ow[0] and "AI voice" in ow[0] and "graphics chip" in ow[0] and "Joshua" in ow[1] and "Piper" in ow[1] and "download it once" in ow[1] and "made on this" not in ow[0] + ow[1], ow)
         else:
             check("under reduced motion the pill is marked but nothing moves", cue and "vtcue" in cue[0] and "pulse" not in cue[0] and cue[1] == "none", cue)
         cv.close()
