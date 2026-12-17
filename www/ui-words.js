@@ -49,7 +49,7 @@ window.PEARLS_UI_WORDS = [
   ["Drag to move the player", "Arrastra para mover el reproductor", "Arraste para mover o player", "Faites glisser pour déplacer le lecteur", "גררו כדי להזיז את הנגן"],
   ["Open player", "Abrir el reproductor", "Abrir o player", "Ouvrir le lecteur", "פתיחת הנגן"],
   ["Favorite", "Favorito", "Favorito", "Favori", "מועדף"],
-  ["More: Review, Study later, Play next", "Más: Repasar, Estudiar después, Reproducir a continuación", "Mais: Revisar, Estudar depois, Tocar em seguida", "Plus : Réviser, Étudier plus tard, Écouter ensuite", "עוד: חזרה, ללמוד אחר כך, לנגן הבא"],
+  ["More: Review, Study later, Play next", "Más: Repasar, Estudiar después, Reproducir a continuación", "Mais: Revisar, Estudar depois, Tocar em seguida", "Plus : Réviser, Étudier plus tard, Écouter ensuite", "עוד: חזרה, ללמוד אחר כך, לנגן בהמשך"],
   ["Language: reading and listening", "Idioma: lectura y audio", "Idioma: leitura e áudio", "Langue : lecture et écoute", "שפה: קריאה והאזנה"],
   ["More controls", "Más controles", "Mais controles", "Plus de commandes", "פקדים נוספים"],
   ["Close player", "Cerrar el reproductor", "Fechar o player", "Fermer le lecteur", "סגירת הנגן"],
@@ -106,7 +106,7 @@ window.PEARLS_UI_WORDS = [
     "Consejo: pon palabras entre comillas para encontrarlas juntas («pescado con leche»), O para encontrar una u otra, y un menos para dejar una fuera (pescado -espinas).",
     "Dica: ponha palavras entre aspas para encontrá-las juntas (“peixe com leite”), OU para encontrar uma ou outra, e um menos para deixar uma de fora (peixe -espinhas).",
     "Astuce : mettez des mots entre guillemets pour les trouver ensemble (« poisson au lait »), OU pour trouver l’un ou l’autre, et un moins pour en exclure un (poisson -arêtes).",
-    "טיפ: מרכאות מוצאות מילים יחד (\"דג בחלב\"), או מוצא אחת מהן, ומינוס משמיט מילה (דג -עצמות)."],
+    "טיפ: \"או\" בין שתי מילים מוצא אחת מהן (קידוש או הבדלה), ומינוס משמיט מילה (קידוש -יין)."],
   ["Recently opened", "Abiertos hace poco", "Abertos recentemente", "Ouverts récemment", "נפתחו לאחרונה"],
   ["All history", "Todo el historial", "Todo o histórico", "Tout l’historique", "כל ההיסטוריה"],
   ["Kiddush, shofar, rain, muktze…", "Kidush, shofar, lluvia, muktzé…", "Kidush, shofar, chuva, muktsé…", "Kiddouch, chofar, pluie, mouktsé…", "קידוש, שופר, גשם, מוקצה…"],
@@ -738,8 +738,8 @@ window.PEARLS_UI_PATS.push(
 /* Listening extras, the compact chapter menu, search, the citations page, credits and updates (17 Dec 2026) */
 window.PEARLS_UI_WORDS.push(
   ["Still listening?","¿Sigues escuchando?","Ainda está ouvindo?","Vous écoutez toujours ?","עדיין מקשיבים?"],
-  ["Tap anywhere for 10 more minutes.","Toca en cualquier lugar para 10 minutos más.","Toque em qualquer lugar para mais 10 minutos.","Touchez n’importe où pour 10 minutes de plus.","נגיעה בכל מקום לעוד 10 דקות."],
-  ["Tap anywhere for 10 more minutes, or shake your {this}.","Toca en cualquier lugar para 10 minutos más, o agita {this}.","Toque em qualquer lugar para mais 10 minutos, ou sacuda {this}.","Touchez n’importe où pour 10 minutes de plus, ou secouez {this}.","נגיעה בכל מקום לעוד 10 דקות, או ניעור של {this}."],
+  ["Tap anywhere for 10 more minutes.","Toca en cualquier lugar para seguir 10 minutos más.","Toque em qualquer lugar para mais 10 minutos.","Touchez n’importe où pour 10 minutes de plus.","נגיעה בכל מקום לעוד 10 דקות."],
+  ["Tap anywhere for 10 more minutes, or shake your {this}.","Toca en cualquier lugar para seguir 10 minutos más, o agita {this}.","Toque em qualquer lugar para mais 10 minutos, ou sacuda {this}.","Touchez n’importe où pour 10 minutes de plus, ou secouez {this}.","נגיעה בכל מקום לעוד 10 דקות, או ניעור של {this}."],
   ["Stop now","Parar ahora","Parar agora","Arrêter maintenant","לעצור עכשיו"],
   ["End of this section","Al final de esta sección","No fim desta seção","À la fin de cette section","בסוף המדור הזה"],
   ["After 2 sections","Después de 2 secciones","Depois de 2 seções","Après 2 sections","אחרי 2 מדורים"],
@@ -776,7 +776,7 @@ window.PEARLS_UI_WORDS.push(
   ["After a pause, Play starts 3 seconds back, or 10 seconds back after a minute or more, so you pick up the thread.","Después de una pausa, Reproducir empieza 3 segundos atrás, o 10 segundos atrás después de un minuto o más, para que retomes el hilo.","Depois de uma pausa, Tocar começa 3 segundos antes, ou 10 segundos antes depois de um minuto ou mais, para você retomar o fio.","Après une pause, Lire reprend 3 secondes plus tôt, ou 10 secondes plus tôt après une minute ou plus, pour que vous repreniez le fil.","אחרי השהיה, ניגון מתחיל 3 שניות אחורה, או 10 שניות אחורה אחרי דקה או יותר, כדי שתמצאו את החוט."],
   ["Between sections","Entre secciones","Entre seções","Entre les sections","בין מדורים"],
   ["So you can tell, with your eyes closed, that a new section has begun.","Para que sepas, con los ojos cerrados, que empezó una sección nueva.","Para você saber, de olhos fechados, que uma nova seção começou.","Pour savoir, les yeux fermés, qu’une nouvelle section a commencé.","כדי לדעת, בעיניים עצומות, שמדור חדש התחיל."],
-  ["Even volume","Volumen parejo","Volume uniforme","Volume égal","עוצמה אחידה"],
+  ["Even volume","Volumen uniforme","Volume uniforme","Volume égal","עוצמה אחידה"],
   ["Brings loud recordings down to the level of quieter ones. Works on Har Bracha's recordings; the recording itself is not changed.","Baja las grabaciones fuertes al nivel de las más suaves. Funciona con las grabaciones de Har Bracha; la grabación misma no cambia.","Abaixa as gravações altas ao nível das mais baixas. Funciona nas gravações da Har Bracha; a gravação em si não muda.","Ramène les enregistrements forts au niveau des plus doux. Fonctionne avec les enregistrements de Har Bracha ; l’enregistrement lui-même n’est pas modifié.","מנמיך הקלטות חזקות לגובה של השקטות יותר. פועל על ההקלטות של הר ברכה; ההקלטה עצמה לא משתנה."],
   ["Shorter pauses","Pausas más cortas","Pausas mais curtas","Pauses plus courtes","הפסקות קצרות יותר"],
   ["Passes through long silences in the recordings more quickly. The words themselves play at your chosen speed.","Pasa más rápido por los silencios largos de las grabaciones. Las palabras suenan a la velocidad que elegiste.","Passa mais rápido pelos silêncios longos das gravações. As palavras tocam na velocidade que você escolheu.","Passe plus vite sur les longs silences des enregistrements. Les mots eux-mêmes sont lus à la vitesse choisie.","עובר מהר יותר על שתיקות ארוכות בהקלטות. המילים עצמן מושמעות במהירות שבחרתם."],
@@ -784,8 +784,8 @@ window.PEARLS_UI_WORDS.push(
   ["From the time you choose until 5 in the morning, the first Play starts the sleep timer by itself.","Desde la hora que elijas hasta las 5 de la mañana, el primer Reproducir pone en marcha el temporizador solo.","Do horário que você escolher até as 5 da manhã, o primeiro Tocar liga o timer para dormir sozinho.","De l’heure que vous choisissez jusqu’à 5 heures du matin, le premier Lire démarre la minuterie de lui-même.","מהשעה שתבחרו ועד 5 בבוקר, הניגון הראשון מפעיל את טיימר השינה מעצמו."],
   ["Before the chapters","Antes de los capítulos","Antes dos capítulos","Avant les chapitres","לפני הפרקים"],
   ["Go there","Ir allí","Ir para lá","Y aller","לעבור לשם"],
-  ["Play next","Reproducir a continuación","Tocar em seguida","Écouter ensuite","לנגן הבא"],
-  ["Plays next","Suena a continuación","Toca em seguida","Passe ensuite","יתנגן הבא"],
+  ["Play next","Reproducir a continuación","Tocar em seguida","Écouter ensuite","לנגן בהמשך"],
+  ["Plays next","Suena a continuación","Toca em seguida","Passe ensuite","יתנגן בהמשך"],
   ["Added to the end of the queue","Añadido al final de la cola","Adicionado ao fim da fila","Ajouté à la fin de la file","נוסף לסוף התור"],
   ["Mix started","Mezcla iniciada","Mix iniciado","Mix lancé","המיקס התחיל"],
   ["Remove from liked","Quitar de Me gusta","Remover das curtidas","Retirer des J’aime","הסרה מאהבתי"],
@@ -846,7 +846,7 @@ window.PEARLS_UI_WORDS.push(
   [/^Sleep timer: (\d+:\d\d(?::\d\d)?)$/, "Temporizador: $1", "Timer para dormir: $1", "Minuterie : $1", "טיימר שינה: $1"],
   [/^Stops after this section and (\d+) more$/, "Se detiene al final de esta sección y $1 más", "Para no fim desta seção e de mais $1", "S’arrête après cette section et $1 de plus", "ייעצר אחרי המדור הזה ועוד $1"],
   [/^Bedtime: (.+)\. Tap the moon to change it\.$/,
-    m => "Hora de dormir: " + low(PEARLS_UI.t(cap(m[1]))) + ". Toca la luna para cambiarlo.",
+    m => "Hora de dormir: " + low(PEARLS_UI.t(cap(m[1]))) + ". Toca la luna para cambiarla.",
     m => "Hora de dormir: " + low(PEARLS_UI.t(cap(m[1]))) + ". Toque na lua para mudar.",
     m => "Heure du coucher : " + low(PEARLS_UI.t(cap(m[1]))) + ". Touchez la lune pour changer.",
     m => "שעת שינה: " + PEARLS_UI.t(cap(m[1])) + ". נגיעה בירח כדי לשנות."],
@@ -927,7 +927,7 @@ window.PEARLS_UI_WORDS.push(
     "Busca en los títulos, las secciones y el texto completo de $1 capítulos. Pon palabras entre comillas para encontrarlas juntas (“pescado con leche”), OR para encontrar una u otra, y un signo menos para dejar una fuera (pescado -espinas).",
     "Busca nos títulos, nas seções e no texto completo de $1 capítulos. Ponha palavras entre aspas para encontrá-las juntas (“peixe com leite”), OR para encontrar uma ou outra, e um sinal de menos para deixar uma de fora (peixe -espinhas).",
     "Recherche dans les titres, les sections et le texte complet de $1 chapitres. Mettez des mots entre guillemets pour les trouver ensemble (« poisson avec du lait »), OR pour trouver l’un ou l’autre, et un signe moins pour en exclure un (poisson -arêtes).",
-    "מחפש בכותרות, במדורים ובטקסט המלא של $1 פרקים. מילים במירכאות נמצאות יחד (“fish with milk”), OR מוצא אחת מהמילים, ומינוס משאיר מילה בחוץ (fish -bones)."],
+    "מחפש בכותרות, במדורים ובטקסט המלא של $1 פרקים. \"או\" בין שתי מילים מוצא אחת מהן (קידוש או הבדלה), ומינוס משאיר מילה בחוץ (קידוש -יין)."],
   [/^This citation does not say which part of the Shulchan Arukh it means, and siman (\d+) is not on this chapter’s subject, so it is not linked\.$/,
     "Esta cita no dice a qué parte del Shulján Aruj se refiere, y el siman $1 no trata del tema de este capítulo, así que no tiene enlace.",
     "Esta citação não diz a que parte do Shulchan Aruch se refere, e o siman $1 não trata do assunto deste capítulo, então não tem link.",
@@ -940,3 +940,10 @@ window.PEARLS_UI_WORDS.push(
   [/^1 citation · (\d+) chapters$/, "1 cita · $1 capítulos", "1 citação · $1 capítulos", "1 citation · $1 chapitres", "מראה מקום אחד · $1 פרקים"]
 ); }
 window.PEARLS_UI_WORDS.push(["Starts at", "Empieza a las", "Começa às", "Commence à", "מתחיל ב־"]);
+/* Search results: a word found in the chapter's text rather than a title ("§4 … · in the text, as “Shabbat”") */
+window.PEARLS_UI_PATS.push(
+  [/^(§\d+ [\s\S]*?) · in the text(?:, as (“.+”))?$/,
+    m => m[1] + " · en el texto" + (m[2] ? ", como " + m[2] : ""),
+    m => m[1] + " · no texto" + (m[2] ? ", como " + m[2] : ""),
+    m => m[1] + " · dans le texte" + (m[2] ? ", sous la forme " + m[2].replace(/^“(.+)”$/, "« $1 »") : ""),
+    m => m[1] + " · בטקסט" + (m[2] ? ": " + m[2] : "")]);
