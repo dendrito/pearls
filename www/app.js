@@ -1744,6 +1744,8 @@ const DEVICE = SHELL_WORD;
 const A_DEVICE = (/^[aeiou]/i.test(DEVICE) ? "an " : "a ") + DEVICE;   // "an iPad", "a Mac"
 const DESKTOP = window.PEARLS_SHELL === "windows";   // a computer: no mobile data, so no "Wi-Fi only"
 const NATIVE = window.PearlsNative || null;
+// a phone or tablet (the web on a computer has no mobile data, so "Wi-Fi only" means nothing there; an iPad says it is a Mac)
+const PHONEISH = /Android|iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 /* The privacy policy (www/privacy.html). On the website it is the page beside the app; the apps hand the hosted copy to
    the browser, so the reader never leaves the app's own page in its web view. */
 const PRIVACY_URL = /(^|\.)(pearls\.pages\.dev|pearlsph\.com)$/.test(location.hostname) ? "privacy.html" : "https://pearlsph.com/privacy.html";
@@ -2784,7 +2786,7 @@ function paintNowSec() {
 }
 function betaCard() {   // Pearls is a beta until it has its own address; the page of changes is #updates
   const u = (window.PEARLS_UPDATES || [])[0];
-  return `<a class="betacard" href="#updates"><b>Pearls is in beta.</b> It is free and open to everyone, and it changes often as translations and audio are reviewed and added.${u ? ` <u>What's new (${esc(u.date)})</u>` : " <u>What's new</u>"}</a>`;
+  return `<a class="betacard" href="#updates"><b>Pearls is in beta.</b> It is free, and it changes often as translations and audio are reviewed and added.${u ? ` <u>What's new (${esc(u.date)})</u>` : " <u>What's new</u>"}</a>`;
 }
 function vUpdates() {
   setTop("What's new"); setTab("");
@@ -3070,7 +3072,8 @@ function vOnboard() {
   const opts = ["shabbat", "prayer", "kiddush", "food", "festival", "pesach", "sukkot", "high-holidays", "teshuva", "hanukkah", "purim", "marriage", "family", "foundations"];
   const langs = [["en", "English"], ["he", "עברית"]].concat(Object.keys(XL.langs || {}).map(l => [l, XL.langs[l].name]));
   // a first open starts in the browser's own language when Pearls reads in it (Español, Português, Français, עברית)
-  if (!state.prefs.read) { const b = (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0, 2).toLowerCase())
+  // (state.prefs.read always has a value, "en" by default, so this asks whether the reader has ever chosen one)
+  if (!(store.get("prefs", {}) || {}).read) { const b = (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0, 2).toLowerCase())
       .find(x => langs.some(([v]) => v === x)); if (b && b !== "en") setLang(b); }
   const W = () => ONB_WORDS[langPref()] || ONB_WORDS.en, wl = () => ONB_WORDS[langPref()] ? langPref() : "en";
   const head = () => `<h1 lang="${wl()}">${esc(SAY_HI[wl()] || SAY_HI.en)}</h1><p class="sub" lang="${wl()}">${esc(W()[1])}</p>`;
@@ -3366,7 +3369,7 @@ function vChapter(id) {
     <div class="chband tint" style="${coverStyle(t.vol)}"><div class="chband-art" aria-hidden="true">${coverArt(t.vol, t).replace("xMidYMid slice", "xMidYMid meet")}</div>
       <button class="chcrumb" data-act="vol" data-id="${t.vol.book}">${esc(R(t.vol.title))}</button><span class="chnum" aria-hidden="true">${t.n}</span></div>
     <div class="chhead" style="${coverStyle(t.vol)}">
-      <div class="eyebrow">Chapter ${t.n} of ${volTracks(t.vol).length}${d ? ` · ${mins(d)}` : ""} ${kindTag(xlOf(t) ? (xlOfficial(t) ? "official" : "ai") : kindOf(t))}</div>
+      <div class="eyebrow">${t.n ? `Chapter ${t.n}${(n => n >= t.n ? ` of ${n}` : "")(volTracks(t.vol).filter(x => x.n > 0).length)}` : "Before the chapters"}${d ? ` · ${mins(d)}` : ""} ${kindTag(xlOf(t) ? (xlOfficial(t) ? "official" : "ai") : kindOf(t))}</div>
       ${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<h1 lang="${xlOf(t)}">${xlText(XL.ch[t.id][xlOf(t)].t)}</h1>` : `<h1>${esc(R(t.title))}</h1>`}${t.titleHe ? `<div class="hebtitle" lang="he" dir="rtl">${esc(t.titleHe)}</div>` : ""}
       <div class="chacts">
         ${playable(t) ? `<button class="btn gold" data-act="playch" data-id="${t.id}">${I.play}Listen<span class="plang"> · ${listenName(t)}</span></button>` : `<span class="note">No recording of this chapter</span>`}
@@ -3966,6 +3969,10 @@ function audioNote(t) {   // under the language control: what you'll hear
   if (l === "tts") return `There's no English recording of this chapter, so the <b>AI voice</b> on your ${DEVICE} reads the English (voice: ${esc(currentVoiceLabel())}). <button class="linkbtn" data-act="voice">Change voice</button>`;
   return en ? `You'll hear the Hebrew recording; this chapter has no English to read aloud.` : `You'll hear the Hebrew recording.`;
 }
+// before the Natural model is on the device, its card names the other languages' voices that come with it
+const natXl = () => { if (naturalHas()) return "";
+  const ls = Object.keys(XL.langs || {}).filter(l => xlKokoro(l).length).map(l => `${XL.langs[l].name} (${xlKokoro(l).map(v => KOKORO_XL[v].name).join(", ")})`);
+  return ls.length ? ` It also has voices for ${ls.length > 1 ? ls.slice(0, -1).join(", ") + " and " + ls[ls.length - 1] : ls[0]}.` : ""; };
 function voiceField() {
   if (!canSpeak() && !AV.on() && !VX()) return `<div class="field"><label>AI voice</label><span class="note">This ${DEVICE} has no speech engine, so chapters without an English recording play in Hebrew.</span></div>`;
   const on = state.prefs.aiVoice !== false;
@@ -4047,14 +4054,14 @@ function engineList() {
   if (V) {
     const rtf = rtfs();
     const sp = id => rtf[id] ? ` Measured here: ${rtf[id].toFixed(1)}× real time${rtf[id] < 1 ? ", too slow to read without pauses" : ""}.` : "";
-    out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. It runs on this ${DEVICE}, so nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).${sp("natural")}`,
+    out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. It runs on this ${DEVICE}, so nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).${natXl()}${sp("natural")}`,
       (NK.on() ? "" : kokoroModelRow()) + dl("natural", `about ${naturalMb()} MB`) + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}${xlNat()}` : ""), has("natural"));
     out += row("piper", "Light (Piper)", `It also runs on this ${DEVICE} and is much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are free to use (licences on the Credits page).${sp("piper")}`,
       `<div class="note sublabel">Voice</div>${piperListed().map(piperRow).join("")}${piperListed().some(piperHas) ? "" : `<span class="note">Until a voice is downloaded, your ${DEVICE}'s voice reads.</span>`}${xlLight()}`, piperListed().some(piperHas));
   }
   if (canSpeak() || AV.on()) out += row("device", `This ${DEVICE}'s voice`, "Always there, nothing to download. How it sounds depends on the voices installed.",
     `<div class="voicelist" data-voices>${voiceList()}</div>${AV.on() ? "" : `<span class="note">More voices: on iPhone and iPad, Settings → Accessibility → Spoken Content → Voices → English (the "Enhanced" and "Premium" ones sound best). On a Mac, System Settings → Accessibility → Spoken Content. On Android, the Text-to-speech settings. On Windows, Settings → Time &amp; language → Speech → Manage voices.</span>`}`);
-  if (V && !DESKTOP) { const wo = V.wifiOnly(); out += `<button class="opt" data-vwifi aria-pressed="${wo}"><span style="flex:1"><b>Download voices on Wi-Fi only</b></span><span class="switch ${wo ? "on" : ""}" aria-hidden="true"></span></button>`; }
+  if (V && !DESKTOP && (NATIVE || PHONEISH)) { const wo = V.wifiOnly(); out += `<button class="opt" data-vwifi aria-pressed="${wo}"><span style="flex:1"><b>Download voices on Wi-Fi only</b></span><span class="switch ${wo ? "on" : ""}" aria-hidden="true"></span></button>`; }
   return out;
 }
 function refreshEngines() { document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-xllang]").forEach(n => { n.innerHTML = xlLangBody(); n.hidden = !xlOffered(langPref()); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); document.querySelectorAll("[data-onbvoice]").forEach(n => { if (!n.dataset.done) n.innerHTML = onbVoiceHTML(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
@@ -5204,7 +5211,7 @@ function settingsDialog() {
     ${voiceField()}
     <div class="field"><label>Follow along</label><div class="chips">${FOLLOW.map(([v, l]) => `<button class="chip ${followMode() === v ? "on" : ""}" data-follow="${v}" aria-pressed="${followMode() === v}">${l}</button>`).join("")}</div>
       <span class="note">Marks the sentence or paragraph being read, and keeps it in view.</span></div>
-    <button class="opt" data-unplug aria-pressed="${state.prefs.unplugPause !== false}"><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.${window.PearlsNative ? "" : " Works in the Pearls app."}</span></span></button>
+    <button class="opt" data-unplug${window.PearlsNative ? "" : " hidden"} aria-pressed="${state.prefs.unplugPause !== false}"><span class="radio ${state.prefs.unplugPause !== false ? "on" : ""}"></span><span style="flex:1"><b>Pause when headphones disconnect</b><br><span class="note">When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.</span></span></button>
     </div></section>
     ${sg("more")}
     <button class="opt" data-guides${HB.ownHalakha ? "" : " hidden"} aria-pressed="${guidesOn()}"><span class="radio ${guidesOn() ? "on" : ""}"></span><span style="flex:1"><b>How-to guides</b><br><span class="note">Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.</span></span></button>
@@ -5332,7 +5339,10 @@ const SEARCH_WORDS = window.PEARLS_SEARCH_WORDS || {};   // everyday words for c
 const SEARCH_OR = new Set(["OR", "|", "O", "OU", "או"]), SEARCH_AND = new Set(["AND", "Y", "E", "ET"]), SEARCH_NOT = new Set(["NOT", "NO", "NÃO", "NAO", "SAUF", "לא"]);
 // a chapter's titles in Spanish, Portuguese and French (PH_XL), so a word in any reading language finds it
 const xlTitles = t => { const c = XL.ch[t.id]; return c ? Object.values(c).map(v => v.t || "").join(" ") : ""; };
+const xlTitle = (t, l) => (XL.ch[t.id] && XL.ch[t.id][l] && XL.ch[t.id][l].t) || "";
 const xlSecs = (t, i) => { const c = XL.ch[t.id]; return c ? Object.values(c).map(v => (v.s || [])[i] || "").join(" ") : ""; };
+// a searched word as a regex on folded titles: the word and its usual endings, or (start) any word it begins
+const wordRe = (w, start) => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (start ? "" : "(?:s|es|ing|ings|ed|er|ers|im|ot|h|e|n)?(?![\\p{L}\\p{N}])"), "u");
 const SEARCH_HINT = `<br><span class="note">Tip: put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</span>`;
 /* Recent searches (Curió, 16 Dec 2026): the last 8, on this device only, never synced or sent. A search is kept when
    the reader opens one of its results or presses Enter, not on every keystroke. searchLog() reads, searchLog(q) adds,
@@ -5347,9 +5357,49 @@ function searchLog(add, drop) {
   return a;
 }
 // the words a search can be finished with: book, chapter and section titles, as the reader sees them
-let SUGG_LIST = null;
-const SUGG = () => SUGG_LIST || (SUGG_LIST = [...new Set([...VOLS.map(v => R(v.title)), ...TRACKS.map(t => R(t.title)), ...TRACKS.flatMap(t => t.sectionTitles.map(R))].filter(x => x && x.length < 60))]);
+// (in Spanish, Portuguese or French, that language's chapter and section titles come first, then the English ones)
+const SUGG_LIST = {};
+const SUGG = () => { const l = ["es", "pt", "fr"].includes(state.prefs.read) ? state.prefs.read : "en";
+  return SUGG_LIST[l] || (SUGG_LIST[l] = [...new Set([
+    ...(l === "en" ? [] : TRACKS.flatMap(t => { const c = XL.ch[t.id] && XL.ch[t.id][l]; return c ? [c.t, ...(c.s || [])] : []; }).map(x => String(x || "").replace(/<\/?i>/g, ""))),
+    ...VOLS.map(v => R(v.title)), ...TRACKS.map(t => R(t.title)), ...TRACKS.flatMap(t => t.sectionTitles.map(R))]
+    // as a reader would type it: no "1." in front, no full stop at the end, and no title set in capitals (it has a plain twin)
+    .map(x => String(x).replace(/^\d+\.\s*/, "").replace(/\.$/, "").trim()).filter(x => x && x.length < 60 && !/\p{Lu}{3}/u.test(x.replace(/\b(?:[IVX]+|OC|YD|SA|MB)\b/g, ""))))]); };
 const KEYS_HINT = matchMedia("(pointer:fine)").matches ? `<div class="keyshint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> Move <kbd>Enter</kbd> Open</div>` : "";
+/* Words in quotes are found together in the text too, not only in the titles: the word index says which chapters have
+   every word, and those chapters' own English text (bundled) is read to see whether the words stand side by side.
+   Kept per phrase for the session. */
+const PHRASE_HITS = new Map();
+function phraseScan(ph) {
+  const FZ = window.PEARLS_SEARCH, k = ph;
+  if (PHRASE_HITS.has(k)) return PHRASE_HITS.get(k).job;
+  const ids = new Map(), o = { done: false, ids };
+  o.job = (async () => {
+    const ws = ph.split(/\s+/).filter(w => w && !SEARCH_STOP.has(w));
+    let cand = null;
+    for (const w of ws.length ? ws : ph.split(/\s+/)) {
+      const m = FZ.chapters(FZ.lookup(w, ["en"]).terms.filter(t => t.how === "word" && t.l === "en"));
+      cand = cand ? new Map([...cand].filter(([id]) => m.has(id)).map(([id, s]) => [id, s + m.get(id).s])) : new Map([...m].map(([id, x]) => [id, x.s]));
+    }
+    const re = new RegExp("\\b" + ph.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}])", "u");
+    const plain = x => String(x || "").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ");
+    const fold = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'-]/g, "")
+      .replace(/[ck]h/g, "h").replace(/([a-z])\1/g, "$1").replace(/ah\b/g, "a").replace(/[^\p{L}\p{N}]+/gu, " ");
+    for (const [id] of [...(cand || [])].sort((a, b) => b[1] - a[1]).slice(0, 40)) {
+      const t = BYID[id]; if (!t) continue;
+      let secs = [];
+      try {
+        if (heVol(t)) { if (!t.translated) continue; const d = textCache[t.id] || await loadBook(t.id); secs = (d.sections || []).map(x => [x.title_en, x.body_en]); }
+        else { const d = textCache[t.id] || await loadBook(t.id, "en"); secs = (d || []).map(x => [x.title && x.title.rendered, x.content && x.content.rendered]); }
+      } catch { continue; }
+      const i = secs.findIndex(([a, b]) => re.test(fold(plain(a) + " " + plain(b))));
+      if (i >= 0) ids.set(id, { n: 1, sec: i });
+    }
+    o.done = true;
+  })();
+  PHRASE_HITS.set(k, o); return o.job;
+}
+const SEARCH_FOLD = new Map();   // folded titles and words, kept between searches
 function vSearch(q = "") {
   setTop(null); setTab("search");
   view.innerHTML = `<div class="view">
@@ -5360,8 +5410,11 @@ function vSearch(q = "") {
     <div class="list" id="results"></div></div>`;
   const run = () => { if (!view.querySelector("#q") || !view.querySelector("#suggs")) return;
     // ח and כ are written ḥ, ĥ, ch, kh or h across the books, so search folds them (and doubled letters, a final -h) to one form
-    const fold = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'-]/g, "")
-      .replace(/[ck]h/g, "h").replace(/([a-z])\1/g, "$1").replace(/ah\b/g, "a");
+    // (kept from one search to the next: the same titles are folded on every keystroke, and on a phone that was most of the wait)
+    const fold = x => { x = String(x); let r = SEARCH_FOLD.get(x); if (r !== undefined) return r;
+      r = x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'-]/g, "")
+        .replace(/[ck]h/g, "h").replace(/([a-z])\1/g, "$1").replace(/ah\b/g, "a");
+      if (SEARCH_FOLD.size > 30000) SEARCH_FOLD.clear(); SEARCH_FOLD.set(x, r); return r; };
     const q = $("#q").value.trim(), s = fold(q), act = view.querySelector("#topics .chip.on");
     // nothing typed: only the box, the topics and your recent searches; the translation filter shows once there are results to filter
     view.querySelector(".kindchips").hidden = !(s || act); $("#topics").hidden = !!s;
@@ -5377,17 +5430,21 @@ function vSearch(q = "") {
         if (SEARCH_OR.has(w)) { alts.push([]); continue; } if (SEARCH_AND.has(w)) continue; if (SEARCH_NOT.has(w)) { not = true; continue; }
         const minus = m[1] === "-" || (w && w.length > 1 && w[0] === "-"), text = fold(m[3] ? w.replace(/^-/, "") : m[2]).trim();
         if (!text) continue;
-        if (not || minus) neg.push(text); else alts[alts.length - 1].push({ text, phrase: !m[3] });
+        if (not || minus) neg.push(text); else alts[alts.length - 1].push({ text, phrase: !m[3], raw: (m[3] ? w.replace(/^-/, "") : m[2]).trim() });
         not = false; } }
     const why = new Map(), heW = {};
     // an English word matches where a word starts ("rain" finds "Rain" and "Raining", not "grain" or "train");
     // a Hebrew word ("קידוש") matches by its letters against the English spellings (ק-י-ד-ו-ש finds "Kiddush"), since most chapters have English titles only
-    const wre = (w, he) => heW[(he ? "h:" : "e:") + w] = heW[(he ? "h:" : "e:") + w] || (he ? heLetters(w) || /$^/ : new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    // A finished word matches whole words and their endings (candle: Candles, rain: Raining), never a longer word that
+    // merely begins with it (challah is not Halakha, kidouch is not qidouchin). Only the word still being typed matches
+    // the start of a word (kash: Kashrut).
+    const qOpen = !/\s$/.test($("#q").value), qLast = fold((q.match(/[^\s"]+$/) || [""])[0].replace(/^-/, ""));
+    const wre = (w, he) => heW[(he ? "h:" : "e:") + w] = heW[(he ? "h:" : "e:") + w] || (he ? heLetters(w) || /$^/ : wordRe(w, qOpen && w === qLast));
     const plan = alts.filter(a => a.length).map(a => {
       const s = a.map(x => x.text).join(" "), heQ = /[\u05d0-\u05ea]/.test(s) ? s.replace(/[\u0591-\u05c7"'׳״]/g, "") : "", he = !!heQ;
       // words like "and", "of", "with" are in half the titles, so they neither score nor have to match ("fish and milk" finds "Fish with Milk")
       const raw = a.flatMap(x => x.phrase ? [x.text] : x.text.split(/\s+/)), content = he ? raw : a.flatMap(x => x.phrase ? [x.text] : x.text.split(/\s+/).filter(w => !SEARCH_STOP.has(w)));
-      return { s, heQ, he, words: content.length ? content : raw };
+      return { s, heQ, he, words: content.length ? content : raw, raw: a.map(x => x.raw).join(" "), quoted: a.filter(x => x.phrase && /\s/.test(x.text)).map(x => x.text) };
     });
     // ---- the text of every chapter (www/search.js): each word, its spellings in every tradition, its translations, a typo
     // fixed. Titles still come first: a word found only in the text ranks below any title or section-title match.
@@ -5399,23 +5456,37 @@ function vSearch(q = "") {
       if (!FZ.ready || !flangs.every(FZ.has)) {
         loading = true; FZ.need(flangs).then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q && FZ.ready && flangs.every(FZ.has)) run(); });
       } else {
+        // the dictionary's other names for what was typed are searched beside it, like an OR (day of atonement: Yom Kippur;
+        // bentching: Birkat Ha-mazon; new year: Rosh Ha-shana), so a word the books only have as a phrase still finds its chapter
+        const ownW = new Set(plan.flatMap(p => p.words));   // the reader's own words: only these get a "Showing results for" line
+        // When the reader's own word stands in the books as typed (lulav), its other names count a little less (Taking the
+        // Lulav before The Four Species); a word the books spell otherwise (kidouch, bentching) leans on them fully.
+        const asTyped = p => String(p.raw || "").split(/\s+/).filter(Boolean).every(w => flangs.some(l => FZ.IDX[l] && FZ.IDX[l].at.has(FZ.fold(w))));
+        for (const p of plan.slice()) if (!p.quoted.length) for (const m of FZ.same(p.raw, flangs)) {
+          const ws = fold(m).split(/\s+/).filter(w => w && !SEARCH_STOP.has(w));
+          if (ws.length && !plan.some(o => o.s === ws.join(" "))) plan.push({ s: ws.join(" "), heQ: "", he: false, words: ws, raw: m, quoted: [], syn: asTyped(p) ? .5 : 0 });
+        }
         const ws = [...new Set(plan.flatMap(p => p.words).filter(w => !/\s/.test(w)))];
         // the word as typed (Shabbos), not search's own folded form (shabos), which loses the letters the spellings differ by
         const orig = w => (q.match(/[^\s"]+/g) || []).find(x => fold(x.replace(/^-/, "")) === w) || w;
-        const look = ws.map(w => [w, FZ.lookup(orig(w), flangs)]);
+        const lastW = fold((q.match(/[^\s"]+$/) || [""])[0].replace(/^-/, "")), open = !/\s$/.test($("#q").value);
+        // the word still being typed is not checked for typos yet (that scan is the slow part on a phone); only if no book word begins with it
+        // (the dictionary's other names are never "corrected": a spelling the books don't use, like bentch, just finds nothing)
+        const look = ws.map(w => [w, FZ.lookup(orig(w), flangs, (open && w === lastW) || !ownW.has(w) ? { noTypo: true } : null)]);
         const chOf = terms => { const m = FZ.chapters(terms), top = Math.max(0, ...[...m.values()].map(o => o.s)) || 1;
           return new Map([...m].map(([id, o]) => [id, { n: o.s / top, sec: o.sec, as: o.t }])); };
         const surf = t => { const ix = FZ.IDX[t.l], x = ix.shown.get(t.i) || ix.words[t.i]; return x; };
         // the word still being typed (no space after it yet) is read as the start of a word, as in a music app: shabbo finds
         // Shabbos, cand finds candles. It is never "corrected" while it is being typed (kash is not wash); a typo fix waits
         // until no book word begins with it.
-        const lastW = fold((q.match(/[^\s"]+$/) || [""])[0].replace(/^-/, "")), open = !/\s$/.test($("#q").value);
         const typing = (w, r) => open && w === lastW && w.length > 1 && (r.fix || !r.terms.some(t => t.how === "word" && t.wt === 1));
-        for (const [w, r] of look) {
+        for (let [w, r] of look) {
           let terms = r.terms, pre;
           // and the likeliest word it begins counts with its spellings and translations, as if typed whole (shabbo: Shabbos, so Shabbat too)
+          if (open && w === lastW && ownW.has(w) && !r.found && !(FZ.prefix(orig(w), flangs).length)) { r = FZ.lookup(orig(w), flangs); terms = r.terms; }
           if (typing(w, r) && (pre = FZ.prefix(orig(w), flangs)).length) terms = [...pre, ...FZ.lookup(surf(pre[0]), flangs).terms.filter(t => !t.fix).map(t => ({ ...t, wt: t.wt * .9 }))];
           else if (exact.has(w)) terms = terms.filter(t => t.how === "word");
+          else if (!ownW.has(w)) {}
           else if (r.fix) notes.push({ w, show: r.fix });
           else if (terms.length && !terms.some(t => t.how === "word")) {
             // not in the books as typed (milc, esrog, Pinhos): say which word was searched, as a search engine does
@@ -5432,26 +5503,35 @@ function vSearch(q = "") {
             if (useA || (view._alt && view._alt.has(w))) { terms = A; notes.push({ w, show: surf(A[0]) }); } else { terms = E; means.push({ w, show: surf(A[0]) }); }
           }
           const alt = [...new Set(terms.filter(t => t.wt >= .85 && t.l !== "he").map(t => fold(surf(t))))].filter(x => x && x !== w).slice(0, 16)
-            .map(x => new RegExp("\\b" + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+            .map(x => wordRe(x));
           CT.set(w, { ids: chOf(terms), alt });
         }
       }
+    }
+    // words in quotes, side by side in the text (phraseScan reads the candidate chapters once, then searches again)
+    if (FZ && FZ.ready && FZ.has("en")) for (const p of plan) for (const ph of p.quoted) {
+      const c = PHRASE_HITS.get(ph);
+      if (c && c.done) { if (c.ids.size) CT.set(ph, { ids: c.ids, alt: [] }); continue; }
+      loading = true; phraseScan(ph).then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q) run(); });
     }
     const listOf = t => fold(SEARCH_WORDS[t.id] || "");
     // every word somewhere in the chapter's own titles (its title and section titles, in every reading language) beats
     // the text alone: titles first, then section titles, then the text (Curió, 16 Dec)
     const HEADS = new Map(), heads = t => HEADS.get(t) || HEADS.set(t, fold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")}`)).get(t);
-    const scoreFor = (t, p, hay, title, he) => {
+    const scoreFor = (t, p, hay, title, he, titleX, volT) => {
       // a word is in a title or section title as typed or as any of its spellings and translations (Passover finds Pesach)
       const has = (x, w) => wre(w, p.he).test(x) || (CT.has(w) && CT.get(w).alt.some(r => r.test(x)));
       const inText = w => CT.has(w) && CT.get(w).ids.get(t.id);
       const got = p.words.filter(w => has(hay, w) || inText(w)).length;
       if (strict ? got < p.words.length : got < Math.min(2, p.words.length)) return [0, -1, 0];
       // a section is scored like a title: the whole phrase, or every word, in one section title lifts its chapter, and the row names it
-      const fit = (x, base) => { const ph = !p.he && has(x, p.s), all = p.words.every(w => has(x, w));
-        return ph ? base + 1 : all ? base - .5 + p.words.join("").length / Math.max(x.length / 2, 1) * .5 : 0; };
+      // (how much of the title the words fill is measured on the English title alone, not its translations beside it)
+      const fit = (x, base, en = x) => { const ph = !p.he && has(x, p.s), all = p.words.every(w => has(x, w));
+        return ph ? base + 1 : all ? base - .5 + Math.min(1, p.words.join("").length / Math.max(en.length, 1)) * 1.2 : 0; };
+      // a Hebrew word is matched in the English titles only by its letters (ספירת as s-f-r-t), which is loose, so in a Hebrew
+      // search the titles count less and the Hebrew text more (ספירת העומר finds Counting the Omer, not Borer)
       let best = 0, bi = -1;
-      t.sectionTitles.forEach((x, i) => { const f = fit(fold(x + " " + R(x) + " " + xlSecs(t, i)), 4); if (f > best) { best = f; bi = i; } });
+      t.sectionTitles.forEach((x, i) => { const f = fit(fold(x + " " + R(x) + " " + xlSecs(t, i)), p.he ? 2.5 : 4, fold(x)); if (f > best) { best = f; bi = i; } });
       // the phrase or every word in the chapter title first, then the phrase or every word in one section title,
       // then some words in the title, then words anywhere in the chapter
       // a Hebrew word read whole, as a whole word (שופר as shofar), outranks the same word read without a prefix letter (ש + ופר, "Preface")
@@ -5460,14 +5540,20 @@ function vSearch(q = "") {
       // a word from the chapter's own word list (search-words.js: "keys" for Hotza'ah) was chosen for it by hand, so it ranks
       // above a word that is only somewhere in the text, still below the titles
       const list = Math.min(3, p.words.filter(w => !p.he && wre(w, false).test(listOf(t)) && !wre(w, false).test(title)).length * 1.2);
-      let as = null; const tx = p.words.map(inText).filter(Boolean), text = Math.min(2.5, tx.reduce((a, o) => a + .2 + .8 * o.n, 0));
+      let as = null; const tx = p.words.map(inText).filter(Boolean), text = Math.min(p.he ? 6 : 2.5, tx.reduce((a, o) => a + .2 + .8 * o.n, 0) * (p.he ? 2 : 1));
       const fullSec = bi >= 0;
       if (bi < 0) {   // no section title has every word: the one with the most of them names the row
         // (on a tie, the section where the text has the words most)
         const ts = tx.length ? tx.reduce((a, b) => b.n > a.n ? b : a).sec : -1;
         let m = 0; t.sectionTitles.forEach((x, i) => { const f = fold(x + " " + R(x) + " " + xlSecs(t, i)), c = p.words.filter(w => has(f, w)).length + (i === ts ? .5 : 0); if (c > m && c >= 1) { m = c; bi = i; } }); }
       if (bi < 0 && tx.length) { const o = tx.reduce((a, b) => b.n > a.n ? b : a); if (o.sec < t.sectionTitles.length) { bi = o.sec; as = o.as; } }
-      return [Math.max((p.heQ && he.includes(p.heQ) ? 7 : 0), fit(title, 5), best) + whole
+      // the chapter's own title first (in the reading language; another language's title counts less), then a section title.
+      // A title with every word is not overtaken by another chapter's section title with the same words (candle lighting:
+      // Lighting Shabbat Candles, not a section of Ḥanuka's chapter).
+      // A word in the book's name counts with the chapter's title (sick on shabbat: Sick People, in the book Shabbat).
+      let ft = fit(title, p.he ? 3 : 5, fold(t.title)) || fit(titleX, p.he ? 2 : 3.5);
+      if (!ft && !p.he && p.words.length > 1 && p.words.some(w => has(title, w)) && p.words.every(w => has(title, w) || has(volT, w))) ft = 4.6;
+      return [Math.max((p.heQ && he.includes(p.heQ) ? 7 : 0), ft || best) + whole - (t.n === 0 ? 1.5 : 0)
         + p.words.filter(w => has(title, w)).length * .6 + got * .3 + text + list + (p.words.every(w => has(heads(t), w)) ? 3 : 0), bi, got, as, fullSec];
     };
     const extra = new Map();   // chapters found only through search-words.js, and the words that found them
@@ -5477,10 +5563,11 @@ function vSearch(q = "") {
         const hay = own + " " + fold(SEARCH_WORDS[t.id] || "");
         if (neg.some(w => wre(w, /[\u05d0-\u05ea]/.test(w)).test(/[\u05d0-\u05ea]/.test(w) ? hay + " " + he : hay))) return { t, sc: 0 };
         if (!plan.length) return { t, sc: 1, got: 1 };
-        const title = fold(t.title + " " + R(t.title) + " " + xlTitles(t));
+        const title = fold(t.title + " " + R(t.title) + " " + xlTitle(t, rl)), titleX = fold(xlTitles(t)), volT = fold(`${t.vol.title} ${R(t.vol.title)} ${t.vol.short || ""}`);
         let sc = 0, bi = -1, got = 0, best = null;
         let as = null, fs = false;
-        for (const p of plan) { const [x, i, g, a, f] = scoreFor(t, p, hay, title, he); if (x > sc) { sc = x; bi = i; got = g; best = p; as = a; fs = f; } }
+        for (const p of plan) { const [x0, i, g, a, f] = scoreFor(t, p, hay, title, he, titleX, volT), x = p.syn && x0 > 0 ? x0 - p.syn : x0; if (x > sc) {   // another name for the word counts a little less than the word itself (lulav: Taking the Lulav before The Four Species)
+          sc = x; bi = i; got = g; best = p; as = a; fs = f; } }
         if (bi >= 0) why.set(t, bi); if (as) textAs.set(t, as); else textAs.delete(t); if (fs) fullSec.add(t); else fullSec.delete(t);
         if (best && !best.he) { const w = best.words.filter(w => wre(w, false).test(hay) && !wre(w, false).test(own)); if (w.length) extra.set(t, w); }
         return { t, sc, got }; })
@@ -5520,7 +5607,7 @@ function vSearch(q = "") {
     const shown = res.slice(0, s.length > 1 || act ? 40 : 400), top = s.length > 1 && !most && shown.length > 1;
     $("#results").innerHTML = suggHTML + fixLine + meanLine + loadLine + (most ? `<p class="note searchmost">No chapter has all your words. These have some of them, most words first.</p>` : "") + booksHTML
       + (res.length ? shown.map((t, i) => trackRow(t, { why: whyOf(t), top: top && !i })).join("")
-      : (s || act ? `<div class="empty">Nothing matches “${esc(q)}”${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : ""
+      : (s || act ? `<div class="empty">Nothing matches ${/^".*"$/.test(q) ? esc(q.replace(/^"|"$/g, "“").replace(/“$/, "”")) : `“${esc(q)}”`}${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : ""
         + (searchLog().length ? `<section class="scomp"><div class="sec-h"><h2>Recent searches</h2><button class="linkbtn" data-sclear>Clear</button></div><div class="chips recentq">${searchLog().map(x => `<span class="chip rq"><button class="rqgo" data-rq="${esc(x)}">${esc(x)}</button><button class="rqx" data-rqx="${esc(x)}" aria-label="Remove “${esc(x)}”">${I.x}</button></span>`).join("")}</div></section>` : "")
         + (state.history.some(h => BYID[h.id]) ? `<section class="scomp"><div class="sec-h"><h2>Recently opened</h2><button class="linkbtn" data-go="history">All history</button></div><div class="panel readch histlist">${state.history.filter(h => BYID[h.id]).slice(0, 3).map(h => historyRow(h)).join("")}</div></section>` : "")
         + `<p class="note stip">Searches the titles, sections and full text of ${TRACKS.length} chapters. Put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</p>`));
@@ -5531,7 +5618,10 @@ function vSearch(q = "") {
   $("#q").oninput = () => { view._exact = new Set(); view._alt = new Set(); clr.hidden = !$("#q").value; clearTimeout(tick); tick = setTimeout(() => { if (view.querySelector("#q")) run(); }, $("#q").value.trim().length > 1 ? 110 : 0); };
   const sgClose = () => setTimeout(() => { const sg = view.querySelector("#suggs"); if (!sg) return; const a = document.activeElement; if (a !== $("#q") && !(a && a.closest && a.closest("#suggs"))) sg.hidden = true; }, 120);
   $("#q").addEventListener("blur", sgClose); $("#suggs").addEventListener("focusout", sgClose);
-  view.firstElementChild.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#suggs").hidden) { e.preventDefault(); e.stopPropagation(); $("#suggs").hidden = true; $("#q").focus(); } });
+  // Escape closes the suggestions; it never wipes what was typed (the browser's own search box would), the × does that
+  view.firstElementChild.addEventListener("keydown", e => { if (e.key !== "Escape") return;
+    if (!$("#suggs").hidden) { e.preventDefault(); e.stopPropagation(); $("#suggs").hidden = true; $("#q").focus(); }
+    else if (e.target === $("#q")) e.preventDefault(); });
   clr.onclick = () => { $("#q").value = ""; clr.hidden = true; view._exact = new Set(); view._alt = new Set(); run(); $("#q").focus(); };
   // ↑ ↓ move through the suggestions and results, Enter opens one; ↑ from the first goes back to the box
   const stops = () => [...view.querySelectorAll("#suggs:not([hidden]) .sugg, #results .trk .txt")];

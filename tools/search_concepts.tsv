@@ -4,7 +4,7 @@
 # One spelling per language is enough: search reduces every transliteration to a sound key by the rules of every
 # tradition (www/search.js keys()), so Shabbos, Shabat, Šabat, Xabat and Sjabbat are already the same word.
 # Everyday names include Yiddish-English ones readers type (shul, daven, bentch, yontif, milchig, treif, cholent).
-shabbat | sabbath | he:שבת | es:shabat | pt:shabat | fr:chabbat
+shabbat | sabbath | he:שבת | es:shabat | pt:shabat | fr:chabbat | es:sábado | pt:sábado
 pesach | passover | he:פסח | es:pesaj | pt:pessach | fr:pessah | fr:pâque | es:pascua | pt:páscoa
 sukkot | tabernacles | feast of booths | he:סוכות | es:sucot | pt:sucot | fr:souccot | fr:cabanes | es:cabañas | pt:cabanas
 sukka | booth | he:סוכה | es:suca | pt:suca | fr:souccah | fr:cabane | es:cabaña | pt:cabana
@@ -15,13 +15,13 @@ hanuka | chanukah | festival of lights | he:חנוכה | es:janucá | pt:chanuc�
 purim | he:פורים | es:purim | pt:purim | fr:pourim
 megilla | scroll of esther | he:מגילה | es:meguilá | pt:meguilá | fr:méguila
 tisha beav | ninth of av | he:תשעה באב | es:tishá beav | pt:tishá beav | fr:ticha beav
-yom tov | festival | holiday | yontif | yuntif | he:יום טוב | es:yom tov | pt:yom tov | fr:yom tov | es:festividad | fr:fête
+yom tov | yomtov | festival | holiday | yontif | yuntif | he:יום טוב | es:yom tov | pt:yom tov | fr:yom tov | es:festividad | fr:fête
 rosh hodesh | new month | he:ראש חודש | es:rosh jodesh | pt:rosh chodesh | fr:roch hodech
-omer | counting of the omer | sefira | he:עומר | he:ספירה | es:omer | pt:omer | fr:omer
+omer | counting of the omer | sefira | sefirat haomer | he:עומר | he:ספירה | he:ספירת העומר | es:omer | pt:omer | fr:omer
 matza | unleavened bread | matzo | he:מצה | es:matzá | pt:matsá | fr:matsa | es:pan ácimo | fr:pain azyme
 hametz | leaven | chametz | he:חמץ | es:jametz | pt:chamets | fr:hamets | es:levadura | fr:levain
 seder | he:סדר | es:seder | pt:sêder | fr:séder
-kiddush | sanctification | he:קידוש | es:kidush | pt:kidush | fr:kiddouch
+kiddush | sanctification | he:קידוש | es:kidush | pt:kidush | fr:kiddouch | fr:kidouch
 havdala | he:הבדלה | es:havdalá | pt:havdalá | fr:havdala
 berakha | blessing | bracha | brocho | he:ברכה | es:bendición | pt:bênção | fr:bénédiction | es:berajá | pt:berachá
 birkat hamazon | grace after meals | bentching | bentch | benching | he:ברכת המזון | es:bircat hamazón | pt:bircat hamazon | fr:birkat hamazone
@@ -62,15 +62,15 @@ tzitzit | fringes | tallit katan | he:ציצית | es:tzitzit | pt:tsitsit | fr:
 tallit | prayer shawl | tallis | he:טלית | es:talit | pt:talit | fr:talith
 mezuza | he:מזוזה | es:mezuzá | pt:mezuzá | fr:mezouza
 shofar | ram's horn | he:שופר | es:shofar | pt:shofar | fr:chofar
-lulav | palm branch | four species | he:לולב | es:lulav | pt:lulav | fr:loulav
+lulav | palm branch | he:לולב | es:lulav | pt:lulav | fr:loulav
 etrog | citron | esrog | he:אתרוג | es:etrog | pt:etrog | fr:etrog | es:cidra | fr:cédrat
 hanukkiya | menorah | hanukka lamp | he:חנוכיה | es:janukiá | pt:chanukiá | fr:hanoukia
 neirot | candles | candle lighting | he:נרות | he:הדלקת נרות | es:velas | pt:velas | fr:bougies | fr:veilleuses
-eruv | he:עירוב | es:eruv | pt:eruv | fr:érouv
+eruv | eiruv | he:עירוב | es:eruv | pt:eruv | fr:érouv
 muktze | muktzeh | he:מוקצה | es:muktzé | pt:muktsê | fr:mouktsé
 melakha | forbidden labor | work on shabbat | he:מלאכה | es:melajá | pt:melachá | fr:mélakha
 hotzaa | carrying | he:הוצאה | es:transportar | pt:carregar | fr:porter
-borer | sorting | separating | he:בורר | es:seleccionar | pt:separar | fr:trier
+borer | sorting | separating | selecting | he:בורר | es:seleccionar | pt:separar | fr:trier
 bishul | cooking | he:בישול | es:cocinar | pt:cozinhar | fr:cuisson
 hamin | cholent | chulent | he:חמין | es:jamín | pt:chamin | fr:hamine
 shabbat candles | he:נרות שבת | es:velas de shabat | pt:velas de shabat | fr:bougies de chabbat
@@ -140,3 +140,4 @@ helev | forbidden fat | he:חלב | es:grasa prohibida | pt:gordura proibida | f
 blood | he:דם | es:sangre | pt:sangue | fr:sang
 insects | bugs | checking produce | he:תולעים | he:חרקים | es:insectos | pt:insetos | fr:insectes
 electricity | electric | he:חשמל | es:electricidad | pt:eletricidade | fr:électricité
+four species | arba'at ha-minim | arba minim | he:ארבעת המינים | es:cuatro especies | pt:quatro espécies | fr:quatre espèces

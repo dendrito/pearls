@@ -196,7 +196,7 @@
   // (ו, י) and quote marks go, so חוקת/חקת and ביכורים/בכורים meet.
   function foldEn(s) {
     s = String(s).replace(/[ḥĥḤĤ]/g, 'ch').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-      .replace(/h\b/g, '').replace(/[^a-z]/g, '').replace(/kh/g, 'ch').replace(/(.)\1+/g, '$1');
+      .replace(/kh/g, 'ch').replace(/h\b/g, '').replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');   // kh first: Lekh Lekha = Lech Lecha
     return s.charAt(0) + s.slice(1).replace(/[aeiou]/g, '');
   }
   function foldHe(s) { return String(s).replace(/[^א-ת]/g, '').replace(/^ו(?=.)/, '').replace(/(?!^)[וי]/g, ''); }
