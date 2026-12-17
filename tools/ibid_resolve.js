@@ -20,7 +20,7 @@ const args = process.argv.slice(2);
 const FETCH = args.includes('--fetch');
 const LANG = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : 'en';
 const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
-require(R + 'meldar-cite.js'); if (!process.env.NOMAP) require(R + 'ibid-map.js'); require(R + 'pearls-cite-links.js'); require(R + 'sefaria.js');
+require(R + 'meldar-cite.js'); if (!process.env.NOMAP) require(R + 'ibid-map.js'); require(R + 'zohar-daf.js'); require(R + 'pearls-cite-links.js'); require(R + 'sefaria.js');
 const CACHE_FILE = process.env.IBID_CACHE || '/tmp/ibid-sefaria-cache.json';
 let cache = {}; try { cache = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')); } catch (e) {}
 

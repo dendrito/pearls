@@ -11,6 +11,7 @@ global.window = global;
 global.localStorage = {getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0};
 const ROOT = path.join(__dirname, '..');
 require(path.join(ROOT, 'www/meldar-cite.js'));
+require(path.join(ROOT, 'www/zohar-daf.js'));
 require(path.join(ROOT, 'www/pearls-cite-links.js'));
 const args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 
