@@ -395,7 +395,7 @@ const VOL_XL = {   // book -> {lang: [title, short]}; Hebrew from titles-he.js
   "17": { es: ["Kashrut", "Kashrut"], pt: ["Kashrut", "Kashrut"], fr: ["Cacheroute", "Cacheroute"] },
   "18": { es: ["Taharat HaMishpajá", "Taharat HaMishpajá"], pt: ["Taharat HaMishpachá", "Taharat HaMishpachá"], fr: ["Taharat hamichpa‘ha", "Taharat hamichpa‘ha"] },
   "19": { es: ["Guiur", "Guiur"], pt: ["Guiur", "Guiur"], fr: ["Guiyour", "Guiyour"] },
-  "20": { es: ["La emuná y sus preceptos", "Emuná"], pt: ["A emuná e seus preceitos", "Emuná"], fr: ["La émouna et ses mitsvot", "Émouna"] },
+  "20": { es: ["La emuná y sus preceptos", "Emuná"], pt: ["A emuná e suas mitsvot", "Emuná"], fr: ["La émouna et ses mitsvot", "Émouna"] },
   "21": { es: ["Jafetzei Kodesh", "Jafetzei Kodesh"], pt: ["Chafetzei Kodesh", "Chafetzei Kodesh"], fr: ["‘Hafetsé Kodech", "‘Hafetsé Kodech"] }
 };
 function uiTitles(l) {
