@@ -18,7 +18,7 @@ with sync_playwright() as p:
     pg.goto(url); pg.wait_for_timeout(500)
     pg.evaluate("location.hash='#search'"); pg.wait_for_selector("#q")
     def run(q):
-        pg.fill("#q", q); pg.dispatch_event("#q", "input"); pg.wait_for_timeout(60)
+        pg.fill("#q", q); pg.dispatch_event("#q", "input"); pg.wait_for_timeout(220)
         return pg.eval_on_selector_all("#results .trk[data-id]", "es => es.map(e => e.dataset.id)")
     most = lambda: pg.query_selector("#results .searchmost") is not None
     why = lambda i: pg.evaluate(f"(document.querySelector('#results .trk[data-id=\"{i}\"] .why') || {{}}).textContent || ''")
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     pg.evaluate("PEARLS.state.prefs.read = 'en'"); pg.evaluate("location.hash='#home'"); pg.wait_for_timeout(200); pg.evaluate("location.hash='#search'"); pg.wait_for_selector("#q")
     # like a music app: suggestions as you type, a word still being typed is not "corrected", a book row, a top result, keys, clear, right-click
     pg.focus("#q"); run("kash"); pg.wait_for_timeout(2500); r = run("kash")
-    sg = pg.eval_on_selector_all("#results .sugg", "es => es.map(e => e.innerText)")
+    sg = pg.eval_on_selector_all("#suggs .sugg", "es => es.map(e => e.innerText)")
     check(sg and sg[0] == "Kashrut" and len(sg) <= 4, f"kash: suggestions {sg}")
     top = pg.eval_on_selector("#results .trk", "e => e.innerText")
     check(not note() and "Kash" in top and "Wash" not in top, f"kash: searched as typed, not corrected to wash ({top[:60]!r})")
@@ -86,7 +86,22 @@ with sync_playwright() as p:
     pg.click(".sclear"); check(pg.input_value("#q") == "" and pg.is_hidden(".sclear"), "× clears the box")
     run("havdala"); pg.click("#results .trk .txt", button="right"); pg.wait_for_timeout(150)
     check(pg.query_selector(".dialog [data-a='book']") is not None, "right-click on a result opens its menu")
+    box = pg.eval_on_selector(".dialog.tmenu", "e => e.getBoundingClientRect().toJSON()")
+    pt = pg.eval_on_selector("#results .trk .txt", "e => e.getBoundingClientRect().toJSON()")
+    check(abs(box["top"] - (pt["top"] + pt["height"] / 2)) < 40 or box["bottom"] <= 900, f"the right-click menu opens at the pointer ({int(box['top'])})")
     pg.keyboard.press("Escape")
+    # steady while typing: the word being typed is completed, never "corrected", and suggestions float over the results
+    def rows(): return pg.eval_on_selector_all("#results .trk", "es => es.length")
+    for part in ["shabbo", "cand"]:
+        run(part); check(not note() and rows() >= 10, f"{part}: completed as typed, {rows()} rows, no correction ({note()[:50]!r})")
+    run("shabbos"); full = rows(); run("shabbo"); check(abs(rows() - full) <= 5, f"shabbo and shabbos give about the same results ({rows()} / {full})")
+    pg.focus("#q"); run("kash"); y0 = pg.eval_on_selector("#results", "e => e.getBoundingClientRect().top")
+    vis = pg.evaluate("!document.querySelector('#suggs').hidden"); pg.keyboard.press("Escape")
+    y1 = pg.eval_on_selector("#results", "e => e.getBoundingClientRect().top")
+    check(vis and y0 == y1 and pg.is_hidden("#suggs"), f"suggestions float over the results and Esc closes them ({y0} -> {y1})")
+    pg.click(".sclear"); pg.wait_for_timeout(250)
+    h = pg.eval_on_selector("#topics", "e => e.getBoundingClientRect().height")
+    check(pg.is_hidden(".kindchips") and h < 60 and pg.query_selector(".recentq") is not None, f"empty page is compact: no filter, one row of topics ({h}px), recent searches")
     check(not errors, "no page errors: " + "; ".join(errors))
     b.close()
 n = ok + len(fails)

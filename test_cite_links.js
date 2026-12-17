@@ -2,6 +2,7 @@
 global.window = global;
 global.localStorage = {getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0};
 require('./www/meldar-cite.js');
+require('./www/zohar-daf.js');
 require('./www/pearls-cite-links.js');
 const r = PEARLS_CITE.selftest();
 // Hebrew footnote must use the Hebrew scanner even though it starts with a digit and Latin punctuation

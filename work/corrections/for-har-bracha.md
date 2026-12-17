@@ -54,3 +54,13 @@ listed here instead.
   notes, with no marker for it in the section.
 - **Spanish Kashrut 32 and 33**: markers and notes are paired by `name=` on one side and `id=` on the other, so the
   links between a marker and its note do not work in every browser.
+
+## Section titles on ph.yhb.org.il with a typing slip (found 17 Dec 2026)
+
+Pearls shows these exactly as published.
+
+- **English Kashrut 4 §8 (17-04-08)**: "THE REASON FOR THE MITZVAThe Reason for the Mitzva" (the title twice, joined).
+- **English Kashrut 7 §9 (17-07-09)**: "MA’ASER SHENIMa’aser Sheni" (the same).
+- **English Zemanim 3 §5 (05-03-05)**: "Weddings and Engagements During the Omer Peeriod" ("Period").
+- **French Shabbat 6 §4 (fr/01-06-04)**: "Les vins u04. Les vins utilisables pour le Qidouchtilisables pour le Qidouch"
+  (should read "Les vins utilisables pour le Qidouch").

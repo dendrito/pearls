@@ -11,6 +11,7 @@ global.window = global;
 global.localStorage = {getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0};
 const ROOT = path.join(__dirname, '..');
 require(path.join(ROOT, 'www/meldar-cite.js'));
+require(path.join(ROOT, 'www/zohar-daf.js'));
 require(path.join(ROOT, 'www/pearls-cite-links.js'));
 const args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 
@@ -76,7 +77,7 @@ for (const d of docs) {
   L.chapters++;
   for (const t of d.runs) {
     let hits = [];
-    try { hits = window.PEARLS_CITE.find(t, {ref}); } catch (e) { console.error(d.id, e.message); }
+    try { hits = window.PEARLS_CITE.find(t, {ref, id: d.id}); } catch (e) { console.error(d.id, e.message); }
     for (const h of hits) {
       const ex = `${d.id} ${h.text}`;
       if (h.resolved) { L.linked++; { const pc = ((PERCH[d.lang] = PERCH[d.lang] || {})[d.id] = (PERCH[d.lang][d.id] || {})); pc[h.ref] = (pc[h.ref] || 0) + 1; } { const r = REFS[h.ref] || (REFS[h.ref] = {n: 0, langs: {}, ex: []}); r.n++; r.langs[d.lang] = (r.langs[d.lang] || 0) + 1; if (r.ex.length < 3) r.ex.push(ex); } bump(linked, h.work || h.ref.replace(/\s[\d:ab-]+$/, ''), d.lang, ex + ' → ' + h.ref); }

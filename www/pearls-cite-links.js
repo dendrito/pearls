@@ -93,11 +93,38 @@
     return m ? {vol: m[1], n: +m[2]} : null;
   }
 
+  /* Books Meldar's section table does not know (Emunah Umitzvoteha, Ḥafetzei Kodesh): the section of the Shulchan
+   * Arukh a chapter's bare "SA 157:1" is in, read from what the chapter is about and the simanim it cites, with the
+   * simanim that belong to that subject. A siman outside them (a passing "SA 11:8" on tzitzit in a chapter on
+   * idolatry) is in another section, so it stays unlinked rather than pointing at the wrong law. Keyed by Pearls'
+   * chapter id, which the app passes as opts.id. Checked 17 Dec 2026 against each chapter's own citations. */
+  var AZ = ['YD', [139, 158]], KISHUF = ['YD', [178, 179]];
+  var PEARLS_SEC = {
+    '20-04': AZ, '20-10': AZ, '20-11': AZ, '20-12': AZ, '20-13': AZ, '20-14': AZ, '20-15': AZ,
+    '20-19': KISHUF, '20-20': KISHUF, '20-24': KISHUF, '20-25': KISHUF, '20-26': KISHUF, '20-28': KISHUF, '20-29': KISHUF,
+    '21-01': ['OC', [8, 24]], '21-02': ['OC', [8, 24]], '21-03': ['OC', [25, 45]], '21-04': ['OC', [25, 45]],
+    '21-06': ['YD', [285, 291]], '21-07': ['YD', [285, 291]], '21-08': ['YD', [270, 284]], '21-09': ['YD', [270, 284]],
+    '21-11': ['YD', [276, 284]], '21-12': ['OC', [150, 154]], '21-13': ['OC', [150, 154]], '21-14': ['OC', [150, 154]],
+    '21-15': ['OC', [134, 149], [282, 285]]
+  };
   function ctxFor(opts) {
-    var p = pageOf(opts && opts.ref), cite = C();
-    if (!p || !cite || !cite.secFor) return {sec: null, secBy: ''};
-    var s = cite.secFor(VOL_ALIAS[p.vol] || p.vol, p.n);
+    var p = pageOf(opts && opts.ref), cite = C(), own = opts && PEARLS_SEC[opts.id];
+    var s = p && cite && cite.secFor ? cite.secFor(VOL_ALIAS[p.vol] || p.vol, p.n) : {sec: null, by: ''};
+    if (!s.by && own) return {sec: own[0], secBy: 'chapter', own: own};
     return {sec: s.sec, secBy: s.by || ''};   // by '' = fallback: resolve() refuses to guess OC
+  }
+  // a link that took its section from PEARLS_SEC must name a siman that belongs to the chapter's subject
+  var SEC_SIMAN = /, (?:Orach Ch[a]?y?im|Yoreh De'?ah|Even HaEzer|Choshen Mishpat),? (\d+)/;
+  function ownSec(hits, opts) {
+    var c = opts && PEARLS_SEC[opts.id] && ctxFor(opts);
+    if (!c || !c.own) return hits;
+    return hits.map(function (h) {
+      var m = h.ref && h.secBy === 'chapter' && SEC_SIMAN.exec(h.ref), n = m && +m[1];
+      if (!m || c.own.slice(1).some(function (r) { return n >= r[0] && n <= r[1]; })) return h;
+      h.ref = ''; h.resolved = false; h.sec = ''; h.secBy = '';
+      h.why = 'This citation does not say which part of the Shulchan Arukh it means, and siman ' + n + ' is not on this chapter’s subject, so it is not linked.';
+      return h;
+    });
   }
 
   // The grammar gives each citation's start and literal but not its end. The end is where the
@@ -196,7 +223,7 @@
   // (ו, י) and quote marks go, so חוקת/חקת and ביכורים/בכורים meet.
   function foldEn(s) {
     s = String(s).replace(/[ḥĥḤĤ]/g, 'ch').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-      .replace(/h\b/g, '').replace(/[^a-z]/g, '').replace(/kh/g, 'ch').replace(/(.)\1+/g, '$1');
+      .replace(/kh/g, 'ch').replace(/h\b/g, '').replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');   // kh first: Lekh Lekha = Lech Lecha
     return s.charAt(0) + s.slice(1).replace(/[aeiou]/g, '');
   }
   function foldHe(s) { return String(s).replace(/[^א-ת]/g, '').replace(/^ו(?=.)/, '').replace(/(?!^)[וי]/g, ''); }
@@ -235,7 +262,65 @@
   var HN = '([א-ת]{1,3}(?:["״][א-ת])?|[א-ת][׳\'])(?![א-ת])';   // a Hebrew numeral, checked by gematria()
   function named(why) { return {resolved: false, why: why}; }
   function linked(ref, work) { return {resolved: true, ref: ref, work: work}; }
-  var ZOHAR_WHY = 'Sefaria numbers the Zohar by parasha, not by volume and page, so this reference is not linked.';
+  var ZOHAR_OTHER = 'Sefaria has this work, but we could not match this number to the way Sefaria numbers it, so it is not linked.';
+  var ZOHAR_WHY = 'This reference to the Zohar does not give both the volume and the page, so it is not linked.';
+  /* The Zohar by volume and page ("Zohar II 63b", "vol. 3, 189b", "part 2, 87:1", "parte 3, 103b-104a",
+   * "(Vayakhel 206a)", Hebrew "זוהר ח"ב סג, ב"). Sefaria has the whole Zohar and its own map of every page onto its
+   * parasha numbering (www/zohar-daf.js), so a page opens the passage printed on it. A page with no amud opens both
+   * sides; a page range in one parasha opens the whole range. With no volume, the parasha decides the volume. */
+  function zPage(vol) { var z = typeof window !== 'undefined' && window.PEARLS_ZOHAR; return z && z.page && z.page[vol]; }
+  function zSplit(v) {
+    var m = /^(.*) (\d+):(\d+)(?:-(?:(\d+):)?(\d+))?$/.exec(v || '');
+    return m ? {par: m[1], a: m[2] + ':' + m[3], b: (m[4] || m[2]) + ':' + (m[5] || m[3])} : null;
+  }
+  function zSkel(s) { return foldEn(String(s).replace(/q/g, "k").replace(/^(?:Parsh?at|Parash[ae]t?)\s+/i, '')).replace(/[cy]/g, '').slice(0, 5); }
+  function zVolOf(par, key) {
+    var k = zSkel(par);
+    if (k.length < 2) return 0;
+    for (var v = 1; v <= 3; v++) {
+      var P = zPage(v), x = P && zSplit(P[key]);
+      if (x && zSkel(x.par) === k) return v;
+    }
+    return 0;
+  }
+  // vol 1-3, page, amud ('a', 'b' or ''), end page and amud of a range; returns a hit or null
+  function zLink(vol, pg, am, pg2, am2) {
+    var P = zPage(vol);
+    if (!P) return null;
+    var k1 = pg + (am || 'a'), k2 = (pg2 || pg) + (am2 || (am && !pg2 ? am : 'b'));
+    var s1 = zSplit(P[k1]), s2 = zSplit(P[k2]);
+    if (!s1) return named('Volume ' + ['', 'I', 'II', 'III'][vol] + ' of the Zohar has no page ' + pg + (am || '') + ' on Sefaria, which has the whole Zohar. The number may be a misprint, so it is not linked.');
+    if (!s2 || s2.par !== s1.par) return linked('Zohar, ' + P[k1], 'Zohar');
+    var e = s2.b === s1.a ? '' : '-' + (s2.b.split(':')[0] === s1.a.split(':')[0] ? s2.b.split(':')[1] : s2.b);
+    return linked('Zohar, ' + s1.par + ' ' + s1.a + e, 'Zohar');
+  }
+  var Z_ROM = {I: 1, II: 2, III: 3};
+  // "Zohar, Shemot 190b": a book of the Torah names the volume (Bereshit I, Shemot II, Vayikra to Devarim III)
+  var Z_BOOK = {};
+  [['Bereshit', 1], ['Genesis', 1], ['Shemot', 2], ['Exodus', 2], ['Vayikra', 3], ['Leviticus', 3], ['Bamidbar', 3],
+   ['Numbers', 3], ['Devarim', 3], ['Deuteronomy', 3], ['Gn', 1], ['Gen', 1], ['Ex', 2], ['Lv', 3], ['Lev', 3], ['Nb', 3],
+   ['Num', 3], ['Dt', 3], ['Deut', 3]].forEach(function (b) { Z_BOOK[zSkel(b[0])] = b[1]; });
+  var Z_NAME = "[A-Z][A-Za-z’'\\-ḥḤĥĤ]+(?:\\s+[A-Z][A-Za-z’'\\-ḥḤĥĤ]+)?";
+  var Z_RE = new RegExp('\\bZohar\\b(?!\\s+(?:Chadash|Ĥadash|Ḥadash|Hadash))(?:\\s+HaKadosh)?[,\\s(]*' +
+    '(?:on\\s+)?(?:(?:Parsh?at|section)\\s+)?(?:(' + Z_NAME + ')\\s*,?\\s*)??' +
+    '(?:(?:vol(?:ume)?\\.?|part[e]?|partie|t\\.|tome)\\s*([123])|([123])(?:re|e|ème|ª|º|a|o)?\\s+part(?:ie|e)\\b|(IV|III|II|I)(?![A-Za-z])|([123])(?=\\s*[:,]\\s*(?:\\d|[A-Z])|\\s+\\d))?' +
+    '\\s*[,:]?\\s*(?:(' + Z_NAME + ')\\s*,?\\s*)?' +
+    '(\\d{1,3})(?:([ab])(?![A-Za-z])|\\s*:\\s*([12])(?![\\d:])|,\\s*([12])(?![\\d:ab]))?' +
+    '(?:\\s*[-–]\\s*(\\d{1,3})?\\s*([ab])(?![A-Za-z]))?', 'g');
+  function zEn(m) {
+    m = [m[0], m[1], m[2] || m[3]].concat(m.slice(4));
+    var vol = +(m[2] || Z_ROM[m[3]] || m[4] || 0), par = m[1] || m[5] || '';
+    if (par && /^(?:I|II|III|IV|vol|volume|part|parte|partie|tome)$/i.test(par)) par = '';
+    var am = m[7] || (m[8] ? (m[8] === '1' ? 'a' : 'b') : '') || (m[9] ? (m[9] === '1' ? 'a' : 'b') : '');
+    var pg = +m[6], pg2 = m[10] ? +m[10] : 0, am2 = m[11] || '';
+    if (am2 && !pg2) { pg2 = pg; }
+    if (pg2 && (pg2 < pg || pg2 > pg + 20)) return null;
+    if (!vol && par) vol = zVolOf(par, pg + (am || 'a')) || Z_BOOK[zSkel(par)] || 0;
+    if (!vol) return null;
+    var r = zLink(vol, pg, am, pg2, am2);
+    if (r && r.resolved) r.zvol = vol;
+    return r;
+  }
 
   // Ben Ish Ḥai's halakhot run by year and parasha ("Year 2, Toldot 10", "segundo año, Shoftim 3", "deuxième année,
   // Pinḥas 4"). BIH_LEN is how many halakhot Sefaria has under each parasha of each year (/api/shape, 16 Dec 2026);
@@ -337,8 +422,18 @@
         if (parEn(m[1]) || k === foldEn('Torah')) return linked('Yalkut Shimoni on Torah ' + m[2], 'Yalkut Shimoni');
         return named('We could not tell whether this is the Yalkut on the Torah or on Nach.');
       }],
+    // Tikkunei Zohar by tikkun ("Tikkunei Zohar 22", "Zohar, Tiqoun 10") or by daf ("Tikkunei Zohar 64a")
+    [/\b(?:Ti[kq]{1,2}o?un(?:ei|é|e|i)\s+(?:Ha-?)?Zohar\b(?!\s+(?:Chadash|Ĥadash|Ḥadash|Hadash|Jadash))[,\s(]*(?:Ti[kq]{1,2}o?un\s+)?|Zohar\b[,\s(]*Ti[kq]{1,2}o?un\s+)(\d{1,3})(?:([ab])|:([12])(?![\d:])|\s*,\s*(\d{1,3})([ab]))?(?![\d:])/g,
+      function (m) {
+        var z = typeof window !== 'undefined' && window.PEARLS_ZOHAR, n = +m[1];
+        if (m[3]) m[2] = m[3] === '1' ? 'a' : 'b';   // "57:1" is 57a
+        if (m[4]) { n = +m[4]; m[2] = m[5]; }   // "Tiqoun 21, 57a": the page is the place
+        if (m[2]) return n >= 1 && (n < 148 || n === 148 && m[2] === 'a') ? linked('Tikkunei Zohar ' + n + m[2], 'Tikkunei Zohar') : named(ZOHAR_OTHER);
+        return z && z.tikkun && z.tikkun[n - 1] ? linked('Tikkunei Zohar ' + z.tikkun[n - 1], 'Tikkunei Zohar') : named(ZOHAR_OTHER);
+      }],
+    [Z_RE, zEn],
     [/\b(?:Tikkunei\s+)?Zohar\b(?:\s+(?:Chadash|Ĥadash|Ḥadash|HaKadosh))?[,\s(]*(?:part\s+\d|[IV]{1,3}\b|[123]\b)?[,\s]*(?:[A-Z][A-Za-z’'\-]+\s+)?\d{1,3}(?:[:.]\d{1,3})?[ab]?(?:[:.]\d{1,3})?/g,
-      function () { return named(ZOHAR_WHY); }],
+      function (m) { return named(/Tikkunei|Chadash|Ĥadash|Ḥadash/.test(m[0]) ? ZOHAR_OTHER : ZOHAR_WHY); }],
     [/\b(?:Mekh?c?h?ilta)\b(?:\s+(?:[Dd]e-?\s*Rabbi\s+\w+|[Dd]e-?Rashbi))?[,\s(]*(?:[A-Z][A-Za-z’'\-]+\s+)?\d{1,3}(?::\d{1,3})?/g,
       function () { return named('The Mekhilta is cited here by parasha, which Sefaria does not number this way, so it is not linked.'); }],
     [/\bMidrash\s+Zuta\b[,\s(]*[A-Z][A-Za-z’'\-]+\s+\d{1,3}(?::\d{1,3})?/g,
@@ -415,8 +510,16 @@
         if (parHe(w) || parHe(first)) return linked('Yalkut Shimoni on Torah ' + a, 'Yalkut Shimoni');
         return null;
       }],
-    [new RegExp('(?:^|[^א-ת])[ובל]?(?:(?:תיקוני\\s+)?(?:זוהר|זהר)(?:\\s+חדש)?\\s*\\(?\\s*(?:ח["״]([אבג])|חלק\\s+[אבג][\'׳]?)\\s*,?\\s*(?:[א-ת]+\\s+)?' + HN + '(?:\\s*,\\s*' + HN + ')?|(?:תיקוני\\s+)?זוהר(?:\\s+חדש)?\\s*\\(?\\s*(?:[א-ת]+\\s+)?' + HN + '\\s*,\\s*' + HN + ')', 'g'),
-      function (m) { var a = num(m[2] || m[4]); return a ? named(ZOHAR_WHY) : null; }],
+    [new RegExp('(?:^|[^א-ת])[ובל]?(?:(?:תיקוני\\s+)?(?:זוהר|זהר)(?:\\s+חדש)?\\s*\\(?\\s*(?:ח["״]([אבג])|חלק\\s+([אבג])[\'׳]?)\\s*,?\\s*(?:[א-ת]+\\s+)?' + HN + '(?:\\s*,\\s*' + HN + ')?|(?:תיקוני\\s+)?זוהר(?:\\s+חדש)?\\s*\\(?\\s*(?:[א-ת]+\\s+)?' + HN + '\\s*,\\s*' + HN + ')', 'g'),
+      function (m) {
+        var pg = num(m[3] || m[5]);
+        if (!pg) return null;
+        if (/תיקוני|חדש/.test(m[0])) return named(ZOHAR_OTHER);
+        var vol = {'א': 1, 'ב': 2, 'ג': 3}[m[1] || m[2]] || 0, am = num(m[4] || '');
+        if (vol && (am === 1 || am === 2)) return zLink(vol, pg, am === 1 ? 'a' : 'b') || named(ZOHAR_WHY);
+        if (vol && !m[4]) return zLink(vol, pg, '') || named(ZOHAR_WHY);
+        return named(ZOHAR_WHY);
+      }],
     [new RegExp('(?:^|[^א-ת])[ובל]?מכילתא(?:\\s+דרשב["״]י|\\s+דר["״]י|\\s+דרבי\\s+[א-ת]+)?\\s*\\(?\\s*(?:[א-ת]+\\s+)?' + HN + '(?:\\s*,\\s*' + HN + ')?', 'g'),
       function (m) {
         var a = num(m[1]);
@@ -834,8 +937,22 @@
     ['Slaves', 'Avadim', 'Slaves'], ['Hiring', 'Sekhirut'], ['Borrowing and Deposit', "She'ela U-Fikadon"], ['Creditor and Debtor', 'Malveh Ve-Loveh', 'Malve Ve-Love'],
     ['Plaintiff and Defendant', "To'en Ve-Nit'an"], ['Inheritances', 'Naḥalot'], ['The Sanhedrin and the Penalties within Their Jurisdiction', 'Sanhedrin'],
     ['Testimony', 'Edut', 'Testimony'], ['Rebels', 'Mamrim', 'Rebels'], ['Mourning', 'Evel', 'Avel', 'Mourning'],
-    [KW, 'Melakhim', 'Melachim', 'Melakhim U-Milḥamot', 'Melakhim U-Milḥemoteihem', 'Kings', 'Kings and Wars', 'Kings and Their Wars']
-  ].forEach(function (r) { r.slice(1).forEach(function (k) { MT_EN[foldMT(k)] = r[0]; }); });
+    [KW, 'Melakhim', 'Melachim', 'Melakhim U-Milḥamot', 'Melakhim U-Milḥemoteihem', 'Kings', 'Kings and Wars', 'Kings and Their Wars'],
+    // the English names Peninei Halakha's translators use ("MT, Laws of Pilgrimage Offerings 1:1")
+    [ST, "Ma'aser Sheni and Neta Reva'i"], ['Daily Offerings and Additional Offerings', 'Temidin and Musafin'],
+    ['Firstlings', 'Firstborns'], [SY, 'Shemita and Yovel'], ['Sanctification of the New Month', 'Sanctification of the New Moon'],
+    ['Festival Offering', 'Pilgrimage Offerings'], ['The Chosen Temple', 'Temple'], ['Defilement by a Corpse', 'Corpse Impurity'],
+    ['Rest on the Tenth of Tishrei', 'Resting on the Tenth', 'Observing Yom Kippur'], ['Service on the Day of Atonement', 'Yom Kippur Service'],
+    [FT, 'Torah Principles'], ['Damages to Property', 'Damage to Property'],
+    ['Vessels of the Sanctuary and Those Who Serve Therein', "Temple's Vessels and Its Workers", 'Temple Vessels'],
+    ['Offerings for Unintentional Transgressions', 'Sin and Guilt Offerings'], ['Sacrificial Procedure', 'Sacrificial Procedures'],
+    ['Admission into the Sanctuary', 'Entering the Temple'], ['Nazariteship', 'Nazirism'], [FI, 'Prohibited Sexual Relations'],
+    ['Other Sources of Defilement', 'Other Types of Impurity'], ['Things Forbidden on the Altar', 'Altar Prohibitions'],
+    [MU, 'Murderer and Preservation of Life', 'a Murderer'], [TM, 'Torah Scrolls'],
+    ['Those Who Defile Bed or Seat', 'Those Who Impart Impurity by Lying or Sitting'],
+    ['Defilement of Foods', "Tum'a of Food", "Tum'at Okhalin"], ['Reading the Shema', 'Reciting Shema', 'Reciting the Shema'],
+    [MU, 'Murderer and Saving Lives'], ['Robbery and Lost Property', 'Lost Objects', 'Lost Property']
+  ].forEach(function (r) { r.forEach(function (k) { MT_EN[foldMT(k)] = r[0]; }); });
 
   // Tanakh in transliteration; the chapter must exist. Books in two parts need the part.
   var TNK_EN = {}, TNK_EN_P = {};
@@ -1111,7 +1228,7 @@
     }];
   var EN_WORKS = [
     // the Rambam: "Rambam, Hilkhot Shabbat 5:3", "MT, Laws of Kings 10:9", "Hilkhot Melakhim 5:1"
-    [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the)?)\s+([A-ZḤĤ][A-Za-zÀ-ÿḥĥḤĤ'’ ,\-]{1,60}?)[,\s]*(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})/g,
+    [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the| a)?)\s+([A-ZḤĤ][A-Za-zÀ-ÿḥĥḤĤ'’ ,\-]{1,60}?)[,\s]*(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})/g,
       function (m) {
         var before = m.input.slice(Math.max(0, m.index - 30), m.index);
         var aw = /([A-Z][\wḥĥḤĤ'’\-]*)\s*[,(]\s*$/.exec(before);
@@ -1553,7 +1670,7 @@
     return why;
   }
 
-  var OUT_WHY = 'Sefaria has no text at this number. It may be a misprint, or the numbering of another work, so it is not linked.';
+  var OUT_WHY = 'The book on Sefaria is complete, but it has no passage at this number. The number may be a misprint, or it may follow another edition\'s numbering, so it is not linked.';
   var SK_REF = /^(Mishnah Berurah|Beur Halakha|Magen Avraham|Kaf HaChaim|Turei Zahav on Shulchan Arukh, [A-Za-z' ]+|Siftei Kohen on Shulchan Arukh, [A-Za-z' ]+|Arukh HaShulchan, [A-Za-z' ]+|Shulchan Arukh HaRav, [A-Za-z' ]+|Shulchan Arukh, [A-Za-z' ]+) (\d+):(\d+)$/;
   // a citation by siman and se'if (not a verse, a mishna or a folio): its siman is m[1]
   var SIMAN_REF = new RegExp('^(?!Mishnah (?!Berurah))(?!(?:' + TNK + ') )(?!Peninei)[^\\d]+? (\\d+):\\d+');
@@ -1561,6 +1678,13 @@
     var prev = null, last = null;
     hits.forEach(function (h) {
       var before1 = last; last = h;
+      // the Kitzur needs no section: "Kitzur Shulḥan Arukh 128:3" in a chapter whose Shulchan Arukh section is unknown
+      var kz = !h.ref && !h.internal && h.work === 'Shulchan Arukh' && /\bKit[sz]ur\s+$/.exec(text.slice(0, h.start)),
+        kl = kz && /^\D*(\d{1,3}):(\d{1,2})\b/.exec(text.slice(h.start, h.end));
+      if (kl) {
+        h.start -= kz[0].length; h.text = text.slice(h.start, h.end); h.resolved = true; h.why = '';
+        h.ref = 'Kitzur Shulchan Arukh ' + kl[1] + ':' + kl[2]; h.work = 'Kitzur Shulchan Arukh'; delete h.sec; delete h.secBy;
+      }
       if (!h.resolved || h.internal || !h.ref) return;
       var after = text.slice(h.end), before = text.slice(0, h.start), m;
       // 0 · the Rid's Tosafot is filed by Sefaria as "Tosafot Rid on …"; a dangling hyphen is not part of a ref
@@ -1721,11 +1845,35 @@
     });
   }
 
+  /* "MT" alone is always the Rambam's Mishneh Torah (Curió). Its book is not named, but in two volumes the English
+   * edition uses "MT 30:10" for the Rambam's laws of that volume's subject: Laws of Shabbat cites Hilkhot Shabbat (every
+   * number fits its 30 chapters; MT 30:10, more than half of Shabbat for Torah and prayer, is Shabbat 30:10) and Laws of
+   * the Festivals cites Hilkhot Yom Tov (MT 6:16, all festivals are mikra'ei kodesh). The halakhot per chapter are
+   * Sefaria's (api/shape, 17 Dec 2026); a number past them stays unlinked. Elsewhere a bare MT stays unlinked. */
+  var MT_VOL = {
+    '01': ['Sabbath', 'Hilkhot Shabbat', [19, 25, 22, 6, 21, 25, 9, 16, 20, 25, 17, 19, 22, 24, 22, 24, 36, 28, 26, 14, 36, 33, 28, 13, 26, 23, 17, 19, 29, 15]],
+    '12': ['Rest on a Holiday', 'Hilkhot Yom Tov', [24, 18, 17, 26, 20, 24, 25, 22]]
+  };
+  function mtBook(hits, opts) {
+    var v = opts && opts.id && MT_VOL[String(opts.id).slice(0, 2)];
+    if (!v) return hits;
+    hits.forEach(function (h) {
+      var m = !h.ref && !h.internal && h.work === 'Mishneh Torah' && /^MT\b/.test(h.text || '') && /^(\d{1,2}):(\d{1,2})(?:-(\d{1,2}))?$/.exec(h.loc || '');
+      if (!m) return;
+      var ch = +m[1], n = v[2][ch - 1];
+      if (!n || +m[2] < 1 || +m[2] > n || (m[3] && +m[3] > n)) {
+        h.why = 'In this book "MT" is the Rambam\'s ' + v[1] + '. ' + v[1] + ' has no ' + h.loc + ' in the complete text on Sefaria. The number may be a misprint, or it may follow another edition\'s numbering, so it is not linked.';
+        return;
+      }
+      h.ref = 'Mishneh Torah, ' + v[0] + ' ' + h.loc; h.resolved = true; h.why = ''; h.mtVol = true;
+    });
+    return hits;
+  }
   function find(text, opts) {
     var t = String(text || ''), he = isHebrew(t);
-    var hits = findNorm(text, opts);
+    var hits = mtBook(ownSec(findNorm(text, opts), opts), opts);
     if (!he) hits = continued(hits, t);
-    return ibids(otherWorks(commentaries(fixHits(hits.map(mishnahBound), t), t, he), t), t, he, opts);
+    return ownSec(ibids(otherWorks(commentaries(fixHits(hits.map(mishnahBound), t), t, he), t), t, he, opts), opts);
   }
 
   /* A list after a link goes on in the same work: "Rema 17:2 and 38:3", "SA 4:17; 46:1", "MB 408:3, 7, 10",
@@ -1739,6 +1887,18 @@
     for (var i = 0; i < hits.length; i++) {
       var h = hits[i]; out.push(h);
       if (!h.resolved || h.internal || h.ibid || !h.ref) continue;
+      if (h.zvol) {   // "Zohar I 219b, 62a": the next pages are in the same volume
+        var zc = h, zg = 0, zm;
+        while (zg++ < 8 && (zm = /^(\s*(?:,|;|and|y|e|et)\s*)(\d{1,3})([ab])(?:\s*[-–]\s*(\d{1,3})?([ab]))?(?![\w:])/.exec(text.slice(zc.end)))) {
+          var zs = zc.end + zm[1].length, ze = zc.end + zm[0].length, zn = hits[i + 1];
+          if (zn && zn.start < ze) break;
+          var zr = zLink(h.zvol, +zm[2], zm[3], zm[5] ? +(zm[4] || zm[2]) : 0, zm[5] || '');
+          if (!zr || !zr.resolved) break;
+          var zh = {start: zs, end: ze, text: text.slice(zs, ze), resolved: true, ref: zr.ref, work: 'Zohar', sec: '', secBy: '', cont: true, zvol: h.zvol};
+          out.push(zh); zc = zh;
+        }
+        continue;
+      }
       var cur = h, guard = 0;
       while (guard++ < 12) {
         var mRef = /^(.* )(\d+):(\d+)(?:-\d+)?$/.exec(cur.ref), mFol = /^(.* )(\d+)([ab])(?:-\d+[ab]?)?$/.exec(cur.ref);
@@ -2366,7 +2526,12 @@
       ['Yerushalmi Pesachim 10:3', '', ['Jerusalem Talmud Pesachim 10:3']],            // not Mishnah Pesachim
       ['the Yerushalmi indicates (Ta’anit 1:4)', '', ['Jerusalem Talmud Taanit 1:4']],
       ['Yerushalmi, Pe’ah, chapter 2, halachah 4', '', ['Jerusalem Talmud Peah 2:4']],
-      ['Zohar Bamidbar 120:2', '', ['']],                                             // not Numbers 120:2
+      ['Zohar Bamidbar 120:2', '', ['Zohar, Bamidbar 7:65-8:73']],                   // volume III page 120b, not Numbers 120:2
+      ['Zohar III 103b-104a', '', ['Zohar, Emor 43:270-44:285']],
+      ['(Zohar I 219b, 62a)', '', ['Zohar, Vayechi 23:182-26:195', 'Zohar, Noach 9:56-10:63']],
+      ['Zohar, parte 3, 147a-b', '', ['Zohar, Nasso 16:164-19:188']],
+      ['Zohar 64a', '', ['']],                                                        // no volume
+      ['Zohar III 400a', '', ['']],
       ['Yalkut Shimoni, Tehilim 795', '', ['Yalkut Shimoni on Nach 795']],             // not Psalms 795
       ['Sifrei, Re’eh §53; Avot 1:12', '', ['Sifrei Devarim 53', 'Pirkei Avot 1:12']],
       ['תוספתא יומא ד, א', '', ['Tosefta Yoma 4:1']],                                 // not Yoma 4a

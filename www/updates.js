@@ -18,6 +18,7 @@ window.PEARLS_UPDATES = [
       "A misspelled word is corrected, with a link to search for what you typed instead. Where a word could mean two things, Search asks \"Did you mean…?\"",
       "Your recent searches appear under the search box, on this device only. Remove one with ×, or clear them all.",
       "Search suggests titles as you type, lists the books that match, and shows the best chapter first with a Play button. On a computer, ↑ and ↓ move through the results and Enter opens one. The × clears the box.",
+      "Results stay steady while you type: a word you are still typing is completed, not corrected, and suggestions open over the results instead of pushing them down. The Search page is shorter too: one row of topics, then your recent searches.",
       "Every chapter's ⋯ menu can now add it to the end of the queue, go to its book or share it. On a computer, right-click a chapter to open the menu, and each line has a letter key.",
       "History, in Library, lists the chapters you have opened, newest first. The latest also appear on the Search page.",
       "At Yeshivat Har Bracha's request, Pearls no longer prints and the recordings stream rather than being kept on the device."

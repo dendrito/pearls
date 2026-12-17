@@ -24,6 +24,7 @@
 
   .scrim{align-items:center;padding:24px}
   .dialog{border-radius:24px;border-bottom:1px solid var(--line);max-height:min(85vh,760px);padding-bottom:22px}
+  .dialog:has(.sgtabs){height:min(85vh,760px)}
 
   .vhead{grid-template-columns:168px 1fr;gap:24px}
   .volgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px}

@@ -100,6 +100,12 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
     for 18-01, put back afterwards), and back to English. It must end "other languages: 29/29".
   - `python3 test_licences.py`: open-source credits. Everything third-party Pearls ships or fetches is listed in `www/licences.js` (Credits → Open-source licences, `#licences`, with licence texts). Add an entry when you add a library, font or voice; audit notes in `docs/licences-audit.md`. It must end "licences: 18/18".
+  - `python3 test_listening.py`: the listening extras (17 Dec 2026): the sleep timer's fade and "Still listening?" screen, Play
+    from the paragraph where the timer stopped, stop after 2 or 3 sections, the bedtime timer, the Friday stop before sunset
+    (sunset from `www/kosher-zmanim-0.9.0.min.js`, KosherJava's NOAA calculator, LGPL-3.0, shipped unmodified and loaded only
+    when that option is on), step back after a pause, car mode, the cue between sections, even volume and shorter pauses
+    (Har Bracha's recordings, measured on the device, never changed), Save this moment and the skip lengths. Recordings are a
+    stand-in WAV. It must end "listening: 46/46".
   - `python3 test_flat.py`: the flat rule (see Rules). It must end "flat: no soft gradients or blurs".
   - `python3 test_fonts.py`: the font hard rule (see Rules). It must end "fonts: all letters covered".
   - `python3 test_print.py`: Print for Shabbat. Every layout lays out with no line clipped and no links, a booklet comes
@@ -300,7 +306,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     Estante's `english()` plus Pearls' Hebrew rule, so the ḥ stays) and plays the WAV the app returns. `NK` in app.js is
     the client; the page uses it when `PearlsNative.info().kokoro` is true. Piper stays in the web worker.
   - **Better voice on the playbar (16 Dec 2026, Curió):** whenever the device's own voice is what actually reads and a better engine suits this device (`voiceCueOn()`: the chosen engine is device, or the chosen Natural/Light is missing, not ready or failed (`!neuralReady()`); `voiceAdvice()` not device; even if the reader once picked the device voice or dismissed the old tip), the voice pill itself (`aiPillHTML()`, also in the compact player) gets a gold ring and dot, paused or playing, and a caption under the row (`voiceCapHTML()`) says "Install a more natural voice for this Mac · free, about 370 MB, once", or, when the engine is on the device but didn't start, "The natural voice is on this Mac but didn't start · try it again" (tapping retries it with `setEngine`). On the first show after Pearls opens (`cuePulse()`) the ring pulses strongly 4 times and the caption flashes gold once. Both open the quick Voice dialog with the recommended engine outlined and captioned. Nothing moves under `stillMotion()` (reduced motion, Calm); the caption's x hides it for 30 days (`pearls.voiceCap`), the pill keeps its ring.
-  - **The first-run offer** ("What would you like to learn?", `onbVoiceHTML()` / `onbVoiceWords()`) names the voice in plain words: the speaker (George, Mike…), British or American English, Kokoro or Piper, that it is an AI voice for chapters with no recording, downloaded once, running on this device (Natural: on its graphics chip) with nothing sent anywhere. Whether a graphics chip is there is asked once with `navigator.gpu.requestAdapter()` (`GPU_ADAPTER`, `gpuThere()`): no adapter, or the browser's software fallback, means Light is advised. A weak chip still passes; the first reading measures Natural's speed (`rtfs()`), and below real time the advice turns to Light.
+  - **The first-run offer** ("What would you like to learn?", `onbVoiceHTML()` / `onbVoiceWords()`) names the voice in plain words: the speaker (Reuben, Joshua…), British or American English, Kokoro or Piper, that it is an AI voice for chapters with no recording, downloaded once, running on this device (Natural: on its graphics chip) with nothing sent anywhere. Whether a graphics chip is there is asked once with `navigator.gpu.requestAdapter()` (`GPU_ADAPTER`, `gpuThere()`): no adapter, or the browser's software fallback, means Light is advised. A weak chip still passes; the first reading measures Natural's speed (`rtfs()`), and below real time the advice turns to Light.
   - Test: `python3 test_voice.py` (a stand-in for voice.js, since its models come from the network). It must end
     "voice: 57/57".
   - **The device's own voices in the Apple app** come from the app (`apple/Pearls/AppleVoice.swift`): WKWebView's
@@ -316,8 +322,8 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
     list, which ships unmodified and keeps its words. Kokoro is untouched. Fix a word in the tool's `OVERRIDES` and re-run it.
     Training a voice wouldn't help: the voice says whatever sounds eSpeak gives it. Test: `python3 test_piper_lexicon.py`,
     which must end "piper lexicon: 7/7".
-  - **Voices are downloads of their own:** each Piper voice (medium quality, which keeps up on an iPad; English offers Mike (the
-    default), Thomas and Cori) and each extra Kokoro speaker (about 0.5 MB; George is the default) downloads only when chosen, and every
+  - **Voices are downloads of their own:** each Piper voice (medium quality, which keeps up on an iPad; English offers Joshua (the
+    default), Benjamin and Leah) and each extra Kokoro speaker (about 0.5 MB; Reuben is the default) downloads only when chosen, and every
     download has its own Remove (two taps). Default voices are male. Licences are on the Credits page.
 - The Apple app (2.7) has the same bridge: `apple/Pearls/PearlsNative.swift` plus `native-shim.js`, which gives the page
   Android's synchronous interface on top of WKWebView's asynchronous messages (state pushed by the app, requests posted to

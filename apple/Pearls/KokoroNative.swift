@@ -24,7 +24,8 @@ final class KokoroNative: NSObject, URLSessionDownloadDelegate {
     /// The four speakers that come with the model; George is the default (male voices by default).
     static let voices = ["bm_george", "bf_emma", "am_michael", "af_heart"]
     /// More speakers, about 0.5 MB each, downloaded one at a time when the reader chooses one (voice?v=).
-    static let extraVoices = ["bm_lewis", "bm_fable", "am_fenrir", "am_puck", "bf_isabella", "bf_lily", "af_bella", "af_nicole"]
+    static let extraVoices = ["bm_lewis", "bm_fable", "am_fenrir", "am_puck", "bf_isabella", "bf_lily", "af_bella", "af_nicole",
+                               "em_alex", "em_santa", "ef_dora", "pm_alex", "pm_santa", "pf_dora", "ff_siwis"]   // the other reading languages
     /// Speakers once offered and since taken off the list: their files are deleted when the folder is first used.
     static let retiredVoices = ["bm_daniel", "am_adam", "bm_fable", "am_puck", "bf_isabella", "bf_lily"]
     static let allVoices = voices + extraVoices

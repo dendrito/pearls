@@ -39,7 +39,9 @@
       .replace(/(?<=[aeiou])ng\b/g, "").replace(/ngal|^ng/g, "a");
   }
   // a word's spellings with the vowels kept (to measure how close two spellings are) and its keys (vowels dropped, to find them)
-  function forms(w) {
+  const FORMS = new Map();
+  function forms(w) { let r = FORMS.get(w); if (!r) { if (FORMS.size > 20000) FORMS.clear(); FORMS.set(w, r = forms1(w)); } return r; }
+  function forms1(w) {
     if (isHe(w)) return [];
     const b = base1(w), out = new Set();
     for (const v of /ch/.test(b) ? [b.replace(/ch/g, "h"), b.replace(/ch/g, "S")] : [b]) {
@@ -62,6 +64,8 @@
     words.forEach((w, i) => { const p = w.indexOf("|"); if (p > 0) { shown.set(i, w.slice(p + 1)); words[i] = w.slice(0, p); } at.set(words[i], i); });
     const len = d.len, avg = len.reduce((a, b) => a + b, 0) / len.length;
     IDX[d.lang] = { lang: d.lang, ids: d.ids, len, avg, words, shown, at, post: d.post.split("\n"), cache: new Map(), byKey: null };
+    // the sound keys of every word are worked out once the page is idle, not on the first keystroke
+    (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => byKey(d.lang), { timeout: 4000 });
   }
   function dict(s, terms, names) {
     // concepts: each line is one Hebrew term with its spellings and translations, "lang:word:score|…"
@@ -164,8 +168,15 @@
   // ---------- one query word -> the words it stands for ----------
   const HE_PRE = ["ו", "ה", "ב", "ל", "מ", "כ", "ש", "וה", "וב", "ול", "ומ", "וש", "שה", "שב", "של", "בה", "לה", "מה", "כש", "וכ"];
   const plurals = w => w.length < 4 ? [] : [...new Set(/(?:ies)$/.test(w) ? [w.slice(0, -3) + "y"] : /(?:ses|xes|ches|shes|oes)$/.test(w) ? [w.slice(0, -2)]
-    : /[^s]s$/.test(w) ? [w.slice(0, -1)] : /x$/.test(w) ? [w.slice(0, -1)] : /y$/.test(w) ? [w.slice(0, -1) + "ies", w + "s"] : /(?:s|x|z|ch|sh)$/.test(w) ? [w + "es"] : [w + "s", w + "es"])];
-  function lookup(w, langs) {
+    : /[^si]s$/.test(w) ? [w.slice(0, -1)]   /* not -is: beis is Beit, not bei */ : /x$/.test(w) ? [w.slice(0, -1)] : /y$/.test(w) ? [w.slice(0, -1) + "ies", w + "s"] : /(?:s|x|z|ch|sh)$/.test(w) ? [w + "es"] : [w + "s", w + "es"])];
+  // the same word is looked up on every keystroke while the rest of the query is typed: keep the answers (the indexes never change)
+  const MEMO = new Map();
+  function lookup(w, langs, opt) {
+    const mk = w + "\u0001" + langs.join(",") + (opt && opt.noTypo ? "\u0001n" : "");
+    if (MEMO.has(mk)) return MEMO.get(mk);
+    const r = lookup1(w, langs, opt); if (MEMO.size > 4000) MEMO.clear(); MEMO.set(mk, r); return r;
+  }
+  function lookup1(w, langs, opt) {
     const out = new Map(), q = isHe(w) ? hfold(w) : fold(w);
     const take = (l, i, wt, how) => { const id = l + ":" + i, o = out.get(id); if (!o || o.wt < wt) out.set(id, { l, i, wt, how }); };
     const exact = (l, form, wt, how) => { const ix = IDX[l]; if (!ix) return false; const i = ix.at.get(form); if (i === undefined) return false; take(l, i, wt, how); return true; };
@@ -182,6 +193,11 @@
     const concepts = new Set(), tryConcept = (l, f, onlyCurated) => { for (const g of (DICT && DICT.concept.get(l + ":" + f)) || []) if ((DICT.curated[g] || !onlyCurated) && DICT.group[g].some((m, j) => m.l === l && m.w === f && (DICT.curated[g] ? m.s >= .85 : j === 0 || m.s >= .95))) concepts.add(g); };
     if (isHe(q)) { tryConcept("he", q); for (const p of HE_PRE) if (q.startsWith(p) && q.length - p.length > 1) tryConcept("he", q.slice(p.length)); }
     else for (const l of ["en", "es", "pt", "fr"]) tryConcept(l, q);
+    if (!found && !isHe(q)) for (const l of langs) if (l !== "he") {
+      // a word the books write with its Hebrew article joined on (Ha-gomel, Ha-motzi: hagomel), or with or without the
+      // closing h (Onah: Ona, genizah: geniza), is the same word
+      for (const v of [q.length > 3 && "ha" + q, /[aeiou]h$/.test(q) && q.slice(0, -1), /[aeiou]$/.test(q) && q + "h"]) if (v && exact(l, v, .95, "spelling")) { found = true; tryConcept(l, v, true); }
+    }
     const own = concepts.size;   // concepts of the word itself, before its spellings add theirs
     // the sound key: other spellings of a Hebrew term, in every tradition. Only for Hebrew terms: a real word the books
     // use ("milk", "carne") is not read as a transliteration, or milk would find melekh.
@@ -189,29 +205,41 @@
     // a candidate spelling must be a Hebrew term: a known one, or a word that stands in the books of two languages
     // (Pinḥas, Shabbat), not a plain French or Spanish word that happens to sound alike (mouche, mâche)
     const termish = v => T.termWords.has(v) || ["en", "es", "pt", "fr"].filter(l => IDX[l] && IDX[l].at.has(v)).length > 1;
-    const spell = (form, wt) => { for (const k of keys(form)) if (T.terms.has(k)) for (const l of langs) { if (l === "he" || !IDX[l]) continue;
+    // a word the books already have as typed takes only spellings that sound exactly the same (tefillin: tefilin), not a
+    // near one, which is usually another word (shabbat is not Shevat, maaser is not matir, hallel is not ḥalal)
+    const spell = (form, wt, tight) => { for (const k of keys(form)) if (T.terms.has(k)) for (const l of langs) { if (l === "he" || !IDX[l]) continue;
       for (const i of byKey(l).get(k) || []) { const v = IDX[l].words[i]; if (!termish(v)) continue;
-        const d = near(form, v); if (d > (form.length <= 7 ? .6 : form.length <= 10 ? 1 : 1.5)) continue;
-        take(l, i, wt * (1 - .15 * d), "spelling"); found = true; tryConcept(l, v, true); } } };   // a spelling joins only checked concepts: a learned pair two steps away is noise
+        const d = near(form, v); if (d > (tight ? .3 : form.length <= 7 ? .6 : form.length <= 10 ? 1 : 1.5)) continue;
+        take(l, i, wt * (1 - .15 * d) * (1 - .1 * Math.min(4, dist(form, v, 4))), "spelling");   /* the same letters break ties: shavuout is Shavuot, not Shevut */ found = true; if (d <= .3) tryConcept(l, v, true); } } };   // a spelling joins only checked concepts: a learned pair two steps away is noise
     const inEn = IDX.en && IDX.en.at.has(q);
         // a rare word with no translation of its own (shabbos is in six chapters) is read as a transliteration too
     const rare = !concepts.size && !(IDX.en && IDX.en.at.has(q) && IDX.en.post[IDX.en.at.get(q)].length / 2 > 20);
-    if (!isHe(q) && (!found || T.termWords.has(q) || rare)) spell(q, .95);
+    // a word not in the books at all, spelled in another tradition (vestos, geirus, beis, pas: Vestot, geirut, Beit, pat):
+    // any book word that sounds exactly the same counts, even one the dictionary doesn't list as a Hebrew term. Only an
+    // exact sound match (s for ת, a vowel for a vowel), so a misspelled English word is still left to the typo check.
+    if (!isHe(q) && !found && q.length > 2) for (const k of keys(q)) for (const l of langs) { if (l === "he" || !IDX[l]) continue;
+      for (const i of byKey(l).get(k) || []) { const v = IDX[l].words[i]; if (near(q, v) > .25 || (/w/.test(v) && !/w/.test(q))) continue; take(l, i, .9, "spelling"); found = true; tryConcept(l, v, true); } }   // w is only Dutch for ו: cholov is not hollow
+    // (a word the dictionary already knows by name, benching for Birkat Ha-mazon, is not read as a sound-alike: not Benish)
+    if (!isHe(q) && ((!found && !own) || T.termWords.has(q) || rare)) spell(q, .95, found);
     for (const g of concepts) for (const m of DICT.group[g]) {
       if (m.s < .85) continue;   // a weak learned pair is not the same word
+      if (!langs.includes(m.l)) continue;   // only in the languages being searched (an English reader never sees French text)
       const wt = .9 * Math.min(1, m.s + .1);
       if (m.l === "he") { if (m.w.includes(" ")) continue; if (exact("he", m.w, wt, "translation")) found = true; continue; }
       if (m.w.includes(" ")) continue;   // a phrase member is matched by app.js, word by word
       if (exact(m.l, m.w, wt, "translation")) found = true;
       if (T.termWords.has(m.w)) spell(m.l === "fr" ? m.w.replace(/ch/g, "sh") : m.w, wt * .95);   // French ch is always sh (chavouot is not havot)   // and its spellings in every language (pt cashrut, fr cacherout)
     }
-    if (!found) {
+    // a word the dictionary knows (bentching) is not a typo, even when the books only have its phrase (Birkat Ha-mazon):
+    // app.js searches the phrases (same()), so it is never "corrected" to a word that merely looks like it (bewitching)
+    if (!found && !own && !(opt && opt.noTypo)) {
       const t = typo(q, langs);
-      if (t) { fix = IDX[t.l].shown.get(t.i) || t.w; take(t.l, t.i, .8, "typo"); return Object.assign(lookup(t.w, langs), { fix, from: w }); }
+      if (t) { fix = IDX[t.l].shown.get(t.i) || t.w; take(t.l, t.i, .8, "typo"); return { ...lookup(t.w, langs), fix, from: w }; }
     }
     // two readings of one word: a plain word of the books (Portuguese pinhos, pine trees) and a Hebrew name or term that
     // sounds the same (Pinḥas). app.js chooses between them by the reader's other words and offers the other reading.
-    const ex = [...out.values()], plain = ex.some(t => t.how === "word") && !own && !termish(q) && ex.some(t => t.how === "spelling");
+    // (a spelling that only doubles a letter, kaparot for kapparot, is the same word, not a second reading)
+    const ex = [...out.values()], plain = ex.some(t => t.how === "word") && !own && !termish(q) && ex.some(t => t.how === "spelling" && IDX[t.l].words[t.i].replace(/(.)\1/g, "$1") !== q.replace(/(.)\1/g, "$1"));
     return { terms: ex, fix, found: out.size > 0, ambig: plain, phrases: [...concepts].flatMap(g => DICT.group[g].filter(m => m.w.includes(" "))) };
   }
 
@@ -230,7 +258,36 @@
     return res;
   }
 
+  // ---------- a word still being typed: the book words it begins (shabbo -> Shabbos, cand -> candle, candles) ----------
+  function prefix(w, langs, max = 12) {
+    const q = isHe(w) ? hfold(w) : fold(w), out = [];
+    if (q.length < 2) return out;
+    for (const l of langs) {
+      const ix = IDX[l]; if (!ix || isHe(q) !== (l === "he")) continue;
+      if (!ix.sorted) ix.sorted = ix.words.map((x, i) => i).sort((a, b) => ix.words[a] < ix.words[b] ? -1 : ix.words[a] > ix.words[b] ? 1 : 0);
+      const S = ix.sorted; let lo = 0, hi = S.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (ix.words[S[m]] < q) lo = m + 1; else hi = m; }
+      const hits = [];
+      for (let j = lo; j < S.length && ix.words[S[j]].startsWith(q); j++) hits.push(S[j]);
+      // the most used words first: a reader typing "cand" means candles, not candelabra
+      hits.sort((a, b) => ix.post[b].length - ix.post[a].length);
+      for (const i of hits.slice(0, max)) out.push({ l, i, wt: ix.words[i] === q ? 1 : .85, how: "prefix" });
+    }
+    return out;
+  }
+
+  // the other names of a word or phrase in the dictionary's checked concepts (day of atonement: yom kippur; bentching:
+  // birkat hamazon, grace after meals), in English and the given languages, so app.js can look for each in the titles
+  function same(text, langs) {
+    if (!DICT) return [];
+    const he = isHe(text), q = he ? hfold(text) : text.split(/\s+/).map(fold).join(" "), out = new Set();
+    for (const l of he ? ["he"] : ["en", "es", "pt", "fr"]) for (const g of DICT.concept.get(l + ":" + q) || []) {
+      if (!DICT.curated[g]) continue;
+      for (const m of DICT.group[g]) if (m.s >= .85 && m.w !== q && (m.l === "en" || langs.includes(m.l)) && m.l !== "he") out.add(m.w);
+    }
+    return [...out];
+  }
   const isTerm = w => !!DICT && DICT.names.has(fold(w));   // a name the books capitalise (Sukkot, Pinḥas), shown so
-  window.PEARLS_SEARCH = { IDX, put, dict, need, has, fold, keys, lookup, chapters, dist, typo, isTerm,
+  window.PEARLS_SEARCH = { IDX, put, dict, need, has, fold, keys, lookup, prefix, chapters, dist, near, typo, isTerm, same,
     get ready() { return !!DICT; } };
 })();
