@@ -9,32 +9,38 @@
 const KEY = "pearls:installNo";
 const S = {
   en: { h: "Install Pearls", p: "Open it like an app.", go: "Install", how: "Show me how", no: "Not now", close: "Close",
+    ff: ["Tap the ⋯ menu.", "Tap Install."],
     ios: ["Tap Share in the toolbar.", "Choose Add to Home Screen.", "Tap Add."], iosC: ["Tap Share in the address bar.", "Scroll down and choose Add to Home Screen.", "Tap Add."],
     tip: "Don’t see Share? Tap ⋯ first.", tipC: "Not there? Tap Edit Actions and add it." },
   es: { h: "Instalar Pearls", p: "Ábrelo como una app.", go: "Instalar", how: "Cómo hacerlo", no: "Ahora no", close: "Cerrar",
+    ff: ["Toca el menú ⋯.", "Toca Instalar."],
     ios: ["Toca Compartir en la barra de herramientas.", "Elige Añadir a pantalla de inicio.", "Toca Añadir."], iosC: ["Toca Compartir en la barra de direcciones.", "Desliza hacia abajo y elige Añadir a pantalla de inicio.", "Toca Añadir."],
     tip: "¿No ves Compartir? Toca ⋯ primero.", tipC: "¿No aparece? Toca Editar acciones y añádelo." },
   pt: { h: "Instalar o Pearls", p: "Abra-o como um app.", go: "Instalar", how: "Como fazer", no: "Agora não", close: "Fechar",
+    ff: ["Toque no menu ⋯.", "Toque em Instalar."],
     ios: ["Toque em Compartilhar na barra de ferramentas.", "Escolha Adicionar à Tela de Início.", "Toque em Adicionar."], iosC: ["Toque em Compartilhar na barra de endereço.", "Role para baixo e escolha Adicionar à Tela de Início.", "Toque em Adicionar."],
     tip: "Não vê Compartilhar? Toque em ⋯ primeiro.", tipC: "Não aparece? Toque em Editar Ações e adicione." },
   fr: { h: "Installer Pearls", p: "Ouvrez-le comme une app.", go: "Installer", how: "Comment faire", no: "Plus tard", close: "Fermer",
+    ff: ["Touchez le menu ⋯.", "Touchez Installer."],
     ios: ["Touchez Partager dans la barre d’outils.", "Choisissez Sur l’écran d’accueil.", "Touchez Ajouter."], iosC: ["Touchez Partager dans la barre d’adresse.", "Faites défiler et choisissez Sur l’écran d’accueil.", "Touchez Ajouter."],
     tip: "Vous ne voyez pas Partager ? Touchez ⋯ d’abord.", tipC: "Introuvable ? Touchez Modifier les actions et ajoutez-le." },
   he: { h: "להתקין את Pearls", p: "פותחים אותו כמו אפליקציה.", go: "להתקין", how: "איך עושים את זה", no: "לא עכשיו", close: "סגירה",
+    ff: ["לוחצים על התפריט ⋯", "לוחצים על ״התקנה״."],
     ios: ["לוחצים על שיתוף בסרגל הכלים.", "בוחרים ״הוסף למסך הבית״.", "לוחצים על ״הוסף״."], iosC: ["לוחצים על שיתוף בשורת הכתובת.", "גוללים למטה ובוחרים ״הוסף למסך הבית״.", "לוחצים על ״הוסף״."],
     tip: "לא רואים שיתוף? קודם לוחצים על ⋯", tipC: "לא רואים? לוחצים על ״ערוך פעולות״ ומוסיפים אותו." }
 };
 const ua = navigator.userAgent || "";
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const android = /Android/.test(ua);
-const chromeIos = /CriOS|EdgiOS/.test(ua), otherIos = /FxiOS|OPiOS|DuckDuckGo/.test(ua);   // Chrome and Edge on iPhone can add to the Home Screen; Firefox cannot
+const chromeIos = ios && !/Version\//.test(ua);   // every iPhone browser but Safari keeps Share in the address bar (iOS 16.4 let them all add to the Home Screen)
+const firefoxAndroid = android && /Firefox|Fennec/.test(ua);   // no install prompt event there: the menu has Install
 const inApp = () => !!(window.PearlsNative || window.PEARLS_SHELL || location.protocol === "pearls:" || location.host === "appassets.androidplatform.net" || /FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok/.test(ua));
 const installed = () => { try { return !!((window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches)) || navigator.standalone); } catch { return false; } };
 const touch = () => { try { return matchMedia("(pointer: coarse)").matches && !matchMedia("(hover: hover)").matches; } catch { return true; } };
 let deferred = null, how = false, gone = false;
 const dismissed = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
 const eligible = () => !gone && !inApp() && !installed() && (window.PEARLS_INSTALL_FORCE || touch());
-const mode = () => ios ? (otherIos ? "" : "ios") : (android && deferred ? "android" : "");
+const mode = () => ios ? "ios" : (android && deferred ? "android" : (firefoxAndroid ? "ff" : ""));
 const ICON = {   // flat line icons, 1.8 stroke like the rest of the app
   share: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 11H5v9h14v-9h-1"/></svg>',
   add: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -57,13 +63,16 @@ function html(lang) {
   const m = mode(); if (!m) return "";
   const s = strings(lang), rtl = lang === "he", at = rtl ? ' dir="rtl" lang="he"' : (S[lang] ? ` lang="${lang}"` : "");
   const no = `<button class="ins-x" data-act="installno" aria-label="${s.close}">${ICON.x}</button>`;
+  if (m === "ff" && how) return `<section class="panel installcard open"${at}><div class="ins-b"><b>${s.h}</b>
+    <ol class="ins-steps">${s.ff.map((x, i) => `<li><span class="ins-n">${i + 1}</span><span class="ins-t">${x}</span></li>`).join("")}</ol>
+    <button class="ins-link" data-act="installno">${s.no}</button></div>${no}</section>`;
   if (m === "ios" && how) { const t = chromeIos ? s.iosC : s.ios, f = [FIG.share(chromeIos), FIG.add(), FIG.ok()];
     return `<section class="panel installcard open"${at}><div class="ins-b"><b>${s.h}</b>
     <ol class="ins-steps">${t.map((x, i) => `<li><span class="ins-n">${i + 1}</span><span class="ins-t">${x}</span>${f[i]}</li>`).join("")}</ol>
     <span class="note">${chromeIos ? s.tipC : s.tip}</span>
     <button class="ins-link" data-act="installno">${s.no}</button></div>${no}</section>`; }
   return `<section class="panel installcard"${at}><div class="ins-b"><b>${s.h}</b><span class="note">${s.p}</span></div>
-    <button class="ins-go" data-act="${m === "ios" ? "installhow" : "installgo"}">${m === "ios" ? s.how : s.go}</button>${no}</section>`;
+    <button class="ins-go" data-act="${m === "android" ? "installgo" : "installhow"}">${m === "android" ? s.go : s.how}</button>${no}</section>`;
 }
 /* returns true when the tap was ours and Home should be drawn again */
 async function act(a) {

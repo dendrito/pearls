@@ -35,7 +35,9 @@ with sync_playwright() as p:
     pg = page(CHR); pg.click("[data-act=installhow]"); tx = pg.inner_text(".installcard")
     chk("Chrome on iPhone: address bar, scroll down, Edit Actions", "address bar" in tx and "Scroll down" in tx and "Edit Actions" in tx and pg.locator(".installcard .ins-fig").count() == 3)
     pg.screenshot(path="/tmp/ins-chrome-steps.png")
-    chk("Firefox on iPhone (cannot add to Home Screen): no offer", not has(page(FXI)))
+    pg = page(FXI); pg.click("[data-act=installhow]"); chk("Firefox on iPhone: same steps, address-bar wording", has(pg) and "address bar" in pg.inner_text(".installcard"))
+    FFA = "Mozilla/5.0 (Android 14; Mobile; rv:127.0) Gecko/127.0 Firefox/127.0"
+    pg = page(FFA); pg.click("[data-act=installhow]"); chk("Firefox on Android: menu, then Install", "Install" in pg.inner_text(".installcard") and pg.locator(".installcard .ins-steps li").count() == 2)
     # Android
     pg = page(AND, init=FIRE); chk("Android: the offer shows once the browser allows it", has(pg))
     pg.screenshot(path="/tmp/ins-android.png")
