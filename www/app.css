@@ -1236,6 +1236,11 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .mini .mfollow{width:34px;height:34px;background:none;color:var(--pearl)}
 .mini .mfollow svg{width:20px;height:20px}
 .mini .mfollow.on{color:var(--gold-2)}
+.mini .msleep{width:34px;height:34px;background:none;color:var(--on-tint-c,var(--pearl))}
+.mini .msleep svg{width:20px;height:20px}
+.mini .sleepchip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 9px;border-radius:999px;border:1.5px solid currentColor;background:none;color:var(--on-tint-c,var(--pearl));font:700 12px/1 var(--f-ui,system-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini .sleepchip svg{width:16px;height:16px}
+.mini .sleepchip:not(:has(.sleepcd)){width:34px;padding:0;justify-content:center}
 .top .setbtn svg{display:block}
 .recbadge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ai-fg);background:var(--ai-tag)}
 .qadvice{margin:0 0 8px}
