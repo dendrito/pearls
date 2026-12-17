@@ -31,7 +31,7 @@ Hugging Face model cards are now reachable; each offered Piper voice was read ag
 | Gabriel (es_MX ald) | Ald Mexican Spanish dataset | Unlicense | rdh |
 | Raquel (es_ES sharvard #F) | Sharvard corpus (Aubanel, García Lecumberri, Cooke) | CC BY 3.0 | hifi_tts_92 |
 | Yehouda, Nathan (fr_FR mls #1590, #753) | Multilingual LibriSpeech, OpenSLR 94 | CC BY 4.0 | from scratch |
-| Rivka (fr_FR siwis) | SIWIS corpus (Idiap) | CC BY 4.0 | hifi_tts_92 |
+| Sarah (fr_FR siwis) | SIWIS corpus (Idiap) | CC BY 4.0 | hifi_tts_92 |
 
 All clear for a free app with attribution. Every base model is itself clean (rdh CC0, hifi_tts_92 CC BY 4.0). The voice files repository (rhasspy/piper-voices) is MIT. Fixed in Credits: the rdh base and the MIT voice files are now named, Siwis is credited to Idiap (not Edinburgh, which only hosts it), and the Sharvard authors are named as CC BY 3.0 asks.
 
