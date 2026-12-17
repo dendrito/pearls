@@ -18,7 +18,7 @@ with sync_playwright() as p:
     pg.goto(url); pg.wait_for_timeout(500)
     pg.evaluate("location.hash='#search'"); pg.wait_for_selector("#q")
     def run(q):
-        pg.fill("#q", q); pg.dispatch_event("#q", "input"); pg.wait_for_timeout(220)
+        pg.fill("#q", q); pg.dispatch_event("#q", "input"); pg.wait_for_timeout(450)
         return pg.eval_on_selector_all("#results .trk[data-id]", "es => es.map(e => e.dataset.id)")
     most = lambda: pg.query_selector("#results .searchmost") is not None
     why = lambda i: pg.evaluate(f"(document.querySelector('#results .trk[data-id=\"{i}\"] .why') || {{}}).textContent || ''")

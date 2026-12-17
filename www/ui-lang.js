@@ -53,10 +53,10 @@ const D = {
   "A little every day": ["Un poco cada día", "Um pouco a cada dia", "Un peu chaque jour", "קצת בכל יום"],
   "On the calendar": ["En el calendario", "No calendário", "Au calendrier", "בלוח השנה"],
   "The year": ["El año", "O ano", "L’année", "השנה"],
-  "Made for you": ["Hecho para ti", "Feito para você", "Pour vous", "נבחר בשבילך"],
+  "Made for you": ["Hecho para ti", "Feito para você", "Choisi pour vous", "נבחר בשבילך"],
   "All playlists": ["Todas las listas", "Todas as playlists", "Toutes les playlists", "כל רשימות ההשמעה"],
   "Your Daily Mix": ["Tu mezcla del día", "Seu mix do dia", "Votre mix du jour", "המיקס היומי שלך"],
-  "Fits one sitting": ["Para una sentada", "Para uma sentada", "Pour une séance", "לישיבה אחת"],
+  "Fits one sitting": ["De una sola vez", "De uma vez só", "Pour une séance", "לישיבה אחת"],
   "The books": ["Los libros", "Os livros", "Les livres", "הספרים"],
   "See all": ["Ver todo", "Ver tudo", "Tout voir", "הצגת הכול"],
   "Official": ["Oficial", "Oficial", "Officiel", "רשמי"],
@@ -193,17 +193,26 @@ function tr1(s) {
     const m = k.match(p[0]); if (!m) continue;
     const r = p[i + 1]; if (typeof r === "function") return r(m);
     /* Hebrew: an English name inside a Hebrew sentence keeps its own direction (first strong isolate … pop) */
-    return r.replace(/\$(\d)/g, (_, d) => { let v = m[+d] || ""; if (/[A-Za-z]/.test(v)) v = tr(v) ?? v;   // a name inside (a festival, a month) is translated too
+    return r.replace(/\$(\d)/g, (_, d) => { let v = m[+d] || ""; if (/[A-Za-z]/.test(v)) v = tr(v) ?? theName(v) ?? v;   // a name inside (a festival, a month) is translated too
       return lang === "he" && /[A-Za-z]/.test(v) ? "\u2068" + v + "\u2069" : v; });
   }
   return null;
 }
+/* "the Tenth of Tevet" inside a sentence: the name is listed as "The Tenth of Tevet", and its article stays small
+   after a preposition (para el diez de Tevet, pour le dix Tévet) */
+function theName(v) {
+  if (!/^the /.test(v)) return null;
+  const t = tr("T" + v.slice(1)); if (t == null) return null;
+  return t.replace(/^(El|La|Los|Las|O|A|Os|As|Le|Les|L’)(?=[\s’])/, w => w.toLowerCase());
+}
+const PICK_EN = '[data-read="en"],[data-pair="en"],[data-act="setread"][data-v="en"],[data-act="setpair"][data-v="en"],[data-act="flagpick"][data-v="en"],[data-m="en"]';
 const skip = el => !el || !!el.closest(SKIP) || (el.closest("[lang]") && el.closest("[lang]") !== document.documentElement && !/^en\b/.test(el.closest("[lang]").getAttribute("lang")));
 function doText(n) {
   const p = n.parentElement; if (skip(p)) return;
   let en = orig.get(n);
   if (en == null || (n.nodeValue !== en && n.nodeValue !== n._ui)) { en = n.nodeValue; orig.set(n, en); }   // new English from app.js
-  const t = lang === "en" ? null : tr(en);
+  /* a language picker names each language in itself (English, עברית, Español…), whatever the interface language */
+  const t = lang === "en" || (/^\s*English\b/.test(en) && p.closest(PICK_EN)) ? null : tr(en);
   const want = t == null ? en : en.replace(/\S[\s\S]*\S|\S/, t);   // keep the spaces around it
   if (n.nodeValue !== want) { n._ui = want; n.nodeValue = want; }
 }
