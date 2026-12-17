@@ -161,6 +161,19 @@ const P = [
     m => `Traduit en ${ln(m[1], 2)} par IA à partir de l’hébreu du Rav Melamed. Ce n’est pas une traduction officielle et elle n’a été relue ni par Yeshivat Har Bracha ni par un rabbin. Elle peut contenir des erreurs : vérifiez l’hébreu avant de l’appliquer en pratique. Chaque section renvoie à sa source en hébreu.`,
     m => `תורגם ל${ln(m[1], 3)} בבינה מלאכותית מהעברית של הרב מלמד. זה אינו תרגום רשמי, והוא לא נבדק על ידי ישיבת הר ברכה או רב. ייתכנו בו טעויות: יש לבדוק את העברית לפני שמסתמכים עליו למעשה. כל מדור מקשר למקור העברי שלו.`]
 ];
+for (const r of window.PEARLS_UI_WORDS || []) if (!D[r[0]]) D[r[0]] = r.slice(1);   // ui-words.js
+P.push(...(window.PEARLS_UI_PATS || []));
+/* The device, named as app.js names it ("this Mac", "Match Linux computer"): {this} and {dev} in the lists */
+const DEV = { "Android phone": ["este teléfono Android", "este celular Android", "ce téléphone Android", "טלפון האנדרואיד הזה", "teléfono Android", "celular Android", "téléphone Android", "טלפון אנדרואיד"],
+  "Android tablet": ["esta tableta Android", "este tablet Android", "cette tablette Android", "הטאבלט הזה", "tableta Android", "tablet Android", "tablette Android", "טאבלט אנדרואיד"],
+  "iPhone": ["este iPhone", "este iPhone", "cet iPhone", "האייפון הזה", "iPhone", "iPhone", "iPhone", "אייפון"],
+  "iPad": ["este iPad", "este iPad", "cet iPad", "האייפד הזה", "iPad", "iPad", "iPad", "אייפד"],
+  "Mac": ["este Mac", "este Mac", "ce Mac", "המק הזה", "Mac", "Mac", "Mac", "מק"],
+  "Windows PC": ["este PC con Windows", "este PC com Windows", "ce PC Windows", "המחשב הזה", "PC con Windows", "PC com Windows", "PC Windows", "מחשב Windows"],
+  "Chromebook": ["este Chromebook", "este Chromebook", "ce Chromebook", "הכרומבוק הזה", "Chromebook", "Chromebook", "Chromebook", "כרומבוק"],
+  "Linux computer": ["este ordenador Linux", "este computador Linux", "cet ordinateur Linux", "המחשב הזה", "ordenador Linux", "computador Linux", "ordinateur Linux", "מחשב לינוקס"],
+  "device": ["este dispositivo", "este dispositivo", "cet appareil", "המכשיר הזה", "dispositivo", "dispositivo", "appareil", "מכשיר"] };
+const DEVRX = new RegExp("\\b(this |This )?(" + Object.keys(DEV).sort((a, b) => b.length - a.length).join("|") + ")\\b");
 const IX = { es: 0, pt: 1, fr: 2, he: 3 };
 let lang = "en";
 const orig = new WeakMap();   // node -> English text; attrs: element -> {attr: English}
@@ -169,11 +182,15 @@ function tr(s) {   // one English phrase -> the interface language, or null
   const i = IX[lang]; if (i == null) return null;
   const k = s.replace(/\s+/g, " ").trim(); if (!k) return null;
   const d = D[k]; if (d) return d[i];
+  const dm = k.match(DEVRX);
+  if (dm) { const key = k.replace(DEVRX, dm[1] ? "{this}" : "{dev}"), e = D[key] || D[key.replace("{dev}", "{this}")];
+    if (e) { const n = DEV[dm[2]]; return e[i].replace("{this}", n[i]).replace("{dev}", n[i + 4]); } }
   for (const p of P) {
     const m = k.match(p[0]); if (!m) continue;
     const r = p[i + 1]; if (typeof r === "function") return r(m);
     /* Hebrew: an English name inside a Hebrew sentence keeps its own direction (first strong isolate … pop) */
-    return r.replace(/\$(\d)/g, (_, d) => { const v = m[+d] || ""; return lang === "he" && /[A-Za-z]/.test(v) ? "\u2068" + v + "\u2069" : v; });
+    return r.replace(/\$(\d)/g, (_, d) => { let v = m[+d] || ""; if (/[A-Za-z]/.test(v)) v = tr(v) ?? v;   // a name inside (a festival, a month) is translated too
+      return lang === "he" && /[A-Za-z]/.test(v) ? "\u2068" + v + "\u2069" : v; });
   }
   return null;
 }
@@ -186,8 +203,11 @@ function doText(n) {
   const want = t == null ? en : en.replace(/\S[\s\S]*\S|\S/, t);   // keep the spaces around it
   if (n.nodeValue !== want) { n._ui = want; n.nodeValue = want; }
 }
+/* Attributes (tooltips, labels, placeholders) are always ours, even on a text box or inside the reading text */
+const skipA = el => !el || !!el.closest("[data-noui],script,style");
+const attrsIn = r => r.querySelectorAll(ATTRS.map(a => "[" + a + "]").join(",")).forEach(doAttrs);
 function doAttrs(el) {
-  if (skip(el)) return;
+  if (skipA(el)) return;
   let o = orig.get(el); if (!o) { o = {}; orig.set(el, o); }
   for (const a of ATTRS) {
     const v = el.getAttribute(a); if (v == null) continue;
@@ -202,10 +222,10 @@ function walk(root) {
   if (!root) return;
   if (root.nodeType === 3) return doText(root);
   if (root.nodeType !== 1) return;
-  if (root.matches(SKIP)) { keepEn(root); return; }
-  if (skip(root)) return;
   doAttrs(root);
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: x => x.nodeType === 1 && x.matches(SKIP) ? (keepEn(x), NodeFilter.FILTER_REJECT) : NodeFilter.FILTER_ACCEPT });
+  if (root.matches(SKIP)) { keepEn(root); attrsIn(root); return; }
+  if (skip(root)) { attrsIn(root); return; }
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: x => x.nodeType === 1 && x.matches(SKIP) ? (keepEn(x), doAttrs(x), attrsIn(x), NodeFilter.FILTER_REJECT) : NodeFilter.FILTER_ACCEPT });
   let x; while ((x = w.nextNode())) x.nodeType === 3 ? doText(x) : doAttrs(x);
 }
 let obs = null, busy = false;
@@ -230,5 +250,7 @@ function set(l) {
   if (l === lang && obs) return;
   lang = l; start(); busy = true; try { walk(document.body); } finally { busy = false; }
 }
-window.PEARLS_UI = { set, t: s => tr(s) ?? s, get lang() { return lang; }, LANGS, D, P };
+/* the English an element showed before translation (tests read it, whatever the interface language) */
+function en(el) { let s = ""; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const o = orig.get(n); s += o != null && n.nodeValue === n._ui ? o : n.nodeValue; } return s; }
+window.PEARLS_UI = { set, en, t: s => tr(s) ?? s, get lang() { return lang; }, LANGS, D, P };
 })();

@@ -61,9 +61,9 @@ try:
       body = pg.eval_on_selector('.ai-sec[lang="es"]', "e => e.textContent") if pg.query_selector('.ai-sec[lang="es"]') else ""
       check("Spanish body shown with lang=es", "cordones de tzitzit" in body)
       check("Spanish section titles in the contents", "El precepto de tzitzit" in pg.eval_on_selector(".toc", "e => e.textContent"))
-      banner = pg.eval_on_selector("#reader .aibanner", "e => e.textContent")
+      banner = pg.eval_on_selector("#reader .aibanner", "e => PEARLS_UI.en(e)")
       check("labelled as an AI translation from the Hebrew", "AI translation" in banner and "Spanish" in banner and "Hebrew" in banner)
-      foot = pg.eval_on_selector("#reader > p.foot", "e => e.textContent")
+      foot = pg.eval_on_selector("#reader > p.foot", "e => PEARLS_UI.en(e)")
       check("credit to Rabbi Melamed and Har Bracha kept", "Rabbi Eliezer Melamed" in foot and "CC BY 4.0" in foot and "Spanish" in foot)
       check("every section marked AI", pg.evaluate("[...document.querySelectorAll('.ai-sec[lang=es] h3')].every(h => h.querySelector('.aitag'))"))
       check("citation links run on the Spanish", pg.evaluate("document.querySelectorAll('.ai-sec[lang=es] a.pc-cite').length") > 0)
@@ -85,7 +85,7 @@ try:
       gap = pg.evaluate("PEARLS.TRACKS.find(t => !t.vol.he && !(PH_XL.ch[t.id] && PH_XL.ch[t.id].es)).id")
       pg.goto(url + "#ch-" + gap); pg.wait_for_timeout(600)
       note = pg.query_selector("#reader .xlmissing")
-      check("official chapter falls back to English with a note", bool(note) and "isn't available for this chapter yet" in note.text_content() and "English" in note.text_content())
+      check("official chapter falls back to English with a note", bool(note) and "isn't available for this chapter yet" in note.evaluate("e => PEARLS_UI.en(e)") and "English" in note.evaluate("e => PEARLS_UI.en(e)"))
       check("…and shows the English text", pg.evaluate("document.querySelectorAll('#reader .en-body').length") > 0 and not pg.query_selector('.ai-sec[lang="es"]'))
 
       # Settings carries the choice, and switching back to English redraws the chapter in English
@@ -100,7 +100,7 @@ try:
       btn.click(); pg.wait_for_timeout(700)
       body = pg.eval_on_selector('.ai-sec[lang="pt"]', "e => e.textContent") if pg.query_selector('.ai-sec[lang="pt"]') else ""
       check("Portuguese body shown with lang=pt", "fios de tsitsit" in body and "pt/21-01.js" in loaded)
-      banner = pg.eval_on_selector("#reader .aibanner", "e => e.textContent")
+      banner = pg.eval_on_selector("#reader .aibanner", "e => PEARLS_UI.en(e)")
       check("Portuguese labelled as an AI translation", "AI translation" in banner and "Portuguese" in banner)
       # Français works the same way
       sheet()
@@ -109,20 +109,20 @@ try:
       btn.click(); pg.wait_for_timeout(700)
       body = pg.eval_on_selector('.ai-sec[lang="fr"]', "e => e.textContent") if pg.query_selector('.ai-sec[lang="fr"]') else ""
       check("French body shown with lang=fr", "fils de tsitsit" in body and "fr/21-01.js" in loaded)
-      banner = pg.eval_on_selector("#reader .aibanner", "e => e.textContent")
+      banner = pg.eval_on_selector("#reader .aibanner", "e => PEARLS_UI.en(e)")
       check("French labelled as an AI translation", "AI translation" in banner and "French" in banner)
       # a chapter Har Bracha translated into Spanish itself: its text, labelled official, no AI marks
       pg.evaluate("PEARLS.setLang('es')"); pg.goto(url + "#ch-18-01"); pg.wait_for_timeout(700)
       body = pg.eval_on_selector('.ai-sec[lang="es"]', "e => e.textContent") if pg.query_selector('.ai-sec[lang="es"]') else ""
       check("official Spanish shown in place of the AI one", "Texto oficial de Har Bracha, sección 1." in body and not pg.query_selector("#reader script"))
-      banner = pg.eval_on_selector("#reader .aibanner", "e => e.textContent")
+      banner = pg.eval_on_selector("#reader .aibanner", "e => PEARLS_UI.en(e)")
       check("labelled official, not AI", "Official translation" in banner and "Har Bracha" in banner and "AI" not in banner and "Claude" not in banner)
       check("no section marked AI, site numbers dropped", pg.evaluate("[...document.querySelectorAll('.ai-sec[lang=es] h3')].every(h => !h.querySelector('.aitag'))")
             and pg.eval_on_selector('.ai-sec[lang="es"] h3', "e => { const c = e.cloneNode(true); c.querySelectorAll('.secmin').forEach(x => x.remove()); return c.textContent; }").strip() == "Sección oficial 1")
-      head = pg.eval_on_selector(".chhead .aiflag", "e => e.textContent")
-      foot = pg.eval_on_selector("#reader > p.foot", "e => e.textContent")
+      head = pg.eval_on_selector(".chhead .aiflag", "e => PEARLS_UI.en(e)")
+      foot = pg.eval_on_selector("#reader > p.foot", "e => PEARLS_UI.en(e)")
       check("chapter header and credit say Har Bracha's translation", "Official translation" in head and "Yeshivat Har Bracha" in foot and "CC BY 4.0" in foot and "AI" not in foot)
-      check("links to the Spanish page and the Hebrew", pg.evaluate("[...document.querySelectorAll('#sec-1 .secfoot a')].map(a => a.textContent).join('|')") == "Spanish source ↗|On the Peninei Halakha site ↗")
+      check("links to the Spanish page and the Hebrew", pg.evaluate("[...document.querySelectorAll('#sec-1 .secfoot a')].map(a => PEARLS_UI.en(a)).join('|')") == "Spanish source ↗|On the Peninei Halakha site ↗")
       pg.evaluate("PEARLS.setLang('en')"); pg.wait_for_timeout(700)
       check("back to English redraws the chapter", not pg.query_selector('.ai-sec[lang="es"]') and pg.evaluate("document.querySelectorAll('#reader .ai-sec').length") > 0)
       b.close()

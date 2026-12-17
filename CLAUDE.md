@@ -61,6 +61,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   `FEATURES.sync` (default `false`) in `www/app.js` hides Settings → Sync and makes `SYNC` null, so nothing is sent; the
   server's sync API (`/api/sync|link|claim|devices`) answers 410 unless the Pages variable `SYNC_ON` is set, which also
   stops older apps. The code and its tests stay (`test_sync*.mjs` set both switches on). `www/privacy.html` says there is no sync.
+- **The interface follows the reading language (17 Dec 2026).** `www/ui-lang.js` + `www/ui-words.js` (`PEARLS_UI`) put buttons, menus, Settings and messages into es, pt, fr or he (right to left), and titles too (`titles-he.js`, `titles-pt.js`, `PH_XL`). Curió: no mixing of languages on any page. How, and how to add a string: `docs/ui-languages.md`.
 - **No self-credit.** Curió doesn't want the AI model or tool named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
 ## Build and test
@@ -114,7 +115,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     the festival, fast, month and kashrut pages, the lulav and shofar animations, reduced motion and the Settings switch (which also hides the Ḥanuka card). It must end "guides: 69/69".
   - `python3 test_sayings.py`: Home's saying card (opens with "A pearl for you", never calling the reader a pearl; "Hey Pearl!" was removed 16 Dec 2026). Every saying in `www/sayings.js` stands word for word in its
     section with the right kind (official or AI), Home shows only short official ones, the card greets, credits and links back, follows the reading language
-    (es, pt, fr; English otherwise) and shows a different saying on each open. It must end "sayings: 34/34".
+    (es, fr; English for an English interface; no card in pt or he, which have no official sayings) and shows a different saying on each open. It must end "sayings: 34/34".
   - `python3 test_daily.py`: the Daily Pearl schedule against the catalogue, the Home card and `#daily`, and finding
     next year's bookmark by itself (a stand-in PDF from `make_test_bookmark.py`, served through a fake proxy). It must
     end "daily pearl: 29/29".
