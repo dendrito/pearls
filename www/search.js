@@ -1,0 +1,254 @@
+/* Search inside the chapters, in every reading language, forgiving spelling (PEARLS_SEARCH).
+
+   Ahead of time, tools/make_search_index.py writes www/search/<lang>.js (every word a language's chapters use, and
+   which chapters and sections hold it: no text) and www/search/dict.js (concepts and translations). This file loads
+   them the first time someone searches, only the languages the search needs, and answers in a few milliseconds.
+
+   A query word is looked up in four steps, each only if the one before found nothing:
+   1. the word itself;
+   2. its concept: every spelling and translation of the same Hebrew term (Shabbos = Shabbat = Sabbath = Šabat = שבת);
+   3. its sound key: transliterations reduced by the rules of every tradition (Ashkenazi, Sephardi, S&P London and
+      de Sola–Gaster, Amsterdam and Dutch, Pérez's Brazilian, Spanish j, French 'h and ou) to their consonants;
+   4. a typo: the closest words by a weighted Damerau–Levenshtein distance, the likelier word winning (a noisy-channel
+      score: how often the books use a word, against how unlikely the slip is).
+   Chapters are then ranked with BM25 (app.js puts title and section-title matches first). */
+(function () {
+  const ALPHA = (() => { let s = ""; for (let c = 0x23; c < 0x7f; c++) if (c !== 0x5c) s += String.fromCharCode(c); return s; })();
+  const AI = {}; for (let i = 0; i < ALPHA.length; i++) AI[ALPHA[i]] = i;
+  const IDX = {}, WAIT = {};
+  let DICT = null;
+  const base = (document.currentScript && document.currentScript.src || "").replace(/[^/]*$/, "") + "search/";
+
+  // ---------- folding and the sound key ----------
+  const ELIDE = /^(?:[ldjmnstc]|qu|jusqu|lorsqu|puisqu)['’]/;
+  function fold(w) {
+    return String(w).toLowerCase().replace(ELIDE, "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’'ʿʾ‘`-]/g, "");
+  }
+  const hfold = w => String(w).replace(/[֑-ׇ"'׳״]/g, "");
+  const isHe = w => /[א-ת]/.test(w);
+  /* Every tradition's spelling of a Hebrew word comes down to the same consonants once these are made equal:
+     ḥ / ch / kh / h / j (Spanish) · sh / sj (Dutch) / ch (French, Portuguese) / x (Portuguese, Pérez; x is never ḥ) ·
+     k / c / ck / q / ḳ · ts / tz / z / ẓ · f / ph · t / th / and, in Ashkenazi spelling, s for ת (Shabbos, Esrog) ·
+     v / b / w (vet; Dutch w) · doubled letters (dagesh) · y / i / j as a vowel · ng / ʿ for ayin · every vowel
+     (kamatz a / o, ei / ai / e, oe / ou / u, oy / o, the closing h of -ah). A word can have more than one key (ch is ḥ
+     in English and Spanish but sh in French), so keys() returns all of them and the books' words are keyed once. */
+  function base1(w) {
+    return fold(w).replace(/tsch/g, "zh").replace(/ck|q(?:u(?=[ei]))?/g, "k").replace(/sch/g, "S").replace(/sh|sj/g, "S").replace(/kh|j/g, "h")
+      .replace(/ph/g, "f").replace(/th\b/g, "t").replace(/th/g, "t").replace(/tz|ts|tc|z/g, "z")
+      .replace(/c(?=[eiy])/g, "s").replace(/c(?!h)/g, "k").replace(/[wv]/g, "b").replace(/oe|ou/g, "u")
+      .replace(/(?<=[aeiou])ng\b/g, "").replace(/ngal|^ng/g, "a");
+  }
+  // a word's spellings with the vowels kept (to measure how close two spellings are) and its keys (vowels dropped, to find them)
+  function forms(w) {
+    if (isHe(w)) return [];
+    const b = base1(w), out = new Set();
+    for (const v of /ch/.test(b) ? [b.replace(/ch/g, "h"), b.replace(/ch/g, "S")] : [b]) {
+      const f = v.replace(/x/g, "S").replace(/y/g, "i").replace(/oi(?=[^aeiou])/g, "o").replace(/(.)\1+/g, "$1").replace(/(?<=[aeiou])h$/, "");
+      out.add(f); out.add(f[0] + f.slice(1).replace(/s/g, "t"));   // Ashkenazi s for ת (Shabbos, Esrog), never at the start
+    }
+    return [...out];
+  }
+  function keys(w) {
+    return [...new Set(forms(w).map(f => f.replace(/[aeiou]+/g, "").replace(/(.)\1+/g, "$1").replace(/h$/, "")))].filter(k => k.length > 1);
+  }
+  const key = w => keys(w)[0] || "";   // the main key of a word from the books
+  // how far apart two spellings are once every tradition's letters are made equal; a vowel for a vowel costs half,
+  // so Shabbos is close to Shabbat but Shabbat is not Shavuot
+  function near(a, b) { let best = 9; for (const x of forms(a)) for (const y of forms(b)) best = Math.min(best, dist(x, y, 2)); return best; }
+
+  // ---------- loading ----------
+  function put(d) {
+    const words = d.words.split("\n"), shown = new Map(), at = new Map();
+    words.forEach((w, i) => { const p = w.indexOf("|"); if (p > 0) { shown.set(i, w.slice(p + 1)); words[i] = w.slice(0, p); } at.set(words[i], i); });
+    const len = d.len, avg = len.reduce((a, b) => a + b, 0) / len.length;
+    IDX[d.lang] = { lang: d.lang, ids: d.ids, len, avg, words, shown, at, post: d.post.split("\n"), cache: new Map(), byKey: null };
+  }
+  function dict(s, terms, names) {
+    // concepts: each line is one Hebrew term with its spellings and translations, "lang:word:score|…"
+    const concept = new Map(), group = [], multi = [], curated = [];
+    for (const line of s.split("\n")) {
+      if (!line) continue;
+      const g = group.length, mem = []; group.push(mem); curated.push(line[0] === "*");
+      for (const it of line.replace(/^\*/, "").split("|")) {
+        const a = it.lastIndexOf(":"), l = it.slice(0, 2), w = it.slice(3, a), sc = +it.slice(a + 1) / 100, id = l + ":" + w;
+        mem.push({ l, w, s: sc });
+        if (!concept.has(id)) concept.set(id, []); concept.get(id).push(g);
+        if (w.includes(" ")) multi.push({ l, w, g });
+      }
+    }
+    multi.sort((a, b) => b.w.length - a.w.length);
+    DICT = { concept, group, multi, curated, terms: new Set(), termWords: new Set((terms || "").split(" ")), names: new Set((names || "").split(" ")) };
+    for (const t of DICT.termWords) for (const k of keys(t)) DICT.terms.add(k);
+  }
+  function script(src) {
+    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }
+  function need(langs) {
+    const all = [...new Set(langs)].filter(l => !IDX[l]).map(l => WAIT[l] = WAIT[l] || script(base + l + ".js").catch(() => { delete WAIT[l]; }));
+    if (!DICT) all.push(WAIT.dict = WAIT.dict || script(base + "dict.js").catch(() => { delete WAIT.dict; }));
+    return Promise.all(all);
+  }
+  const has = l => !!IDX[l];
+
+  // ---------- postings ----------
+  function postings(lang, i) {   // [[chapter id, section, tf]]
+    const ix = IDX[lang]; let r = ix.cache.get(i); if (r) return r;
+    const s = ix.post[i]; r = []; let c = -1, p = 0;
+    const num = () => { const a = s[p++]; if (a !== ALPHA[0]) return AI[a] - 1; const v = AI[s[p]] * ALPHA.length + AI[s[p + 1]]; p += 2; return v; };
+    while (p < s.length) {
+      c += num() + 1;
+      let sec, b; const a = s[p++];
+      if (a !== ALPHA[0]) { const v = AI[a] - 1; sec = v >> 2; b = v & 3; } else { sec = AI[s[p]]; b = AI[s[p + 1]]; p += 2; }
+      r.push([ix.ids[c], sec, [1, 2, 3.5, 6][b], c]);
+    }
+    ix.cache.set(i, r); return r;
+  }
+  function byKey(lang) {
+    const ix = IDX[lang];
+    if (!ix.byKey) { ix.byKey = new Map(); ix.words.forEach((w, i) => { if (/^[a-z]/.test(w)) { const k = key(w); if (k) { const a = ix.byKey.get(k); a ? a.push(i) : ix.byKey.set(k, [i]); } } }); }
+    return ix.byKey;
+  }
+
+  // ---------- typos ----------
+  const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"], POS = {};
+  ROWS.forEach((r, y) => [...r].forEach((c, x) => POS[c] = [x + y * .5, y]));
+  const VOW = new Set("aeiouy");
+  // the vowels the traditions write differently: kamatz a / o (brocho), sheva and tsere e / i / a, holam o / u (Ashkenazi
+  // oi, Yiddish u), shuruk u / i (kiddish). Any other pair is a different word more often than not (kiddush is not kaddish).
+  const VSUB = { ao: .25, ei: .4, ae: .4, ou: .4, ui: .5, iy: 0 };
+  // a vowel added or dropped between two consonants is a sheva (bracha / berakha) and costs half; next to another vowel
+  // it changes the word (shabbot is not shavuot)
+  const vdel = (s, k) => VOW.has(s[k]) ? (VOW.has(s[k - 1]) || VOW.has(s[k + 1]) ? .8 : .5) : 1;
+  function sub(a, b) {
+    if (a === b) return 0;
+    if (VOW.has(a) && VOW.has(b)) return VSUB[a + b] || VSUB[b + a] || .8;   // a vowel for a vowel: cheap where the traditions differ
+    const p = POS[a], q = POS[b];
+    if (p && q && Math.abs(p[0] - q[0]) <= 1 && Math.abs(p[1] - q[1]) <= 1) return .6;   // the key next to it
+    return 1;
+  }
+  function dist(a, b, max) {   // weighted Damerau–Levenshtein, given up past max
+    const n = a.length, m = b.length; if (Math.abs(n - m) > max) return max + 1;
+    let pp = null, p = Array.from({ length: m + 1 }, (_, j) => j), c;
+    for (let i = 1; i <= n; i++) {
+      c = [i]; let lo = i;
+      for (let j = 1; j <= m; j++) {
+        // a doubled letter dropped or added costs little, a vowel half (bracha / berakha)
+        const da = a[i - 1] === a[i - 2] ? .4 : vdel(a, i - 1), ib = b[j - 1] === b[j - 2] ? .4 : vdel(b, j - 1);
+        let v = Math.min(p[j] + da, c[j - 1] + ib, p[j - 1] + sub(a[i - 1], b[j - 1]));
+        if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + .7);
+        c[j] = v; if (v < lo) lo = v;
+      }
+      if (lo > max) return max + 1;
+      pp = p; p = c;
+    }
+    return p[m];
+  }
+  function typo(w, langs) {
+    const he = isHe(w), max = w.length <= 3 ? 0 : w.length <= 5 ? 1 : 2;
+    if (!max) return null;
+    let best = null;
+    for (const l of langs) {
+      if (!IDX[l] || (l === "he") !== he) continue;
+      const ix = IDX[l];
+      for (let i = 0; i < ix.words.length; i++) {
+        const v = ix.words[i]; if (Math.abs(v.length - w.length) > max || (he !== isHe(v[0]))) continue;
+        const d = dist(w, v, max); if (d > max) continue;
+        const df = ix.post[i].length / 2;
+        const sc = Math.log(1 + df) - 3 * d;   // noisy channel: P(word) x P(slip | word)
+        if (!best || sc > best.sc) best = { sc, l, i, w: v, d };
+      }
+    }
+    return best;
+  }
+
+  // ---------- one query word -> the words it stands for ----------
+  const HE_PRE = ["ו", "ה", "ב", "ל", "מ", "כ", "ש", "וה", "וב", "ול", "ומ", "וש", "שה", "שב", "של", "בה", "לה", "מה", "כש", "וכ"];
+  const plurals = w => w.length < 4 ? [] : [...new Set(/(?:ies)$/.test(w) ? [w.slice(0, -3) + "y"] : /(?:ses|xes|ches|shes|oes)$/.test(w) ? [w.slice(0, -2)]
+    : /[^s]s$/.test(w) ? [w.slice(0, -1)] : /x$/.test(w) ? [w.slice(0, -1)] : /y$/.test(w) ? [w.slice(0, -1) + "ies", w + "s"] : /(?:s|x|z|ch|sh)$/.test(w) ? [w + "es"] : [w + "s", w + "es"])];
+  function lookup(w, langs) {
+    const out = new Map(), q = isHe(w) ? hfold(w) : fold(w);
+    const take = (l, i, wt, how) => { const id = l + ":" + i, o = out.get(id); if (!o || o.wt < wt) out.set(id, { l, i, wt, how }); };
+    const exact = (l, form, wt, how) => { const ix = IDX[l]; if (!ix) return false; const i = ix.at.get(form); if (i === undefined) return false; take(l, i, wt, how); return true; };
+    let found = false, fix = null;
+    if (isHe(q)) {
+      if (exact("he", q, 1, "word")) found = true;
+      for (const p of HE_PRE) if (exact("he", p + q, .95, "word")) found = true;
+    } else for (const l of langs) if (l !== "he") {
+      if (exact(l, q, 1, "word")) found = true;
+      // one and many count as the same word, as in every search engine (candle / candles, vela / velas, loi / lois / lieux)
+      for (const v of plurals(q)) if (exact(l, v, .95, "word")) found = true;
+    }
+    // concepts: spellings and translations of the same word count as the word itself (Sabbath finds what Shabbos finds)
+    const concepts = new Set(), tryConcept = (l, f, onlyCurated) => { for (const g of (DICT && DICT.concept.get(l + ":" + f)) || []) if ((DICT.curated[g] || !onlyCurated) && DICT.group[g].some((m, j) => m.l === l && m.w === f && (DICT.curated[g] ? m.s >= .85 : j === 0 || m.s >= .95))) concepts.add(g); };
+    if (isHe(q)) { tryConcept("he", q); for (const p of HE_PRE) if (q.startsWith(p) && q.length - p.length > 1) tryConcept("he", q.slice(p.length)); }
+    else for (const l of ["en", "es", "pt", "fr"]) tryConcept(l, q);
+    const own = concepts.size;   // concepts of the word itself, before its spellings add theirs
+    // the sound key: other spellings of a Hebrew term, in every tradition. Only for Hebrew terms: a real word the books
+    // use ("milk", "carne") is not read as a transliteration, or milk would find melekh.
+    const T = DICT ? DICT : { terms: new Set(), termWords: new Set() };
+    // a candidate spelling must be a Hebrew term: a known one, or a word that stands in the books of two languages
+    // (Pinḥas, Shabbat), not a plain French or Spanish word that happens to sound alike (mouche, mâche)
+    const termish = v => T.termWords.has(v) || ["en", "es", "pt", "fr"].filter(l => IDX[l] && IDX[l].at.has(v)).length > 1;
+    const spell = (form, wt) => { for (const k of keys(form)) if (T.terms.has(k)) for (const l of langs) { if (l === "he" || !IDX[l]) continue;
+      for (const i of byKey(l).get(k) || []) { const v = IDX[l].words[i]; if (!termish(v)) continue;
+        const d = near(form, v); if (d > (form.length <= 7 ? .6 : form.length <= 10 ? 1 : 1.5)) continue;
+        take(l, i, wt * (1 - .15 * d), "spelling"); found = true; tryConcept(l, v, true); } } };   // a spelling joins only checked concepts: a learned pair two steps away is noise
+    const inEn = IDX.en && IDX.en.at.has(q);
+        // a rare word with no translation of its own (shabbos is in six chapters) is read as a transliteration too
+    const rare = !concepts.size && !(IDX.en && IDX.en.at.has(q) && IDX.en.post[IDX.en.at.get(q)].length / 2 > 20);
+    if (!isHe(q) && (!found || T.termWords.has(q) || rare)) spell(q, .95);
+    for (const g of concepts) for (const m of DICT.group[g]) {
+      if (m.s < .85) continue;   // a weak learned pair is not the same word
+      const wt = .9 * Math.min(1, m.s + .1);
+      if (m.l === "he") { if (m.w.includes(" ")) continue; if (exact("he", m.w, wt, "translation")) found = true; continue; }
+      if (m.w.includes(" ")) continue;   // a phrase member is matched by app.js, word by word
+      if (exact(m.l, m.w, wt, "translation")) found = true;
+      if (T.termWords.has(m.w)) spell(m.l === "fr" ? m.w.replace(/ch/g, "sh") : m.w, wt * .95);   // French ch is always sh (chavouot is not havot)   // and its spellings in every language (pt cashrut, fr cacherout)
+    }
+    if (!found) {
+      const t = typo(q, langs);
+      if (t) { fix = IDX[t.l].shown.get(t.i) || t.w; take(t.l, t.i, .8, "typo"); return Object.assign(lookup(t.w, langs), { fix, from: w }); }
+    }
+    // two readings of one word: a plain word of the books (Portuguese pinhos, pine trees) and a Hebrew name or term that
+    // sounds the same (Pinḥas). app.js chooses between them by the reader's other words and offers the other reading.
+    const ex = [...out.values()], plain = ex.some(t => t.how === "word") && !own && !termish(q) && ex.some(t => t.how === "spelling");
+    return { terms: ex, fix, found: out.size > 0, ambig: plain, phrases: [...concepts].flatMap(g => DICT.group[g].filter(m => m.w.includes(" "))) };
+  }
+
+  // ---------- chapters for a word, BM25 ----------
+  function chapters(terms) {   // Map chapter id -> {s: score, sec, df}
+    const res = new Map(), k1 = 1.2, b = .75;
+    for (const t of terms) {
+      const ix = IDX[t.l], ps = postings(t.l, t.i), N = ix.ids.length, df = ps.length;
+      const idf = Math.log(1 + (N - df + .5) / (df + .5));
+      for (const [id, sec, tf, c] of ps) {
+        const s = t.wt * idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * ix.len[c] / ix.avg));
+        const o = res.get(id);
+        if (!o || s > o.s) res.set(id, { s, sec, df, how: t.how, t });
+      }
+    }
+    return res;
+  }
+
+  // ---------- a word still being typed: the book words it begins (shabbo -> Shabbos, cand -> candle, candles) ----------
+  function prefix(w, langs, max = 12) {
+    const q = isHe(w) ? hfold(w) : fold(w), out = [];
+    if (q.length < 2) return out;
+    for (const l of langs) {
+      const ix = IDX[l]; if (!ix || isHe(q) !== (l === "he")) continue;
+      if (!ix.sorted) ix.sorted = ix.words.map((x, i) => i).sort((a, b) => ix.words[a] < ix.words[b] ? -1 : ix.words[a] > ix.words[b] ? 1 : 0);
+      const S = ix.sorted; let lo = 0, hi = S.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (ix.words[S[m]] < q) lo = m + 1; else hi = m; }
+      const hits = [];
+      for (let j = lo; j < S.length && ix.words[S[j]].startsWith(q); j++) hits.push(S[j]);
+      // the most used words first: a reader typing "cand" means candles, not candelabra
+      hits.sort((a, b) => ix.post[b].length - ix.post[a].length);
+      for (const i of hits.slice(0, max)) out.push({ l, i, wt: ix.words[i] === q ? 1 : .85, how: "prefix" });
+    }
+    return out;
+  }
+
+  const isTerm = w => !!DICT && DICT.names.has(fold(w));   // a name the books capitalise (Sukkot, Pinḥas), shown so
+  window.PEARLS_SEARCH = { IDX, put, dict, need, has, fold, keys, lookup, prefix, chapters, dist, typo, isTerm,
+    get ready() { return !!DICT; } };
+})();
