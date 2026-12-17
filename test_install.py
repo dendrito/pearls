@@ -23,11 +23,21 @@ with sync_playwright() as p:
     chk("it is slim (under 90px)", pg.locator(".installcard").bounding_box()["height"] < 90)
     pg.screenshot(path="/tmp/ins-ios.png")
     pg.click("[data-act=installhow]"); chk("iPhone: three steps open in place", pg.locator(".installcard .ins-steps li").count() == 3 and "Add to Home Screen" in pg.inner_text(".installcard"))
+    chk("iPhone: each step has its picture", pg.locator(".installcard .ins-fig").count() == 3)
     pg.screenshot(path="/tmp/ins-ios-steps.png")
     pg.click(".installcard .ins-link"); chk("Not now removes it", not has(pg))
     pg.reload(); pg.wait_for_timeout(1000); chk("and it stays away after a reload", not has(pg))
     # iPhone, the x button
     pg = page(IOS); pg.click(".installcard .ins-x"); pg.reload(); pg.wait_for_timeout(1000); chk("the x is remembered too", not has(pg))
+    CHR = IOS.replace("Version/17.5 Mobile/15E148 Safari/604.1", "CriOS/126.0.6478.153 Mobile/15E148 Safari/604.1")
+    FXI = IOS.replace("Version/17.5 Mobile/15E148 Safari/604.1", "FxiOS/127.0 Mobile/15E148 Safari/605.1.15")
+    pg = page(IOS); pg.click("[data-act=installhow]"); chk("Safari: three steps, each with a picture, and the ⋯ tip", pg.locator(".installcard .ins-fig").count() == 3 and "toolbar" in pg.inner_text(".installcard") and "⋯" in pg.inner_text(".installcard"))
+    pg = page(CHR); pg.click("[data-act=installhow]"); tx = pg.inner_text(".installcard")
+    chk("Chrome on iPhone: address bar, scroll down, Edit Actions", "address bar" in tx and "Scroll down" in tx and "Edit Actions" in tx and pg.locator(".installcard .ins-fig").count() == 3)
+    pg.screenshot(path="/tmp/ins-chrome-steps.png")
+    pg = page(FXI); pg.click("[data-act=installhow]"); chk("Firefox on iPhone: same steps, address-bar wording", has(pg) and "address bar" in pg.inner_text(".installcard"))
+    FFA = "Mozilla/5.0 (Android 14; Mobile; rv:127.0) Gecko/127.0 Firefox/127.0"
+    pg = page(FFA); pg.click("[data-act=installhow]"); chk("Firefox on Android: menu, then Install", "Install" in pg.inner_text(".installcard") and pg.locator(".installcard .ins-steps li").count() == 2)
     # Android
     pg = page(AND, init=FIRE); chk("Android: the offer shows once the browser allows it", has(pg))
     pg.screenshot(path="/tmp/ins-android.png")

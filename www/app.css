@@ -348,7 +348,7 @@ ol.fn.he{padding-left:0;padding-right:22px}
 .tool svg{width:16px;height:16px}
 .tool.on{color:var(--gold-2)}
 /* today */
-.today{display:flex;flex-direction:column;gap:10px}
+.today{display:flex;flex-direction:column;gap:16px}
 .today .ttl,.panel .ttl{font-family:var(--f-display);font-size:24px;line-height:1.1}
 .todayrow{display:flex;align-items:center;gap:12px}
 .todayrow .txt b{display:block;font-weight:600;font-size:15px;line-height:1.3}
@@ -574,7 +574,7 @@ body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size
 .volcard .meta .kinds{display:flex;margin:0 0 4px}
 .kindchips .chip small{font-size:12px;opacity:1;font-weight:600}
 
-.kindsec{display:flex;flex-direction:column;gap:10px}
+.kindsec{display:flex;flex-direction:column;gap:16px}
 .kinddesc{margin:0;max-width:62ch}
 .kinddesc .kindtag{margin-right:4px}
 .trk .m .kindtag{margin-right:2px}
@@ -613,7 +613,7 @@ body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size
 .opt.pick .tick { color: var(--gold); font-weight: 800; margin-left: 8px; }
 
 /* The Daily Pearl */
-.daily{display:flex;flex-direction:column;gap:10px}
+.daily{display:flex;flex-direction:column;gap:16px}
 .dphead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .dphead b{font-family:var(--f-display);font-size:22px;line-height:1.15;font-weight:var(--dw);letter-spacing:var(--dls)}
 .dprow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;background:none;border:0;border-bottom:1px solid var(--hair);color:inherit;font:inherit;cursor:pointer}
@@ -627,7 +627,7 @@ body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size
 /* 2.8 layout: a poster at the top of Home, "Jump back in" tiles, book-coloured surfaces (.tint takes a book's --c1..3) */
 .poster{position:relative;border-radius:var(--r-hero);overflow:hidden;background:var(--ink-2);border:var(--bw) var(--bstyle) var(--line)}
 .poster-art{position:relative;height:clamp(150px,34vw,240px);isolation:isolate;background:var(--c1)}
-.poster-body{position:relative;padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.poster-body{position:relative;padding:16px 18px 18px;display:flex;flex-direction:column;gap:16px}
 .poster .hello{font-size:34px;margin:0}
 .poster .why{font-size:13px;color:var(--mist)}
 .poster .row{display:flex;gap:10px;flex-wrap:wrap}
@@ -663,7 +663,7 @@ body.has-mini:not(.mini-full) main{padding-bottom:calc(var(--tab-h) + 90px + env
 .chband-art .cv{position:absolute;inset:0;width:100%;height:100%}
 .chband .chcrumb{font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--c1);color:var(--on-tint-c);max-width:65%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chband .chnum{font-family:var(--f-display);font-size:clamp(72px,20vw,120px);line-height:.8;font-variant-numeric:lining-nums;color:var(--cv-ink,#f4eee2)}
-.chhead{display:flex;flex-direction:column;gap:10px}
+.chhead{display:flex;flex-direction:column;gap:16px}
 .chacts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 details.chmore{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 details.chmore>summary{list-style:none;cursor:pointer;display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:10px 0;font-size:13.5px;color:var(--mist)}
@@ -831,7 +831,7 @@ body.has-mini .reppill{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + en
 .lc-tr{margin:0;font-size:14px;line-height:1.45;color:var(--mist)}
 details.lc-before{border-top:1px solid var(--hair,var(--line));border-bottom:1px solid var(--hair,var(--line))}
 details.lc-before>summary{cursor:pointer;padding:10px 0;font-weight:600}
-.lc-before dl{margin:0 0 12px;display:flex;flex-direction:column;gap:10px}
+.lc-before dl{margin:0 0 12px;display:flex;flex-direction:column;gap:16px}
 .lc-before dt{font-weight:700;font-size:14px}.lc-before dd{margin:2px 0 0;font-size:14px;line-height:1.5}
 .lc-ovadia{border-left:3px solid var(--gold);padding-left:12px}
 .lc-ovadia p{margin:0 0 8px;font-size:14px;line-height:1.5}
@@ -1018,9 +1018,10 @@ a.btn,a.btn:hover{text-decoration:none}
 .installcard .ins-go{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--pearl);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .installcard .ins-x{flex:none;width:44px;height:44px;margin:-6px -6px -6px 0;display:grid;place-items:center;border:0;background:none;color:var(--dim);cursor:pointer}
 .installcard[dir=rtl] .ins-x{margin:-6px 0 -6px -6px}
-.installcard .ins-steps{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:10px}
-.installcard .ins-steps li{display:flex;align-items:center;gap:10px}
-.installcard .ins-steps svg,.installcard .ins-n{flex:none;width:28px;height:28px;padding:4px;border:1px solid var(--line,currentColor);border-radius:8px;box-sizing:border-box}
+.installcard .ins-steps{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:16px}
+.installcard .ins-steps li{display:grid;grid-template-columns:28px 1fr;gap:6px 10px;align-items:center}
+.installcard .ins-fig{grid-column:1/-1;width:100%;max-width:220px;height:auto;color:var(--dim)}
+.installcard .ins-n{flex:none;width:28px;height:28px;padding:4px;border:1px solid var(--line,currentColor);border-radius:8px;box-sizing:border-box}
 .installcard .ins-n{display:grid;place-items:center;padding:0;font-size:13px}
 .installcard .ins-link{align-self:flex-start;min-height:36px;padding:0;border:0;background:none;color:var(--dim);font:inherit;text-decoration:underline;cursor:pointer}
 .installcard.open{align-items:flex-start}
