@@ -3557,7 +3557,7 @@ const SEF_BOOK = {}; for (const b in SEF) SEF_BOOK[SEF[b].t] = b;
 function linkCites(root, t) {
   if (!window.PEARLS_CITE || !root || !t) return;
   const lang = (root.closest && root.closest("[lang]") || {}).lang || "en";
-  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", phHas: (v, c, s, n) => phHas(v, c, s, n, lang) }); } catch (e) { /* a page without links beats no page */ }
+  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", id: t.id, phHas: (v, c, s, n) => phHas(v, c, s, n, lang) }); } catch (e) { /* a page without links beats no page */ }
 }
 function hebDone(el, t) { linkCites(el, t); ilApply(el, t); tintHebrew(el); foldNotes(el); citeClicks(el); }
 function citeClicks(root) {

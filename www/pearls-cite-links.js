@@ -93,11 +93,38 @@
     return m ? {vol: m[1], n: +m[2]} : null;
   }
 
+  /* Books Meldar's section table does not know (Emunah Umitzvoteha, Ḥafetzei Kodesh): the section of the Shulchan
+   * Arukh a chapter's bare "SA 157:1" is in, read from what the chapter is about and the simanim it cites, with the
+   * simanim that belong to that subject. A siman outside them (a passing "SA 11:8" on tzitzit in a chapter on
+   * idolatry) is in another section, so it stays unlinked rather than pointing at the wrong law. Keyed by Pearls'
+   * chapter id, which the app passes as opts.id. Checked 17 Dec 2026 against each chapter's own citations. */
+  var AZ = ['YD', [139, 158]], KISHUF = ['YD', [178, 179]];
+  var PEARLS_SEC = {
+    '20-04': AZ, '20-10': AZ, '20-11': AZ, '20-12': AZ, '20-13': AZ, '20-14': AZ, '20-15': AZ,
+    '20-19': KISHUF, '20-20': KISHUF, '20-24': KISHUF, '20-25': KISHUF, '20-26': KISHUF, '20-28': KISHUF, '20-29': KISHUF,
+    '21-01': ['OC', [8, 24]], '21-02': ['OC', [8, 24]], '21-03': ['OC', [25, 45]], '21-04': ['OC', [25, 45]],
+    '21-06': ['YD', [285, 291]], '21-07': ['YD', [285, 291]], '21-08': ['YD', [270, 284]], '21-09': ['YD', [270, 284]],
+    '21-11': ['YD', [276, 284]], '21-12': ['OC', [150, 154]], '21-13': ['OC', [150, 154]], '21-14': ['OC', [150, 154]],
+    '21-15': ['OC', [134, 149], [282, 285]]
+  };
   function ctxFor(opts) {
-    var p = pageOf(opts && opts.ref), cite = C();
-    if (!p || !cite || !cite.secFor) return {sec: null, secBy: ''};
-    var s = cite.secFor(VOL_ALIAS[p.vol] || p.vol, p.n);
+    var p = pageOf(opts && opts.ref), cite = C(), own = opts && PEARLS_SEC[opts.id];
+    var s = p && cite && cite.secFor ? cite.secFor(VOL_ALIAS[p.vol] || p.vol, p.n) : {sec: null, by: ''};
+    if (!s.by && own) return {sec: own[0], secBy: 'chapter', own: own};
     return {sec: s.sec, secBy: s.by || ''};   // by '' = fallback: resolve() refuses to guess OC
+  }
+  // a link that took its section from PEARLS_SEC must name a siman that belongs to the chapter's subject
+  var SEC_SIMAN = /, (?:Orach Ch[a]?y?im|Yoreh De'?ah|Even HaEzer|Choshen Mishpat),? (\d+)/;
+  function ownSec(hits, opts) {
+    var c = opts && PEARLS_SEC[opts.id] && ctxFor(opts);
+    if (!c || !c.own) return hits;
+    return hits.map(function (h) {
+      var m = h.ref && h.secBy === 'chapter' && SEC_SIMAN.exec(h.ref), n = m && +m[1];
+      if (!m || c.own.slice(1).some(function (r) { return n >= r[0] && n <= r[1]; })) return h;
+      h.ref = ''; h.resolved = false; h.sec = ''; h.secBy = '';
+      h.why = 'This citation does not say which part of the Shulchan Arukh it means, and siman ' + n + ' is not on this chapter’s subject, so it is not linked.';
+      return h;
+    });
   }
 
   // The grammar gives each citation's start and literal but not its end. The end is where the
@@ -834,8 +861,22 @@
     ['Slaves', 'Avadim', 'Slaves'], ['Hiring', 'Sekhirut'], ['Borrowing and Deposit', "She'ela U-Fikadon"], ['Creditor and Debtor', 'Malveh Ve-Loveh', 'Malve Ve-Love'],
     ['Plaintiff and Defendant', "To'en Ve-Nit'an"], ['Inheritances', 'Naḥalot'], ['The Sanhedrin and the Penalties within Their Jurisdiction', 'Sanhedrin'],
     ['Testimony', 'Edut', 'Testimony'], ['Rebels', 'Mamrim', 'Rebels'], ['Mourning', 'Evel', 'Avel', 'Mourning'],
-    [KW, 'Melakhim', 'Melachim', 'Melakhim U-Milḥamot', 'Melakhim U-Milḥemoteihem', 'Kings', 'Kings and Wars', 'Kings and Their Wars']
-  ].forEach(function (r) { r.slice(1).forEach(function (k) { MT_EN[foldMT(k)] = r[0]; }); });
+    [KW, 'Melakhim', 'Melachim', 'Melakhim U-Milḥamot', 'Melakhim U-Milḥemoteihem', 'Kings', 'Kings and Wars', 'Kings and Their Wars'],
+    // the English names Peninei Halakha's translators use ("MT, Laws of Pilgrimage Offerings 1:1")
+    [ST, "Ma'aser Sheni and Neta Reva'i"], ['Daily Offerings and Additional Offerings', 'Temidin and Musafin'],
+    ['Firstlings', 'Firstborns'], [SY, 'Shemita and Yovel'], ['Sanctification of the New Month', 'Sanctification of the New Moon'],
+    ['Festival Offering', 'Pilgrimage Offerings'], ['The Chosen Temple', 'Temple'], ['Defilement by a Corpse', 'Corpse Impurity'],
+    ['Rest on the Tenth of Tishrei', 'Resting on the Tenth', 'Observing Yom Kippur'], ['Service on the Day of Atonement', 'Yom Kippur Service'],
+    [FT, 'Torah Principles'], ['Damages to Property', 'Damage to Property'],
+    ['Vessels of the Sanctuary and Those Who Serve Therein', "Temple's Vessels and Its Workers", 'Temple Vessels'],
+    ['Offerings for Unintentional Transgressions', 'Sin and Guilt Offerings'], ['Sacrificial Procedure', 'Sacrificial Procedures'],
+    ['Admission into the Sanctuary', 'Entering the Temple'], ['Nazariteship', 'Nazirism'], [FI, 'Prohibited Sexual Relations'],
+    ['Other Sources of Defilement', 'Other Types of Impurity'], ['Things Forbidden on the Altar', 'Altar Prohibitions'],
+    [MU, 'Murderer and Preservation of Life', 'a Murderer'], [TM, 'Torah Scrolls'],
+    ['Those Who Defile Bed or Seat', 'Those Who Impart Impurity by Lying or Sitting'],
+    ['Defilement of Foods', "Tum'a of Food", "Tum'at Okhalin"], ['Reading the Shema', 'Reciting Shema', 'Reciting the Shema'],
+    [MU, 'Murderer and Saving Lives'], ['Robbery and Lost Property', 'Lost Objects', 'Lost Property']
+  ].forEach(function (r) { r.forEach(function (k) { MT_EN[foldMT(k)] = r[0]; }); });
 
   // Tanakh in transliteration; the chapter must exist. Books in two parts need the part.
   var TNK_EN = {}, TNK_EN_P = {};
@@ -1111,7 +1152,7 @@
     }];
   var EN_WORKS = [
     // the Rambam: "Rambam, Hilkhot Shabbat 5:3", "MT, Laws of Kings 10:9", "Hilkhot Melakhim 5:1"
-    [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the)?)\s+([A-ZḤĤ][A-Za-zÀ-ÿḥĥḤĤ'’ ,\-]{1,60}?)[,\s]*(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})/g,
+    [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the| a)?)\s+([A-ZḤĤ][A-Za-zÀ-ÿḥĥḤĤ'’ ,\-]{1,60}?)[,\s]*(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})/g,
       function (m) {
         var before = m.input.slice(Math.max(0, m.index - 30), m.index);
         var aw = /([A-Z][\wḥĥḤĤ'’\-]*)\s*[,(]\s*$/.exec(before);
@@ -1561,6 +1602,13 @@
     var prev = null, last = null;
     hits.forEach(function (h) {
       var before1 = last; last = h;
+      // the Kitzur needs no section: "Kitzur Shulḥan Arukh 128:3" in a chapter whose Shulchan Arukh section is unknown
+      var kz = !h.ref && !h.internal && h.work === 'Shulchan Arukh' && /\bKit[sz]ur\s+$/.exec(text.slice(0, h.start)),
+        kl = kz && /^\D*(\d{1,3}):(\d{1,2})\b/.exec(text.slice(h.start, h.end));
+      if (kl) {
+        h.start -= kz[0].length; h.text = text.slice(h.start, h.end); h.resolved = true; h.why = '';
+        h.ref = 'Kitzur Shulchan Arukh ' + kl[1] + ':' + kl[2]; h.work = 'Kitzur Shulchan Arukh'; delete h.sec; delete h.secBy;
+      }
       if (!h.resolved || h.internal || !h.ref) return;
       var after = text.slice(h.end), before = text.slice(0, h.start), m;
       // 0 · the Rid's Tosafot is filed by Sefaria as "Tosafot Rid on …"; a dangling hyphen is not part of a ref
@@ -1723,9 +1771,9 @@
 
   function find(text, opts) {
     var t = String(text || ''), he = isHebrew(t);
-    var hits = findNorm(text, opts);
+    var hits = ownSec(findNorm(text, opts), opts);
     if (!he) hits = continued(hits, t);
-    return ibids(otherWorks(commentaries(fixHits(hits.map(mishnahBound), t), t, he), t), t, he, opts);
+    return ownSec(ibids(otherWorks(commentaries(fixHits(hits.map(mishnahBound), t), t, he), t), t, he, opts), opts);
   }
 
   /* A list after a link goes on in the same work: "Rema 17:2 and 38:3", "SA 4:17; 46:1", "MB 408:3, 7, 10",
