@@ -3804,6 +3804,25 @@ function renderXlChapter(t, d, r) {
   applyReadLang(t, r);
   nowSecShown = null; paintNowSec();
   hebToggles(t, r);
+  termsApply(r, l);
+}
+/* Hebrew terms the AI translation keeps (lechatchilá, terefá, keli rishon…): a dotted underline, and a tap opens a
+   small card with the meaning and how to say it (www/terms.js). AI chapters only; Har Bracha's text gets nothing added.
+   Settings → Language → "Explain Hebrew terms" turns it off, and also drops the meanings in brackets. */
+const termsOn = () => state.prefs.terms !== false;
+function termsApply(r, l) {
+  if (!window.PEARLS_TERMS || !PEARLS_TERMS.has(l)) return;
+  r.querySelectorAll(".ai-sec").forEach(s => PEARLS_TERMS.mark(s, l, termsOn()));
+  if (r.dataset.terms) return; r.dataset.terms = 1;
+  const open = e => {
+    const i = e.target.closest && e.target.closest(".hterm"); if (!i || !r.contains(i) || !termsOn()) return;
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault(); e.stopPropagation();
+    const lang = i.closest("[lang]").lang, w = PEARLS_TERMS.words(lang);
+    dialog(`${PEARLS_TERMS.card(lang, i.dataset.term)}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn gold" data-ok lang="${lang}">${esc(w.close)}</button></div>`,
+      (s, close) => { $("[data-ok]", s).onclick = close; });
+  };
+  r.addEventListener("click", open); r.addEventListener("keydown", open);
 }
 
 function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.org.il/<lang>): no AI marks, its own credit
@@ -5529,6 +5548,7 @@ function settingsDialog() {
       <div data-pairset ${isPaired() ? "" : "hidden"} style="margin-top:10px"><label>Hebrew with (Both and Side by side)</label><div class="chips">${[["en", "English"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${pairLang() === v ? "on" : ""}" data-pair="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
       <span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span></div>
     <div class="field" data-xllang ${xlOffered(langPref()) ? "" : "hidden"}>${xlLangBody()}</div>
+    <button class="opt" data-terms${window.PEARLS_TERMS && PEARLS_TERMS.has(langPref()) ? "" : " hidden"} aria-pressed="${termsOn()}"><span class="radio ${termsOn() ? "on" : ""}"></span><span style="flex:1"><b>Explain Hebrew terms</b><br><span class="note">In AI translations, Hebrew terms have a dotted line: tap one to see what it means and how to say it. Turn this off if you know them.</span></span></button>
     <div class="field"${HB.spelling ? "" : " hidden"}><label>Spelling of Hebrew words</label>
       ${Object.entries(SCHEMES).map(([k, s]) => `<button class="opt" data-s="${k}"><span class="radio ${k === scheme ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${esc(s.name)}</b><br><span class="note">${esc(s.sub)}</span></span></button>`).join("")}
       ${enWordsOpt()}
@@ -5569,7 +5589,7 @@ function settingsDialog() {
     s.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { state.prefs.skin = b.dataset.skin; if (b.dataset.skin === "daf" && !state.prefs.readSet) state.prefs.read = "both"; save.prefs(); applyPrefs(); s.querySelectorAll("[data-skin]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
     s.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.prefs.mode = b.dataset.mode; save.prefs(); applyPrefs(); s.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-hefont]").forEach(b => b.onclick = () => { state.prefs.hefont = b.dataset.hefont; save.prefs(); applyHebFont(); s.querySelectorAll("[data-hefont]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
-    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => { setLang(b.dataset.read); const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); refreshEngines(); });
+    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => { setLang(b.dataset.read); const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); const tb = $("[data-terms]", s); if (tb) tb.hidden = !(window.PEARLS_TERMS && PEARLS_TERMS.has(langPref())); refreshEngines(); });
     s.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => setLang(langPref(), b.dataset.pair));
     wireVoiceField(s);
     wireXlLang($("[data-xllang]", s));
@@ -5580,6 +5600,9 @@ function settingsDialog() {
     $("[data-unplug]", s).onclick = () => { state.prefs.unplugPause = state.prefs.unplugPause === false; save.prefs();
       $("[data-unplug] .radio", s).classList.toggle("on", state.prefs.unplugPause); $("[data-unplug]", s).setAttribute("aria-pressed", state.prefs.unplugPause); toast(state.prefs.unplugPause ? "Pauses when headphones disconnect" : "Keeps playing when headphones disconnect"); };
     wireListenExtras(s);
+    $("[data-terms]", s).onclick = () => { state.prefs.terms = !termsOn(); save.prefs();
+      $("[data-terms] .radio", s).classList.toggle("on", termsOn()); $("[data-terms]", s).setAttribute("aria-pressed", termsOn());
+      toast(termsOn() ? "Hebrew terms explained" : "Hebrew terms no longer explained"); if (location.hash.startsWith("#ch-")) render(); };
     $("[data-guides]", s).onclick = () => { state.prefs.guides = !guidesOn(); save.prefs();
       $("[data-guides] .radio", s).classList.toggle("on", guidesOn()); $("[data-guides]", s).setAttribute("aria-pressed", guidesOn()); toast(guidesOn() ? "How-to guides on" : "How-to guides hidden"); };
     s.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => { const k = b.dataset.pref; state.prefs[k] = !state.prefs[k]; save.prefs(); applyPrefs(); b.querySelector(".radio").classList.toggle("on", state.prefs[k]); b.setAttribute("aria-pressed", !!state.prefs[k]); });

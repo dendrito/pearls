@@ -56,7 +56,10 @@ Arabic numerals; **kazait**, **reviít**, **kabeitsá** (Har Bracha's Spanish fo
 ## Words and expressions, following Har Bracha's Spanish (29 Nov 2026)
 PH has no Portuguese, so these follow what was measured in Har Bracha's 67 Spanish chapters (`TRANSLATE-es.md`,
 `docs/translation-rules-audit.md`).
-- לכתחילה → **a priori**; בדיעבד → **a posteriori** (never lechatchilá, bediavad).
+- לכתחילה → ***lechatchilá***; בדיעבד → ***bediavad***, in italics, never a priori / a posteriori (Curió, 17 Dec 2026:
+  a learner must learn the Hebrew term, as Har Bracha's English keeps le-khatḥila / be-di'avad). The first time each
+  appears in a section, add the plain meaning: *lechatchilá* (idealmente), *bediavad* (depois de feito). After that, the
+  term alone. Where the Hebrew paraphrases rather than uses the term, plain Portuguese (idealmente, se já fez) is fine.
 - ארץ ישראל → **terra de Israel**, lower-case t, as theirs (tierra de Israel 234, never with a capital).
 - ראשונים → **os rishonim**, lower case, or **sábios medievais**; אחרונים → **Acharonim**.
 - בדיקה (checking for blood, insects, chamets) → **verificar / verificação** (their revisar), not examinar.
