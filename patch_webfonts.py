@@ -132,9 +132,10 @@ def main():
     for b in blocks:
         fam = re.search(r"font-family: '([^']+)'", b).group(1); st = re.search(r"font-style: (\w+)", b).group(1)
         fn = re.search(r"url\(([^)]+)\)", b).group(1); rng = re.search(r"unicode-range: ([^;]+);", b).group(1)
-        faces.setdefault((fam, st), []).append((b, fn, rng))
+        wt = re.search(r"font-weight: ([^;]+);", b).group(1)  # static weights (Atkinson 400 and 700) are separate files
+        faces.setdefault((fam, st, wt), []).append((b, fn, rng))
     report = []
-    for (fam, st), lst in sorted(faces.items()):
+    for (fam, st, wt), lst in sorted(faces.items()):
         latin = [x for x in lst if re.search(r"-latin-(?!ext)", x[1])]
         if not latin: continue
         b, fn, rng = latin[0]
@@ -149,7 +150,7 @@ def main():
         extra = [cp for cp in want if cp in cm and not in_range(cp, rng)]
         if extra:
             nb = b.replace(rng, rng + "," + ",".join(f"U+{cp:04X}" for cp in extra)); css = css.replace(b, nb)
-        if added: report.append(f"{fam} {st}: +{''.join(chr(c) for c in added)}")
+        if added: report.append(f"{fam} {st} {wt}: +{''.join(chr(c) for c in added)}")
     open(css_path, "w").write(css)
     print("\n".join(report) or "nothing to add")
 

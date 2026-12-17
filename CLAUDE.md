@@ -378,7 +378,10 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
   - Fix a gap with `python3 patch_webfonts.py`. It builds the missing letters (ḥ Ḥ ḳ Ḳ ĥ Ĥ ʿ ʾ ½ ¼ ¾) from the font's
     own h, k, period, circumflex and figures, with gvar/HVAR deltas for variable fonts and the slant for italics. If
     that can't, choose another typeface.
-  - A new skin font goes in `fetch_webfonts.py`, then run `patch_webfonts.py` and `test_fonts.py`. Never add a
+  - A new skin font goes in `fetch_webfonts.py`, then run `patch_webfonts.py`, `tools/make_ui_hebrew.py` and `test_fonts.py`.
+  - `ui-hebrew.css` (Hebrew letters for every Latin family) must copy each Latin face's weight exactly: a Hebrew face
+    with its own weight range wins Chromium's match and leaves the Latin letters to a fallback font. `test_fonts.py`
+    checks it, and checks every static weight (Atkinson 400 and 700 are separate files) on its own. Never add a
     `font-family` without bundling it.
   - Avoid characters fonts rarely have (e.g. U+2011 non-breaking hyphen); use the plain one.
   - A word quoted in another script (Allah الله, Bog Бог) goes in `<span lang="ar|ru">`; `:lang()` rules in app.css
