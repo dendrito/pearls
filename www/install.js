@@ -9,30 +9,46 @@
 const KEY = "pearls:installNo";
 const S = {
   en: { h: "Install Pearls", p: "Open it like an app.", go: "Install", how: "Show me how", no: "Not now", close: "Close",
-    ios: ["Tap Share", "in the toolbar.", "Choose Add to Home Screen.", "Tap Add."] },
+    ios: ["Tap Share in the toolbar.", "Choose Add to Home Screen.", "Tap Add."], iosC: ["Tap Share in the address bar.", "Scroll down and choose Add to Home Screen.", "Tap Add."],
+    tip: "Don’t see Share? Tap ⋯ first.", tipC: "Not there? Tap Edit Actions and add it." },
   es: { h: "Instalar Pearls", p: "Ábrelo como una app.", go: "Instalar", how: "Cómo hacerlo", no: "Ahora no", close: "Cerrar",
-    ios: ["Toca Compartir", "en la barra.", "Elige Añadir a pantalla de inicio.", "Toca Añadir."] },
+    ios: ["Toca Compartir en la barra de herramientas.", "Elige Añadir a pantalla de inicio.", "Toca Añadir."], iosC: ["Toca Compartir en la barra de direcciones.", "Desliza hacia abajo y elige Añadir a pantalla de inicio.", "Toca Añadir."],
+    tip: "¿No ves Compartir? Toca ⋯ primero.", tipC: "¿No aparece? Toca Editar acciones y añádelo." },
   pt: { h: "Instalar o Pearls", p: "Abra-o como um app.", go: "Instalar", how: "Como fazer", no: "Agora não", close: "Fechar",
-    ios: ["Toque em Compartilhar", "na barra.", "Escolha Adicionar à Tela de Início.", "Toque em Adicionar."] },
+    ios: ["Toque em Compartilhar na barra de ferramentas.", "Escolha Adicionar à Tela de Início.", "Toque em Adicionar."], iosC: ["Toque em Compartilhar na barra de endereço.", "Role para baixo e escolha Adicionar à Tela de Início.", "Toque em Adicionar."],
+    tip: "Não vê Compartilhar? Toque em ⋯ primeiro.", tipC: "Não aparece? Toque em Editar Ações e adicione." },
   fr: { h: "Installer Pearls", p: "Ouvrez-le comme une app.", go: "Installer", how: "Comment faire", no: "Plus tard", close: "Fermer",
-    ios: ["Touchez Partager", "dans la barre.", "Choisissez Sur l’écran d’accueil.", "Touchez Ajouter."] },
+    ios: ["Touchez Partager dans la barre d’outils.", "Choisissez Sur l’écran d’accueil.", "Touchez Ajouter."], iosC: ["Touchez Partager dans la barre d’adresse.", "Faites défiler et choisissez Sur l’écran d’accueil.", "Touchez Ajouter."],
+    tip: "Vous ne voyez pas Partager ? Touchez ⋯ d’abord.", tipC: "Introuvable ? Touchez Modifier les actions et ajoutez-le." },
   he: { h: "להתקין את Pearls", p: "פותחים אותו כמו אפליקציה.", go: "להתקין", how: "איך עושים את זה", no: "לא עכשיו", close: "סגירה",
-    ios: ["לוחצים על שיתוף", "בסרגל הכלים.", "בוחרים ״הוסף למסך הבית״.", "לוחצים על ״הוסף״."] }
+    ios: ["לוחצים על שיתוף בסרגל הכלים.", "בוחרים ״הוסף למסך הבית״.", "לוחצים על ״הוסף״."], iosC: ["לוחצים על שיתוף בשורת הכתובת.", "גוללים למטה ובוחרים ״הוסף למסך הבית״.", "לוחצים על ״הוסף״."],
+    tip: "לא רואים שיתוף? קודם לוחצים על ⋯", tipC: "לא רואים? לוחצים על ״ערוך פעולות״ ומוסיפים אותו." }
 };
 const ua = navigator.userAgent || "";
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const android = /Android/.test(ua);
+const chromeIos = /CriOS|EdgiOS/.test(ua), otherIos = /FxiOS|OPiOS|DuckDuckGo/.test(ua);   // Chrome and Edge on iPhone can add to the Home Screen; Firefox cannot
 const inApp = () => !!(window.PearlsNative || window.PEARLS_SHELL || location.protocol === "pearls:" || location.host === "appassets.androidplatform.net" || /FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok/.test(ua));
 const installed = () => { try { return !!((window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches)) || navigator.standalone); } catch { return false; } };
 const touch = () => { try { return matchMedia("(pointer: coarse)").matches && !matchMedia("(hover: hover)").matches; } catch { return true; } };
 let deferred = null, how = false, gone = false;
 const dismissed = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
 const eligible = () => !gone && !inApp() && !installed() && (window.PEARLS_INSTALL_FORCE || touch());
-const mode = () => ios ? "ios" : (android && deferred ? "android" : "");
+const mode = () => ios ? (otherIos ? "" : "ios") : (android && deferred ? "android" : "");
 const ICON = {   // flat line icons, 1.8 stroke like the rest of the app
   share: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 11H5v9h14v-9h-1"/></svg>',
   add: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>',
   x: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+};
+/* Flat pictures of each step, drawn from lines so they follow the skin; no words in them, so they need no translation. */
+const FA = 'class="ins-fig" viewBox="0 0 160 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const HI = 'stroke="var(--pearl)" stroke-width="2.4"';
+const FIG = {
+  share: c => c
+    ? `<svg ${FA.replace('0 0 160 64','0 2 160 40')}><rect x="6" y="8" width="148" height="26" rx="13"/><path d="M22 21h60" opacity=".5"/><g ${HI}><circle cx="132" cy="21" r="13"/></g><path d="M132 26v-10M128 19l4-4 4 4M129 22h-1v6h8v-6h-1"/></svg>`
+    : `<svg ${FA.replace('0 0 160 64','0 26 160 36')}><rect x="6" y="30" width="148" height="28" rx="10"/><path d="M20 44l-5 0M18 41l-3 3 3 3M42 44h5M44 41l3 3-3 3" opacity=".5"/><g ${HI}><circle cx="80" cy="44" r="12"/></g><path d="M80 49V39M76 42l4-4 4 4M77 45h-1v5h8v-5h-1"/><rect x="108" y="38" width="12" height="12" rx="2" opacity=".5"/><path d="M138 40v8M134 44h8" opacity=".5"/></svg>`,
+  add: () => `<svg ${FA}><rect x="30" y="4" width="100" height="56" rx="10"/><path d="M44 16h72M44 48h72" opacity=".5"/><g ${HI}><rect x="38" y="25" width="84" height="16" rx="5"/></g><rect x="44" y="28" width="10" height="10" rx="2"/><path d="M49 30v6M46 33h6M62 33h46" /></svg>`,
+  ok: () => `<svg ${FA}><rect x="30" y="4" width="100" height="56" rx="10"/><path d="M40 20h24M44 38h72M44 48h50" opacity=".5"/><g ${HI}><rect x="92" y="12" width="30" height="16" rx="8"/></g><path d="M101 20h12"/></svg>`
 };
 const strings = lang => S[lang] || S.en;
 /* the card for Home; lang is the reading language ("both" and "side" read in English) */
@@ -41,9 +57,11 @@ function html(lang) {
   const m = mode(); if (!m) return "";
   const s = strings(lang), rtl = lang === "he", at = rtl ? ' dir="rtl" lang="he"' : (S[lang] ? ` lang="${lang}"` : "");
   const no = `<button class="ins-x" data-act="installno" aria-label="${s.close}">${ICON.x}</button>`;
-  if (m === "ios" && how) return `<section class="panel installcard open"${at}><div class="ins-b"><b>${s.h}</b>
-    <ol class="ins-steps"><li>${ICON.share}<span>${s.ios[0]} ${s.ios[1]}</span></li><li>${ICON.add}<span>${s.ios[2]}</span></li><li><span class="ins-n">3</span><span>${s.ios[3]}</span></li></ol>
-    <button class="ins-link" data-act="installno">${s.no}</button></div>${no}</section>`;
+  if (m === "ios" && how) { const t = chromeIos ? s.iosC : s.ios, f = [FIG.share(chromeIos), FIG.add(), FIG.ok()];
+    return `<section class="panel installcard open"${at}><div class="ins-b"><b>${s.h}</b>
+    <ol class="ins-steps">${t.map((x, i) => `<li><span class="ins-n">${i + 1}</span><span class="ins-t">${x}</span>${f[i]}</li>`).join("")}</ol>
+    <span class="note">${chromeIos ? s.tipC : s.tip}</span>
+    <button class="ins-link" data-act="installno">${s.no}</button></div>${no}</section>`; }
   return `<section class="panel installcard"${at}><div class="ins-b"><b>${s.h}</b><span class="note">${s.p}</span></div>
     <button class="ins-go" data-act="${m === "ios" ? "installhow" : "installgo"}">${m === "ios" ? s.how : s.go}</button>${no}</section>`;
 }
