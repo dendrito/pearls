@@ -321,6 +321,11 @@ body[data-skin="calm"] .onb-flags .fp-f{animation:none}
 .heb-orig h3{font-family:var(--f-heb)}
 .ai-sec + .heb-orig{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:18px;color:var(--mist)}
 .ai-sec ol.fn li{font-size:14px;color:var(--mist)}
+.hterm{text-decoration:underline dotted;text-decoration-color:var(--gold-2,currentColor);text-underline-offset:3px;cursor:help;border-radius:3px}
+.hterm:focus-visible{outline:2px solid var(--gold-2,currentColor);outline-offset:2px}
+.hterm-card h3{margin:2px 0 8px}
+.hterm-card .hterm-kind{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mist)}
+.hterm-he{font-family:var(--f-heb);font-style:normal;color:var(--mist)}
 .linkbtn{color:var(--gold-2);font-size:13px;font-weight:600;margin:2px 0 8px}
 .hebtitle{font-family:var(--f-heb);font-size:20px;color:var(--gold-2)}
 
