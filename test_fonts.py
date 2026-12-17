@@ -67,8 +67,14 @@ def main():
     for b in re.findall(r"@font-face\s*\{[^}]*\}", css):
         fam = re.search(r"font-family: '([^']+)'", b).group(1); st = re.search(r"font-style: (\w+)", b).group(1)
         fn = re.search(r"url\(([^)]+)\)", b).group(1); rng = ranges(re.search(r"unicode-range: ([^;]+);", b).group(1))
-        faces.setdefault((fam, st), []).append((set(TTFont(os.path.join(WEB, fn)).getBestCmap()), rng))
+        wt = re.search(r"font-weight: ([^;]+);", b).group(1).strip()
+        faces.setdefault((fam, st), []).append((set(TTFont(os.path.join(WEB, fn)).getBestCmap()), rng, wt))
     bundled = {f for f, _ in faces}
+    # 0. ui-hebrew.css: each Hebrew face carries a weight its family's Latin faces have, or Chromium picks the Hebrew
+    # face for the weight and the Latin letters fall to a fallback font (tools/make_ui_hebrew.py)
+    for fam, st, wt in re.findall(r"font-family:'([^']+)';font-style:(\w+);[^}]*?font-weight:([^;]+);", open(os.path.join(WEB, "ui-hebrew.css")).read()):
+        if wt.strip() not in {w for _, _, w in faces.get((fam, st), [])}:
+            errors.append(f"ui-hebrew.css: {fam} {st} weight {wt} matches no Latin face; run tools/make_ui_hebrew.py")
     # 1. every font stack starts with a bundled face
     used = set()
     for name in ("app.css", "skins.css", "modes.css", "study.css", "print.css"):
@@ -93,12 +99,14 @@ def main():
         for fam in fams:
             lst = faces.get((fam, "normal"))
             if not lst: errors.append(f"{n}: face '{fam}' isn't bundled"); continue
-            missing = [ch for ch in sorted(foreign[n]) if not any(ord(ch) in cm and any(a <= ord(ch) <= b for a, b in rng) for cm, rng in lst)]
+            missing = [ch for ch in sorted(foreign[n]) if not any(ord(ch) in cm and any(a <= ord(ch) <= b for a, b in rng) for cm, rng, _ in lst)]
             if missing: errors.append(f"{fam} ({n}): missing {' '.join(missing)}")
     for (fam, st), lst in sorted(faces.items()):
         if fam not in used: continue
-        missing = [ch for ch in sorted(need) if not any(ord(ch) in cm and any(a <= ord(ch) <= b for a, b in rng) for cm, rng in lst)]
-        if missing: errors.append(f"{fam} {st}: missing {' '.join(missing)}")
+        for wt in sorted({w for _, _, w in lst}):  # each static weight is its own file and needs every letter
+            sub = [x for x in lst if x[2] == wt]
+            missing = [ch for ch in sorted(need) if not any(ord(ch) in cm and any(a <= ord(ch) <= b for a, b in rng) for cm, rng, _ in sub)]
+            if missing: errors.append(f"{fam} {st} {wt}: missing {' '.join(missing)}")
     print(f"{len(need)} letters and marks checked in {len(used)} families", "+ " + ", ".join(f"{len(v)} {n}" for n, v in foreign.items() if v) if any(foreign.values()) else "")
     if errors:
         print("\n".join(errors)); print("fonts: FAILED"); sys.exit(1)

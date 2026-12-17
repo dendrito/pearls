@@ -22,7 +22,7 @@ language). Curió asked for no mixing of languages on any page (17 Dec 2026).
   Spanish titles, chosen by Curió 17 Dec 2026), which the chapter page marks "AI translation". `uiTitles()` in app.js.
 - Dates follow `uiLoc()`. The Home saying card shows only where official short sayings exist in that language
   (English, Spanish, French); Portuguese and Hebrew get no card rather than an English one.
-- Hebrew: `<html dir="rtl" class="ui-rtl">`; `fonts/web/ui-hebrew.css` gives every Latin family Hebrew glyphs.
+- Hebrew: `<html dir="rtl" class="ui-rtl">`; `fonts/web/ui-hebrew.css` gives every Latin family Hebrew glyphs; it is made by `tools/make_ui_hebrew.py`, which copies each Latin face's weight exactly (a Hebrew face with its own weight range wins the match and leaves the Latin letters to a fallback font).
 - Licence texts on `#licences` stay in English (they are legal texts).
 
 ## Adding a string
