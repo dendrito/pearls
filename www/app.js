@@ -369,8 +369,11 @@ function applyHebFont() {
   document.body.style.setProperty("--f-heb", f.css);
   document.body.dataset.hefont = f.id;
 }
+/* the interface follows the reading language (www/ui-lang.js); Both and Side by side follow the language beside the Hebrew */
+const uiLang = () => { const r = state.prefs.read || "en", l = r === "both" || r === "side" ? pairLang() : r; return window.PEARLS_UI && PEARLS_UI.LANGS.includes(l) ? l : "en"; };
+const applyUiLang = () => { if (window.PEARLS_UI) PEARLS_UI.set(uiLang()); };
 function applyPrefs() {
-  applySkin(); applyHebFont();
+  applySkin(); applyHebFont(); applyUiLang();
   document.documentElement.style.setProperty("--read-scale", state.prefs.size);
   document.body.classList.toggle("hc", !!state.prefs.hc);
   document.body.classList.toggle("tint", !!state.prefs.tint);
@@ -3904,7 +3907,7 @@ function setLang(v, pair) {   // pair: the language to put beside the Hebrew in 
   const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), prev = langPref(), prevXl = xlLang();
   state.prefs.read = v; state.prefs.readSet = true;
   if (pair) state.prefs.pair = pair;
-  save.prefs();
+  save.prefs(); applyUiLang();
   if (t0 && (v !== prev || xlLang() !== prevXl) && $("#reader") && (was || xlOf(t0) || xlLang() !== prevXl || isXl(v) !== isXl(prev))) {   // the text itself changes language: redraw it where you were
     const secs = [...document.querySelectorAll("#reader section[id^='sec-']")], at = secs.find(x => x.getBoundingClientRect().bottom > 80);
     if (at && scrollY > 200) pendingSec = { id: t0.id, sec: +at.id.slice(4) };
