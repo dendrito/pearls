@@ -179,6 +179,10 @@ let lang = "en";
 const orig = new WeakMap();   // node -> English text; attrs: element -> {attr: English}
 
 function tr(s) {   // one English phrase -> the interface language, or null
+  const r = tr1(s);   // Portuguese contracts "de este" / "em este" (deste Mac, neste Mac)
+  return r && lang === "pt" ? r.replace(/\b([Dd])e (est[ea]s?)\b/g, "$1$2").replace(/\b([Ee])m (est[ea]s?)\b/g, (_, e, w) => (e === "E" ? "N" : "n") + w) : r;
+}
+function tr1(s) {
   const i = IX[lang]; if (i == null) return null;
   const k = s.replace(/\s+/g, " ").trim(); if (!k) return null;
   const d = D[k]; if (d) return d[i];
