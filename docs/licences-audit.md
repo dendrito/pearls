@@ -21,17 +21,17 @@ Hugging Face model cards are now reachable; each offered Piper voice was read ag
 
 | Voice | Recordings | Licence | Trained from |
 |---|---|---|---|
-| Eli (en_US mike) | OHF voice-datasets | CC0 | rdh base (one Flemish speaker, CC0) |
+| Joshua (en_US mike) | OHF voice-datasets | CC0 | rdh base (one Flemish speaker, CC0) |
 | Benjamin (en_GB vctk #p243) | VCTK 0.92, CSTR Edinburgh | CC BY 4.0 | hifi_tts_92 (Cori Samuel, CC BY 4.0) |
 | Leah (en_GB cori) | Hi-Fi TTS reader 92, NVIDIA (LibriVox) | CC BY 4.0 | hifi_tts_92 |
 | Davi (pt_BR faber) | OHF voice-datasets | CC0 | hifi_tts_92 |
-| Natan, Rafael (pt_BR cadu, jeff) | OHF voice-datasets | CC0 | rdh |
+| Miguel, JacÃ³ (pt_BR cadu, jeff) | OHF voice-datasets | CC0 | rdh |
 | Isaac (pt_PT) | OHF voice-datasets | CC0 | hifi_tts_92 |
 | David (es_ES davefx) | OHF voice-datasets | CC0 | rdh |
 | Moisés (es_MX ald) | Ald Mexican Spanish dataset | Unlicense | rdh |
 | Raquel (es_ES sharvard #F) | Sharvard corpus (Aubanel, García Lecumberri, Cooke) | CC BY 3.0 | hifi_tts_92 |
 | Élie, Nathan (fr_FR mls #1590, #753) | Multilingual LibriSpeech, OpenSLR 94 | CC BY 4.0 | from scratch |
-| Sarah (fr_FR siwis) | SIWIS corpus (Idiap) | CC BY 4.0 | hifi_tts_92 |
+| Rivka (fr_FR siwis) | SIWIS corpus (Idiap) | CC BY 4.0 | hifi_tts_92 |
 
 All clear for a free app with attribution. Every base model is itself clean (rdh CC0, hifi_tts_92 CC BY 4.0). The voice files repository (rhasspy/piper-voices) is MIT. Fixed in Credits: the rdh base and the MIT voice files are now named, Siwis is credited to Idiap (not Edinburgh, which only hosts it), and the Sharvard authors are named as CC BY 3.0 asks.
 
