@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Pearls">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="fonts/web/fonts.css">
+<link rel="stylesheet" href="fonts/web/ui-hebrew.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="wide.css">
 <link rel="stylesheet" href="pearls-cite-links.css">
@@ -50,6 +51,7 @@ if (location.host === "appassets.androidplatform.net" || /(^|\.)pearls(-[a-z]+)?
 try { var N = window.PearlsNative, m = N && N.takeMigration && N.takeMigration();
   if (m) { var d = JSON.parse(m); Object.keys(d).forEach(function (k) { if (localStorage.getItem(k) == null) localStorage.setItem(k, d[k]); }); } } catch (e) {}
 </script>
+<script src="ui-words.js"></script><script src="ui-lang.js"></script>
 <script src="edition.js"></script>
 <script src="version.js"></script>
 <script src="updates.js"></script>
@@ -69,6 +71,7 @@ try { var N = window.PearlsNative, m = N && N.takeMigration && N.takeMigration()
 <script src="cite-missing.js"></script>
 <script src="audio.js"></script>
 <script src="catalog_he.js"></script>
+<script src="titles-he.js"></script><script src="titles-pt.js"></script>
 <script src="xl/index.js"></script>
 <script src="calendar.js"></script>
 <script src="daily-pearl.js"></script>

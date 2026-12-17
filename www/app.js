@@ -369,8 +369,53 @@ function applyHebFont() {
   document.body.style.setProperty("--f-heb", f.css);
   document.body.dataset.hefont = f.id;
 }
+/* the interface follows the reading language (www/ui-lang.js); Both and Side by side follow the language beside the Hebrew */
+const uiLang = () => { const r = state.prefs.read || "en", l = r === "both" || r === "side" ? pairLang() : r; return window.PEARLS_UI && PEARLS_UI.LANGS.includes(l) ? l : "en"; };
+/* Titles follow the interface language too, so a page never mixes them. Hebrew: Har Bracha's own Hebrew titles
+   (www/titles-he.js, via ph.yhb.org.il and Sefaria's Peninei Halakha index). Español and Français: Har Bracha's own
+   translations where they publish one, else ours (labelled AI on the chapter page), from the language index
+   (www/xl/index.js). Português: ours for the Hebrew-only books; Har Bracha has no Portuguese, so a chapter only in
+   English keeps its English title until it has one. Book names: VOL_XL below. Any other interface: English. */
+const VOL_XL = {   // book -> {lang: [title, short]}; Hebrew from titles-he.js
+  "01": { es: ["Leyes de Shabat", "Shabat"], pt: ["Leis do Shabat", "Shabat"], fr: ["Lois du Chabbat", "Chabbat"] },
+  "02": { es: ["Leyes de la oración", "Oración"], pt: ["Leis da oração", "Oração"], fr: ["Lois de la prière", "Prière"] },
+  "03": { es: ["Leyes de la oración de la mujer", "Oración de la mujer"], pt: ["Leis da oração da mulher", "Oração da mulher"], fr: ["Lois de la prière des femmes", "Prière des femmes"] },
+  "04": { es: ["Leyes de Pesaj", "Pesaj"], pt: ["Leis de Pessach", "Pessach"], fr: ["Lois de Pessa‘h", "Pessa‘h"] },
+  "05": { es: ["Zemanim", "Zemanim"], pt: ["Zemanim", "Zemanim"], fr: ["Zemanim", "Zemanim"] },
+  "06": { es: ["La nación y la tierra", "Nación y tierra"], pt: ["A nação e a terra", "Nação e terra"], fr: ["La nation et la terre", "Nation et terre"] },
+  "07": { es: ["Likutim I", "Likutim I"], pt: ["Likutim I", "Likutim I"], fr: ["Likoutim I", "Likoutim I"] },
+  "08": { es: ["Likutim II", "Likutim II"], pt: ["Likutim II", "Likutim II"], fr: ["Likoutim II", "Likoutim II"] },
+  "10": { es: ["Berajot", "Berajot"], pt: ["Berachot", "Berachot"], fr: ["Berakhot", "Berakhot"] },
+  "11": { es: ["Familia", "Familia"], pt: ["Família", "Família"], fr: ["Famille", "Famille"] },
+  "12": { es: ["Leyes de las festividades", "Festividades"], pt: ["Leis das festas", "Festas"], fr: ["Lois des fêtes", "Fêtes"] },
+  "13": { es: ["Leyes de Sucot", "Sucot"], pt: ["Leis de Sucot", "Sucot"], fr: ["Lois de Souccot", "Souccot"] },
+  "14": { es: ["Simjat HaBait UVirjató", "Simjat HaBait"], pt: ["Simchat HaBait UVircható", "Simchat HaBait"], fr: ["Sim‘hat Habayit Ouvirkhato", "Sim‘hat Habayit"] },
+  "15": { es: ["Leyes de los Días Temibles", "Días Temibles"], pt: ["Leis dos Dias Terríveis", "Dias Terríveis"], fr: ["Lois des Jours redoutables", "Jours redoutables"] },
+  "16": { es: ["Sheviit y Yovel", "Sheviit"], pt: ["Sheviit e Yovel", "Sheviit"], fr: ["Chévi‘it et Yovel", "Chévi‘it"] },
+  "17": { es: ["Kashrut", "Kashrut"], pt: ["Kashrut", "Kashrut"], fr: ["Cacheroute", "Cacheroute"] },
+  "18": { es: ["Taharat HaMishpajá", "Taharat HaMishpajá"], pt: ["Taharat HaMishpachá", "Taharat HaMishpachá"], fr: ["Taharat hamichpa‘ha", "Taharat hamichpa‘ha"] },
+  "19": { es: ["Guiur", "Guiur"], pt: ["Guiur", "Guiur"], fr: ["Guiyour", "Guiyour"] },
+  "20": { es: ["La emuná y sus preceptos", "Emuná"], pt: ["A emuná e seus preceitos", "Emuná"], fr: ["La émouna et ses mitsvot", "Émouna"] },
+  "21": { es: ["Jafetzei Kodesh", "Jafetzei Kodesh"], pt: ["Chafetzei Kodesh", "Chafetzei Kodesh"], fr: ["‘Hafetsé Kodech", "‘Hafetsé Kodech"] }
+};
+function uiTitles(l) {
+  const H = l === "he" && window.PH_TITLES_HE, X = (window.PH_XL || {}).ch || {};
+  for (const v of VOLS) { if (!v._en) v._en = { title: v.title, short: v.short };
+    const h = H ? H.vols[v.book] : ((VOL_XL[v.book] || {})[l]);
+    v.title = (H ? h : h && h[0]) || v._en.title; v.short = (H ? h : h && h[1]) || v._en.short; }
+  for (const t of TRACKS) { if (!t._en) t._en = { title: t.title, sectionTitles: t.sectionTitles };
+    let h = H ? H.ch[t.id] : l !== "en" && X[t.id] && X[t.id][l];
+    t._aiTitles = !h && l === "pt" && !!(window.PH_TITLES_PT || {})[t.id];   // Har Bracha has no Portuguese: our titles, marked AI
+    if (t._aiTitles) h = PH_TITLES_PT[t.id];
+    t.title = (h && h.t) || t._en.title;
+    t.sectionTitles = h && h.s && h.s.length === t._en.sectionTitles.length ? h.s : t._en.sectionTitles; }
+}
+const uiLoc = () => ({ es: "es", pt: "pt-BR", fr: "fr", he: "he" })[uiLang()] || "en-GB";   // dates in the interface language
+let uiWas = "";
+const applyUiLang = () => { if (!window.PEARLS_UI) return; const l = uiLang(); PEARLS_UI.set(l);
+  if (l !== uiWas) { const first = !uiWas; uiWas = l; uiTitles(l); const v = document.getElementById("view"); if (!first && v && v.innerHTML) try { render(); } catch (_) {} } };
 function applyPrefs() {
-  applySkin(); applyHebFont();
+  applySkin(); applyHebFont(); applyUiLang();
   document.documentElement.style.setProperty("--read-scale", state.prefs.size);
   document.body.classList.toggle("hc", !!state.prefs.hc);
   document.body.classList.toggle("tint", !!state.prefs.tint);
@@ -459,7 +504,7 @@ const calWhen = o => window.PH_CAL.when(o);
 const CAL_TRACK = {};   // chapter id -> the soonest event in its study window that lists it
 for (const o of CAL_NOW) for (const id of o.ids) if (!CAL_TRACK[id]) CAL_TRACK[id] = o;
 const calPl = o => ({ id: "cal-" + o.id, kind: "auto", cal: o, name: o.name, tracks: o.ids,
-  blurb: `${o.hd} ${o.hm} · ${o.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} · ${calWhen(o)}.${o.note ? " " + o.note : ""}${o.extra.length ? " " + o.extra.join(". ") + "." : ""}` });
+  blurb: `${o.hd} ${o.hm} · ${o.date.toLocaleDateString(uiLoc(), { weekday: "short", day: "numeric", month: "short" })} · ${calWhen(o)}.${o.note ? " " + o.note : ""}${o.extra.length ? " " + o.extra.join(". ") + "." : ""}` });
 
 /* ---------- recommendation engine ----------
    score = taste similarity (tag profile, recency-decayed) + continuation + season + length fit + novelty
@@ -602,7 +647,7 @@ function vCalendar() {
       return `<button class="calrow ${o.inWindow ? "now" : ""}" data-act="playlist" data-id="cal-${o.id}">
         <span class="cd"><b>${o.hd}</b><i>${esc(o.hm)}</i></span>
         <span class="ct"><b>${esc(R(o.name))}</b><span lang="he" dir="rtl" class="hn">${esc(o.he)}</span>
-          <span class="m">${esc(o.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }))} · ${esc(calWhen(o))}${o.inWindow && o.start > 0 ? " · a good time to learn it" : ""}</span>
+          <span class="m">${esc(o.date.toLocaleDateString(uiLoc(), { weekday: "short", day: "numeric", month: "short", year: "numeric" }))} · ${esc(calWhen(o))}${o.inWindow && o.start > 0 ? " · a good time to learn it" : ""}</span>
           <span class="m">${o.ids.length} chapter${o.ids.length > 1 ? "s" : ""}${done ? ` · ${done} read` : ""}${o.extra.length ? ` · ${esc(o.extra.join("; "))}` : ""}</span></span></button>`; }).join("")}</div></section>`).join("")}
   </div>`;
 }
@@ -2341,9 +2386,9 @@ function flagsOpen() {
    shown lately (kept on this device only). Curió, 13 Dec 2026: only Har Bracha's own translations open Home, and only
    short ones (one glance on a phone), so the AI sayings stay in sayings.js unshown and Português gets the English. */
 const SAY_MAX = { en: 140 };   // characters; Spanish and French run longer for the same sentence, so 160 there
-const SAY_HI = { en: "A pearl for you", es: "Una perla para ti", pt: "Uma pérola para você", fr: "Une perle pour vous" };   // offers a pearl, never calls the reader one (Curió)
+const SAY_HI = { en: "A pearl for you", es: "Una perla para ti", pt: "Uma pérola para você", fr: "Une perle pour vous", he: "פנינה בשבילך" };   // offers a pearl, never calls the reader one (Curió)
 const SAY = Object.fromEntries(Object.entries(window.PEARLS_SAYINGS || {}).map(([l, a]) => [l, a.filter(e => e[3] === "o" && e[2].length <= (SAY_MAX[l] || 160))]));
-const sayLang = () => { const r = langPref(), l = isXl(r) ? r : isPaired() ? pairLang() : "en"; return SAY[l] && SAY[l].length ? l : "en"; };
+const sayLang = () => { const l = uiLang(); return SAY[l] && SAY[l].length ? l : l === "en" ? "en" : ""; };   // never a saying in another language than the page
 const sayPicked = {};   // lang -> index, for this app open
 function sayPick(l, fresh) {
   const list = SAY[l] || [];
@@ -2723,7 +2768,7 @@ function dailyCard() {
   if (!DAILY) return "";
   const d = DAILY.forDate(new Date());
   if (!d) return `<section class="panel daily"><div class="eyebrow">The Daily Pearl · <span lang="he" dir="rtl">הפנינה היומית</span></div>
-    <p class="note" style="margin:0">Peninei Halakha's daily study runs on a schedule they publish each year. Pearls has it up to ${esc(new Date(DAILY.last() + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }))}; the next one isn't in this version yet.${window.PEARLS_PROXY ? " Pearls looks for it on Peninei Halakha's site once a day and adds it when it's out." : ""}</p>
+    <p class="note" style="margin:0">Peninei Halakha's daily study runs on a schedule they publish each year. Pearls has it up to ${esc(new Date(DAILY.last() + "T12:00:00").toLocaleDateString(uiLoc(), { day: "numeric", month: "long", year: "numeric" }))}; the next one isn't in this version yet.${window.PEARLS_PROXY ? " Pearls looks for it on Peninei Halakha's site once a day and adds it when it's out." : ""}</p>
     <div><a class="btn line" href="${DAILY.page}" target="_blank" rel="noopener">${I.ext}The Daily Pearl on Peninei Halakha</a></div></section>`;
   const items = dpItems(d.parts), first = items.find(x => x.t), kinds = [...new Set(items.filter(x => x.t).map(x => kindOf(x.t)))];
   const dv = first && first.t.vol, da = dv ? coverArt(dv, first.t) : "";
@@ -2925,14 +2970,14 @@ function vDaily() {
     <div><div class="eyebrow"><span lang="he" dir="rtl">הפנינה היומית</span> · Peninei Halakha</div>
       <h1 class="hello">Two halakhot <em>a day</em>.</h1>
       <p class="sub">The Daily Pearl is Peninei Halakha's own daily study: two halakhot every day, about two minutes, sent each morning by Yeshivat Har Bracha on WhatsApp, email and Telegram. It goes through the books in order and turns to the laws of each festival in the weeks before it. Pearls follows the schedule Peninei Halakha prints on its study bookmark for ${DAILY ? DAILY.years().map(y => y.year).join(", ") : ""} (the Hebrew program), and opens each halakha in the English or AI translation where Pearls has one.${window.PEARLS_PROXY ? " When a year's schedule nears its end, Pearls looks for the next bookmark on Peninei Halakha's site and reads it, and uses it only if every day and every halakha in it checks out." : ""}</p></div>
-    ${days.map(({ dt, k, d }) => `<section><div class="sec-h"><h2>${k === 0 ? "Today" : k === 1 ? "Tomorrow" : k === -1 ? "Yesterday" : esc(dt.toLocaleDateString("en-GB", { weekday: "long" }))}</h2><span class="note">${esc(dt.toLocaleDateString("en-GB", { day: "numeric", month: "short" }))} · ${esc(dpRef(d.parts))}</span></div>
+    ${days.map(({ dt, k, d }) => `<section><div class="sec-h"><h2>${k === 0 ? "Today" : k === 1 ? "Tomorrow" : k === -1 ? "Yesterday" : esc(dt.toLocaleDateString(uiLoc(), { weekday: "long" }))}</h2><span class="note">${esc(dt.toLocaleDateString(uiLoc(), { day: "numeric", month: "short" }))} · ${esc(dpRef(d.parts))}</span></div>
       <div class="list">${dpItems(d.parts).map(dpRow).join("")}</div></section>`).join("") || `<p class="note">Pearls doesn't have this year's schedule yet.</p>`}
     <section class="panel dpget"><div class="eyebrow">Get it from Peninei Halakha</div>
       <p class="note" style="margin:0">Sign up for the messages, in English or Hebrew, on Peninei Halakha's site. The English group may follow its own order; the days above are the Hebrew program's.</p>
       <div class="row"><a class="btn gold" href="${DAILY ? DAILY.page : "https://ph.yhb.org.il/pninayomit-en/"}" target="_blank" rel="noopener">${I.ext}The Daily Pearl in English</a>
         <a class="btn line" href="${DAILY ? DAILY.pageHe : "https://ph.yhb.org.il/pninayomit/"}" target="_blank" rel="noopener">${I.ext}In Hebrew</a>
         ${dpYear ? `<a class="btn line" href="${dpYear.source}" target="_blank" rel="noopener">${I.ext}The ${dpYear.year} schedule (PDF)</a>` : ""}</div>
-      ${dpYear && dpYear.found ? `<p class="note" style="margin:0">Pearls read the ${dpYear.year} schedule from Peninei Halakha's bookmark by itself on ${esc(new Date(dpYear.found + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }))}. If a day looks wrong, the PDF is the authority.</p>` : ""}</section>
+      ${dpYear && dpYear.found ? `<p class="note" style="margin:0">Pearls read the ${dpYear.year} schedule from Peninei Halakha's bookmark by itself on ${esc(new Date(dpYear.found + "T12:00:00").toLocaleDateString(uiLoc(), { day: "numeric", month: "long", year: "numeric" }))}. If a day looks wrong, the PDF is the authority.</p>` : ""}</section>
   </div>`;
 }
 /* Next year's schedule: from two months before this one ends, look for Peninei Halakha's new bookmark once a day
@@ -3024,7 +3069,7 @@ function betaCard() {   // Pearls is a beta until it has its own address; the pa
 }
 function vUpdates() {
   setTop("What's new"); setTab("");
-  const list = window.PEARLS_UPDATES || [], fmt = d => { const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric" }); };
+  const list = window.PEARLS_UPDATES || [], fmt = d => { const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString(uiLoc(), { day: "numeric", month: "long", year: "numeric" }); };
   view.innerHTML = `<div class="view updates">
     <div><div class="eyebrow">Beta</div>
       <h1 class="hello">What's <em>new</em></h1>
@@ -3299,6 +3344,7 @@ const ONB_WORDS = {
   es: ["Pearls", "Peninei Halajá, para leer y escuchar.", "Tu idioma", "¿Qué te interesa?", "Empezar", "Omitir"],
   pt: ["Pearls", "Peninei Halachá, para ler e ouvir.", "Seu idioma", "O que te interessa?", "Começar", "Pular"],
   fr: ["Pearls", "Peninei Halakha, à lire et à écouter.", "Votre langue", "Qu'est-ce qui vous attire ?", "C'est parti", "Passer"],
+  he: ["Pearls", "פניני הלכה, לקרוא ולשמוע.", "השפה שלך", "מה מעניין אותך?", "מתחילים", "דילוג"],
 };
 function vOnboard() {
   setTop(null); setTab("home");
@@ -3581,7 +3627,7 @@ function vHistory() {
   setTop("History"); setTab("library");
   const byDay = new Map(), today = dayKey(), yday = dayKey(new Date(Date.now() - 864e5));
   state.history.filter(h => BYID[h.id]).forEach(h => { const d = dayKey(new Date(h.at)); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(h); });
-  const dayName = d => d === today ? "Today" : d === yday ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const dayName = d => d === today ? "Today" : d === yday ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(uiLoc(), { weekday: "long", day: "numeric", month: "long" });
   view.innerHTML = `<div class="view">
     <div><h1 class="hello">History</h1><p class="note" style="margin:6px 0 0">The chapters you have opened, newest first, each with the section you reached. Kept on this device only.</p></div>
     ${byDay.size ? [...byDay].map(([d, hs]) => `<section><div class="sec-h"><h2>${dayName(d)}</h2></div><div class="panel readch histlist">${hs.map(h => historyRow(h, new Date(h.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))).join("")}</div></section>`).join("")
@@ -3740,7 +3786,8 @@ function loadXl(t, l) { const k = `${l}:${t.id}`; return xlCache[k] ? Promise.re
 function xlMissing(t) {   // the other language is chosen but this chapter isn't translated into it yet
   const l = xlLang(); if (!l || xlOf(t)) return "";
   const x = XL.langs[l], shown = heVol(t) && !t.translated ? "Hebrew" : "English";
-  return `<div class="aiflag xlmissing" role="note"><b lang="${l}">${esc(x.name)}</b> ${esc(x.english)} isn't available for this chapter yet, so it's shown in ${shown}.</div>`;
+  return `<div class="aiflag xlmissing" role="note"><b lang="${l}">${esc(x.name)}</b> ${esc(x.english)} isn't available for this chapter yet, so it's shown in ${shown}.</div>`
+    + (t._aiTitles ? `<div class="aiflag" role="note"><span class="aitag">AI translation</span> <span>The chapter and section titles are an AI translation of Har Bracha's titles.</span></div>` : "");
 }
 function renderXlChapter(t, d, r) {
   const l = d.lang, x = XL.langs[l] || { english: l }, secs = d.sections || [];
@@ -3932,7 +3979,7 @@ function secTools(t, i, opts = {}) {
 const PRINT_LETTER = /-(US|CA|MX|PH|CL|CO|VE|CR|GT|PA|PR|SV|DO|NI|HN)$/i.test(navigator.language || "");
 const printPrefs = () => Object.assign({ style: "classic", format: "pages", cover: "none", lang: null, paper: PRINT_LETTER ? "letter" : "a4", ink: "colour" }, state.prefs.print || {});
 function comingShabbat(d = new Date()) { const x = new Date(d); x.setHours(12, 0, 0, 0); while (x.getDay() !== 6) x.setDate(x.getDate() + 1); return x; }
-const gbDate = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const gbDate = d => d.toLocaleDateString(uiLoc(), { day: "numeric", month: "long", year: "numeric" });
 function printClean(html, opts = {}) {   // the reader's HTML, made for paper: no links, buttons, images or inline styles
   const d = document.createElement("div"); d.innerHTML = html;
   d.querySelectorAll("script,style,iframe,form,img,svg,button,video,audio,noscript,.secfoot,.sectools,.epyt-video-wrapper,.epyt-facade,[hidden]").forEach(e => e.remove());
@@ -4173,7 +4220,7 @@ function setLang(v, pair) {   // pair: the language to put beside the Hebrew in 
   const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), prev = langPref(), prevXl = xlLang();
   state.prefs.read = v; state.prefs.readSet = true;
   if (pair) state.prefs.pair = pair;
-  save.prefs();
+  save.prefs(); applyUiLang();
   if (t0 && (v !== prev || xlLang() !== prevXl) && $("#reader") && (was || xlOf(t0) || xlLang() !== prevXl || isXl(v) !== isXl(prev))) {   // the text itself changes language: redraw it where you were
     const secs = [...document.querySelectorAll("#reader section[id^='sec-']")], at = secs.find(x => x.getBoundingClientRect().bottom > 80);
     if (at && scrollY > 200) { const r = at.getBoundingClientRect(); pendingSec = { id: t0.id, sec: +at.id.slice(4), frac: r.height > 0 ? Math.max(0, Math.min(1, (80 - r.top) / r.height)) : 0 }; }   // how far through the section, so a long one isn't restarted
@@ -5275,7 +5322,7 @@ function vRead() {
     .filter(x => BYID[x.id]).sort((a, b) => b.at - a.at)
     .forEach(x => { const d = dayKey(new Date(x.at)); if (!byDay.has(d)) byDay.set(d, new Map()); const ch = byDay.get(d); if (!ch.has(x.id)) ch.set(x.id, []); ch.get(x.id).push(x); });
   const today = dayKey(), yday = dayKey(new Date(Date.now() - 864e5));
-  const dayName = d => d === today ? "Today" : d === yday ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const dayName = d => d === today ? "Today" : d === yday ? "Yesterday" : new Date(d + "T12:00").toLocaleDateString(uiLoc(), { weekday: "long", day: "numeric", month: "long" });
   const days = [...byDay].map(([d, chs]) => `<section><div class="sec-h"><h2>${dayName(d)}</h2></div>${[...chs].map(([id, xs]) => {
     const t = BYID[id], n = nSections(t), kept = new Set(Object.keys(state.pearls).filter(k => k.startsWith(id + ":")).map(k => +k.slice(id.length + 1)));
     return `<div class="panel readch"><button class="readhead" data-go="ch-${id}"><span class="t">${esc(R(t.title))}</span><span class="m">${esc(R(t.vol.short || t.vol.title))} ${t.n} · ${kept.size} of ${n} sections</span></button>
@@ -5430,7 +5477,7 @@ function listenExtrasHTML() {
     ${lxOpt("evenVol", !!p.evenVol, "Even volume", "Brings loud recordings down to the level of quieter ones. Works on Har Bracha's recordings; the recording itself is not changed.")}
     ${lxOpt("shortPause", !!p.shortPause, "Shorter pauses", "Passes through long silences in the recordings more quickly. The words themselves play at your chosen speed.")}
     ${lxOpt("bedtime", !!bed.on, "Bedtime sleep timer", "From the time you choose until 5 in the morning, the first Play starts the sleep timer by itself.")}
-    <div class="field lx-bed"${bed.on ? "" : " hidden"}><label for="lxBedAt">From</label><input type="time" id="lxBedAt" value="${esc(bed.at || "22:00")}">
+    <div class="field lx-bed"${bed.on ? "" : " hidden"}><label for="lxBedAt">Starts at</label><input type="time" id="lxBedAt" value="${esc(bed.at || "22:00")}">
       ${lxChips("bedM", BED_OPTS, bed.m || "30")}</div>
     <div class="field"><label>On Fridays, stop before sunset</label>${lxChips("sunStop", [[0, "Off"], [30, "30 minutes before"], [60, "An hour before"]], sun)}
       <span class="note">Playback pauses on its own. Pearls asks for your location once, rounds it, and keeps it only on this ${DEVICE}; sunset is worked out on the ${DEVICE} with KosherJava's calculator.${SUN.loc && sun ? ` <button class="linkbtn" data-lxsunreset>Use where I am now</button>` : ""}</span></div>`;
@@ -6374,7 +6421,7 @@ function listPl(k) {
   }
   const L = state.lists.later.filter(x => BYID[x.id]);
   return { id: "later", kind: "list", list: "later", name: "Study later", blurb: "Saved for when you have time. Playing one starts at the section you were on; finishing it takes it off the list.", tracks: L.map(x => x.id),
-    why: Object.fromEntries(L.map(x => [x.id, `Saved ${new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}${x.part ? ` · from section ${x.part + 1}` : ""}`])) };
+    why: Object.fromEntries(L.map(x => [x.id, `Saved ${new Date(x.at).toLocaleDateString(uiLoc(), { day: "numeric", month: "short" })}${x.part ? ` · from section ${x.part + 1}` : ""}`])) };
 }
 function like(id) {
   state.likes.has(id) ? state.likes.delete(id) : state.likes.add(id); save.likes();

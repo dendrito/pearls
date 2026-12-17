@@ -1,0 +1,27 @@
+/* Hebrew letters for every bundled Latin family (the interface in Hebrew, PEARLS_UI in ui-lang.js).
+ Each family gains a Hebrew face for U+0590-05FF only, so whatever skin font a label uses, its Hebrew is drawn by a
+ bundled Hebrew typeface meant for it: Frank Ruhl Libre under the serif families, Assistant under the rest.
+ Made by hand from fonts.css; re-run the snippet in docs/ui-languages.md after fetch_webfonts.py adds a family. */
+@font-face{font-family:'Atkinson Hyperlegible';font-style:italic;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-display:swap;font-weight:300 900;src:url(frank-ruhl-libre-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-display:swap;font-weight:300 900;src:url(frank-ruhl-libre-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'EB Garamond';font-style:italic;font-display:swap;font-weight:300 900;src:url(frank-ruhl-libre-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'EB Garamond';font-style:normal;font-display:swap;font-weight:300 900;src:url(frank-ruhl-libre-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Figtree';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Geist';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Geist Mono';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-display:swap;font-weight:300 900;src:url(frank-ruhl-libre-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-display:swap;font-weight:300 900;src:url(frank-ruhl-libre-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Inter Tight';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Newsreader';font-style:italic;font-display:swap;font-weight:300 900;src:url(frank-ruhl-libre-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Newsreader';font-style:normal;font-display:swap;font-weight:300 900;src:url(frank-ruhl-libre-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Noto Sans';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Noto Serif';font-style:normal;font-display:swap;font-weight:300 900;src:url(frank-ruhl-libre-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
+@font-face{font-family:'Syne';font-style:normal;font-display:swap;font-weight:200 800;src:url(assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
