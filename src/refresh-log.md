@@ -2,6 +2,9 @@
 
 Newest first. Written by tools/weekly_refresh.py.
 
+## 2026-12-17
+- Hebrew revised by Har Bracha in chapters we translated with AI: 17-20 (our translations were made from the earlier Hebrew; work/he is left as it was)
+
 ## 2026-12-14
 - Hebrew revised by Har Bracha in chapters we translated with AI: 17-19, 17-20 (our translations were made from the earlier Hebrew; work/he is left as it was)
 
