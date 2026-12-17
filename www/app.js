@@ -834,6 +834,16 @@ const engineChoice = () => { if (state.prefs.voiceEngine) return state.prefs.voi
    own speaker ids) stay, so a reader keeps the voice they chose. */
 const KOKORO_VOICES = { bm_george: "Reuben · UK", bm_lewis: "Asher · UK", am_michael: "Ezra · US", am_fenrir: "Gideon · US",
   bf_emma: "Hannah · UK", af_heart: "Miriam · US", af_bella: "Esther · US", af_nicole: "Naomi · US" };
+/* Kokoro's speakers in the other reading languages (Curió, 17 Dec 2026: "get kokoro for the other languages too"):
+   the same model, a small file each (about 0.5 MB), read through eSpeak NG in that language. Two men and a woman where
+   Kokoro has them; French has one speaker, a woman (SIWIS corpus, CC BY 4.0, Kokoro's grade B-). Spanish and Portuguese
+   are not graded by Kokoro. Model names: em_alex, em_santa, ef_dora; pm_alex, pm_santa, pf_dora; ff_siwis. */
+const KOKORO_XL = {
+  em_alex: { name: "Elías", xl: "es", espeak: "es" }, em_santa: { name: "Rafael", xl: "es", espeak: "es" }, ef_dora: { name: "Rebeca", xl: "es", espeak: "es" },
+  pm_alex: { name: "Eliezer", xl: "pt", espeak: "pt-br" }, pm_santa: { name: "Samuel", xl: "pt", espeak: "pt-br" }, pf_dora: { name: "Débora", xl: "pt", espeak: "pt-br" },
+  ff_siwis: { name: "Sarah", xl: "fr", espeak: "fr-fr" },
+};
+const kName = v => KOKORO_VOICES[v] ? KOKORO_VOICES[v].split(" · ")[0] : KOKORO_XL[v] ? KOKORO_XL[v].name : v;
 const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_DEFAULT = "bm_george";
 /* taken off the list: Daniel (bm_daniel) and Adam (am_adam), which Curió found poor, and (Curió, 5 Nov: only the best voices)
    Fable, Puck, Isabella and Lily, the weakest by Kokoro's own grades. The app deletes their files itself. */
@@ -865,24 +875,24 @@ const PIPER_VOICES = {   // male first (Curió: default voices are male)
      Brazilian Portuguese: Faber, Cadu, Jeff, all CC0, Piper 1.5; no Brazilian woman's voice exists yet.
      Duarte is Piper's one voice from Portugal (CC0, Piper 1.5). Its file name is an insult in Brazil, so the app
      only ever calls it by its display name (Isaac since 16 Dec 2026). Display names: Davi (faber), Miguel (cadu),
-     JacÃ³ (jeff), Isaac (Portugal); Spanish David (davefx), Moisés (ald), Raquel (sharvard F); French Élie (MLS 1590),
-     Nathan (MLS 753), Rivka (siwis); English Joshua (mike), Benjamin (VCTK p243), Leah (cori). */
+     Jacó (jeff), Isaac (Portugal); Spanish David (davefx), Gabriel (ald), Raquel (sharvard F); French Yehouda (MLS 1590),
+     Nathan (MLS 753), Sarah (siwis); English Joshua (mike), Benjamin (VCTK p243), Leah (cori). */
   "pt_BR-faber-medium": { name: "Davi", note: "Brazil · newer training", mb: 63, xl: "pt" },
   "pt_BR-cadu-medium": { name: "Miguel", note: "Brazil · newer training", mb: 63, xl: "pt" },
-  "pt_BR-jeff-medium": { name: "JacÃ³", note: "Brazil · newer training", mb: 63, xl: "pt" },
+  "pt_BR-jeff-medium": { name: "Jacó", note: "Brazil · newer training", mb: 63, xl: "pt" },
   "pt_PT-tug\u00e3o-medium": { name: "Isaac", note: "Portugal · newer training", mb: 63, xl: "pt" },
   /* Spanish: David (davefx, CC0) and Aldo (ald, Unlicense) are men; the woman is speaker F of the Sharvard corpus
      (CC BY 3.0), one of the model's two speakers. All Piper 1.5 */
   "es_ES-davefx-medium": { name: "David", note: "Spain · newer training", mb: 63, xl: "es" },
-  "es_MX-ald-medium": { name: "Moisés", note: "Mexico · newer training", mb: 63, xl: "es" },
+  "es_MX-ald-medium": { name: "Gabriel", note: "Mexico · newer training", mb: 63, xl: "es" },
   "es_ES-sharvard-medium#F": { name: "Raquel", note: "Spain · newer training", mb: 77, xl: "es" },
   /* French: Siwis (a woman, CC BY 4.0, newer training). The men are two LibriVox readers of the MLS model (Multilingual
      LibriSpeech, CC BY 4.0, trained from scratch): 125 speakers in one download; "#1590" and "#753" were picked for the
      lowest voices among them. Excluded: Tom is AGPL, UPMC Pierre share-alike, and Gilles and MLS 1840 were fine-tuned
      from Ryan, whose recordings are NC-SA */
-  "fr_FR-mls-medium#1590": { name: "Élie", note: "France · an audiobook reader", mb: 77, xl: "fr" },
+  "fr_FR-mls-medium#1590": { name: "Yehouda", note: "France · an audiobook reader", mb: 77, xl: "fr" },
   "fr_FR-mls-medium#753": { name: "Nathan", note: "France · an audiobook reader", mb: 77, xl: "fr" },
-  "fr_FR-siwis-medium": { name: "Rivka", note: "France · newer training", mb: 63, xl: "fr" },
+  "fr_FR-siwis-medium": { name: "Sarah", note: "France · newer training", mb: 63, xl: "fr" },
 };
 const PIPER_OLD = "en_US-lessac-medium", PIPER_DEFAULT = "en_US-mike-medium";
 for (const [v, n, note] of [["en_US-ryan-medium", "Ryan", "US"], ["en_US-hfc_male-medium", "Hi-Fi Male", "US"],
@@ -917,7 +927,12 @@ const piperChoice = () => { const v = state.prefs.piperVoice; return PIPER_VOICE
 const XL_VOICE_LANGS = ["pt", "es", "fr"];
 const XL_VOICE_NAME = { pt: "Português", es: "Español", fr: "Français" };
 const xlVoices = l => Object.keys(PIPER_VOICES).filter(v => PIPER_VOICES[v].xl === l);
-const xlChoice = l => { const v = (state.prefs.xlVoice || {})[l] || (l === "pt" ? state.prefs.ptVoice : ""); return PIPER_VOICES[v] && PIPER_VOICES[v].xl === l && piperHas(v) ? v : xlVoices(l).find(piperHas) || ""; };
+const xlKokoro = l => Object.keys(KOKORO_XL).filter(v => KOKORO_XL[v].xl === l);
+const xlLangOf = v => (PIPER_VOICES[v] || KOKORO_XL[v] || {}).xl || "";
+const xlName = v => PIPER_VOICES[v] ? PIPER_VOICES[v].name : kName(v);
+/* a Natural (Kokoro) voice of another language needs the Natural model and its own small file */
+const xlHas = v => KOKORO_XL[v] ? naturalHas() && kokoroHas(v) : piperHas(v);
+const xlChoice = l => { const v = (state.prefs.xlVoice || {})[l] || (l === "pt" ? state.prefs.ptVoice : ""); return xlLangOf(v) === l && xlHas(v) ? v : xlVoices(l).find(piperHas) || xlKokoro(l).find(xlHas) || ""; };
 /* the language a chapter is read aloud in by one of these voices, else "" */
 const xlListen = t => { const l = langPref(); return !!t && XL_VOICE_LANGS.includes(l) && !!(XL.ch[t.id] && XL.ch[t.id][l]) && !!VX() && !!xlChoice(l) && state.prefs.aiVoice !== false && !neuralFailed ? l : ""; };
 async function voiceFilesModule() { return [await import("./voice-store.js"), await import("./voice-files.js")]; }
@@ -925,8 +940,9 @@ async function checkVoices() {   // what is really on this device
   try {
     const [store, files] = await voiceFilesModule();
     for (const v of Object.keys(PIPER_VOICES)) { const f = files.piperVoice(v); VHAVE.set("p:" + v, (await store.has(f[0])) && (await store.has(f[1]))); }
-    if (NK.on()) { const s = await NK.status(); for (const v of Object.keys(KOKORO_VOICES)) if (!KOKORO_CORE.includes(v)) VHAVE.set("k:" + v, (s.voices || []).includes(v)); }
-    else for (const v of Object.keys(KOKORO_VOICES)) if (!KOKORO_CORE.includes(v)) VHAVE.set("k:" + v, await store.has(files.kokoroVoice(v)));
+    const kall = Object.keys(KOKORO_VOICES).concat(Object.keys(KOKORO_XL));
+    if (NK.on()) { const s = await NK.status(); for (const v of kall) if (!KOKORO_CORE.includes(v)) VHAVE.set("k:" + v, (s.voices || []).includes(v)); }
+    else for (const v of kall) if (!KOKORO_CORE.includes(v)) VHAVE.set("k:" + v, await store.has(files.kokoroVoice(v)));
     /* voices no longer offered are not listed at all (Curió, 17 Dec 2026: "remove these names"), so their downloads are
        removed here, to free the space nobody could free any more. A file shared with a voice still offered (the VCTK
        model behind Benjamin) stays. A reader who had one chosen gets the default Light voice, or the device's own
@@ -961,7 +977,7 @@ const NK = (() => {
     return j;
   }
   async function status() { st = keep(await get("status")); return st; }
-  function phon(text) {
+  function phon(text, lang) {
     if (!pw) {
       pw = new Worker("pearls-phonemes.js", { type: "module" });
       pw.onmessage = ({ data: m }) => { const x = wait.get(m.id); if (!x) return; wait.delete(m.id); m.error ? x.rej(new Error(m.error)) : x.res(m.phonemes); };
@@ -971,7 +987,7 @@ const NK = (() => {
       const id = ++seq;
       const t = setTimeout(() => { if (wait.delete(id)) rej(new Error("eSpeak gave no phonemes in 30 s (pearls-phonemes.js)")); }, 30000);
       wait.set(id, { res: x => { clearTimeout(t); res(x); }, rej: e => { clearTimeout(t); rej(e); } });
-      pw.postMessage({ id, text });
+      pw.postMessage({ id, text, lang: lang || "" });
     });
   }
   async function download(wifiOnly, onBytes) {
@@ -1069,7 +1085,7 @@ const engineHas = id => id === "natural" ? naturalHas() : id === "piper" ? !!VX(
 const neuralReady = () => { const V = VX(), e = engineChoice(); if (neuralFailed || !V) return false; return e === "device" ? AV.on() && AV.list.length > 0 : engineHas(e); };
 const ENGINE_NAME = { natural: "Natural (Kokoro)", piper: "Light (Piper)" };
 function currentVoiceLabel() {
-  if (typeof cur === "function" && xlListen(cur())) { const l = xlListen(cur()); return `${ENGINE_NAME.piper}, ${PIPER_VOICES[xlChoice(l)].name} (${XL.langs[l].name})`; }
+  if (typeof cur === "function" && xlListen(cur())) { const l = xlListen(cur()); const c = xlChoice(l); return `${KOKORO_XL[c] ? ENGINE_NAME.natural : ENGINE_NAME.piper}, ${xlName(c)} (${XL.langs[l].name})`; }
   if (neuralReady() && engineChoice() === "device") { const v = AV.list.find(x => x.id === appleChoice()); return v ? `${avName(v)}${QUALITY[v.quality] ? ` (${QUALITY[v.quality]})` : ""} · ${v.lang}` : "Device voice"; }
   if (neuralReady()) return engineChoice() === "natural" ? `${ENGINE_NAME.natural}, ${KOKORO_VOICES[kokoroChoice()]}` : `${ENGINE_NAME.piper}, ${PIPER_VOICES[piperChoice()].name}`;
   return voiceLabel(pickVoice());
@@ -1077,7 +1093,7 @@ function currentVoiceLabel() {
 /* the short name of the voice reading now, for the player bar's pill: "Reuben · Natural", "Joshua · Light", "Daniel · Device" */
 function shortVoiceLabel() {
   const e = engineChoice();
-  if (typeof cur === "function" && xlListen(cur())) { const l = xlListen(cur()); return `${PIPER_VOICES[xlChoice(l)].name} · ${l.toUpperCase()}`; }
+  if (typeof cur === "function" && xlListen(cur())) { const l = xlListen(cur()); return `${xlName(xlChoice(l))} · ${l.toUpperCase()}`; }
   if (neuralReady() && e === "device") { const v = AV.list.find(x => x.id === appleChoice()); return `${v ? avName(v) : "Voice"} · Device`; }
   if (neuralReady()) return e === "natural" ? `${KOKORO_VOICES[kokoroChoice()].split(" · ")[0]} · Natural` : `${PIPER_VOICES[piperChoice()].name} · Light`;
   const v = pickVoice(); return `${v ? v.name.replace(/\s*\(.*\)$/, "") : "Voice"} · Device`;
@@ -1151,7 +1167,7 @@ const NE = (() => {
   const hasFile = async u => { try { return await (await import("./voice-store.js")).has(u); } catch { return false; } };
   const RUNS = [["webgpu", "fp32"], ["webgpu", "fp16"], ["wasm", "fp32"]];
   async function bootKokoro(net) {
-    const voices = Object.keys(KOKORO_VOICES).filter(kokoroHas);   // asking for one not on the device would fail the load
+    const voices = Object.keys(KOKORO_VOICES).concat(Object.keys(KOKORO_XL)).filter(kokoroHas);   // asking for one not on the device would fail the load
     let runs = RUNS.filter(([d]) => d !== "webgpu" || navigator.gpu && !localStorage.getItem(KGPU_KEY));
     const saved = localStorage.getItem(KDEV_KEY); if (saved) runs = runs.filter(r => r.join(":") === saved).concat(runs.filter(r => r.join(":") !== saved));
     let last = null;
@@ -1185,8 +1201,8 @@ const NE = (() => {
     return ready;
   }
   const HEB_WORD = /[A-Za-zḤḥĥĤ'’]*(?:[ḥĥḤĤ]|[Kk]h)[A-Za-zḤḥĥĤ'’]*(?:-[A-Za-zḤḥĥĤ'’]+)*|[A-Za-z]+-[A-Za-zḤḥĥĤ'’]*(?:[ḥĥḤĤ]|kh)[A-Za-zḤḥĥĤ'’]*/g;
-  async function phonemes(text, nat) {   // English through eSpeak, Hebrew words sound by sound (as voice.js does)
-    const eng = async t => nat ? NK.phon(t) : (await ask({ type: "english", text: t })).phonemes;
+  async function phonemes(text, nat, lang) {   // English (or lang) through eSpeak, Hebrew words sound by sound (as voice.js does)
+    const eng = async t => nat ? NK.phon(t, lang) : lang ? (await ask({ type: "phonemize", text: t, espeak: lang })).phonemes : (await ask({ type: "english", text: t })).phonemes;
     const out = []; let pos = 0;
     for (const m of text.matchAll(HEB_WORD)) {
       if (m.index > pos) out.push(await eng(text.slice(pos, m.index)));
@@ -1229,11 +1245,11 @@ const NE = (() => {
         a.speed = sp; return a;
       }
       await load(k, { voice: k === "piper" && PIPER_VOICES[voice] && piperHas(voice) ? voice : undefined });
-      const v = KOKORO_VOICES[voice] && kokoroHas(voice) ? voice : kokoroChoice();
+      const v = (KOKORO_VOICES[voice] || KOKORO_XL[voice]) && kokoroHas(voice) ? voice : kokoroChoice(), lang = KOKORO_XL[v] ? KOKORO_XL[v].espeak : "";
       let a;
-      if (native(k)) a = await NK.say(await phonemes(text, true), v, sp);
+      if (native(k)) a = await NK.say(await phonemes(text, true, lang), v, sp);
       else {
-        a = k === "piper" ? await ask({ type: "say", text, rate: sp, ipa: !!ipa }) : await ask({ type: "say", phonemes: await phonemes(text), voice: v, speed: sp });
+        a = k === "piper" ? await ask({ type: "say", text, rate: sp, ipa: !!ipa }) : await ask({ type: "say", phonemes: await phonemes(text, false, lang), voice: v, speed: sp });
         a = { blob: wav(a.samples, a.rate), dur: a.samples.length / a.rate, genS: a.genS };
       }
       const r = rtfs(); r[k] = a.dur / Math.max(0.01, a.genS); try { localStorage.setItem(RTF_KEY, JSON.stringify(r)); } catch {}
@@ -1380,7 +1396,7 @@ const Neural = (() => {
   async function load(v) {
     const my = ++job; turn++; clear(); src = v; ready = false; live = false; parts = []; secs = []; total = 0; idx = 0;
     const [, id, part, lang] = v.split(":"), t = BYID[id], V = VX(), xl = XL_VOICE_LANGS.includes(lang) ? lang : "";
-    eng = xl ? "piper" : engineChoice();
+    eng = xl ? (KOKORO_XL[xlChoice(xl)] ? "natural" : "piper") : engineChoice();
     ev = xl ? xlChoice(xl) : eng === "piper" ? piperChoice() : eng === "device" ? appleChoice() : kokoroChoice();
     try {
       if (!V) throw new Error("no engine");
@@ -2815,7 +2831,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Joshua (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Davi, Miguel and JacÃ³ (the faber, cadu and jeff voices), the Portuguese Isaac, and the Spanish David (davefx), CC0; the Spanish Moisés (the ald voice), the Unlicense (public domain); the French Rivka (the SIWIS corpus, Idiap Research Institute), and the French Élie and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Benjamin, Davi, Isaac, Raquel and Rivka were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Joshua, Miguel, JacÃ³, David and Moisés from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi) are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Joshua (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Davi, Miguel and Jacó (the faber, cadu and jeff voices), the Portuguese Isaac, and the Spanish David (davefx), CC0; the Spanish Gabriel (the ald voice), the Unlicense (public domain); the French Sarah (the SIWIS corpus, Idiap Research Institute), and the French Yehouda and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Benjamin, Davi, Isaac, Raquel and Sarah were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Joshua, Miguel, Jacó, David and Gabriel from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi; in Spanish Elías, Rafael and Rebeca; in Portuguese Eliezer, Samuel and Débora; in French Sarah) are Apache 2.0, like its model; its French voice was trained on the SIWIS corpus (Idiap Research Institute, CC BY 4.0). Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
@@ -3033,8 +3049,8 @@ function wireXlLang(xn) { if (!xn) return; xn.onclick = e => {
       if ((b = g("[data-rmask]"))) { RMASK = b.dataset.rmask; refreshEngines(); }
       else if ((b = g("[data-rmcancel]"))) { RMASK = ""; refreshEngines(); }
       else if ((b = g("[data-ktry]"))) tryNeural(b.dataset.ktry);
-      else if ((b = g("[data-xlvdl]"))) downloadOne("p", b.dataset.xlvdl);
-      else if ((b = g("[data-xlvrm]"))) { RMASK = ""; removeOne("p", b.dataset.xlvrm); }
+      else if ((b = g("[data-xlvdl]"))) downloadOne(KOKORO_XL[b.dataset.xlvdl] ? "k" : "p", b.dataset.xlvdl);
+      else if ((b = g("[data-xlvrm]"))) { RMASK = ""; removeOne(KOKORO_XL[b.dataset.xlvrm] ? "k" : "p", b.dataset.xlvrm); }
       else if ((b = g("[data-xlv]"))) pickXlVoice(b.dataset.xlv);
     }; }
 /* the welcome screen (Curió, 16 Dec 2026: "more exciting, and less information"): a greeting in the reader's language,
@@ -3942,7 +3958,7 @@ function audioNote(t) {   // under the language control: what you'll hear
   const l = listenLang(t), en = langPref() !== "he";
   if (l === "en") return `You'll hear Har Bracha's English recording.`;
   const LN = { pt: "Portuguese", es: "Spanish", fr: "French" }, xl = langPref();
-  if (l === "tts" && xlListen(t)) return `There's no recording in ${LN[xl]}, so the <b>AI voice</b> on your ${DEVICE} reads the ${LN[xl]} (voice: ${esc(PIPER_VOICES[xlChoice(xl)].name)}). <button class="linkbtn" data-act="voice">Change voice</button>`;
+  if (l === "tts" && xlListen(t)) return `There's no recording in ${LN[xl]}, so the <b>AI voice</b> on your ${DEVICE} reads the ${LN[xl]} (voice: ${esc(xlName(xlChoice(xl)))}). <button class="linkbtn" data-act="voice">Change voice</button>`;
   if (l === "tts" && LN[xl] && XL.ch[t.id] && XL.ch[t.id][xl] && VX()) return `There's no recording in ${LN[xl]}. Until a ${LN[xl]} voice is on this ${DEVICE}, the <b>AI voice</b> reads the English (voice: ${esc(currentVoiceLabel())}). <button class="linkbtn" data-act="xlvoices">Get a ${LN[xl]} voice</button>`;
   if (l === "tts") return `There's no English recording of this chapter, so the <b>AI voice</b> on your ${DEVICE} reads the English (voice: ${esc(currentVoiceLabel())}). <button class="linkbtn" data-act="voice">Change voice</button>`;
   return en ? `You'll hear the Hebrew recording; this chapter has no English to read aloud.` : `You'll hear the Hebrew recording.`;
@@ -3992,7 +4008,10 @@ function kokoroModelRow() {   // the withdrawn compact model, if it is still on 
 /* the other languages' voices: in Listening → Voice, and also right under the language on the Language tab, where a
    reader who picks it looks for them (Curió, 16 Dec 2026: "too complicated" to find them only under Voice) */
 const xlOffered = l => !!VX() && !!(XL.langs && XL.langs[l]) && xlVoices(l).length > 0;
-const xlRows = l => xlVoices(l).map(v => { const x = PIPER_VOICES[v]; return voiceRow({ id: "p:" + v, attr: "data-xlv", name: x.name, note: x.note, on: xlChoice(l) === v, have: piperHas(v), size: `${x.mb} MB`, extraRemove: true, tryKey: l + ":" + v }); }).join("");
+const xlRows = l => xlVoices(l).map(v => { const x = PIPER_VOICES[v]; return voiceRow({ id: "p:" + v, attr: "data-xlv", name: x.name, note: x.note, on: xlChoice(l) === v, have: piperHas(v), size: `${x.mb} MB`, extraRemove: true, tryKey: l + ":" + v }); }).join("")
+  + (!xlKokoro(l).length ? "" : naturalHas()
+    ? xlKokoro(l).map(v => voiceRow({ id: "k:" + v, attr: "data-xlv", name: KOKORO_XL[v].name, note: "Natural (Kokoro)", on: xlChoice(l) === v, have: kokoroHas(v), size: "0.5 MB", extraRemove: true, tryKey: l + ":" + v })).join("")
+    : `<span class="note">Natural voices (${xlKokoro(l).map(v => KOKORO_XL[v].name).join(", ")}) come with the Natural model: download it under Listening → Voice, then one of them (about 0.5 MB each).</span>`);
 const XL_LISTEN = {
   pt: ["Ouvir em português", "Baixe uma voz (cerca de 63 MB). Ela lê em voz alta os capítulos em português."],
   es: ["Escuchar en español", "Descargue una voz (unos 63 MB). Lee en voz alta los capítulos en español."],
@@ -4064,14 +4083,14 @@ async function downloadVoice(id) {
 }
 /* one Piper voice, or one more Kokoro speaker: downloaded only when asked for, then chosen */
 const piperSiblings = v => Object.keys(PIPER_VOICES).filter(w => w.split("#")[0] === v.split("#")[0]);
-function pickXlVoice(v) { state.prefs.xlVoice = { ...(state.prefs.xlVoice || {}), [PIPER_VOICES[v].xl]: v }; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); }
+function pickXlVoice(v) { state.prefs.xlVoice = { ...(state.prefs.xlVoice || {}), [xlLangOf(v)]: v }; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); }
 async function downloadOne(kind, v) {
   const V = VX(), id = kind + ":" + v; if (!V || DLP[id]) return;
   const size = kind === "p" ? PIPER_VOICES[v].mb : 0.5, ok = V.mayDownload(size);
   if (!ok.ok) { toast(ok.why.replace(/ in Aa → Voice downloads/, " below")); return; }
   if (ok.ask && !confirm(`${ok.why} Download it now?`)) return;
   const files = new Map(); DLP[id] = { loaded: 0, total: size * 1e6 }; refreshEngines();
-  const name = kind === "p" ? PIPER_VOICES[v].name : KOKORO_VOICES[v].split(" · ")[0];
+  const name = kind === "p" ? PIPER_VOICES[v].name : kName(v);
   try {
     if (kind === "p") await NE.load("piper", { net: true, voice: v, onBytes: m => { files.set(m.url, m.loaded); let n = 0; for (const x of files.values()) n += x; DLP[id] = { loaded: n, total: size * 1e6 }; refreshEngines(); } });
     else if (NK.on()) await NK.voice(v, V.wifiOnly());
@@ -4079,13 +4098,15 @@ async function downloadOne(kind, v) {
     VHAVE.set(id, true); delete DLP[id];
     if (kind === "p") for (const w of piperSiblings(v)) VHAVE.set("p:" + w, true);   // one model, several speakers: all of them are here now
     if (kind === "p" && PIPER_VOICES[v].xl) state.prefs.xlVoice = { ...(state.prefs.xlVoice || {}), [PIPER_VOICES[v].xl]: v };   // reads its own language only: the English voice stays
-    else if (kind === "p") { state.prefs.piperVoice = v; if (engineChoice() !== "piper") state.prefs.voiceEngine = "piper"; } else state.prefs.kokoroVoice = v;
+    else if (kind === "p") { state.prefs.piperVoice = v; if (engineChoice() !== "piper") state.prefs.voiceEngine = "piper"; }
+    else if (KOKORO_XL[v]) state.prefs.xlVoice = { ...(state.prefs.xlVoice || {}), [KOKORO_XL[v].xl]: v };   // reads its own language only
+    else state.prefs.kokoroVoice = v;
     save.prefs(); neuralFailed = false; toast(`${name} is on this ${DEVICE}`); setLang(langPref()); reloadVoice();
   } catch (err) { delete DLP[id]; toast(`${name} didn't download: ${err.message}`); }
   refreshEngines();
 }
 async function removeOne(kind, v) {
-  const id = kind + ":" + v, name = kind === "p" ? PIPER_VOICES[v].name : KOKORO_VOICES[v].split(" · ")[0];
+  const id = kind + ":" + v, name = kind === "p" ? PIPER_VOICES[v].name : kName(v);
   try {
     if (kind === "p") { if (NE.kind === "piper" && NE.voice === v) NE.stop(); const [store, f] = await voiceFilesModule(); for (const u of f.piperVoice(v).slice(0, 2)) await store.remove(u); VSTAT = await VX().status().catch(() => VSTAT); }
     else if (NK.on()) await NK.voiceRemove(v);
@@ -4109,7 +4130,8 @@ function tryNeural(k) {
      queue a second one, which played the sample twice and kept the model busy for nothing */
   if (trialMaking === String(k)) return;
   const xl = XL_VOICE_LANGS.find(l => String(k).startsWith(l + ":")) || "";
-  const id = String(k).startsWith("piper") || xl ? "piper" : "natural", my = ++trialTurn, voice = id === "piper" ? String(k).split(":")[1] || piperChoice() : k;
+  const xv = xl ? String(k).split(":")[1] : "";
+  const id = String(k).startsWith("piper") || xl && !KOKORO_XL[xv] ? "piper" : "natural", my = ++trialTurn, voice = xl ? xv : id === "piper" ? String(k).split(":")[1] || piperChoice() : k;
   trialMaking = String(k);
   if (audio.speaking && !audio.paused) audio.pause();
   trialEl.src = SILENT; trialEl.play().catch(() => {});   // inside the tap, so the sample may play when it's ready
@@ -4178,8 +4200,8 @@ function voiceClicks(e) {
     if ((b = g("[data-kvoice]"))) { state.prefs.kokoroVoice = b.dataset.kvoice; state.prefs.voiceEngine = "natural"; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); return; }
     if ((b = g("[data-pvoice]"))) { state.prefs.piperVoice = b.dataset.pvoice; state.prefs.voiceEngine = "piper"; neuralFailed = false; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); return; }
     if ((b = g("[data-xlv]"))) { pickXlVoice(b.dataset.xlv); return; }
-    if ((b = g("[data-xlvdl]"))) { downloadOne("p", b.dataset.xlvdl); return; }
-    if ((b = g("[data-xlvrm]"))) { RMASK = ""; removeOne("p", b.dataset.xlvrm); return; }
+    if ((b = g("[data-xlvdl]"))) { downloadOne(KOKORO_XL[b.dataset.xlvdl] ? "k" : "p", b.dataset.xlvdl); return; }
+    if ((b = g("[data-xlvrm]"))) { RMASK = ""; removeOne(KOKORO_XL[b.dataset.xlvrm] ? "k" : "p", b.dataset.xlvrm); return; }
     if ((b = g("[data-kvoicedl]"))) { downloadOne("k", b.dataset.kvoicedl); return; }
     if ((b = g("[data-pvoicedl]"))) { downloadOne("p", b.dataset.pvoicedl); return; }
     if ((b = g("[data-kvoicerm]"))) { RMASK = ""; removeOne("k", b.dataset.kvoicerm); return; }
