@@ -1869,9 +1869,30 @@
     });
     return hits;
   }
+  /* "Rav Pe’alim 2, Yoreh De’ah 36" and "Rav Pe’alim (4, Yoreh De’ah 32)": the volume comes first and the section
+   * names its siman, a form the grammar reads as a bare volume ("gives no volume") or misses. Sefaria has volumes
+   * I–IV, each with Orach Chayim, Yoreh Deah and Even HaEzer, and Choshen Mishpat in IV (both refs fetched 17 Dec 2026). */
+  var RP_SEC = [[/^(?:Ora[cḥ]h? Cha[iy]{1,2}m|OC|OḤ)$/, 'OC', 'Orach Chayim'], [/^(?:Yoreh De[’']?ah|YD)$/, 'YD', 'Yoreh Deah'],
+    [/^(?:Even Ha-?Ezer|EH)$/, 'EH', 'Even HaEzer'], [/^(?:[CḤ]h?oshen Mishpat|HM|ḤM|CM)$/, 'HM', 'Choshen Mishpat']];
+  var RP_RX = /Rav Pe[’'ʿ]?alim,?\s*\(?\s*(?:vol\.\s*)?([1-4]|IV|I{1,3})\s*,\s*(Ora[cḥ]h? Cha[iy]{1,2}m|Yoreh De[’']?ah|Even Ha-?Ezer|[CḤ]h?oshen Mishpat|OC|OḤ|YD|EH|HM|ḤM|CM)\s+(\d{1,3})\b/g;
+  var ROM = ['', 'I', 'II', 'III', 'IV'], ARAB = {I: 1, II: 2, III: 3, IV: 4};
+  function rpVolume(hits, text) {
+    var m, out = hits; RP_RX.lastIndex = 0;
+    while ((m = RP_RX.exec(text))) {
+      var sec = RP_SEC.filter(function (x) { return x[0].test(m[2]); })[0];
+      var v = ARAB[m[1]] || +m[1];
+      if (!sec || (sec[1] === 'HM' && v !== 4)) continue;
+      var a = m.index, b = m.index + m[0].length;
+      out = out.filter(function (h) { return h.end <= a || h.start >= b; });
+      out.push({start: a, end: b, text: m[0], ref: 'Responsa Rav Pealim, Volume ' + ROM[v] + ', ' + sec[2] + ' ' + m[3],
+        resolved: true, why: '', work: 'Rav Peʿalim', sec: sec[1], secBy: 'cite', loc: v + ':' + m[3]});
+    }
+    return out === hits ? hits : out.sort(function (x, y) { return x.start - y.start; });
+  }
   function find(text, opts) {
     var t = String(text || ''), he = isHebrew(t);
     var hits = mtBook(ownSec(findNorm(text, opts), opts), opts);
+    if (!he) hits = rpVolume(hits, t);
     if (!he) hits = continued(hits, t);
     return ownSec(ibids(otherWorks(commentaries(fixHits(hits.map(mishnahBound), t), t, he), t), t, he, opts), opts);
   }

@@ -1,4 +1,4 @@
-// node test_cite_links.js  -> must end "cite links: 117/117"
+// node test_cite_links.js  -> must end "cite links: 123/123"
 global.window = global;
 global.localStorage = {getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0};
 require('./www/meldar-cite.js');
@@ -250,7 +250,17 @@ let worksBad = WORKS.filter(([t, want]) => JSON.stringify(PEARLS_CITE.find(t, {r
 WHY.forEach(([t, want]) => { const h = PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'})[0]; if (!h || h.why !== want) worksBad.push([t + ' (why: ' + (h && h.why) + ')', []]); });
 const okWorks = worksBad.length === 0;
 if (!okWorks) r.failures.push({works: worksBad.map(([t]) => t + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'}).map(h => h.ref)))});
-const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + XREF.length - xrBad.length, total = r.pass + r.fail + 4 + XREF.length;
+// Rav Pe'alim with the volume first ("Rav Pe’alim 2, Yoreh De’ah 36", 21-07; "(4, Yoreh De’ah 32)", 21-08; es/pt/fr forms)
+const RP = [['(Rav Pe’alim 2, Yoreh De’ah 36). Refrigeration', 'Responsa Rav Pealim, Volume II, Yoreh Deah 36'],
+ ['Rav Pe’alim (4, Yoreh De’ah 32) he forbade', 'Responsa Rav Pealim, Volume IV, Yoreh Deah 32'],
+ ['Rav Pe’alim (4, YD 32) proibiu', 'Responsa Rav Pealim, Volume IV, Yoreh Deah 32'],
+ ['Rav Pe’alim II, YD 36). Les', 'Responsa Rav Pealim, Volume II, Yoreh Deah 36'],
+ ['(Rav Pe’alim, vol. 2, YD 36). Câmaras', 'Responsa Rav Pealim, Volume II, Yoreh Deah 36'],
+ ['Rav Pe’alim (3, Ḥoshen Mishpat 2)', '']];   // Choshen Mishpat is only in volume IV
+const rpBad = RP.filter(([t, want]) => (PEARLS_CITE.find(t, {id: '21-07'}).filter(h => h.resolved).map(h => h.ref)[0] || '') !== want);
+const okRp = rpBad.length === 0;
+if (!okRp) r.failures.push({ravPealim: rpBad.map(([t]) => t)});
+const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + (okRp ? 1 : 0) + XREF.length - xrBad.length, total = r.pass + r.fail + 5 + XREF.length;
 if (r.failures.length) console.log(JSON.stringify(r.failures, null, 1));
 console.log('cite links: ' + pass + '/' + total);
 process.exit(pass === total ? 0 : 1);
