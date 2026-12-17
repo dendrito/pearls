@@ -828,10 +828,12 @@ const vlog = (...a) => { if (window.PEARLS_LOG) try { window.PEARLS_LOG("voice:"
 /* device | natural | piper. Nothing chosen: the natural voice once it is on the device (Curió: the iPad's Premium
    voices do not beat Kokoro), else the device's own voice */
 const engineChoice = () => { if (state.prefs.voiceEngine) return state.prefs.voiceEngine; try { return naturalHas() ? "natural" : "device"; } catch { return "device"; } };
-/* Kokoro's speakers, male first; George is the default (Curió: default voices are male). The first four of KOKORO_CORE
+/* Kokoro's speakers, male first; Reuben (bm_george) is the default (Curió: default voices are male). The first four of KOKORO_CORE
    come with the model; the others are a small file each (about 0.5 MB), downloaded only when the reader asks for one. */
-const KOKORO_VOICES = { bm_george: "George · UK", bm_lewis: "Lewis · UK", am_michael: "Michael · US", am_fenrir: "Fenrir · US",
-  bf_emma: "Emma · UK", af_heart: "Heart · US", af_bella: "Bella · US", af_nicole: "Nicole · US" };
+/* Curió, 16 Dec 2026: every reader has a Jewish name in its own language. Only the names changed; the keys (the model's
+   own speaker ids) stay, so a reader keeps the voice they chose. */
+const KOKORO_VOICES = { bm_george: "Reuben · UK", bm_lewis: "Asher · UK", am_michael: "Ezra · US", am_fenrir: "Gideon · US",
+  bf_emma: "Hannah · UK", af_heart: "Miriam · US", af_bella: "Esther · US", af_nicole: "Naomi · US" };
 const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_DEFAULT = "bm_george";
 /* taken off the list: Daniel (bm_daniel) and Adam (am_adam), which Curió found poor, and (Curió, 5 Nov: only the best voices)
    Fable, Puck, Isabella and Lily, the weakest by Kokoro's own grades. The app deletes their files itself. */
@@ -853,32 +855,34 @@ const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_D
 const PIPER_VOICES = {   // male first (Curió: default voices are male)
   /* Curió, 16 Dec 2026: "final list of piper english speakers: mike, thomas, cori". Mike is the default; Mike and
      Thomas are Piper 1.5 voices (fine-tuned with MRD and SDP from one clean single-speaker base) */
-  "en_US-mike-medium": { name: "Mike", note: "US · newer training", mb: 63 },
+  "en_US-mike-medium": { name: "Eli", note: "US · newer training", mb: 63 },
   /* British man from VCTK (CSTR, University of Edinburgh; CC BY 4.0): one model of 109 speakers; "#p243" names the
      speaker (Curió, 16 Dec 2026: "do you have male uk voice?") */
-  "en_GB-vctk-medium#p243": { name: "Thomas", note: "London · newer training", mb: 77 },
-  "en_GB-cori-medium": { name: "Cori", note: "UK · an audiobook reader", mb: 64 },
+  "en_GB-vctk-medium#p243": { name: "Benjamin", note: "London · newer training", mb: 77 },
+  "en_GB-cori-medium": { name: "Leah", note: "UK · an audiobook reader", mb: 64 },
   /* the other reading languages (Curió, 16 Dec 2026: two men and a woman each, newer training where there is one).
      xl: the reading language a voice reads; it reads chapters shown in that language, never the English.
      Brazilian Portuguese: Faber, Cadu, Jeff, all CC0, Piper 1.5; no Brazilian woman's voice exists yet.
      Duarte is Piper's one voice from Portugal (CC0, Piper 1.5). Its file name is an insult in Brazil, so the app
-     only ever calls it Duarte (Curió, 16 Dec 2026). */
-  "pt_BR-faber-medium": { name: "Faber", note: "Brazil · newer training", mb: 63, xl: "pt" },
-  "pt_BR-cadu-medium": { name: "Cadu", note: "Brazil · newer training", mb: 63, xl: "pt" },
-  "pt_BR-jeff-medium": { name: "Jeff", note: "Brazil · newer training", mb: 63, xl: "pt" },
-  "pt_PT-tug\u00e3o-medium": { name: "Duarte", note: "Portugal · newer training", mb: 63, xl: "pt" },
+     only ever calls it by its display name (Isaac since 16 Dec 2026). Display names: Davi (faber), Natan (cadu),
+     Rafael (jeff), Isaac (Portugal); Spanish David (davefx), Moisés (ald), Raquel (sharvard F); French Élie (MLS 1590),
+     Nathan (MLS 753), Sarah (siwis); English Eli (mike), Benjamin (VCTK p243), Leah (cori). */
+  "pt_BR-faber-medium": { name: "Davi", note: "Brazil · newer training", mb: 63, xl: "pt" },
+  "pt_BR-cadu-medium": { name: "Natan", note: "Brazil · newer training", mb: 63, xl: "pt" },
+  "pt_BR-jeff-medium": { name: "Rafael", note: "Brazil · newer training", mb: 63, xl: "pt" },
+  "pt_PT-tug\u00e3o-medium": { name: "Isaac", note: "Portugal · newer training", mb: 63, xl: "pt" },
   /* Spanish: David (davefx, CC0) and Aldo (ald, Unlicense) are men; the woman is speaker F of the Sharvard corpus
      (CC BY 3.0), one of the model's two speakers. All Piper 1.5 */
   "es_ES-davefx-medium": { name: "David", note: "Spain · newer training", mb: 63, xl: "es" },
-  "es_MX-ald-medium": { name: "Aldo", note: "Mexico · newer training", mb: 63, xl: "es" },
-  "es_ES-sharvard-medium#F": { name: "Lucía", note: "Spain · newer training", mb: 77, xl: "es" },
+  "es_MX-ald-medium": { name: "Moisés", note: "Mexico · newer training", mb: 63, xl: "es" },
+  "es_ES-sharvard-medium#F": { name: "Raquel", note: "Spain · newer training", mb: 77, xl: "es" },
   /* French: Siwis (a woman, CC BY 4.0, newer training). The men are two LibriVox readers of the MLS model (Multilingual
      LibriSpeech, CC BY 4.0, trained from scratch): 125 speakers in one download; "#1590" and "#753" were picked for the
      lowest voices among them. Excluded: Tom is AGPL, UPMC Pierre share-alike, and Gilles and MLS 1840 were fine-tuned
      from Ryan, whose recordings are NC-SA */
-  "fr_FR-mls-medium#1590": { name: "Louis", note: "France · an audiobook reader", mb: 77, xl: "fr" },
-  "fr_FR-mls-medium#753": { name: "Henri", note: "France · an audiobook reader", mb: 77, xl: "fr" },
-  "fr_FR-siwis-medium": { name: "Siwis", note: "France · newer training", mb: 63, xl: "fr" },
+  "fr_FR-mls-medium#1590": { name: "Élie", note: "France · an audiobook reader", mb: 77, xl: "fr" },
+  "fr_FR-mls-medium#753": { name: "Nathan", note: "France · an audiobook reader", mb: 77, xl: "fr" },
+  "fr_FR-siwis-medium": { name: "Sarah", note: "France · newer training", mb: 63, xl: "fr" },
 };
 const PIPER_OLD = "en_US-lessac-medium", PIPER_DEFAULT = "en_US-mike-medium";
 for (const [v, n, note] of [["en_US-ryan-medium", "Ryan", "US"], ["en_US-hfc_male-medium", "Hi-Fi Male", "US"],
@@ -1061,7 +1065,7 @@ function currentVoiceLabel() {
   if (neuralReady()) return engineChoice() === "natural" ? `${ENGINE_NAME.natural}, ${KOKORO_VOICES[kokoroChoice()]}` : `${ENGINE_NAME.piper}, ${PIPER_VOICES[piperChoice()].name}`;
   return voiceLabel(pickVoice());
 }
-/* the short name of the voice reading now, for the player bar's pill: "George · Natural", "Mike · Light", "Daniel · Device" */
+/* the short name of the voice reading now, for the player bar's pill: "Reuben · Natural", "Eli · Light", "Daniel · Device" */
 function shortVoiceLabel() {
   const e = engineChoice();
   if (typeof cur === "function" && xlListen(cur())) { const l = xlListen(cur()); return `${PIPER_VOICES[xlChoice(l)].name} · ${l.toUpperCase()}`; }
@@ -2802,7 +2806,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}): Mike, CC0; Cori (Hi-Fi TTS, NVIDIA, from her LibriVox recordings) and Thomas (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Faber, Cadu and Jeff, the Portuguese Duarte, and the Spanish David, CC0; the Spanish Aldo, the Unlicense (public domain); the French Siwis (the SIWIS corpus, Idiap Research Institute), and the French Louis and Henri (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Lucía (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Thomas, Faber, Duarte, Lucía and Siwis were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Mike, Cadu, Jeff, David and Aldo from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Eli (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Davi, Natan and Rafael (the faber, cadu and jeff voices), the Portuguese Isaac, and the Spanish David (davefx), CC0; the Spanish Moisés (the ald voice), the Unlicense (public domain); the French Sarah (the SIWIS corpus, Idiap Research Institute), and the French Élie and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Benjamin, Davi, Isaac, Raquel and Sarah were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Eli, Natan, Rafael, David and Moisés from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi) are Apache 2.0, like its model. Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
@@ -3946,7 +3950,7 @@ let VSTAT = null;
 const DLP = {};   // "natural", "p:<piper voice>" or "k:<kokoro voice>" -> {loaded, total} while downloading
 let RMASK = "";   // the item whose Remove was tapped once: its row asks to confirm (no browser dialog)
 /* Remove in two taps: "Remove" then "Confirm · frees N MB" (or Cancel) */
-/* speakers that share one Piper download (Thomas, and the old Emily, Charlotte, Lucy and Oliver): removing one removes them all, so
+/* speakers that share one Piper download (Benjamin, and the old Emily, Charlotte, Lucy and Oliver): removing one removes them all, so
    the confirm names the others; without that they seemed to vanish from the list for no reason */
 const rmAlso = id => id.startsWith("p:") && id.includes("#") ? piperSiblings(id.slice(2)).filter(w => w !== id.slice(2) && (!PIPER_VOICES[w].old || piperHas(w))).map(w => PIPER_VOICES[w].name) : [];
 const rmCtl = (id, attr, value, frees, label) => RMASK === id
@@ -4257,11 +4261,11 @@ async function voiceTipTry() {
 function onbVoiceWords(nat) {
   const accent = c => /UK/.test(c) ? "British" : "American";
   if (nat) {
-    const v = KOKORO_VOICES[kokoroChoice()] || "George · UK", who = v.split(" · ")[0];
+    const v = KOKORO_VOICES[kokoroChoice()] || "Reuben · UK", who = v.split(" · ")[0];
     const where = NK.on() ? `on this ${DEVICE}` : `on this ${DEVICE}'s graphics chip`;
     return `<b>Add a more natural reading voice?</b> Chapters with no recording are read aloud by an AI voice. The Natural voice (${who}, ${accent(v)} English, made with Kokoro) sounds most like a person. You download it once; it then runs ${where}, and nothing is sent anywhere.`;
   }
-  const pk = piperChoice(), p = PIPER_VOICES[pk] || { name: "Mike", note: "US" };
+  const pk = piperChoice(), p = PIPER_VOICES[pk] || { name: "Eli", note: "US" };
   return `<b>Add a clearer reading voice?</b> Chapters with no recording are read aloud by an AI voice. The Light voice (${p.name}, ${/^en_GB/.test(pk) ? "British" : "American"} English, made with Piper) is clearer than this ${DEVICE}'s own voice and keeps up on any device. You download it once; it then runs on this ${DEVICE}, and nothing is sent anywhere.`;
 }
 function onbVoiceHTML() {
