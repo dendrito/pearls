@@ -262,7 +262,38 @@ const RP = [['(Rav Pe’alim 2, Yoreh De’ah 36). Refrigeration', 'Responsa Rav
 const rpBad = RP.filter(([t, want]) => (PEARLS_CITE.find(t, {id: '21-07'}).filter(h => h.resolved).map(h => h.ref)[0] || '') !== want);
 const okRp = rpBad.length === 0;
 if (!okRp) r.failures.push({ravPealim: rpBad.map(([t]) => t)});
-const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + (okRp ? 1 : 0) + XREF.length - xrBad.length, total = r.pass + r.fail + 5 + XREF.length;
+// the Rosh, the Rashba and the Gra (rishonim(): explicit forms, and the Gra's numbers read against the passage in RISHON_MAP)
+const RS = [['Rosh (Beitza 2:17)', '', 'Rosh on Beitzah 2:17'],
+ ['רא"ש ב"מ ז, ו', '', 'Rosh on Bava Metzia 7:6'],
+ ['Responsa Rosh 2:4', '', 'Teshuvot HaRosh 2:4'],
+ ['(שו"ת הרא"ש טז, א)', '', 'Teshuvot HaRosh 16:1'],
+ ['רא"ש לנדרים לח, א', '', 'Nedarim 38a'],   // the Rosh on the tractate just named: the folio is the link
+ ['Rashba 1:413', '', 'Teshuvot haRashba part I 413'],
+ ['Rashba 51b', '20-11', 'Rashba on Avodah Zarah 51b'],
+ ['(Vilna Gaon, Bi’ur Ha-Gra, YD 331:52)', '17-07', "Beur HaGra on Shulchan Arukh, Yoreh De'ah 331:52"],   // his se'if katan
+ ['(MA 629:9; Pri Megadim, Eshel Avraham, ad loc. 9; Bi’ur Ha-Gra ad loc. 11; MB ad loc. 25)', '13-02', 'Beur HaGra on Shulchan Arukh, Orach Chayim 629:7:1'],
+ ['(Levush 73:2; Gra 8)', '17-22', "Beur HaGra on Shulchan Arukh, Yoreh De'ah 73:8"],   // the siman from the Levush beside him
+ ['(SA 141:8), for in this manner too it is fit (Shakh 36; Gra 39; Ḥakham Tzvi 60)', '20-15', ''],   // not read: stays plain
+ ['the Rashba (1:192) and', '10-02', '', 'Rashba (1:192)', 'Of part I of the Rashba’s responsa, Sefaria has only a few, not this one, so it is not linked.']];
+const rsBad = RS.filter(([t, id, want, mark, why]) => {
+  const hs = PEARLS_CITE.find(t, id ? {id} : {}), got = hs.filter(h => h.resolved && /Rosh|Rashba|Gra|Talmud|Nedarim/.test(h.work + h.ref)).map(h => h.ref)[0] || '';
+  if (got !== want) return true;
+  if (mark) { const h = hs.find(x => x.text === mark); return !h || h.why !== why; }
+  return false;
+});
+if (rsBad.length) r.failures.push({rishonim: rsBad.map(([t]) => t + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {}).map(h => [h.text, h.ref || h.why])))});
+// the notes read in the interface language, book names too (ui-words.js, ui-lang.js)
+global.document = {documentElement: {classList: {toggle() {}}, lang: 'en', setAttribute() {}, getAttribute() { return null; }}, body: null, addEventListener() {}, querySelectorAll() { return []; }};
+require('./www/ui-words.js'); require('./www/ui-lang.js');
+const UI = [['he', 'Igrot Moshe is not on Sefaria, so this is not linked.', 'אגרות משה אינו בספריא, ולכן אין קישור.'],
+ ['he', 'Sefaria has Biur HaGra, but Pearls cannot point to this place in it yet, so it is not linked.', 'בספריא יש את ביאור הגר״א, אבל Pearls עדיין לא יכול להצביע על המקום הזה, ולכן אין קישור.'],
+ ['he', 'Sefaria has parts I and IV–VII of the Rashba’s responsa, not part III, so this is not linked.', 'בספריא יש את חלקים א ו־ד–ז של שו״ת הרשב״א, ולא את חלק ג, ולכן אין לזה קישור.'],
+ ['he', 'Sefaria’s Rashba on Avodah Zarah has nothing on 52b, so it is not linked.', 'בחידושי הרשב״א על מסכת עבודה זרה שבספריא אין דבר על דף נ״ב ע״ב, ולכן אין לו קישור.'],
+ ['es', 'Of part I of the Rashba’s responsa, Sefaria has only a few, not this one, so it is not linked.', 'De la parte I de las respuestas del Rashbá, Sefaria solo tiene unas pocas, y no esta, por eso no tiene enlace.']];
+const uiBad = UI.filter(([l, en, want]) => { window.PEARLS_UI.set(l); const got = window.PEARLS_UI.t(en); window.PEARLS_UI.set('en'); return got !== want; });
+if (uiBad.length) r.failures.push({uiNotes: uiBad.map(([l, en]) => { window.PEARLS_UI.set(l); const g = window.PEARLS_UI.t(en); window.PEARLS_UI.set('en'); return l + ': ' + g; })});
+const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + (okRp ? 1 : 0) + XREF.length - xrBad.length + RS.length - rsBad.length + UI.length - uiBad.length,
+  total = r.pass + r.fail + 5 + XREF.length + RS.length + UI.length;
 if (r.failures.length) console.log(JSON.stringify(r.failures, null, 1));
 console.log('cite links: ' + pass + '/' + total);
 process.exit(pass === total ? 0 : 1);
