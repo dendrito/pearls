@@ -193,11 +193,13 @@ function tr1(s) {
     const m = k.match(p[0]); if (!m) continue;
     const r = p[i + 1]; if (typeof r === "function") return r(m);
     /* Hebrew: an English name inside a Hebrew sentence keeps its own direction (first strong isolate … pop) */
-    return r.replace(/\$(\d)/g, (_, d) => { let v = m[+d] || ""; if (/[A-Za-z]/.test(v)) v = tr(v) ?? theName(v) ?? v;   // a name inside (a festival, a month) is translated too
+    return r.replace(/\$(\d)/g, (_, d) => { let v = m[+d] || ""; if (/[A-Za-z]/.test(v)) v = tr(v) ?? theName(v) ?? heName(v) ?? v;   // a name inside (a festival, a month, a book) is translated too
       return lang === "he" && /[A-Za-z]/.test(v) ? "\u2068" + v + "\u2069" : v; });
   }
   return null;
 }
+/* a book's name inside a Hebrew note, in Hebrew (ui-words.js, PEARLS_UI_HE_NAMES) */
+function heName(v) { return lang === "he" && window.pearlsHeName ? window.pearlsHeName(v) : null; }
 /* "the Tenth of Tevet" inside a sentence: the name is listed as "The Tenth of Tevet", and its article stays small
    after a preposition (para el diez de Tevet, pour le dix Tévet) */
 function theName(v) {
