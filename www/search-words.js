@@ -86,6 +86,7 @@ window.PEARLS_SEARCH_WORDS = {
   "08-12": "autopsy post mortem body",
   "08-13": "organ transplant donation kidney heart brain death",
   "08-14": "end of life dying terminal euthanasia life support",
+  "10-01": "blessings blessing before eating berakhot why bless food thanks",
   "10-02": "washing hands netilat yadayim before meal water cup",
   "10-03": "hamotzi bread blessing challah",
   "10-04": "birkat hamazon grace after meals bentching",

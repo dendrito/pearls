@@ -100,6 +100,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - `python3 test_xl.py`: other reading languages. Choosing Español, a Spanish chapter with its AI label and credit,
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
     for 18-01, put back afterwards), and back to English. It must end "other languages: 30/30".
+  - `python3 test_search_sweep.py`: 70 real searches in en, es, pt, fr and he, each with the chapter that must come first (or within the first 2-4 where two chapters are fair answers, e.g. he הדלקת נרות: Shabbat or Ḥanuka candles). Run it after any change to `www/search.js`, the search code in app.js, `www/search-words.js` or `tools/search_concepts.tsv`. Add a search here the moment a reader finds one that goes wrong. It must end "search sweep: 70/70".
   - `python3 test_licences.py`: open-source credits. Everything third-party Pearls ships or fetches is listed in `www/licences.js` (Credits → Open-source licences, `#licences`, with licence texts). Add an entry when you add a library, font or voice; audit notes in `docs/licences-audit.md`. It must end "licences: 18/18".
   - `python3 test_listening.py`: the listening extras (17 Dec 2026): the sleep timer's fade and "Still listening?" screen, Play
     from the paragraph where the timer stopped, stop after 2 or 3 sections, the bedtime timer, the Friday stop before sunset
