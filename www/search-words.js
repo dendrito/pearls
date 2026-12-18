@@ -7,7 +7,7 @@
    chapter title on 16 Dec 2026. To add one: the chapter id, then the words people would type. */
 window.PEARLS_SEARCH_WORDS = {
   "01-03": "times candle-lighting sunset nightfall when starts ends plag shkia tzet accepting early",
-  "01-04": "candle candles lighting light nerot blessing",
+  "01-04": "candle candles lighting light nerot blessing friday erev",
   "01-06": "kiddush wine cup grape juice",
   "01-07": "meal meals seuda eating bread challah melaveh malka",
   "01-08": "havdala havdalah ending motzaei besamim spices",

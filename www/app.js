@@ -646,8 +646,8 @@ function vCalendar() {
       const done = o.ids.filter(isDone).length;
       return `<button class="calrow ${o.inWindow ? "now" : ""}" data-act="playlist" data-id="cal-${o.id}">
         <span class="cd"><b>${o.hd}</b><i>${esc(o.hm)}</i></span>
-        <span class="ct"><b>${esc(R(o.name))}</b><span lang="he" dir="rtl" class="hn">${esc(o.he)}</span>
-          <span class="m">${esc(o.date.toLocaleDateString(uiLoc(), { weekday: "short", day: "numeric", month: "short", year: "numeric" }))} · ${esc(calWhen(o))}${o.inWindow && o.start > 0 ? " · a good time to learn it" : ""}</span>
+        <span class="ct"><b>${esc(R(o.name))}</b>${state.prefs.read === "he" ? "" : `<span lang="he" dir="rtl" class="hn">${esc(o.he)}</span>`}
+          <span class="m">${esc(o.date.toLocaleDateString(uiLoc(), { weekday: "short", day: "numeric", month: "short", year: "numeric" }))} · <span>${esc(calWhen(o))}${o.inWindow && o.start > 0 ? " · a good time to learn it" : ""}</span></span>
           <span class="m">${o.ids.length} chapter${o.ids.length > 1 ? "s" : ""}${done ? ` · ${done} read` : ""}${o.extra.length ? ` · ${esc(o.extra.join("; "))}` : ""}</span></span></button>`; }).join("")}</div></section>`).join("")}
   </div>`;
 }
@@ -3042,13 +3042,19 @@ function readAlong() {   // from the player: the chapter playing, at the section
 }
 /* in the chapter view, mark the section the player is on; if you were reading the one before, follow it */
 let nowSecShown = null;
+/* the "Playing now · Go there" bar shows only while the section playing is off the screen: where you can see it, the bar
+   would only cover the text above it */
+const nowSecInView = on => { const s = document.getElementById(`sec-${on}`); if (!s) return false; const rc = s.getBoundingClientRect(); return rc.top < innerHeight * .75 && rc.bottom > 120; };
+let nowBarRaf = 0;
+addEventListener("scroll", () => { if (nowBarRaf) return; nowBarRaf = requestAnimationFrame(() => { nowBarRaf = 0;
+  const bar = document.getElementById("nowbar"), on = nowSecShown && +nowSecShown.split(":")[1]; if (bar) bar.hidden = !on || nowSecInView(on); }); }, { passive: true });
 function paintNowSec() {
   const r = $("#reader"), t = cur();
   const on = r && t && location.hash === `#ch-${t.id}` ? P.part + 1 : null;
   const was = nowSecShown; nowSecShown = on ? `${t.id}:${on}` : null;
   document.querySelectorAll(".reader section.nowsec").forEach(s => { if (!on || s.id !== `sec-${on}`) s.classList.remove("nowsec"); });
   document.querySelectorAll(".toc button.nowsec").forEach(b => { if (!on || b.dataset.sec !== String(on)) b.classList.remove("nowsec"); });
-  const bar = $("#nowbar"); if (bar) bar.hidden = !on;
+  const bar = $("#nowbar"); if (bar) bar.hidden = !on || nowSecInView(on);
   { let hb = $("#herebtn");   // the same jump, always in reach: a chip above the player on every chapter page while something plays
     if (!hb && t && location.hash.startsWith("#ch-")) { hb = document.createElement("button"); hb.id = "herebtn"; hb.className = "herebtn"; hb.dataset.act = "tonowsec"; hb.innerHTML = `${I.here}<span>Where it is reading</span>`; hb.setAttribute("aria-label", "Go to where it is reading"); document.body.appendChild(hb); }
     if (hb) hb.hidden = !(t && location.hash.startsWith("#ch-")); }   // on any chapter page while something plays: another chapter's page takes you to the one being read
@@ -5690,9 +5696,11 @@ const SEARCH_WORDS = window.PEARLS_SEARCH_WORDS || {};   // everyday words for c
 // operators in each reading language; the Latin ones only in capitals, since "o", "e" and "no" are everyday words
 const SEARCH_OR = new Set(["OR", "|", "O", "OU", "או"]), SEARCH_AND = new Set(["AND", "Y", "E", "ET"]), SEARCH_NOT = new Set(["NOT", "NO", "NÃO", "NAO", "SAUF", "לא"]);
 // a chapter's titles in Spanish, Portuguese and French (PH_XL), so a word in any reading language finds it
-const xlTitles = t => { const c = XL.ch[t.id]; return c ? Object.values(c).map(v => v.t || "").join(" ") : ""; };
+const xlTitles = t => { const c = XL.ch[t.id]; return (c ? Object.values(c).map(v => v.t || "").join(" ") : "") + (t._en && t._en.title !== t.title ? " " + t._en.title : ""); };
 const xlTitle = (t, l) => (XL.ch[t.id] && XL.ch[t.id][l] && XL.ch[t.id][l].t) || "";
-const xlSecs = (t, i) => { const c = XL.ch[t.id]; return c ? Object.values(c).map(v => (v.s || [])[i] || "").join(" ") : ""; };
+// search reads every language's titles; with the interface in another language, the English titles are among them
+const xlSecs = (t, i) => { const c = XL.ch[t.id], en = t._en && t._en.sectionTitles !== t.sectionTitles ? " " + (t._en.sectionTitles[i] || "") : "";
+  return (c ? Object.values(c).map(v => (v.s || [])[i] || "").join(" ") : "") + en; };
 // a searched word as a regex on folded titles: the word and its usual endings, or (start) any word it begins
 const wordRe = (w, start) => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (start ? "" : "(?:s|es|ing|ings|ed|er|ers|im|ot|h|e|n)?(?![\\p{L}\\p{N}])"), "u");
 const SEARCH_HINT = `<br><span class="note">Tip: put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</span>`;
@@ -5917,16 +5925,18 @@ function vSearch(q = "") {
       // A title with every word is not overtaken by another chapter's section title with the same words (candle lighting:
       // Lighting Shabbat Candles, not a section of Ḥanuka's chapter).
       // A word in the book's name counts with the chapter's title (sick on shabbat: Sick People, in the book Shabbat).
+      // Every word in the titles, or in the chapter's own word list once one is in its title, lifts it (lighting candles
+      // friday: Lighting Shabbat Candles, whose list has "friday", before Ḥanuka's chapter with a Friday section).
       let ft = fit(title, p.he ? 3 : 5, fold(t.title)) || fit(titleX, p.he ? 2 : 3.5);
       if (!ft && !p.he && p.words.length > 1 && p.words.some(w => has(title, w)) && p.words.every(w => has(title, w) || has(volT, w))) ft = 4.6;
       // the Hebrew title has the words as a whole word (הלכות קידוש), not inside another (קידושין)
       const heT = p.heQ && he.includes(p.heQ) ? ((heW["t:" + p.heQ] = heW["t:" + p.heQ] || new RegExp("(?:^|[^\u05d0-\u05ea])[והבלמכש]?" + p.heQ.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\u05d0-\u05ea])")).test(he) ? 7 : 5) : 0;
       return [Math.max(heT, ft || best) + (ft ? 0 : Math.min(.9, (secAll > 1 ? secAll : 0) * .2)) + whole - (t.n === 0 ? 1.5 : 0)
-        + p.words.filter(w => has(title, w)).length * .6 + got * .3 + text + list + (p.words.every(w => has(heads(t), w)) ? 3 : 0), bi, got, as, fullSec];
+        + p.words.filter(w => has(title, w)).length * .6 + got * .3 + text + list + (p.words.every(w => has(heads(t), w)) || (!p.he && p.words.some(w => has(title, w)) && p.words.every(w => has(heads(t), w) || wre(w, false).test(listOf(t)))) ? 3 : 0), bi, got, as, fullSec];
     };
     const extra = new Map();   // chapters found only through search-words.js, and the words that found them
     const find = () => TRACKS.map(t => {
-        const he = `${t.titleHe || ""} ${t.vol.heb || ""}`;
+        const he = `${t.titleHe || (((window.PH_TITLES_HE || {}).ch || {})[t.id] || {}).t || ""} ${t.vol.heb || ""}`;   // an official English chapter has its Hebrew title in titles-he.js
         const own = tfold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
         const hay = own + " " + fold(SEARCH_WORDS[t.id] || "");
         if (neg.some(w => wre(w, /[\u05d0-\u05ea]/.test(w)).test(/[\u05d0-\u05ea]/.test(w) ? hay + " " + he : hay))) return { t, sc: 0 };
@@ -5950,11 +5960,16 @@ function vSearch(q = "") {
     else if (act) res = TRACKS.filter(t => t.tags.includes(act.dataset.tag));
     else if (k) res = TRACKS.slice();
     res = res.filter(okKind);
-    const typed = w => (q.match(/[^\s"]+/g) || []).find(x => fold(x.replace(/^-/, "")) === w) || w;   // the word as the reader typed it, not its folded form
+    const typed = (w, t) => (q.match(/[^\s"]+/g) || []).find(x => fold(x.replace(/^-/, "")) === w)
+      || (t && (SEARCH_WORDS[t.id] || "").split(/\s+/).find(x => fold(x) === w)) || w;   // never the folded form ("speh" for "speech")   // the word as the reader typed it, not its folded form
     // found in the text, not a title: say so, and in which spelling or language when it is not the one typed (Sabbath, as Shabbat)
     const asOf = t => { const m = textAs.get(t); if (!m) return ""; const ix = FZ.IDX[m.l], f = ix.shown.get(m.i) || ix.words[m.i], typedW = (q.match(/[^\s"]+/g) || []).map(x => FZ.fold(x));
       return ` · in the text${typedW.includes(FZ.fold(f)) ? "" : `, as “${FZ.isTerm(f) ? f[0].toUpperCase() + f.slice(1) : f}”`}`; };
-    const whyOf = t => why.has(t) && (fullSec.has(t) || !extra.has(t)) ? `§${why.get(t) + 1} ${(xlOf(t) ? (XL.ch[t.id][xlOf(t)].s[why.get(t)] || "").replace(/<\/?i>/g, "") : R(t.sectionTitles[why.get(t)])).replace(/^\s*\d+\s*(?:\.|–|-)\s+/, "")}${asOf(t)}` : extra.has(t) ? `Matched ${extra.get(t).map(w => `“${typed(w)}”`).join(", ")}, ${extra.get(t).length > 1 ? "words" : "a word"} we list for this chapter` : "";
+    // the words we list are English: a reader using another interface language sees only the words they typed
+    const extraWhy = t => { const own = (q.match(/[^\s"]+/g) || []).map(x => fold(x.replace(/^-/, ""))), en = !(window.PEARLS_UI && PEARLS_UI.lang && PEARLS_UI.lang !== "en"),
+        ws = extra.get(t).filter(w => en || own.includes(w));
+      return ws.length ? `Matched ${ws.map(w => `“${typed(w, t)}”`).join(", ")}, ${ws.length > 1 ? "words" : "a word"} we list for this chapter` : "Found through words we list for this chapter"; };
+    const whyOf = t => why.has(t) && (fullSec.has(t) || !extra.has(t)) ? `§${why.get(t) + 1} ${(xlOf(t) ? (XL.ch[t.id][xlOf(t)].s[why.get(t)] || "").replace(/<\/?i>/g, "") : R(t.sectionTitles[why.get(t)])).replace(/^\s*\d+\s*(?:\.|–|-)\s+/, "")}${asOf(t)}` : extra.has(t) ? extraWhy(t) : "";
     // like a search engine: the corrected word is searched, and what was typed is one tap away
     const fixLine = notes.length && res.length ? `<p class="note searchfix">Showing results for ${notes.map(n => `<b>${esc(/^\p{Lu}/u.test(typed(n.w)) || FZ.isTerm(n.show) ? n.show[0].toUpperCase() + n.show.slice(1) : n.show)}</b>`).join(", ")} · Search for ${notes.map(n => `<button class="linkbtn" data-exact="${esc(n.w)}">“${esc(typed(n.w))}”</button>`).join(", ")} instead</p>` : "";
     const meanLine = means.length && !notes.length ? `<p class="note searchfix">Did you mean ${means.map(n => `<button class="linkbtn" data-alt="${esc(n.w)}">${esc(n.show[0].toUpperCase() + n.show.slice(1))}</button>`).join(", ")}?</p>` : "";

@@ -52,7 +52,7 @@
       { f: ["shechiná"], he: "שכינה", say: "she-chi-NÁ", m: "A presença de D’us no mundo." },
       { f: ["segulá"], he: "סגולה", say: "se-gu-LÁ", m: "Virtude especial, muitas vezes oculta; também uma prática à qual se atribui proteção ou bênção." },
       { f: ["halachá lemoshé misinai"], he: "הלכה למשה מסיני", say: "ha-la-CHÁ le-mo-SHÉ mi-si-NAI", m: "Lei transmitida oralmente a Moshé no Sinai, sem fonte escrita no versículo." },
-      { f: ["karet"], he: "כרת", say: "KA-ret", m: "“Corte”: castigo celeste que a Torá impõe a certas transgressões graves." },
+      { f: ["karet"], he: "כרת", say: "KA-ret", m: "Literalmente “corte”, “extirpação”: um termo da Torá. O livro explica o que significa e quando se aplica." },
       { f: ["mehadrin"], he: "מהדרין", say: "me-ha-DRIN", m: "Quem cumpre a mitsvá da forma mais bela, além do mínimo exigido." },
       { f: ["meonen"], he: "מעונן", say: "me-o-NEN", m: "Adivinho: quem anuncia tempos propícios ou ilude os olhos; uma das formas de feitiçaria." },
       { f: ["baraita"], he: "ברייתא", say: "ba-RAI-ta", m: "Ensinamento dos sábios da Mishná que não entrou na Mishná." },
@@ -111,8 +111,9 @@
            followed by its own "(…)" that is not our gloss. Its meaning may differ from the card (stam = anonymous
            ruling, derech erets = earning a living), so the sentence's meaning wins and there is no card. */
         const p = i.previousSibling, n = i.nextSibling, before = p && p.nodeType === 3 ? p.data : "", after = n && n.nodeType === 3 ? n.data : "";
-        if (/\($/.test(before) && /^\)/.test(after)) return;
-        if (/^ \(/.test(after) && !(e.gloss && after.startsWith(` (${e.gloss})`))) return;
+        if (/\([“"]?$/.test(before) && /^[”"]?\)/.test(after)) return;
+        const q = /^[”"]/.test(after) ? 1 : 0;   // “ben yomo” (do mesmo dia): the closing quote sits between term and bracket
+        if (/^ \(/.test(after.slice(q)) && !(e.gloss && after.slice(q).startsWith(` (${e.gloss})`))) return;
         i.classList.add("hterm"); i.setAttribute("role", "button"); i.setAttribute("tabindex", "0");
         i.setAttribute("aria-haspopup", "dialog"); i.dataset.term = e.f[0];
       } else if (e.gloss) {

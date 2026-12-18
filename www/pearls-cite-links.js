@@ -1869,12 +1869,12 @@
     });
     return hits;
   }
-  /* "Rav Pe’alim 2, Yoreh De’ah 36" and "Rav Pe’alim (4, Yoreh De’ah 32)": the volume comes first and the section
+  /* "Rav Pe’alim 2, Yoreh De’ah 36", "Rav Pe’alim II, Oraḥ Ḥayim 6", "Rav Pealim II YD 36" and "Rav Pe’alim (4, Yoreh De’ah 32)": the volume comes first and the section
    * names its siman, a form the grammar reads as a bare volume ("gives no volume") or misses. Sefaria has volumes
    * I–IV, each with Orach Chayim, Yoreh Deah and Even HaEzer, and Choshen Mishpat in IV (both refs fetched 17 Dec 2026). */
-  var RP_SEC = [[/^(?:Ora[cḥ]h? Cha[iy]{1,2}m|OC|OḤ)$/, 'OC', 'Orach Chayim'], [/^(?:Yoreh De[’']?ah|YD)$/, 'YD', 'Yoreh Deah'],
+  var RP_SEC = [[/^(?:Ora[cḥ]h? [CḤ]h?a[iy]{1,2}m|OC|OḤ)$/, 'OC', 'Orach Chayim'], [/^(?:Yoreh De[’']?ah|YD)$/, 'YD', 'Yoreh Deah'],
     [/^(?:Even Ha-?Ezer|EH)$/, 'EH', 'Even HaEzer'], [/^(?:[CḤ]h?oshen Mishpat|HM|ḤM|CM)$/, 'HM', 'Choshen Mishpat']];
-  var RP_RX = /Rav Pe[’'ʿ]?alim,?\s*\(?\s*(?:vol\.\s*)?([1-4]|IV|I{1,3})\s*,\s*(Ora[cḥ]h? Cha[iy]{1,2}m|Yoreh De[’']?ah|Even Ha-?Ezer|[CḤ]h?oshen Mishpat|OC|OḤ|YD|EH|HM|ḤM|CM)\s+(\d{1,3})\b/g;
+  var RP_RX = /Rav Pe[’'ʿ]?alim,?\s*\(?\s*(?:vol\.\s*)?([1-4]|IV|I{1,3})(?:\s*,\s*|\s+)(Ora[cḥ]h? [CḤ]h?a[iy]{1,2}m|Yoreh De[’']?ah|Even Ha-?Ezer|[CḤ]h?oshen Mishpat|OC|OḤ|YD|EH|HM|ḤM|CM)\s+(\d{1,3})\b/g;
   var ROM = ['', 'I', 'II', 'III', 'IV'], ARAB = {I: 1, II: 2, III: 3, IV: 4};
   function rpVolume(hits, text) {
     var m, out = hits; RP_RX.lastIndex = 0;
