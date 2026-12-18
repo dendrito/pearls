@@ -136,7 +136,7 @@ const P = [
   [/^Also about (.+)$/, "También sobre $1", "Também sobre $1", "Aussi sur $1", "גם על $1"],
   [/^What's new \((.+)\)$/, "Novedades ($1)", "Novidades ($1)", "Nouveautés ($1)", "מה חדש ($1)"],
   [/^Language: (.+)\. Change$/, "Idioma: $1. Cambiar", "Idioma: $1. Trocar", "Langue : $1. Changer", "שפה: $1. החלפה"],
-  [/^(\w\w): language (.+)\. Change$/, "$1: idioma $2. Cambiar", "$1: idioma $2. Trocar", "$1 : langue $2. Changer", "$1: שפה $2. החלפה"],
+  [/^(.+?): language (.+)\. Change$/, "$1: idioma $2. Cambiar", "$1: idioma $2. Trocar", "$1 : langue $2. Changer", "$1: שפה $2. החלפה"],
   [/^(.+)\. Read it$/, "$1. Leerla", "$1. Ler", "$1. La lire", "$1. לקריאה"],
   [/^Appearance: (.+)$/, "Aspecto: $1", "Aparência: $1", "Apparence : $1", "מראה: $1"],
   /* the translation banners (Har Bracha's condition: AI is always labelled; here in the reader's own language) */

@@ -205,9 +205,10 @@ h1,h2,h3{margin:0;font-weight:var(--dw)}
 .mini{transform:translate(var(--mini-dx,0px),var(--mini-dy,0px))}
 /* the player never melts into the page: a flat edge in the skin's own text colour, drawn outside each skin's border */
 .mini{outline:1.5px solid color-mix(in srgb,var(--pearl) 34%,transparent);outline-offset:0}
-.mini .mgrip{display:flex;justify-content:center;align-items:center;height:16px;margin:-8px 0 -2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.mini .mgrip{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:center;align-items:center;height:24px;margin:-10px 0 -4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .mini .mgrip i{width:36px;height:4px;border-radius:2px;background:var(--line)}
 .mini .mgrip:hover i,.mini .mgrip:focus-visible i{background:var(--gold-2)}
+.mini .mgrip:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:8px}
 .mini.dragging .mgrip{cursor:grabbing}.mini.dragging .mgrip i{background:var(--gold-2)}
 @media (pointer:coarse){.mini .mgrip{height:24px;margin:-10px 0 -4px}}
 .mini .mrow{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center}
@@ -632,6 +633,7 @@ body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size
 .poster .why{font-size:13px;color:var(--mist)}
 .poster .row{display:flex;gap:10px;flex-wrap:wrap}
 .jbgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jbgrid>.jb:only-child{grid-column:1/-1}
 .jb{display:flex;align-items:center;gap:10px;background:var(--ink-3);border:0;border-radius:10px;overflow:hidden;padding:0 8px 0 0;height:58px;text-align:left;color:var(--pearl);font:inherit;cursor:pointer;min-width:0}
 .jb .art,.jb .art.drawn{width:58px;height:58px;border-radius:0}
 .jb>span{min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -1107,8 +1109,8 @@ body[data-skin="calm"] .installcard .ins-go.pulse{animation:none}
   .cvplay .cv [style*="--d"][transform]{animation:cv-fade .45s ease calc(var(--d) * 55ms + 120ms) backwards}
   :is(.poster-art,.daily-art) .cv:not([data-sc="hanuka"]) .mf:not([transform]){animation:cv-flick 2.6s ease-in-out calc(var(--d,0) * -.37s) infinite}
   .cvplay :is(.poster-art,.daily-art) .cv:not([data-sc="hanuka"]) .mf:not([transform]){animation:cv-in .55s cubic-bezier(.2,.9,.3,1.25) calc(var(--d) * 55ms + 120ms) backwards,cv-flick 2.6s ease-in-out 1.6s infinite}
-  :is(.poster-art,.daily-art) .cv:is([data-sc="wall"],[data-sc="shabbat"]) circle{animation:cv-drift 7s ease-in-out infinite alternate}
-  .cvplay :is(.poster-art,.daily-art) .cv:is([data-sc="wall"],[data-sc="shabbat"]) circle{animation:cv-in .55s cubic-bezier(.2,.9,.3,1.25) calc(var(--d) * 55ms + 120ms) backwards,cv-drift 7s ease-in-out 1.6s infinite alternate}
+  :is(.poster-art,.daily-art) .cv:is([data-sc="wall"],[data-sc="shabbat"]) circle{animation:cv-drift 2.4s ease-in-out 2 alternate}
+  .cvplay :is(.poster-art,.daily-art) .cv:is([data-sc="wall"],[data-sc="shabbat"]) circle{animation:cv-in .55s cubic-bezier(.2,.9,.3,1.25) calc(var(--d) * 55ms + 120ms) backwards,cv-drift 2.4s ease-in-out 1.6s 2 alternate}
   .cvplay .cv .wb[style]:not([transform]){transform-origin:50% 50%;animation:cv-fall 1.5s cubic-bezier(.5,0,.75,0) 1.9s both}
 }
 @keyframes cv-in{from{opacity:0;transform:translateY(9px) scale(.86)}to{opacity:1;transform:none}}
@@ -1196,9 +1198,9 @@ svg.pearlic.on .glint{stroke:var(--ink)}
 .np .spec-tap{max-width:340px}
 .spec-tap:focus-visible,.spec-show:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px;border-radius:10px}
 .spec-hint{font-size:11px;letter-spacing:.04em;color:var(--dim);opacity:.8}
-.np .spec-hint{color:var(--on-tint,var(--dim))}
+.np .spec-hint{color:color-mix(in srgb,var(--on-tint-c) 82%,transparent)}
 .spec-show{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;align-self:center;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mist)}
-.np .spec-show{color:var(--on-tint,var(--mist));border-color:color-mix(in srgb,var(--on-tint,#fff) 35%,transparent)}
+.np .spec-show{color:var(--on-tint-c);border-color:color-mix(in srgb,var(--on-tint-c) 45%,transparent)}   /* the stage is the book colour: its own text colour, never the page one (was 1.5:1) */
 .spec-show svg{width:18px;height:18px}
 .fmcard canvas.spec{height:34px}
 .fmcard .fm-now{position:relative}
@@ -1301,7 +1303,7 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 @media (max-width:420px){.vtline{margin-left:4px}.vtline-go small{display:none}}
 .vtrow{border-radius:12px;outline:1.5px solid var(--gold,var(--pearl));outline-offset:2px}
 @keyframes vtpulse{0%{box-shadow:0 0 0 2px var(--gold,var(--pearl)),0 0 0 2px var(--gold,var(--pearl))}60%{box-shadow:0 0 0 2px var(--gold,var(--pearl)),0 0 0 18px transparent}100%{box-shadow:0 0 0 2px var(--gold,var(--pearl)),0 0 0 2px transparent}}
-.vtcue.pulse,.vtrow.pulse{animation:vtpulse 1.4s ease-out 4}
+.vtcue.pulse,.vtrow.pulse{animation:vtpulse 1.4s ease-out 3}   /* 4.2 s: under the 5 s after which moving content needs a way to stop it (WCAG 2.2.2) */
 @keyframes vtlinein{0%,100%{background:transparent;transform:none}25%{background:var(--gold,var(--pearl));color:var(--on-gold,#1a1408);transform:scale(1.06)}}
 .vtline.pulse .vtline-go{animation:vtlinein 1.2s ease-in-out 1;border-radius:6px;padding:2px 6px;margin-left:-6px}
 .vtcap.pulse{animation:vtcapin .4s ease-out both}
@@ -1446,3 +1448,15 @@ html.ui-rtl [style*="text-align:left"]{text-align:start!important}
 .carmode .car-b .car-play{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
 .carmode .car-b .car-play svg{width:72px;height:72px}
 @media (max-width:560px) and (orientation:portrait){.carmode .car-b{grid-template-columns:1fr;grid-template-rows:1fr 1.4fr 1fr}.carmode .car-b button{min-height:0;flex-direction:row}}
+/* skip link (18 Dec 2026 learner audit): hidden until a keyboard reaches it, then it takes the reader past the header */
+.skip{position:fixed;top:8px;left:8px;z-index:300;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);background:var(--ink-2);color:var(--pearl);font:inherit;font-weight:600;transform:translateY(-200%)}
+.skip:focus,.skip:focus-visible{transform:none}
+/* Now Playing: the reading language is one button that opens the Language sheet, with the note on what you will hear */
+.nplang{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.nplang .langnote{margin:0}
+/* the open player (all its controls) sits on a solid ground, so the chapter text never shows through it (learner audit 18 Dec) */
+.mini:not(.compact){background-color:rgb(from var(--glass) r g b / 1)}
+/* Settings → Comfort → Reading typeface: Clear puts the text in Atkinson Hyperlegible whatever the skin (learner audit, 15 Dec) */
+html body.rclear{--f-read:"Atkinson Hyperlegible",system-ui,sans-serif}
+.secask{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.secask .chips{margin:0}
