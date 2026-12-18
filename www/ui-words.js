@@ -97,6 +97,7 @@ window.PEARLS_UI_WORDS = [
     "מאת הרב אליעזר מלמד — תרגום רשמי לאנגלית של ישיבת הר ברכה, ברישיון CC BY 4.0. הפרק הזה באתר פניני הלכה:"],
   ["Official translation", "Traducción oficial", "Tradução oficial", "Traduction officielle", "תרגום רשמי"],
   ["AI translation", "Traducción con IA", "Tradução por IA", "Traduction par IA", "תרגום AI"],
+  ["AI title", "Título con IA", "Título por IA", "Titre par IA", "כותרת AI"],
   ["AI voice", "Voz de IA", "Voz de IA", "Voix IA", "קול AI"],
   /* search */
   ["Search chapters", "Buscar capítulos", "Buscar capítulos", "Rechercher des chapitres", "חיפוש פרקים"],
