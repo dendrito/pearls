@@ -1,7 +1,8 @@
 /* Install Pearls on a phone's home screen (the web edition only).
    Until the app stores have it, the website itself installs as a web app. Home offers that once, on a phone, in a browser:
    on Android (Chrome, Samsung Internet) the browser's own one-tap prompt, kept from its beforeinstallprompt event; on an
-   iPhone or iPad the three steps, since iOS has no prompt (Share, Add to Home Screen, Add).
+   iPhone or iPad the three steps, since iOS has no prompt (⋯ then Share, Add to Home Screen, Add: since iOS 26 Safari keeps
+   Share under ⋯, and the tip covers older iPhones with Share in the toolbar). Firefox on Android: ⋮, Add to Home screen.
    It is never offered in an installed app, inside the Android / Apple / Windows apps, or on a computer, and one tap on
    "Not now" (or the x) is remembered on the device (localStorage pearls:installNo) and is final.
    Words: English, Spanish, Portuguese, French and Hebrew, by the reading language ("both" and "side" read in English). Nothing is sent anywhere and nothing is counted. */
@@ -9,25 +10,25 @@
 const KEY = "pearls:installNo";
 const S = {
   en: { h: "Install Pearls", p: "Open it like an app.", go: "Install", how: "Show me how", no: "Not now", close: "Close",
-    ff: ["Tap the ⋯ menu.", "Tap Install."],
-    ios: ["Tap Share in the toolbar.", "Choose Add to Home Screen.", "Tap Add."], iosC: ["Tap Share in the address bar.", "Scroll down and choose Add to Home Screen.", "Tap Add."],
-    tip: "Don’t see Share? Tap ⋯ first.", tipC: "Not there? Tap Edit Actions and add it." },
+    ff: ["Tap the ⋮ menu.", "Tap Add to Home screen."],
+    ios: ["Tap ⋯, then Share.", "Choose Add to Home Screen.", "Tap Add."], iosC: ["Tap Share in the address bar.", "Scroll down and choose Add to Home Screen.", "Tap Add."],
+    tip: "No ⋯ button? Tap Share in the toolbar.", tipC: "Not there? Tap Edit Actions and add it." },
   es: { h: "Instalar Pearls", p: "Ábrelo como una app.", go: "Instalar", how: "Cómo hacerlo", no: "Ahora no", close: "Cerrar",
-    ff: ["Toca el menú ⋯.", "Toca Instalar."],
-    ios: ["Toca Compartir en la barra de herramientas.", "Elige Añadir a pantalla de inicio.", "Toca Añadir."], iosC: ["Toca Compartir en la barra de direcciones.", "Desliza hacia abajo y elige Añadir a pantalla de inicio.", "Toca Añadir."],
-    tip: "¿No ves Compartir? Toca ⋯ primero.", tipC: "¿No aparece? Toca Editar acciones y añádelo." },
+    ff: ["Toca el menú ⋮.", "Toca Añadir a la pantalla de inicio."],
+    ios: ["Toca ⋯ y luego Compartir.", "Elige Añadir a pantalla de inicio.", "Toca Añadir."], iosC: ["Toca Compartir en la barra de direcciones.", "Desplázate hacia abajo y elige Añadir a pantalla de inicio.", "Toca Añadir."],
+    tip: "¿No ves ⋯? Toca Compartir en la barra de herramientas.", tipC: "¿No aparece? Toca Editar acciones y añádelo." },
   pt: { h: "Instalar o Pearls", p: "Abra-o como um app.", go: "Instalar", how: "Como fazer", no: "Agora não", close: "Fechar",
-    ff: ["Toque no menu ⋯.", "Toque em Instalar."],
-    ios: ["Toque em Compartilhar na barra de ferramentas.", "Escolha Adicionar à Tela de Início.", "Toque em Adicionar."], iosC: ["Toque em Compartilhar na barra de endereço.", "Role para baixo e escolha Adicionar à Tela de Início.", "Toque em Adicionar."],
-    tip: "Não vê Compartilhar? Toque em ⋯ primeiro.", tipC: "Não aparece? Toque em Editar Ações e adicione." },
+    ff: ["Toque no menu ⋮.", "Toque em Adicionar à tela inicial."],
+    ios: ["Toque em ⋯ e depois em Compartilhar.", "Escolha Adicionar à Tela de Início.", "Toque em Adicionar."], iosC: ["Toque em Compartilhar na barra de endereço.", "Role para baixo e escolha Adicionar à Tela de Início.", "Toque em Adicionar."],
+    tip: "Não vê ⋯? Toque em Compartilhar na barra de ferramentas.", tipC: "Não aparece? Toque em Editar Ações e adicione." },
   fr: { h: "Installer Pearls", p: "Ouvrez-le comme une app.", go: "Installer", how: "Comment faire", no: "Plus tard", close: "Fermer",
-    ff: ["Touchez le menu ⋯.", "Touchez Installer."],
-    ios: ["Touchez Partager dans la barre d’outils.", "Choisissez Sur l’écran d’accueil.", "Touchez Ajouter."], iosC: ["Touchez Partager dans la barre d’adresse.", "Faites défiler et choisissez Sur l’écran d’accueil.", "Touchez Ajouter."],
-    tip: "Vous ne voyez pas Partager ? Touchez ⋯ d’abord.", tipC: "Introuvable ? Touchez Modifier les actions et ajoutez-le." },
+    ff: ["Touchez le menu ⋮.", "Touchez Ajouter à l’écran d’accueil."],
+    ios: ["Touchez ⋯, puis Partager.", "Choisissez Sur l’écran d’accueil.", "Touchez Ajouter."], iosC: ["Touchez Partager dans la barre d’adresse.", "Faites défiler et choisissez Sur l’écran d’accueil.", "Touchez Ajouter."],
+    tip: "Pas de bouton ⋯ ? Touchez Partager dans la barre d’outils.", tipC: "Introuvable ? Touchez Modifier les actions et ajoutez-le." },
   he: { h: "להתקין את Pearls", p: "פותחים אותו כמו אפליקציה.", go: "להתקין", how: "איך עושים את זה", no: "לא עכשיו", close: "סגירה",
-    ff: ["לוחצים על התפריט ⋯", "לוחצים על ״התקנה״."],
-    ios: ["לוחצים על שיתוף בסרגל הכלים.", "בוחרים ״הוסף למסך הבית״.", "לוחצים על ״הוסף״."], iosC: ["לוחצים על שיתוף בשורת הכתובת.", "גוללים למטה ובוחרים ״הוסף למסך הבית״.", "לוחצים על ״הוסף״."],
-    tip: "לא רואים שיתוף? קודם לוחצים על ⋯", tipC: "לא רואים? לוחצים על ״ערוך פעולות״ ומוסיפים אותו." }
+    ff: ["לוחצים על התפריט ⋮.", "לוחצים על ״הוספה למסך הבית״."],
+    ios: ["לוחצים על ⋯ ואז על ״שיתוף״.", "בוחרים ״הוספה למסך הבית״.", "לוחצים על ״הוסף״."], iosC: ["לוחצים על שיתוף בשורת הכתובת.", "גוללים למטה ובוחרים ״הוספה למסך הבית״.", "לוחצים על ״הוסף״."],
+    tip: "אין כפתור ⋯? לוחצים על ״שיתוף״ בסרגל הכלים.", tipC: "לא רואים? לוחצים על ״עריכת פעולות״ ומוסיפים אותו." }
 };
 const ua = navigator.userAgent || "";
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -52,7 +53,7 @@ const HI = 'stroke="var(--pearl)" stroke-width="2.4"';
 const FIG = {
   share: c => c
     ? `<svg ${FA.replace('0 0 160 64','0 2 160 40')}><rect x="6" y="8" width="148" height="26" rx="13"/><path d="M22 21h60" opacity=".5"/><g ${HI}><circle cx="132" cy="21" r="13"/></g><path d="M132 26v-10M128 19l4-4 4 4M129 22h-1v6h8v-6h-1"/></svg>`
-    : `<svg ${FA.replace('0 0 160 64','0 26 160 36')}><rect x="6" y="30" width="148" height="28" rx="10"/><path d="M20 44l-5 0M18 41l-3 3 3 3M42 44h5M44 41l3 3-3 3" opacity=".5"/><g ${HI}><circle cx="80" cy="44" r="12"/></g><path d="M80 49V39M76 42l4-4 4 4M77 45h-1v5h8v-5h-1"/><rect x="108" y="38" width="12" height="12" rx="2" opacity=".5"/><path d="M138 40v8M134 44h8" opacity=".5"/></svg>`,
+    : `<svg ${FA.replace('0 0 160 64','0 26 160 36')}><path d="M20 44l-5 0M18 41l-3 3 3 3" opacity=".5"/><rect x="30" y="31" width="88" height="26" rx="13" opacity=".5"/><g ${HI}><circle cx="138" cy="44" r="13"/></g><g fill="currentColor" stroke="none"><circle cx="132" cy="44" r="1.8"/><circle cx="138" cy="44" r="1.8"/><circle cx="144" cy="44" r="1.8"/></g></svg>`,
   add: () => `<svg ${FA}><rect x="30" y="4" width="100" height="56" rx="10"/><path d="M44 16h72M44 48h72" opacity=".5"/><g ${HI}><rect x="38" y="25" width="84" height="16" rx="5"/></g><rect x="44" y="28" width="10" height="10" rx="2"/><path d="M49 30v6M46 33h6M62 33h46" /></svg>`,
   ok: () => `<svg ${FA}><rect x="30" y="4" width="100" height="56" rx="10"/><path d="M40 20h24M44 38h72M44 48h50" opacity=".5"/><g ${HI}><rect x="92" y="12" width="30" height="16" rx="8"/></g><path d="M101 20h12"/></svg>`
 };

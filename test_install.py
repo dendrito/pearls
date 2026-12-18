@@ -31,13 +31,13 @@ with sync_playwright() as p:
     pg = page(IOS); pg.click(".installcard .ins-x"); pg.reload(); pg.wait_for_timeout(1000); chk("the x is remembered too", not has(pg))
     CHR = IOS.replace("Version/17.5 Mobile/15E148 Safari/604.1", "CriOS/126.0.6478.153 Mobile/15E148 Safari/604.1")
     FXI = IOS.replace("Version/17.5 Mobile/15E148 Safari/604.1", "FxiOS/127.0 Mobile/15E148 Safari/605.1.15")
-    pg = page(IOS); pg.click("[data-act=installhow]"); chk("Safari: three steps, each with a picture, and the ⋯ tip", pg.locator(".installcard .ins-fig").count() == 3 and "toolbar" in pg.inner_text(".installcard") and "⋯" in pg.inner_text(".installcard"))
+    pg = page(IOS); pg.click("[data-act=installhow]"); chk("Safari: three steps, each with a picture, ⋯ first and the toolbar tip", pg.locator(".installcard .ins-fig").count() == 3 and "toolbar" in pg.inner_text(".installcard") and "⋯" in pg.locator(".installcard .ins-steps li").first.inner_text())
     pg = page(CHR); pg.click("[data-act=installhow]"); tx = pg.inner_text(".installcard")
     chk("Chrome on iPhone: address bar, scroll down, Edit Actions", "address bar" in tx and "Scroll down" in tx and "Edit Actions" in tx and pg.locator(".installcard .ins-fig").count() == 3)
     pg.screenshot(path="/tmp/ins-chrome-steps.png")
     pg = page(FXI); pg.click("[data-act=installhow]"); chk("Firefox on iPhone: same steps, address-bar wording", has(pg) and "address bar" in pg.inner_text(".installcard"))
     FFA = "Mozilla/5.0 (Android 14; Mobile; rv:127.0) Gecko/127.0 Firefox/127.0"
-    pg = page(FFA); pg.click("[data-act=installhow]"); chk("Firefox on Android: menu, then Install", "Install" in pg.inner_text(".installcard") and pg.locator(".installcard .ins-steps li").count() == 2)
+    pg = page(FFA); pg.click("[data-act=installhow]"); chk("Firefox on Android: the ⋮ menu, then Add to Home screen", "⋮" in pg.inner_text(".installcard") and "Add to Home screen" in pg.inner_text(".installcard") and pg.locator(".installcard .ins-steps li").count() == 2)
     # Android
     pg = page(AND, init=FIRE); chk("Android: the offer shows once the browser allows it", has(pg))
     pg.screenshot(path="/tmp/ins-android.png")
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     for lang, word in [("es", "Instalar Pearls"), ("pt", "Instalar o Pearls"), ("fr", "Installer Pearls"), ("he", "להתקין את Pearls")]:
         pg = page(IOS, prefs={"read": lang}); chk(f"{lang}: {word}", word in pg.inner_text(".installcard"))
     pg = page(IOS, prefs={"read": "he"}); chk("he: right to left", pg.get_attribute(".installcard", "dir") == "rtl"); pg.screenshot(path="/tmp/ins-he.png")
-    pg.click("[data-act=installhow]"); chk("he: steps in Hebrew", "הוסף למסך הבית" in pg.inner_text(".installcard")); pg.screenshot(path="/tmp/ins-he-steps.png")
+    pg.click("[data-act=installhow]"); chk("he: steps in Hebrew", "הוספה למסך הבית" in pg.inner_text(".installcard")); pg.screenshot(path="/tmp/ins-he-steps.png")
     pg = page(IOS, prefs={"read": "both"}); chk("Both reads as English", "Install Pearls" in pg.inner_text(".installcard"))
     # the study edition's Home
     pg = page(IOS, init="window.PEARLS_EDITION='study'"); chk("study edition Home has it too", has(pg))

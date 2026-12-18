@@ -250,12 +250,14 @@ let worksBad = WORKS.filter(([t, want]) => JSON.stringify(PEARLS_CITE.find(t, {r
 WHY.forEach(([t, want]) => { const h = PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'})[0]; if (!h || h.why !== want) worksBad.push([t + ' (why: ' + (h && h.why) + ')', []]); });
 const okWorks = worksBad.length === 0;
 if (!okWorks) r.failures.push({works: worksBad.map(([t]) => t + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'}).map(h => h.ref)))});
-// Rav Pe'alim with the volume first ("Rav Pe’alim 2, Yoreh De’ah 36", 21-07; "(4, Yoreh De’ah 32)", 21-08; es/pt/fr forms)
+// Rav Pe'alim with the volume first (21-02 "II, Oraḥ Ḥayim 6"; "Rav Pe’alim 2, Yoreh De’ah 36", 21-07; "(4, Yoreh De’ah 32)", 21-08; es/pt/fr forms)
 const RP = [['(Rav Pe’alim 2, Yoreh De’ah 36). Refrigeration', 'Responsa Rav Pealim, Volume II, Yoreh Deah 36'],
  ['Rav Pe’alim (4, Yoreh De’ah 32) he forbade', 'Responsa Rav Pealim, Volume IV, Yoreh Deah 32'],
  ['Rav Pe’alim (4, YD 32) proibiu', 'Responsa Rav Pealim, Volume IV, Yoreh Deah 32'],
  ['Rav Pe’alim II, YD 36). Les', 'Responsa Rav Pealim, Volume II, Yoreh Deah 36'],
  ['(Rav Pe’alim, vol. 2, YD 36). Câmaras', 'Responsa Rav Pealim, Volume II, Yoreh Deah 36'],
+ ['Rav Pe’alim II, Oraḥ Ḥayim 6); and some', 'Responsa Rav Pealim, Volume II, Orach Chayim 6'],   // 21-02
+ ['depósito (Rav Pealim II YD 36). La', 'Responsa Rav Pealim, Volume II, Yoreh Deah 36'],   // es 21-07, no comma
  ['Rav Pe’alim (3, Ḥoshen Mishpat 2)', '']];   // Choshen Mishpat is only in volume IV
 const rpBad = RP.filter(([t, want]) => (PEARLS_CITE.find(t, {id: '21-07'}).filter(h => h.resolved).map(h => h.ref)[0] || '') !== want);
 const okRp = rpBad.length === 0;

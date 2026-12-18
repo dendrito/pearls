@@ -398,7 +398,8 @@ window.PEARLS_UI_PATS = [
   [/^(\d+) of (\d+) chapters$/, "$1 de $2 capítulos", "$1 de $2 capítulos", "$1 sur $2 chapitres", "$1 מתוך $2 פרקים"],
   [/^(\d+) books · (\d+) chapters$/, "$1 libros · $2 capítulos", "$1 livros · $2 capítulos", "$1 livres · $2 chapitres", "$1 ספרים · $2 פרקים"],
   [/^(\d+) volumes · (\d+) chapters · (\d+)\+ hours of original Hebrew audio$/, "$1 libros · $2 capítulos · más de $3 horas de audio original en hebreo", "$1 livros · $2 capítulos · mais de $3 horas de áudio original em hebraico", "$1 livres · $2 chapitres · plus de $3 heures d’audio original en hébreu", "$1 ספרים · $2 פרקים · יותר מ־$3 שעות שמע מקורי בעברית"],
-  [/^over ([\d.]+) h of audio$/, "más de $1 h de audio", "mais de $1 h de áudio", "plus de $1 h d’audio", "יותר מ־$1 שעות שמע"],
+  [/^over ([\d.]+) h of audio$/, m => "más de " + m[1].replace(".", ",") + " h de audio", m => "mais de " + m[1].replace(".", ",") + " h de áudio", m => "plus de " + m[1].replace(".", ",") + " h d’audio", "יותר מ־$1 שעות שמע"],
+  [/^([\d.]+) h of audio$/, m => m[1].replace(".", ",") + " h de audio", m => m[1].replace(".", ",") + " h de áudio", m => m[1].replace(".", ",") + " h d’audio", "$1 שעות שמע"],
   [/^(Tishri|Heshvan|Kislev|Tevet|Shevat|Adar(?: I| II)?|Nisan|Iyar|Sivan|Tamuz|Av|Elul) (\d{4})$/, "$1 $2", "$1 $2", "$1 $2", "$1 $2"],
   [/^(\d+) (Tishri|Heshvan|Kislev|Tevet|Shevat|Adar(?: I| II)?|Nisan|Iyar|Sivan|Tamuz|Av|Elul) (\d{4})$/, "$1 de $2 de $3", "$1 de $2 de $3", "$1 $2 $3", "$1 ב$2 $3"],
   [/^Rosh Chodesh (.+)$/, "Rosh Jódesh $1", "Rosh Chódesh $1", "Roch ‘Hodech $1", "ראש חודש $1"],
@@ -917,6 +918,8 @@ window.PEARLS_UI_WORDS.push(
     m => "Medido aqui: " + m[1] + "× o tempo real" + (m[2] ? ", lento demais para ler sem pausas" : "") + ".",
     m => "Mesuré ici : " + m[1] + "× le temps réel" + (m[2] ? ", trop lent pour lire sans pauses" : "") + ".",
     m => "נמדד כאן: " + m[1] + "× זמן אמת" + (m[2] ? ", איטי מדי לקריאה בלי הפסקות" : "") + "."],
+  [/^Found through words we list for this chapter$/, "Encontrado por palabras que asociamos a este capítulo", "Encontrado por palavras que associamos a este capítulo",
+    "Trouvé par des mots que nous associons à ce chapitre", "נמצא לפי מילים שאנחנו משייכים לפרק הזה"],
   [/^Matched (.+), (a word|words) we list for this chapter$/,
     m => "Coincide con " + m[1] + ", " + (m[2] === "words" ? "palabras que asociamos" : "una palabra que asociamos") + " a este capítulo",
     m => "Encontrado por " + m[1] + ", " + (m[2] === "words" ? "palavras que associamos" : "uma palavra que associamos") + " a este capítulo",
@@ -1173,3 +1176,71 @@ window.PEARLS_UI_WORDS.push(
     "Nous n’avons pas pu savoir s’il s’agit du Yalkout sur la Torah ou sur les Prophètes et les Écrits.",
     "לא הצלחנו לדעת אם זה ילקוט על התורה או על נ״ך."],
   ["an unreadable Mishneh Torah location", "un lugar de la Mishné Torá que no se pudo leer", "um lugar da Mishné Torá que não foi possível ler", "un emplacement du Michné Torah illisible", "מקום במשנה תורה שלא ניתן לקרוא"]);
+/* 18 Dec 2026 audit: phrases that still showed in English (Home's Read, Listen and Playlists chips, book page, calendar,
+   search, Now Playing, the credit at the end of a chapter) */
+window.PEARLS_UI_WORDS.push(
+  ["The Daily Pearl ·", "La Perla del Día ·", "A Pérola do Dia ·", "La Perle du jour ·", ""],
+  ["Read today's halakhot", "Leer las halajot de hoy", "Ler as halachot de hoje", "Lire les halakhot du jour", "לקרוא את ההלכות של היום"],
+  ["Read the Hebrew", "Leer el hebreo", "Ler o hebraico", "Lire l’hébreu", "לקרוא בעברית"],
+  ["Two halakhot a day, the order Peninei Halakha's own study follows.", "Dos halajot al día, en el orden del estudio diario de Peninei Halakha.", "Duas halachot por dia, na ordem do estudo diário de Peninei Halakha.", "Deux halakhot par jour, dans l’ordre de l’étude quotidienne de Peninei Halakha.", "שתי הלכות ביום, לפי סדר הלימוד היומי של פניני הלכה."],
+  ["Learn a little every day", "Aprende un poco cada día", "Aprenda um pouco a cada dia", "Apprendre un peu chaque jour", "ללמוד קצת בכל יום"],
+  ["Pick a book and how many chapters a day. Each day Pearls shows your next chapter.", "Elige un libro y cuántos capítulos al día. Cada día Pearls te muestra tu próximo capítulo.", "Escolha um livro e quantos capítulos por dia. A cada dia o Pearls mostra o seu próximo capítulo.", "Choisissez un livre et le nombre de chapitres par jour. Chaque jour, Pearls affiche votre prochain chapitre.", "בוחרים ספר וכמה פרקים ביום. בכל יום Pearls מראה את הפרק הבא שלכם."],
+  ["Play all", "Reproducir todo", "Tocar tudo", "Tout écouter", "לנגן הכול"],
+  ["Play the book", "Reproducir el libro", "Tocar o livro", "Écouter le livre", "לנגן את הספר"],
+  ["Continue", "Continuar", "Continuar", "Continuer", "להמשיך"],
+  ["One tap and listen: today's Daily Pearl first, then the book carries on, chapter after chapter.", "Un toque y a escuchar: primero la Perla del Día de hoy, y luego el libro sigue, capítulo tras capítulo.", "Um toque e pronto: primeiro a Pérola do Dia de hoje, e depois o livro continua, capítulo após capítulo.", "Un geste et on écoute : d’abord la Perle du jour, puis le livre continue, chapitre après chapitre.", "נגיעה אחת ומאזינים: קודם הפנינה היומית של היום, ואחר כך הספר ממשיך, פרק אחר פרק."],
+  ["First", "Primero", "Primeiro", "D’abord", "קודם"],
+  ["Then", "Luego", "Em seguida", "Puis", "אחר כך"],
+  ["After", "Después", "Depois", "Ensuite", "ואז"],
+  ["the book carries on", "el libro sigue", "o livro continua", "le livre continue", "הספר ממשיך"],
+  ["The whole book", "El libro entero", "O livro inteiro", "Le livre entier", "הספר כולו"],
+  ["Your library", "Tu biblioteca", "Sua biblioteca", "Votre bibliothèque", "הספרייה שלך"],
+  ["Your lists, saved passages and every playlist · pin the ones you use most", "Tus listas, pasajes guardados y todas las listas · fija las que más usas", "Suas listas, trechos salvos e todas as playlists · fixe as que você mais usa", "Vos listes, passages enregistrés et toutes les playlists · épinglez celles que vous utilisez le plus", "הרשימות שלך, קטעים שמורים וכל רשימות ההשמעה · הצמידו את אלה שאתם משתמשים בהן הכי הרבה"],
+  ["today", "hoy", "hoje", "aujourd’hui", "היום"],
+  ["tomorrow", "mañana", "amanhã", "demain", "מחר"],
+  ["tomorrow · a good time to learn it", "mañana · buen momento para estudiarlo", "amanhã · bom momento para estudar", "demain · un bon moment pour l’étudier", "מחר · זמן טוב ללמוד"],
+  ["You'll hear the Hebrew recording.", "Escucharás la grabación en hebreo.", "Você vai ouvir a gravação em hebraico.", "Vous entendrez l’enregistrement en hébreu.", "תשמעו את ההקלטה בעברית."],
+  ["You'll hear the Hebrew recording; this chapter has no English to read aloud.", "Escucharás la grabación en hebreo; este capítulo no tiene inglés para leer en voz alta.", "Você vai ouvir a gravação em hebraico; este capítulo não tem inglês para ler em voz alta.", "Vous entendrez l’enregistrement en hébreu ; ce chapitre n’a pas d’anglais à lire à voix haute.", "תשמעו את ההקלטה בעברית; לפרק הזה אין אנגלית להקראה."]
+);
+{ /* a phrase with a name in it changes only when the name has a translation too, so nothing is left half English */
+  const T = s => { const u = window.PEARLS_UI, r = u ? u.t(s) : s; return r === s ? null : r; };
+  const H = v => /[A-Za-z]/.test(v) ? "\u2068" + v + "\u2069" : v;
+  const name = (m, f) => { const v = T(m[1]); return v == null ? null : f(v); };
+  const CR = ["con licencia CC BY 4.0", "com licença CC BY 4.0", "sous licence CC BY 4.0", "ברישיון CC BY 4.0"];
+  const BY = ["del Rav Eliezer Melamed", "do Rav Eliezer Melamed", "du Rav Eliézer Melamed", "מאת הרב אליעזר מלמד"];
+  const LANG = { Spanish: ["español", "espanhol", "espagnol", "ספרדית"], Portuguese: ["portugués", "português", "portugais", "פורטוגזית"], French: ["francés", "francês", "français", "צרפתית"], English: ["inglés", "inglês", "anglais", "אנגלית"] };
+  const L = (n, i) => (LANG[n] || [])[i];
+  window.PEARLS_UI_PATS.push(
+    [/^More (.+)$/, m => name(m, v => "Más sobre " + v), m => name(m, v => "Mais sobre " + v), m => name(m, v => "Plus sur " + v), m => name(m, v => "עוד על " + v)],
+    [/^day (\d+) of (\d+)$/, "día $1 de $2", "dia $1 de $2", "jour $1 sur $2", "יום $1 מתוך $2"],
+    [/^(.+) in (\d+) days$/, m => name(m, v => `${v} en ${m[2]} días`), m => name(m, v => `${v} em ${m[2]} dias`), m => name(m, v => `${v} dans ${m[2]} jours`), m => name(m, v => `${v} בעוד ${m[2]} ימים`)],
+    [/^(.+) tomorrow$/, m => name(m, v => v + " mañana"), m => name(m, v => v + " amanhã"), m => name(m, v => v + " demain"), m => name(m, v => v + " מחר")],
+    [/^(.+) today$/, m => name(m, v => v + " hoy"), m => name(m, v => v + " hoje"), m => name(m, v => v + " aujourd’hui"), m => name(m, v => v + " היום")],
+    [/^Book · (\d+) chapters$/, "Libro · $1 capítulos", "Livro · $1 capítulos", "Livre · $1 chapitres", "ספר · $1 פרקים"],
+    [/^(.+) · chapter (\d+) · section (\d+)$/, "$1 · capítulo $2 · sección $3", "$1 · capítulo $2 · seção $3", "$1 · chapitre $2 · section $3", m => `${H(m[1])} · פרק ${m[2]} · מדור ${m[3]}`],
+    [/^(.+) · chapter (\d+)( ·)?$/, "$1 · capítulo $2$3", "$1 · capítulo $2$3", "$1 · chapitre $2$3", m => `${H(m[1])} · פרק ${m[2]}${m[3] || ""}`],
+    /* the credit at the end of a chapter ("From <i>Peninei Halakha</i> …"); the Hebrew names in it stay as they are */
+    [/^by Rabbi Eliezer Melamed — (.+?) — licensed CC BY 4\.0\. Translated into (\w+) by AI from the Hebrew \(changes: translation; footnote markers kept\)\.$/,
+      m => L(m[2], 0) ? `${BY[0]} — ${m[1]} — ${CR[0]}. Traducido al ${L(m[2], 0)} con IA a partir del hebreo (cambios: traducción; se conservan las llamadas de las notas).` : null,
+      m => L(m[2], 1) ? `${BY[1]} — ${m[1]} — ${CR[1]}. Traduzido para o ${L(m[2], 1)} por IA a partir do hebraico (mudanças: tradução; as chamadas das notas foram mantidas).` : null,
+      m => L(m[2], 2) ? `${BY[2]} — ${m[1]} — ${CR[2]}. Traduit en ${L(m[2], 2)} par IA à partir de l’hébreu (modifications : traduction ; appels de notes conservés).` : null,
+      m => L(m[2], 3) ? `${BY[3]} — ${m[1]} — ${CR[3]}. תורגם ל${L(m[2], 3)} בבינה מלאכותית מהעברית (שינויים: תרגום; סימוני ההערות נשמרו).` : null],
+    [/^by Rabbi Eliezer Melamed — (.+?) — licensed CC BY 4\.0\. Translated into English by AI \(changes: translation; footnote markers kept\)\.$/,
+      m => `${BY[0]} — ${m[1]} — ${CR[0]}. Traducido al inglés con IA (cambios: traducción; se conservan las llamadas de las notas).`,
+      m => `${BY[1]} — ${m[1]} — ${CR[1]}. Traduzido para o inglês por IA (mudanças: tradução; as chamadas das notas foram mantidas).`,
+      m => `${BY[2]} — ${m[1]} — ${CR[2]}. Traduit en anglais par IA (modifications : traduction ; appels de notes conservés).`,
+      m => `${BY[3]} — ${m[1]} — ${CR[3]}. תורגם לאנגלית בבינה מלאכותית (שינויים: תרגום; סימוני ההערות נשמרו).`],
+    [/^by Rabbi Eliezer Melamed — (.+?) — licensed CC BY 4\.0\.$/, m => `${BY[0]} — ${m[1]} — ${CR[0]}.`, m => `${BY[1]} — ${m[1]} — ${CR[1]}.`, m => `${BY[2]} — ${m[1]} — ${CR[2]}.`, m => `${BY[3]} — ${m[1]} — ${CR[3]}.`],
+    [/^by Rabbi Eliezer Melamed — (.+?) — licensed CC BY 4\.0\. (\w+) translation by Yeshivat Har Bracha, as published on ph\.yhb\.org\.il\.$/,
+      m => L(m[2], 0) ? `${BY[0]} — ${m[1]} — ${CR[0]}. Traducción al ${L(m[2], 0)} de Yeshivat Har Bracha, tal como se publica en ph.yhb.org.il.` : null,
+      m => L(m[2], 1) ? `${BY[1]} — ${m[1]} — ${CR[1]}. Tradução para o ${L(m[2], 1)} da Yeshivat Har Bracha, como publicada em ph.yhb.org.il.` : null,
+      m => L(m[2], 2) ? `${BY[2]} — ${m[1]} — ${CR[2]}. Traduction en ${L(m[2], 2)} de Yeshivat Har Bracha, telle que publiée sur ph.yhb.org.il.` : null,
+      m => L(m[2], 3) ? `${BY[3]} — ${m[1]} — ${CR[3]}. התרגום ל${L(m[2], 3)} של ישיבת הר ברכה, כפי שפורסם ב־ph.yhb.org.il.` : null],
+    [/^by Rabbi Eliezer Melamed — (.+?) — official English translation by Yeshivat Har Bracha, licensed CC BY 4\.0\. This chapter on Peninei Halakha's website:$/,
+      m => `${BY[0]} — ${m[1]} — traducción oficial al inglés de Yeshivat Har Bracha, ${CR[0]}. Este capítulo en el sitio de Peninei Halakha:`,
+      m => `${BY[1]} — ${m[1]} — tradução oficial para o inglês da Yeshivat Har Bracha, ${CR[1]}. Este capítulo no site de Peninei Halakha:`,
+      m => `${BY[2]} — ${m[1]} — traduction anglaise officielle de Yeshivat Har Bracha, ${CR[2]}. Ce chapitre sur le site de Peninei Halakha :`,
+      m => `${BY[3]} — ${m[1]} — התרגום הרשמי לאנגלית של ישיבת הר ברכה, ${CR[3]}. הפרק הזה באתר פניני הלכה:`],
+    [/^\. The text shown is Har Bracha's later edit of this volume, as published on$/, ". El texto que se muestra es la edición posterior de Har Bracha de este tomo, tal como se publica en", ". O texto mostrado é a edição posterior da Har Bracha deste volume, como publicada no", ". Le texte affiché est la révision ultérieure de ce volume par Har Bracha, telle que publiée sur", ". הטקסט המוצג הוא המהדורה המאוחרת של הר ברכה לכרך הזה, כפי שפורסמה ב־"]
+  );
+}

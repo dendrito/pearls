@@ -1332,6 +1332,13 @@ body.has-mini .herebtn{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10p
   .secmode{margin-bottom:6px}
   .secmode button{min-height:32px}
   .toc.secchips{margin:0 0 6px}
+  /* 18 Dec 2026: the section mode buttons share one row with the section chips, and the band is slimmer still */
+  .chband{height:56px;padding:6px 12px}
+  .chband .chnum{font-size:44px}
+  .toc.secchips .secwrap{display:flex;align-items:center;gap:8px}
+  .secmode{display:flex;flex:none;margin:0}
+  .secmode button{padding:0 10px;min-height:44px}
+  .toc.secchips .seclist{flex:1;min-width:0}
 }
 /* a row that scrolls sideways says so: a flat "›" at its right edge while there is more to see */
 .hcue{position:sticky;right:0;flex:none;align-self:stretch;display:grid;place-items:center;width:30px;margin-left:-30px;background:var(--ink);border-left:1px solid var(--line);color:var(--mist);font-size:20px;line-height:1;cursor:pointer;z-index:1;box-shadow:24px 0 0 var(--ink)}

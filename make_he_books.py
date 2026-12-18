@@ -43,6 +43,9 @@ def official_en(cid, he):
     return [re.sub(r"^\s*\d{1,2}\s*[\.\)–—-]\s*", "", html.unescape(re.sub(r"<[^>]+>", "", posts[s["slug"]]["title"]["rendered"]))).strip()
             for s in he["sections"]]
 
+def en_title(t):  # "1. The Mitzva of Tzitzit" -> "The Mitzva of Tzitzit" (the app numbers sections itself)
+    return re.sub(r"^\s*\d{1,2}\s*\.\s+", "", t).strip() if t else t
+
 def strip_num(t):  # "ד - ברכת המזון" -> "ברכת המזון"
     return re.sub(r"^\s*[א-ת\"׳״']{1,4}\s*[-–]\s*", "", t or "").strip()
 
@@ -65,7 +68,7 @@ def main():
         for s in he["sections"]:
             t = es.get(s["slug"], {})
             secs.append({"slug": s["slug"], "link": s["link"], "title_he": s["title_he"], "body_he": s["body_he"],
-                         "notes_he": s["notes_he"], "title_en": t.get("title_en"), "body_en": clean_en(t.get("body_en")),
+                         "notes_he": s["notes_he"], "title_en": en_title(t.get("title_en")), "body_en": clean_en(t.get("body_en")),
                          "notes_en": [dict(n, en=(n.get("en") or "").strip().replace("\n", "<br>")) for n in (t.get("notes_en") or [])]})
         if LITE:   # app-size build: only translated chapters are bundled, English only; the Hebrew is read live
             for s in secs: s.pop("body_he"); s.pop("notes_he")
