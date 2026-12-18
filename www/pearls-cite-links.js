@@ -73,7 +73,7 @@
   var SAH_RE = /Shul(?:ch|ḥ|h)an [ʿ’']?Ar[uo](?:kh|ch|ḥ) Ha-?Rav\s+(\d{1,3}):(\d{1,3})(?:\s*[-\u2013]\s*(\d{1,3}))?/g;
 
   // PH citing itself: "Peninei Halakha: Shabbat 21:8" / "Peninei Halakhah, Shabbat 21:8"
-  var PH_SELF = /Peninei Hala(?:kh|ch|j)[aá]?h?(?:\s*[:,]|\s+on)?\s*([A-Z][A-Za-zÀ-ÿḥĥ’'\- ]{2,30}?),?\s+(\d{1,2}):(\d{1,3})(?:(?:[-–]\d{1,3})?,?\s+(?:n\.|notes?|nota)\s*(\d{1,3})\b)?/g;
+  var PH_SELF = /Peninei Hala(?:kh|ch|j)[aá]?h?(?:\s*[:,]|\s+on)?\s*[“"]?([A-Z][A-Za-zÀ-ÿḥĥ’'\- ]{2,30}?)[”"]?,?\s+(\d{1,2}):(\d{1,3})(?:(?:[-–]\d{1,3})?,?\s+(?:n\.|notes?|nota)\s*(\d{1,3})\b)?/g;
 
   // What the reader sees says "Peninei Halakha"; the ref itself keeps Sefaria's "Peninei Halakhah" for lookups.
   function shown(s) { return String(s || '').replace(/\bPeninei\s+Hala(?:kh|ch|k)(?:a|ah)\b/gi, 'Peninei Halakha'); }
@@ -785,7 +785,7 @@
     [new RegExp(P + '(שבט\\s+הלוי|ברכ["״]י|ברכי\\s+יוסף|מנחת\\s+שלמה|מנח["״]י|מנחת\\s+יצחק)\\s+(?:ח["״][א-ת]\\s*,?\\s*|(?:או["״]ח|יו["״]ד|אה["״]ע|חו["״]מ)\\s+)?' + SIM + HP + '(?:\\s*,\\s*' + HP + ')?', 'g'),
       function (m) {
         var w = /^שבט/.test(m[1]) ? 'Shevet HaLevi' : /^ברכ/.test(m[1]) ? 'Birkei Yosef' : /שלמה/.test(m[1]) ? 'Minchat Shlomo' : 'Minchat Yitzchak';
-        return num(m[2]) ? Object.assign(named(w + ' is not on Sefaria (checked against its full title list, 16 Nov 2026), so this is named rather than linked.'), {work: w}) : null;
+        return num(m[2]) ? Object.assign(named(w + ' is not on Sefaria, so this is not linked.'), {work: w}) : null;
       }],
     // Shmonah Kevatzim
     [new RegExp(P + 'שמונה\\s+קבצים\\s+' + HPAIR, 'g'),
@@ -1034,6 +1034,8 @@
     ["Ha-am Ve-ha'aretz", 'The Nation and the Land'], ["Ha'am Veha'aretz", 'The Nation and the Land'], ['HaAm VeHaAretz', 'The Nation and the Land'],
     ["Shevi'it Ve-yovel", 'Shemitah and Yovel'], ["Chevi'it veYovel", 'Shemitah and Yovel'], ['Sheviit veYovel', 'Shemitah and Yovel'],
     ['Chabbat', 'Shabbat'],
+    // the volume's name translated, as the AI translations write it ("Peninei Halakha: “O Povo e a Terra” 2:5")
+    ['O Povo e a Terra', 'The Nation and the Land'], ['El Pueblo y la Tierra', 'The Nation and the Land'], ['Le Peuple et la Terre', 'The Nation and the Land'],
     // Spanish and Portuguese spellings ("Peninei Halajá Tefilá 12:6", "Berajot", "Pésaj")
     ['Tefila', 'Prayer'], ['Berajot', 'Berakhot'], ['Pesaj', 'Pesach'], ['Sucot', 'Sukkot'], ['Iamim Noraim', 'Days of Awe'],
     ['Emuna uMitzvoteiha', 'Emunah Umitzvoteha'], ['Emuna uMitsvoteha', 'Emunah Umitzvoteha'], ['Emuna uMitzvoteha', 'Emunah Umitzvoteha'],
@@ -1044,7 +1046,7 @@
   var PH_PARTS = {'likutim': ['Likkutim I', 'Likkutim II'], 'likkutim': ['Likkutim I', 'Likkutim II'], 'likoutim': ['Likkutim I', 'Likkutim II'],
     'collected essays': ['Likkutim I', 'Likkutim II']};
   function phVol(vol) {
-    var v = String(vol).trim().replace(/’/g, "'").replace(/,$/, '');
+    var v = String(vol).trim().replace(/^[“"]|[”"]$/g, '').replace(/’/g, "'").replace(/,$/, '');
     if (PH_TITLES[v]) return v;
     var p = /^(.*?)\s+(I{1,3})$/.exec(v);
     if (p) { var set = PH_PARTS[p[1].toLowerCase()]; return set ? set[p[2].length - 1] || '' : ''; }
@@ -1226,7 +1228,17 @@
       var canon = f[0];
       return m[0].slice(0, f[1]) + canon;
     }];
+  // the Ḥafetz Ḥayim: se'ifim in each principle on Sefaria, Lashon Ha-Ra (Part One) and Rekhilut (Part Two)
+  var CF = {l: [9, 13, 8, 12, 8, 12, 14, 14, 6, 17], r: [11, 4, 4, 3, 7, 10, 5, 5, 15]};
+  function cfRef(part, k, s) {
+    var r = part && /^R/.test(part), L = CF[r ? 'r' : 'l'];
+    if (!k || !s || k > L.length || s > L[k - 1]) return null;
+    return linked('Chafetz Chaim, ' + (r ? 'Part Two, The Prohibition Against Rechilut' : 'Part One, The Prohibition Against Lashon Hara') + ', Principle ' + k + ':' + s, 'Chafetz Chaim');
+  }
   var EN_WORKS = [
+    // "Tosafot Yeshanim, Yoma 85b": its own work on Sefaria (Yoma, Yevamot and Keritot only), not Tosafot nor the Gemara
+    [/\bTosafot (?:Ha-?)?[Yy]eshanim\b[,\s]+(?:on\s+)?(Yom[aá]|Yevamot|Ievamot|Yebamot|Keritot|Keritut|Kritot)\s+(\d{1,3}[ab])\b/g,
+      function (m) { var t = /^Y?om/.test(m[1]) ? 'Yoma' : /^[YI]e[vb]/.test(m[1]) ? 'Yevamot' : 'Keritot'; return linked('Tosafot Yeshanim on ' + t + ' ' + m[2], 'Tosafot Yeshanim'); }],
     // the Rambam: "Rambam, Hilkhot Shabbat 5:3", "MT, Laws of Kings 10:9", "Hilkhot Melakhim 5:1"
     [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the| a)?)\s+([A-ZḤĤ][A-Za-zÀ-ÿḥĥḤĤ'’ ,\-]{1,60}?)[,\s]*(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})/g,
       function (m) {
@@ -1240,6 +1252,17 @@
         var c = +m[2], h = +m[3];
         if (!b || !c || !h || c > 30) return null;
         return linked('Mishneh Torah, ' + b + ' ' + c + ':' + h, 'Mishneh Torah');
+      }],
+    // a whole chapter: "Rambam, Laws of Character Traits ch. 7", "Hilkhot De'ot chapter 4" (only with ch./chapter, never a
+    // bare number, and never when a halakha follows)
+    [/(?:\b(?:Rambam|MT|mt|Mishneh Torah|Maimonides)(?:['’]s)?[,\s]*\(?\s*(?:on\s+)?)?\b(?:Hilkhot|Hilchot|Hil\.|Laws of(?: the| a)?)\s+([A-ZḤĤ][A-Za-zÀ-ÿḥĥḤĤ'’ \-]{1,60}?)[,\s]*ch(?:apter|\.)\s*(\d{1,2})\b(?![:\d])/g,
+      function (m) {
+        var before = m.input.slice(Math.max(0, m.index - 30), m.index);
+        var aw = /([A-Z][\wḥĥḤĤ'’\-]*)\s*[,(]\s*$/.exec(before);
+        if (/\bYad\s+Ha-?[Kk]etan[aá]\s*[,(]\s*$/.test(before)) return null;
+        if (!/^(?:Rambam|MT|mt|Mishneh|Maimonides)/.test(m[0]) && aw && !/^(?:See|Also|Cf|And|Rambam|MT|Torah|Maimonides)$/.test(aw[1])) return null;
+        var b = MT_EN[foldMT(m[1])], c = +m[2];
+        return b && c && c <= 30 ? linked('Mishneh Torah, ' + b + ' ' + c, 'Mishneh Torah') : null;
       }],
     // "Rambam (Tzitzit 3:11)": a book name straight after the Rambam. A name that is also a tractate
     // ("Rambam, Berakhot 1:1") may be his commentary on the Mishnah, so it is left to the grammar.
@@ -1305,6 +1328,30 @@
     [/\bSemak\b[,\s]*\(?\s*§?\s*(\d{1,3})\b(?!:)/g, function (m) { return linked('Sefer Mitzvot Katan ' + m[1], 'Semak'); }],
     [/\bSemag\b[,\s]*\(?\s*(positive|negative)\s+(?:commandments?|mitzv(?:a|ot))\s*§?\s*(\d{1,3})/gi,
       function (m) { return linked('Sefer Mitzvot Gadol, ' + (/^p/i.test(m[1]) ? 'Positive' : 'Negative') + ' Commandments ' + m[2], 'Semag'); }],
+    // the Rambam's Sefer Ha-mitzvot: "Sefer Ha-mitzvot, positive commandment 207", "positive mitzva 4", "Aseh §54",
+    // "Lo Ta'aseh §262". 248 positive, 365 negative; a bare number ("Sefer Ha-mitzvot §153") does not say which list
+    [/\bSefer Ha-?[Mm]itzvot\b[,\s]*\(?\s*(?:of the Rambam[,\s]*)?(positive|negative|Aseh|Lo Ta['’]?aseh)(?:\s+(?:commandments?|mitzv(?:a|ah|ot)|precepts?))?\s*§?\s*(\d{1,3})\b(?![:\d])/gi,
+      function (m) {
+        var pos = /^(?:p|a)/i.test(m[1]), n = +m[2];
+        return n && n <= (pos ? 248 : 365) ? linked('Sefer HaMitzvot, ' + (pos ? 'Positive' : 'Negative') + ' Commandments ' + n, 'Sefer HaMitzvot') : null;
+      }],
+    // the Ḥafetz Ḥayim's laws: "Lashon Ha-Ra 10:1", "Laws of Rekhilut 1:8", "rule 10, se'if 4", "Ḥafetz Ḥayim 4:12"
+    // (a number with no part named is the first part, Lashon Ha-Ra, as it is cited). Each principle is checked against
+    // its se'ifim on Sefaria.
+    [/(?<![A-Za-z])(?:[ḤĤ]|C?h)afetz (?:[ḤĤ]|C?h)a(?:yi|yyi|i)m\b[,\s]*\(?\s*(?:(?:Laws of (?:the )?(?:Prohibitions? (?:of|against) )?)?(Lashon Ha-?[Rr]a|Re[kc]h(?:h)?ilut)\b[,\s]*)?(?:(?:rule|principle|klal)\s+)?(\d{1,2})(?:\s*:\s*|,\s*se['’]?if\s+)(\d{1,2})\b(?![:\d])/g,
+      function (m) { return cfRef(m[1], +m[2], +m[3]); }],
+    // its second part straight after the first: "Ḥafetz Ḥayim, Lashon Ha-Ra 10:1, and Rekhilut 9:3"
+    [/(?<=(?:[ḤĤ]|C?h)afetz (?:[ḤĤ]|C?h)a(?:yi|yyi|i)m\b[^.;()]{0,60}?(?:,\s*|\band\s+))(Lashon Ha-?[Rr]a|Re[kc]h(?:h)?ilut)\s+(\d{1,2}):(\d{1,2})\b(?![:\d])/g,
+      function (m) { return cfRef(m[1], +m[2], +m[3]); }],
+    // the Tanya: "Tanya ch. 32" is Likkutei Amarim; "Sha'ar Ha-yiḥud Ve-ha'emuna, ch. 4" and "Igeret Ha-teshuva, ch. 4" its
+    // second and third parts. Tanya Rabbati is another book.
+    [/\bTanya\b(?!\s+Rabbati)(?:\s*\(\s*|[,\s]+)(?:(Sha['’]?ar Ha-?[Yy]i[ḥĥch]+ud\s+Ve-?[Hh]a-?['’]?[Ee]muna[h]?|I(?:g|gg)eret Ha-?[Tt]eshuva[h]?)[,\s]*)?(?:ch(?:apter|\.)?\s*)?(\d{1,2})\b(?![:\d])/g,
+      function (m) {
+        var p = !m[1] ? ['Tanya, Part I; Likkutei Amarim', 53] : /^S/.test(m[1]) ? ['Tanya, Part II; Shaar HaYichud VehaEmunah', 12] : ['Tanya, Part III; Iggeret HaTeshuvah', 12];
+        var n = +m[2];
+        if (!m[1] && !/ch/.test(m[0])) return null;   // a bare "Tanya 4" could be any part
+        return n && n <= p[1] ? linked(p[0] + ' ' + n, 'Tanya') : null;
+      }],
     [/\b(?:Sefer\s+)?Yere['’]?im\b[,\s]*\(?\s*§?\s*(\d{1,3})\b(?!:)/g, function (m) { return linked('Sefer Yereim ' + m[1], 'Yereim'); }],
     [/\bOr Zaru['’]?a\b[,\s]*\(?\s*([12]):(\d{1,3})/g,
       function (m) { return linked('Or Zarua, Volume ' + (m[1] === '1' ? 'I' : 'II') + ' ' + m[2], 'Or Zarua'); }],
@@ -1662,7 +1709,7 @@
     [/^A chapter-and-paragraph division of/, function () { return 'This is another work’s own numbering, not the Mishnah’s, so it is not linked.'; }],
     [/the same absence as the rest of that corpus/, absentWhy]
   ];
-  function absentWhy(w) { return (w || 'This book') + ' is not on Sefaria, so there is no text to show here.'; }
+  function absentWhy(w) { return (w || 'This book') + ' is not on Sefaria, so this is not linked.'; }
   function hasWhy(w) { return 'Sefaria has ' + (w || 'this book') + ', but Pearls cannot point to this place in it yet, so it is not linked.'; }
   function plainWhy(why, work) {
     if (!why) return why;
@@ -2105,6 +2152,12 @@
     '(?!\\s*(?:of|to|in|on|de|da|do|du|del)\\b))', 'g');
   // English also puts the direction last: "see 14:5 above", "n. 11 above", "ch. 4 below"
   var XR_EN_POST = /(^|[^\w:.])(?:(?:ch(?:apter|\.)\s*)?(\d{1,2}):(\d{1,3})(?:\s*[-–]\s*\d{1,3})?|(?:notes?|n\.)\s*(\d{1,3})|ch(?:apter|\.)\s*(\d{1,2}))\s+(?:above|below)\b/g;
+  // a section of this chapter with no direction word, after "explained": "as explained in section 4", "tal como ya se
+  // explicó en la halajá 8", "comme expliqué à la halakha 3", "como explicado na halachá 5" (never "6:9" or "of chapter 3")
+  var XR_EXPL = /((?:se explic[óo]u?|explicad[oa]s?|se vio|vimos|explained|expliqu[ée]e?s?|we saw|we learned)(?:\s+(?:in|en|na|à|dans))?(?:\s+(?:la|the))?\s+)((?:halaj[áa]|halach[áa]|halakh?a|section)\s+(\d{1,2}))(?![\d:.,]?\d)(?!\s+(?:of|in|du|de|del|do|da)\s+(?:ch|cap|Pen|[A-Z]))/g;
+  // "(above, 4)": the translations' rendering of PH's "(לעיל ד)", a section of this chapter. Only in this exact bracketed
+  // form: a bare "above 2" could be a chapter and stays plain text
+  var XR_SECBR = /\(((?:above|below), (\d{1,2}))\)/g;
   // Hebrew: "להלן ג, הערה 4" · "לעיל הערה 13" · "לעיל בהלכה ג" · "להלן פרק טו" ("לעיל ג, ד" is in PH_HE_RULES)
   var XR_HE = new RegExp('(?:^|[^א-ת"״\'׳])(?:[ו]?(?:כמבואר\\s+|ראו\\s+|ועי[\'׳]\\s+|עי[\'׳]\\s+|וראו\\s+))?(?:ו?ל?עיל|ו?ל?הלן)\\s+(?:' +
     '(?:פרק\\s+)?' + HP + '\\s*,\\s*(?:וב?|ב)?הערה\\s+(\\d{1,3})' +
@@ -2167,6 +2220,18 @@
       var ns = m.index + m[1].length, ne = m.index + m[0].length;
       if (out.some(function (h) { return ns < h.end && ne > h.start; })) continue;
       hit(ns, ne, 0, 1, +m[3]);
+    }
+    XR_SECBR.lastIndex = 0;
+    while ((m = XR_SECBR.exec(text))) {
+      var bs = m.index + 1, be = bs + m[1].length;
+      if (out.some(function (h) { return bs < h.end && be > h.start; })) continue;
+      hit(bs, be, 0, +m[2]);
+    }
+    XR_EXPL.lastIndex = 0;
+    while ((m = XR_EXPL.exec(text))) {
+      var xs = m.index + m[1].length, xe = xs + m[2].length;
+      if (out.some(function (h) { return xs < h.end && xe > h.start; })) continue;
+      hit(xs, xe, 0, +m[3]);
     }
     return out;
   }

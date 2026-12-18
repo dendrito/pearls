@@ -129,6 +129,6 @@ antecedent, works not on Sefaria, Peninei Halakha's own cross-references, and mi
 The grammar's notes for an unlinked book were written for its developers ("Named at 6:48. We have not checked whether
 Sefaria holds Az Nidberu…"). Every book the grammar names but can't link was checked against Sefaria (English and
 Hebrew titles, the index). `plainWhy()` in `pearls-cite-links.js` now gives readers one sentence: "Az Nidberu is not on
-Sefaria, so there is no text to show here.", "Sefaria has the Rosh, but Pearls cannot point to this place in it yet, so
+Sefaria, so this is not linked.", "Sefaria has the Rosh, but Pearls cannot point to this place in it yet, so
 it is not linked.", "This citation does not say which book of the Mishneh Torah, so it is not linked." `meldar-cite.js`
 is unchanged. The "Books not on Sefaria" page (`www/cite-missing.js`) now lists the books whose old note said "not checked".

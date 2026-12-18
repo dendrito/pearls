@@ -73,8 +73,12 @@ function html(lang) {
     <span class="note">${chromeIos ? s.tipC : s.tip}</span>
     <button class="ins-link" data-act="installno">${s.no}</button></div>${no}</section>`; }
   return `<section class="panel installcard"${at}><div class="ins-b"><b>${s.h}</b><span class="note">${s.p}</span></div>
-    <button class="ins-go" data-act="${m === "android" ? "installgo" : "installhow"}">${m === "android" ? s.go : s.how}</button>${no}</section>`;
+    <button class="ins-go${pulse()}" data-act="${m === "android" ? "installgo" : "installhow"}">${m === "android" ? s.go : s.how}</button>${no}</section>`;
 }
+/* the Install button pulses once, the first time the card is drawn after Pearls opens (Curió, 18 Dec 2026), so it is
+   noticed; never again in that visit, and not at all under reduced motion or the Calm skin (app.css) */
+let pulsed = false;
+function pulse() { if (pulsed) return ""; pulsed = true; return " pulse"; }
 /* returns true when the tap was ours and Home should be drawn again */
 async function act(a) {
   if (a === "installhow") { how = true; return true; }

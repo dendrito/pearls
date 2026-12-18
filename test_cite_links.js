@@ -243,8 +243,8 @@ const WORKS = [
  ['(ברא"ר א, א; במדב"ר ח, ב)', ['Bereshit Rabbah 1:1', 'Bamidbar Rabbah 8:2']],
 ];
 // a book Sefaria does not have is said so in one plain sentence, never in the grammar's working notes
-const WHY = [['(Az Nidberu 6:48)', 'Az Nidberu is not on Sefaria, so there is no text to show here.'],
- ['(Igrot Moshe OḤ 1:168)', 'Igrot Moshe is not on Sefaria, so there is no text to show here.'],
+const WHY = [['(Az Nidberu 6:48)', 'Az Nidberu is not on Sefaria, so this is not linked.'],
+ ['(Igrot Moshe OḤ 1:168)', 'Igrot Moshe is not on Sefaria, so this is not linked.'],
  ['(Rambam 4:11)', 'This citation does not say which book of the Mishneh Torah, so it is not linked.']];
 let worksBad = WORKS.filter(([t, want]) => JSON.stringify(PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'}).filter(h => h.resolved).map(h => h.ref)) !== JSON.stringify(want));
 WHY.forEach(([t, want]) => { const h = PEARLS_CITE.find(t, {ref: 'Peninei Halakhah, Shabbat 1'})[0]; if (!h || h.why !== want) worksBad.push([t + ' (why: ' + (h && h.why) + ')', []]); });

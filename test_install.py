@@ -21,6 +21,11 @@ with sync_playwright() as p:
     # iPhone
     pg = page(IOS); chk("iPhone browser: the offer shows on Home", has(pg))
     chk("it is slim (under 90px)", pg.locator(".installcard").bounding_box()["height"] < 90)
+    an = "getComputedStyle(document.querySelector('.installcard .ins-go')).animationName"
+    chk("Install pulses once when the card first shows", pg.evaluate(an) == "inspulse" and pg.evaluate("getComputedStyle(document.querySelector('.installcard .ins-go')).animationIterationCount") == "1")
+    rm = b.new_context(user_agent=IOS, viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True, reduced_motion="reduce").new_page()
+    rm.add_init_script("localStorage.setItem('pearls:interests','[\"shabbat\"]');"); rm.goto(U); rm.wait_for_timeout(1500)
+    chk("and not at all under reduced motion", rm.evaluate(an) == "none")
     pg.screenshot(path="/tmp/ins-ios.png")
     pg.click("[data-act=installhow]"); chk("iPhone: three steps open in place", pg.locator(".installcard .ins-steps li").count() == 3 and "Add to Home Screen" in pg.inner_text(".installcard"))
     chk("iPhone: each step has its picture", pg.locator(".installcard .ins-fig").count() == 3)

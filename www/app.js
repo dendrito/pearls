@@ -2281,20 +2281,34 @@ const cover = (v, cls = "") => { const a = coverArt(v);
 const artVol = (v, t) => { const a = coverArt(v, t); return `<div class="art ${a ? "drawn" : ""}" style="${coverStyle(v)}">${a || `<span>${v.glyph}</span>`}</div>`; };
 const art = t => artVol(t.vol, t);
 /* ---------- what is translated: official English · AI translation · Hebrew only ---------- */
-const KINDS = [
+const KINDS_EN = [
   { id: "official", label: "Official English", tag: "Official", h: "Official English translation",
     desc: "Translated by Yeshivat Har Bracha and published by them." },
   { id: "ai", label: "AI translation", tag: "AI", h: "AI translation",
     desc: "No official English edition yet. AI translation from Rabbi Melamed's Hebrew; not reviewed by Har Bracha or a rabbi." },
   { id: "he", label: "Hebrew only", tag: "Hebrew", h: "Hebrew only",
     desc: "Not translated yet. The text is Rabbi Melamed's Hebrew." } ];
-const KIND = Object.fromEntries(KINDS.map(k => [k.id, k]));
+/* Reading in Spanish, Portuguese or French, a chapter is tagged by what it shows in that language: Har Bracha's own
+   translation, ours by AI, or Official English where neither exists yet (Portuguese, on the official-English books). */
+const KINDS_XL = [
+  { id: "official", label: "Official translation", tag: "Official", h: "Har Bracha's own translation",
+    desc: "Translated by Yeshivat Har Bracha and published by them." },
+  { id: "en", label: "Official English", tag: "English", h: "Official English translation",
+    desc: "Not in this language yet: shown in Har Bracha's official English." },
+  { id: "ai", label: "AI translation", tag: "AI", h: "AI translation",
+    desc: "No translation by Har Bracha in this language yet. AI translation from Rabbi Melamed's Hebrew; not reviewed by Har Bracha or a rabbi." },
+  KINDS_EN[2] ];
+const KINDS = () => xlLang() ? KINDS_XL : KINDS_EN;
+const KIND_EN = Object.fromEntries(KINDS_EN.map(k => [k.id, k])), KIND_XL = Object.fromEntries(KINDS_XL.map(k => [k.id, k]));
+const KIND = () => xlLang() ? KIND_XL : KIND_EN;
 const kindOf = t => !heVol(t) ? "official" : t.translated ? "ai" : "he";
-const volTracks = (v, k) => TRACKS.filter(x => x.vol === v && (!k || kindOf(x) === k));
-const volKinds = v => KINDS.map(k => k.id).filter(k => volTracks(v, k).length);
-const kindTag = k => `<span class="kindtag k-${k}">${KIND[k].tag}</span>`;
-const kindCounts = ts => { const c = { all: ts.length }; for (const t of ts) c[kindOf(t)] = (c[kindOf(t)] || 0) + 1; return c; };
-const kindChips = (on, counts, attr = "kind") => `<div class="chips kindchips" role="group" aria-label="Translation">${[["all", "All"]].concat(KINDS.map(k => [k.id, k.label]))
+// what the reader is shown: by the reading language when it is Spanish, Portuguese or French
+const kindShown = t => { const l = xlOf(t); return l ? (XL.ch[t.id][l].o ? "official" : "ai") : xlLang() && kindOf(t) === "official" ? "en" : kindOf(t); };
+const volTracks = (v, k) => TRACKS.filter(x => x.vol === v && (!k || kindShown(x) === k));
+const volKinds = v => KINDS().map(k => k.id).filter(k => volTracks(v, k).length);
+const kindTag = k => `<span class="kindtag k-${k === "en" ? "official" : k}">${KIND()[k].tag}</span>`;
+const kindCounts = ts => { const c = { all: ts.length }; for (const t of ts) c[kindShown(t)] = (c[kindShown(t)] || 0) + 1; return c; };
+const kindChips = (on, counts, attr = "kind") => `<div class="chips kindchips" role="group" aria-label="Translation">${[["all", "All"]].concat(KINDS().map(k => [k.id, k.label]))
   .filter(([id]) => id === "all" || counts[id]).map(([id, l]) => `<button class="chip ${on === id ? "on" : ""}" data-${attr}="${id}" aria-pressed="${on === id}">${l} <small>${counts[id]}</small></button>`).join("")}</div>`;
 function trackRow(t, o = {}) {
   const p = state.plays[t.id] || {}, d = dur(t), pct = !p.done && (p.part || p.pos > 30) ? Math.min(100, ((p.part || 0) + .5) / nSections(t) * 100) : 0;
@@ -2303,7 +2317,7 @@ function trackRow(t, o = {}) {
     <button class="trk-play" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${art(t)}</button>
     <button class="txt" data-act="${o.openChapter === false ? "play" : "chapter"}" data-id="${t.id}" style="text-align:left">
       ${o.top ? `<div class="eyebrow">Top result</div>` : ""}<div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<span lang="${xlOf(t)}">${xlText(XL.ch[t.id][xlOf(t)].t)}</span>` : esc(R(t.title))}${dlBadge(t)}</div>
-      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindOf(t))} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindOf(t))} ` : ""}${o.inBook ? "Chapter" : "ch."} ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
+      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindShown(t))} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindShown(t))} ` : ""}${o.inBook ? "Chapter" : "ch."} ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
       ${pct ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </button>
     <div class="end">${o.top && playable(t) ? `<button class="topplay" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${I.play}</button>` : ""}${o.end || `<button class="iconbtn" style="background:none" data-act="trackmenu" data-id="${t.id}" aria-label="More options">${I.more}</button>`}</div>
@@ -2316,7 +2330,7 @@ function plArt(pl) {
   return `<div class="plart">${four.map((v, i) => { const a = coverArt(v); return a ? `<i class="drawn" style="${coverStyle(v)}">${a}</i>` : `<i style="--c1:${v.c1};background:${i % 3 ? v.c1 : v.c2}" data-g="${v.glyph}"></i>`; }).join("")}<div class="shade"></div><div class="badge">${esc(pl.name)}</div></div>`;
 }
 const plCard = pl => `<button class="plcard" data-act="playlist" data-id="${pl.id}">${plArt(pl)}<span>${pl.tracks.length} chapters · ${mins(plDur(pl.tracks)) || "no recordings"}</span></button>`;
-const volCard = (v, k) => { if (!KIND[k]) k = null;   // also called as .map(volCard), so k may be an index
+const volCard = (v, k) => { if (!KIND()[k]) k = null;   // also called as .map(volCard), so k may be an index
   const all = volTracks(v), ts = k ? volTracks(v, k) : all, ks = volKinds(v), heard = ts.filter(t => (state.plays[t.id] || {}).done).length;
   const n = ts.length < all.length ? `${ts.length} of ${all.length} chapters` : `${all.length} chapters`;
   const audible = all.filter(playable), next = audible.find(t => !(state.plays[t.id] || {}).done) || audible[0];
@@ -2448,7 +2462,7 @@ function vHome() {
     ${shelf("Curated playlists", rankedPresets())}
     ${shelf("Playlists by topic", rankedPresets(topicPls()), allPls)}
     ${shelf("The whole book", bookPls())}`,
-    playlists: () => `${shelf("Pinned", pinned)}
+    playlists: () => `${shelf("Pinned playlists", pinned)}
     ${shelf("Your playlists", state.mine, `<button class="more" data-act="newpl">New</button>`)}
     ${shelf("Made for you", madeForYou())}
     ${shelf("Curated", rankedPresets())}
@@ -3394,24 +3408,24 @@ function vOnboard() {
 function vBooks(kind) {
   setTop(null); setTab("books");
   if (kind) { state.prefs.booksKind = kind; save.prefs(); }
-  const on = KIND[state.prefs.booksKind] ? state.prefs.booksKind : "all";
+  const on = KIND()[state.prefs.booksKind] ? state.prefs.booksKind : "all";
   const total = TRACKS.reduce((a, t) => a + (dur(t) || 0), 0), counts = kindCounts(TRACKS);
   const shelf = k => { const vs = VOLS.filter(v => volTracks(v, k).length); return `<section class="kindsec" id="books-${k}">
-      <div class="sec-h"><h2>${KIND[k].h}</h2><span class="more">${vs.length} book${vs.length > 1 ? "s" : ""} · ${counts[k]} chapters</span></div>
-      <p class="note kinddesc">${kindTag(k)} ${KIND[k].desc}</p>
+      <div class="sec-h"><h2>${KIND()[k].h}</h2><span class="more">${vs.length} book${vs.length > 1 ? "s" : ""} · ${counts[k]} chapters</span></div>
+      <p class="note kinddesc">${kindTag(k)} ${KIND()[k].desc}</p>
       <div class="volgrid">${vs.map(v => volCard(v, k)).join("")}</div></section>`; };
   view.innerHTML = `<div class="view">
     <div><h1 class="hello">The books</h1><p class="sub">${VOLS.length} volumes · ${TRACKS.length} chapters · ${Math.round(total / 3600)}+ hours of original Hebrew audio</p>
       <p class="note" style="margin-top:10px"><a href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.ext}Buy the printed books from Har Bracha</a></p></div>
     ${kindChips(on, counts)}
-    ${(on === "all" ? KINDS.map(k => k.id) : [on]).filter(k => counts[k]).map(shelf).join("")}${aboutFoot()}</div>`;
+    ${(on === "all" ? KINDS().map(k => k.id) : [on]).filter(k => counts[k]).map(shelf).join("")}${aboutFoot()}</div>`;
   view.querySelector(".kindchips").onclick = e => { const b = e.target.closest("[data-kind]"); if (!b) return;
     const k = b.dataset.kind; history.replaceState(null, "", k === "all" ? "#books" : `#books-${k}`); vBooks(k); };
 }
 function vVol(book, kind) {
   if (!kind && /-/.test(book)) [book, kind] = book.split("-");
   const v = VOLS.find(x => x.book === book); if (!v) return vBooks();
-  const ks = volKinds(v), only = ks.length > 1 && KIND[kind] ? kind : "all";
+  const ks = volKinds(v), only = ks.length > 1 && KIND()[kind] ? kind : "all";
   setTop(v.short); setTab("books");
   const ts = TRACKS.filter(t => t.vol === v), total = ts.reduce((a, t) => a + (dur(t) || 0), 0);
   const heard = ts.filter(t => (state.plays[t.id] || {}).done).length;
@@ -3425,8 +3439,8 @@ function vVol(book, kind) {
       <button class="btn ghost" data-act="savevol" data-id="${v.book}">${I.plus}Save as playlist</button>${dlManyButton(ts.map(t => t.id))}
       ${HB.print === "full" ? `<button class="btn line" data-act="printvol" data-id="${v.book}">${I.print}Print</button>` : ""}
       <a class="btn line" href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.ext}Buy the printed books</a></div>
-    ${ks.length > 1 ? kindChips(only, kindCounts(ts), "vkind") : `<p class="note kinddesc" style="margin:0">${kindTag(ks[0])} ${KIND[ks[0]].desc}</p>`}
-    <div class="list">${ts.filter(t => only === "all" || kindOf(t) === only).map(t => trackRow(t, { inBook: true, mixed: ks.length > 1 && only === "all" })).join("")}</div>
+    ${ks.length > 1 ? kindChips(only, kindCounts(ts), "vkind") : `<p class="note kinddesc" style="margin:0">${kindTag(ks[0])} ${KIND()[ks[0]].desc}</p>`}
+    <div class="list">${ts.filter(t => only === "all" || kindShown(t) === only).map(t => trackRow(t, { inBook: true, mixed: ks.length > 1 && only === "all" })).join("")}</div>
     ${v.book === "03" ? `<p class="note">Audio for this volume may not be available; the text is.</p>` : ""}
   </div>`;
   const kc = view.querySelector(".kindchips"); if (kc) kc.onclick = e => { const b = e.target.closest("[data-vkind]"); if (!b) return;
@@ -5621,7 +5635,7 @@ function vLibrary() {
     ${NATIVE ? `<button class="panel progresslink" data-go="downloads"><span><b>Downloads</b><br><span class="note">${dlSummary()}</span></span><span class="dur">›</span></button>` : ""}
     <button class="panel progresslink" data-go="read"><span><b>Read</b><br><span class="note">${pearlCount() ? `${pearlCount()} pearl${pearlCount() > 1 ? "s" : ""} kept · what you've read, by day` : "Finish a section and a sentence from it is kept here"}</span></span><span class="dur">›</span></button>
     <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${TRACKS.filter(t => isDone(t.id)).length} chapters done</span></span><span class="dur">›</span></button>
-    ${pinnedPls().length ? `<section><div class="sec-h"><h2>Pinned</h2></div><div class="shelf">${pinnedPls().map(plCard).join("")}</div></section>` : ""}
+    ${pinnedPls().length ? `<section><div class="sec-h"><h2>Pinned playlists</h2></div><div class="shelf">${pinnedPls().map(plCard).join("")}</div></section>` : ""}
     <section><div class="sec-h"><h2>Your lists</h2></div><div class="list">${["review", "later", "liked"].map(k => { const pl = listPl(k), due = k === "review" ? state.lists.review.filter(r => r.due <= Date.now()).length : 0;
       return `<button class="trk" data-act="playlist" data-id="${k}" style="grid-template-columns:44px 1fr auto"><span class="listic ${k}">${k === "review" ? I.repeat : k === "later" ? I.clock : I.heartOn}</span>
         <div class="txt"><div class="t">${pl.name}</div><div class="m">${pl.tracks.length ? `${pl.tracks.length} chapter${pl.tracks.length > 1 ? "s" : ""}${due ? ` · ${due} due today` : ""}` : k === "review" ? "Tap Review while listening" : k === "later" ? "Tap Study later while listening" : "Tap ♥ on any chapter"}</div></div><span class="dur">›</span></button>`; }).join("")}</div></section>
@@ -5765,7 +5779,7 @@ function vSearch(q = "") {
   view.innerHTML = `<div class="view">
     <h1 class="hello">Search</h1>
     <div class="sbox"><label class="search">${I.search}<input id="q" type="search" placeholder="Kiddush, shofar, rain, muktze…" value="${esc(q)}" autocomplete="off"><span class="sr">Search chapters</span><button class="sclear" type="button" aria-label="Clear the search"${q ? "" : " hidden"}>${I.x}</button></label><div class="suggs" id="suggs" hidden></div></div>
-    ${kindChips(KIND[state.prefs.searchKind] ? state.prefs.searchKind : "all", kindCounts(TRACKS), "skind")}
+    ${kindChips(KIND()[state.prefs.searchKind] ? state.prefs.searchKind : "all", kindCounts(TRACKS), "skind")}
     <div class="chips stopics" id="topics" aria-label="Browse by topic">${Object.keys(TOPIC_LABEL).filter(g => TRACKS.some(t => t.tags.includes(g))).slice(0, 24).map(g => `<button class="chip" data-tag="${g}">${esc(TOPIC_LABEL[g])}</button>`).join("")}</div>
     <div class="list" id="results"></div></div>`;
   const run = () => { if (!view.querySelector("#q") || !view.querySelector("#suggs")) return;
@@ -5780,7 +5794,7 @@ function vSearch(q = "") {
     const q = $("#q").value.trim(), s = fold(q), act = view.querySelector("#topics .chip.on");
     // nothing typed: only the box, the topics and your recent searches; the translation filter shows once there are results to filter
     view.querySelector(".kindchips").hidden = !(s || act); $("#topics").hidden = !!s;
-    const k = KIND[state.prefs.searchKind] ? state.prefs.searchKind : null, okKind = t => !k || kindOf(t) === k;
+    const k = KIND()[state.prefs.searchKind] ? state.prefs.searchKind : null, okKind = t => !k || kindShown(t) === k;
     let res = [];
     // operators: "an exact phrase", OR (or |) between alternatives, -word or NOT word to leave chapters out; AND is the default.
     // Every word and phrase must be in the chapter (Curió, 16 Dec: "fish meat" finds only chapters with both); commas count as spaces.
@@ -5930,7 +5944,12 @@ function vSearch(q = "") {
       let ft = fit(title, p.he ? 3 : 5, fold(t.title)) || fit(titleX, p.he ? 2 : 3.5);
       if (!ft && !p.he && p.words.length > 1 && p.words.some(w => has(title, w)) && p.words.every(w => has(title, w) || has(volT, w))) ft = 4.6;
       // the Hebrew title has the words as a whole word (הלכות קידוש), not inside another (קידושין)
-      const heT = p.heQ && he.includes(p.heQ) ? ((heW["t:" + p.heQ] = heW["t:" + p.heQ] || new RegExp("(?:^|[^\u05d0-\u05ea])[והבלמכש]?" + p.heQ.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\u05d0-\u05ea])")).test(he) ? 7 : 5) : 0;
+      // each word may carry a prefix letter (מצוות תפילין finds מצוות התפילין), and a chapter titled "the mitzva of" the
+      // words is the chapter on them (תפילין: The Mitzva of Tefillin before Making Tefillin)
+      const heEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), heWs = p.heQ ? p.heQ.split(/\s+/).filter(Boolean) : [];
+      const heRe = heWs.length && (heW["t:" + p.heQ] = heW["t:" + p.heQ] || new RegExp("(?:^|[^\u05d0-\u05ea])" + heWs.map(w => "[והבלמכש]?" + heEsc(w)).join("\\s+") + "(?![\u05d0-\u05ea])"));
+      const heMitzva = heWs.length && (heW["m:" + p.heQ] = heW["m:" + p.heQ] || new RegExp("^מצו?ות\\s+" + heWs.map(w => "[ה]?" + heEsc(w.replace(/^מצו?ות$/, ""))).filter(x => x !== "[ה]?").join("\\s+") + "(?![\u05d0-\u05ea])"));
+      const heT = !p.heQ ? 0 : heRe.test(he) ? 7 + (heMitzva.test(he) ? .5 : 0) : he.includes(p.heQ) ? 5 : 0;
       return [Math.max(heT, ft || best) + (ft ? 0 : Math.min(.9, (secAll > 1 ? secAll : 0) * .2)) + whole - (t.n === 0 ? 1.5 : 0)
         + p.words.filter(w => has(title, w)).length * .6 + got * .3 + text + list + (p.words.every(w => has(heads(t), w)) || (!p.he && p.words.some(w => has(title, w)) && p.words.every(w => has(heads(t), w) || wre(w, false).test(listOf(t)))) ? 3 : 0), bi, got, as, fullSec];
     };
@@ -5995,7 +6014,7 @@ function vSearch(q = "") {
     const shown = res.slice(0, s.length > 1 || act ? 40 : 400), top = s.length > 1 && !most && shown.length > 1;
     $("#results").innerHTML = suggHTML + fixLine + meanLine + loadLine + (most ? `<p class="note searchmost">No chapter has all your words. These have some of them, most words first.</p>` : "") + booksHTML
       + (res.length ? shown.map((t, i) => trackRow(t, { why: whyOf(t), top: top && !i })).join("")
-      : (s || act ? `<div class="empty">Nothing matches ${/^".*"$/.test(q) ? esc(q.replace(/^"|"$/g, "“").replace(/“$/, "”")) : `“${esc(q)}”`}${k ? ` in ${KIND[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : ""
+      : (s || act ? `<div class="empty">Nothing matches ${/^".*"$/.test(q) ? esc(q.replace(/^"|"$/g, "“").replace(/“$/, "”")) : `“${esc(q)}”`}${k ? ` in ${KIND()[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : ""
         + (searchLog().length ? `<section class="scomp"><div class="sec-h"><h2>Recent searches</h2><button class="linkbtn" data-sclear>Clear</button></div><div class="chips recentq">${searchLog().map(x => `<span class="chip rq"><button class="rqgo" data-rq="${esc(x)}">${esc(x)}</button><button class="rqx" data-rqx="${esc(x)}" aria-label="Remove “${esc(x)}”">${I.x}</button></span>`).join("")}</div></section>` : "")
         + (state.history.some(h => BYID[h.id]) ? `<section class="scomp"><div class="sec-h"><h2>Recently opened</h2><button class="linkbtn" data-go="history">All history</button></div><div class="panel readch histlist">${state.history.filter(h => BYID[h.id]).slice(0, 3).map(h => historyRow(h)).join("")}</div></section>` : "")
         + `<p class="note stip">Searches the titles, sections and full text of ${TRACKS.length} chapters. Put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</p>`));
