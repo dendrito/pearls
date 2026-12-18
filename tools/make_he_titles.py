@@ -12,6 +12,10 @@ SEF = {"01": "Shabbat", "02": "Prayer", "03": "Women's Prayer", "04": "Pesach", 
        "13": "Sukkot", "14": "Simchat Habayit U'Virkhato", "15": "Days of Awe"}
 HEB_NUM = r"^[\u05d0-\u05ea\u05f3\u05f4'\"]{1,4}\s*[–\-.]\s*"
 def strip(s): return re.sub(HEB_NUM, "", (s or "").strip()).strip()
+GEM = dict(zip("אבגדהוזחטיכלמנסעפצקרשת", [1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,200,300,400]))
+def strip_ch(s, n):   # "א - יסודות הלכות תפילה" -> "יסודות הלכות תפילה", only when the letters are this chapter's number
+    s = (s or "").strip(); m = re.match(r"^(?:פרק\s+)?([\u05d0-\u05ea\u05f3\u05f4'\"]{1,4})\s*[–\-.]\s*", s)
+    return s[m.end():].strip() if m and sum(GEM.get(c, 0) for c in m.group(1)) == n else s
 def get(book):
     u = "https://www.sefaria.org/api/v2/raw/index/" + urllib.parse.quote("Peninei Halakhah, " + book)
     req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (pearls build)"})
@@ -24,7 +28,7 @@ cat_he = js_obj(os.path.join(HERE, "www", "catalog_he.js"), "PH_CATALOG_HE")
 for v in cat_he["volumes"]:
     out["vols"][v["book"]] = v["titleHe"]
     for c in v["chapters"]:
-        cid = f'{v["book"]}-{c["n"]:02d}'; e = {"t": c.get("titleHe") or ""}
+        cid = f'{v["book"]}-{c["n"]:02d}'; e = {"t": strip_ch(c.get("titleHe"), c["n"])}
         f = os.path.join(HERE, "work", "he", cid + ".json")
         if os.path.exists(f): e["s"] = [strip(s.get("title_he", "")) for s in json.load(open(f, encoding="utf-8"))["sections"]]
         out["ch"][cid] = e
@@ -36,7 +40,7 @@ for book, name in SEF.items():
         m = subs and re.search(r" (\d+):\d+$", subs[0].get("wholeRef", ""))
         if not m: continue
         cid = f"{book}-{int(m.group(1)):02d}"
-        t = re.sub(r"^פרק\s+\S+\s*[–\-]\s*", "", he(node["titles"])).strip()
+        t = strip_ch(re.sub(r"^פרק\s+\S+\s*[–\-]\s*", "", he(node["titles"])), int(m.group(1)))
         out["ch"][cid] = {"t": t, "s": [strip(he(x["titles"])) for x in subs]}
     print(book, name, sum(1 for k in out["ch"] if k.startswith(book + "-")), file=sys.stderr)
 with open(os.path.join(HERE, "www", "titles-he.js"), "w", encoding="utf-8") as f:

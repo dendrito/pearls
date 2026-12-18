@@ -63,9 +63,18 @@ def official(lang, cid, he):
         if not q: return False   # partial: the AI chapter stays
         body = re.sub(r"(?is)<(script|style|iframe|form)\b.*?</\1>", "", q["content"]["rendered"])
         title = html.unescape(re.sub(r"<[^>]+>", "", q["title"]["rendered"])).strip()
-        title = re.sub(r"^\d{1,2}\s*[\.\)–—-]\s*", "", title)   # the site numbers its section titles; the app numbers them itself
+        title = sec_title(title)   # the site numbers its section titles; the app numbers them itself
         secs.append({"slug": s["slug"], "link": s["link"], "src": q.get("link") or "", "title": title, "body": mark_scripts(body.strip()), "notes": []})
     return secs
+
+# The app numbers chapters and sections itself, so a number at the start (or, in Kashrut, the end) of a title is dropped
+# for display: "4 – La opinión…", "Capítulo 04 - Introducción", "La leche y sus derivados - 30". The text is untouched.
+def sec_title(t):
+    return re.sub(r"^\d{1,2}\s*[\.\)–—-]\s*|^\d{1,2}\s+(?=[^\d\s])", "", (t or "").strip())
+def ch_title(t):
+    t = re.sub(r"^Cap[ií]tulo\s+\d{1,2}\b\s*[\.\-–—:]?\s*|^Chapitre\s+\d{1,2}\b\s*[\.\-–—:]?\s*", "", (t or "").strip())
+    t = re.sub(r"\s+[-–—]\s*\d{1,2}$", "", sec_title(t))
+    return t.strip()
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -90,7 +99,7 @@ def main():
             if off:
                 src = json.load(open(os.path.join(HERE, "src", lang, f"{cid}.json")))
                 data = {"id": cid, "lang": lang, "translator": "official", "sections": off,
-                        "title": (src.get("chapter") if isinstance(src, dict) else "") or ""}
+                        "title": ch_title((src.get("chapter") if isinstance(src, dict) else "") or "")}
                 open(os.path.join(d, f"{cid}.js"), "w").write("window.PH_BOOK_LOAD(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n")
                 index["ch"].setdefault(cid, {})[lang] = {"t": data["title"], "s": [s["title"] for s in off], "o": 1}
                 shipped += 1; n_off += 1; continue
@@ -102,10 +111,10 @@ def main():
             secs = []
             for s in he["sections"]:
                 t = by[s["slug"]]
-                secs.append({"slug": s["slug"], "link": s["link"], "title": t.get(f"title_{lang}") or "",
+                secs.append({"slug": s["slug"], "link": s["link"], "title": sec_title(t.get(f"title_{lang}")),
                              "body": clean(t.get(f"body_{lang}"), lang),
                              "notes": [{"n": n.get("n"), "t": (n.get(lang) or "").strip().replace("\n", "<br>")} for n in (t.get(f"notes_{lang}") or [])]})
-            data = {"id": cid, "lang": lang, "translator": "AI", "title": xl.get(f"chapter_{lang}") or "", "sections": secs}
+            data = {"id": cid, "lang": lang, "translator": "AI", "title": ch_title(xl.get(f"chapter_{lang}")), "sections": secs}
             open(os.path.join(d, f"{cid}.js"), "w").write("window.PH_BOOK_LOAD(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n")
             index["ch"].setdefault(cid, {})[lang] = {"t": data["title"], "s": [s["title"] for s in secs]}
             shipped += 1
