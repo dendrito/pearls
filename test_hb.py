@@ -147,6 +147,30 @@ with sync_playwright() as p:
     d = pg.inner_text("#view")
     check("listening offline" in d.lower() and "smart downloads" not in d.lower() and "shop.yhb.org.il" in pg.inner_html("#view"), "Downloads explains the one-chapter rule and links the shop")
 
+    # 1 on the screens added 16-17 Dec: the Read page's kept sentences, car mode and the export file
+    pg = page()
+    pg.evaluate("""() => { PEARLS.state.pearls['01-03:1'] = { at: Date.now(), how: 'read', s: 'In the Torah, night precedes day for all matters.', k: 'o' };
+      PEARLS.state.pearls['06-01:2'] = { at: Date.now(), how: 'heard', s: 'A sentence kept from an AI chapter.', k: 'a' }; }""")
+    go(pg, "#read")
+    cites = pg.evaluate("[...document.querySelectorAll('#view .readitem')].map(e => { const c = e.querySelector('.sp-cite'); return c ? [c.innerText, c.querySelector('a').href] : null; })")
+    check(len(cites) == 2 and all(c and "Yeshivat Har Bracha" in c[0] and "Melamed" in c[0] for c in cites), "the Read page credits every kept sentence", cites)
+    check(sorted(c[1] for c in cites) == ["https://ph.yhb.org.il/06-01-02/", "https://ph.yhb.org.il/en/01-03-01/"], "each kept sentence links its section on ph.yhb.org.il", cites)
+    check(["AI translation" in c[0].replace("AI TRANSLATION", "AI translation") for c in sorted(cites, key=lambda c: c[1])] == [True, False], "a sentence from an AI chapter is labelled AI, an official one is not", cites)
+    ex = pg.evaluate("PEARLS.exportDoc()")
+    check("Yeshivat Har Bracha" in ex.get("credit", "") and all("Yeshivat Har Bracha" in p.get("from", "") and "ph.yhb.org.il" in p["from"] for p in ex["pearls"].values()), "the export file credits each kept sentence", ex.get("pearls"))
+    check("(AI translation)" in ex["pearls"]["06-01:2"]["from"] and "AI" not in ex["pearls"]["01-03:1"]["from"], "the export file marks the AI sentence")
+    import io, wave
+    buf = io.BytesIO(); w = wave.open(buf, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b"\x00\x08" * 8000 * 20); w.close()
+    pg.route("**/*.mp3", lambda r: r.fulfill(status=200, body=buf.getvalue(), headers={"content-type": "audio/wav", "access-control-allow-origin": "*", "accept-ranges": "bytes"}))
+    go(pg, "#ch-01-03")
+    pg.click("#view [data-act='playch']")
+    for _ in range(20):
+        pg.wait_for_timeout(150); pg.evaluate("PEARLS.carMode(true)")
+        if pg.query_selector("#carmode"): break
+    car = pg.evaluate("(() => { const c = document.querySelector('#carmode .car-f'); return c ? [c.innerText, c.querySelector('a').href] : null; })()")
+    check(car and "Yeshivat Har Bracha" in car[0] and "Melamed" in car[0] and car[1].startswith("https://ph.yhb.org.il/") and car[1].endswith("01-03-01/"), "car mode credits the recording and links back", car)
+    pg.evaluate("PEARLS.carMode(false)")
+
     b.close()
 
 if errors: print("errors:", errors[:5])

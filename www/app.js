@@ -1899,7 +1899,8 @@ function paintCar() {
   el.innerHTML = `<div class="car-h"><div class="car-t"><b>${esc(R(t.title))}</b><span>Section ${P.part + 1} of ${nSections(t)}${st ? ` · ${esc(st)}` : ""}</span></div><button class="car-x" data-act="carclose">Close</button></div>
     <div class="car-b"><button data-act="b15" aria-label="Back ${skipB()} seconds">${skipIc("b")}<span>Back ${skipB()} s</span></button>
       <button class="car-play" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}<span>${audio.paused ? "Play" : "Pause"}</span></button>
-      <button data-act="next" aria-label="Next section">${I.next}<span>Next section</span></button></div>`;
+      <button data-act="next" aria-label="Next section">${I.next}<span>Next section</span></button></div>
+    <div class="car-f">${playCredit(t)}</div>`;
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && document.getElementById("carmode") && !wake) carMode(true); });
 
@@ -2307,6 +2308,8 @@ const kindShown = t => { const l = xlOf(t); return l ? (XL.ch[t.id][l].o ? "offi
 const volTracks = (v, k) => TRACKS.filter(x => x.vol === v && (!k || kindShown(x) === k));
 const volKinds = v => KINDS().map(k => k.id).filter(k => volTracks(v, k).length);
 const kindTag = k => `<span class="kindtag k-${k === "en" ? "official" : k}">${KIND()[k].tag}</span>`;
+// a Portuguese title we translated (Har Bracha has no Portuguese) sits beside the kind of the text; say the title is AI
+const aiTitleTag = t => t._aiTitles ? ` <span class="kindtag k-ai">AI title</span>` : "";
 const kindCounts = ts => { const c = { all: ts.length }; for (const t of ts) c[kindShown(t)] = (c[kindShown(t)] || 0) + 1; return c; };
 const kindChips = (on, counts, attr = "kind") => `<div class="chips kindchips" role="group" aria-label="Translation">${[["all", "All"]].concat(KINDS().map(k => [k.id, k.label]))
   .filter(([id]) => id === "all" || counts[id]).map(([id, l]) => `<button class="chip ${on === id ? "on" : ""}" data-${attr}="${id}" aria-pressed="${on === id}">${l} <small>${counts[id]}</small></button>`).join("")}</div>`;
@@ -2317,7 +2320,7 @@ function trackRow(t, o = {}) {
     <button class="trk-play" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${art(t)}</button>
     <button class="txt" data-act="${o.openChapter === false ? "play" : "chapter"}" data-id="${t.id}" style="text-align:left">
       ${o.top ? `<div class="eyebrow">Top result</div>` : ""}<div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<span lang="${xlOf(t)}">${xlText(XL.ch[t.id][xlOf(t)].t)}</span>` : esc(R(t.title))}${dlBadge(t)}</div>
-      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindShown(t))} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindShown(t))} ` : ""}${o.inBook ? "Chapter" : "ch."} ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
+      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindShown(t))}${aiTitleTag(t)} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindShown(t))}${aiTitleTag(t)} ` : ""}${o.inBook ? "Chapter" : "ch."} ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
       ${pct ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </button>
     <div class="end">${o.top && playable(t) ? `<button class="topplay" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${I.play}</button>` : ""}${o.end || `<button class="iconbtn" style="background:none" data-act="trackmenu" data-id="${t.id}" aria-label="More options">${I.more}</button>`}</div>
@@ -5313,12 +5316,17 @@ function keepPearl(t, sec, how) {
   if (how === "read") toast(`Sentence kept from section ${sec} of ${nSections(t)}`);
   return true;
 }
+/* condition 1 for a kept sentence: where it is from, who wrote it, AI when it is our translation, and the link back */
+const pearlAI = (t, p) => !!p && (p.k === "a" || (!p.k && kindOf(t) !== "official"));
+function pearlCite(t, sec, p) {
+  return `<div class="sp-cite"><i>Peninei Halakha</i>, ${esc(R(t.vol.short || t.vol.title))} ${t.n}:${sec} · <span>Rabbi Eliezer Melamed, Yeshivat Har Bracha</span>${pearlAI(t, p) ? ` <span class="aitag sm">AI translation</span>` : ""} · <a href="${phPage(t, sec, pearlAI(t, p) ? "he" : phLangOf(t))}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a></div>`;
+}
 function paintPearl(t, el) {
   const sec = +el.id.slice(4), n = nSections(t), p = pearlFor(t, sec), m = el.querySelector(":scope > .secpearl"); if (!m) return;
-  const kind = p && (p.k === "a" || (!p.k && kindOf(t) !== "official")) ? `<span class="aitag sm">AI translation</span>` : "";
+
   m.classList.toggle("kept", !!p);
   m.innerHTML = p
-    ? `<div class="sp-row">${PEARL_SVG(true)}<span><b>Sentence kept</b> from section ${sec} of ${n}${p.how === "heard" ? " · you listened to it" : ""}</span></div>${p.s ? `<blockquote class="sp-q">${esc(p.s)}</blockquote><div class="sp-cite">Peninei Halakha, ${esc(R(t.vol.short || t.vol.title))} ${t.n}:${sec} · Rabbi Eliezer Melamed, Yeshivat Har Bracha ${kind}</div>` : ""}`
+    ? `<div class="sp-row">${PEARL_SVG(true)}<span><b>Sentence kept</b> from section ${sec} of ${n}${p.how === "heard" ? " · you listened to it" : ""}</span></div>${p.s ? `<blockquote class="sp-q">${esc(p.s)}</blockquote>${pearlCite(t, sec, p)}` : ""}`
     : `<div class="sp-row">${PEARL_SVG(false)}<span>Section ${sec} of ${n} · Finish this section to keep a sentence from it</span></div>`;
 }
 let pearlIO = null;
@@ -5363,7 +5371,7 @@ function vRead() {
     const t = BYID[id], n = nSections(t), kept = new Set(Object.keys(state.pearls).filter(k => k.startsWith(id + ":")).map(k => +k.slice(id.length + 1)));
     return `<div class="panel readch"><button class="readhead" data-go="ch-${id}"><span class="t">${esc(R(t.title))}</span><span class="m">${esc(R(t.vol.short || t.vol.title))} ${t.n} · ${kept.size} of ${n} sections</span></button>
       <div class="readdots" aria-label="${kept.size} of ${n} sections kept">${Array.from({ length: n }, (_, i) => `<span class="${kept.has(i + 1) ? "on" : ""}"></span>`).join("")}</div>
-      ${xs.sort((a, b) => a.sec - b.sec).map(x => `<button class="readsec" data-act="gosec" data-id="${id}" data-sec="${x.sec}">${PEARL_SVG(true)}<span><span class="t">${x.sec}. ${esc(R(t.sectionTitles[x.sec - 1] || `Section ${x.sec}`))}</span>${x.s ? `<span class="q">“${esc(x.s)}”</span>` : ""}<span class="m">${x.how === "heard" ? "Heard" : "Read"} ${new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></span></button>`).join("")}</div>`;
+      ${xs.sort((a, b) => a.sec - b.sec).map(x => `<div class="readitem"><button class="readsec" data-act="gosec" data-id="${id}" data-sec="${x.sec}">${PEARL_SVG(true)}<span><span class="t">${x.sec}. ${esc(R(t.sectionTitles[x.sec - 1] || `Section ${x.sec}`))}</span>${x.s ? `<span class="q">“${esc(x.s)}”</span>` : ""}<span class="m">${x.how === "heard" ? "Heard" : "Read"} ${new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></span></button>${x.s ? pearlCite(t, x.sec, x) : ""}</div>`).join("")}</div>`;
   }).join("")}</section>`).join("");
   view.innerHTML = `<div class="view">
     <div><h1 class="hello">Read</h1><p class="note" style="margin:6px 0 0">When you finish a section, by reading or listening to the end, Pearls keeps one sentence from it here, in Rabbi Melamed's words. These sentences stay on this device.</p></div>
@@ -5394,7 +5402,14 @@ function transferField() {
     <div class="row" style="margin-top:8px"><button class="btn line" data-xexport>${I.share}Export file</button><button class="btn line" data-ximportbtn>${I.plus}Import file</button><input type="file" accept=".json,application/json" data-ximport hidden></div></div>`;
 }
 function exportDoc() {
-  return { app: "pearls", kind: "progress", v: 1, exported: new Date().toISOString(), doc: localDoc(), pearls: state.pearls };
+  /* each kept sentence goes out with its credit and link back (Har Bracha's condition 1); import reads only at/how/s/k */
+  const pearls = {};
+  for (const [k, p] of Object.entries(state.pearls)) {
+    const i = k.lastIndexOf(":"), t = BYID[k.slice(0, i)], sec = +k.slice(i + 1);
+    pearls[k] = t && p.s ? { ...p, from: `Peninei Halakha by Rabbi Eliezer Melamed, Yeshivat Har Bracha, ${R(t.vol.title)} ${t.n}:${sec}${pearlAI(t, p) ? " (AI translation)" : ""} · ${phPage(t, sec, pearlAI(t, p) ? "he" : phLangOf(t))}` } : p;
+  }
+  return { app: "pearls", kind: "progress", v: 1, exported: new Date().toISOString(), doc: localDoc(), pearls,
+    credit: "Kept sentences are from Peninei Halakha by Rabbi Eliezer Melamed, Yeshivat Har Bracha (ph.yhb.org.il), CC BY 4.0." };
 }
 async function exportFile() {
   const name = `pearls-${dayKey()}.json`, text = JSON.stringify(exportDoc());
@@ -6173,6 +6188,10 @@ function refreshPlaying() {
   });
 }
 let npEl = null;
+/* condition 1 for what is playing: who made the recording (or that an AI voice reads), and the link back. Now Playing and car mode. */
+function playCredit(t) {
+  return `<p class="phcredit">${P.lang === "tts" ? `AI voice reading ${heVol(t) ? "an AI translation of" : "Har Bracha's English of"} <i>Peninei Halakha</i> by Rabbi Eliezer Melamed` : `Recording: Yeshivat Har Bracha · <i>Peninei Halakha</i> by Rabbi Eliezer Melamed`} · <a href="${phPage(t, P.part + 1, P.lang === "en" || (P.lang === "tts" && !heVol(t)) ? "en" : "he")}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a></p>`;
+}
 function openNP() {
   const t = cur(); if (!t) return; closeNP();
   npEl = document.createElement("div"); npEl.className = "sheet"; npEl.setAttribute("role", "dialog"); npEl.setAttribute("aria-label", "Now playing");
@@ -6193,7 +6212,7 @@ function syncNP(full) {
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="min-width:0"><div class="tt">${titleHTML(t)}</div>
           <div class="vv">${esc(R(t.vol.title))} · chapter ${t.n} · <span lang="he" dir="rtl">${esc(t.vol.heb)}</span></div>
           <div class="vv" style="color:var(--gold-2)">Section ${P.part + 1} of ${nSections(t)}${secTitle(t, P.part) ? ` · ${esc(secTitle(t, P.part))}` : ""}</div>
-          <p class="phcredit">${P.lang === "tts" ? `AI voice reading ${heVol(t) ? "an AI translation of" : "Har Bracha's English of"} <i>Peninei Halakha</i> by Rabbi Eliezer Melamed` : `Recording: Yeshivat Har Bracha · <i>Peninei Halakha</i> by Rabbi Eliezer Melamed`} · <a href="${phPage(t, P.part + 1, P.lang === "en" || (P.lang === "tts" && !heVol(t)) ? "en" : "he")}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a></p></div>
+          ${playCredit(t)}</div>
           <button class="iconbtn ${liked ? "on" : ""}" id="npLike" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button></div>
         <button class="btn line readalong" data-act="readalong" data-id="${t.id}">${I.read}<span>Read along<small>${heVol(t) && !t.translated ? "The Hebrew text" : "The text"} of section ${P.part + 1}, where you are</small></span></button>
         <div><input type="range" class="seek" id="seek" min="0" step="1" aria-label="Seek"><div class="times"><span id="tCur">0:00</span><span id="tLeft">–</span></div></div>
