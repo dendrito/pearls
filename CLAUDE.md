@@ -97,6 +97,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     (berakha -> "beh-rah-hah"). It must end "say: 17/17".
   - `python3 tts/test_speech.py`: Hebrew terms in any spelling reach the AI voice in a sayable form, English words
     untouched. It must end "speech: 6/6".
+  - `python3 test_ui_english.py`: no English interface text in es, pt, fr or he. Opens every page, dialog and settings tab in each language and fails on any English the interface could have translated (Har Bracha's text, AI translations, citation names and licence legal texts are skipped). Add a row to `ui-words.js` when it fails. It must end "ui english: N/N" (about 4 minutes).
   - `python3 test_xl.py`: other reading languages. Choosing Español, a Spanish chapter with its AI label and credit,
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
     for 18-01, put back afterwards), and back to English. It must end "other languages: 30/30".

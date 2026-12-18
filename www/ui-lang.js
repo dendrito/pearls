@@ -267,5 +267,8 @@ function set(l) {
 }
 /* the English an element showed before translation (tests read it, whatever the interface language) */
 function en(el) { let s = ""; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const o = orig.get(n); s += o != null && n.nodeValue === n._ui ? o : n.nodeValue; } return s; }
-window.PEARLS_UI = { set, en, t: s => tr(s) ?? s, get lang() { return lang; }, LANGS, D, P };
+/* dev(name, i) is the device as "this Mac" in language i (0 es, 1 pt, 2 fr, 3 he); DEVNAMES is the regex alternation of the names */
+const dev = (name, i) => (DEV[name] || DEV.device)[i];
+const DEVNAMES = Object.keys(DEV).sort((a, b) => b.length - a.length).join("|");
+window.PEARLS_UI = { set, en, t: s => tr(s) ?? s, get lang() { return lang; }, LANGS, D, P, dev, DEVNAMES };
 })();

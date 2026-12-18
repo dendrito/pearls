@@ -396,7 +396,7 @@ window.PEARLS_UI_PATS = [
   [/^(\d+) of (\d+) chapters done$/, "$1 de $2 capítulos terminados", "$1 de $2 capítulos concluídos", "$1 sur $2 chapitres terminés", "$1 מתוך $2 פרקים הושלמו"],
   [/^(\d+) chapters done$/, "$1 capítulos terminados", "$1 capítulos concluídos", "$1 chapitres terminés", "$1 פרקים הושלמו"],
   [/^(\d+) of (\d+) chapters$/, "$1 de $2 capítulos", "$1 de $2 capítulos", "$1 sur $2 chapitres", "$1 מתוך $2 פרקים"],
-  [/^(\d+) books · (\d+) chapters$/, "$1 libros · $2 capítulos", "$1 livros · $2 capítulos", "$1 livres · $2 chapitres", "$1 ספרים · $2 פרקים"],
+  [/^(\d+) books? · (\d+) chapters?$/, m => `${m[1]} ${+m[1] === 1 ? "libro" : "libros"} · ${m[2]} ${+m[2] === 1 ? "capítulo" : "capítulos"}`, m => `${m[1]} ${+m[1] === 1 ? "livro" : "livros"} · ${m[2]} ${+m[2] === 1 ? "capítulo" : "capítulos"}`, m => `${m[1]} ${+m[1] === 1 ? "livre" : "livres"} · ${m[2]} ${+m[2] === 1 ? "chapitre" : "chapitres"}`, m => `${+m[1] === 1 ? "ספר אחד" : m[1] + " ספרים"} · ${+m[2] === 1 ? "פרק אחד" : m[2] + " פרקים"}`],
   [/^(\d+) volumes · (\d+) chapters · (\d+)\+ hours of original Hebrew audio$/, "$1 libros · $2 capítulos · más de $3 horas de audio original en hebreo", "$1 livros · $2 capítulos · mais de $3 horas de áudio original em hebraico", "$1 livres · $2 chapitres · plus de $3 heures d’audio original en hébreu", "$1 ספרים · $2 פרקים · יותר מ־$3 שעות שמע מקורי בעברית"],
   [/^over ([\d.]+) h of audio$/, m => "más de " + m[1].replace(".", ",") + " h de audio", m => "mais de " + m[1].replace(".", ",") + " h de áudio", m => "plus de " + m[1].replace(".", ",") + " h d’audio", "יותר מ־$1 שעות שמע"],
   [/^([\d.]+) h of audio$/, m => m[1].replace(".", ",") + " h de audio", m => m[1].replace(".", ",") + " h de áudio", m => m[1].replace(".", ",") + " h d’audio", "$1 שעות שמע"],
@@ -888,7 +888,7 @@ window.PEARLS_UI_WORDS.push(
   [/^(.+) · ch\. (\d+) · section (\d+) of (\d+)$/, "$1 · cap. $2 · sección $3 de $4", "$1 · cap. $2 · seção $3 de $4", "$1 · ch. $2 · section $3 sur $4", "$1 · פרק $2 · מדור $3 מתוך $4"],
   [/^(.+) · chapter (\d+)$/, "$1 · capítulo $2", "$1 · capítulo $2", "$1 · chapitre $2", "$1 · פרק $2"],
   [/^Read along · section (\d+)$/, "Leer mientras escuchas · sección $1", "Ler junto · seção $1", "Lire en écoutant · section $1", "לקרוא תוך כדי · מדור $1"],
-  [/^Follow along: (.+)$/, m => "Seguir la lectura: " + PEARLS_UI.t(m[1]), m => "Acompanhar a leitura: " + PEARLS_UI.t(m[1]), m => "Suivre la lecture : " + PEARLS_UI.t(m[1]), m => "מעקב אחרי הקריאה: " + PEARLS_UI.t(m[1])],
+  [/^Follow along: (.+?)(\. Tap to change)?$/, m => "Seguir la lectura: " + PEARLS_UI.t(m[1]) + (m[2] ? ". Toca para cambiar" : ""), m => "Acompanhar a leitura: " + PEARLS_UI.t(m[1]) + (m[2] ? ". Toque para mudar" : ""), m => "Suivre la lecture : " + PEARLS_UI.t(m[1]) + (m[2] ? ". Touchez pour changer" : ""), m => "מעקב אחרי הקריאה: " + PEARLS_UI.t(m[1]) + (m[2] ? ". הקישו לשינוי" : "")],
   [/^Before the chapters · (\d+) min$/, "Antes de los capítulos · $1 min", "Antes dos capítulos · $1 min", "Avant les chapitres · $1 min", "לפני הפרקים · $1 דק׳"],
   [/^Playing now: section (\d+)\. Go to where it is reading$/, "Sonando ahora: sección $1. Ir a donde está leyendo", "Tocando agora: seção $1. Ir para onde está lendo", "En cours de lecture : section $1. Aller à l’endroit lu", "מתנגן עכשיו: מדור $1. לעבור למקום שנקרא"],
   [/^(Spanish|Portuguese|French) source ↗$/,
@@ -1458,7 +1458,7 @@ window.PEARLS_UI_WORDS.push(
       "O siman é do autor. A parte ($1) é a nossa leitura deste capítulo, porque a citação não a nomeia.",
       "Le siman est de l’auteur. La partie ($1) est notre lecture de ce chapitre, car la citation ne la nomme pas.",
       m => `הסימן הוא של המחבר. החלק (${H(m[1])}) הוא הקריאה שלנו בפרק הזה, כי הציטוט אינו מציין אותו.`],
-    [/^(.+)\. (This is an AI translation, so your eyes help most\. )?Someone reads every report before anything in the text changes\.$/,
+    [/^(.+?)\. (This is an AI translation, so your eyes help most\. )?Someone reads every report before anything in the text changes\.$/,
       m => `${m[1]}. ${m[2] ? "Es una traducción con IA, así que tus ojos ayudan mucho. " : ""}Alguien lee cada aviso antes de cambiar nada en el texto.`,
       m => `${m[1]}. ${m[2] ? "Esta é uma tradução por IA, então seus olhos ajudam muito. " : ""}Alguém lê cada aviso antes de qualquer mudança no texto.`,
       m => `${m[1]}. ${m[2] ? "C’est une traduction par IA, votre regard compte donc beaucoup. " : ""}Quelqu’un lit chaque signalement avant que quoi que ce soit change dans le texte.`,
@@ -1497,6 +1497,103 @@ function pearlsHebNum(n) {
   for (const [v, l] of V) while (n >= v) { if (n === 15 || n === 16) { s += "ט" + (n === 15 ? "ו" : "ז"); n = 0; break; } s += l; n -= v; }
   return s.length > 1 ? s.slice(0, -1) + "\u05f4" + s.slice(-1) : s + "\u05f3";
 }
+/* Leftovers found by test_ui_english.py: the playbar's voice offer, the daily plan, the language note, #missing and the
+   "how to light" title. Devices come from PEARLS_UI.dev ("this Mac"), so every sentence names the device in its own language. */
+{
+  const U = () => window.PEARLS_UI;
+  const T = s => { const r = U().t(s); return r === s ? null : r; };
+  const K = s => T(s) || s;
+  const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const dv = (name, i) => U().dev(name, i);
+  const heB = d => "ב" + d.replace(/^ה/, ""), heL = d => "ל" + d.replace(/^ה/, "");
+  const NAMES = { English: ["inglés", "inglês", "anglais", "אנגלית"], Spanish: ["español", "espanhol", "espagnol", "ספרדית"],
+    Portuguese: ["portugués", "português", "portugais", "פורטוגזית"], French: ["francés", "francês", "français", "צרפתית"] };
+  const nm = (l, i) => NAMES[l][i];
+  const art = (l, i) => i === 2 ? (l === "English" || l === "Spanish" ? "l’" : "le ") + nm(l, 2) : i === 3 ? "את ה" + nm(l, 3) : (i === 0 ? "el " : "o ") + nm(l, i);
+  const LNG = "Spanish|Portuguese|French", ALL = "English|Spanish|Portuguese|French";
+  const D3 = (re, f) => window.PEARLS_UI_PATS.push([re, m => f(m, 0), m => f(m, 1), m => f(m, 2), m => f(m, 3)]);
+  const ROWS = [
+    ["Daily plan", "Plan diario", "Plano diário", "Plan quotidien", "תוכנית יומית"],
+    ["Pearls FM · paused", "Pearls FM · en pausa", "Pearls FM · em pausa", "Pearls FM · en pause", "Pearls FM · מושהה"],
+    ["How to light", "Cómo encender", "Como acender", "Comment allumer", "איך מדליקים"],
+    ["Device voice", "Voz del dispositivo", "Voz do dispositivo", "Voix de l’appareil", "קול המכשיר"],
+    ["Hide this note for a month", "Ocultar este aviso durante un mes", "Ocultar este aviso por um mês", "Masquer cette note pendant un mois", "להסתיר את ההערה הזאת לחודש"],
+    ["Don't show this again", "No volver a mostrar esto", "Não mostrar isto de novo", "Ne plus afficher ceci", "לא להציג זאת שוב"],
+    ["Later", "Más tarde", "Mais tarde", "Plus tard", "אחר כך"],
+    ["Use it", "Usarla", "Usar", "L’utiliser", "להשתמש בו"],
+    ["A lighter voice would read more smoothly.", "Una voz más ligera leería con más fluidez.", "Uma voz mais leve leria com mais fluidez.", "Une voix plus légère lirait plus fluidement.", "קול קל יותר יקרא בצורה שוטפת יותר."],
+    ["A more natural voice is available.", "Hay una voz más natural disponible.", "Há uma voz mais natural disponível.", "Une voix plus naturelle est disponible.", "קיים קול טבעי יותר."],
+    ["AI voice reading Har Bracha's English of", "Voz de IA que lee el inglés de Har Bracha de", "Voz de IA lendo o inglês de Har Bracha de", "Voix IA qui lit l’anglais de Har Bracha de", "קול AI שקורא את האנגלית של הר ברכה מתוך"],
+    ["AI voice reading an AI translation of", "Voz de IA que lee una traducción con IA de", "Voz de IA lendo uma tradução por IA de", "Voix IA qui lit une traduction par IA de", "קול AI שקורא תרגום AI של"],
+  ];
+  for (const r of ROWS) window.PEARLS_UI_WORDS.push(r);
+  window.PEARLS_UI_PATS.push(
+    [/^an AI translation of$/, "una traducción con IA de", "uma tradução por IA de", "une traduction par IA de", "תרגום AI של"],
+    [/^AI voice reading an AI translation of$/, "Voz de IA que lee una traducción con IA de", "Voz de IA lendo uma tradução por IA de", "Voix IA qui lit une traduction par IA de", "קול AI שקורא תרגום AI של"],
+    [/^(\d) chapters? a day$/, m => `${m[1]} ${+m[1] === 1 ? "capítulo" : "capítulos"} al día`, m => `${m[1]} ${+m[1] === 1 ? "capítulo" : "capítulos"} por dia`, m => `${m[1]} chapitre${+m[1] === 1 ? "" : "s"} par jour`, m => +m[1] === 1 ? "פרק אחד ביום" : `${m[1]} פרקים ביום`],
+    [/^(.+) \(AI translation\)$/, m => `${K(m[1])} (traducción con IA)`, m => `${K(m[1])} (tradução por IA)`, m => `${K(m[1])} (traduction par IA)`, m => `${K(m[1])} (תרגום AI)`],
+    [/^Try it · (\d+) MB$/, "Probar · $1 MB", "Experimentar · $1 MB", "Essayer · $1 Mo", "לנסות · $1 MB"],
+    [/^· free, about (\d+) MB, once$/, "· gratis, unos $1 MB, una sola vez", "· grátis, cerca de $1 MB, uma só vez", "· gratuit, environ $1 Mo, une seule fois", "· חינם, כ־$1 MB, פעם אחת"],
+    [/^· try it again$/, "· inténtalo de nuevo", "· tente de novo", "· réessayez", "· נסו שוב"],
+    [/^reads the English \(voice: (.+)\)\.$/, m => `lee el inglés (voz: ${K(m[1])}).`, m => `lê o inglês (voz: ${K(m[1])}).`, m => `lit l’anglais (voix : ${K(m[1])}).`, m => `(קול: ${K(m[1])}).`],
+  );
+  D3(new RegExp("^There's no recording in (" + LNG + ")\\. Until a \\1 voice is on this (" + "[A-Za-z ]+" + "), the$"), (m, i) => {
+    const d = dv(m[2], i), l = m[1];
+    return [`No hay grabación en ${nm(l, 0)}. Hasta que haya una voz en ${nm(l, 0)} en ${d}, la`, `Não há gravação em ${nm(l, 1)}. Até haver uma voz em ${nm(l, 1)} em ${d}, a`,
+      `Il n’y a pas d’enregistrement en ${nm(l, 2)}. Tant qu’il n’y a pas de voix en ${nm(l, 2)} sur ${d}, la`, `אין הקלטה ב${nm(l, 3)}. עד שיהיה קול ב${nm(l, 3)} ${heB(d)}, האנגלית תיקרא בידי`][i]; });
+  D3(new RegExp("^There's no recording in (" + LNG + "), so the$"), (m, i) => {
+    const l = m[1];
+    return [`No hay grabación en ${nm(l, 0)}, así que la`, `Não há gravação em ${nm(l, 1)}, então a`, `Il n’y a pas d’enregistrement en ${nm(l, 2)}, donc la`, `אין הקלטה ב${nm(l, 3)}, ולכן ה${nm(l, 3)} תיקרא בידי`][i]; });
+  D3(/^There's no English recording of this chapter, so the$/, (m, i) =>
+    ["Este capítulo no tiene grabación en inglés, así que la", "Este capítulo não tem gravação em inglês, então a", "Ce chapitre n’a pas d’enregistrement en anglais, donc la", "אין לפרק הזה הקלטה באנגלית, ולכן האנגלית תיקרא בידי"][i]);
+  D3(new RegExp("^on your ([A-Za-z ]+) reads the (" + ALL + ") \\(voice: (.+)\\)\\.$"), (m, i) => {
+    const d = dv(m[1], i), v = K(m[3]), l = m[2];
+    return [`de ${d} lee ${art(l, 0)} (voz: ${v}).`, `de ${d} lê ${art(l, 1)} (voz: ${v}).`, `de ${d} lit ${art(l, 2)} (voix : ${v}).`, `${heB(d)} (קול: ${v}).`][i]; });
+  D3(/^AI voice: (.+?)\. (?:A (smoother|more natural) voice suits this ([A-Za-z ]+)\. )?Tap to change$/, (m, i) => {
+    const lab = K(m[1]), d = m[3] ? dv(m[3], i) : "", nat = m[2] === "more natural";
+    const mid = !m[2] ? "" : [` Una voz más ${nat ? "natural" : "suave"} le conviene a ${d}.`, ` Uma voz mais ${nat ? "natural" : "suave"} combina com ${d}.`, ` Une voix plus ${nat ? "naturelle" : "fluide"} conviendrait à ${d}.`, ` קול ${nat ? "טבעי" : "חלק"} יותר מתאים ${heL(d)}.`][i];
+    return [`Voz de IA: ${lab}.${mid} Toca para cambiar`, `Voz de IA: ${lab}.${mid} Toque para mudar`, `Voix IA : ${lab}.${mid} Touchez pour changer`, `קול AI: ${lab}.${mid} הקישו לשינוי`][i]; });
+  D3(/^Install a (smoother|more natural) voice for this ([A-Za-z ]+)$/, (m, i) => {
+    const d = dv(m[2], i), n = m[1] === "more natural";
+    return [`Instalar una voz más ${n ? "natural" : "suave"} para ${d}`, `Instalar uma voz mais ${n ? "natural" : "suave"} para ${d}`, `Installer une voix plus ${n ? "naturelle" : "fluide"} pour ${d}`, `להתקין קול ${n ? "טבעי" : "חלק"} יותר עבור ${d}`][i]; });
+  D3(/^The (natural|light) voice is on this ([A-Za-z ]+) but didn't start, so its own voice is reading$/, (m, i) => {
+    const d = dv(m[2], i), n = m[1] === "natural";
+    return [`La voz ${n ? "natural" : "ligera"} está en ${d}, pero no arrancó; lee la propia voz del dispositivo`, `A voz ${n ? "natural" : "leve"} está em ${d}, mas não iniciou; quem lê é a voz do próprio dispositivo`,
+      `La voix ${n ? "naturelle" : "légère"} est sur ${d}, mais elle n’a pas démarré ; c’est la voix de l’appareil qui lit`, `הקול ה${n ? "טבעי" : "קל"} נמצא ${heB(d)}, אך לא התחיל; קורא קול המכשיר עצמו`][i]; });
+  D3(/^Your ([A-Za-z ]+)'s own voice is the one available here\.$/, (m, i) => {
+    const d = dv(m[1], i);
+    return [`La voz propia de ${d} es la única disponible aquí.`, `A voz própria de ${d} é a única disponível aqui.`, `La voix propre de ${d} est la seule disponible ici.`, `הקול של ${d} עצמו הוא היחיד הזמין כאן.`][i]; });
+  D3(/^Natural ran at ([\d.]+)× real time on this ([A-Za-z ]+), fast enough to read without pauses\.$/, (m, i) => {
+    const d = dv(m[2], i), n = m[1];
+    return [`La voz Natural funcionó a ${n}× el tiempo real en ${d}, lo bastante rápido para leer sin pausas.`, `A voz Natural rodou a ${n}× o tempo real em ${d}, rápido o bastante para ler sem pausas.`,
+      `La voix Naturelle a tourné à ${n}× le temps réel sur ${d}, assez vite pour lire sans pauses.`, `הקול הטבעי רץ במהירות של ${n}× זמן אמת על ${d}, מהר מספיק כדי לקרוא בלי הפסקות.`][i]; });
+  D3(/^Natural ran too slowly on this ([A-Za-z ]+) \(([\d.]+)× real time\), so Light will read without pauses\.$/, (m, i) => {
+    const d = dv(m[1], i), n = m[2];
+    return [`La voz Natural fue demasiado lenta en ${d} (${n}× el tiempo real), así que la Ligera leerá sin pausas.`, `A voz Natural foi lenta demais em ${d} (${n}× o tempo real), então a Leve vai ler sem pausas.`,
+      `La voix Naturelle a été trop lente sur ${d} (${n}× le temps réel) ; la Légère lira donc sans pauses.`, `הקול הטבעי היה איטי מדי על ${d} (${n}× זמן אמת), ולכן הקול הקל יקרא בלי הפסקות.`][i]; });
+  D3(/^An? ([A-Za-z ]+) usually runs Natural comfortably, and it is the most natural-sounding voice\.$/, (m, i) => {
+    const d = dv(m[1], i);
+    return [`${cap(d)} suele ejecutar la voz Natural sin problemas, y es la que suena más natural.`, `${cap(d)} costuma rodar a voz Natural sem problemas, e é a que soa mais natural.`,
+      `${cap(d)} exécute en général la voix Naturelle sans problème, et c’est celle qui sonne le plus naturel.`, `${d} מריץ בדרך כלל את הקול הטבעי בנוחות, והוא הקול שנשמע הכי טבעי.`][i]; });
+  D3(/^On an? ([A-Za-z ]+), Natural can pause between sentences; Light keeps up\. You can still try Natural: Pearls measures its speed the first time it reads\.$/, (m, i) => {
+    const d = dv(m[1], i);
+    return [`En ${d}, la voz Natural puede hacer pausas entre frases; la Ligera sigue el ritmo. Aun así puedes probar la Natural: Pearls mide su velocidad la primera vez que lee.`,
+      `Em ${d}, a voz Natural pode fazer pausas entre as frases; a Leve acompanha. Ainda assim, você pode testar a Natural: o Pearls mede a velocidade dela na primeira leitura.`,
+      `Sur ${d}, la voix Naturelle peut marquer des pauses entre les phrases ; la Légère suit le rythme. Vous pouvez quand même essayer la Naturelle : Pearls mesure sa vitesse à la première lecture.`,
+      `על ${d} הקול הטבעי עלול לעשות הפסקות בין משפטים; הקול הקל מדביק את הקצב. עדיין אפשר לנסות את הקול הטבעי: Pearls מודדת את מהירותו בקריאה הראשונה.`][i]; });
+  D3(/^Most sources Peninei Halakha cites open from the text: tap one to read it from Sefaria\. These ([\d,.]+) books aren't on Sefaria, so their ([\d,.]+) citations are named but not linked\. Some are recent works still under copyright; others Sefaria doesn't carry yet\.$/, (m, i) =>
+    [`La mayoría de las fuentes que cita Peninei Halakha se abren desde el texto: toca una para leerla en Sefaria. Estos ${m[1]} libros no están en Sefaria, así que sus ${m[2]} citas se nombran pero no se enlazan. Algunos son obras recientes aún protegidas por derechos de autor; otros todavía no están en Sefaria.`,
+      `A maioria das fontes que Peninei Halakha cita abre a partir do texto: toque em uma para lê-la no Sefaria. Estes ${m[1]} livros não estão no Sefaria, então suas ${m[2]} citações são nomeadas, mas não têm link. Alguns são obras recentes ainda protegidas por direitos autorais; outros o Sefaria ainda não tem.`,
+      `La plupart des sources que cite Peninei Halakha s’ouvrent depuis le texte : touchez-en une pour la lire sur Sefaria. Ces ${m[1]} livres ne sont pas sur Sefaria ; leurs ${m[2]} citations sont donc nommées sans lien. Certains sont des ouvrages récents encore protégés par le droit d’auteur ; d’autres, Sefaria ne les a pas encore.`,
+      `רוב המקורות ש״פניני הלכה״ מצטט נפתחים מתוך הטקסט: הקישו על אחד כדי לקרוא אותו בספריא. ${m[1]} הספרים האלה אינם בספריא, ולכן ${m[2]} הציטוטים שלהם מופיעים בשמם בלבד, בלי קישור. חלקם יצירות חדשות שעדיין מוגנות בזכויות יוצרים; אחרים עדיין אינם בספריא.`][i]);
+  D3(/^Checked against Sefaria's full list of titles(?:; list made ([\d-]+))?\. A citation is also left unlinked when it doesn't say enough to find the passage \(a Zohar page, a volume not named\); those books are on Sefaria and aren't listed here\.$/, (m, i) => {
+    const dt = m[1] || "";
+    return [`Comparado con la lista completa de títulos de Sefaria${dt ? `; lista hecha el ${dt}` : ""}. Una cita también queda sin enlace cuando no dice lo suficiente para encontrar el pasaje (una página del Zohar, un volumen sin nombrar); esos libros sí están en Sefaria y no figuran aquí.`,
+      `Conferido com a lista completa de títulos do Sefaria${dt ? `; lista feita em ${dt}` : ""}. Uma citação também fica sem link quando não diz o bastante para achar a passagem (uma página do Zohar, um volume sem nome); esses livros estão no Sefaria e não aparecem aqui.`,
+      `Vérifié avec la liste complète des titres de Sefaria${dt ? ` ; liste établie le ${dt}` : ""}. Une citation reste aussi sans lien quand elle n’en dit pas assez pour trouver le passage (une page du Zohar, un volume non nommé) ; ces livres sont sur Sefaria et ne figurent pas ici.`,
+      `נבדק מול רשימת הכותרים המלאה של ספריא${dt ? `; הרשימה נערכה ב־${dt}` : ""}. ציטוט נשאר גם הוא בלי קישור כשאין בו די פרטים כדי למצוא את הקטע (עמוד בזוהר, כרך שלא צוין); הספרים האלה נמצאים בספריא ואינם מופיעים כאן.`][i]; });
+}
+
 /* Citation notes about the Rosh and the Rashba (pearls-cite-links.js, rishonim()) */
 window.PEARLS_UI_WORDS.push(
   ["This cites a commentary on the Rosh, not the Rosh himself, so it is not linked.", "Esto cita un comentario sobre el Rosh, no al Rosh mismo, por eso no tiene enlace.", "Isto cita um comentário sobre o Rosh, não o próprio Rosh, por isso não tem link.", "Ceci cite un commentaire sur le Roch, pas le Roch lui-même, il n’a donc pas de lien.", "כאן מובא פירוש על הרא״ש ולא הרא״ש עצמו, ולכן אין לו קישור."],

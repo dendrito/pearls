@@ -3184,7 +3184,7 @@ function licenceList(compact) {
   const link = it => it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name);
   return L.groups.map(g => `<h3>${esc(g.title)}</h3><ul class="credlist">${g.items.map(it => compact
     ? `<li><b>${link(it)}</b>, ${esc(it.by)}: ${esc(it.lic)}</li>`
-    : `<li><b>${link(it)}</b>, ${esc(it.by)}. <i>${esc(it.lic)}</i>. ${esc(it.what)}${it.text && L.texts[it.text] ? `<details><summary>Licence text</summary><pre class="lictext">${esc(L.texts[it.text])}</pre></details>` : ""}</li>`).join("")}</ul>`).join("");
+    : `<li><b>${link(it)}</b>, ${esc(it.by)}. <i>${esc(it.lic)}</i>. ${it.legal ? `<span data-noui lang="en">${esc(it.what)}</span>` : esc(it.what)}${it.text && L.texts[it.text] ? `<details><summary>Licence text</summary><pre class="lictext">${esc(L.texts[it.text])}</pre></details>` : ""}</li>`).join("")}</ul>`).join("");
 }
 function vLicences() {
   setTop("Open-source licences"); setTab("");

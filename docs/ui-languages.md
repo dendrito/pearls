@@ -31,3 +31,14 @@ Add a row to `ui-words.js` (or a pattern), in all four languages, following Har 
 (`work/TRANSLATE-*.md`): Rav Eliezer Melamed (fr Rav Eliézer Melamed), Peninei Halakha as the name, "AI translation" =
 traducción con IA / tradução por IA / traduction par IA / תרגום AI, Hebrew "section" = מדור. Then check the page in
 each language.
+
+## The English-leak test
+
+`python3 test_ui_english.py` opens every page (books, library, search, calendar, a chapter of each kind, playlists…), then
+every dialog and settings tab reachable from them, with the interface in es, pt, fr and he, and fails if English shows. A
+string counts as English when `PEARLS_UI` could translate it and did not, or (es, pt, fr, he) when it holds a word only
+English has (`ENGLISH` in the test, minus the words that language's own table uses). Skipped: Har Bracha's text, AI
+translations, footnotes, citation names, quotations of Har Bracha, an official-English chapter's own page, `data-noui`,
+hidden elements, and licence legal texts. A licence entry with `legal: true` in `licences.js` is wrapped in `data-noui`
+for that reason. `FULL=1` prints each leak whole. When it fails, add the row or pattern to `ui-words.js`; do not add the
+word to the skip lists. Sentences naming the device go through `PEARLS_UI.dev(name, i)` ("this Mac" in language i).
