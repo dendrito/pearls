@@ -63,7 +63,7 @@ function html(lang) {
   if (dismissed() || !eligible()) return "";
   const m = mode(); if (!m) return "";
   const s = strings(lang), rtl = lang === "he", at = rtl ? ' dir="rtl" lang="he"' : (S[lang] ? ` lang="${lang}"` : "");
-  const no = `<button class="ins-x" data-act="installno" aria-label="${s.close}">${ICON.x}</button>`;
+  const no = `<button class="ins-x" data-act="installno" aria-label="${s.no}">${ICON.x}</button>`;
   if (m === "ff" && how) return `<section class="panel installcard open"${at}><div class="ins-b"><b>${s.h}</b>
     <ol class="ins-steps">${s.ff.map((x, i) => `<li><span class="ins-n">${i + 1}</span><span class="ins-t">${x}</span></li>`).join("")}</ol>
     <button class="ins-link" data-act="installno">${s.no}</button></div>${no}</section>`;
