@@ -1003,7 +1003,7 @@ window.PEARLS_UI_PATS.push(
     m => m[1] + " está dividido según las partes del " + (m[2] === "Tur" ? "Tur" : "Shulján Aruj") + ", y ni esta cita ni este capítulo dicen cuál.",
     m => m[1] + " é dividido pelas partes do " + (m[2] === "Tur" ? "Tur" : "Shulchan Aruch") + ", e nem esta citação nem este capítulo dizem qual.",
     m => m[1] + " est divisé selon les parties du " + (m[2] === "Tur" ? "Tour" : "Choul‘han Aroukh") + ", et ni cette citation ni ce chapitre ne disent laquelle.",
-    m => "\u2068" + m[1] + "\u2069 מחולק לפי חלקי " + (m[2] === "Tur" ? "הטור" : "השולחן ערוך") + ", ולא המובאה ולא הפרק אומרים איזה."],
+    m => (pearlsHeName(m[1]) || "\u2068" + m[1] + "\u2069") + " מחולק לפי חלקי " + (m[2] === "Tur" ? "הטור" : "השולחן ערוך") + ", ולא המובאה ולא הפרק אומרים איזה."],
   [/^(.+) is not on Sefaria \(checked against its full title list, (.+?)\), so this is named rather than linked\.$/,
     "$1 no está en Sefaria (comprobado en su lista completa de títulos, $2), así que se nombra pero no tiene enlace.",
     "$1 não está no Sefaria (conferido na lista completa de títulos, $2), por isso é citado pelo nome, sem link.",
@@ -1593,3 +1593,79 @@ function pearlsHebNum(n) {
       `Vérifié avec la liste complète des titres de Sefaria${dt ? ` ; liste établie le ${dt}` : ""}. Une citation reste aussi sans lien quand elle n’en dit pas assez pour trouver le passage (une page du Zohar, un volume non nommé) ; ces livres sont sur Sefaria et ne figurent pas ici.`,
       `נבדק מול רשימת הכותרים המלאה של ספריא${dt ? `; הרשימה נערכה ב־${dt}` : ""}. ציטוט נשאר גם הוא בלי קישור כשאין בו די פרטים כדי למצוא את הקטע (עמוד בזוהר, כרך שלא צוין); הספרים האלה נמצאים בספריא ואינם מופיעים כאן.`][i]; });
 }
+
+/* Citation notes about the Rosh and the Rashba (pearls-cite-links.js, rishonim()) */
+window.PEARLS_UI_WORDS.push(
+  ["This cites a commentary on the Rosh, not the Rosh himself, so it is not linked.", "Esto cita un comentario sobre el Rosh, no al Rosh mismo, por eso no tiene enlace.", "Isto cita um comentário sobre o Rosh, não o próprio Rosh, por isso não tem link.", "Ceci cite un commentaire sur le Roch, pas le Roch lui-même, il n’a donc pas de lien.", "כאן מובא פירוש על הרא״ש ולא הרא״ש עצמו, ולכן אין לו קישור."],
+  ["Of part I of the Rashba’s responsa, Sefaria has only a few, not this one, so it is not linked.", "De la parte I de las respuestas del Rashbá, Sefaria solo tiene unas pocas, y no esta, por eso no tiene enlace.", "Da parte I das respostas do Rashbá, o Sefaria só tem algumas, e não esta, por isso não tem link.", "De la partie I des responsa du Rachba, Sefaria n’a que quelques-unes, et pas celle-ci, il n’a donc pas de lien.", "מחלק א של שו״ת הרשב״א יש בספריא רק תשובות מעטות, ולא את זו, ולכן אין לה קישור."],
+  ["Sefaria has Tosafot HaRosh only on Berakhot, Kiddushin, Niddah and Horayot, so this is not linked.", "Sefaria tiene el Tosafot HaRosh solo sobre Berajot, Kidushín, Nidá y Horayot, por eso esto no tiene enlace.", "O Sefaria tem o Tosafot HaRosh só sobre Berachot, Kidushin, Nidá e Horayot, por isso isto não tem link.", "Sefaria n’a les Tossefot HaRoch que sur Berakhot, Kiddouchin, Nidda et Horayot, ceci n’a donc pas de lien.", "בספריא יש תוספות הרא״ש רק על ברכות, קידושין, נדה והוריות, ולכן אין לזה קישור."]
+);
+window.PEARLS_UI_PATS.push(
+  [/^Sefaria does not have the Rosh on (.+), so this is not linked\.$/, "Sefaria no tiene el Rosh sobre $1, por eso esto no tiene enlace.", "O Sefaria não tem o Rosh sobre $1, por isso isto não tem link.", "Sefaria n’a pas le Roch sur $1, ceci n’a donc pas de lien.", "בספריא אין את הרא״ש על מסכת $1, ולכן אין לזה קישור."],
+  [/^Sefaria’s Rosh on (.+) has no siman at (\d+):(\d+)\. The number may follow another edition, so it is not linked\.$/, "El Rosh sobre $1 de Sefaria no tiene siman en $2:$3. El número puede seguir otra edición, por eso no tiene enlace.", "O Rosh sobre $1 do Sefaria não tem siman em $2:$3. O número pode seguir outra edição, por isso não tem link.", "Le Roch sur $1 de Sefaria n’a pas de siman en $2:$3. Le numéro suit peut-être une autre édition, il n’a donc pas de lien.", "ברא״ש על מסכת $1 שבספריא אין פרק $2 סימן $3. ייתכן שהמספר לפי מהדורה אחרת, ולכן אין לו קישור."],
+  [/^Sefaria’s responsa of the Rosh have no siman at (\d+):(\d+)\. The number may follow another edition, so it is not linked\.$/, "Las respuestas del Rosh en Sefaria no tienen siman en $1:$2. El número puede seguir otra edición, por eso no tiene enlace.", "As respostas do Rosh no Sefaria não têm siman em $1:$2. O número pode seguir outra edição, por isso não tem link.", "Les responsa du Roch sur Sefaria n’ont pas de siman en $1:$2. Le numéro suit peut-être une autre édition, il n’a donc pas de lien.", "בשו״ת הרא״ש שבספריא אין כלל $1 סימן $2. ייתכן שהמספר לפי מהדורה אחרת, ולכן אין לו קישור."],
+  [/^Sefaria has parts I and IV–VII of the Rashba’s responsa, not part (II|III), so this is not linked\.$/, "Sefaria tiene las partes I y IV–VII de las respuestas del Rashbá, no la parte $1, por eso esto no tiene enlace.", "O Sefaria tem as partes I e IV–VII das respostas do Rashbá, não a parte $1, por isso isto não tem link.", "Sefaria a les parties I et IV–VII des responsa du Rachba, pas la partie $1, ceci n’a donc pas de lien.", "בספריא יש את חלקים א ו־ד–ז של שו״ת הרשב״א, ולא את חלק $1, ולכן אין לזה קישור."],
+  [/^Sefaria’s part ([IV]+) of the Rashba’s responsa has no responsum (\d+)\. The number may follow another edition, so it is not linked\.$/, "La parte $1 de las respuestas del Rashbá en Sefaria no tiene la respuesta $2. El número puede seguir otra edición, por eso no tiene enlace.", "A parte $1 das respostas do Rashbá no Sefaria não tem a resposta $2. O número pode seguir outra edição, por isso não tem link.", "La partie $1 des responsa du Rachba sur Sefaria n’a pas de responsum $2. Le numéro suit peut-être une autre édition, il n’a donc pas de lien.", "בחלק $1 של שו״ת הרשב״א שבספריא אין תשובה $2. ייתכן שהמספר לפי מהדורה אחרת, ולכן אין לה קישור."],
+  [/^Sefaria’s Rashba on (.+) has nothing on (\d+)([ab]), so it is not linked\.$/, "El Rashbá sobre $1 de Sefaria no tiene nada sobre $2$3, por eso no tiene enlace.", "O Rashbá sobre $1 do Sefaria não tem nada sobre $2$3, por isso não tem link.", "Le Rachba sur $1 de Sefaria n’a rien sur $2$3, il n’a donc pas de lien.",
+    m => `בחידושי הרשב״א על מסכת ${pearlsHeName(m[1]) || m[1]} שבספריא אין דבר על דף ${pearlsHebNum(+m[2])} ע״${m[3] === "a" ? "א" : "ב"}, ולכן אין לו קישור.`]
+);
+/* Work names inside a Hebrew note ("Igrot Moshe is not on Sefaria…" -> "אגרות משה אינו בספריא…"): keyed by
+   pearlsNameKey, which folds the house spellings together (Yabi’a Omer = Yabia Omer, Ḥazon = Chazon, Yitsḥak = Yitzchak) */
+function pearlsNameKey(s) {
+  return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^the /, "")
+    .replace(/[’'ʿʾ‘\-\s]/g, "").replace(/ch|kh/g, "h").replace(/ts/g, "tz");
+}
+window.PEARLS_UI_HE_NAMES = (function () {
+  const L = [
+    ["אגרות משה", "Igrot Moshe"], ["ציץ אליעזר", "Tzitz Eliezer"], ["שמירת שבת כהלכתה", "Shemirat Shabbat Ke-Hilkhata"],
+    ["ברכי יוסף", "Birkei Yosef"], ["יחווה דעת", "Yeḥaveh Da’at"], ["יביע אומר", "Yabi’a Omer"], ["חזון איש", "Chazon Ish"],
+    ["פסקי תשובות", "Piskei Teshuvot"], ["שער הציון", "Shaar HaTziyun"], ["לבוש", "Levush"], ["מנחת יצחק", "Minḥat Yitzḥak"],
+    ["שבט הלוי", "Shevet HaLevi"], ["משנה ברורה", "Mishnah Berurah"], ["אבני נזר", "Avnei Nezer"], ["מנחת שלמה", "Minḥat Shlomo"],
+    ["משפט כהן", "Mishpat Kohen"], ["ילקוט יוסף", "Yalkut Yosef"], ["משפטי ארץ", "Mishpetei Eretz"], ["מאמר מרדכי", "Ma’amar Mordechai"],
+    ["הר צבי", "Har Tzvi"], ["אור לציון", "Or le-Tziyon"], ["דעת כהן", "Da’at Kohen"], ["הליכות שלמה", "Halichot Shlomo", "Halikhot Shlomo"],
+    ["תחומין", "Teḥumin"], ["אשל אברהם", "Eshel Avraham"], ["דברי מלכיאל", "Divrei Malkiel"], ["מסורת הגיור", "Masoret Ha-giyur"],
+    ["ישכיל עבדי", "Yaskil Avdi"], ["טהרת הבית", "Taharat HaBayit"], ["ברכת ה׳", "Birkat Hashem"], ["דרכי טהרה", "Darkhei Tahara"],
+    ["שולחן ערוך", "Shulchan Arukh"], ["נשמת אברהם", "Nishmat Avraham"], ["שרידי אש", "Seridei Esh"], ["טורי זהב", "Turei Zahav"],
+    ["עשה לך רב", "Aseh Lekha Rav"], ["רמב״ן", "Ramban"], ["בית שמואל", "Beit Shmuel"], ["התלמוד הירושלמי", "Jerusalem Talmud"],
+    ["מנוחת אהבה", "Menuḥat Ahava"], ["אז נדברו", "Az Nidberu"], ["קטיף שביעית", "Ketif Shevi’it"], ["זרע אמת", "Zera Emet"],
+    ["רש״י", "Rashi"], ["ערוך השולחן", "Arukh HaShulchan"], ["דרכי תשובה", "Darkhei Teshuva"], ["אורחות שבת", "Orḥot Shabbat"],
+    ["ב״ח", "Baḥ"], ["דעת תורה", "Da’at Torah"], ["משפטי עוזיאל", "Mishpetei Uziel"], ["שפתי כהן", "Siftei Kohen"],
+    ["סדרי טהרה", "Sidrei Tahara"], ["משנה הלכות", "Mishneh Halakhot"], ["כף החיים", "Kaf HaChaim"], ["מגן אברהם", "Magen Avraham"],
+    ["מחזיק ברכה", "Maḥazik Berakha"], ["בדי השולחן", "Badei Ha-shulḥan"], ["ר״ן", "Ran"], ["רב פעלים", "Rav Peʿalim"],
+    ["שולחן גבוה", "Shulḥan Gavoha"], ["שיורי ברכה", "Shiyurei Berakha"], ["זבחי צדק", "Zivḥei Tzedek"], ["ביאור הגר״א", "Biur HaGra", "Beur HaGra"],
+    ["שולחן ערוך הרב", "Shulchan Arukh HaRav"], ["שמש ומגן", "Shemesh U-magen"], ["ערך השולחן", "Erekh Ha-shulḥan"], ["אשי ישראל", "Ishei Yisrael"],
+    ["אגרות הראי״ה", "Igrot Ha-Re’aya"], ["שאילת יעב״ץ", "Sheelat Yaavetz"], ["ראב״ד", "Raavad"], ["מאירי", "Meiri"],
+    ["שאגת אריה", "Sha’agat Aryeh"], ["אבני ישפה", "Avnei Yashfeh"], ["אורח משפט", "Oraḥ Mishpat"], ["ריטב״א", "Ritva"], ["סמ״ג", "Semag"],
+    ["פאת השולחן", "Peat HaShulchan"], ["שולחן שלמה", "Shulḥan Shlomo"], ["סידור פסח כהלכתו", "Sidur Pesaḥ Ke-hilkhato"],
+    ["אליה רבה", "Eliya Rabba"], ["אחיעזר", "Achiezer"], ["עמוד הימיני", "Amud Ha-yemini"], ["הליכות ביתה", "Halikhot Beitah"],
+    ["בית יצחק", "Beit Yitzḥak"], ["מקראי קודש", "Mikra’ei Kodesh"], ["ביכורי יעקב", "Bikurei Yaakov"], ["דבר יהושע", "Devar Yehoshua"],
+    ["חתם סופר", "Chatam Sofer"], ["תורת המועדים", "Torat Ha-mo’adim"], ["פתחי תשובה", "Pitḥei Teshuva"], ["שביתת השדה", "Shevitat Ha-Sadeh"],
+    ["שיח נחום", "Siach Nachum"], ["קצות השולחן", "Ketzot Ha-shulḥan"], ["בשמים ראש", "Besamim Rosh"], ["בית יוסף", "Beit Yosef"],
+    ["טור", "Tur"], ["כסף משנה", "Kesef Mishneh"], ["חלקת מחוקק", "Ḥelkat Meḥokek"], ["דרכי משה", "Darkhei Moshe"],
+    ["נודע ביהודה", "Noda Bi-Yehuda"], ["כתר ראש", "Keter Rosh"], ["שבות יעקב", "Shvut Yaakov"], ["המשנה", "Mishnah"],
+    ["תורת הבית לרשב״א", "the Rashba’s Torat HaBayit"], ["רא״ש", "Rosh"], ["רשב״א", "Rashba"], ["רמב״ם", "Rambam"],
+    // tractates
+    ["ברכות", "Berakhot"], ["שבת", "Shabbat"], ["עירובין", "Eruvin"], ["פסחים", "Pesachim"], ["שקלים", "Shekalim"], ["יומא", "Yoma"],
+    ["סוכה", "Sukkah"], ["ביצה", "Beitzah"], ["ראש השנה", "Rosh Hashanah"], ["תענית", "Taanit"], ["מגילה", "Megillah"],
+    ["מועד קטן", "Moed Katan"], ["חגיגה", "Chagigah"], ["יבמות", "Yevamot"], ["כתובות", "Ketubot"], ["נדרים", "Nedarim"], ["נזיר", "Nazir"],
+    ["סוטה", "Sotah"], ["גיטין", "Gittin"], ["קידושין", "Kiddushin"], ["בבא קמא", "Bava Kamma"], ["בבא מציעא", "Bava Metzia"],
+    ["בבא בתרא", "Bava Batra"], ["סנהדרין", "Sanhedrin"], ["מכות", "Makkot"], ["שבועות", "Shevuot"], ["עבודה זרה", "Avodah Zarah"],
+    ["הוריות", "Horayot"], ["זבחים", "Zevachim"], ["מנחות", "Menachot"], ["חולין", "Chullin"], ["בכורות", "Bekhorot"], ["ערכין", "Arakhin"],
+    ["תמורה", "Temurah"], ["כריתות", "Keritot"], ["מעילה", "Meilah"], ["תמיד", "Tamid"], ["נדה", "Niddah"], ["מקוואות", "Mikvaot"],
+    // a part or volume
+    ["א", "I"], ["ב", "II"], ["ג", "III"], ["ד", "IV"], ["ה", "V"], ["ו", "VI"], ["ז", "VII"]
+  ];
+  const o = {};
+  for (const [he, ...en] of L) for (const e of en) o[pearlsNameKey(e)] = he;
+  return o;
+})();
+/* A name, or a name with a place ("Nedarim 1b" -> נדרים ב ע״א, "Chullin 35:5" -> חולין 35:5); null if unknown */
+function pearlsHeName(v) {
+  const N = window.PEARLS_UI_HE_NAMES; let t = N[pearlsNameKey(v)]; if (t) return t;
+  let m = /^(.+?) (\d+)([ab])$/.exec(v);
+  if (m && (t = N[pearlsNameKey(m[1])])) return t + " " + pearlsHebNum(+m[2]) + " ע״" + (m[3] === "a" ? "א" : "ב");
+  m = /^(.+?) (\d+(?::\d+)*)$/.exec(v);
+  if (m && (t = N[pearlsNameKey(m[1])])) return t + " " + m[2];
+  return null;
+}
+window.pearlsHeName = pearlsHeName;
