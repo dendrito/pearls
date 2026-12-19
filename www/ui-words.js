@@ -402,6 +402,7 @@ window.PEARLS_UI_WORDS = [
 ];
 /* Phrases with numbers or names, added to ui-lang.js's own list */
 window.PEARLS_UI_PATS = [
+  [/^You're offline and “(.+)” isn't downloaded\.$/, "Estás sin conexión y «$1» no está descargado.", "Você está sem conexão e “$1” não foi baixado.", "Vous êtes hors ligne et « $1 » n’est pas téléchargé.", "אין חיבור לרשת ו„$1“ לא הורד."],
   [/^Chapter (\d+) · (\d+) min$/, "Capítulo $1 · $2 min", "Capítulo $1 · $2 min", "Chapitre $1 · $2 min", "פרק $1 · $2 דק׳"],
   [/^Chapter (\d+)$/, "Capítulo $1", "Capítulo $1", "Chapitre $1", "פרק $1"],
   [/^(\d+) chapters · no recordings$/, "$1 capítulos · sin grabaciones", "$1 capítulos · sem gravações", "$1 chapitres · sans enregistrements", "$1 פרקים · ללא הקלטות"],
@@ -1389,6 +1390,14 @@ window.PEARLS_UI_WORDS.push(
   /* messages while reading and listening */
   ["Back online", "De nuevo en línea", "On-line de novo", "De nouveau en ligne", "חזרתם לרשת"],
   ["You're offline", "Estás sin conexión", "Você está sem conexão", "Vous êtes hors ligne", "אין חיבור לרשת"],
+  ["You're offline. Reconnect to listen.", "Estás sin conexión. Vuelve a conectarte para escuchar.", "Você está sem conexão. Conecte-se de novo para ouvir.", "Vous êtes hors ligne. Reconnectez-vous pour écouter.", "אין חיבור לרשת. התחברו שוב כדי להאזין."],
+  ["You're offline and this chapter isn't downloaded.", "Estás sin conexión y este capítulo no está descargado.", "Você está sem conexão e este capítulo não foi baixado.", "Vous êtes hors ligne et ce chapitre n’est pas téléchargé.", "אין חיבור לרשת והפרק הזה לא הורד."],
+  ["You're offline and these chapters aren't downloaded.", "Estás sin conexión y estos capítulos no están descargados.", "Você está sem conexão e estes capítulos não foram baixados.", "Vous êtes hors ligne et ces chapitres ne sont pas téléchargés.", "אין חיבור לרשת והפרקים האלה לא הורדו."],
+  ["You're offline, so only the titles were searched. Reconnect to search inside the chapters.", "Estás sin conexión, así que solo se buscó en los títulos. Vuelve a conectarte para buscar dentro de los capítulos.", "Você está sem conexão, então só os títulos foram pesquisados. Conecte-se de novo para pesquisar dentro dos capítulos.", "Vous êtes hors ligne : seuls les titres ont été cherchés. Reconnectez-vous pour chercher dans les chapitres.", "אין חיבור לרשת, ולכן החיפוש היה רק בכותרות. התחברו שוב כדי לחפש בתוך הפרקים."],
+  ["Only the titles were searched. The search inside the chapters didn't load. Try again in a moment.", "Solo se buscó en los títulos. La búsqueda dentro de los capítulos no se cargó. Vuelve a intentarlo en un momento.", "Só os títulos foram pesquisados. A pesquisa dentro dos capítulos não carregou. Tente de novo daqui a pouco.", "Seuls les titres ont été cherchés. La recherche dans les chapitres ne s’est pas chargée. Réessayez dans un instant.", "החיפוש נעשה רק בכותרות. החיפוש בתוך הפרקים לא נטען. נסו שוב בעוד רגע."],
+  ["Loading the list…", "Cargando la lista…", "Carregando a lista…", "Chargement de la liste…", "טוען את הרשימה…"],
+  ["That language didn't load. Try again.", "Ese idioma no se cargó. Vuelve a intentarlo.", "Esse idioma não carregou. Tente de novo.", "Cette langue ne s’est pas chargée. Réessayez.", "השפה הזאת לא נטענה. נסו שוב."],
+  ["You're offline. Choose the language again once you're back online.", "Estás sin conexión. Vuelve a elegir el idioma cuando estés en línea.", "Você está sem conexão. Escolha o idioma de novo quando estiver on-line.", "Vous êtes hors ligne. Choisissez à nouveau la langue une fois de retour en ligne.", "אין חיבור לרשת. בחרו שוב בשפה כשתחזרו לרשת."],
   ["Not translated yet. The text is Rabbi Melamed's Hebrew.", "Todavía sin traducir. El texto es el hebreo del Rav Melamed.", "Ainda não traduzido. O texto é o hebraico do Rav Melamed.", "Pas encore traduit. Le texte est l’hébreu du Rav Melamed.", "עדיין לא תורגם. הטקסט הוא העברית של הרב מלמד."],
   ["No recording of this chapter", "Este capítulo no tiene grabación", "Este capítulo não tem gravação", "Pas d’enregistrement de ce chapitre", "אין הקלטה לפרק הזה"],
   ["No recording of this chapter yet.", "Este capítulo todavía no tiene grabación.", "Este capítulo ainda não tem gravação.", "Pas encore d’enregistrement de ce chapitre.", "לפרק הזה עדיין אין הקלטה."],

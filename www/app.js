@@ -1616,8 +1616,9 @@ function playQueue(ids, start = 0, ctx = null, part = null) {
   if (!ids.length) { toast("No recording of this yet. The text is here to read."); return; }
   if (NATIVE && !online()) {                 // offline: only what's on the phone can play
     const have = ids.filter(id => dlState(BYID[id]).s === "done" || (dlState(BYID[id]).s === "loading" && localSrc(BYID[id], 0, DL.idx[id].lang)));
-    if (!have.length) { toast("You're offline and these chapters aren't downloaded."); return; }
-    if (BYID[first] && !have.includes(first)) { toast(`You're offline and “${R(BYID[first].title)}” isn't downloaded.`); return; }
+    // (with Har Bracha's downloads off nothing can be on the device, so the message doesn't talk about downloads)
+    if (!have.length) { toast(dlOn() ? "You're offline and these chapters aren't downloaded." : "You're offline. Reconnect to listen."); return; }
+    if (BYID[first] && !have.includes(first)) { toast(dlOn() ? `You're offline and “${R(BYID[first].title)}” isn't downloaded.` : "You're offline. Reconnect to listen."); return; }
     if (have.length < ids.length) toast(`Offline: playing the ${have.length} downloaded chapter${have.length > 1 ? "s" : ""}`);
     ids = have;
   }
@@ -1992,7 +1993,7 @@ audio.addEventListener("error", () => {
   if (P.lang !== "tts" && !online() && !localSrc(t, P.part, P.lang)) {
     const nx = P.queue.slice(P.idx + 1).findIndex(id => isDownloaded(BYID[id]));
     if (nx >= 0) { P.idx += nx + 1; load(true, true); toast("Offline: skipped to the next downloaded chapter"); }
-    else { audio.pause(); toast("You're offline and this chapter isn't downloaded."); }
+    else { audio.pause(); toast(NATIVE && dlOn() ? "You're offline and this chapter isn't downloaded." : "You're offline. Reconnect to listen."); }
     return;
   }
   if (P.lang === "en" && enText(t) && aiVoiceOn()) { P.lang = "tts"; audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast("The English recording didn't load: the AI voice is reading this section"); return; }
@@ -2703,7 +2704,7 @@ function posterHead(c) {
 }
 /* 2.8 the poster at the top of Home: what's coming on the calendar, else the chapter Pearls recommends, drawn with its book's art */
 function posterCard(greet, hero) {
-  const when = `${HEB ? `<span class="hebdate">${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}</span> · ` : ""}${esc(CAL_NOW.length ? `${R(CAL_NOW[0].name)} ${calWhen(CAL_NOW[0])}` : SEASON.label)}${PREVIEW ? ' · preview' : ''}`;
+  const when = `${HEB ? `<span class="hebdate">${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}</span><span> · </span>` : ""}${esc(CAL_NOW.length ? `${R(CAL_NOW[0].name)} ${calWhen(CAL_NOW[0])}` : SEASON.label)}${PREVIEW ? ' · preview' : ''}`;
   const c = CAL_NOW.find(o => o.ids.some(id => BYID[id]));
   if (c) {
     const ids = c.ids.filter(id => BYID[id]), v = BYID[ids[0]].vol, d = plDur(ids);
@@ -5970,7 +5971,9 @@ function vSearch(q = "") {
     const CT = new Map(), notes = [], means = [], textAs = new Map(), fullSec = new Set();   // textAs: chapter -> the spelling its text has   // word -> {ids: Map(chapter id -> {n: 0..1, sec}), alt: [title regexes]}
     if (FZ && s.length > 1 && plan.length) {
       if (!FZ.ready || !flangs.every(FZ.has)) {
-        loading = true; FZ.need(flangs).then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q && FZ.ready && flangs.every(FZ.has)) run(); });
+        // no connection: the titles are searched and the page says the text wasn't (it used to say "Also searching" for ever)
+        if (FZ.offline && FZ.offline()) textOff = true;
+        else { loading = true; FZ.need(flangs).then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q) run(); }); }
       } else {
         // the dictionary's other names for what was typed are searched beside it, like an OR (day of atonement: Yom Kippur;
         // bentching: Birkat Ha-mazon; new year: Rosh Ha-shana), so a word the books only have as a phrase still finds its chapter
@@ -6135,7 +6138,8 @@ function vSearch(q = "") {
     // like a search engine: the corrected word is searched, and what was typed is one tap away
     const fixLine = notes.length && res.length ? `<p class="note searchfix">Showing results for ${notes.map(n => `<b>${esc(/^\p{Lu}/u.test(typed(n.w)) || FZ.isTerm(n.show) ? n.show[0].toUpperCase() + n.show.slice(1) : n.show)}</b>`).join(", ")} · Search for ${notes.map(n => `<button class="linkbtn" data-exact="${esc(n.w)}">“${esc(typed(n.w))}”</button>`).join(", ")} instead</p>` : "";
     const meanLine = means.length && !notes.length ? `<p class="note searchfix">Did you mean ${means.map(n => `<button class="linkbtn" data-alt="${esc(n.w)}">${esc(n.show[0].toUpperCase() + n.show.slice(1))}</button>`).join(", ")}?</p>` : "";
-    const loadLine = loading ? `<p class="note searchload">Also searching the text of every chapter…</p>` : "";
+    const loadLine = loading ? `<p class="note searchload">Also searching the text of every chapter…</p>`
+      : textOff ? `<p class="note searchload">${navigator.onLine === false ? "You're offline, so only the titles were searched. Reconnect to search inside the chapters." : "Only the titles were searched. The search inside the chapters didn't load. Try again in a moment."}</p>` : "";
     // like a music app: a few ways to finish what is being typed, the books whose name matches, and the best chapter as a top result
     const sw = s.split(/\s+/).filter(Boolean), suggs = [];
     // (only while a word is unfinished: once the last word is a whole word of the books, kiddush, the results show uncovered)
