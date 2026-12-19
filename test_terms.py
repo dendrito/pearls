@@ -1,7 +1,7 @@
 """Hebrew terms explained (www/terms.js, 17 Dec 2026): in an AI Portuguese chapter, Hebrew terms the translation keeps
 have a dotted underline and open a card with their meaning and how to say them; the first lechatchilá / bediavad in a
 section carries its meaning in brackets; Settings → Language → "Explain Hebrew terms" off removes both. Must end
-"terms: N/N"."""
+"terms: N/N". French (19 Dec): plain-text terms, first per section; every card links its section in the book."""
 import os, pathlib
 from playwright.sync_api import sync_playwright
 url = pathlib.Path(__file__).parent.joinpath("www/index.html").resolve().as_uri()
@@ -45,6 +45,31 @@ with sync_playwright() as p:
     pg.goto(url + "#ch-17-32"); pg.wait_for_timeout(900)
     check("nor where a closing quote stands between the term and its meaning (“ben yomo” (do mesmo dia), 17-32)",
           pg.evaluate("[...document.querySelectorAll('#reader .ai-sec i')].some(i => i.textContent === 'ben yomo' && /^” \\(do mesmo dia\\)/.test((i.nextSibling||{}).data||'') && !i.classList.contains('hterm'))"))
+    # "read it in the book": the card links the Peninei Halakha section that explains the term
+    pg.evaluate("PEARLS.setLang('pt')"); pg.goto(url + "#ch-17-33"); pg.wait_for_timeout(900)
+    pg.evaluate("[...document.querySelectorAll('#reader .hterm')].find(i => i.dataset.term === 'libun').click()"); pg.wait_for_timeout(200)
+    check("the Portuguese card links its section in the book", pg.evaluate("(document.querySelector('.dialog [data-termgo]')||{}).textContent || ''") == "Leia no livro: “Libun” ›")
+    pg.click(".dialog [data-termgo]"); pg.wait_for_timeout(500)
+    check("the link closes the card and stays in the chapter", pg.evaluate("!document.querySelector('.dialog') && location.hash === '#ch-17-33'"))
+    # French: terms in plain text, the first of each in a section, with Har Bracha's French spellings
+    pg.evaluate("PEARLS.setLang('fr')"); pg.goto(url + "#ch-17-20"); pg.wait_for_timeout(900)
+    fr = pg.evaluate("[...document.querySelectorAll('#reader .ai-sec')].map(s => [...s.querySelectorAll('.hterm')].map(i => i.dataset.term))")
+    check(f"French terms are marked ({sum(map(len, fr))})", sum(map(len, fr)) > 10)
+    check("only once per section", all(len(x) == len(set(x)) for x in fr))
+    check("never inside a citation link or a title", pg.evaluate("!document.querySelector('#reader a .hterm, #reader h3 .hterm')"))
+    pg.evaluate("[...document.querySelectorAll('#reader .hterm')].find(i => i.dataset.term === 'cheḥita').click()"); pg.wait_for_timeout(200)
+    card = pg.evaluate("(document.querySelector('.dialog .hterm-card')||{}).innerText || ''")
+    check("the French card: meaning, Hebrew, how to say it, the ‘h and the book", all(x in card for x in ["abattage", "שחיטה", "ché-‘hi-TA", "Bach", "Lire dans le livre : « La cheḥita »"]))
+    check("its Close button is French", pg.evaluate("document.querySelector('.dialog [data-ok]').textContent") == "Fermer")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+    rules = pg.evaluate("PEARLS_TERMS.list('fr').filter(e => /24 heures|paille|kilom|centim|m[eè]tre|ne s’annule|châtiment|puni/.test(e.m)).map(e => e.f[0])")
+    check("no French card states a rule or a measure", rules == [])
+    if rules: print(rules)
+    links = pg.evaluate("PEARLS_TERMS.list('pt').concat(PEARLS_TERMS.list('fr')).filter(e => e.go).filter(e => { const [id, s] = e.go.split(':'); const c = PH_XL.ch[id]; return !(c && c.pt && c.fr && c.pt.s[s - 1] && c.fr.s[s - 1]); }).map(e => e.f[0])")
+    check("every book link names a real section in both languages", links == [])
+    if links: print(links)
+    pg.goto(url + "#ch-10-01"); pg.wait_for_timeout(700)
+    check("Har Bracha's own French gets nothing", pg.evaluate("document.querySelectorAll('#reader .hterm').length") == 0)
     pg.evaluate("PEARLS.setLang('en')")
     check("no page errors", not errors)
     if errors: print(errors[:3])

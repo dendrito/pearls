@@ -3884,7 +3884,8 @@ function termsApply(r, l) {
     e.preventDefault(); e.stopPropagation();
     const lang = i.closest("[lang]").lang, w = PEARLS_TERMS.words(lang);
     dialog(`${PEARLS_TERMS.card(lang, i.dataset.term)}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn gold" data-ok lang="${lang}">${esc(w.close)}</button></div>`,
-      (s, close) => { $("[data-ok]", s).onclick = close; });
+      (s, close) => { $("[data-ok]", s).onclick = close;
+        const g = $("[data-termgo]", s); if (g) g.onclick = ev => { ev.preventDefault(); close(); goSection(g.dataset.termgo, +g.dataset.sec); }; });
   };
   r.addEventListener("click", open); r.addEventListener("keydown", open);
 }
