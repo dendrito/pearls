@@ -66,6 +66,28 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
 - **Keyboard and screen readers (18 Dec 2026).** Every overlay goes through `holdFocus(box, {start, backSel, onEscape})` in `www/app.js` (dialog(), Now Playing, Car mode, Still listening): focus moves in, Tab stays in, Escape closes, focus goes back to the opener. A redraw inside one uses `keepFocusIn(box, draw, fallback)`. `routeFocus()` moves focus to the new page's h1 (Search: the box, on a computer); the first Tab reaches "Skip to the text" (`skipToText()`). A chip that shows "on" gets `aria-pressed` from `PRESS_SEL` / `pressSync()`: add a new chip group there. Search reads its result count from `#sstat`. Comfort → Reading typeface (`prefs.rfont`: the skin's or Atkinson Hyperlegible, `body.rclear`); the first chapter with several sections asks once whether to read it whole or one section at a time (`.secask`, sets `prefs.secView`); Listening → Shake for more time (`prefs.shake`, touch devices only). Report: `/mnt/project-files/pearls-audit/learner-audit-2026-12-18/REPORT.md`.
 - **No self-credit.** Curió doesn't want the AI model or tool named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
+## Speed on a slow phone (19 Dec 2026)
+
+Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed-2026-12-18/REPORT.md` in the project files.
+- **Load only what Home needs.** `www/lazy.js` (`PEARLS_LAZY`) holds the scripts that wait until they're used, in groups:
+  the other languages' interface words and titles (`words`, `xl`, `he`, `pt`, loaded by `setLang()`/`applyUiLang()` the
+  first time a language is chosen, and at startup for a reader who already reads in one), the citation engine (`cite`,
+  loaded when a chapter opens), the guides, print, the quiz and word by word (only on the editions that have them),
+  the missing-books list and the licences (their pages). A new script that Home doesn't need goes in a group there, not
+  in index.html; `PEARLS_LAZY.need("group")` loads it. `PH_XL_LANGS` (`www/xl/langs.js`) names the languages before
+  `PH_XL` arrives.
+- **Version stamps.** index.html names code and styles with a stamp (`app.js?v=1a2b3c4d5e`), written by
+  `python3 tools/stamp_assets.py` (build.sh, the daily refresh and the "Version stamps" Action run it), and
+  `functions/_middleware.js` lets the browser keep a stamped file for a year when the stamp matches what it serves. **After
+  changing any www file, run `python3 tools/stamp_assets.py`** (test_app.py fails until you do). Har Bracha's text, the
+  catalogue, recordings list, What's new, the language index, sayings, quiz and Daily Pearl stay unstamped: live reads.
+  Test: `node test_stamps.mjs`, which must end "stamps: 9/9".
+- **Chapters show their text first**; citation links are added in small steps right after (`citeMark`/`citeSweep` in app.js).
+- **Search downloads only what it needs.** `www/search/<lang>.js` holds a language's words, `www/search/<lang>/<n>.js`
+  (128 parts) where each word is; `search.js` asks for a word's part when a search looks it up and runs the search again
+  when it arrives (`pending()`). The sound keys are worked out a little at a time while the page is idle. Offline, Search
+  says only the titles were searched (`offline()`).
+
 ## Build and test
 
     ./build.sh                       # books -> www -> dist/Pearls-<ver>.apk + dist/Pearls-Apple.zip  (~40 s)
@@ -102,6 +124,8 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   - `python3 test_xl.py`: other reading languages. Choosing Español, a Spanish chapter with its AI label and credit,
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
     for 18-01, put back afterwards), and back to English. It must end "other languages: 30/30".
+  - `node test_stamps.mjs`: the version stamps in index.html match the files, and the site keeps a stamped file for a
+    year only when its stamp matches. It must end "stamps: 9/9".
   - `python3 test_search_sweep.py`: 70 real searches in en, es, pt, fr and he, each with the chapter that must come first (or within the first 2-4 where two chapters are fair answers, e.g. he הדלקת נרות: Shabbat or Ḥanuka candles). Run it after any change to `www/search.js`, the search code in app.js, `www/search-words.js` or `tools/search_concepts.tsv`. Add a search here the moment a reader finds one that goes wrong. It must end "search sweep: 70/70".
   - `python3 test_licences.py`: open-source credits. Everything third-party Pearls ships or fetches is listed in `www/licences.js` (Credits → Open-source licences, `#licences`, with licence texts). Add an entry when you add a library, font or voice; audit notes in `docs/licences-audit.md`. It must end "licences: 18/18".
   - `python3 test_listening.py`: the listening extras (17 Dec 2026): the sleep timer's fade and "Still listening?" screen, Play

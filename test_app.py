@@ -1,10 +1,13 @@
 """Smoke test: drive the app in headless Chromium at phone size and screenshot key screens."""
-import os, sys
+import os, subprocess, sys
 from playwright.sync_api import sync_playwright
 here = os.path.dirname(os.path.abspath(__file__))
 shots = os.path.join(here, "shots"); os.makedirs(shots, exist_ok=True)
 url = "file://" + os.path.join(here, "www", "index.html")
 errors = []
+# index.html's version stamps must match the files (tools/stamp_assets.py), or browsers keep an old copy for a year
+if subprocess.run([sys.executable, os.path.join(here, "tools", "stamp_assets.py"), "--check"], capture_output=True).returncode:
+    errors.append("version stamps out of date: run python3 tools/stamp_assets.py")
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
     pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)

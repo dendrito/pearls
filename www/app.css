@@ -1460,3 +1460,4 @@ html.ui-rtl [style*="text-align:left"]{text-align:start!important}
 html body.rclear{--f-read:"Atkinson Hyperlegible",system-ui,sans-serif}
 .secask{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 .secask .chips{margin:0}
+body.langwait, body.langwait * { cursor: progress; }

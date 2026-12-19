@@ -4,6 +4,7 @@ work/he/BB-CC.json (Hebrew from ph.yhb.org.il, CC BY 4.0) + work/<lang>/BB-CC.js
 shape {book, chapter, chapter_<lang>, sections:[{slug, title_<lang>, body_<lang>, notes_<lang>:[{n, <lang>}]}]})
   -> www/xl/<lang>/BB-CC.js  (one file per chapter, loaded when the chapter is opened in that language)
   -> www/xl/index.js         (which chapters have which languages, with their translated chapter and section titles)
+  -> www/xl/langs.js         (just the languages' names, loaded at startup)
 
 Where Har Bracha publishes its own translation of a chapter (src/<lang>/BB-CC.json, fetched by fetch_xl_official.py
 from ph.yhb.org.il/<lang>, CC BY 4.0), that official text ships instead of the AI one and is labelled official; a
@@ -122,6 +123,10 @@ def main():
         for r in report: print(r)
     open(os.path.join(OUT, "index.js"), "w").write(
         "window.PH_XL = " + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    # the names of the languages alone, loaded at startup (www/lazy.js): index.js itself loads only when it is needed
+    open(os.path.join(OUT, "langs.js"), "w").write(
+        "// the reading languages, from make_xl_books.py (xl/index.js has their chapter and section titles)\n"
+        "window.PH_XL_LANGS = " + json.dumps(index["langs"], ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 if __name__ == "__main__":
     main()

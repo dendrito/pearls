@@ -412,7 +412,11 @@ function uiTitles(l) {
 }
 const uiLoc = () => ({ es: "es", pt: "pt-BR", fr: "fr", he: "he" })[uiLang()] || "en-GB";   // dates in the interface language
 let uiWas = "";
-const applyUiLang = () => { if (!window.PEARLS_UI) return; const l = uiLang(); PEARLS_UI.set(l);
+const applyUiLang = () => { if (!window.PEARLS_UI) return;
+  // the words and titles of a language not loaded yet (a language set without setLang: an import): load them first
+  const L = window.PEARLS_LAZY, need = L ? L.forLang(state.prefs.read, state.prefs.pair) : [];
+  if (need.length && !L.ready(need)) { L.need(need).then(() => need.includes("xl") ? xlIndex() : null).then(applyUiLang, () => {}); return; }
+  const l = uiLang(); PEARLS_UI.set(l);
   if (l !== uiWas) { const first = !uiWas; uiWas = l; uiTitles(l); const v = document.getElementById("view"); if (!first && v && v.innerHTML) try { render(); } catch (_) {} } };
 function applyPrefs() {
   applySkin(); applyHebFont(); applyUiLang();
@@ -674,7 +678,11 @@ const langPref = () => state.prefs.read || "en";
    make_xl_books.py into xl/<lang>/BB-CC.js (loaded when a chapter opens) and xl/index.js (PH_XL: which chapters have
    which language, with their translated titles). Reading only: listening stays as it is (English recording, the English
    AI voice, else Hebrew), so for listenLang() an other language counts as English. Interface chrome stays English. */
-const XL = window.PH_XL || { langs: {}, ch: {} };
+// xl/index.js loads at startup only for a reader using one of these languages (lazy.js); until then the names of the
+// languages come from xl/langs.js, and xlIndex() fills in the rest when it is needed
+const XL = window.PH_XL || { langs: window.PH_XL_LANGS || {}, ch: {} };
+window.PEARLS_XL_TAKE = () => { if (window.PH_XL && XL !== window.PH_XL) Object.assign(XL, window.PH_XL); };
+const xlIndex = () => !window.PEARLS_LAZY ? Promise.resolve() : PEARLS_LAZY.need("xl").then(() => { if (window.PH_XL && XL !== window.PH_XL) Object.assign(XL, window.PH_XL); });
 const isXl = v => !!(v && XL.langs[v]);
 /* "Both" and "Side by side" put the Hebrew next to one translation: English unless the reader picked Español, Português
    or Français beside it (prefs.pair, set from the small "Hebrew with" row under the language control). */
@@ -3197,8 +3205,14 @@ function vCredits() {
 }
 /* Open-source licences: the list lives in www/licences.js (PEARLS_LICENCES). compact = names and licences for the Credits
    page; the full page (#licences) adds what each is used for and a fold with the licence text. */
+/* A page whose list loads when it is first opened (lazy.js): drawn at once with what it has, then again when the list is in */
+function lazyPage(g) {
+  const L = window.PEARLS_LAZY; if (!L || L.has(g)) return true;
+  const h = location.hash; L.need(g).then(() => { if (location.hash === h) render(); }, () => {});
+  return false;
+}
 function licenceList(compact) {
-  const L = window.PEARLS_LICENCES; if (!L) return "";
+  const L = window.PEARLS_LICENCES; if (!L) return lazyPage("licences") ? "" : `<p class="note">Loading the list…</p>`;
   const link = it => it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name);
   return L.groups.map(g => `<h3>${esc(g.title)}</h3><ul class="credlist">${g.items.map(it => compact
     ? `<li><b>${link(it)}</b>, ${esc(it.by)}: ${esc(it.lic)}</li>`
@@ -3277,6 +3291,7 @@ function vSayTry() {
 }
 function vMissing() {
   setTop("Books not on Sefaria"); setTab("");
+  if (!lazyPage("missing")) { view.innerHTML = `<div class="view"><p class="note">Loading the list…</p></div>`; return; }
   const M = window.PEARLS_MISSING || {books: []}, books = M.books;
   const total = books.reduce((a, b) => a + b.n, 0);
   const chip = id => { const t = BYID[id]; return t ? `<a class="chip" href="#ch-${id}">${esc(t.vol.short)} ${t.n}</a>` : ""; };
@@ -3407,12 +3422,12 @@ function vOnboard() {
     ${aboutFoot()}</div>`;
   $("#onbChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; b.classList.toggle("on"); b.classList.contains("on") ? picks.add(b.dataset.tag) : picks.delete(b.dataset.tag); };
   /* the language first: the greeting and the buttons follow it, and Português, Español or Français offer their voices */
-  $("#onbLang").onclick = e => { const b = e.target.closest("[data-read]"); if (!b) return; setLang(b.dataset.read);
+  $("#onbLang").onclick = e => { const b = e.target.closest("[data-read]"); if (!b) return; setLang(b.dataset.read).then(() => {
     view.querySelectorAll("#onbLang [data-read]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
     $("[data-onbhead]", view).innerHTML = head();
     view.querySelectorAll("[data-w]").forEach(n => { n.textContent = W()[+n.dataset.w]; n.lang = wl(); });
     const ov = $("[data-onbvoice]", view); ov.innerHTML = langPref() === "en" ? onbVoiceHTML() : ""; ov.dataset.done = langPref() === "en" ? "" : "1";
-    refreshEngines(); };
+    refreshEngines(); }); };
   const flags = () => [...view.querySelectorAll("#onbLang [data-read]")], rove = () => flags().forEach(x => x.tabIndex = x.classList.contains("on") ? 0 : -1);
   rove(); if (!flags().some(x => x.tabIndex === 0) && flags()[0]) flags()[0].tabIndex = 0;
   $("#onbLang").addEventListener("click", () => setTimeout(rove));
@@ -4109,6 +4124,7 @@ async function printChapter(t, lang, wantHe, only) {
 async function printGather(spec, o) {
   spec = printFits(spec);
   const lang = o.lang, wantHe = lang === "both" || o.style === "sbs";
+  if (isXl(lang) || isXl(o.pair)) await xlIndex().catch(() => {});   // which chapters have that language (loads with it)
   const ts = spec.ids.map(id => BYID[id]).filter(Boolean), chapters = [], credits = new Set();
   for (const t of ts) {
     try { const L = lang === "both" ? pairLang() : lang, r = await printChapter(t, L, wantHe, spec.secs && spec.secs[t.id]);
@@ -4198,6 +4214,7 @@ function printLangs(spec) {   // English, Hebrew, both, and the other reading la
 function printDialog(kind, id, sec, keepKey) {
   if (!printOn()) return toast("Printing isn't available in this version");
   if (printLimited() && !printLeft()) return toast(printWeekNote());
+  if (!window.PH_XL && !printDialog.tried) { printDialog.tried = true; return xlIndex().catch(() => {}).then(() => printDialog(kind, id, sec, keepKey)); }   // which languages each chapter has
   const specs = printSpecs(kind, id, sec); if (!specs.length) return toast(printLimited() ? `Pearls prints up to ${PRINT_MAX} sections at a time, not whole chapters or books` : "Nothing to print");
   const P = PEARLS_PRINT, o = printPrefs();
   let spec = specs.find(s => s.key === keepKey) || specs[0];
@@ -4283,7 +4300,17 @@ async function fillNPText(t, part) {
   } catch { put(`<p class="note">Couldn't load the text. <button class="linkbtn" data-act="readalong">Open the chapter</button></p>`); }
 }
 /* One language for reading and listening, set from the chapter, the player or Settings */
+/* A language's interface words and titles load the first time it is chosen (lazy.js); the switch waits for them, then
+   happens at once. Returns a promise for callers that redraw after it. */
 function setLang(v, pair) {   // pair: the language to put beside the Hebrew in Both and Side by side (optional)
+  const L = window.PEARLS_LAZY, need = L ? L.forLang(v, pair || state.prefs.pair) : [];
+  if (!need.length || L.ready(need)) { setLangNow(v, pair); return Promise.resolve(); }
+  document.body.classList.add("langwait");
+  return L.need(need).then(() => need.includes("xl") ? xlIndex() : null).then(() => setLangNow(v, pair),
+    () => toast(online() ? "That language didn't load. Try again." : "You're offline. Choose the language again once you're back online."))
+    .finally(() => document.body.classList.remove("langwait"));
+}
+function setLangNow(v, pair) {
   const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), prev = langPref(), prevXl = xlLang();
   state.prefs.read = v; state.prefs.readSet = true;
   if (pair) state.prefs.pair = pair;
@@ -4882,6 +4909,8 @@ const READ_LABEL = { en: "English", he: "Hebrew", get both() { return `${pairNam
 const langPillName = () => { const m = state.prefs.read || "en"; return isXl(m) ? (XL.langs[m].name || m) : ({ en: "English", he: "עברית", both: "Both", side: "Side by side" })[m] || "English"; };
 const langShort = () => { const m = state.prefs.read || "en", p = pairLang().toUpperCase(); return ({ en: "EN", he: "עב", both: `${p}+עב`, side: `${p} | עב` })[m] || (isXl(m) ? m.toUpperCase() : "EN"); };
 function langSheet(t) {
+  // a Hebrew-only chapter offers only the languages it has, which the language index says (it loads with a language)
+  if (heVol(t) && !t.translated && !window.PH_XL && !langSheet.tried) { langSheet.tried = true; return xlIndex().catch(() => {}).then(() => langSheet(t)); }
   dialog(`<h3>Language</h3>${langBar(t)}<div style="display:flex;justify-content:flex-end"><button class="btn line" data-x>Done</button></div>`,
     (s, close) => { $("[data-x]", s).onclick = close; });
 }
@@ -5655,7 +5684,7 @@ function settingsDialog() {
     s.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { state.prefs.skin = b.dataset.skin; if (b.dataset.skin === "daf" && !state.prefs.readSet) state.prefs.read = "both"; save.prefs(); applyPrefs(); s.querySelectorAll("[data-skin]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
     s.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.prefs.mode = b.dataset.mode; save.prefs(); applyPrefs(); s.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-hefont]").forEach(b => b.onclick = () => { state.prefs.hefont = b.dataset.hefont; save.prefs(); applyHebFont(); s.querySelectorAll("[data-hefont]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
-    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => { setLang(b.dataset.read); const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); const tb = $("[data-terms]", s); if (tb) tb.hidden = !(window.PEARLS_TERMS && PEARLS_TERMS.has(langPref())); refreshEngines(); });
+    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => setLang(b.dataset.read).then(() => { const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); const tb = $("[data-terms]", s); if (tb) tb.hidden = !(window.PEARLS_TERMS && PEARLS_TERMS.has(langPref())); refreshEngines(); }));
     s.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => setLang(langPref(), b.dataset.pair));
     wireVoiceField(s);
     wireXlLang($("[data-xllang]", s));
@@ -6114,6 +6143,7 @@ function vSearch(q = "") {
   // the word indexes load while the page opens, not on the first letter, so results don't reshuffle when they arrive
   const FZ0 = window.PEARLS_SEARCH, rl0 = state.prefs.read, fl0 = ["en", ...(["es", "pt", "fr"].includes(rl0) ? [rl0] : []), ...(rl0 === "he" || rl0 === "both" ? ["he"] : [])];
   if (FZ0 && !(FZ0.ready && fl0.every(FZ0.has))) (window.requestIdleCallback || setTimeout)(() => FZ0.need(fl0).then(() => { if (view.querySelector("#q") && $("#q").value.trim().length > 1) run(); }));
+  if (window.PEARLS_LAZY) (window.requestIdleCallback || setTimeout)(() => PEARLS_LAZY.need(["xl", ...fl0.includes("he") ? ["he"] : []]).then(xlIndex, () => {}));
 }
 
 /* ---------- mini player & now playing ---------- */
@@ -6675,7 +6705,7 @@ document.addEventListener("click", e => {
     case "setread": setLang(b.dataset.v); break;
     case "langpop": flagsOpen(); break;
     case "theme": state.prefs.mode = ({ light: "dark", dark: "auto", auto: "light" })[$("#themeBtn").dataset.cur] || "light"; save.prefs(); applyPrefs(); break;
-    case "flagpick": setLang(b.dataset.v); langBtnSync(true); flagsClose(); { const lb = document.getElementById("langBtn"); if (lb) lb.focus({ preventScroll: true }); } break;
+    case "flagpick": setLang(b.dataset.v).then(() => { langBtnSync(true); flagsClose(); const lb = document.getElementById("langBtn"); if (lb) lb.focus({ preventScroll: true }); }); break;
     case "flagset": flagsClose(true); settingsDialog(); break;
     case "iltog": ilToggle(b.dataset.k); break;
     case "ilopen": state.prefs.ilTr = state.prefs.ilGl = true; save.prefs(); location.hash = `#ch-${id}`; break;
