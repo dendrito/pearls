@@ -15,7 +15,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
     pg.goto(url); pg.wait_for_timeout(500)
-    def go(h): pg.evaluate(f"location.hash='{h}'"); pg.wait_for_selector("#reader > section", timeout=8000); pg.wait_for_timeout(300)
+    def go(h): pg.evaluate(f"location.hash='{h}'"); pg.wait_for_selector("#reader > section", timeout=8000); pg.wait_for_function("!document.querySelector('#reader [data-cl]')", timeout=8000); pg.wait_for_timeout(300)
     link = lambda t: f"#reader a.pc-cite-internal:text-is('{t}')"
     # Berakhot 1 (an AI chapter): "see below 3, note 4" opens chapter 3's notes at note 4
     go("#ch-10-01")

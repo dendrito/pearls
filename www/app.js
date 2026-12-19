@@ -3917,12 +3917,61 @@ function cleanXlHTML(html) {   // the site's HTML, as cleanHTML treats the Engli
    on the page. Links are made before respelling and before Hebrew letter tints, which both rewrite text nodes.
    Chapter HTML is rebuilt as strings, so clicks are handled by delegation (citeClicks), not by per-link listeners. */
 const SEF_BOOK = {}; for (const b in SEF) SEF_BOOK[SEF[b].t] = b;
-function linkCites(root, t) {
-  if (!window.PEARLS_CITE || !root || !t) return;
-  const lang = (root.closest && root.closest("[lang]") || {}).lang || "en";
-  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", id: t.id, phHas: (v, c, s, n) => phHas(v, c, s, n, lang) }); } catch (e) { /* a page without links beats no page */ }
+/* Citation links. The text shows first and the links come a moment later, a few paragraphs at a time between taps and
+   scrolls (19 Dec 2026: on a slow phone linking a chapter at once held the page for half a second). linkCites() marks
+   what it was given (data-cl: the language and the chapter) and citeSweep() links what is marked once it is on the page.
+   The citation scripts load the first time a chapter opens (lazy.js). Respelling, Hebrew tints and the word-by-word
+   glosses rewrite the text, so with any of them on the links are made first, as before. */
+const citeDefer = () => scheme === "source" && !state.prefs.tint && !ilOn();
+function linkNow(root, t, lang) {
+  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", id: t.id, phHas: (v, c, s, n) => phHas(v, c, s, n, lang),
+    onOpen: () => {} /* links now stay live in the page, so their own click must not open a second sheet: citeClicks() handles every tap */ }); } catch (e) { /* a page without links beats no page */ }
 }
-function hebDone(el, t) { linkCites(el, t); ilApply(el, t); tintHebrew(el); foldNotes(el); citeClicks(el); }
+const CITE_INLINE = /^(?:I|EM|B|STRONG|U|SPAN|SMALL|FONT|MARK|CITE|Q|ABBR|BDI|BDO|SUP|SUB|A|BR)$/;
+function citeMark(root, t, lang) {
+  const tag = `${lang}|${t.id}`;
+  if (root.isConnected) { root.dataset.cl = tag; return; }
+  // a box that is about to become part of the page: mark its blocks; loose text and inline pieces between them go into a
+  // span for the moment (citeSweep takes the span away again after linking, so the page ends up as it always was)
+  let run = [];
+  const close = () => { if (run.some(n => n.nodeType === 1 || /\S/.test(n.nodeValue))) { const w = document.createElement("span"); w.dataset.cl = tag; w.dataset.clw = 1; run[0].before(w); run.forEach(n => w.appendChild(n)); } run = []; };
+  for (const n of [...root.childNodes]) {
+    if (n.nodeType === 3 || (n.nodeType === 1 && CITE_INLINE.test(n.nodeName))) run.push(n);
+    else { close(); if (n.nodeType === 1) n.dataset.cl = tag; }
+  }
+  close();
+}
+function linkCites(root, t) {
+  if (!root || !t) return;
+  const lang = (root.closest && root.closest("[lang]") || {}).lang || "en";
+  if (window.PEARLS_CITE && !citeDefer()) return linkNow(root, t, lang);
+  citeMark(root, t, lang); citeSoon();
+}
+let citeQ = 0;
+function citeSoon() { if (citeQ) return; citeQ = 1; requestAnimationFrame(() => setTimeout(citeSweep, 0)); }
+function citeSweep() {
+  citeQ = 0;
+  if (!document.querySelector("[data-cl]")) return;
+  if (!window.PEARLS_CITE) { if (window.PEARLS_LAZY) PEARLS_LAZY.need("cite").then(citeSoon, () => {}); return; }
+  const els = [...document.querySelectorAll("[data-cl]")]; let i = 0;
+  const step = () => {
+    const end = performance.now() + 12;
+    while (i < els.length && performance.now() < end) {
+      const el = els[i++]; if (!el.isConnected || !el.dataset.cl) continue;
+      const [lang, id] = el.dataset.cl.split("|"), t = BYID[id]; delete el.dataset.cl;
+      if (t) linkNow(el, t, lang);
+      if (el.dataset.clw) el.replaceWith(...el.childNodes);
+    }
+    if (i < els.length) setTimeout(step, 0); else if (document.querySelector("[data-cl]")) citeSoon();
+  };
+  step();
+}
+function hebDone(el, t, noLinks) {
+  // with Hebrew tints or the glosses on, the links go in first, so wait for the citation scripts (offline: go on without)
+  if (!noLinks && !window.PEARLS_CITE && !citeDefer() && window.PEARLS_LAZY) {
+    PEARLS_LAZY.need("cite").then(() => { if (el.isConnected) hebDone(el, t); }, () => { if (el.isConnected) hebDone(el, t, true); }); return; }
+  if (!noLinks) linkCites(el, t); ilApply(el, t); tintHebrew(el); foldNotes(el); citeClicks(el);
+}
 function citeClicks(root) {
   if (!root || root.dataset.cites) return; root.dataset.cites = 1;
   root.addEventListener("click", e => {
@@ -3967,7 +4016,9 @@ function xrBack(from, lang) {
     };
     if (location.hash === `#ch-${from.id}`) return land();
     const old = $("#reader");   // the chapter is drawn after the hash changes: wait for the new reader, not the old one
-    go(`ch-${from.id}`); xrWait(() => { const r = $("#reader"); return r && r !== old && r.querySelector(":scope > section"); }, () => setTimeout(land, 60));
+    // (and for its citation links, which are added just after the text: the link you followed gets the focus back)
+    const t0 = Date.now();
+    go(`ch-${from.id}`); xrWait(() => { const r = $("#reader"); return r && r !== old && r.querySelector(":scope > section") && (!r.querySelector("[data-cl]") || Date.now() - t0 > 2500); }, () => setTimeout(land, 60));
   };
 }
 function xrWait(test, then, n = 0) { const v = test(); if (v) return then(v); if (n < 60) setTimeout(() => xrWait(test, then, n + 1), 100); }
@@ -6968,15 +7019,20 @@ window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keep
    there (16 Dec 2026 audit: "Fulfilling the Mitzva of Zakho…" and "ph.yhb.o…" were cut with no sign the row scrolls).
    Tapping it moves the row on; it hides at the end. Screen readers skip it: every button in the row is in the tab order. */
 const HCUE_SEL = ".toc.secchips .seclist, .sectools";
-function hcueSet(row) {
+// measured first and changed after, for every row at once: measuring a row after another was changed made the browser
+// lay the page out again for each one (a chapter has a row per section; 19 Dec 2026, a tenth of a second on a slow phone)
+const hcueMore = row => { const cs = getComputedStyle(row); return row.scrollWidth - row.clientWidth - row.scrollLeft > 4 && cs.overflowX !== "hidden" && cs.flexDirection !== "column"; };
+function hcuePut(row, more) {
   let c = row.querySelector(":scope > .hcue");
-  const more = row.scrollWidth - row.clientWidth - row.scrollLeft > 4 && getComputedStyle(row).overflowX !== "hidden" && getComputedStyle(row).flexDirection !== "column";
   if (!c && !more) return;
   if (!c) { c = document.createElement("span"); c.className = "hcue"; c.setAttribute("aria-hidden", "true"); c.textContent = "›";
     c.onclick = e => { e.stopPropagation(); row.scrollBy({ left: row.clientWidth * .8, behavior: stillMotion() ? "auto" : "smooth" }); }; row.appendChild(c); }
   c.hidden = !more;
 }
-function hcueAll() { document.querySelectorAll(HCUE_SEL).forEach(hcueSet); }
+const hcueSet = row => hcuePut(row, hcueMore(row));
+function hcueAll() { const rows = [...document.querySelectorAll(HCUE_SEL)], more = rows.map(hcueMore); rows.forEach((r, i) => hcuePut(r, more[i])); }
 document.addEventListener("scroll", e => { const r = e.target; if (r && r.matches && r.matches(HCUE_SEL)) hcueSet(r); }, true);
 addEventListener("resize", () => requestAnimationFrame(hcueAll));
-{ let hq = 0; new MutationObserver(() => { cancelAnimationFrame(hq); hq = requestAnimationFrame(hcueAll); }).observe(document.getElementById("view"), { childList: true, subtree: true }); }
+{ let hq = 0; const mere = n => n.nodeType === 3 || (n.classList && n.classList.contains("pc-cite"));   // a citation link going in changes no row
+  new MutationObserver(ms => { if (ms.every(m => [...m.addedNodes].every(mere) && [...m.removedNodes].every(mere))) return; cancelAnimationFrame(hq); hq = requestAnimationFrame(hcueAll); })
+    .observe(document.getElementById("view"), { childList: true, subtree: true }); }
