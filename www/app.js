@@ -5880,9 +5880,14 @@ function phraseScan(ph) {
   o.job = (async () => {
     const ws = ph.split(/\s+/).filter(w => w && !SEARCH_STOP.has(w));
     let cand = null;
-    for (const w of ws.length ? ws : ph.split(/\s+/)) {
-      const m = FZ.chapters(FZ.lookup(w, ["en"]).terms.filter(t => t.how === "word" && t.l === "en"));
-      cand = cand ? new Map([...cand].filter(([id]) => m.has(id)).map(([id, s]) => [id, s + m.get(id).s])) : new Map([...m].map(([id, x]) => [id, x.s]));
+    // (the lists of where the words are may still be on their way: wait for them, then count again)
+    for (let tries = 0; tries < 3; tries++) {
+      cand = null;
+      for (const w of ws.length ? ws : ph.split(/\s+/)) {
+        const m = FZ.chapters(FZ.lookup(w, ["en"]).terms.filter(t => t.how === "word" && t.l === "en"));
+        cand = cand ? new Map([...cand].filter(([id]) => m.has(id)).map(([id, s]) => [id, s + m.get(id).s])) : new Map([...m].map(([id, x]) => [id, x.s]));
+      }
+      const pend = FZ.pending && FZ.pending(); if (!pend) break; await pend;
     }
     const re = new RegExp("\\b" + ph.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}])", "u");
     const plain = x => String(x || "").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ");
@@ -5956,7 +5961,12 @@ function vSearch(q = "") {
     const HEADS = new Map(), heads = t => HEADS.get(t) || HEADS.set(t, tfold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")}`)).get(t);
     const FZ = window.PEARLS_SEARCH, rl = state.prefs.read, exact = view._exact || (view._exact = new Set());
     const flangs = ["en", ...(["es", "pt", "fr"].includes(rl) ? [rl] : []), ...(/[\u05d0-\u05ea]/.test(q) || rl === "he" || rl === "both" ? ["he"] : [])];
-    let loading = false;
+    let loading = false, textOff = false;
+    // the chapter titles in the other reading languages (and the Hebrew titles, for a Hebrew search) load with the search
+    const TL = ["xl", ...(flangs.includes("he") ? ["he"] : [])];
+    if (window.PEARLS_LAZY && !PEARLS_LAZY.ready(TL) && s.length > 1) {
+      loading = true; PEARLS_LAZY.need(TL).then(xlIndex).then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q) run(); }, () => {});
+    }
     const CT = new Map(), notes = [], means = [], textAs = new Map(), fullSec = new Set();   // textAs: chapter -> the spelling its text has   // word -> {ids: Map(chapter id -> {n: 0..1, sec}), alt: [title regexes]}
     if (FZ && s.length > 1 && plan.length) {
       if (!FZ.ready || !flangs.every(FZ.has)) {
@@ -6022,6 +6032,10 @@ function vSearch(q = "") {
             .map(x => wordRe(x));
           CT.set(w, { ids: chOf(terms), alt });
         }
+        // the lists of where the words are come in parts (search.js): search again once the missing ones arrive
+        const pend = FZ.pending && FZ.pending();
+        if (pend) { loading = true; if (view._pend !== pend) { view._pend = pend; pend.then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q) run(); }); } }
+        else if (FZ.offline && FZ.offline()) textOff = true;
       }
     }
     // words in quotes, side by side in the text (phraseScan reads the candidate chapters once, then searches again)

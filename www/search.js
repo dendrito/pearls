@@ -3,6 +3,9 @@
    Ahead of time, tools/make_search_index.py writes www/search/<lang>.js (every word a language's chapters use, and
    which chapters and sections hold it: no text) and www/search/dict.js (concepts and translations). This file loads
    them the first time someone searches, only the languages the search needs, and answers in a few milliseconds.
+   The lists of where each word is are split into parts (www/search/<lang>/<n>.js): a search downloads only the parts
+   of the words it looks up, and is run again when they arrive (pending()). A part that doesn't load (offline) is not
+   asked for again for a while, and offline() says so, so the page can say the text wasn't searched.
 
    A query word is looked up in four steps, each only if the one before found nothing:
    1. the word itself;
@@ -63,9 +66,17 @@
     const words = d.words.split("\n"), shown = new Map(), at = new Map();
     words.forEach((w, i) => { const p = w.indexOf("|"); if (p > 0) { shown.set(i, w.slice(p + 1)); words[i] = w.slice(0, p); } at.set(words[i], i); });
     const len = d.len, avg = len.reduce((a, b) => a + b, 0) / len.length;
-    IDX[d.lang] = { lang: d.lang, ids: d.ids, len, avg, words, shown, at, post: d.post.split("\n"), cache: new Map(), byKey: null };
-    // the sound keys of every word are worked out once the page is idle, not on the first keystroke
-    (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => byKey(d.lang), { timeout: 4000 });
+    // post[i]: word i's list once its part has arrived; plen[i]: how long that list is, known at once (how common the word is)
+    const post = d.post ? d.post.split("\n") : new Array(words.length), plen = d.post ? post.map(x => x.length) : d.plen.split(",").map(x => parseInt(x, 36));
+    IDX[d.lang] = { lang: d.lang, ids: d.ids, len, avg, words, shown, at, post, plen, parts: d.post ? 0 : d.parts, wait: {}, cache: new Map(), byKey: null, kat: 0 };
+    // the sound keys of every word are worked out a little at a time while the page is idle, not on the first keystroke
+    // (all at once it held a slow phone for over a second)
+    const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 60));
+    idle(function go(dl) { while (!keyStep(d.lang)) if (dl.timeRemaining() < 3) return idle(go, { timeout: 1500 }); }, { timeout: 4000 });
+  }
+  function part(lang, b, s) {
+    const ix = IDX[lang]; if (!ix) return;
+    s.split("\n").forEach((x, j) => { ix.post[b + j * ix.parts] = x; });
   }
   function dict(s, terms, names) {
     // concepts: each line is one Hebrew term with its spellings and translations, "lang:word:score|…"
@@ -88,16 +99,29 @@
     return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   }
   function need(langs) {
-    const all = [...new Set(langs)].filter(l => !IDX[l]).map(l => WAIT[l] = WAIT[l] || script(base + l + ".js").catch(() => { delete WAIT[l]; }));
-    if (!DICT) all.push(WAIT.dict = WAIT.dict || script(base + "dict.js").catch(() => { delete WAIT.dict; }));
+    const all = [...new Set(langs)].filter(l => !IDX[l]).map(l => WAIT[l] = WAIT[l] || script(base + l + ".js").catch(() => { delete WAIT[l]; failed(); }));
+    if (!DICT) all.push(WAIT.dict = WAIT.dict || script(base + "dict.js").catch(() => { delete WAIT.dict; failed(); }));
     return Promise.all(all);
   }
   const has = l => !!IDX[l];
+  // a file that didn't load (no connection) is not asked for again for a while, or every keystroke would wait on it
+  let lastFail = 0;
+  const failed = () => { lastFail = Date.now(); }, offline = () => Date.now() - lastFail < 20000;
+  window.addEventListener("online", () => { lastFail = 0; });
+  // the parts still on their way, as one promise (the same one until another part is asked for), or null
+  const inflight = new Set(); let batch = null;
+  function want(ix, b) {
+    if (ix.wait[b] || offline()) return;
+    const p = ix.wait[b] = script(base + ix.lang + "/" + b + ".js").catch(() => { delete ix.wait[b]; failed(); }).finally(() => { inflight.delete(p); });
+    inflight.add(p); batch = null;
+  }
+  const pending = () => !inflight.size ? null : batch || (batch = Promise.all([...inflight]).then(() => {}));
 
   // ---------- postings ----------
   function postings(lang, i) {   // [[chapter id, section, tf]]
     const ix = IDX[lang]; let r = ix.cache.get(i); if (r) return r;
     const s = ix.post[i]; r = []; let c = -1, p = 0;
+    if (s === undefined) { want(ix, i % ix.parts); return r; }   // its part is on its way: the search runs again when it comes
     const num = () => { const a = s[p++]; if (a !== ALPHA[0]) return AI[a] - 1; const v = AI[s[p]] * ALPHA.length + AI[s[p + 1]]; p += 2; return v; };
     while (p < s.length) {
       c += num() + 1;
@@ -107,10 +131,16 @@
     }
     ix.cache.set(i, r); return r;
   }
+  function keyStep(lang, n = 400) {   // the next n words' sound keys; true once every word has one
+    const ix = IDX[lang]; if (ix.byKey) return true;
+    const m = ix.keying || (ix.keying = new Map()), W = ix.words, end = Math.min(W.length, ix.kat + n);
+    for (let i = ix.kat; i < end; i++) { const w = W[i]; if (/^[a-z]/.test(w)) { const k = key(w); if (k) { const a = m.get(k); a ? a.push(i) : m.set(k, [i]); } } }
+    ix.kat = end; if (end < W.length) return false;
+    ix.byKey = m; ix.keying = null; return true;
+  }
   function byKey(lang) {
-    const ix = IDX[lang];
-    if (!ix.byKey) { ix.byKey = new Map(); ix.words.forEach((w, i) => { if (/^[a-z]/.test(w)) { const k = key(w); if (k) { const a = ix.byKey.get(k); a ? a.push(i) : ix.byKey.set(k, [i]); } } }); }
-    return ix.byKey;
+    while (!keyStep(lang, 1e9));
+    return IDX[lang].byKey;
   }
 
   // ---------- typos ----------
@@ -157,7 +187,7 @@
       for (let i = 0; i < ix.words.length; i++) {
         const v = ix.words[i]; if (Math.abs(v.length - w.length) > max || (he !== isHe(v[0]))) continue;
         const d = dist(w, v, max); if (d > max) continue;
-        const df = ix.post[i].length / 2;
+        const df = ix.plen[i] / 2;
         const sc = Math.log(1 + df) - 3 * d;   // noisy channel: P(word) x P(slip | word)
         if (!best || sc > best.sc) best = { sc, l, i, w: v, d };
       }
@@ -213,7 +243,7 @@
         take(l, i, wt * (1 - .15 * d) * (1 - .1 * Math.min(4, dist(form, v, 4))), "spelling");   /* the same letters break ties: shavuout is Shavuot, not Shevut */ found = true; if (d <= .3) tryConcept(l, v, true); } } };   // a spelling joins only checked concepts: a learned pair two steps away is noise
     const inEn = IDX.en && IDX.en.at.has(q);
         // a rare word with no translation of its own (shabbos is in six chapters) is read as a transliteration too
-    const rare = !concepts.size && !(IDX.en && IDX.en.at.has(q) && IDX.en.post[IDX.en.at.get(q)].length / 2 > 20);
+    const rare = !concepts.size && !(IDX.en && IDX.en.at.has(q) && IDX.en.plen[IDX.en.at.get(q)] / 2 > 20);
     // a word not in the books at all, spelled in another tradition (vestos, geirus, beis, pas: Vestot, geirut, Beit, pat):
     // any book word that sounds exactly the same counts, even one the dictionary doesn't list as a Hebrew term. Only an
     // exact sound match (s for ת, a vowel for a vowel), so a misspelled English word is still left to the typo check.
@@ -270,7 +300,7 @@
       const hits = [];
       for (let j = lo; j < S.length && ix.words[S[j]].startsWith(q); j++) hits.push(S[j]);
       // the most used words first: a reader typing "cand" means candles, not candelabra
-      hits.sort((a, b) => ix.post[b].length - ix.post[a].length);
+      hits.sort((a, b) => ix.plen[b] - ix.plen[a]);
       for (const i of hits.slice(0, max)) out.push({ l, i, wt: ix.words[i] === q ? 1 : .85, how: "prefix" });
     }
     return out;
@@ -288,6 +318,6 @@
     return [...out];
   }
   const isTerm = w => !!DICT && DICT.names.has(fold(w));   // a name the books capitalise (Sukkot, Pinḥas), shown so
-  window.PEARLS_SEARCH = { IDX, put, dict, need, has, fold, keys, lookup, prefix, chapters, dist, near, typo, isTerm, same,
+  window.PEARLS_SEARCH = { IDX, put, part, dict, need, has, pending, offline, fold, keys, lookup, prefix, chapters, dist, near, typo, isTerm, same,
     get ready() { return !!DICT; } };
 })();
