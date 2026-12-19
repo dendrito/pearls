@@ -4570,7 +4570,7 @@ const trialPlay = blob => { if (trialUrl) URL.revokeObjectURL(trialUrl); trialEl
    still being made or playing, so the reading starts at once (Curió, 15 Dec 2026). */
 function stopTrial() { trialTurn++; trialMaking = ""; try { trialEl.pause(); } catch {} }
 const XL_SAMPLE = {
-  pt: "O Shabat é um dia de descanso, de bênção e de santidade. Chanucá e Pêssach chegam em seu tempo, e a berachá é dita antes de comer.",
+  pt: "O Shabat é um dia de descanso, de bênção e de santidade. Chanucá e Pessach chegam em seu tempo, e a berachá é dita antes de comer.",
   es: "El Shabat es un día de descanso, de bendición y de santidad. Janucá y Pesaj llegan a su tiempo, y la berajá se dice antes de comer.",
   fr: "Le Chabbat est un jour de repos, de bénédiction et de sainteté. 'Hanouka et Pessa'h viennent en leur temps, et la berakha se dit avant de manger.",
 };

@@ -22,13 +22,13 @@ curly forms, as every Har Bracha edition prints them; never straight " or '.
 
 ## Hebrew terms (the usage of Brazilian Jewish communities)
 - ח and כ without dagesh → **ch** (berachá, halachá, Bircat Hamazon, chamets, Shulchan Aruch, pikúach néfesh, melachá/melachot).
-- צ → ts (mitsvá, matsá), ק → k (kidush, kashrut), ש → sh (Shabat), final ה not written.
-- Accents by Portuguese rules for the Hebrew stress: Torá, Tefilá, berachá, halachá, mitsvá (only in fixed phrases, see below), Havdalá, Sucá, Pêssach.
+- צ → **ts**, never tz (mitsvá, matsá, tsitsit, tsedaká, Erets, sherets; Curió, 19 Dec 2026). Names and book titles keep their published spelling (Yitzchak, Tzitz Eliezer, Sha’ar Ha-tziyun), ק → k (kidush, kashrut), ש → sh (Shabat), final ה not written.
+- Accents by Portuguese rules for the Hebrew stress: Torá, Tefilá, berachá, halachá, mitsvá (only in fixed phrases, see below), Havdalá, Sucá, Pessach.
 - Prefix ה written **Ha** joined. In the names of the blessings it is one word with a lower-case letter after Ha, as Har
   Bracha's Spanish writes them (Birkat Hamazón 190 against HaMazón 31): **Bircat Hamazon**, **Hamotsí**, **Haadamá**, **Haets**,
   **Hagafen**; **HaTov VeHametiv** and **HaGomel** keep the capital, as theirs do. Titles of books and works keep HaX
   (Taharat HaMishpachá, Aruch HaShulchan, Kaf HaChayim).
-- Established forms: Shabat, Kidush, Havdalá, Pêssach, Sucot, Rosh Hashaná, Yom Kipur, Chanucá, Purim, Guemará,
+- Established forms: Shabat, Kidush, Havdalá, Pessach, Sucot, Rosh Hashaná, Yom Kipur, Chanucá, Purim, Guemará,
   Mishná, Talmud, Shulchan Aruch, Rambam, Rashi, tefilin, tsitsit, kashrut, casher.
 - Translate ordinary words (pão, vinho, fruta, bênção when generic). Gloss a rare term once in parentheses.
 
@@ -72,7 +72,7 @@ PH has no Portuguese, so these follow what was measured in Har Bracha's 67 Spani
 ## Har Bracha's own conventions (Curió, 17 Nov 2026: "do it the way PH does it"; PH has no Portuguese, so these follow its Spanish)
 - God: **D’us** (never "Deus"); **HaShem** in prose and in translated verses (see The Divine Name).
 - A Name in transliteration: **Ad-onai**, **Elokim**, **Elokênu** (never Adonai, Elohim).
-- Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **Rav Ovadia Yossef** (a person is Yossef; a work keeps Beit Yosef), **Pêssach** in prose, **Tosafot** (never Tossafot).
+- Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **Rav Ovadia Yossef** (a person is Yossef; a work keeps Beit Yosef), **Pessach** in prose (Curió, 19 Dec 2026; not Pêssach), **Tosafot** (never Tossafot).
 - **Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write. Har Bracha has no Portuguese, so follow their Spanish: מרן הרב קוק and a bare מרן הרב are **nosso mestre Rav Kook**. A bare מרן is **Maran**; no name in brackets. מר"ן can be מ + ר"ן, "from the Ran": "וכן עולה מר"ן" beside the Rema 282:1 is **e assim se depreende do Ran**.
 
 ## Terms translated as Har Bracha's Spanish translates them (Curió, 22 Nov 2026)
@@ -83,7 +83,9 @@ PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRA
   mandamento positivo / negativo, mandamento positivo dependente do tempo), **os Dez Mandamentos**, and the blessing formula
   ("que nos santificou com Seus mandamentos"). Fixed Hebrew phrases stay as they are: Bar/Bat Mitsvá, se'udat mitsvá, met
   mitsvá, Ner Mitsvá, hidur mitsvá, Sefer Mitsvot Gadol/Katan, and any italic Hebrew phrase (<i>mitsvá min hamuvchar</i>).
-- פוסקים → **juristas**; חז"ל → **os nossos sábios**.
+- פוסקים → **posekim**, singular **posek**, not italicised (Curió, 19 Dec 2026; never juristas or decisores); חז"ל → **os nossos sábios**.
+- גוי / נכרי → **não judeu**, **não judia**, plural **não judeus** / **não judias**, no hyphen (Curió, 19 Dec 2026, as Chabad
+  writes it; never gentio). עובד עבודה זרה stays **idólatra**.
 - מעשר → **dízimo** (primeiro dízimo, segundo dízimo, dízimo do pobre); תרומה → **oferta** (grande oferta, oferta do
   dízimo); an italic Hebrew gloss keeps the Hebrew (<i>maasser kesafim</i>).
 - שחיטה → **abate** (masculine), glossed once per chapter: abate (<i>shechitá</i>). Citations keep Hilchot Shechitá.
