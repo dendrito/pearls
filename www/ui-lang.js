@@ -161,8 +161,16 @@ const P = [
     m => `Traduit en ${ln(m[1], 2)} par IA à partir de l’hébreu du Rav Melamed. Ce n’est pas une traduction officielle et elle n’a été relue ni par Yeshivat Har Bracha ni par un rabbin. Elle peut contenir des erreurs : vérifiez l’hébreu avant de l’appliquer en pratique. Chaque section renvoie à sa source en hébreu.`,
     m => `תורגם ל${ln(m[1], 3)} בבינה מלאכותית מהעברית של הרב מלמד. זה אינו תרגום רשמי, והוא לא נבדק על ידי ישיבת הר ברכה או רב. ייתכנו בו טעויות: יש לבדוק את העברית לפני שמסתמכים עליו למעשה. כל מדור מקשר למקור העברי שלו.`]
 ];
-for (const r of window.PEARLS_UI_WORDS || []) if (!D[r[0]]) D[r[0]] = r.slice(1);   // ui-words.js
-P.push(...(window.PEARLS_UI_PATS || []));
+/* ui-words.js: loaded at startup for a reader using another interface language, and otherwise only when one is chosen
+   (lazy.js), which calls add() once it is in */
+let added = 0;
+function add() {
+  const W = window.PEARLS_UI_WORDS || [], Q = window.PEARLS_UI_PATS || [];
+  if (W.length + Q.length === added) return;
+  for (const r of W) if (!D[r[0]]) D[r[0]] = r.slice(1);
+  P.push(...Q.filter(q => !P.includes(q))); added = W.length + Q.length;
+  if (lang !== "en" && obs) { busy = true; try { walk(document.body); } finally { busy = false; } }
+}
 /* The device, named as app.js names it ("this Mac", "Match Linux computer"): {this} and {dev} in the lists */
 const DEV = { "Android phone": ["este teléfono Android", "este celular Android", "ce téléphone Android", "טלפון האנדרואיד הזה", "teléfono Android", "celular Android", "téléphone Android", "טלפון אנדרואיד"],
   "Android tablet": ["esta tableta Android", "este tablet Android", "cette tablette Android", "הטאבלט הזה", "tableta Android", "tablet Android", "tablette Android", "טאבלט אנדרואיד"],
@@ -270,5 +278,6 @@ function en(el) { let s = ""; const w = document.createTreeWalker(el, NodeFilter
 /* dev(name, i) is the device as "this Mac" in language i (0 es, 1 pt, 2 fr, 3 he); DEVNAMES is the regex alternation of the names */
 const dev = (name, i) => (DEV[name] || DEV.device)[i];
 const DEVNAMES = Object.keys(DEV).sort((a, b) => b.length - a.length).join("|");
-window.PEARLS_UI = { set, en, t: s => tr(s) ?? s, get lang() { return lang; }, LANGS, D, P, dev, DEVNAMES };
+add();
+window.PEARLS_UI = { set, add, en, t: s => tr(s) ?? s, get lang() { return lang; }, LANGS, D, P, dev, DEVNAMES };
 })();

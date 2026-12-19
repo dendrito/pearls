@@ -102,6 +102,7 @@ with sync_playwright() as p:
         pg.click('#onbChips [data-tag="shabbat"]'); pg.click("#onbGo"); pg.wait_for_timeout(300)
     except Exception: pass
     # a few chapters that differ in kind: Har Bracha's English (with and without their own es/fr), AI-only, Hebrew-only
+    pg.evaluate("window.PEARLS_LAZY ? PEARLS_LAZY.need('xl') : 0")   # the language index loads when it is needed (www/lazy.js)
     ids = pg.evaluate("""() => { const T = PEARLS.TRACKS, X = (window.PH_XL||{}).ch || {};
       const off = T.find(t => !t.vol.he && !(X[t.id] && X[t.id].es)), offEs = T.find(t => !t.vol.he && X[t.id] && X[t.id].es && X[t.id].es.o),
             ai = T.find(t => t.vol.he && X[t.id] && X[t.id].es && !X[t.id].es.o);

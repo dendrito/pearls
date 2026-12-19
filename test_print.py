@@ -92,6 +92,7 @@ with sync_playwright() as p:
     check(r["over"] == 0 and ("connection" in r["notes"] or r["he"] > 0), "Both: Hebrew under each section, or a note when it can't be had offline")
 
     # 5. other reading languages
+    pg.evaluate("window.PEARLS_LAZY ? PEARLS_LAZY.need('xl') : 0")   # the language index loads when it is needed (www/lazy.js)
     xl = pg.evaluate("Object.keys(PH_XL.ch).find(id => PH_XL.ch[id].es && !PH_XL.ch[id].es.o)")
     if xl:
         r = build([xl], {**base, "style": "classic", "format": "pages", "lang": "es"})

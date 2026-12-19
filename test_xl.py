@@ -43,6 +43,7 @@ try:
       pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
       pg.goto(url); pg.wait_for_timeout(400)
       pg.click('#onbChips [data-tag="shabbat"]'); pg.click("#onbGo"); pg.wait_for_timeout(300)
+      pg.evaluate("window.PEARLS_LAZY ? PEARLS_LAZY.need('xl') : 0")   # the language index loads when it is needed (www/lazy.js)
       langs = pg.evaluate("Object.keys((window.PH_XL||{}).langs||{})")
       check("index lists Spanish", "es" in langs and pg.evaluate("!!PH_XL.ch['21-01'] && !!PH_XL.ch['21-01'].es"))
 

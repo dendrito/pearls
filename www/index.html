@@ -12,16 +12,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pearls">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="fonts/web/fonts.css">
-<link rel="stylesheet" href="fonts/web/ui-hebrew.css">
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="wide.css">
-<link rel="stylesheet" href="pearls-cite-links.css">
-<link rel="stylesheet" href="skins.css">
-<link rel="stylesheet" href="modes.css">
-<link rel="stylesheet" href="study.css">
-<link rel="stylesheet" href="review.css">
-<link rel="stylesheet" href="print.css">
+<link rel="stylesheet" href="fonts/web/fonts.css?v=b36dd762f6">
+<link rel="stylesheet" href="fonts/web/ui-hebrew.css?v=8e8e762816">
+<link rel="stylesheet" href="app.css?v=fd39bc04a8">
+<link rel="stylesheet" href="wide.css?v=deb76a0fc4">
+<link rel="stylesheet" href="pearls-cite-links.css?v=7defbf60c9">
+<link rel="stylesheet" href="skins.css?v=4d48206aa1">
+<link rel="stylesheet" href="modes.css?v=fc541be22a">
+<!-- the edition, then what loads at startup and what waits until it is used (lazy.js); the stamps are tools/stamp_assets.py's -->
+<script>window.PEARLS_V = {"fonts/web/fonts.css":"b36dd762f6","fonts/web/ui-hebrew.css":"8e8e762816","app.css":"fd39bc04a8","wide.css":"deb76a0fc4","pearls-cite-links.css":"7defbf60c9","skins.css":"4d48206aa1","modes.css":"fc541be22a","lazy.js":"b3ffd5c5ed","ui-lang.js":"0a482a909a","version.js":"97a141aecb","data.js":"e2bfc99d57","covers.js":"3479628679","translit.js":"fa051439b3","sefaria.js":"fd655a4131","meldar-record.js":"53a56ee551","note-counts.js":"f0323425d4","xl/langs.js":"fcbabd3be4","calendar.js":"4e985fa28a","search-words.js":"ccd1b39b8d","search.js":"b64eadc3e9","pearls-sync-merge.js":"619ec38938","say-words.js":"7c2fa1fe0f","say-words-pt.js":"11d5c44405","terms.js":"a849629f9c","pearls-say.js":"dd76f394e9","voice.js":"6a8d61a361","install.js":"6635b6fe24","app.js":"8425acf8d4","ui-words.js":"4998e72ef4","titles-pt.js":"6c5c2719cf","light.js":"1034b27645","guides.js":"41bcd4644b","meldar-cite.js":"9109400b2f","ibid-map.js":"0a996cefc9","zohar-daf.js":"2091cf380e","pearls-cite-links.js":"cc045bdb8a","cite-missing.js":"9989913be9","licences.js":"3eca2069b2","interlinear.js":"3ea5cffd50","print.js":"dc1142a7d0","content-apply.js":"c4965aaba1","study.css":"f00044c701","review.css":"7025c745fa","print.css":"6e80ff68bc"};</script>
+<script src="edition.js"></script>
+<script src="lazy.js?v=b3ffd5c5ed"></script>
+<script>PEARLS_LAZY.css()</script>
 </head>
 <body>
 <div class="aura" aria-hidden="true"></div>
@@ -52,46 +54,37 @@ if (location.host === "appassets.androidplatform.net" || /(^|\.)pearls(-[a-z]+)?
 try { var N = window.PearlsNative, m = N && N.takeMigration && N.takeMigration();
   if (m) { var d = JSON.parse(m); Object.keys(d).forEach(function (k) { if (localStorage.getItem(k) == null) localStorage.setItem(k, d[k]); }); } } catch (e) {}
 </script>
-<script src="ui-words.js"></script><script src="ui-lang.js"></script>
-<script src="edition.js"></script>
-<script src="version.js"></script>
+<script>PEARLS_LAZY.boot("words")</script><script src="ui-lang.js?v=0a482a909a"></script>
+<script src="version.js?v=97a141aecb"></script>
 <script src="updates.js"></script>
 <script src="catalog.js"></script>
-<script src="data.js"></script>
-<script src="covers.js"></script>
-<script src="light.js"></script>
-<script src="guides.js"></script>
-<script src="translit.js"></script>
-<script src="sefaria.js"></script>
-<script src="meldar-record.js"></script>
-<script src="meldar-cite.js"></script>
-<script src="ibid-map.js"></script>
-<script src="note-counts.js"></script>
-<script src="zohar-daf.js"></script>
-<script src="pearls-cite-links.js"></script>
-<script src="cite-missing.js"></script>
+<script src="data.js?v=e2bfc99d57"></script>
+<script src="covers.js?v=3479628679"></script>
+<script>PEARLS_LAZY.boot("guides")</script>
+<script src="translit.js?v=fa051439b3"></script>
+<script src="sefaria.js?v=fd655a4131"></script>
+<script src="meldar-record.js?v=53a56ee551"></script>
+<script src="note-counts.js?v=f0323425d4"></script>
+<script>PEARLS_LAZY.boot("cite")</script>
 <script src="audio.js"></script>
 <script src="catalog_he.js"></script>
-<script src="titles-he.js"></script><script src="titles-pt.js"></script>
-<script src="xl/index.js"></script>
-<script src="calendar.js"></script>
+<script>PEARLS_LAZY.boot("he"); PEARLS_LAZY.boot("pt")</script>
+<script src="xl/langs.js?v=fcbabd3be4"></script>
+<script>PEARLS_LAZY.boot("xl")</script>
+<script src="calendar.js?v=4e985fa28a"></script>
 <script src="daily-pearl.js"></script>
 <script src="sayings.js"></script>
-<script src="search-words.js"></script>
-<script src="search.js"></script>
-<script src="quiz.js"></script>
-<script src="interlinear.js"></script>
-<script src="pearls-sync-merge.js"></script>
-<script src="say-words.js"></script>
-<script src="say-words-pt.js"></script>
-<script src="terms.js"></script>
-<script src="pearls-say.js"></script>
-<script src="voice.js"></script>
-<script src="licences.js"></script>
-<script src="print.js"></script>
-<script src="content.js"></script>
-<script src="content-apply.js"></script>
-<script src="install.js"></script>
-<script src="app.js"></script>
+<script src="search-words.js?v=ccd1b39b8d"></script>
+<script src="search.js?v=b64eadc3e9"></script>
+<script>PEARLS_LAZY.boot("study")</script>
+<script src="pearls-sync-merge.js?v=619ec38938"></script>
+<script src="say-words.js?v=7c2fa1fe0f"></script>
+<script src="say-words-pt.js?v=11d5c44405"></script>
+<script src="terms.js?v=a849629f9c"></script>
+<script src="pearls-say.js?v=dd76f394e9"></script>
+<script src="voice.js?v=6a8d61a361"></script>
+<script>PEARLS_LAZY.boot("print"); PEARLS_LAZY.boot("content")</script>
+<script src="install.js?v=6635b6fe24"></script>
+<script src="app.js?v=8425acf8d4"></script>
 </body>
 </html>

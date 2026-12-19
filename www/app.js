@@ -412,7 +412,11 @@ function uiTitles(l) {
 }
 const uiLoc = () => ({ es: "es", pt: "pt-BR", fr: "fr", he: "he" })[uiLang()] || "en-GB";   // dates in the interface language
 let uiWas = "";
-const applyUiLang = () => { if (!window.PEARLS_UI) return; const l = uiLang(); PEARLS_UI.set(l);
+const applyUiLang = () => { if (!window.PEARLS_UI) return;
+  // the words and titles of a language not loaded yet (a language set without setLang: an import): load them first
+  const L = window.PEARLS_LAZY, need = L ? L.forLang(state.prefs.read, state.prefs.pair) : [];
+  if (need.length && !L.ready(need)) { L.need(need).then(() => need.includes("xl") ? xlIndex() : null).then(applyUiLang, () => {}); return; }
+  const l = uiLang(); PEARLS_UI.set(l);
   if (l !== uiWas) { const first = !uiWas; uiWas = l; uiTitles(l); const v = document.getElementById("view"); if (!first && v && v.innerHTML) try { render(); } catch (_) {} } };
 function applyPrefs() {
   applySkin(); applyHebFont(); applyUiLang();
@@ -674,7 +678,11 @@ const langPref = () => state.prefs.read || "en";
    make_xl_books.py into xl/<lang>/BB-CC.js (loaded when a chapter opens) and xl/index.js (PH_XL: which chapters have
    which language, with their translated titles). Reading only: listening stays as it is (English recording, the English
    AI voice, else Hebrew), so for listenLang() an other language counts as English. Interface chrome stays English. */
-const XL = window.PH_XL || { langs: {}, ch: {} };
+// xl/index.js loads at startup only for a reader using one of these languages (lazy.js); until then the names of the
+// languages come from xl/langs.js, and xlIndex() fills in the rest when it is needed
+const XL = window.PH_XL || { langs: window.PH_XL_LANGS || {}, ch: {} };
+window.PEARLS_XL_TAKE = () => { if (window.PH_XL && XL !== window.PH_XL) Object.assign(XL, window.PH_XL); };
+const xlIndex = () => !window.PEARLS_LAZY ? Promise.resolve() : PEARLS_LAZY.need("xl").then(() => { if (window.PH_XL && XL !== window.PH_XL) Object.assign(XL, window.PH_XL); });
 const isXl = v => !!(v && XL.langs[v]);
 /* "Both" and "Side by side" put the Hebrew next to one translation: English unless the reader picked Español, Português
    or Français beside it (prefs.pair, set from the small "Hebrew with" row under the language control). */
@@ -1608,8 +1616,9 @@ function playQueue(ids, start = 0, ctx = null, part = null) {
   if (!ids.length) { toast("No recording of this yet. The text is here to read."); return; }
   if (NATIVE && !online()) {                 // offline: only what's on the phone can play
     const have = ids.filter(id => dlState(BYID[id]).s === "done" || (dlState(BYID[id]).s === "loading" && localSrc(BYID[id], 0, DL.idx[id].lang)));
-    if (!have.length) { toast("You're offline and these chapters aren't downloaded."); return; }
-    if (BYID[first] && !have.includes(first)) { toast(`You're offline and “${R(BYID[first].title)}” isn't downloaded.`); return; }
+    // (with Har Bracha's downloads off nothing can be on the device, so the message doesn't talk about downloads)
+    if (!have.length) { toast(dlOn() ? "You're offline and these chapters aren't downloaded." : "You're offline. Reconnect to listen."); return; }
+    if (BYID[first] && !have.includes(first)) { toast(dlOn() ? `You're offline and “${R(BYID[first].title)}” isn't downloaded.` : "You're offline. Reconnect to listen."); return; }
     if (have.length < ids.length) toast(`Offline: playing the ${have.length} downloaded chapter${have.length > 1 ? "s" : ""}`);
     ids = have;
   }
@@ -1984,7 +1993,7 @@ audio.addEventListener("error", () => {
   if (P.lang !== "tts" && !online() && !localSrc(t, P.part, P.lang)) {
     const nx = P.queue.slice(P.idx + 1).findIndex(id => isDownloaded(BYID[id]));
     if (nx >= 0) { P.idx += nx + 1; load(true, true); toast("Offline: skipped to the next downloaded chapter"); }
-    else { audio.pause(); toast("You're offline and this chapter isn't downloaded."); }
+    else { audio.pause(); toast(NATIVE && dlOn() ? "You're offline and this chapter isn't downloaded." : "You're offline. Reconnect to listen."); }
     return;
   }
   if (P.lang === "en" && enText(t) && aiVoiceOn()) { P.lang = "tts"; audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast("The English recording didn't load: the AI voice is reading this section"); return; }
@@ -2695,7 +2704,7 @@ function posterHead(c) {
 }
 /* 2.8 the poster at the top of Home: what's coming on the calendar, else the chapter Pearls recommends, drawn with its book's art */
 function posterCard(greet, hero) {
-  const when = `${HEB ? `<span class="hebdate">${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}</span> · ` : ""}${esc(CAL_NOW.length ? `${R(CAL_NOW[0].name)} ${calWhen(CAL_NOW[0])}` : SEASON.label)}${PREVIEW ? ' · preview' : ''}`;
+  const when = `${HEB ? `<span class="hebdate">${HEB.day} ${esc(HEB.month)} ${esc(HEB.year)}</span><span> · </span>` : ""}${esc(CAL_NOW.length ? `${R(CAL_NOW[0].name)} ${calWhen(CAL_NOW[0])}` : SEASON.label)}${PREVIEW ? ' · preview' : ''}`;
   const c = CAL_NOW.find(o => o.ids.some(id => BYID[id]));
   if (c) {
     const ids = c.ids.filter(id => BYID[id]), v = BYID[ids[0]].vol, d = plDur(ids);
@@ -3197,8 +3206,14 @@ function vCredits() {
 }
 /* Open-source licences: the list lives in www/licences.js (PEARLS_LICENCES). compact = names and licences for the Credits
    page; the full page (#licences) adds what each is used for and a fold with the licence text. */
+/* A page whose list loads when it is first opened (lazy.js): drawn at once with what it has, then again when the list is in */
+function lazyPage(g) {
+  const L = window.PEARLS_LAZY; if (!L || L.has(g)) return true;
+  const h = location.hash; L.need(g).then(() => { if (location.hash === h) render(); }, () => {});
+  return false;
+}
 function licenceList(compact) {
-  const L = window.PEARLS_LICENCES; if (!L) return "";
+  const L = window.PEARLS_LICENCES; if (!L) return lazyPage("licences") ? "" : `<p class="note">Loading the list…</p>`;
   const link = it => it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name);
   return L.groups.map(g => `<h3>${esc(g.title)}</h3><ul class="credlist">${g.items.map(it => compact
     ? `<li><b>${link(it)}</b>, ${esc(it.by)}: ${esc(it.lic)}</li>`
@@ -3277,6 +3292,7 @@ function vSayTry() {
 }
 function vMissing() {
   setTop("Books not on Sefaria"); setTab("");
+  if (!lazyPage("missing")) { view.innerHTML = `<div class="view"><p class="note">Loading the list…</p></div>`; return; }
   const M = window.PEARLS_MISSING || {books: []}, books = M.books;
   const total = books.reduce((a, b) => a + b.n, 0);
   const chip = id => { const t = BYID[id]; return t ? `<a class="chip" href="#ch-${id}">${esc(t.vol.short)} ${t.n}</a>` : ""; };
@@ -3407,12 +3423,12 @@ function vOnboard() {
     ${aboutFoot()}</div>`;
   $("#onbChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; b.classList.toggle("on"); b.classList.contains("on") ? picks.add(b.dataset.tag) : picks.delete(b.dataset.tag); };
   /* the language first: the greeting and the buttons follow it, and Português, Español or Français offer their voices */
-  $("#onbLang").onclick = e => { const b = e.target.closest("[data-read]"); if (!b) return; setLang(b.dataset.read);
+  $("#onbLang").onclick = e => { const b = e.target.closest("[data-read]"); if (!b) return; setLang(b.dataset.read).then(() => {
     view.querySelectorAll("#onbLang [data-read]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
     $("[data-onbhead]", view).innerHTML = head();
     view.querySelectorAll("[data-w]").forEach(n => { n.textContent = W()[+n.dataset.w]; n.lang = wl(); });
     const ov = $("[data-onbvoice]", view); ov.innerHTML = langPref() === "en" ? onbVoiceHTML() : ""; ov.dataset.done = langPref() === "en" ? "" : "1";
-    refreshEngines(); };
+    refreshEngines(); }); };
   const flags = () => [...view.querySelectorAll("#onbLang [data-read]")], rove = () => flags().forEach(x => x.tabIndex = x.classList.contains("on") ? 0 : -1);
   rove(); if (!flags().some(x => x.tabIndex === 0) && flags()[0]) flags()[0].tabIndex = 0;
   $("#onbLang").addEventListener("click", () => setTimeout(rove));
@@ -3902,12 +3918,61 @@ function cleanXlHTML(html) {   // the site's HTML, as cleanHTML treats the Engli
    on the page. Links are made before respelling and before Hebrew letter tints, which both rewrite text nodes.
    Chapter HTML is rebuilt as strings, so clicks are handled by delegation (citeClicks), not by per-link listeners. */
 const SEF_BOOK = {}; for (const b in SEF) SEF_BOOK[SEF[b].t] = b;
-function linkCites(root, t) {
-  if (!window.PEARLS_CITE || !root || !t) return;
-  const lang = (root.closest && root.closest("[lang]") || {}).lang || "en";
-  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", id: t.id, phHas: (v, c, s, n) => phHas(v, c, s, n, lang) }); } catch (e) { /* a page without links beats no page */ }
+/* Citation links. The text shows first and the links come a moment later, a few paragraphs at a time between taps and
+   scrolls (19 Dec 2026: on a slow phone linking a chapter at once held the page for half a second). linkCites() marks
+   what it was given (data-cl: the language and the chapter) and citeSweep() links what is marked once it is on the page.
+   The citation scripts load the first time a chapter opens (lazy.js). Respelling, Hebrew tints and the word-by-word
+   glosses rewrite the text, so with any of them on the links are made first, as before. */
+const citeDefer = () => scheme === "source" && !state.prefs.tint && !ilOn();
+function linkNow(root, t, lang) {
+  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", id: t.id, phHas: (v, c, s, n) => phHas(v, c, s, n, lang),
+    onOpen: () => {} /* links now stay live in the page, so their own click must not open a second sheet: citeClicks() handles every tap */ }); } catch (e) { /* a page without links beats no page */ }
 }
-function hebDone(el, t) { linkCites(el, t); ilApply(el, t); tintHebrew(el); foldNotes(el); citeClicks(el); }
+const CITE_INLINE = /^(?:I|EM|B|STRONG|U|SPAN|SMALL|FONT|MARK|CITE|Q|ABBR|BDI|BDO|SUP|SUB|A|BR)$/;
+function citeMark(root, t, lang) {
+  const tag = `${lang}|${t.id}`;
+  if (root.isConnected) { root.dataset.cl = tag; return; }
+  // a box that is about to become part of the page: mark its blocks; loose text and inline pieces between them go into a
+  // span for the moment (citeSweep takes the span away again after linking, so the page ends up as it always was)
+  let run = [];
+  const close = () => { if (run.some(n => n.nodeType === 1 || /\S/.test(n.nodeValue))) { const w = document.createElement("span"); w.dataset.cl = tag; w.dataset.clw = 1; run[0].before(w); run.forEach(n => w.appendChild(n)); } run = []; };
+  for (const n of [...root.childNodes]) {
+    if (n.nodeType === 3 || (n.nodeType === 1 && CITE_INLINE.test(n.nodeName))) run.push(n);
+    else { close(); if (n.nodeType === 1) n.dataset.cl = tag; }
+  }
+  close();
+}
+function linkCites(root, t) {
+  if (!root || !t) return;
+  const lang = (root.closest && root.closest("[lang]") || {}).lang || "en";
+  if (window.PEARLS_CITE && !citeDefer()) return linkNow(root, t, lang);
+  citeMark(root, t, lang); citeSoon();
+}
+let citeQ = 0;
+function citeSoon() { if (citeQ) return; citeQ = 1; requestAnimationFrame(() => setTimeout(citeSweep, 0)); }
+function citeSweep() {
+  citeQ = 0;
+  if (!document.querySelector("[data-cl]")) return;
+  if (!window.PEARLS_CITE) { if (window.PEARLS_LAZY) PEARLS_LAZY.need("cite").then(citeSoon, () => {}); return; }
+  const els = [...document.querySelectorAll("[data-cl]")]; let i = 0;
+  const step = () => {
+    const end = performance.now() + 12;
+    while (i < els.length && performance.now() < end) {
+      const el = els[i++]; if (!el.isConnected || !el.dataset.cl) continue;
+      const [lang, id] = el.dataset.cl.split("|"), t = BYID[id]; delete el.dataset.cl;
+      if (t) linkNow(el, t, lang);
+      if (el.dataset.clw) el.replaceWith(...el.childNodes);
+    }
+    if (i < els.length) setTimeout(step, 0); else if (document.querySelector("[data-cl]")) citeSoon();
+  };
+  step();
+}
+function hebDone(el, t, noLinks) {
+  // with Hebrew tints or the glosses on, the links go in first, so wait for the citation scripts (offline: go on without)
+  if (!noLinks && !window.PEARLS_CITE && !citeDefer() && window.PEARLS_LAZY) {
+    PEARLS_LAZY.need("cite").then(() => { if (el.isConnected) hebDone(el, t); }, () => { if (el.isConnected) hebDone(el, t, true); }); return; }
+  if (!noLinks) linkCites(el, t); ilApply(el, t); tintHebrew(el); foldNotes(el); citeClicks(el);
+}
 function citeClicks(root) {
   if (!root || root.dataset.cites) return; root.dataset.cites = 1;
   root.addEventListener("click", e => {
@@ -3952,7 +4017,9 @@ function xrBack(from, lang) {
     };
     if (location.hash === `#ch-${from.id}`) return land();
     const old = $("#reader");   // the chapter is drawn after the hash changes: wait for the new reader, not the old one
-    go(`ch-${from.id}`); xrWait(() => { const r = $("#reader"); return r && r !== old && r.querySelector(":scope > section"); }, () => setTimeout(land, 60));
+    // (and for its citation links, which are added just after the text: the link you followed gets the focus back)
+    const t0 = Date.now();
+    go(`ch-${from.id}`); xrWait(() => { const r = $("#reader"); return r && r !== old && r.querySelector(":scope > section") && (!r.querySelector("[data-cl]") || Date.now() - t0 > 2500); }, () => setTimeout(land, 60));
   };
 }
 function xrWait(test, then, n = 0) { const v = test(); if (v) return then(v); if (n < 60) setTimeout(() => xrWait(test, then, n + 1), 100); }
@@ -4109,6 +4176,7 @@ async function printChapter(t, lang, wantHe, only) {
 async function printGather(spec, o) {
   spec = printFits(spec);
   const lang = o.lang, wantHe = lang === "both" || o.style === "sbs";
+  if (isXl(lang) || isXl(o.pair)) await xlIndex().catch(() => {});   // which chapters have that language (loads with it)
   const ts = spec.ids.map(id => BYID[id]).filter(Boolean), chapters = [], credits = new Set();
   for (const t of ts) {
     try { const L = lang === "both" ? pairLang() : lang, r = await printChapter(t, L, wantHe, spec.secs && spec.secs[t.id]);
@@ -4198,6 +4266,7 @@ function printLangs(spec) {   // English, Hebrew, both, and the other reading la
 function printDialog(kind, id, sec, keepKey) {
   if (!printOn()) return toast("Printing isn't available in this version");
   if (printLimited() && !printLeft()) return toast(printWeekNote());
+  if (!window.PH_XL && !printDialog.tried) { printDialog.tried = true; return xlIndex().catch(() => {}).then(() => printDialog(kind, id, sec, keepKey)); }   // which languages each chapter has
   const specs = printSpecs(kind, id, sec); if (!specs.length) return toast(printLimited() ? `Pearls prints up to ${PRINT_MAX} sections at a time, not whole chapters or books` : "Nothing to print");
   const P = PEARLS_PRINT, o = printPrefs();
   let spec = specs.find(s => s.key === keepKey) || specs[0];
@@ -4283,7 +4352,17 @@ async function fillNPText(t, part) {
   } catch { put(`<p class="note">Couldn't load the text. <button class="linkbtn" data-act="readalong">Open the chapter</button></p>`); }
 }
 /* One language for reading and listening, set from the chapter, the player or Settings */
+/* A language's interface words and titles load the first time it is chosen (lazy.js); the switch waits for them, then
+   happens at once. Returns a promise for callers that redraw after it. */
 function setLang(v, pair) {   // pair: the language to put beside the Hebrew in Both and Side by side (optional)
+  const L = window.PEARLS_LAZY, need = L ? L.forLang(v, pair || state.prefs.pair) : [];
+  if (!need.length || L.ready(need)) { setLangNow(v, pair); return Promise.resolve(); }
+  document.body.classList.add("langwait");
+  return L.need(need).then(() => need.includes("xl") ? xlIndex() : null).then(() => setLangNow(v, pair),
+    () => toast(online() ? "That language didn't load. Try again." : "You're offline. Choose the language again once you're back online."))
+    .finally(() => document.body.classList.remove("langwait"));
+}
+function setLangNow(v, pair) {
   const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), prev = langPref(), prevXl = xlLang();
   state.prefs.read = v; state.prefs.readSet = true;
   if (pair) state.prefs.pair = pair;
@@ -4882,6 +4961,8 @@ const READ_LABEL = { en: "English", he: "Hebrew", get both() { return `${pairNam
 const langPillName = () => { const m = state.prefs.read || "en"; return isXl(m) ? (XL.langs[m].name || m) : ({ en: "English", he: "עברית", both: "Both", side: "Side by side" })[m] || "English"; };
 const langShort = () => { const m = state.prefs.read || "en", p = pairLang().toUpperCase(); return ({ en: "EN", he: "עב", both: `${p}+עב`, side: `${p} | עב` })[m] || (isXl(m) ? m.toUpperCase() : "EN"); };
 function langSheet(t) {
+  // a Hebrew-only chapter offers only the languages it has, which the language index says (it loads with a language)
+  if (heVol(t) && !t.translated && !window.PH_XL && !langSheet.tried) { langSheet.tried = true; return xlIndex().catch(() => {}).then(() => langSheet(t)); }
   dialog(`<h3>Language</h3>${langBar(t)}<div style="display:flex;justify-content:flex-end"><button class="btn line" data-x>Done</button></div>`,
     (s, close) => { $("[data-x]", s).onclick = close; });
 }
@@ -5655,7 +5736,7 @@ function settingsDialog() {
     s.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { state.prefs.skin = b.dataset.skin; if (b.dataset.skin === "daf" && !state.prefs.readSet) state.prefs.read = "both"; save.prefs(); applyPrefs(); s.querySelectorAll("[data-skin]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
     s.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.prefs.mode = b.dataset.mode; save.prefs(); applyPrefs(); s.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-hefont]").forEach(b => b.onclick = () => { state.prefs.hefont = b.dataset.hefont; save.prefs(); applyHebFont(); s.querySelectorAll("[data-hefont]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
-    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => { setLang(b.dataset.read); const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); const tb = $("[data-terms]", s); if (tb) tb.hidden = !(window.PEARLS_TERMS && PEARLS_TERMS.has(langPref())); refreshEngines(); });
+    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => setLang(b.dataset.read).then(() => { const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); const tb = $("[data-terms]", s); if (tb) tb.hidden = !(window.PEARLS_TERMS && PEARLS_TERMS.has(langPref())); refreshEngines(); }));
     s.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => setLang(langPref(), b.dataset.pair));
     wireVoiceField(s);
     wireXlLang($("[data-xllang]", s));
@@ -5800,9 +5881,14 @@ function phraseScan(ph) {
   o.job = (async () => {
     const ws = ph.split(/\s+/).filter(w => w && !SEARCH_STOP.has(w));
     let cand = null;
-    for (const w of ws.length ? ws : ph.split(/\s+/)) {
-      const m = FZ.chapters(FZ.lookup(w, ["en"]).terms.filter(t => t.how === "word" && t.l === "en"));
-      cand = cand ? new Map([...cand].filter(([id]) => m.has(id)).map(([id, s]) => [id, s + m.get(id).s])) : new Map([...m].map(([id, x]) => [id, x.s]));
+    // (the lists of where the words are may still be on their way: wait for them, then count again)
+    for (let tries = 0; tries < 3; tries++) {
+      cand = null;
+      for (const w of ws.length ? ws : ph.split(/\s+/)) {
+        const m = FZ.chapters(FZ.lookup(w, ["en"]).terms.filter(t => t.how === "word" && t.l === "en"));
+        cand = cand ? new Map([...cand].filter(([id]) => m.has(id)).map(([id, s]) => [id, s + m.get(id).s])) : new Map([...m].map(([id, x]) => [id, x.s]));
+      }
+      const pend = FZ.pending && FZ.pending(); if (!pend) break; await pend;
     }
     const re = new RegExp("\\b" + ph.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}])", "u");
     const plain = x => String(x || "").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ");
@@ -5876,11 +5962,18 @@ function vSearch(q = "") {
     const HEADS = new Map(), heads = t => HEADS.get(t) || HEADS.set(t, tfold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")}`)).get(t);
     const FZ = window.PEARLS_SEARCH, rl = state.prefs.read, exact = view._exact || (view._exact = new Set());
     const flangs = ["en", ...(["es", "pt", "fr"].includes(rl) ? [rl] : []), ...(/[\u05d0-\u05ea]/.test(q) || rl === "he" || rl === "both" ? ["he"] : [])];
-    let loading = false;
+    let loading = false, textOff = false;
+    // the chapter titles in the other reading languages (and the Hebrew titles, for a Hebrew search) load with the search
+    const TL = ["xl", ...(flangs.includes("he") ? ["he"] : [])];
+    if (window.PEARLS_LAZY && !PEARLS_LAZY.ready(TL) && s.length > 1) {
+      loading = true; PEARLS_LAZY.need(TL).then(xlIndex).then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q) run(); }, () => {});
+    }
     const CT = new Map(), notes = [], means = [], textAs = new Map(), fullSec = new Set();   // textAs: chapter -> the spelling its text has   // word -> {ids: Map(chapter id -> {n: 0..1, sec}), alt: [title regexes]}
     if (FZ && s.length > 1 && plan.length) {
       if (!FZ.ready || !flangs.every(FZ.has)) {
-        loading = true; FZ.need(flangs).then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q && FZ.ready && flangs.every(FZ.has)) run(); });
+        // no connection: the titles are searched and the page says the text wasn't (it used to say "Also searching" for ever)
+        if (FZ.offline && FZ.offline()) textOff = true;
+        else { loading = true; FZ.need(flangs).then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q) run(); }); }
       } else {
         // the dictionary's other names for what was typed are searched beside it, like an OR (day of atonement: Yom Kippur;
         // bentching: Birkat Ha-mazon; new year: Rosh Ha-shana), so a word the books only have as a phrase still finds its chapter
@@ -5942,6 +6035,10 @@ function vSearch(q = "") {
             .map(x => wordRe(x));
           CT.set(w, { ids: chOf(terms), alt });
         }
+        // the lists of where the words are come in parts (search.js): search again once the missing ones arrive
+        const pend = FZ.pending && FZ.pending();
+        if (pend) { loading = true; if (view._pend !== pend) { view._pend = pend; pend.then(() => { if (view.querySelector("#q") && $("#q").value.trim() === q) run(); }); } }
+        else if (FZ.offline && FZ.offline()) textOff = true;
       }
     }
     // words in quotes, side by side in the text (phraseScan reads the candidate chapters once, then searches again)
@@ -6041,7 +6138,8 @@ function vSearch(q = "") {
     // like a search engine: the corrected word is searched, and what was typed is one tap away
     const fixLine = notes.length && res.length ? `<p class="note searchfix">Showing results for ${notes.map(n => `<b>${esc(/^\p{Lu}/u.test(typed(n.w)) || FZ.isTerm(n.show) ? n.show[0].toUpperCase() + n.show.slice(1) : n.show)}</b>`).join(", ")} · Search for ${notes.map(n => `<button class="linkbtn" data-exact="${esc(n.w)}">“${esc(typed(n.w))}”</button>`).join(", ")} instead</p>` : "";
     const meanLine = means.length && !notes.length ? `<p class="note searchfix">Did you mean ${means.map(n => `<button class="linkbtn" data-alt="${esc(n.w)}">${esc(n.show[0].toUpperCase() + n.show.slice(1))}</button>`).join(", ")}?</p>` : "";
-    const loadLine = loading ? `<p class="note searchload">Also searching the text of every chapter…</p>` : "";
+    const loadLine = loading ? `<p class="note searchload">Also searching the text of every chapter…</p>`
+      : textOff ? `<p class="note searchload">${navigator.onLine === false ? "You're offline, so only the titles were searched. Reconnect to search inside the chapters." : "Only the titles were searched. The search inside the chapters didn't load. Try again in a moment."}</p>` : "";
     // like a music app: a few ways to finish what is being typed, the books whose name matches, and the best chapter as a top result
     const sw = s.split(/\s+/).filter(Boolean), suggs = [];
     // (only while a word is unfinished: once the last word is a whole word of the books, kiddush, the results show uncovered)
@@ -6114,6 +6212,7 @@ function vSearch(q = "") {
   // the word indexes load while the page opens, not on the first letter, so results don't reshuffle when they arrive
   const FZ0 = window.PEARLS_SEARCH, rl0 = state.prefs.read, fl0 = ["en", ...(["es", "pt", "fr"].includes(rl0) ? [rl0] : []), ...(rl0 === "he" || rl0 === "both" ? ["he"] : [])];
   if (FZ0 && !(FZ0.ready && fl0.every(FZ0.has))) (window.requestIdleCallback || setTimeout)(() => FZ0.need(fl0).then(() => { if (view.querySelector("#q") && $("#q").value.trim().length > 1) run(); }));
+  if (window.PEARLS_LAZY) (window.requestIdleCallback || setTimeout)(() => PEARLS_LAZY.need(["xl", ...fl0.includes("he") ? ["he"] : []]).then(xlIndex, () => {}));
 }
 
 /* ---------- mini player & now playing ---------- */
@@ -6675,7 +6774,7 @@ document.addEventListener("click", e => {
     case "setread": setLang(b.dataset.v); break;
     case "langpop": flagsOpen(); break;
     case "theme": state.prefs.mode = ({ light: "dark", dark: "auto", auto: "light" })[$("#themeBtn").dataset.cur] || "light"; save.prefs(); applyPrefs(); break;
-    case "flagpick": setLang(b.dataset.v); langBtnSync(true); flagsClose(); { const lb = document.getElementById("langBtn"); if (lb) lb.focus({ preventScroll: true }); } break;
+    case "flagpick": setLang(b.dataset.v).then(() => { langBtnSync(true); flagsClose(); const lb = document.getElementById("langBtn"); if (lb) lb.focus({ preventScroll: true }); }); break;
     case "flagset": flagsClose(true); settingsDialog(); break;
     case "iltog": ilToggle(b.dataset.k); break;
     case "ilopen": state.prefs.ilTr = state.prefs.ilGl = true; save.prefs(); location.hash = `#ch-${id}`; break;
@@ -6938,15 +7037,20 @@ window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keep
    there (16 Dec 2026 audit: "Fulfilling the Mitzva of Zakho…" and "ph.yhb.o…" were cut with no sign the row scrolls).
    Tapping it moves the row on; it hides at the end. Screen readers skip it: every button in the row is in the tab order. */
 const HCUE_SEL = ".toc.secchips .seclist, .sectools";
-function hcueSet(row) {
+// measured first and changed after, for every row at once: measuring a row after another was changed made the browser
+// lay the page out again for each one (a chapter has a row per section; 19 Dec 2026, a tenth of a second on a slow phone)
+const hcueMore = row => { const cs = getComputedStyle(row); return row.scrollWidth - row.clientWidth - row.scrollLeft > 4 && cs.overflowX !== "hidden" && cs.flexDirection !== "column"; };
+function hcuePut(row, more) {
   let c = row.querySelector(":scope > .hcue");
-  const more = row.scrollWidth - row.clientWidth - row.scrollLeft > 4 && getComputedStyle(row).overflowX !== "hidden" && getComputedStyle(row).flexDirection !== "column";
   if (!c && !more) return;
   if (!c) { c = document.createElement("span"); c.className = "hcue"; c.setAttribute("aria-hidden", "true"); c.textContent = "›";
     c.onclick = e => { e.stopPropagation(); row.scrollBy({ left: row.clientWidth * .8, behavior: stillMotion() ? "auto" : "smooth" }); }; row.appendChild(c); }
   c.hidden = !more;
 }
-function hcueAll() { document.querySelectorAll(HCUE_SEL).forEach(hcueSet); }
+const hcueSet = row => hcuePut(row, hcueMore(row));
+function hcueAll() { const rows = [...document.querySelectorAll(HCUE_SEL)], more = rows.map(hcueMore); rows.forEach((r, i) => hcuePut(r, more[i])); }
 document.addEventListener("scroll", e => { const r = e.target; if (r && r.matches && r.matches(HCUE_SEL)) hcueSet(r); }, true);
 addEventListener("resize", () => requestAnimationFrame(hcueAll));
-{ let hq = 0; new MutationObserver(() => { cancelAnimationFrame(hq); hq = requestAnimationFrame(hcueAll); }).observe(document.getElementById("view"), { childList: true, subtree: true }); }
+{ let hq = 0; const mere = n => n.nodeType === 3 || (n.classList && n.classList.contains("pc-cite"));   // a citation link going in changes no row
+  new MutationObserver(ms => { if (ms.every(m => [...m.addedNodes].every(mere) && [...m.removedNodes].every(mere))) return; cancelAnimationFrame(hq); hq = requestAnimationFrame(hcueAll); })
+    .observe(document.getElementById("view"), { childList: true, subtree: true }); }

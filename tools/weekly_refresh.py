@@ -371,6 +371,7 @@ def main():
 
     if items: add_update_entry(items)
     write_manifest()
+    run(sys.executable, os.path.join("tools", "stamp_assets.py"))   # a rebuilt file gets its new stamp in index.html
     day = datetime.date.today().isoformat()
     log = [f"## {day}"] + [f"- {i}" for i in items] + \
           ([f"- Hebrew revised by Har Bracha in chapters we translated with AI: {', '.join(report['he_changed_ai'])} "

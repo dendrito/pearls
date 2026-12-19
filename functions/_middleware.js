@@ -6,6 +6,23 @@
 import { readPass, page } from "../webauth/auth.js";
 import { passwordForm } from "./password.js";
 
+// Version-stamped code and styles (index.html names them app.js?v=1a2b3c4d5e, written by tools/stamp_assets.py from the
+// start of each file's SHA-256) may be kept by the browser for a year, so reopening Pearls on a slow phone doesn't ask
+// about ~60 files one round trip each. The year is given only when the stamp matches the file served: a stamp left
+// stale by a change that forgot to re-stamp is answered as before (no-cache), never kept. Har Bracha's text, the
+// catalogue and the other "live reads" carry no stamp, so they are asked for every time as before.
+const YEAR = "public, max-age=31536000, immutable";
+async function stamped(request, res) {
+  const u = new URL(request.url), v = u.searchParams.get("v");
+  if (!v || request.method !== "GET" || res.status !== 200 || !/\.(js|css)$/.test(u.pathname) || u.pathname === "/edition.js") return res;
+  const body = await res.arrayBuffer();
+  const sum = new Uint8Array(await crypto.subtle.digest("SHA-256", body));
+  const hex = Array.from(sum, b => b.toString(16).padStart(2, "0")).join("").slice(0, 10);
+  const r = new Response(body, res);
+  if (hex === v) r.headers.set("cache-control", YEAR);
+  return r;
+}
+
 const OPEN = [/^\/privacy(\.html)?$/, /^\/signin$/, /^\/signout$/, /^\/password$/, /^\/admin(\/|$)/, /^\/i\/[^/]+$/,
   /^\/api\/(sync|link|claim|devices|report)$/];   // the sync API checks the pass or a device token itself (webauth/sync.js);
                                                    // /api/report takes reports from the apps too, with its own limits (webauth/reports.js)
@@ -34,7 +51,7 @@ export async function onRequest({ request, env, next }) {
   if (env.SITE_PUBLIC) {
     // Open to everyone. Search engines stay out until the plain variable SITE_INDEX is set too, so opening the site and
     // letting it be found are two separate decisions.
-    if (env.SITE_INDEX) return next();
+    if (env.SITE_INDEX) return stamped(request, await next());
     const r = await next();
     res = new Response(r.body, r);
   } else if (!env.SESSION_SECRET) {
@@ -51,5 +68,5 @@ export async function onRequest({ request, env, next }) {
 <p>Were you sent an invite link? Open it and you're in.</p>`, 401);
   }
   res.headers.set("X-Robots-Tag", "noindex, nofollow");
-  return res;
+  return stamped(request, res);
 }

@@ -11,6 +11,7 @@ def check(c, n):
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(); pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(800)
+    pg.evaluate("window.PEARLS_LAZY ? PEARLS_LAZY.need('licences') : 0")   # the list loads with its page (www/lazy.js)
     d = pg.evaluate("window.PEARLS_LICENCES")
     items = [i for g in d["groups"] for i in g["items"]]
     check(len(items) >= 15, "entries")
