@@ -137,6 +137,7 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
     when that option is on), step back after a pause, car mode, the cue between sections, even volume and shorter pauses
     (Har Bracha's recordings, measured on the device, never changed), Save this moment and the skip lengths. Recordings are a
     stand-in WAV. It must end "listening: 48/48".
+  - `python3 test_audiofix.py`: the 20 Dec 2026 audio and device fixes (sleep-timer colour in every skin, Follow along counting spoken words and not splitting after "R.", doubtful timings listed in `www/align/index.js` as `PEARLS_ALIGN_DOUBT` and `docs/align-doubtful.md`, a missing timings file asked for once, iPad mode buttons, car mode and Now Playing in landscape, speech unlock, quiet `storage.persist()`, lock-screen `seekto`, Android with Desktop site). It must end "audio fixes: 21/21".
   - `python3 test_flat.py`: the flat rule (see Rules). It must end "flat: no soft gradients or blurs".
   - `python3 test_fonts.py`: the font hard rule (see Rules). It must end "fonts: all letters covered".
   - `python3 test_print.py`: Print for Shabbat. Every layout lays out with no line clipped and no links, a booklet comes

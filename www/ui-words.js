@@ -1390,6 +1390,7 @@ window.PEARLS_UI_WORDS.push(
   ["Fewer controls", "Menos controles", "Menos controles", "Moins de commandes", "פחות פקדים"],
   ["Arrow keys move the player", "Las flechas del teclado mueven el reproductor", "As setas do teclado movem o player", "Les flèches du clavier déplacent le lecteur", "מקשי החצים מזיזים את הנגן"],
   ["Paused", "En pausa", "Pausado", "En pause", "מושהה"],
+  ["Paused: the device voice reads only while Pearls is open", "En pausa: la voz del dispositivo lee solo mientras Pearls está abierta", "Pausado: a voz do aparelho lê só enquanto o Pearls está aberto", "En pause : la voix de l’appareil ne lit que lorsque Pearls est ouverte", "מושהה: קול המכשיר מקריא רק כשפרלס פתוחה"],
   ["Playing from here", "Sonando desde aquí", "Tocando a partir daqui", "Lecture à partir d’ici", "מתנגן מכאן"],
   ["Listening now", "Escuchando ahora", "Ouvindo agora", "En écoute", "מאזינים עכשיו"],
   ["Keep listening", "Seguir escuchando", "Continuar ouvindo", "Continuer l’écoute", "להמשיך להאזין"],
