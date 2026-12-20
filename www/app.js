@@ -579,7 +579,7 @@ function similar(t, limit = 6) {
     let s = 0; const shared = x.tags.filter(g => t.tags.includes(g) && !x.vol.tags.includes(g));
     s += shared.length * .5 + (x.vol === t.vol ? .3 : 0) + (x.vol === t.vol && Math.abs(x.n - t.n) === 1 ? .6 : 0);
     if ((state.plays[x.id] || {}).done) s -= .4;
-    return { t: x, s, why: shared[0] ? `Also about ${topicFor(shared[0], x)}` : (x.vol === t.vol ? `Same book · ch. ${x.n}` : "") };
+    return { t: x, s, why: shared[0] ? `Also about ${topicFor(shared[0], x)}` : (x.vol === t.vol ? "Same book" : "") };
   }).sort((a, b) => b.s - a.s).slice(0, limit);
 }
 
@@ -2334,6 +2334,8 @@ const aiTitleTag = t => t._aiTitles ? ` <span class="kindtag k-ai">AI title</spa
 const kindCounts = ts => { const c = { all: ts.length }; for (const t of ts) c[kindShown(t)] = (c[kindShown(t)] || 0) + 1; return c; };
 const kindChips = (on, counts, attr = "kind") => `<div class="chips kindchips" role="group" aria-label="Translation">${[["all", "All"]].concat(KINDS().map(k => [k.id, k.label]))
   .filter(([id]) => id === "all" || counts[id]).map(([id, l]) => `<button class="chip ${on === id ? "on" : ""}" data-${attr}="${id}" aria-pressed="${on === id}">${l} <small>${counts[id]}</small></button>`).join("")}</div>`;
+/* "ch. 3" / "Chapter 3"; a book's foreword or preface (chapter 0) is called what its title calls it, never "ch. 0" */
+const chNo = (t, long) => t.n ? `${long ? "Chapter" : "ch."} ${t.n}` : /^Foreword/i.test((t._en || t).title) ? "Foreword" : "Preface";
 function trackRow(t, o = {}) {
   const p = state.plays[t.id] || {}, d = dur(t), pct = !p.done && (p.part || p.pos > 30) ? Math.min(100, ((p.part || 0) + .5) / nSections(t) * 100) : 0;
   const playing = cur() && cur().id === t.id;
@@ -2341,7 +2343,7 @@ function trackRow(t, o = {}) {
     <button class="trk-play" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${art(t)}</button>
     <button class="txt" data-act="${o.openChapter === false ? "play" : "chapter"}" data-id="${t.id}" style="text-align:left">
       ${o.top ? `<div class="eyebrow">Top result</div>` : ""}<div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<span lang="${xlOf(t)}">${xlText(XL.ch[t.id][xlOf(t)].t)}</span>` : esc(R(t.title))}${dlBadge(t)}</div>
-      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindShown(t))}${aiTitleTag(t)} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindShown(t))}${aiTitleTag(t)} ` : ""}${o.inBook ? "Chapter" : "ch."} ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
+      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindShown(t))}${aiTitleTag(t)} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindShown(t))}${aiTitleTag(t)} ` : ""}${chNo(t, o.inBook)}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
       ${pct ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </button>
     <div class="end">${o.top && playable(t) ? `<button class="topplay" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${I.play}</button>` : ""}${o.end || `<button class="iconbtn" style="background:none" data-act="trackmenu" data-id="${t.id}" aria-label="More options">${I.more}</button>`}</div>
@@ -2353,10 +2355,11 @@ function plArt(pl) {
   const four = [0, 1, 2, 3].map(i => vols[i % Math.max(1, vols.length)] || VOLS[i]);
   return `<div class="plart">${four.map((v, i) => { const a = coverArt(v); return a ? `<i class="drawn" style="${coverStyle(v)}">${a}</i>` : `<i style="--c1:${v.c1};background:${i % 3 ? v.c1 : v.c2}" data-g="${v.glyph}"></i>`; }).join("")}<div class="shade"></div><div class="badge">${esc(pl.name)}</div></div>`;
 }
-const plCard = pl => `<button class="plcard" data-act="playlist" data-id="${pl.id}">${plArt(pl)}<span>${pl.tracks.length} chapters · ${mins(plDur(pl.tracks)) || "no recordings"}</span></button>`;
+const nCh = n => n === 1 ? "1 chapter" : `${n} chapters`;   // "1 chapter", never "1 chapters"
+const plCard = pl => `<button class="plcard" data-act="playlist" data-id="${pl.id}">${plArt(pl)}<span>${nCh(pl.tracks.length)} · ${mins(plDur(pl.tracks)) || "no recordings"}</span></button>`;
 const volCard = (v, k) => { if (!KIND()[k]) k = null;   // also called as .map(volCard), so k may be an index
   const all = volTracks(v), ts = k ? volTracks(v, k) : all, ks = volKinds(v), heard = ts.filter(t => (state.plays[t.id] || {}).done).length;
-  const n = ts.length < all.length ? `${ts.length} of ${all.length} chapters` : `${all.length} chapters`;
+  const n = ts.length < all.length ? `${ts.length} of ${all.length} chapters` : nCh(all.length);
   const audible = all.filter(playable), next = audible.find(t => !(state.plays[t.id] || {}).done) || audible[0];
   return `<div class="volwrap"><button class="volcard" data-act="vol" data-id="${v.book}${k && ks.length > 1 ? `-${k}` : ""}">${cover(v)}<div><b style="font-weight:600;font-size:15px">${esc(R(v.title))}</b><div class="meta"><span class="kinds">${(k ? [k] : ks).map(kindTag).join("")}</span>${n}${heard ? ` · ${heard} heard` : ""}</div></div></button>${next ? `<button class="volplay" data-act="playvol" data-id="${v.book}" data-start="${all.indexOf(next)}" aria-label="${heard ? "Continue" : "Play"} ${esc(R(v.title))}">${I.play}</button>` : ""}</div>`; };
 
@@ -2766,7 +2769,7 @@ function todayShelf() {
 /* "Jump back in": what's in the player, where you stopped reading, what you were partway through, then recommendations */
 function jumpBack(readHere, resumeList, recs, pins = [], mode) {
   const seen = new Set(), tiles = [];
-  pins.slice(0, 2).forEach(pl => { if (tiles.length < 6) tiles.push(`<button class="jb jb-pl" data-act="playlist" data-id="${pl.id}">${plArt(pl).replace(/<div class="badge">.*?<\/div>/, "")}<span><b>${esc(R(pl.name))}</b><small>Pinned · ${pl.tracks.length} chapters</small></span></button>`); });
+  pins.slice(0, 2).forEach(pl => { if (tiles.length < 6) tiles.push(`<button class="jb jb-pl" data-act="playlist" data-id="${pl.id}">${plArt(pl).replace(/<div class="badge">.*?<\/div>/, "")}<span><b>${esc(R(pl.name))}</b><small>Pinned · ${nCh(pl.tracks.length)}</small></span></button>`); });
   const add = (t, act, sec, sub) => { if (!t || seen.has(t.id) || tiles.length >= 6) return; seen.add(t.id);
     tiles.push(`<button class="jb" data-act="${act}" data-id="${t.id}"${sec ? ` data-sec="${sec}"` : ""}>${art(t)}<span><b>${esc(R(t.title))}</b><small>${esc(sub)}</small></span></button>`); };
   const c = mode === "read" ? null : cur(); if (c) add(c, "readalong", 0, audio.paused ? "In the player" : "Listening now");
@@ -3037,7 +3040,7 @@ function alongCard() {
   const t = cur(); if (!t) return "";
   const n = nSections(t), st = t.sectionTitles[P.part];
   return `<section class="panel along"><div class="along-txt"><div class="eyebrow">${audio.paused ? "In the player" : "Listening now"}</div>
-      <b>${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${n}${st ? `: ${esc(R(st))}` : ""}</span></div>
+      <b>${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.short))} · ${chNo(t)} · section ${P.part + 1} of ${n}${st ? `: ${esc(R(st))}` : ""}</span></div>
     <button class="btn line" data-act="readalong" data-id="${t.id}">${I.read}Read along</button></section>`;
 }
 /* sections view (prefs.secView): "all" scrolls the whole chapter (the default); "one" shows a single section at a time, chosen from the sections list */
@@ -3457,7 +3460,7 @@ function vBooks(kind) {
   const on = KIND()[state.prefs.booksKind] ? state.prefs.booksKind : "all";
   const total = TRACKS.reduce((a, t) => a + (dur(t) || 0), 0), counts = kindCounts(TRACKS);
   const shelf = k => { const vs = VOLS.filter(v => volTracks(v, k).length); return `<section class="kindsec" id="books-${k}">
-      <div class="sec-h"><h2>${KIND()[k].h}</h2><span class="more">${vs.length} book${vs.length > 1 ? "s" : ""} · ${counts[k]} chapters</span></div>
+      <div class="sec-h"><h2>${KIND()[k].h}</h2><span class="more">${vs.length} book${vs.length > 1 ? "s" : ""} · ${nCh(counts[k])}</span></div>
       <p class="note kinddesc">${kindTag(k)} ${KIND()[k].desc}</p>
       <div class="volgrid">${vs.map(v => volCard(v, k)).join("")}</div></section>`; };
   view.innerHTML = `<div class="view">
@@ -3479,7 +3482,7 @@ function vVol(book, kind) {
   view.innerHTML = `<div class="view">
     <div class="vhead">${cover(v)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
       <div class="heb" lang="he" dir="rtl">${esc(v.heb)}</div><h1>${esc(R(v.title))}</h1>
-      <div class="stats"><span class="kinds">${ks.map(kindTag).join("")}</span><span>${ts.length} chapters</span>${total ? `<span>${ts.every(dur) ? "" : "over "}${(total / 3600).toFixed(1)} h of audio</span>` : ""}${heard ? `<span>${heard}/${ts.length} heard</span>` : ""}</div></div></div>
+      <div class="stats"><span class="kinds">${ks.map(kindTag).join("")}</span><span>${nCh(ts.length)}</span>${total ? `<span>${ts.every(dur) ? "" : "over "}${(total / 3600).toFixed(1)} h of audio</span>` : ""}${heard ? `<span>${heard}/${ts.length} heard</span>` : ""}</div></div></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn gold" data-act="playvol" data-id="${v.book}" data-start="${ts.indexOf(firstUnheard)}">${I.play}${heard ? "Continue" : "Play the book"}</button>
       <button class="btn ghost" data-act="savevol" data-id="${v.book}">${I.plus}Save as playlist</button>${dlManyButton(ts.map(t => t.id))}
@@ -3738,8 +3741,8 @@ function vChapter(id) {
     <button class="langfab" data-act="langsheet" data-id="${t.id}" aria-label="Language: ${READ_LABEL[state.prefs.read || "en"] || "English"}. Change">${I.lang}<b>${langShort()}</b></button>
     <button class="nowbar" id="nowbar" data-act="tonowsec" hidden>${I.here}<span>Playing now · <span data-n></span></span><span class="go">Go there</span></button>
     ${t.sectionTitles.length > 1 && state.prefs.secView == null ? `<div class="panel secask" role="group" aria-label="How would you like to read?"><b>How would you like to read?</b>
-      <div class="chips"><button class="chip" data-secask="all">The whole chapter</button><button class="chip" data-secask="one">One section at a time</button></div>
-      <span class="note">We only ask this once. You can switch later with All sections and One at a time.</span></div>` : ""}
+      <div class="chips"><button class="chip" data-secask="all">All sections</button><button class="chip" data-secask="one">One at a time</button></div>
+      <span class="note">We only ask this once. You can switch later with “All sections” and “One at a time”.</span></div>` : ""}
     ${t.sectionTitles.length > 1 ? `<nav class="toc secchips" aria-label="Sections in this chapter"><div class="secwrap"><div class="secmode" role="group" aria-label="How sections show"><button data-secmode="all" aria-pressed="${secMode() === "all"}">All sections</button><button data-secmode="one" aria-pressed="${secMode() === "one"}">One at a time</button></div><div class="seclist">${(xlOf(t) ? XL.ch[t.id][xlOf(t)].s : t.sectionTitles).map((s, i) => `<button data-sec="${i + 1}"><span>${i + 1}</span>${xlOf(t) ? `<span lang="${xlOf(t)}">${xlText(s)}</span>` : `<span>${esc(R(s))}</span>`}</button>`).join("")}</div></div></nav>` : ""}
     <article class="reader" id="reader"><div class="loading"><div class="spin"></div>Loading the English text…</div></article>
     <div class="secpager" hidden><button class="btn line" data-act="secpage" data-d="-1">← Previous section</button><button class="btn line" data-act="secpage" data-d="1">Next section →</button></div>
@@ -3747,7 +3750,7 @@ function vChapter(id) {
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
       ${prevT ? `<button class="btn line" data-act="chapter" data-id="${prevT.id}">← Ch. ${prevT.n}</button>` : "<span></span>"}
       ${nextT ? `<button class="btn line" data-act="chapter" data-id="${nextT.id}">Ch. ${nextT.n} →</button>` : ""}</div>
-    <section><div class="sec-h"><h2>Listen next</h2></div><div class="list">${sim.map(r => trackRow(r.t, { why: r.why })).join("")}</div></section>
+    <section><div class="sec-h"><h2>Listen next</h2></div><div class="list">${sim.map(r => trackRow(r.t, { why: r.why, inBook: r.t.vol === t.vol })).join("")}</div></section>
   </div>`;
   const fab = view.querySelector(".langfab"); if (fab) document.body.appendChild(fab);   // fixed to the screen, not the animated view
   /* it never sits over the text you are reading: it slips away while you scroll down and comes back when you scroll up */
@@ -4239,7 +4242,7 @@ function printSpecs(kind, id, sec) {
   if (kind === "pl") { const pl = findPlaylist(id), ids = pl ? pl.tracks.filter(x => BYID[x]) : [];
     return [{ key: "pl", label: `This playlist · ${ids.length} chapter${ids.length === 1 ? "" : "s"}`, ids, title: pl ? R(pl.name) : "Playlist" }]; }
   if (kind === "vol") { const v = VOLS.find(x => x.book === id), ids = TRACKS.filter(t => t.vol === v).map(t => t.id);
-    return [{ key: "vol", label: `The whole book · ${ids.length} chapters`, ids, title: R(v.title), heTitle: v.heb }]; }
+    return [{ key: "vol", label: `The whole book · ${nCh(ids.length)}`, ids, title: R(v.title), heTitle: v.heb }]; }
   if (kind === "shabbat") return [shabbatSpec()];
   const t = BYID[id]; if (!t) return [];
   const out = [];
@@ -5113,7 +5116,7 @@ function todayCard() {
       <button class="more" data-go="progress">${recView() ? esc(recView().head) : "Progress"}</button></div>
     ${items.length ? items.map(t => `<div class="todayrow ${isDone(t.id) ? "done" : ""}">
         <button class="check" data-act="markdone" data-id="${t.id}" aria-label="Mark done">${isDone(t.id) ? "✓" : ""}</button>
-        <button class="txt" data-act="chapter" data-id="${t.id}" style="text-align:left;flex:1;min-width:0"><b>${esc(R(t.title))}</b><span class="m">${esc(R(t.vol.short))} · ch. ${t.n}${dur(t) ? ` · ${mins(dur(t))}` : ""}</span></button>
+        <button class="txt" data-act="chapter" data-id="${t.id}" style="text-align:left;flex:1;min-width:0"><b>${esc(R(t.title))}</b><span class="m">${esc(R(t.vol.short))} · ${chNo(t)}${dur(t) ? ` · ${mins(dur(t))}` : ""}</span></button>
         <button class="iconbtn" data-act="play" data-id="${t.id}" aria-label="Listen">${I.play}</button></div>`).join("")
       : `<p class="note" style="margin:0">You've finished this plan. Choose another book.</p>`}
     <div class="planbar"><i style="width:${all.length ? done / all.length * 100 : 0}%"></i></div>
@@ -5778,7 +5781,7 @@ function vLibrary() {
       <button class="btn gold" data-act="newpl">${I.plus}New</button></div>
     ${NATIVE ? `<button class="panel progresslink" data-go="downloads"><span><b>Downloads</b><br><span class="note">${dlSummary()}</span></span><span class="dur">›</span></button>` : ""}
     <button class="panel progresslink" data-go="read"><span><b>Read</b><br><span class="note">${pearlCount() ? `${pearlCount()} pearl${pearlCount() > 1 ? "s" : ""} kept · what you've read, by day` : "Finish a section and a sentence from it is kept here"}</span></span><span class="dur">›</span></button>
-    <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${TRACKS.filter(t => isDone(t.id)).length} chapters done</span></span><span class="dur">›</span></button>
+    <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${nCh(TRACKS.filter(t => isDone(t.id)).length)} done</span></span><span class="dur">›</span></button>
     ${pinnedPls().length ? `<section><div class="sec-h"><h2>Pinned playlists</h2></div><div class="shelf">${pinnedPls().map(plCard).join("")}</div></section>` : ""}
     <section><div class="sec-h"><h2>Your lists</h2></div><div class="list">${["review", "later", "liked"].map(k => { const pl = listPl(k), due = k === "review" ? state.lists.review.filter(r => r.due <= Date.now()).length : 0;
       return `<button class="trk" data-act="playlist" data-id="${k}" style="grid-template-columns:44px 1fr auto"><span class="listic ${k}">${k === "review" ? I.repeat : k === "later" ? I.clock : I.heartOn}</span>
@@ -5793,7 +5796,7 @@ function vLibrary() {
     <section><div class="sec-h"><h2>Yours</h2></div>
       ${state.mine.length ? `<div class="list">${state.mine.map(pl => `<button class="trk" data-act="playlist" data-id="${pl.id}" style="grid-template-columns:56px 1fr auto">
         <div style="width:56px">${plArt(pl).replace('class="plart"', 'class="plart" style="border-radius:12px"').replace(/<div class="badge">.*?<\/div>/, "")}</div>
-        <div class="txt"><div class="t">${esc(pl.name)}</div><div class="m">${pl.tracks.length} chapters · ${mins(plDur(pl.tracks)) || "no recordings"}</div></div><span class="dur">›</span></button>`).join("")}</div>`
+        <div class="txt"><div class="t">${esc(pl.name)}</div><div class="m">${nCh(pl.tracks.length)} · ${mins(plDur(pl.tracks)) || "no recordings"}</div></div><span class="dur">›</span></button>`).join("")}</div>`
       : `<div class="panel empty"><div class="em-orb" aria-hidden="true">${I.plus}</div><b style="color:var(--pearl)">No playlists yet</b><span>Make one, then add chapters from any book with the + button.</span>
           <button class="btn gold" data-act="newpl">${I.plus}Create a playlist</button></div>`}</section>
     <section><div class="sec-h"><h2>Made for you</h2></div><div class="shelf">${madeForYou().map(plCard).join("")}</div></section>
@@ -5810,7 +5813,7 @@ function vPlaylist(id) {
   view.innerHTML = `<div class="view">
     <div class="vhead">${plArt(pl)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
       <div class="eyebrow">${own ? "Your playlist" : pl.kind === "list" ? "Your list" : pl.cal ? "On the calendar" : pl.kind === "auto" ? "Made for you" : pl.group === "topic" ? "Playlist by topic" : pl.group === "book" ? "The whole book" : "Curated"}</div><h1>${esc(R(pl.name))}</h1>
-      <div class="stats"><span>${ts.length} chapters</span><span>${mins(plDur(pl.tracks)) || "no recordings"}</span></div></div></div>
+      <div class="stats"><span>${nCh(ts.length)}</span><span>${mins(plDur(pl.tracks)) || "no recordings"}</span></div></div></div>
     ${pl.blurb ? `<p class="sub" style="margin:0">${esc(pl.blurb)}</p>` : ""}
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn gold" data-act="playpl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.play}Play</button>
@@ -6171,7 +6174,7 @@ function vSearch(q = "") {
     const bookHas = (f, w) => wre(w, false).test(f) || (CT.has(w) && CT.get(w).alt.some(r => r.test(f)));
     const books = sw.length && !act ? VOLS.filter(v => { const f = tfold(R(v.title)) + " " + tfold(v.short || "");
       return sw.every(w => f.split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w))) || plan.some(p => !p.he && p.words.length && p.words.every(w => bookHas(f, w))); }) : [];
-    const booksHTML = books.length ? `<div class="sbooks">${books.map(v => `<button class="brow" data-act="vol" data-id="${v.book}">${cover(v)}<span><b>${esc(R(v.title))}</b><span class="m">Book · ${volTracks(v).length} chapters</span></span></button>`).join("")}</div>` : "";
+    const booksHTML = books.length ? `<div class="sbooks">${books.map(v => `<button class="brow" data-act="vol" data-id="${v.book}">${cover(v)}<span><b>${esc(R(v.title))}</b><span class="m">Book · ${nCh(volTracks(v).length)}</span></span></button>`).join("")}</div>` : "";
     const shown = res.slice(0, s.length > 1 || act ? 40 : 400), top = s.length > 1 && !most && shown.length > 1;
     $("#results").innerHTML = suggHTML + fixLine + meanLine + loadLine + (most ? `<p class="note searchmost">No chapter has all your words. These have some of them, most words first.</p>` : "") + booksHTML
       + (res.length ? shown.map((t, i) => trackRow(t, { why: whyOf(t), top: top && !i })).join("")
@@ -6594,7 +6597,7 @@ function addTo(id) {
   dialog(`<h3>Add to playlist</h3><p class="note" style="margin:0">${esc(R(t.title))}</p>
     <button class="opt" data-new>${'<span class="iconbtn">' + I.plus + "</span>"}<b>New playlist</b></button>
     ${state.mine.map(pl => `<button class="opt" data-pl="${pl.id}"><span style="width:44px">${plArt(pl).replace(/<div class="badge">.*?<\/div>/, "")}</span>
-      <span style="flex:1;min-width:0"><b>${esc(pl.name)}</b><br><span class="dur">${pl.tracks.length} chapters${pl.tracks.includes(id) ? " · already added" : ""}</span></span></button>`).join("")}`, (s, close) => {
+      <span style="flex:1;min-width:0"><b>${esc(pl.name)}</b><br><span class="dur">${nCh(pl.tracks.length)}${pl.tracks.includes(id) ? " · already added" : ""}</span></span></button>`).join("")}`, (s, close) => {
     $("[data-new]", s).onclick = () => { close(); newPlaylist(id); };
     s.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => {
       const pl = state.mine.find(p => p.id === b.dataset.pl); if (!pl.tracks.includes(id)) pl.tracks.push(id); save.mine(); close(); toast(`Added to “${pl.name}”`);

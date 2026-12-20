@@ -115,13 +115,15 @@ const LN = { Spanish: ["español", "espanhol", "espagnol", "ספרדית"], Port
 const ln = (n, i) => (LN[n] || [])[i] || n;
 /* Phrases with numbers or names: [pattern, es, pt, fr, he]; $1, $2 … are the matched parts */
 const P = [
+  [/^2 chapters$/, "2 capítulos", "2 capítulos", "2 chapitres", "שני פרקים"],
   [/^(\d+) chapters$/, "$1 capítulos", "$1 capítulos", "$1 chapitres", "$1 פרקים"],
   [/^1 chapter$/, "1 capítulo", "1 capítulo", "1 chapitre", "פרק אחד"],
   [/^(\d+) chapters · (\d+) min$/, "$1 capítulos · $2 min", "$1 capítulos · $2 min", "$1 chapitres · $2 min", "$1 פרקים · $2 דק׳"],
   [/^1 chapter · (\d+) min$/, "1 capítulo · $1 min", "1 capítulo · $1 min", "1 chapitre · $1 min", "פרק אחד · $1 דק׳"],
   [/^Play (\d+) chapters · (\d+) min$/, "Reproducir $1 capítulos · $2 min", "Tocar $1 capítulos · $2 min", "Écouter $1 chapitres · $2 min", "לנגן $1 פרקים · $2 דק׳"],
-  [/^in (\d+) days$/, "en $1 días", "em $1 dias", "dans $1 jours", "בעוד $1 ימים"],
-  [/^in (\d+) days · a good time to learn it$/, "en $1 días · buen momento para estudiarlo", "em $1 dias · bom momento para estudar", "dans $1 jours · un bon moment pour l’étudier", "בעוד $1 ימים · זמן טוב ללמוד"],
+  [/^in (\d+) days$/, "en $1 días", "em $1 dias", "dans $1 jours", m => +m[1] === 2 ? "בעוד יומיים" : `בעוד ${m[1]} ימים`],
+  [/^in (\d+) days · a good time to learn it$/, "en $1 días · buen momento para estudiarlo", "em $1 dias · bom momento para estudar", "dans $1 jours · un bon moment pour l’étudier", m => (+m[1] === 2 ? "בעוד יומיים" : `בעוד ${m[1]} ימים`) + " · זמן טוב ללמוד"],
+  [/^· (.+) in 2 days$/, "· $1 en 2 días", "· $1 em 2 dias", "· $1 dans 2 jours", "· $1 בעוד יומיים"],
   [/^· (.+) in (\d+) days$/, "· $1 en $2 días", "· $1 em $2 dias", "· $1 dans $2 jours", "· $1 בעוד $2 ימים"],
   [/^Get ready for (.+)$/, "Prepárate para $1", "Prepare-se para $1", "Préparez-vous pour $1", "מתכוננים ל$1"],
   [/^Play (.+)$/, "Reproducir $1", "Tocar $1", "Écouter $1", "לנגן: $1"],

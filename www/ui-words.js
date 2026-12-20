@@ -261,9 +261,7 @@ window.PEARLS_UI_WORDS = [
   ["Clear (Atkinson Hyperlegible)", "Clara (Atkinson Hyperlegible)", "Clara (Atkinson Hyperlegible)", "Claire (Atkinson Hyperlegible)", "ברור (Atkinson Hyperlegible)"],
   ["Atkinson Hyperlegible was drawn for readers with low vision: letters that look alike elsewhere, such as I, l and 1, are easy to tell apart. It works with any skin.", "Atkinson Hyperlegible se diseñó para lectores con baja visión: letras que en otras fuentes se parecen, como I, l y 1, se distinguen con facilidad. Funciona con cualquier diseño.", "Atkinson Hyperlegible foi desenhada para leitores com baixa visão: letras que em outras fontes se parecem, como I, l e 1, são fáceis de distinguir. Funciona com qualquer tema.", "Atkinson Hyperlegible a été dessinée pour les lecteurs malvoyants : des lettres qui se ressemblent ailleurs, comme I, l et 1, se distinguent facilement. Elle fonctionne avec tous les thèmes.", "Atkinson Hyperlegible עוצב לקוראים עם ראייה ירודה: אותיות שדומות זו לזו בגופנים אחרים, כמו I,‏ l ו־1, קל להבחין ביניהן. הוא מתאים לכל עיצוב."],
   ["How would you like to read?", "¿Cómo prefieres leer?", "Como você prefere ler?", "Comment préférez-vous lire ?", "איך נוח לך לקרוא?"],
-  ["The whole chapter", "El capítulo entero", "O capítulo inteiro", "Le chapitre entier", "את כל הפרק"],
-  ["One section at a time", "Una sección cada vez", "Uma seção de cada vez", "Une section à la fois", "מדור אחד בכל פעם"],
-  ["We only ask this once. You can switch later with All sections and One at a time.", "Solo lo preguntamos una vez. Puedes cambiarlo después con Todas las secciones y Una a una.", "Só perguntamos uma vez. Você pode mudar depois com Todas as seções e Uma de cada vez.", "Nous ne le demandons qu’une fois. Vous pourrez changer ensuite avec Toutes les sections et Une à la fois.", "שואלים רק פעם אחת. אפשר להחליף אחר כך עם כל המדורים ואחד בכל פעם."],
+  ["We only ask this once. You can switch later with “All sections” and “One at a time”.", "Solo lo preguntamos una vez. Puedes cambiarlo después con «Todas las secciones» y «Una a una».", "Só perguntamos uma vez. Você pode mudar depois com “Todas as seções” e “Uma de cada vez”.", "Nous ne le demandons qu’une fois. Vous pourrez changer ensuite avec « Toutes les sections » et « Une à la fois ».", "שואלים רק פעם אחת. אפשר להחליף אחר כך עם ״כל המדורים״ ו״אחד בכל פעם״."],
   ["the default; a classic book face with clear vowels", "la predeterminada; una letra clásica de libro con vocales claras", "a padrão; uma letra clássica de livro com vogais claras", "par défaut ; une police de livre classique aux voyelles claires", "ברירת המחדל; גופן ספר קלאסי עם ניקוד ברור"],
   ["a classic Israeli book face", "una letra clásica de libro israelí", "uma letra clássica de livro israelense", "une police de livre israélienne classique", "גופן ספר ישראלי קלאסי"],
   ["in the style of Koren, as in the Koren siddur and Tanakh", "al estilo de Koren, como en el sidur y el Tanaj de Koren", "no estilo Koren, como no sidur e no Tanach da Koren", "dans le style Koren, comme le siddour et le Tanakh Koren", "בסגנון קורן, כמו בסידור ובתנ״ך של קורן"],
@@ -405,6 +403,11 @@ window.PEARLS_UI_PATS = [
   [/^You're offline and “(.+)” isn't downloaded\.$/, "Estás sin conexión y «$1» no está descargado.", "Você está sem conexão e “$1” não foi baixado.", "Vous êtes hors ligne et « $1 » n’est pas téléchargé.", "אין חיבור לרשת ו„$1“ לא הורד."],
   [/^Chapter (\d+) · (\d+) min$/, "Capítulo $1 · $2 min", "Capítulo $1 · $2 min", "Chapitre $1 · $2 min", "פרק $1 · $2 דק׳"],
   [/^Chapter (\d+)$/, "Capítulo $1", "Capítulo $1", "Chapitre $1", "פרק $1"],
+  [/^1 chapter · no recordings$/, "1 capítulo · sin grabaciones", "1 capítulo · sem gravações", "1 chapitre · sans enregistrements", "פרק אחד · ללא הקלטות"],
+  [/^1 chapter · (.+)$/, "1 capítulo · $1", "1 capítulo · $1", "1 chapitre · $1", "פרק אחד · $1"],
+  [/^1 chapter done$/, "1 capítulo terminado", "1 capítulo concluído", "1 chapitre terminé", "פרק אחד הושלם"],
+  [/^(Pinned|Book) · 1 chapter$/, m => (m[1] === "Book" ? "Libro" : "Fijada") + " · 1 capítulo", m => (m[1] === "Book" ? "Livro" : "Fixada") + " · 1 capítulo", m => (m[1] === "Book" ? "Livre" : "Épinglée") + " · 1 chapitre", m => (m[1] === "Book" ? "ספר" : "מוצמדת") + " · פרק אחד"],
+  [/^2 chapters · (.+)$/, "2 capítulos · $1", "2 capítulos · $1", "2 chapitres · $1", "שני פרקים · $1"],
   [/^(\d+) chapters · no recordings$/, "$1 capítulos · sin grabaciones", "$1 capítulos · sem gravações", "$1 chapitres · sans enregistrements", "$1 פרקים · ללא הקלטות"],
   [/^(\d+) chapters · (.+)$/, "$1 capítulos · $2", "$1 capítulos · $2", "$1 chapitres · $2", "$1 פרקים · $2"],
   [/^(\d+) of (\d+) chapters done$/, "$1 de $2 capítulos terminados", "$1 de $2 capítulos concluídos", "$1 sur $2 chapitres terminés", "$1 מתוך $2 פרקים הושלמו"],
@@ -748,6 +751,20 @@ window.PEARLS_UI_PATS.push(
   [/^Also about (.+)$/, "También sobre $1", "Também sobre $1", "Aussi sur $1", "גם על $1"]
 );
 window.PEARLS_UI_WORDS.push(["Same book", "Mismo libro", "Mesmo livro", "Même livre", "אותו ספר"]);
+/* a book's foreword or preface stands where a chapter number would ("Kashrut · Foreword · 12 min"): the line is translated
+   as if it said "ch. 999", then the number is swapped for the word */
+window.PEARLS_UI_WORDS.push(["Foreword", "Prólogo", "Prefácio", "Avant-propos", "הקדמה"], ["Preface", "Prefacio", "Prefácio", "Préface", "הקדמה"]);
+{
+  const W = { Foreword: ["Prólogo", "Prefácio", "Avant-propos", "הקדמה"], Preface: ["Prefacio", "Prefácio", "Préface", "הקדמה"] };
+  const f = i => m => {
+    if (m[1] && !/· $/.test(m[1])) return null;
+    for (const c of ["ch. 999", "Chapter 999"]) { const t = PEARLS_UI.t(m[1] + c + m[3]); if (t !== m[1] + c + m[3]) return t.replace(/(?:[Cc]ap\.|[Cc]h\.|Cap[ií]tulo|Chapitre|פרק) 999/, W[m[2]][i]); }
+    return null; };
+  window.PEARLS_UI_PATS.push([/^((?:.* )?)(Foreword|Preface)((?: · .*)?)$/, f(0), f(1), f(2), f(3)]);
+  /* a row's line after its "Same book" label: "· Chapter 2 · 12 min" */
+  const g = i => m => { const t = PEARLS_UI.t(m[1]); return t === m[1] ? null : "· " + t; };
+  window.PEARLS_UI_PATS.push([/^Chapter (\d+)$/, "Capítulo $1", "Capítulo $1", "Chapitre $1", "פרק $1"], [/^· (.+)$/, g(0), g(1), g(2), g(3)]);
+}
 window.PEARLS_UI_WORDS.push(["Report these words", "Avisar sobre estas palabras", "Avisar sobre estas palavras", "Signaler ces mots", "דיווח על המילים האלה"]);
 window.PEARLS_UI_PATS.push(
   [/^(Spanish|Portuguese|French) isn't available for this chapter yet, so it's shown in (English|Hebrew)\.$/,
@@ -1232,7 +1249,7 @@ window.PEARLS_UI_WORDS.push(
   window.PEARLS_UI_PATS.push(
     [/^More (.+)$/, m => name(m, v => "Más sobre " + v), m => name(m, v => "Mais sobre " + v), m => name(m, v => "Plus sur " + v), m => name(m, v => "עוד על " + v)],
     [/^day (\d+) of (\d+)$/, "día $1 de $2", "dia $1 de $2", "jour $1 sur $2", "יום $1 מתוך $2"],
-    [/^(.+) in (\d+) days$/, m => name(m, v => `${v} en ${m[2]} días`), m => name(m, v => `${v} em ${m[2]} dias`), m => name(m, v => `${v} dans ${m[2]} jours`), m => name(m, v => `${v} בעוד ${m[2]} ימים`)],
+    [/^(.+) in (\d+) days$/, m => name(m, v => `${v} en ${m[2]} días`), m => name(m, v => `${v} em ${m[2]} dias`), m => name(m, v => `${v} dans ${m[2]} jours`), m => name(m, v => `${v} ${+m[2] === 2 ? "בעוד יומיים" : `בעוד ${m[2]} ימים`}`)],
     [/^(.+) tomorrow$/, m => name(m, v => v + " mañana"), m => name(m, v => v + " amanhã"), m => name(m, v => v + " demain"), m => name(m, v => v + " מחר")],
     [/^(.+) today$/, m => name(m, v => v + " hoy"), m => name(m, v => v + " hoje"), m => name(m, v => v + " aujourd’hui"), m => name(m, v => v + " היום")],
     [/^Book · (\d+) chapters$/, "Libro · $1 capítulos", "Livro · $1 capítulos", "Livre · $1 chapitres", "ספר · $1 פרקים"],
@@ -1303,8 +1320,8 @@ window.PEARLS_UI_WORDS.push(
     "Gardés pour quand vous aurez le temps. Un chapitre lancé reprend à la section où vous étiez ; une fois terminé, il quitte la liste.",
     "נשמרו לזמן פנוי. ניגון פרק מתחיל במדור שבו עצרתם; סיום הפרק מוריד אותו מהרשימה."],
   ["What the calendar is pointing at.", "Lo que señala el calendario.", "O que o calendário está indicando.", "Ce que le calendrier annonce.", "מה שלוח השנה מצביע עליו."],
-  ["Due today", "Toca hoy", "Para hoje", "À revoir aujourd’hui", "לחזרה היום"],
-  ["Due tomorrow", "Toca mañana", "Para amanhã", "À revoir demain", "לחזרה מחר"],
+  ["Due today", "Para repasar hoy", "Para hoje", "À revoir aujourd’hui", "לחזרה היום"],
+  ["Due tomorrow", "Para repasar mañana", "Para amanhã", "À revoir demain", "לחזרה מחר"],
   /* History and Read */
   ["Nothing here yet. Chapters you open appear here.", "Todavía no hay nada aquí. Los capítulos que abras aparecerán aquí.", "Ainda não há nada aqui. Os capítulos que você abrir aparecem aqui.", "Rien ici pour l’instant. Les chapitres que vous ouvrez apparaissent ici.", "אין כאן עדיין כלום. פרקים שתפתחו יופיעו כאן."],
   ["Find something to read", "Buscar algo para leer", "Encontrar algo para ler", "Trouver quelque chose à lire", "למצוא משהו לקרוא"],
@@ -1383,6 +1400,9 @@ window.PEARLS_UI_WORDS.push(
   ["This chapter", "Este capítulo", "Este capítulo", "Ce chapitre", "הפרק הזה"],
   ["This section", "Esta sección", "Esta seção", "Cette section", "המדור הזה"],
   ["This and the next two chapters", "Este y los dos capítulos siguientes", "Este e os dois capítulos seguintes", "Celui-ci et les deux chapitres suivants", "הפרק הזה ושני הפרקים הבאים"],
+  /* Print's choices (print is off on the main site; ready for when it returns) */
+  ["This playlist · 1 chapter", "Esta playlist · 1 capítulo", "Esta playlist · 1 capítulo", "Cette playlist · 1 chapitre", "רשימת ההשמעה הזאת · פרק אחד"],
+  ["The whole book · 1 chapter", "El libro entero · 1 capítulo", "O livro inteiro · 1 capítulo", "Le livre entier · 1 chapitre", "הספר כולו · פרק אחד"],
   ["English · AI voice", "Inglés · voz de IA", "Inglês · voz de IA", "Anglais · voix IA", "אנגלית · קול AI"],
   /* the citation sheet */
   ["Open on Sefaria", "Abrir en Sefaria", "Abrir no Sefaria", "Ouvrir sur Sefaria", "פתיחה בספריא"],
@@ -1457,9 +1477,9 @@ window.PEARLS_UI_WORDS.push(
     [/^· (English|Hebrew)$/, m => "· " + (m[1] === "English" ? "Inglés" : "Hebreo"), m => "· " + (m[1] === "English" ? "Inglês" : "Hebraico"), m => "· " + (m[1] === "English" ? "Anglais" : "Hébreu"), m => "· " + (m[1] === "English" ? "אנגלית" : "עברית")],
     [/^· English · AI voice$/, "· Inglés · voz de IA", "· Inglês · voz de IA", "· Anglais · voix IA", "· אנגלית · קול AI"],
     [/^· (.+) · AI voice$/, m => `· ${m[1]} · voz de IA`, m => `· ${m[1]} · voz de IA`, m => `· ${m[1]} · voix IA`, m => `· ${H(m[1])} · קול AI`],
-    [/^Due in (\d+) days · review (\d+) of (\d+)$/, "Toca en $1 días · repaso $2 de $3", "Para daqui a $1 dias · revisão $2 de $3", "À revoir dans $1 jours · révision $2 sur $3", "לחזרה בעוד $1 ימים · חזרה $2 מתוך $3"],
-    [/^Due tomorrow · review (\d+) of (\d+)$/, "Toca mañana · repaso $1 de $2", "Para amanhã · revisão $1 de $2", "À revoir demain · révision $1 sur $2", "לחזרה מחר · חזרה $1 מתוך $2"],
-    [/^Due today · review (\d+) of (\d+)$/, "Toca hoy · repaso $1 de $2", "Para hoje · revisão $1 de $2", "À revoir aujourd’hui · révision $1 sur $2", "לחזרה היום · חזרה $1 מתוך $2"],
+    [/^Due in (\d+) days · review (\d+) of (\d+)$/, "Para repasar en $1 días · repaso $2 de $3", "Para daqui a $1 dias · revisão $2 de $3", "À revoir dans $1 jours · révision $2 sur $3", "לחזרה בעוד $1 ימים · חזרה $2 מתוך $3"],
+    [/^Due tomorrow · review (\d+) of (\d+)$/, "Para repasar mañana · repaso $1 de $2", "Para amanhã · revisão $1 de $2", "À revoir demain · révision $1 sur $2", "לחזרה מחר · חזרה $1 מתוך $2"],
+    [/^Due today · review (\d+) of (\d+)$/, "Para repasar hoy · repaso $1 de $2", "Para hoje · revisão $1 de $2", "À revoir aujourd’hui · révision $1 sur $2", "לחזרה היום · חזרה $1 מתוך $2"],
     [/^(\d+) chapters? · (\d+) due today$/,
       m => `${m[1]} ${pl(m[1], "capítulo", "capítulos")} · ${m[2]} ${pl(m[2], "toca", "tocan")} hoy`,
       m => `${m[1]} ${pl(m[1], "capítulo", "capítulos")} · ${m[2]} para hoje`,
@@ -1673,6 +1693,10 @@ window.PEARLS_UI_WORDS.push(
   ["Sefaria has Tosafot HaRosh only on Berakhot, Kiddushin, Niddah and Horayot, so this is not linked.", "Sefaria tiene el Tosafot HaRosh solo sobre Berajot, Kidushín, Nidá y Horayot, por eso esto no tiene enlace.", "O Sefaria tem o Tosafot HaRosh só sobre Berachot, Kidushin, Nidá e Horayot, por isso isto não tem link.", "Sefaria n’a les Tossefot HaRoch que sur Berakhot, Kiddouchin, Nidda et Horayot, ceci n’a donc pas de lien.", "בספריא יש תוספות הרא״ש רק על ברכות, קידושין, נדה והוריות, ולכן אין לזה קישור."]
 );
 window.PEARLS_UI_PATS.push(
+  [/^This playlist · (\d+) chapters$/, "Esta playlist · $1 capítulos", "Esta playlist · $1 capítulos", "Cette playlist · $1 chapitres", m => `רשימת ההשמעה הזאת · ${+m[1] === 2 ? "שני פרקים" : m[1] + " פרקים"}`],
+  [/^The whole book · (\d+) chapters$/, "El libro entero · $1 capítulos", "O livro inteiro · $1 capítulos", "Le livre entier · $1 chapitres", m => `הספר כולו · ${+m[1] === 2 ? "שני פרקים" : m[1] + " פרקים"}`],
+  [/^This chapter · (\d+) sections$/, "Este capítulo · $1 secciones", "Este capítulo · $1 seções", "Ce chapitre · $1 sections", "הפרק הזה · $1 מדורים"],
+  [/^This section · (.+)$/, m => `Esta sección · ${m[1]}`, m => `Esta seção · ${m[1]}`, m => `Cette section · ${m[1]}`, m => `המדור הזה · ${m[1]}`],
   [/^Added to “(.+)”$/, "Añadido a «$1»", "Adicionado a “$1”", "Ajouté à « $1 »", "נוסף ל״$1״"],
   [/^Saved “(.+)” to your playlists$/, "«$1» guardada en tus playlists", "“$1” salva nas suas playlists", "« $1 » enregistrée dans vos playlists", "״$1״ נשמרה ברשימות ההשמעה שלכם"],
   [/^Sefaria does not have the Rosh on (.+), so this is not linked\.$/, "Sefaria no tiene el Rosh sobre $1, por eso esto no tiene enlace.", "O Sefaria não tem o Rosh sobre $1, por isso isto não tem link.", "Sefaria n’a pas le Roch sur $1, ceci n’a donc pas de lien.", "בספריא אין את הרא״ש על מסכת $1, ולכן אין לזה קישור."],
