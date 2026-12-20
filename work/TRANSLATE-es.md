@@ -61,7 +61,7 @@ Arabic numerals; **kazait**, **reviít**, **kabeitzá** (Har Bracha's forms) kee
 ## Words and expressions, measured against Har Bracha's Spanish (29 Nov 2026)
 Counted in their 67 official chapters against our AI text of the same sections; evidence and the places each rule would
 change are in `docs/translation-rules-audit.md`.
-- לכתחילה → **a priori** (123 in Har Bracha; never lejatjilá, en principio or de antemano for this word); בדיעבד → **a
+- לכתחילה → **a priori** (123 in Har Bracha; never lejatjilá, en principio, de antemano or de entrada for this word; the 20 Dec 2026 audit found «de entrada» in 138 places, which blurs the ideal / after-the-fact pair); בדיעבד → **a
   posteriori** (54; never bediavad).
 - ארץ ישראל → **tierra de Israel**, lower-case t (234; never Tierra de Israel).
 - ראשונים → **los rishonim**, lower case, or **sabios medievales** (40 and 52; Rishonim with a capital 4); אחרונים → **Ajaronim**.

@@ -59,7 +59,9 @@ PH has no Portuguese, so these follow what was measured in Har Bracha's 67 Spani
 - לכתחילה → ***lechatchilá***; בדיעבד → ***bediavad***, in italics, never a priori / a posteriori (Curió, 17 Dec 2026:
   a learner must learn the Hebrew term, as Har Bracha's English keeps le-khatḥila / be-di'avad). The first time each
   appears in a section, add the plain meaning: *lechatchilá* (idealmente), *bediavad* (depois de feito). After that, the
-  term alone. Where the Hebrew paraphrases rather than uses the term, plain Portuguese (idealmente, se já fez) is fine.
+  term alone. Never "de antemão", "de início", "a princípio" or "depois do fato" for these words: they turn a
+  level of preference into a point in time (the 20 Dec 2026 audit replaced about 550). "De antemão" stays for מראש,
+  "desde o início" for מלכתחילה / מתחילה. Where the Hebrew paraphrases rather than uses the term, plain Portuguese (idealmente, se já fez) is fine.
 - ארץ ישראל → **terra de Israel**, lower-case t, as theirs (tierra de Israel 234, never with a capital).
 - ראשונים → **os rishonim**, lower case, or **sábios medievais**; אחרונים → **Acharonim**.
 - בדיקה (checking for blood, insects, chamets) → **verificar / verificação** (their revisar), not examinar.
