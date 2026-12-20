@@ -2629,7 +2629,7 @@
         var ok = sctx.sec === 'OC' && sctx.secBy;
         out.push({start: qs, end: qe, text: text.slice(qs, qe), resolved: !!ok, work: 'Shulchan Arukh HaRav',
           ref: ok ? 'Shulchan Arukh HaRav, Orach Chayim ' + q[1] + ':' + q[2] + (q[3] ? '-' + q[3] : '') : '',
-          why: ok ? '' : 'Shulchan Arukh HaRav is on Sefaria for Orach Chayim only, and this citation doesn't say it is on Orach Chayim.',
+          why: ok ? '' : 'Shulchan Arukh HaRav is on Sefaria for Orach Chayim only, and this citation does not say it is on Orach Chayim.',
           sec: ok ? 'OC' : '', secBy: ok ? sctx.secBy : ''});
       }
     }

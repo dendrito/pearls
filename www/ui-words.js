@@ -1132,7 +1132,7 @@ window.PEARLS_UI_WORDS.push(
     "O Sefaria tem os três primeiros volumes das respostas do Maharsham, não este.",
     "Sefaria a les trois premiers volumes des responsa du Maharcham, pas celui-ci.",
     "בספריא יש את שלושת החלקים הראשונים של שו״ת מהרש״ם, לא את זה."],
-  ["Shulchan Arukh HaRav is on Sefaria for Orach Chayim only, and this citation doesn't say it is on Orach Chayim.",
+  ["Shulchan Arukh HaRav is on Sefaria for Orach Chayim only, and this citation does not say it is on Orach Chayim.",
     "El Shulján Aruj HaRav está en Sefaria solo para Óraj Jaim, y esta cita no dice que sea de Óraj Jaim.",
     "O Shulchan Aruch HaRav está no Sefaria só para Orach Chayim, e esta citação não diz que é de Orach Chayim.",
     "Le Choul‘han Aroukh HaRav n’est sur Sefaria que pour Ora‘h ‘Haïm, et cette citation ne dit pas qu’il s’agit d’Ora‘h ‘Haïm.",
