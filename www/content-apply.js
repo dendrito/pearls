@@ -7,7 +7,7 @@
      a list only when its signature checks against this public key, built into the app. Without a key (until Curió runs
      `python3 tools/content_sign.py keygen`) every list is refused, so nothing downloaded is ever run unchecked. The
      files themselves are then checked against the hashes in the signed list (contentSync in app.js). */
-  var CONTENT_KEY = "";
+  var CONTENT_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEx+nG0UkXVDFXh/hAwjwLdBJzaqT3Rh9gzsYd1/UCviNvVQFvppYy3lTdn6/mOfwPVaxV0CQSvkt8pkuqLO8WDA==";
   var b64 = function (s) { var b = atob(s), u8 = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i); return u8; };
   // content.js text → its list ({v, files}) if signed with the app's key, else null
   window.PEARLS_CONTENT_CHECK = async function (text) {
