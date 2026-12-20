@@ -4016,7 +4016,7 @@ function noteEl(n) {   // footnote n of the open chapter, in the language on scr
 const XR_BACK = { en: "Back to where you were", es: "Volver a donde estabas", pt: "Voltar para onde você estava", fr: "Revenir là où vous étiez", he: "חזרה למקום שקראתם" };
 function xrBack(from, lang) {
   document.querySelectorAll("body > .xrback").forEach(x => x.remove());
-  const w = document.createElement("div"); w.className = "xrback"; w.setAttribute("role", "region"); w.setAttribute("aria-label", XR_BACK.en);
+  const w = document.createElement("div"); w.className = "xrback"; w.setAttribute("role", "region"); w.setAttribute("aria-label", XR_BACK[lang] || XR_BACK.en);
   if (lang === "he") w.dir = "rtl";
   w.innerHTML = `<button type="button" class="xrgo" lang="${lang}">${lang === "he" ? "→" : "←"} ${esc(XR_BACK[lang] || XR_BACK.en)}</button><button type="button" class="xrx" aria-label="Close">${I.x}</button>`;
   document.body.appendChild(w);
@@ -4065,7 +4065,8 @@ function openPHRef(ref, note, link) {   // "Peninei Halakhah, Shabbat 21:8" -> t
   xrWait(ready, () => setTimeout(arrive, 60));
 }
 function citeSheet(h) {
-  const lic = (v, l) => v ? `<div class="pc-lic">${esc(v)} · ${esc(l || "licence not stated by the source")}</div>` : "";
+  const lic = (v, l) => v ? `<div class="pc-lic"><span data-noui>${esc(v)}</span> · <span>${esc(l && !/^unknown$/i.test(l) ? l : "licence not stated by the source")}</span></div>` : "";
+  const LANG_NAME = { fr: "French", es: "Spanish", de: "German", pt: "Portuguese", it: "Italian", ru: "Russian" };
   const sec = h.secBy === "vol" || h.secBy === "chapter"
     ? `<p class="pc-note">The siman is the author's. The section (${esc(h.sec)}) is our reading of this chapter, because the citation doesn't name one.</p>` : "";
   dialog(`<div class="pc-sheet"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
@@ -4091,7 +4092,8 @@ function citeSheet(h) {
         if (!x) return `${head}<div class="loading"><div class="spin"></div>Loading from Sefaria…</div>`;
         if (x.error) return `${head}<p class="note">${esc(x.error)}</p>`;
         const he = x.he ? `<div><p class="pc-he" lang="he" dir="rtl">${esc(x.he)}</p>${lic(x.heVersion, x.heLicence)}</div>` : "";
-        const en = x.en ? `<div><p class="pc-en">${esc(x.en)}</p>${lic(x.enVersion, x.enLicence)}</div>` : "";
+        const tl = x.enLang && x.enLang !== "en" ? x.enLang : "";   // Sefaria files every translation as English
+        const en = x.en ? `<div>${tl ? `<p class="pc-note">Sefaria has no English translation of this text. The one it has is in ${LANG_NAME[tl] || "another language"}.</p>` : ""}<p class="pc-en" lang="${tl || "en"}">${esc(x.en)}</p>${lic(x.enVersion, x.enLicence)}</div>` : "";
         const only = x.en ? "" : `<p class="pc-note">Hebrew only on Sefaria: it has no English translation of this text.</p>`;
         const show = !x.en || m === "he" ? he + only : !x.he || m === "en" ? en : m === "side" ? `<div class="pc-side">${he}${en}</div>` : he + en;
         return head + show;
