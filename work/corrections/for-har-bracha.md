@@ -92,3 +92,9 @@ or a mark with no note. Full list: pearls-audit/sweep-2026-12-20/notes-and-cross
 - **02-05 (fr)**: French Prayer 5 §3 and §8: marks 2 to 4 have no notes; §10 mark 2 opens note 11.
 - **02-03 (fr)**: French Prayer 3 §4 and §7: mark 4 opens note 5; mark 3 has no note.
 - **14-05 (fr)**: French Simchat Habayit 5 §6: mark 1 links to `#_ftn1`, an address that is not in the page.
+
+## Spanish edition lacks the footnotes the Hebrew has (found 20 Dec 2026)
+
+Har Bracha's Spanish pages (ph.yhb.org.il/es/) carry no footnotes in these 62 chapters, though the Hebrew pages of the same sections do (about 700 notes in all). Example: ph.yhb.org.il/es/17-29-02/ has no note markers, while ph.yhb.org.il/17-29-02/ has note [2]. We show their Spanish as published, so readers of these chapters in Spanish see no notes and a cross-reference to one finds nothing.
+
+Chapters (as numbered in Pearls: volumes 10, 17 and 18): 10-01, 10-02, 10-03, 10-04, 10-05, 10-07, 10-08, 10-09, 10-10, 10-11, 10-12, 10-13, 10-14, 10-15, 10-16, 10-17, 10-18, 17-02, 17-03, 17-06, 17-07, 17-08, 17-09, 17-10, 17-11, 17-12, 17-13, 17-14, 17-15, 17-16, 17-17, 17-18, 17-19, 17-20, 17-21, 17-22, 17-23, 17-24, 17-25, 17-26, 17-27, 17-28, 17-29, 17-30, 17-31, 17-32, 17-33, 17-34, 17-35, 17-36, 17-37, 17-38, 18-01, 18-02, 18-03, 18-04, 18-05, 18-06, 18-07, 18-08, 18-09, 18-10.
