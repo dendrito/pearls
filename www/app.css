@@ -58,7 +58,7 @@ a{color:var(--gold-2)}
 .top .back{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink-3)}
 .top .back[hidden]{display:none}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-/* the logo (tools/make_logo.py): one gold in every skin, light and dark; the cut-outs show the header behind it */
+/* the logo (tools/make_logo.py): white on gold in every skin, light and dark */
 .brand .logo{display:block;height:30px;width:auto;flex:none}
 .brand b{font-family:var(--f-display);font-weight:400;font-size:26px;letter-spacing:.01em;line-height:1}
 .brand small{display:block;white-space:nowrap;font-family:var(--f-label);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}

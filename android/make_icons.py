@@ -1,5 +1,5 @@
-"""Draws the Pearls icon, "Glint, open" on gold (20 Dec 2026, Curió's pick): a night pearl on a gold tile, with one
-quarter-arc glint in gold, the same mark that is cut out of the gold block in the logo (tools/make_logo.py).
+"""Draws the Pearls icon, "Glint, open" on gold (20 Dec 2026, Curió's pick): a white pearl on a gold tile (always white, in light and dark), with one
+quarter-arc glint in gold, the same mark as on the gold block in the logo (tools/make_logo.py).
 
 Geometry, in a 100-unit square around the pearl: the disc has radius 50; the glint is a ring segment
 (outer radius 32, inner 24, round ends) from 9 o'clock to 12 o'clock, cut out of the disc. The same shape is used for
@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 NIGHT = (18, 17, 15, 255)      # #12110F
 BONE = (239, 231, 216, 255)    # #EFE7D8
 GOLD = (168, 124, 51, 255)     # #A87C33, the logo's gold
+WHITE = (255, 255, 255, 255)
 SS = 4                         # supersampling
 
 def glyph(d, cx, cy, size, fg, bg):
@@ -27,7 +28,7 @@ def glyph(d, cx, cy, size, fg, bg):
     for ex, ey in ((cx - c, cy), (cx, cy - c)):          # round ends, as in the logo
         d.ellipse([ex - r, ey - r, ex + r, ey + r], fill=bg)
 
-def icon(px, shape="rounded", scale=0.5, fg=NIGHT, bg=GOLD, inset=0.0, radius=0.22):
+def icon(px, shape="rounded", scale=0.5, fg=WHITE, bg=GOLD, inset=0.0, radius=0.22):
     """shape: "rounded" (launcher, web), "square" (Play Store, iOS: the store/OS applies its own mask),
     "mac" (macOS: rounded body inset on a transparent canvas)"""
     S = px * SS
@@ -71,12 +72,12 @@ def main():
     for name, px in [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)]:
         p = os.path.join(res, f"mipmap-{name}"); os.makedirs(p, exist_ok=True)
         icon(px).save(os.path.join(p, "ic_launcher.png"))
-    # adaptive icon (Android 8+): gold background, night pearl foreground; the same shape as the themed (monochrome) layer
+    # adaptive icon (Android 8+): gold background, white pearl foreground; the same shape as the themed (monochrome) layer
     os.makedirs(os.path.join(res, "drawable"), exist_ok=True)
     os.makedirs(os.path.join(res, "mipmap-anydpi-v26"), exist_ok=True)
     # 108dp canvas, about 72dp visible after masking: a 36dp pearl, like the 50% pearl in the PNGs
     open(os.path.join(res, "drawable", "ic_launcher_fg.xml"), "w").write(
-        vector(108, 36, 0.36, "#FF12110F", "Launcher foreground and themed-icon layer: the pearl, Glint open"))
+        vector(108, 36, 0.36, "#FFFFFFFF", "Launcher foreground and themed-icon layer: the pearl, Glint open"))
     open(os.path.join(res, "drawable", "ic_stat.xml"), "w").write(
         vector(24, 2, 0.20, "#FFFFFFFF", "Notification icon: the pearl, Glint open, white on transparent"))
     open(os.path.join(res, "mipmap-anydpi-v26", "ic_launcher.xml"), "w").write("""<?xml version="1.0" encoding="utf-8"?>
