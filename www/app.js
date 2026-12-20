@@ -2494,7 +2494,7 @@ function vHome() {
     ${shelf("Curated", rankedPresets())}
     ${shelf("By topic", rankedPresets(topicPls()))}
     ${shelf("By book", bookPls())}
-    <button class="panel progresslink" data-go="library"><span><b>Your library</b><br><span class="note">Your lists, saved passages and every playlist · pin the ones you use most</span></span><span class="dur">›</span></button>`,
+    <button class="panel progresslink" data-go="library"><span><b>Your playlists and lists</b><br><span class="note">Your lists, saved passages and every playlist · pin the ones you use most</span></span><span class="dur">›</span></button>`,
     guides: () => `${guidesShelf()}${calShelf()}`
   };
   view.innerHTML = `
