@@ -53,6 +53,11 @@ like slips rather than a convention.
   4:12 and "known by great and small, man or woman" is 4:13. Probably an edition that divides the chapter differently;
   Har Bracha to confirm which. Found by the weekly sweep, 20 Dec 2026.
 
+- **Hebrew Nation and the Land 11 (06-11)**: "באבות (ה, כה)" for the prayer of Ben Teima, "May it be Your will ... that the
+  Temple be built speedily in our days". Pirkei Avot chapter 5 has 23 mishnayot in the usual numbering, and this prayer
+  closes Yehuda ben Teima's mishna, 5:20, so "5:25" does not match any common printing. Har Bracha to confirm.
+  Found by the weekly sweep, 20 Dec 2026.
+
 ## Footnote links on ph.yhb.org.il that do not work (found Nov 2026)
 
 Pearls used to mend these on screen; since 8 Dec 2026 it shows the notes exactly as the site has them, so they are
