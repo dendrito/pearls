@@ -93,7 +93,8 @@ jobs:
           import json, os, subprocess
           r = json.load(open("build/refresh-report.json"))
           he, kept, rev = r.get("he_changed_ai") or [], r.get("kept") or [], r.get("he_revised") or {}
-          if not (he or kept): raise SystemExit(0)
+          sig = r.get("sign_error") or ""
+          if not (he or kept or sig): raise SystemExit(0)
           # a daily run must not open the same issue again while the last one is still open
           open_ = subprocess.run(["gh", "issue", "list", "--repo", os.environ["GITHUB_REPOSITORY"], "--state", "open",
                                   "--search", 'in:title "Weekly refresh: something to look at"', "--json", "number"],
@@ -108,6 +109,11 @@ jobs:
                               f"{', '.join(rev.get(c, {}).get('ai', [])) or 'none'}"
                               + (f"; Har Bracha's own translation, leave as it is: {', '.join(rev[c]['official'])}" if rev.get(c, {}).get("official") else "")
                               for c in he))
+          if sig:
+              body.append("www/content.js was not signed, so the apps won't take today's files (the site has them). The key in "
+                          "the repository secret CONTENT_SIGNING_KEY can't be used: " + sig + ". Make a new pair on the Mac with "
+                          "`python3 tools/content_sign.py keygen --replace`, paste everything it prints into the secret, and "
+                          "commit www/content-apply.js.")
           if kept:
               body.append("The site returned less text than Pearls has, so Pearls kept its copy:\n\n" + "\n".join("- " + k for k in kept))
           if open_ not in ("", "[]"):   # one issue at a time: today's items go on the open one as a comment
@@ -117,3 +123,8 @@ jobs:
           subprocess.run(["gh", "issue", "create", "--repo", os.environ["GITHUB_REPOSITORY"],
                           "--title", "Weekly refresh: something to look at", "--body", "\n\n".join(body)], check=False)
           PY
+      - name: Tell Curió when the run failed
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/job_failed.sh

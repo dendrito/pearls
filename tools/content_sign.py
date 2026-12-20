@@ -12,6 +12,7 @@ refuse a list whose signature doesn't check. Only openssl is needed.
                                           It is never written to a file. Then commit content-apply.js.
   python3 tools/content_sign.py sign      signs www/content.js with $CONTENT_SIGNING_KEY (the daily refresh runs this)
   python3 tools/content_sign.py verify    checks www/content.js against the key in content-apply.js
+  python3 tools/content_sign.py check     checks $CONTENT_SIGNING_KEY: it signs, and matches content-apply.js
 """
 import base64, os, re, subprocess, sys, tempfile
 
@@ -50,8 +51,15 @@ def raw_to_der(raw):
     return b"\x30" + bytes([len(body)]) + body
 
 
+class SigningError(Exception):
+    """The key in CONTENT_SIGNING_KEY can't sign, or signs with a key the apps don't have. The message says which."""
+
+
 def openssl(args, data=None):
-    return subprocess.run(["openssl"] + args, input=data, capture_output=True, check=True).stdout
+    r = subprocess.run(["openssl"] + args, input=data, capture_output=True)
+    if r.returncode:
+        raise SigningError("openssl " + args[0] + ": " + (r.stderr.decode(errors="replace").strip().splitlines() or ["failed"])[0])
+    return r.stdout
 
 
 def tidy_pem(pem):
@@ -64,11 +72,23 @@ def tidy_pem(pem):
     return f"-----BEGIN {m.group(1)}-----\n" + "\n".join(body[i:i + 64] for i in range(0, len(body), 64)) + f"\n-----END {m.group(1)}-----\n"
 
 
-def sign_text(text, pem):
-    """Returns content.js with a fresh signature line (or none, without a key)."""
+def check_pem(pem):
+    """Says in words what is wrong with a pasted key, before openssl is asked to use it."""
+    if "PRIVATE KEY-----" not in pem:
+        if "PUBLIC KEY" in pem: return "the secret holds the public key; it needs the private key that keygen printed"
+        return "the secret has no -----BEGIN PRIVATE KEY----- line; paste everything keygen printed, BEGIN and END lines included"
+    if "-----END" not in pem: return "the secret has no END line; it was cut off when pasted"
+    return ""
+
+
+def sign_text(text, pem, spki_b64=None):
+    """Returns content.js with a fresh signature line (or none, without a key). Raises SigningError when the key can't
+    sign, or signs with a key other than the one built into the apps (content-apply.js), which would be refused anyway."""
     text = SIG.sub("", text)
     if not pem: return text
     pem = tidy_pem(pem)
+    bad = check_pem(pem)
+    if bad: raise SigningError(bad)
     with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False) as f:
         f.write(pem); key = f.name
     try:
@@ -77,7 +97,12 @@ def sign_text(text, pem):
     finally:
         os.unlink(key)
     sig = base64.b64encode(der_to_raw(der)).decode()
-    return text + f'window.PEARLS_CONTENT_SIG = "{sig}";\n'
+    out = text + f'window.PEARLS_CONTENT_SIG = "{sig}";\n'
+    spki_b64 = bundled_key() if spki_b64 is None else spki_b64
+    if spki_b64 and not verify_text(out, spki_b64):
+        raise SigningError("the key signs, but it isn't the one in www/content-apply.js (the apps would refuse it); "
+                           "paste the private key from the same keygen run that wrote content-apply.js")
+    return out
 
 
 def verify_text(text, spki_b64):
@@ -105,15 +130,22 @@ def main():
         pem = openssl(["ecparam", "-name", "prime256v1", "-genkey", "-noout"])
         pem = openssl(["pkcs8", "-topk8", "-nocrypt"], pem)
         spki = base64.b64encode(openssl(["pkey", "-pubout", "-outform", "DER"], pem)).decode()
+        sign_text(open(CONTENT).read(), pem.decode(), spki)   # a test signature, checked against the new public key
         t = open(APPLY).read(); open(APPLY, "w").write(KEY.sub(lambda m: m.group(1) + spki + m.group(3), t, count=1))
         print("Public key written to www/content-apply.js. The private key follows: paste all of it into the GitHub secret "
               "CONTENT_SIGNING_KEY, then close this window. It is not saved anywhere.\n", file=sys.stderr)
         sys.stdout.write(pem.decode())
     elif cmd == "sign":
         pem = os.environ.get("CONTENT_SIGNING_KEY", "")
-        t = open(CONTENT).read(); s = sign_text(t, pem)
+        t = open(CONTENT).read()
+        try: s = sign_text(t, pem)
+        except SigningError as e: raise SystemExit("content.js not signed: " + str(e))
         if s != t: open(CONTENT, "w").write(s)
         print("content.js signed" if pem else "no CONTENT_SIGNING_KEY: content.js left unsigned, so the apps won't take it")
+    elif cmd == "check":
+        try: sign_text(open(CONTENT).read(), os.environ.get("CONTENT_SIGNING_KEY", "") or "missing")
+        except SigningError as e: raise SystemExit("key not usable: " + str(e))
+        print("key good: it signs, and the apps' key in content-apply.js accepts it")
     elif cmd == "verify":
         ok = verify_text(open(CONTENT).read(), bundled_key())
         print("content.js signature: " + ("good" if ok else "missing or wrong")); sys.exit(0 if ok else 1)

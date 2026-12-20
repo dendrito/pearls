@@ -171,7 +171,7 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
     `tools/apply_reports.py`. It must end "reports: 53/53".
   - `node test_content_sign.mjs`: the apps run a downloaded `content.js` only when its signature checks out against the
     key in `www/content-apply.js` (made once with `python3 tools/content_sign.py keygen`; the weekly refresh signs with
-    the GitHub secret `CONTENT_SIGNING_KEY`, docs/cloudflare-pages.md). It must end "content sign: 4/4".
+    the GitHub secret `CONTENT_SIGNING_KEY`, docs/cloudflare-pages.md). It must end "content sign: 9/9". A key that can't sign, or doesn't match `www/content-apply.js`, stops only the signature, never the refresh, and the run says why in the "Weekly refresh: something to look at" issue; `CONTENT_SIGNING_KEY=… python3 tools/content_sign.py check` tests a key. A failed daily refresh or Sefaria watch opens the issue "<workflow> failed" (`tools/job_failed.sh`), and a new reader report gets a comment from github-actions (`report-ping.yml`) so it reaches Curió's email.
   - `node test_gloss.mjs`: `/api/gloss` keys its cache on the section's text and reserves the daily ceiling before
     asking the model. It must end "gloss: 7/7".
   - `python3 test_apple_shell.py`: the Apple bridge (`native-shim.js` against a stand-in for the Swift side), the

@@ -62,3 +62,8 @@ jobs:
         with:
           path: .sefaria-watch
           key: sefaria-watch-${{ github.run_id }}
+      - name: Tell Curió when the run failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/job_failed.sh

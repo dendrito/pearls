@@ -1,0 +1,21 @@
+# A new reader report opens a GitHub issue (webauth/reports.js, tellAdmin) with the Pages secret GITHUB_TOKEN, which is
+# Curió's own token. GitHub never emails you about your own actions, so that issue alone sends no mail. This job adds a
+# comment from github-actions to it; the issue's author is subscribed to it, so the comment is what reaches the inbox.
+# The comment holds no report text, only where to read it.
+name: Reader report ping
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  ping:
+    if: startsWith(github.event.issue.title, 'New reader report:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "A reader sent a report. Read it in the inbox: https://pearlsph.com/admin?view=reports"

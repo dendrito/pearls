@@ -182,4 +182,4 @@ One-time setup, on the Mac:
 3. Commit `www/content-apply.js`, then release the apps. The next weekly refresh signs `content.js`
    (`tools/weekly_refresh.py`); `python3 tools/content_sign.py verify www/content.js` checks it.
 
-Test: `node test_content_sign.mjs` (must end "content sign: 4/4").
+Test: `node test_content_sign.mjs` (must end "content sign: 9/9").
