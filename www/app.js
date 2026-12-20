@@ -245,6 +245,8 @@ const STUDY_EDITION = window.PEARLS_EDITION === "study";
 /* sync across devices is off (Curió, 13 Dec 2026) until readers can sync without sharing anything personal; the code
    stays. Turning it on also needs SYNC_ON on the server (functions/_middleware.js). */
 const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: STUDY_EDITION, sync: false,
+  /* On hold (Curió, 20 Dec 2026): each tradition works out the Friday stop its own way; waits for Har Bracha */
+  sunStop: false,
   /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
   interlinear: STUDY_EDITION }, window.PEARLS_FEATURES);
 /* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
@@ -328,7 +330,12 @@ function webDevice() {   // named, so the reader can see it was recognised; "dev
   if (/Macintosh|Mac OS X/.test(ua)) return "Mac";
   if (/Windows/.test(ua)) return "Windows PC";
   if (/CrOS/.test(ua)) return "Chromebook";
-  if (/X11|Linux/.test(ua)) return "Linux computer";
+  if (/X11|Linux/.test(ua)) {   // Chrome on Android with "Desktop site" says Linux x86_64: touch plus an Android hint means it is an Android device
+    const uad = navigator.userAgentData, hint = uad && /Android/i.test(uad.platform || "");
+    if (hint) return uad.mobile ? "Android phone" : "Android tablet";
+    if (touch && /Android/i.test(navigator.platform || "")) return "Android tablet";
+    return "Linux computer";
+  }
   return "device";
 }
 const MODES = [["design", "As designed"], ["light", "Light"], ["dark", "Dark"], ["auto", "Match " + SHELL_WORD]];
@@ -577,7 +584,7 @@ function similar(t, limit = 6) {
     let s = 0; const shared = x.tags.filter(g => t.tags.includes(g) && !x.vol.tags.includes(g));
     s += shared.length * .5 + (x.vol === t.vol ? .3 : 0) + (x.vol === t.vol && Math.abs(x.n - t.n) === 1 ? .6 : 0);
     if ((state.plays[x.id] || {}).done) s -= .4;
-    return { t: x, s, why: shared[0] ? `Also about ${topicFor(shared[0], x)}` : (x.vol === t.vol ? `Same book · ch. ${x.n}` : "") };
+    return { t: x, s, why: shared[0] ? `Also about ${topicFor(shared[0], x)}` : (x.vol === t.vol ? "Same book" : "") };
   }).sort((a, b) => b.s - a.s).slice(0, limit);
 }
 
@@ -743,7 +750,7 @@ function voiceLabel(v) { return v ? `${v.name.replace(/\s*\(.*\)$/, "")} · ${v.
 if (canSpeak()) { try { speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", () => { if (typeof refreshVoiceUI === "function") refreshVoiceUI(); }); } catch {} }
 /* the words to say for one section: title, then each paragraph; footnotes, citations in brackets and Hebrew script left out */
 function speechParas(html, title, lang) {
-  const d = document.createElement("div"); d.innerHTML = html || "";
+  const d = inertDiv(html);
   const hr = d.querySelector("hr"); if (hr) { let n = hr; while (n) { const x = n.nextSibling; n.remove(); n = x; } }
   d.querySelectorAll("sup,script,style,.footnotes,.fn").forEach(e => e.remove());
   /* PEARLS_SAY.hebrew: ḥ and ĥ become kh, and the Hebrew words the books spell with "ch" (berachah) too (pearls-say.js) */
@@ -1611,7 +1618,26 @@ function upcoming(n) {
   if (m === "repeatAll") for (let k = 0; out.length < n && k < P.idx; k++) out.push(P.queue[k]);
   return out;
 }
+/* AD8: iPhone Safari only lets speechSynthesis start from a tap, and the device voice's first piece is spoken after an await,
+   outside it. So the tap itself speaks one silent, empty utterance, once per page: the real ones may start later. */
+let speechUnlocked = false;
+function unlockSpeech() {
+  if (speechUnlocked || !canSpeak()) return; speechUnlocked = true;
+  try { const u = new SpeechSynthesisUtterance(""); u.volume = 0; speechSynthesis.speak(u); } catch {}
+}
+/* AD9: ask the browser to keep this site's storage (progress, lists, downloaded voices). Safari deletes a site's storage after
+   7 days without a visit unless it is kept or on the Home Screen. Quiet: after a voice download the reader asked for, or from an
+   installed app, where browsers answer without a prompt; never on a plain visit, because Firefox would ask. */
+const installedApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
+let keepAsked = 0;
+function keepStorage(afterDownload) {
+  if (keepAsked || !navigator.storage || !navigator.storage.persist || NATIVE) return;
+  if (!afterDownload && !installedApp()) return;
+  keepAsked = 1;
+  try { navigator.storage.persisted().then(has => has || navigator.storage.persist()).catch(() => {}); } catch {}
+}
 function playQueue(ids, start = 0, ctx = null, part = null) {
+  unlockSpeech();
   const first = ids[start]; ids = ids.filter(id => playable(BYID[id]));
   if (!ids.length) { toast("No recording of this yet. The text is here to read."); return; }
   if (NATIVE && !online()) {                 // offline: only what's on the phone can play
@@ -1656,7 +1682,7 @@ function toggle() { if (!cur()) return; audio.paused ? resume() : audio.pause();
 /* Play from paused. A queue restored at start (or by sync) that failed to load is loaded again now, with the fallbacks
    and skips that only make sense once the reader has asked for sound. */
 function resume() {
-  stopTrial();
+  stopTrial(); unlockSpeech();
   if (P.idleFail) { load(true); return; }
   if (betweenMode() !== "off") actxWarm();
   stepBack();
@@ -1698,7 +1724,8 @@ audio.addEventListener("timeupdate", () => {
   if (P.part === nSections(t) - 1 && audio.duration && audio.currentTime / audio.duration > .92 && P.fin !== t.id) {
     P.fin = t.id; if (!p.done) { p.done = true; p.n = (p.n || 0) + 1; } else p.n = (p.n || 0) + 1;
     logDay(0, t.id); studied(t.id); smartSoon(5000); }
-  if (++tick % 8 === 0) save.plays();
+  if (++tick % 8 === 0) { save.plays(); keepStorage(false); }
+  if (tick % 4 === 0) positionState();
   updateProgress();
 });
 /* Follow along for Har Bracha's own English recordings: where a chapter has word timings (www/align/BB-CC.js, made by
@@ -1706,26 +1733,54 @@ audio.addEventListener("timeupdate", () => {
    voice. Elsewhere the recording shows only the section playing. */
 const ALIGN = {}; let alignIdx = null;
 window.PEARLS_ALIGN_LOAD = (id, d) => { ALIGN[id] = d; };
+/* A missing timings file is asked for once per chapter per visit (AD4, 20 Dec 2026): ALIGN[id] = false means "asked, not there",
+   and the estimate is used. Before, every timeupdate asked again, about four times a second. */
 function alignWant(id) {
-  if (ALIGN[id] || ALIGN[id] === 0) return;
-  const go = () => { if (!alignIdx || !alignIdx.includes(id)) return; ALIGN[id] = 0; const s = document.createElement("script"); s.src = `align/${id}.js`; s.onerror = () => delete ALIGN[id]; document.head.appendChild(s); };
+  if (ALIGN[id] || ALIGN[id] === 0 || ALIGN[id] === false) return;
+  const go = () => {
+    if (!alignIdx || !alignIdx.includes(id)) return; ALIGN[id] = 0;
+    const s = document.createElement("script"); s.src = `align/${id}.js`;
+    s.onload = () => s.remove(); s.onerror = () => { s.remove(); if (ALIGN[id] === 0) ALIGN[id] = false; };
+    document.head.appendChild(s);
+  };
   if (alignIdx) return go();
   if (alignIdx === false) return;
   alignIdx = false; const s = document.createElement("script"); s.src = "align/index.js";
-  s.onload = () => { alignIdx = window.PEARLS_ALIGNED || []; go(); }; s.onerror = () => { alignIdx = []; }; document.head.appendChild(s);
+  s.onload = () => { alignIdx = window.PEARLS_ALIGNED || []; s.remove(); go(); }; s.onerror = () => { alignIdx = []; s.remove(); }; document.head.appendChild(s);
 }
-function alignAt(id, sec, time) {   // [paragraph, fraction of its words said] at this time, or null
-  const d = ALIGN[id] && ALIGN[id][sec]; if (!d) return null;
+/* Sections whose timings do not fit their recording (the aligner's own confidence under 0.2: 02-08, parts of 05-03 and 05-08;
+   window.PEARLS_ALIGN_DOUBT, in align/index.js, listed in docs/align-doubtful.md for someone to listen to). The timings stay in
+   the files; the app does not use them there, and the even estimate marks the place instead of a confident wrong word. */
+const alignDoubt = (id, sec) => { const d = window.PEARLS_ALIGN_DOUBT && window.PEARLS_ALIGN_DOUBT[id]; return !!(d && d.includes(+sec)); };
+const alignSec = (id, sec) => (ALIGN[id] && !alignDoubt(id, sec)) ? ALIGN[id][sec] : null;
+function alignAt(id, sec, time) {   // [paragraph, fraction of its tokens said, token index, token count] at this time, or null
+  const d = alignSec(id, sec); if (!d) return null;
   const cs = time * 100; let hit = null;
   for (const [p, ts] of d) { if (ts[0] <= cs + 30) hit = [p, ts]; else break; }
   if (!hit) return null;
   const [p, ts] = hit; let k = 0; while (k < ts.length - 1 && ts[k + 1] <= cs + 30) k++;
-  return [p, (k + .5) / ts.length];
+  return [p, (k + .5) / ts.length, k, ts.length];
+}
+/* The timings count every whitespace token of a paragraph, references included; the sentence band counts only spoken words
+   (references and [bracketed] asides left out). So the token the recording is on is turned into a fraction of SPOKEN words
+   here, with the same masking sentenceRanges uses, or the band drifts ahead of or behind the voice (AD2). */
+function tokenFrac(p, k, fallback) {
+  const t = cur(), box = t && location.hash === `#ch-${t.id}` ? $(`#sec-${P.part + 1} .en-body, #sec-${P.part + 1} .ai-sec`) : null, npb = $("#npText"), body = box || (npb && npb.querySelector(".en-body"));
+  const el = body && blocksIn(body)[p]; if (!el) return fallback;
+  let text = ""; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("sup, .fn, .footnotes") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  for (let n; (n = tw.nextNode());) text += n.data;
+  const blank = m => " ".repeat(m.length), masked = text.replace(/\([^()]*\d[^()]*\)/g, blank).replace(/\[[^\]]*\]/g, blank);
+  const wordRe = /[\p{L}\p{N}]+/gu, isSpoken = x => !/[֐-׿]/.test(x), count = str => (str.match(wordRe) || []).filter(isSpoken).length;
+  const toks = [...text.matchAll(/\S+/g)]; if (!toks.length) return fallback;
+  const m = toks[Math.min(k, toks.length - 1)], total = count(masked); if (!total) return fallback;
+  const before = count(masked.slice(0, m.index)), own = count(masked.slice(m.index, m.index + m[0].length));
+  return Math.min(.999, Math.max(0, (own ? before + .5 : before - .5) / total));
 }
 audio.addEventListener("timeupdate", () => {
   const t = cur(); if (!t || audio.speaking || P.lang !== "en" || followMode() === "off") return;
   alignWant(t.id);
-  const a = alignAt(t.id, P.part + 1, audio.currentTime) || (ALIGN[t.id] === 0 ? null : estimateAt(audio.currentTime, audio.duration));
+  const al = alignAt(t.id, P.part + 1, audio.currentTime);
+  const a = al ? [al[0], tokenFrac(al[0], al[2], al[1])] : (ALIGN[t.id] === 0 ? null : estimateAt(audio.currentTime, audio.duration));
   if (a) paintSpokenPara(a[0], a[1]);
 });
 audio.addEventListener("play", () => { if (cur()) { const p = state.plays[cur().id]; if (p) p._t = Date.now(); } bedtimeCheck(); renderMini(); refreshPlaying(); syncNP(); pushMedia(); });
@@ -1757,7 +1812,7 @@ audio.addEventListener("ended", () => {
 });
 /* ---------- Listening extras (17 Dec 2026; Curió picked all eleven ideas borrowed from other listening apps) ----------
    The sleep timer fades out and can be extended with a tap (or a shake), can stop after 2 or 3 sections, starts by
-   itself at bedtime and stops before sunset on Fridays; after the timer, Play starts from the paragraph where you
+   itself at bedtime and (on hold, FEATURES.sunStop) stops before sunset on Fridays; after the timer, Play starts from the paragraph where you
    fell asleep; after an ordinary pause it steps back a few seconds. Skip lengths are a choice. Car mode, a chime
    between sections, even volume and shorter pauses for Har Bracha's recordings (worked out on the device while
    playing; the recording itself is untouched), and Save this moment. Everything here stays on the device. */
@@ -1797,7 +1852,7 @@ function sleepDialog() {
   dialog(`<h3>Sleep timer</h3>${[10, 20, 30, 45, 60].map(m => o(m, `${m} minutes`)).join("")}
     ${o("s1", "End of this section")}${o("s2", "After 2 sections")}${o("s3", "After 3 sections")}${o("end", "End of this chapter")}${sleepOn() ? o("off", "Turn off", I.x) : ""}
     <p class="note">A timer in minutes fades the sound over its last 30 seconds; tap the screen then for ${EXTEND_MIN} more minutes. Next time, Play starts again from the paragraph you were hearing.</p>
-    <p class="note">A sleep timer that starts by itself at bedtime, and a stop before sunset on Fridays: Settings → Listening.</p>`, (s, close) => {
+    <p class="note">${FEATURES.sunStop ? "A sleep timer that starts by itself at bedtime, and a stop before sunset on Fridays: Settings → Listening." : "A sleep timer that starts by itself at bedtime: Settings → Listening."}</p>`, (s, close) => {
     s.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { close(); sleepSet(b.dataset.m); });
   });
 }
@@ -1859,6 +1914,8 @@ function bedtimeCheck() {
    only when this is on), at sea level, for where the device was when the reader turned it on, in the device's own
    time zone. No candle-lighting time is shown or implied: only sunset. */
 const SUN = { loc: (() => { try { return JSON.parse(localStorage.getItem("pearls:sunLoc")); } catch { return null; } })(), kz: null, day: "", at: 0 };
+/* While the Friday stop is on hold, nothing asks for or keeps a location: a place kept before is removed. */
+if (!FEATURES.sunStop) { SUN.loc = null; try { localStorage.removeItem("pearls:sunLoc"); } catch {} }
 function kzLoad() {
   return SUN.kz || (SUN.kz = new Promise((ok, no) => {
     if (window.KosherZmanim) return ok(window.KosherZmanim);
@@ -1878,6 +1935,7 @@ async function sunsetToday() {
 }
 const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 function fridayCheck() {
+  if (!FEATURES.sunStop) return;
   const m = +state.prefs.sunStop || 0, today = new Date().toDateString();
   if (!m || audio.paused || new Date().getDay() !== 5 || !SUN.loc || P.sunDone === today) return;
   sunsetToday().then(at => {
@@ -1887,6 +1945,7 @@ function fridayCheck() {
 }
 setInterval(fridayCheck, 20000);
 function sunAsk(done) {   // the location, asked once when the reader turns this on, rounded and kept on the device
+  if (!FEATURES.sunStop) return done(false);
   if (!navigator.geolocation) { toast(`This ${DEVICE} can't share its location, so this stays off.`); return done(false); }
   navigator.geolocation.getCurrentPosition(p => {
     SUN.loc = { lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100 }; SUN.day = "";
@@ -2021,8 +2080,22 @@ function mediaSession(t) {
     ms.setActionHandler("play", resume); ms.setActionHandler("pause", () => audio.pause());
     ms.setActionHandler("nexttrack", () => next(true)); ms.setActionHandler("previoustrack", prev);
     ms.setActionHandler("seekbackward", () => audio.currentTime -= skipB()); ms.setActionHandler("seekforward", () => audio.currentTime += skipF());
+    ms.setActionHandler("seekto", d => { if (d && isFinite(d.seekTime)) audio.currentTime = d.seekTime; });   // the lock-screen bar can be scrubbed (AD10)
   } catch {}
 }
+/* The lock-screen / notification bar's position (AD10). Recordings and the Natural/Light voices play through an <audio>
+   element, which keeps going with the screen locked. The device voice (speechSynthesis) does not: iOS and Android stop it
+   when the page is hidden, and a web page cannot prevent that. So when the reader comes back and it has stopped, Pearls pauses
+   cleanly and says so (below), rather than showing Pause over silence. */
+function positionState() {
+  if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
+  const d = audio.duration, c = audio.currentTime;
+  try { if (isFinite(d) && d > 0 && isFinite(c) && c >= 0 && c <= d) navigator.mediaSession.setPositionState({ duration: d, position: c, playbackRate: state.speed || 1 }); } catch {}
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || NATIVE || !audio.speaking || audio.neural || audio.paused || !canSpeak()) return;
+  setTimeout(() => { if (!document.hidden && audio.speaking && !audio.neural && !audio.paused && !speechSynthesis.speaking && !speechSynthesis.pending) { audio.pause(); toast("Paused: the device voice reads only while Pearls is open"); } }, 600);
+});
 
 /* ---------- downloads (Android app): audio for offline listening, smart downloads ----------
    Files are fetched by Android's DownloadManager (PearlsNative, see android/java) into the app's files folder as
@@ -2328,6 +2401,8 @@ const aiTitleTag = t => t._aiTitles ? ` <span class="kindtag k-ai">AI title</spa
 const kindCounts = ts => { const c = { all: ts.length }; for (const t of ts) c[kindShown(t)] = (c[kindShown(t)] || 0) + 1; return c; };
 const kindChips = (on, counts, attr = "kind") => `<div class="chips kindchips" role="group" aria-label="Translation">${[["all", "All"]].concat(KINDS().map(k => [k.id, k.label]))
   .filter(([id]) => id === "all" || counts[id]).map(([id, l]) => `<button class="chip ${on === id ? "on" : ""}" data-${attr}="${id}" aria-pressed="${on === id}">${l} <small>${counts[id]}</small></button>`).join("")}</div>`;
+/* "ch. 3" / "Chapter 3"; a book's foreword or preface (chapter 0) is called what its title calls it, never "ch. 0" */
+const chNo = (t, long) => t.n ? `${long ? "Chapter" : "ch."} ${t.n}` : /^Foreword/i.test((t._en || t).title) ? "Foreword" : "Preface";
 function trackRow(t, o = {}) {
   const p = state.plays[t.id] || {}, d = dur(t), pct = !p.done && (p.part || p.pos > 30) ? Math.min(100, ((p.part || 0) + .5) / nSections(t) * 100) : 0;
   const playing = cur() && cur().id === t.id;
@@ -2335,7 +2410,7 @@ function trackRow(t, o = {}) {
     <button class="trk-play" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${art(t)}</button>
     <button class="txt" data-act="${o.openChapter === false ? "play" : "chapter"}" data-id="${t.id}" style="text-align:left">
       ${o.top ? `<div class="eyebrow">Top result</div>` : ""}<div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<span lang="${xlOf(t)}">${xlText(XL.ch[t.id][xlOf(t)].t)}</span>` : esc(R(t.title))}${dlBadge(t)}</div>
-      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindShown(t))}${aiTitleTag(t)} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindShown(t))}${aiTitleTag(t)} ` : ""}${o.inBook ? "Chapter" : "ch."} ${t.n}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
+      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindShown(t))}${aiTitleTag(t)} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindShown(t))}${aiTitleTag(t)} ` : ""}${chNo(t, o.inBook)}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
       ${pct ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </button>
     <div class="end">${o.top && playable(t) ? `<button class="topplay" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${I.play}</button>` : ""}${o.end || `<button class="iconbtn" style="background:none" data-act="trackmenu" data-id="${t.id}" aria-label="More options">${I.more}</button>`}</div>
@@ -2347,10 +2422,11 @@ function plArt(pl) {
   const four = [0, 1, 2, 3].map(i => vols[i % Math.max(1, vols.length)] || VOLS[i]);
   return `<div class="plart">${four.map((v, i) => { const a = coverArt(v); return a ? `<i class="drawn" style="${coverStyle(v)}">${a}</i>` : `<i style="--c1:${v.c1};background:${i % 3 ? v.c1 : v.c2}" data-g="${v.glyph}"></i>`; }).join("")}<div class="shade"></div><div class="badge">${esc(pl.name)}</div></div>`;
 }
-const plCard = pl => `<button class="plcard" data-act="playlist" data-id="${pl.id}">${plArt(pl)}<span>${pl.tracks.length} chapters · ${mins(plDur(pl.tracks)) || "no recordings"}</span></button>`;
+const nCh = n => n === 1 ? "1 chapter" : `${n} chapters`;   // "1 chapter", never "1 chapters"
+const plCard = pl => `<button class="plcard" data-act="playlist" data-id="${pl.id}">${plArt(pl)}<span>${nCh(pl.tracks.length)} · ${mins(plDur(pl.tracks)) || "no recordings"}</span></button>`;
 const volCard = (v, k) => { if (!KIND()[k]) k = null;   // also called as .map(volCard), so k may be an index
   const all = volTracks(v), ts = k ? volTracks(v, k) : all, ks = volKinds(v), heard = ts.filter(t => (state.plays[t.id] || {}).done).length;
-  const n = ts.length < all.length ? `${ts.length} of ${all.length} chapters` : `${all.length} chapters`;
+  const n = ts.length < all.length ? `${ts.length} of ${all.length} chapters` : nCh(all.length);
   const audible = all.filter(playable), next = audible.find(t => !(state.plays[t.id] || {}).done) || audible[0];
   return `<div class="volwrap"><button class="volcard" data-act="vol" data-id="${v.book}${k && ks.length > 1 ? `-${k}` : ""}">${cover(v)}<div><b style="font-weight:600;font-size:15px">${esc(R(v.title))}</b><div class="meta"><span class="kinds">${(k ? [k] : ks).map(kindTag).join("")}</span>${n}${heard ? ` · ${heard} heard` : ""}</div></div></button>${next ? `<button class="volplay" data-act="playvol" data-id="${v.book}" data-start="${all.indexOf(next)}" aria-label="${heard ? "Continue" : "Play"} ${esc(R(v.title))}">${I.play}</button>` : ""}</div>`; };
 
@@ -2418,7 +2494,7 @@ function flagsOpen() {
    shown lately (kept on this device only). Curió, 13 Dec 2026: only Har Bracha's own translations open Home, and only
    short ones (one glance on a phone), so the AI sayings stay in sayings.js unshown and Português gets the English. */
 const SAY_MAX = { en: 140 };   // characters; Spanish and French run longer for the same sentence, so 160 there
-const SAY_HI = { en: "A pearl for you", es: "Una perla para ti", pt: "Uma pérola para você", fr: "Une perle pour vous", he: "פנינה בשבילך" };   // offers a pearl, never calls the reader one (Curió)
+const SAY_HI = { en: "A pearl for you", es: "Una perla para ti", pt: "Uma pérola para você", fr: "Une perle pour vous", he: "פנינה בשבילכם" };   // offers a pearl, never calls the reader one (Curió)
 const SAY = Object.fromEntries(Object.entries(window.PEARLS_SAYINGS || {}).map(([l, a]) => [l, a.filter(e => e[3] === "o" && e[2].length <= (SAY_MAX[l] || 160))]));
 const sayLang = () => { const l = uiLang(); return SAY[l] && SAY[l].length ? l : l === "en" ? "en" : ""; };   // never a saying in another language than the page
 const sayPicked = {};   // lang -> index, for this app open
@@ -2488,7 +2564,7 @@ function vHome() {
     ${shelf("Curated", rankedPresets())}
     ${shelf("By topic", rankedPresets(topicPls()))}
     ${shelf("By book", bookPls())}
-    <button class="panel progresslink" data-go="library"><span><b>Your library</b><br><span class="note">Your lists, saved passages and every playlist · pin the ones you use most</span></span><span class="dur">›</span></button>`,
+    <button class="panel progresslink" data-go="library"><span><b>Your playlists and lists</b><br><span class="note">Your lists, saved passages and every playlist · pin the ones you use most</span></span><span class="dur">›</span></button>`,
     guides: () => `${guidesShelf()}${calShelf()}`
   };
   view.innerHTML = `
@@ -2760,7 +2836,7 @@ function todayShelf() {
 /* "Jump back in": what's in the player, where you stopped reading, what you were partway through, then recommendations */
 function jumpBack(readHere, resumeList, recs, pins = [], mode) {
   const seen = new Set(), tiles = [];
-  pins.slice(0, 2).forEach(pl => { if (tiles.length < 6) tiles.push(`<button class="jb jb-pl" data-act="playlist" data-id="${pl.id}">${plArt(pl).replace(/<div class="badge">.*?<\/div>/, "")}<span><b>${esc(R(pl.name))}</b><small>Pinned · ${pl.tracks.length} chapters</small></span></button>`); });
+  pins.slice(0, 2).forEach(pl => { if (tiles.length < 6) tiles.push(`<button class="jb jb-pl" data-act="playlist" data-id="${pl.id}">${plArt(pl).replace(/<div class="badge">.*?<\/div>/, "")}<span><b>${esc(R(pl.name))}</b><small>Pinned · ${nCh(pl.tracks.length)}</small></span></button>`); });
   const add = (t, act, sec, sub) => { if (!t || seen.has(t.id) || tiles.length >= 6) return; seen.add(t.id);
     tiles.push(`<button class="jb" data-act="${act}" data-id="${t.id}"${sec ? ` data-sec="${sec}"` : ""}>${art(t)}<span><b>${esc(R(t.title))}</b><small>${esc(sub)}</small></span></button>`); };
   const c = mode === "read" ? null : cur(); if (c) add(c, "readalong", 0, audio.paused ? "In the player" : "Listening now");
@@ -3031,7 +3107,7 @@ function alongCard() {
   const t = cur(); if (!t) return "";
   const n = nSections(t), st = t.sectionTitles[P.part];
   return `<section class="panel along"><div class="along-txt"><div class="eyebrow">${audio.paused ? "In the player" : "Listening now"}</div>
-      <b>${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${n}${st ? `: ${esc(R(st))}` : ""}</span></div>
+      <b>${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.short))} · ${chNo(t)} · section ${P.part + 1} of ${n}${st ? `: ${esc(R(st))}` : ""}</span></div>
     <button class="btn line" data-act="readalong" data-id="${t.id}">${I.read}Read along</button></section>`;
 }
 /* sections view (prefs.secView): "all" scrolls the whole chapter (the default); "one" shows a single section at a time, chosen from the sections list */
@@ -3300,11 +3376,12 @@ function vMissing() {
     <div><div class="eyebrow">Citations</div>
       <h1 class="hello">Books we <em>can't link</em>.</h1>
       <p class="sub">Most sources Peninei Halakha cites open from the text: tap one to read it from Sefaria. These ${books.length} books aren't on Sefaria, so their ${total.toLocaleString("en")} citations are named but not linked. Some are recent works still under copyright; others Sefaria doesn't carry yet.</p></div>
-    <section><div class="list">${books.map(b => `<details class="panel mbook">
-        <summary><b>${esc(b.name)}</b>${b.he ? ` <span lang="he" dir="rtl" class="he" style="font-family:var(--f-heb)">${esc(b.he)}</span>` : ""}
+    <section><div class="list">${books.map(b => { const hn = uiLang() === "he" && window.pearlsHeName ? (b.he || pearlsHeName(b.name)) : "";   // a Hebrew interface names the book in Hebrew
+      return `<details class="panel mbook">
+        <summary>${hn ? `<b lang="he">${esc(hn)}</b>` : `<b>${esc(b.name)}</b>${b.he ? ` <span lang="he" dir="rtl" class="he" style="font-family:var(--f-heb)">${esc(b.he)}</span>` : ""}`}
           <span class="note" style="margin-left:auto">${b.n} ${b.n === 1 ? "citation" : "citations"} · ${b.ch.length} ${b.ch.length === 1 ? "chapter" : "chapters"}</span></summary>
-        ${b.also.length ? `<p class="foot" style="margin:6px 0 0">Also spelled ${b.also.map(esc).join(", ")}</p>` : ""}
-        <div class="chips" style="margin-top:8px">${b.ch.map(chip).join("")}</div></details>`).join("")}</div>
+        ${b.also.length && !hn ? `<p class="foot" style="margin:6px 0 0">Also spelled ${b.also.map(esc).join(", ")}</p>` : ""}
+        <div class="chips" style="margin-top:8px">${b.ch.map(chip).join("")}</div></details>`; }).join("")}</div>
       <p class="foot">Checked against Sefaria's full list of titles${M.made ? `; list made ${esc(M.made)}` : ""}. A citation is also left unlinked when it doesn't say enough to find the passage (a Zohar page, a volume not named); those books are on Sefaria and aren't listed here.</p></section>
   </div>`;
 }
@@ -3395,10 +3472,10 @@ function wireXlLang(xn) { if (!xn) return; xn.onclick = e => {
    the language as big flags (a language with voices of its own offers them right here), then a few topics to start */
 const ONB_WORDS = {
   en: ["Pearls", "Peninei Halakha, to read and to hear.", "Your language", "What would you like to learn?", "Let's go", "Skip"],
-  es: ["Pearls", "Peninei Halajá, para leer y escuchar.", "Tu idioma", "¿Qué te interesa?", "Empezar", "Omitir"],
-  pt: ["Pearls", "Peninei Halachá, para ler e ouvir.", "Seu idioma", "O que te interessa?", "Começar", "Pular"],
-  fr: ["Pearls", "Peninei Halakha, à lire et à écouter.", "Votre langue", "Qu'est-ce qui vous attire ?", "C'est parti", "Passer"],
-  he: ["Pearls", "פניני הלכה, לקרוא ולשמוע.", "השפה שלך", "מה מעניין אותך?", "מתחילים", "דילוג"],
+  es: ["Pearls", "Peninei Halakha, para leer y escuchar.", "Tu idioma", "¿Qué te interesa?", "Empezar", "Omitir"],
+  pt: ["Pearls", "Peninei Halakha, para ler e ouvir.", "Seu idioma", "O que te interessa?", "Começar", "Pular"],
+  fr: ["Pearls", "Peninei Halakha, à lire et à écouter.", "Votre langue", "Qu’est-ce qui vous attire ?", "C’est parti", "Passer"],
+  he: ["Pearls", "פניני הלכה, לקרוא ולשמוע.", "השפה שלכם", "מה מעניין אתכם?", "מתחילים", "דילוג"],
 };
 function vOnboard() {
   setTop(null); setTab("home");
@@ -3451,7 +3528,7 @@ function vBooks(kind) {
   const on = KIND()[state.prefs.booksKind] ? state.prefs.booksKind : "all";
   const total = TRACKS.reduce((a, t) => a + (dur(t) || 0), 0), counts = kindCounts(TRACKS);
   const shelf = k => { const vs = VOLS.filter(v => volTracks(v, k).length); return `<section class="kindsec" id="books-${k}">
-      <div class="sec-h"><h2>${KIND()[k].h}</h2><span class="more">${vs.length} book${vs.length > 1 ? "s" : ""} · ${counts[k]} chapters</span></div>
+      <div class="sec-h"><h2>${KIND()[k].h}</h2><span class="more">${vs.length} book${vs.length > 1 ? "s" : ""} · ${nCh(counts[k])}</span></div>
       <p class="note kinddesc">${kindTag(k)} ${KIND()[k].desc}</p>
       <div class="volgrid">${vs.map(v => volCard(v, k)).join("")}</div></section>`; };
   view.innerHTML = `<div class="view">
@@ -3473,7 +3550,7 @@ function vVol(book, kind) {
   view.innerHTML = `<div class="view">
     <div class="vhead">${cover(v)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
       <div class="heb" lang="he" dir="rtl">${esc(v.heb)}</div><h1>${esc(R(v.title))}</h1>
-      <div class="stats"><span class="kinds">${ks.map(kindTag).join("")}</span><span>${ts.length} chapters</span>${total ? `<span>${ts.every(dur) ? "" : "over "}${(total / 3600).toFixed(1)} h of audio</span>` : ""}${heard ? `<span>${heard}/${ts.length} heard</span>` : ""}</div></div></div>
+      <div class="stats"><span class="kinds">${ks.map(kindTag).join("")}</span><span>${nCh(ts.length)}</span>${total ? `<span>${ts.every(dur) ? "" : "over "}${(total / 3600).toFixed(1)} h of audio</span>` : ""}${heard ? `<span>${heard}/${ts.length} heard</span>` : ""}</div></div></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn gold" data-act="playvol" data-id="${v.book}" data-start="${ts.indexOf(firstUnheard)}">${I.play}${heard ? "Continue" : "Play the book"}</button>
       <button class="btn ghost" data-act="savevol" data-id="${v.book}">${I.plus}Save as playlist</button>${dlManyButton(ts.map(t => t.id))}
@@ -3565,8 +3642,8 @@ function fixNoteLinks(d) {
   let have = ids();
   const ok = a => { let h = (a.getAttribute("href") || "").slice(1); try { h = decodeURIComponent(h); } catch {} return !!h && have.has(h); };
   const num = a => (a.textContent.match(/^\s*\[?(\d+)\]?\s*\.?\s*$/) || [])[1];
-  const all = [...d.querySelectorAll("a[href^='#']")].filter(a => /ftn/i.test(a.getAttribute("href")) && num(a));
-  const notes = all.filter(a => /ftnref/i.test(a.getAttribute("href"))), refs = all.filter(a => !/ftnref/i.test(a.getAttribute("href")));
+  const all = [...d.querySelectorAll("a[href^='#']")].filter(a => /ftn|fen/i.test(a.getAttribute("href")) && num(a));   // fen: the endnotes of a few Zemanim chapters
+  const notes = all.filter(a => /ftnref|fenref/i.test(a.getAttribute("href"))), refs = all.filter(a => !/ftnref|fenref/i.test(a.getAttribute("href")));
   notes.filter(a => !ok(a)).forEach(a => {
     const n = num(a);
     if (notes.some(b => b !== a && num(b) === n && d.contains(b) && ok(b))) {   // a stray copy of a note that is already there
@@ -3588,8 +3665,31 @@ function fixNoteLinks(d) {
     const n = num(a), t = notes.find(b => d.contains(b) && num(b) === n && b.id); if (t) a.setAttribute("href", "#" + t.id);
   });
 }
+/* Parsing HTML safely (security audit S5, 20 Dec 2026). A div made by the page loads its images and runs their onerror
+   even before it is attached, so text that is being cleaned goes into a div of a separate, script-less document instead:
+   nothing loads and nothing runs there. scrubHTML() then drops every on… attribute (Har Bracha's pages carry
+   onclick='return fdfootnote_show(…)'; footnotes are opened by fnClicks() instead) and any link or source that is not
+   http(s), mailto, tel, a #note or a path on the same site. The words themselves are never touched. */
+const INERT = document.implementation.createHTMLDocument("");
+function inertDiv(html) { const d = INERT.createElement("div"); d.innerHTML = html || ""; scrubHTML(d); return d; }
+const URL_ATTRS = ["href", "src", "xlink:href", "action", "formaction", "poster", "background", "srcset", "data", "ping"];
+function scrubHTML(root) {
+  root.querySelectorAll("*").forEach(e => {
+    for (const a of [...e.attributes]) {
+      const n = a.name.toLowerCase();
+      if (n.startsWith("on")) { e.removeAttribute(a.name); continue; }
+      if (!URL_ATTRS.includes(n)) continue;
+      const v = a.value.replace(/[\u0000-\u0020\u007f-\u009f]/g, "").toLowerCase();
+      const scheme = (v.match(/^([a-z][a-z0-9+.\-]*):/) || [])[1];
+      const ok = !scheme || ["http", "https", "mailto", "tel"].includes(scheme)
+        || (scheme === "data" && n === "src" && e.tagName === "IMG" && /^data:image\/(png|gif|jpe?g|webp);/.test(v));
+      if (!ok || (n === "srcset" && /(^|,)(?!https?:)[a-z][a-z0-9+.\-]*:/.test(v))) e.removeAttribute(a.name);
+    }
+  });
+  return root;
+}
 function cleanHeb(html) {
-  const d = document.createElement("div"); d.innerHTML = html;
+  const d = inertDiv(html);
   d.querySelectorAll("script,style,iframe,form,svg,noscript").forEach(e => e.remove());
   // ph.yhb.org.il embeds its YouTube shiurim as a still frame (Embed Plus "facade": a thumbnail from i.ytimg.com
   // plus a play button). It is not the text, plays nothing here, and Curió asked for it gone (5 Nov 2026).
@@ -3604,15 +3704,16 @@ function cleanHeb(html) {
    English or Hebrew) and the official pages' <div><hr><div><a id="…ftnN">[N]</a>…</div></div>. Print never sees this: it builds from the data. */
 const NOTES_BTN = { en: ["Show notes", "Hide notes"], he: ["הצג הערות", "הסתר הערות"], es: ["Mostrar notas", "Ocultar notas"], pt: ["Mostrar notas", "Ocultar notas"], fr: ["Afficher les notes", "Masquer les notes"] };
 let fnSeq = 0;
+const NOTE_ID = "a[id*='ftn'], a[id*='fen']";   // a note's own anchor: …ftnN, or …fenN in a few Zemanim chapters (05-06)
 function foldNotes(root) {
   if (!root) return;
   const found = new Set();
   root.querySelectorAll("ol.fn, div.footnotes").forEach(o => found.add(o));
-  root.querySelectorAll("hr").forEach(h => { const p = h.parentElement; if (p && p.querySelector("a[id*='ftn']")) found.add(p); });
+  root.querySelectorAll("hr").forEach(h => { const p = h.parentElement; if (p && p.querySelector(NOTE_ID)) found.add(p); });
   found.forEach(box => {
     if (box.closest(".fnfold") || box.querySelector(".fnfold")) return;
     const lang = (box.closest("[lang]") || {}).lang || "en", L = NOTES_BTN[lang] || NOTES_BTN.en, he = lang === "he";
-    const id = `fnp-${++fnSeq}`, n = box.matches("ol") ? box.children.length : box.matches("div.footnotes") ? box.querySelectorAll("li").length : box.querySelectorAll(":scope > div > a[id*='ftn']").length;
+    const id = `fnp-${++fnSeq}`, n = box.matches("ol") ? box.children.length : box.matches("div.footnotes") ? box.querySelectorAll("li").length : box.querySelectorAll(":scope > div > a[id*='ftn'], :scope > div > p > a[id*='fen']").length;
     const wrap = document.createElement("div"); wrap.className = "fnfold"; if (he) wrap.dir = "rtl";
     wrap.innerHTML = `<button type="button" class="fnbtn" aria-expanded="false" aria-controls="${id}" data-show="${L[0]}" data-hide="${L[1]}">${L[0]}${n ? ` <span class="fnn">(${n})</span>` : ""}</button>`;
     box.before(wrap); const panel = document.createElement("div"); panel.className = "fnpanel"; panel.id = id; panel.hidden = true; panel.appendChild(box); wrap.appendChild(panel);
@@ -3649,17 +3750,18 @@ function fnClicks(root) {
     const b = e.target.closest(".fnbtn");
     if (b && root.contains(b)) { const w = b.closest(".fnfold"), open = b.getAttribute("aria-expanded") !== "true"; fnOpen(w, open); if ((state.prefs.read || "en") === "side") { try { sideAlign(root); } catch (_) {} } return; }
     const m = e.target.closest("sup"); if (!m || !root.contains(m)) return;
-    const a = m.querySelector("a"), num = (m.textContent.match(/\d+/) || [])[0]; if (!num) return;
+    const a = m.querySelector("a"), num = (m.textContent.match(/\d+/) || [])[0]; if (!num && !(a && a.hash)) return;   // [*]: an editor's note, found by its id
     const blk = m.closest(".ai-sec,.heb-orig,.en-body,.hebslot,section"); if (!blk) return;
     let target = a && a.hash ? document.getElementById(decodeURIComponent(a.hash.slice(1)).replace(/^#/, "")) : null;
-    const wrap = target ? target.closest(".fnfold") : blk.querySelector(".fnfold"); if (!wrap) return;
-    if (!target) target = wrap.querySelector(`li[value="${num}"]`) || wrap.querySelector(`a[id$="ftn${num}"]`);
+    const wrap = target ? target.closest(".fnfold") : blk.querySelector(".fnfold");
+    if (!wrap) { if (a && a.hash) e.preventDefault(); if (target) target.scrollIntoView({ behavior: smooth(), block: "center" }); return; }   // never follow a note's #id: the router would take it for a page
+    if (!target) target = wrap.querySelector(`li[value="${num}"]`) || wrap.querySelector(`a[id$="ftn${num}"]`) || wrap.querySelector(`a[id$="fen${num}"]`);
     e.preventDefault(); fnOpen(wrap, true);
     if (target) { const li = target.closest("li") || target.parentElement || target; li.scrollIntoView({ behavior: smooth(), block: "center" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); }
   });
 }
 function cleanHTML(html, t) {
-  const d = document.createElement("div"); d.innerHTML = html;
+  const d = inertDiv(html);
   d.querySelectorAll("script,style,iframe,form,img[src^='http:'],.epyt-video-wrapper,.epyt-facade,img[alt='YouTube player'],img[src*='ytimg.com']").forEach(e => e.remove());
   fixNoteLinks(d);
   d.querySelectorAll("a[href]").forEach(a => { if (a.getAttribute("href").startsWith("#")) return; a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
@@ -3732,8 +3834,8 @@ function vChapter(id) {
     <button class="langfab" data-act="langsheet" data-id="${t.id}" aria-label="Language: ${READ_LABEL[state.prefs.read || "en"] || "English"}. Change">${I.lang}<b>${langShort()}</b></button>
     <button class="nowbar" id="nowbar" data-act="tonowsec" hidden>${I.here}<span>Playing now · <span data-n></span></span><span class="go">Go there</span></button>
     ${t.sectionTitles.length > 1 && state.prefs.secView == null ? `<div class="panel secask" role="group" aria-label="How would you like to read?"><b>How would you like to read?</b>
-      <div class="chips"><button class="chip" data-secask="all">The whole chapter</button><button class="chip" data-secask="one">One section at a time</button></div>
-      <span class="note">We only ask this once. You can switch later with All sections and One at a time.</span></div>` : ""}
+      <div class="chips"><button class="chip" data-secask="all">All sections</button><button class="chip" data-secask="one">One at a time</button></div>
+      <span class="note">We only ask this once. You can switch later with “All sections” and “One at a time”.</span></div>` : ""}
     ${t.sectionTitles.length > 1 ? `<nav class="toc secchips" aria-label="Sections in this chapter"><div class="secwrap"><div class="secmode" role="group" aria-label="How sections show"><button data-secmode="all" aria-pressed="${secMode() === "all"}">All sections</button><button data-secmode="one" aria-pressed="${secMode() === "one"}">One at a time</button></div><div class="seclist">${(xlOf(t) ? XL.ch[t.id][xlOf(t)].s : t.sectionTitles).map((s, i) => `<button data-sec="${i + 1}"><span>${i + 1}</span>${xlOf(t) ? `<span lang="${xlOf(t)}">${xlText(s)}</span>` : `<span>${esc(R(s))}</span>`}</button>`).join("")}</div></div></nav>` : ""}
     <article class="reader" id="reader"><div class="loading"><div class="spin"></div>Loading the English text…</div></article>
     <div class="secpager" hidden><button class="btn line" data-act="secpage" data-d="-1">← Previous section</button><button class="btn line" data-act="secpage" data-d="1">Next section →</button></div>
@@ -3741,7 +3843,7 @@ function vChapter(id) {
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
       ${prevT ? `<button class="btn line" data-act="chapter" data-id="${prevT.id}">← Ch. ${prevT.n}</button>` : "<span></span>"}
       ${nextT ? `<button class="btn line" data-act="chapter" data-id="${nextT.id}">Ch. ${nextT.n} →</button>` : ""}</div>
-    <section><div class="sec-h"><h2>Listen next</h2></div><div class="list">${sim.map(r => trackRow(r.t, { why: r.why })).join("")}</div></section>
+    <section><div class="sec-h"><h2>Listen next</h2></div><div class="list">${sim.map(r => trackRow(r.t, { why: r.why, inBook: r.t.vol === t.vol })).join("")}</div></section>
   </div>`;
   const fab = view.querySelector(".langfab"); if (fab) document.body.appendChild(fab);   // fixed to the screen, not the animated view
   /* it never sits over the text you are reading: it slips away while you scroll down and comes back when you scroll up */
@@ -3763,7 +3865,7 @@ function vChapter(id) {
         if (n === shown) return; shown = n;
         list.querySelectorAll("button").forEach(b => { const on = b.dataset.sec === String(n); b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
         const b = list.querySelector("button.cur"); if (b) { const wide = list.scrollHeight > list.clientHeight + 1, lr = list.getBoundingClientRect(), br = b.getBoundingClientRect();
-          if (wide) { if (br.top < lr.top || br.bottom > lr.bottom) list.scrollTop += br.top - lr.top - 40; } else if (list.scrollWidth > list.clientWidth) list.scrollLeft += br.left - lr.left - 16; } };
+          if (wide) { if (br.top < lr.top || br.bottom > lr.bottom) list.scrollTop += br.top - lr.top - 40; } else if (list.scrollWidth > list.clientWidth) list.scrollLeft += getComputedStyle(list).direction === "rtl" ? br.right - lr.right + 16 : br.left - lr.left - 16; } };
       window._secScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
       addEventListener("scroll", window._secScroll, { passive: true }); setTimeout(paint, 600); setTimeout(paint, 1800);
       const rd = view.querySelector("#reader"); if (rd) { window._secOne = state.where && state.where.id === t.id && state.where.sec > 1 ? state.where.sec : 1;
@@ -3816,10 +3918,10 @@ function renderHebrewChapter(t, d, r) {
     secs.map((s, i) => {
       const heb = `<div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" ${d.translated ? "hidden" : ""}>${s.body_he != null ? `<h3 aria-level="2">${s.title_he}</h3>${s.body_he}${notesHTML((s.notes_he || []).map(n => ({ n: n.n, he: n.he })), "he")}` : ""}</div>`;
       if (!d.translated || !s.body_en) return `<section id="sec-${i + 1}">${heb}<p class="foot"><a href="${esc(s.link)}" target="_blank" rel="noopener">Source: ph.yhb.org.il</a></p></section>`;
-      const box = document.createElement("div"); box.innerHTML = s.body_en + notesHTML(s.notes_en); curlyQuotes(box); phNameTree(box); linkCites(box, t); respellTree(box);
+      const box = inertDiv(s.body_en + notesHTML(s.notes_en)); curlyQuotes(box); phNameTree(box); linkCites(box, t); respellTree(box);
       return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec"><h3 aria-level="2">${esc(R(s.title_en || ""))} <span class="aitag sm">AI</span></h3>${box.innerHTML}</div>${heb}</section>`;
     }).join("") +
-    `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${d.translated ? "Translated into English by AI (changes: translation; footnote markers kept)." : ""}</p>`;
+    `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${d.translated ? "Translated into English by AI (what changed: translated; footnote numbers kept)." : ""}</p>`;
   r.querySelectorAll('.heb-orig').forEach(h => hebDone(h, t));
   foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
   if (d.translated) applyReadLang(t, r);
@@ -3860,10 +3962,10 @@ function renderXlChapter(t, d, r) {
   r.innerHTML = `<div class="aibanner" role="note"><span class="aitag">AI translation</span>
     <span>Translated into ${esc(x.english)} by AI from Rabbi Melamed's Hebrew. Not an official translation and not reviewed by Yeshivat Har Bracha or a rabbi. It can be wrong: check the Hebrew before relying on it in practice. Each section links to its Hebrew source.</span></div>` +
     secs.map((s, i) => {   // citation links run on the translation too; no respelling or Hebrew tints, which are for English and Hebrew
-      const box = document.createElement("div"); box.innerHTML = s.body + notesHTML((s.notes || []).map(n => ({ n: n.n, en: n.t }))); linkCites(box, t);
+      const box = inertDiv(s.body + notesHTML((s.notes || []).map(n => ({ n: n.n, en: n.t })))); linkCites(box, t);
       return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec" lang="${l}"><h3 aria-level="2">${xlText(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
-    `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. Translated into ${esc(x.english)} by AI from the Hebrew (changes: translation; footnote markers kept).</p>`;
+    `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. Translated into ${esc(x.english)} by AI from the Hebrew (what changed: translated; footnote numbers kept).</p>`;
   foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
   applyReadLang(t, r);
   nowSecShown = null; paintNowSec();
@@ -3902,7 +4004,7 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
   r.innerHTML = `<div class="aibanner official" role="note"><span class="aitag off">Official translation</span>
     <span>Yeshivat Har Bracha's own ${esc(x.english)} translation of Rabbi Melamed's Hebrew, from ph.yhb.org.il. Each section links to its ${esc(x.english)} page and to the Hebrew.</span></div>` +
     d.sections.map((s, i) => {
-      const box = document.createElement("div"); box.innerHTML = cleanXlHTML(s.body); linkCites(box, t);
+      const box = inertDiv(cleanXlHTML(s.body)); linkCites(box, t);
       return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button>${s.src ? `<a class="linkbtn" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(x.english)} source ↗</a>` : ""}<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec off-sec" lang="${l}"><h3 aria-level="2">${xlText(s.title)}</h3>${box.innerHTML}
       </div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
@@ -3913,7 +4015,7 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
   hebToggles(t, r);
 }
 function cleanXlHTML(html) {   // the site's HTML, as cleanHTML treats the English: no scripts or inline styles, links open outside
-  const d = document.createElement("div"); d.innerHTML = html;
+  const d = inertDiv(html);
   d.querySelectorAll("script,style,iframe,form,img[src^='http:']").forEach(e => e.remove());
   fixNoteLinks(d);
   d.querySelectorAll("a[href]").forEach(a => { if (a.getAttribute("href").startsWith("#")) return; a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
@@ -4004,13 +4106,13 @@ function phHas(vol, c, s, note, lang) {   // does Pearls have this chapter (and 
 function noteEl(n) {   // footnote n of the open chapter, in the language on screen
   const r = $("#reader"); if (!r) return null;
   const shown = e => { for (let p = e.parentElement; p && p !== r; p = p.parentElement) if (p.hidden && !p.classList.contains("fnpanel")) return false; return true; };
-  return [...r.querySelectorAll(`.fnpanel li[value="${n}"], .fnpanel a[id*="ftn" i]:not([id*="ftnref" i])`)]
+  return [...r.querySelectorAll(`.fnpanel li[value="${n}"], .fnpanel a[id*="ftn" i]:not([id*="ftnref" i]), .fnpanel a[id*="fen" i]:not([id*="fenref" i])`)]
     .filter(e => e.tagName === "LI" || (e.textContent.match(/\d+/) || [])[0] === String(n)).find(shown) || null;
 }
 const XR_BACK = { en: "Back to where you were", es: "Volver a donde estabas", pt: "Voltar para onde você estava", fr: "Revenir là où vous étiez", he: "חזרה למקום שקראתם" };
 function xrBack(from, lang) {
   document.querySelectorAll("body > .xrback").forEach(x => x.remove());
-  const w = document.createElement("div"); w.className = "xrback"; w.setAttribute("role", "region"); w.setAttribute("aria-label", XR_BACK.en);
+  const w = document.createElement("div"); w.className = "xrback"; w.setAttribute("role", "region"); w.setAttribute("aria-label", XR_BACK[lang] || XR_BACK.en);
   if (lang === "he") w.dir = "rtl";
   w.innerHTML = `<button type="button" class="xrgo" lang="${lang}">${lang === "he" ? "→" : "←"} ${esc(XR_BACK[lang] || XR_BACK.en)}</button><button type="button" class="xrx" aria-label="Close">${I.x}</button>`;
   document.body.appendChild(w);
@@ -4059,11 +4161,12 @@ function openPHRef(ref, note, link) {   // "Peninei Halakhah, Shabbat 21:8" -> t
   xrWait(ready, () => setTimeout(arrive, 60));
 }
 function citeSheet(h) {
-  const lic = (v, l) => v ? `<div class="pc-lic">${esc(v)} · ${esc(l || "licence not stated by the source")}</div>` : "";
+  const lic = (v, l) => v ? `<div class="pc-lic"><span data-noui>${esc(v)}</span> · <span>${esc(l && !/^unknown$/i.test(l) ? l : "licence not stated by the source")}</span></div>` : "";
+  const LANG_NAME = { fr: "French", es: "Spanish", de: "German", pt: "Portuguese", it: "Italian", ru: "Russian" };
   const sec = h.secBy === "vol" || h.secBy === "chapter"
     ? `<p class="pc-note">The siman is the author's. The section (${esc(h.sec)}) is our reading of this chapter, because the citation doesn't name one.</p>` : "";
   dialog(`<div class="pc-sheet"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
-      <h3>${esc(h.resolved ? phName(h.ref) : HB.asPublished ? h.text : phName(h.text))}</h3><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
+      <h3>${esc(uiLang() === "he" && /[\u05d0-\u05ea]/.test(h.text || "") ? h.text : h.resolved ? phName(h.ref) : HB.asPublished ? h.text : phName(h.text))}</h3><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
     ${h.resolved ? `${sec}<div class="pc-body"><div class="loading"><div class="spin"></div>Loading from Sefaria…</div></div>
       <div class="meldarrow"><a class="tool" href="${PEARLS_CITE.sefariaUrl(h.ref)}" target="_blank" rel="noopener">${I.ext}<span>Open on Sefaria</span></a>
       ${FEATURES.meldar ? `<a class="tool" href="${PEARLS_CITE.meldarUrl(h.ref)}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a>` : ""}</div>`
@@ -4078,14 +4181,15 @@ function citeSheet(h) {
       `<button role="radio" data-m="${v}" ${v === "he" ? 'lang="he"' : ""}>${l}</button>`).join("")}</div>`);
     const btns = [...s.querySelectorAll(".pc-modes button")];
     const paint = () => {
-      const m = state.prefs.citeMode || "both";
+      const m = state.prefs.citeMode || (uiLang() === "he" ? "he" : "both");
       btns.forEach(b => { const on = b.dataset.m === m; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
       body.innerHTML = refs.map((r, i) => {
         const x = got[i], head = refs.length > 1 ? `<h4 class="pc-sub">${esc(phName(r))}</h4>` : "";
         if (!x) return `${head}<div class="loading"><div class="spin"></div>Loading from Sefaria…</div>`;
         if (x.error) return `${head}<p class="note">${esc(x.error)}</p>`;
         const he = x.he ? `<div><p class="pc-he" lang="he" dir="rtl">${esc(x.he)}</p>${lic(x.heVersion, x.heLicence)}</div>` : "";
-        const en = x.en ? `<div><p class="pc-en">${esc(x.en)}</p>${lic(x.enVersion, x.enLicence)}</div>` : "";
+        const tl = x.enLang && x.enLang !== "en" ? x.enLang : "";   // Sefaria files every translation as English
+        const en = x.en ? `<div>${tl ? `<p class="pc-note">Sefaria has no English translation of this text. The one it has is in ${LANG_NAME[tl] || "another language"}.</p>` : ""}<p class="pc-en" lang="${tl || "en"}">${esc(x.en)}</p>${lic(x.enVersion, x.enLicence)}</div>` : "";
         const only = x.en ? "" : `<p class="pc-note">Hebrew only on Sefaria: it has no English translation of this text.</p>`;
         const show = !x.en || m === "he" ? he + only : !x.he || m === "en" ? en : m === "side" ? `<div class="pc-side">${he}${en}</div>` : he + en;
         return head + show;
@@ -4123,7 +4227,7 @@ const printPrefs = () => Object.assign({ style: "classic", format: "pages", cove
 function comingShabbat(d = new Date()) { const x = new Date(d); x.setHours(12, 0, 0, 0); while (x.getDay() !== 6) x.setDate(x.getDate() + 1); return x; }
 const gbDate = d => d.toLocaleDateString(uiLoc(), { day: "numeric", month: "long", year: "numeric" });
 function printClean(html, opts = {}) {   // the reader's HTML, made for paper: no links, buttons, images or inline styles
-  const d = document.createElement("div"); d.innerHTML = html;
+  const d = inertDiv(html);
   d.querySelectorAll("script,style,iframe,form,img,svg,button,video,audio,noscript,.secfoot,.sectools,.epyt-video-wrapper,.epyt-facade,[hidden]").forEach(e => e.remove());
   d.querySelectorAll("a").forEach(a => a.replaceWith(...a.childNodes));
   d.querySelectorAll("[style],[id],[class]").forEach(e => { e.removeAttribute("style"); e.removeAttribute("id"); if (!e.matches("ol")) e.removeAttribute("class"); });
@@ -4233,7 +4337,7 @@ function printSpecs(kind, id, sec) {
   if (kind === "pl") { const pl = findPlaylist(id), ids = pl ? pl.tracks.filter(x => BYID[x]) : [];
     return [{ key: "pl", label: `This playlist · ${ids.length} chapter${ids.length === 1 ? "" : "s"}`, ids, title: pl ? R(pl.name) : "Playlist" }]; }
   if (kind === "vol") { const v = VOLS.find(x => x.book === id), ids = TRACKS.filter(t => t.vol === v).map(t => t.id);
-    return [{ key: "vol", label: `The whole book · ${ids.length} chapters`, ids, title: R(v.title), heTitle: v.heb }]; }
+    return [{ key: "vol", label: `The whole book · ${nCh(ids.length)}`, ids, title: R(v.title), heTitle: v.heb }]; }
   if (kind === "shabbat") return [shabbatSpec()];
   const t = BYID[id]; if (!t) return [];
   const out = [];
@@ -4345,7 +4449,7 @@ async function fillNPText(t, part) {
     const xl = xlOf(t);
     if (xl) {   // the other reading language: its text, while the audio stays English (or Hebrew)
       const s = (await loadXl(t, xl)).sections[part];
-      if (s && s.body) { const box = document.createElement("div"); box.innerHTML = s.body; linkCites(box, t);
+      if (s && s.body) { const box = inertDiv(s.body); linkCites(box, t);
         return put(`<div class="en-body" lang="${xl}"><h3>${esc(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div>`); }
     }
     if (langPref() === "he" || kindOf(t) === "he") {
@@ -4468,7 +4572,7 @@ const XL_NATURAL = {
 };
 const XL_LISTEN = {
   pt: ["Ouvir em português", "Baixe uma voz (cerca de 63 MB). Ela lê em voz alta os capítulos em português."],
-  es: ["Escuchar en español", "Descargue una voz (de 63 a 77 MB). Lee en voz alta los capítulos en español."],
+  es: ["Escuchar en español", "Descarga una voz (de 63 a 77 MB). Lee en voz alta los capítulos en español."],
   fr: ["Écouter en français", "Téléchargez une voix (de 63 à 77 Mo). Elle lit à voix haute les chapitres en français."],
 };
 const xlLangBody = () => { const l = langPref(); return xlOffered(l) ? `<label lang="${l}">${XL_LISTEN[l][0]}</label><span class="note" lang="${l}">${XL_LISTEN[l][1]}</span>${xlRows(l)}` : ""; };
@@ -4533,7 +4637,7 @@ async function downloadVoice(id) {
     await NE.load(id, { net: true, onBytes: m => { files.set(m.url, m.loaded); let n = 0; for (const x of files.values()) n += x; DLP[id] = { loaded: n, total: size * 1e6 }; refreshEngines(); } });
     VSTAT = await V.status().catch(() => VSTAT); await kokoroFiles();
     if (NK.on()) await NK.status().catch(() => {});
-    delete DLP[id]; toast(`${ENGINE_NAME[id]} is on this ${DEVICE}`);
+    delete DLP[id]; keepStorage(true); toast(`${ENGINE_NAME[id]} is on this ${DEVICE}`);
     if (engineChoice() === id) { neuralFailed = false; setLang(langPref()); reloadVoice(); }
   } catch (err) { delete DLP[id]; VSTAT = await V.status().catch(() => VSTAT); toast(`The ${ENGINE_NAME[id]} voice didn't start: ${err.message}`); }
   refreshEngines();
@@ -4558,7 +4662,7 @@ async function downloadOne(kind, v) {
     else if (kind === "p") { state.prefs.piperVoice = v; if (engineChoice() !== "piper") state.prefs.voiceEngine = "piper"; }
     else if (KOKORO_XL[v]) state.prefs.xlVoice = { ...(state.prefs.xlVoice || {}), [KOKORO_XL[v].xl]: v };   // reads its own language only
     else state.prefs.kokoroVoice = v;
-    save.prefs(); neuralFailed = false; toast(`${name} is on this ${DEVICE}`); setLang(langPref()); reloadVoice();
+    keepStorage(true); save.prefs(); neuralFailed = false; toast(`${name} is on this ${DEVICE}`); setLang(langPref()); reloadVoice();
   } catch (err) { delete DLP[id]; toast(`${name} didn't download: ${err.message}`); }
   refreshEngines();
 }
@@ -4696,7 +4800,7 @@ function voiceTip() {
 function voiceTipHTML(cls) {
   const a = voiceTip(); if (!a) return "";
   const have = engineHas(a.rec);
-  return `<div class="voicetip ${cls || ""}" role="note"><span class="vt-t"><b>${a.rec === "natural" ? "A more natural voice is available." : "A lighter voice would read more smoothly."}</b> ${esc(a.why)}</span>
+  return `<div class="voicetip ${cls || ""}" role="note"><span class="vt-t"><b>${a.rec === "natural" ? "A more natural voice is available." : "The Light voice would read without pauses."}</b> ${esc(a.why)}</span>
     <span class="vt-b"><button class="btn gold" data-act="vtrytip">${have ? "Use it" : `Try it · ${Math.round(a.rec === "natural" ? naturalMb() : (PIPER_VOICES[piperChoice()] || {}).mb || 63)} MB`}</button><button class="btn line" data-act="vlatertip">Later</button><button class="iconbtn" data-act="vnevertip" aria-label="Don't show this again" title="Don't show this again">${I.x}</button></span></div>`;
 }
 /* Voice cue (Curió, 16 Dec 2026): while the plain device voice reads and the reader never chose a voice, a button on the
@@ -4724,13 +4828,13 @@ const VCAP_KEY = "pearls.voiceCap";
 function voiceCapHTML() {
   const a = voiceCueOn(); if (!a) return "";
   try { const u = +JSON.parse(localStorage.getItem(VCAP_KEY) || "{}").until; if (u && Date.now() < u) return ""; } catch {}
-  const mb = a.rec === "natural" ? 370 : 63, nm = a.rec === "natural" ? "natural voice" : "light voice";
-  const txt = a.have ? `The ${nm} is on this ${esc(DEVICE)} but didn't start, so its own voice is reading<small> · try it again</small>`
-    : `${a.rec === "natural" ? "Install a more natural voice" : "Install a smoother voice"} for this ${esc(DEVICE)}<small> · free, about ${mb} MB, once</small>`;
+  const mb = a.rec === "natural" ? 370 : 63, nm = a.rec === "natural" ? "Natural" : "Light";
+  const txt = a.have ? `The ${nm} voice is on this ${esc(DEVICE)} but didn't start, so the ${esc(DEVICE)}'s own voice is reading<small> · try it again</small>`
+    : `Install the ${nm} voice for this ${esc(DEVICE)}<small> · free, about ${mb} MB, once</small>`;
   return `<div class="vtline${cuePulse() ? " pulse" : ""}"><button class="vtline-go" data-act="voicecue">${txt}</button><button class="iconbtn vtline-x" data-act="vcaphide" aria-label="Hide this note for a month" title="Hide this note for a month">${I.x}</button></div>`;
 }
 function aiPillHTML() {
-  const a = voiceCueOn(), lbl = `AI voice: ${currentVoiceLabel()}. ${a ? (a.rec === "natural" ? "A more natural voice suits this " + DEVICE + ". " : "A smoother voice suits this " + DEVICE + ". ") : ""}Tap to change`;
+  const a = voiceCueOn(), lbl = `AI voice: ${currentVoiceLabel()}. ${a ? (a.rec === "natural" ? "The Natural voice suits this " + DEVICE + ". " : "The Light voice suits this " + DEVICE + ". ") : ""}Tap to change`;
   return `<button class="aipill${a ? " vtcue" + (cuePulse() ? " pulse" : "") : ""}" data-act="${a ? "voicecue" : "voice"}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${esc(shortVoiceLabel())}${a ? '<span class="vtdot" aria-hidden="true"></span>' : ""}</button>`;
 }
 async function voiceGet(rec) {   // switch to this engine, downloading it first if it isn't on the device
@@ -4751,10 +4855,10 @@ function onbVoiceWords(nat) {
   if (nat) {
     const v = KOKORO_VOICES[kokoroChoice()] || "Reuben · UK", who = v.split(" · ")[0];
     const where = NK.on() ? `on this ${DEVICE}` : `on this ${DEVICE}'s graphics chip`;
-    return `<b>Add a more natural reading voice?</b> Chapters with no recording are read by an AI voice, and Natural (${who}, ${accent(v)} English, made with Kokoro) sounds most like a person. You download it once, it runs ${where}, and nothing is sent anywhere.`;
+    return `<b>Add the Natural reading voice?</b> Chapters with no recording are read by an AI voice, and Natural (${who}, ${accent(v)} English, made with Kokoro) sounds most like a person. You download it once, it runs ${where}, and nothing is sent anywhere.`;
   }
   const pk = piperChoice(), p = PIPER_VOICES[pk] || { name: "Joshua", note: "US" };
-  return `<b>Add a clearer reading voice?</b> Chapters with no recording are read by an AI voice, and Light (${p.name}, ${/^en_GB/.test(pk) ? "British" : "American"} English, made with Piper) is clearer than this ${DEVICE}'s own voice. You download it once, it runs on this ${DEVICE}, and nothing is sent anywhere.`;
+  return `<b>Add the Light reading voice?</b> Chapters with no recording are read by an AI voice, and Light (${p.name}, ${/^en_GB/.test(pk) ? "British" : "American"} English, made with Piper) keeps up on any device, so it reads without pauses. You download it once, it runs on this ${DEVICE}, and nothing is sent anywhere.`;
 }
 function onbVoiceHTML() {
   const V = VX(); if (!V) return "";
@@ -4770,7 +4874,7 @@ function quickVoiceBody() {
   const sizeOf = id => id === "natural" ? naturalMb() : (PIPER_VOICES[piperChoice()] || {}).mb || 63;
   const info = {
     natural: ["Natural (Kokoro)", "The most natural voice. It runs on this " + DEVICE + ", so nothing is sent anywhere."],
-    piper: ["Light (Piper)", "Plainer and lighter, and keeps up on any device."],
+    piper: ["Light (Piper)", "Lighter, and keeps up on any device."],
     device: [`This ${DEVICE}'s voice`, "Nothing to download. How it sounds depends on the voices installed."]
   };
   const ids = (V ? ["natural", "piper"] : []).concat(canSpeak() || AV.on() ? ["device"] : []);
@@ -4791,7 +4895,7 @@ function quickVoiceBody() {
       : `<button class="btn gold" data-qdl="${id}">Download · ${Math.round(sizeOf(id))} MB</button>`;
     const [who, dflt] = speakerOf(id), open = QOPEN === id;
     const spk = who ? `<div class="qspeaker"><span class="note">Speaker: <b>${esc(who)}</b>${dflt ? " (default)" : ""}</span><button class="btn line small" data-qch="${id}" aria-expanded="${open}">${open ? "Close" : "Change"}</button></div>` : "";
-    const cue = isRec && voiceCueOn() ? `<p class="vtcap ${VCUE_PULSE_ROW ? "pulse" : ""}">${id === "natural" ? "Sounds more natural" : "Reads more smoothly"} on this ${DEVICE}: ${engineHas(id) ? "tap it to switch" : "download it to switch"}</p>` : "";
+    const cue = isRec && voiceCueOn() ? `<p class="vtcap ${VCUE_PULSE_ROW ? "pulse" : ""}">${id === "natural" ? "Sounds more natural" : "Reads without pauses"} on this ${DEVICE}: ${engineHas(id) ? "tap it to switch" : "download it to switch"}</p>` : "";
     return `${cue}<div class="voicerow ${cue ? "vtrow" + (VCUE_PULSE_ROW ? " pulse" : "") : ""}"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>${spk}${open ? `<div class="qspeakers">${speakersOf(id)}</div>` : ""}`;
   };
   const models = V && !NK.on() && ids.includes("natural") && !gpuComputer() ? `<p class="note qmodelnote">On a website, Natural keeps up only with a graphics chip to run on; on this ${DEVICE} Light reads without pauses.</p>` : "";
@@ -4852,7 +4956,8 @@ function sentenceRanges(el) {   // the sentences of one paragraph as DOM Ranges,
     start = end;
   };
   if (!nodes.length) return out;
-  for (const m of masked.matchAll(/[.!?…]+["”’)\]]*\s+(?=["“‘'(\p{Lu}\d])/gu)) cut(m.index + m[0].length);
+  const ABBR = /(?:^|[\s("“‘'])(?:R|Rav|Dr|Mr|Mrs|St|n|nn|ch|chs|vol|vols|cf|vs|ibid|pp?|e\.g|i\.e)$/;   // "R. Shlomo Goren" is not the end of a sentence
+  for (const m of masked.matchAll(/[.!?…]+["”’)\]]*\s+(?=["“‘'(\p{Lu}\d])/gu)) { if (m[0][0] === "." && ABBR.test(masked.slice(Math.max(0, m.index - 8), m.index))) continue; cut(m.index + m[0].length); }
   cut(text.length);
   return out;
 }
@@ -4919,7 +5024,7 @@ function paintSpokenPara(p, f) {
 function seekToSentence(blockIdx, f) {
   const t = cur(); if (!t) return false;
   if (audio.speaking) return audio.neural ? Neural.placeAt(blockIdx, f) : Speaker.placeAt(blockIdx, f);
-  const sec = P.part + 1, d = ALIGN[t.id] && ALIGN[t.id][sec];
+  const sec = P.part + 1, d = alignSec(t.id, sec);
   if (d) { const hit = d.find(x => x[0] === blockIdx); if (hit && hit[1].length) { audio.currentTime = hit[1][Math.min(hit[1].length - 1, Math.round(f * hit[1].length))] / 100; return true; } }
   const body = location.hash === `#ch-${t.id}` ? $(`#sec-${sec} .en-body, #sec-${sec} .ai-sec`) : (() => { const n = $("#npText"); return n && n.querySelector(".en-body"); })();
   if (!body || !(audio.duration > 0)) return false;
@@ -4999,7 +5104,7 @@ function hebLabels(r) { r.querySelectorAll("section").forEach(sec => { const b =
 function hebFail(r, msg) {
   r.querySelectorAll(".hebfail").forEach(x => x.remove());
   const m = state.prefs.read || "en"; if (m === "en" || isXl(m)) return;   // the reader has gone back to one language meanwhile
-  r.insertAdjacentHTML("afterbegin", `<div class="aiflag hebfail" role="status"><b>Hebrew not shown</b> ${esc(msg)} <button class="linkbtn" data-act="retryheb">Retry</button></div>`);
+  r.insertAdjacentHTML("afterbegin", `<div class="aiflag hebfail" role="status"><b>Hebrew not shown</b> ${esc(msg)} <button class="linkbtn" data-act="retryheb">Try again</button></div>`);
 }
 /* Side by side: pair each English block with its Hebrew one so they share a row. The translations keep the Hebrew's
    paragraphs, so the pairing is by position, and only where both columns have the same number of blocks; where they
@@ -5106,8 +5211,8 @@ function todayCard() {
       <div class="eyebrow">Today · ${pl.book === "all" ? "All books" : esc(R(VOLS.find(v => v.book === pl.book).title))}</div>
       <button class="more" data-go="progress">${recView() ? esc(recView().head) : "Progress"}</button></div>
     ${items.length ? items.map(t => `<div class="todayrow ${isDone(t.id) ? "done" : ""}">
-        <button class="check" data-act="markdone" data-id="${t.id}" aria-label="Mark done">${isDone(t.id) ? "✓" : ""}</button>
-        <button class="txt" data-act="chapter" data-id="${t.id}" style="text-align:left;flex:1;min-width:0"><b>${esc(R(t.title))}</b><span class="m">${esc(R(t.vol.short))} · ch. ${t.n}${dur(t) ? ` · ${mins(dur(t))}` : ""}</span></button>
+        <button class="check" data-act="markdone" data-id="${t.id}" aria-label="Mark as done">${isDone(t.id) ? "✓" : ""}</button>
+        <button class="txt" data-act="chapter" data-id="${t.id}" style="text-align:left;flex:1;min-width:0"><b>${esc(R(t.title))}</b><span class="m">${esc(R(t.vol.short))} · ${chNo(t)}${dur(t) ? ` · ${mins(dur(t))}` : ""}</span></button>
         <button class="iconbtn" data-act="play" data-id="${t.id}" aria-label="Listen">${I.play}</button></div>`).join("")
       : `<p class="note" style="margin:0">You've finished this plan. Choose another book.</p>`}
     <div class="planbar"><i style="width:${all.length ? done / all.length * 100 : 0}%"></i></div>
@@ -5129,7 +5234,7 @@ function planDialog() {
 
 /* ---------- Progress ---------- */
 /* meldar-record.js ships unmodified and names Meldar; here it is Pearls' record */
-const recEsc = x => esc(String(x == null ? "" : x).replace(/\bMeldar\b/g, "Pearls"));
+const recEsc = x => esc(String(x == null ? "" : x).replace(/\bMeldar\b/g, "Pearls").replace(" sees it, and it appears nowhere near conversion.", " sees it."));   // Meldar's own context (conversion) means nothing in Pearls
 function vProgress() {
   setTop("Progress"); setTab("library");
   const doneN = TRACKS.filter(t => isDone(t.id)).length, totalMin = Object.values(state.days).reduce((x, d) => x + d.min, 0);
@@ -5431,7 +5536,7 @@ function keepPearl(t, sec, how) {
   state.pearls[k] = { at: Date.now(), how }; pearlFor(t, sec); save.pearls(); logDay(0, null);
   const el = document.getElementById(`sec-${sec}`);
   if (el && location.hash === `#ch-${t.id}`) { paintPearl(t, el); const m = el.querySelector(".secpearl"); if (m) { m.classList.add("just"); setTimeout(() => m.classList.remove("just"), 1400); } }
-  if (how === "read") toast(`Sentence kept from section ${sec} of ${nSections(t)}`);
+  if (how === "read") toast(`Section ${sec} of ${nSections(t)} done. A sentence from it is saved with what you've read.`);
   return true;
 }
 /* condition 1 for a kept sentence: where it is from, who wrote it, AI when it is our translation, and the link back */
@@ -5443,9 +5548,11 @@ function paintPearl(t, el) {
   const sec = +el.id.slice(4), n = nSections(t), p = pearlFor(t, sec), m = el.querySelector(":scope > .secpearl"); if (!m) return;
 
   m.classList.toggle("kept", !!p);
+  /* Curió, 20 Dec 2026: the sentence quoted here, right under the text it came from, read as something he had kept by
+     hand. The card now only says the section is done and where its sentence went; the sentence shows on the Read page. */
   m.innerHTML = p
-    ? `<div class="sp-row">${PEARL_SVG(true)}<span><b>Sentence kept</b> from section ${sec} of ${n}${p.how === "heard" ? " · you listened to it" : ""}</span></div>${p.s ? `<blockquote class="sp-q">${esc(p.s)}</blockquote>${pearlCite(t, sec, p)}` : ""}`
-    : `<div class="sp-row">${PEARL_SVG(false)}<span>Section ${sec} of ${n} · Finish this section to keep a sentence from it</span></div>`;
+    ? `<div class="sp-row">${PEARL_SVG(true)}<span><b>Section ${sec} of ${n} done</b>${p.how === "heard" ? ` · <span>you listened to it</span>` : ""}<br><a class="sp-go" href="#read">A sentence from it is saved with what you've read</a></span></div>`
+    : `<div class="sp-row">${PEARL_SVG(false)}<span>Section ${sec} of ${n}</span></div>`;
 }
 let pearlIO = null;
 function decorateSections(t) {
@@ -5516,7 +5623,7 @@ function transferWorks() {
 function transferField() {
   if (!SM || !transferWorks()) return "";
   return `<div class="field" data-xfer><label>Move your Pearls to another device</label>
-    <span class="note">Save a file with where you are, what you've finished, your lists, playlists, saved passages, pearls and settings. Open it on another phone or computer to merge it in. Nothing goes online.</span>
+    <span class="note">Save a file with where you are, what you've finished, your lists, playlists, saved passages, pearls and settings. Open it on another device to add it in. Nothing goes online.</span>
     <div class="row" style="margin-top:8px"><button class="btn line" data-xexport>${I.share}Export file</button><button class="btn line" data-ximportbtn>${I.plus}Import file</button><input type="file" accept=".json,application/json" data-ximport hidden></div></div>`;
 }
 function exportDoc() {
@@ -5627,8 +5734,8 @@ const LANG_NOTE = {
   he: "קוראים את המקור של הרב מלמד ושומעים את ההקלטה בעברית.",
   both: "Shows the Hebrew under each section of the language you pick below; listening is in English.",
   side: "Shows the Hebrew beside the language you pick below; listening is in English.",
-  es: "Lee la traducción de Har Bracha donde la hay; si no, una traducción por IA, o el inglés. Se escucha con una voz IA en español, si la descargas; si no, en inglés.",
-  pt: "Lê a tradução de Har Bracha onde existe; senão, uma tradução por IA, ou o inglês. Ouve-se com uma voz IA em português, se você a baixar; senão, em inglês.",
+  es: "Lee la traducción de Har Bracha donde la hay; si no, una traducción con IA, o el inglés. Se escucha con una voz IA en español, si la descargas; si no, en inglés.",
+  pt: "Lê a tradução de Har Bracha onde existe; senão, uma tradução por IA, ou o inglês. Você ouve com uma voz de IA em português, se a baixar; senão, em inglês.",
   fr: "Lit la traduction de Har Bracha quand elle existe ; sinon une traduction par IA, ou l’anglais. L’écoute se fait avec une voix IA en français si vous la téléchargez ; sinon en anglais."
 };
 const langNote = () => LANG_NOTE[langPref()] || LANG_NOTE.en;
@@ -5649,8 +5756,8 @@ function listenExtrasHTML() {
     ${touchy() && typeof DeviceMotionEvent !== "undefined" ? lxOpt("shake", p.shake !== false, "Shake for more time", `When “Still listening?” shows, shaking this ${DEVICE} gives ${EXTEND_MIN} more minutes. Turn it off if a bump in bed could set it off.`) : ""}
     <div class="field lx-bed"${bed.on ? "" : " hidden"}><label for="lxBedAt">Starts at</label><input type="time" id="lxBedAt" value="${esc(bed.at || "22:00")}">
       ${lxChips("bedM", BED_OPTS, bed.m || "30")}</div>
-    <div class="field"><label>On Fridays, stop before sunset</label>${lxChips("sunStop", [[0, "Off"], [30, "30 minutes before"], [60, "An hour before"]], sun)}
-      <span class="note">Playback pauses on its own. Pearls asks for your location once, rounds it, and keeps it only on this ${DEVICE}; sunset is worked out on the ${DEVICE} with KosherJava's calculator.${SUN.loc && sun ? ` <button class="linkbtn" data-lxsunreset>Use where I am now</button>` : ""}</span></div>`;
+    ${FEATURES.sunStop ? `<div class="field"><label>On Fridays, stop before sunset</label>${lxChips("sunStop", [[0, "Off"], [30, "30 minutes before"], [60, "An hour before"]], sun)}
+      <span class="note">Playback pauses on its own. Pearls asks for your location once, rounds it, and keeps it only on this ${DEVICE}; sunset is worked out on the ${DEVICE} with KosherJava's calculator.${SUN.loc && sun ? ` <button class="linkbtn" data-lxsunreset>Use where I am now</button>` : ""}</span></div>` : ""}`;
 }
 function wireListenExtras(s) {
   const p = state.prefs;
@@ -5685,7 +5792,7 @@ function settingsDialog() {
       <span class="note">Atkinson Hyperlegible was drawn for readers with low vision: letters that look alike elsewhere, such as I, l and 1, are easy to tell apart. It works with any skin.</span></div>
     ${(state.prefs.skin || DEF_SKIN) === "calm" ? "" : `<button class="opt" data-calm><span class="radio"></span><span style="flex:1"><b>A quieter page</b><br><span class="note">The Calm skin: soft paper, a clear typeface, more space, and nothing on the page moves. Many readers find it easier to settle into.${matchMedia("(prefers-reduced-motion: reduce)").matches ? " Your device is set to reduce motion, which Calm already does." : ""}</span></span></button>`}
     <button class="opt" data-pref="wide" aria-pressed="${!!state.prefs.wide}"><span class="radio ${state.prefs.wide ? "on" : ""}"></span><span style="flex:1"><b>Wide spacing</b><br><span class="note">More room between letters, words and lines, which helps many readers with dyslexia</span></span></button>
-    <button class="opt" data-pref="focus" aria-pressed="${!!state.prefs.focus}"><span class="radio ${state.prefs.focus ? "on" : ""}"></span><span style="flex:1"><b>Line focus</b><br><span class="note">Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a phone, scroll the text through it or tap a line</span></span></button>
+    <button class="opt" data-pref="focus" aria-pressed="${!!state.prefs.focus}"><span class="radio ${state.prefs.focus ? "on" : ""}"></span><span style="flex:1"><b>Line focus</b><br><span class="note">Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a touch screen, scroll the text through it or tap a line</span></span></button>
     <button class="opt" data-pref="hc" aria-pressed="${!!state.prefs.hc}"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint" aria-pressed="${!!state.prefs.tint}"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     <div class="field"><label>Hebrew typeface</label><div class="hefonts">${HEB_FONTS.map(f => `<button class="hefont ${(state.prefs.hefont || "david") === f.id ? "on" : ""}" data-hefont="${f.id}" aria-pressed="${(state.prefs.hefont || "david") === f.id}"><span class="hs" lang="he" dir="rtl" style="font-family:${f.css.replace(/"/g, "&quot;")}">שְׁמַ֖ע יִשְׂרָאֵ֑ל</span><span><b>${f.name}</b><small>${f.note}</small></span></button>`).join("")}</div></div>
@@ -5695,7 +5802,7 @@ function settingsDialog() {
       const main = SKINS.filter(k => MAIN_SKINS.includes(k.id)).sort((a, b) => MAIN_SKINS.indexOf(a.id) - MAIN_SKINS.indexOf(b.id)), more = SKINS.filter(k => !MAIN_SKINS.includes(k.id));
       return `<div class="skins">${main.map(btn).join("")}</div><details class="moreskins"${more.some(k => k.id === (state.prefs.skin || DEF_SKIN)) ? " open" : ""}><summary>More skins (${more.length})</summary><div class="skins">${more.map(btn).join("")}</div></details>`; })()}</div>
     <div class="field"><label>Appearance</label><div class="chips">${MODES.map(([v, l]) => `<button class="chip ${(state.prefs.mode || "design") === v ? "on" : ""}" data-mode="${v}">${l}</button>`).join("")}</div>
-      <span class="note">Every skin has a light and a dark version. As designed shows the skin's own one.</span></div>
+      <span class="note">Every skin has a light and a dark version. “As designed” shows the one the skin was made in.</span></div>
     </div></section>
     ${sg("lang")}
     <div class="field"><label>Language: reading and listening</label><div class="chips">${[["en", "English"], ["he", "עברית"], ["both", "Both"], ["side", "Side by side"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${langPref() === v ? "on" : ""}" data-read="${v}" ${v === "he" || isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div>
@@ -5732,7 +5839,7 @@ function settingsDialog() {
       const pick = (t, focus) => { tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#sg-" + x.dataset.sgtab, s).hidden = !on; });
         if (focus) t.focus(); t.scrollIntoView({ block: "nearest", inline: "nearest" }); state.prefs.setTab = t.dataset.sgtab; save.prefs(); };
       tabs.forEach((t, i) => { t.onclick = () => pick(t, false);
-        t.onkeydown = ev => { const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[ev.key]; if (j === undefined) return; ev.preventDefault(); pick(tabs[(j + tabs.length) % tabs.length], true); }; }); }
+        t.onkeydown = ev => { const f = document.documentElement.dir === "rtl" ? -1 : 1, j = { ArrowRight: i + f, ArrowLeft: i - f, Home: 0, End: tabs.length - 1 }[ev.key];   /* right to left: ArrowLeft is the next tab */ if (j === undefined) return; ev.preventDefault(); pick(tabs[(j + tabs.length) % tabs.length], true); }; }); }
     s.querySelectorAll("[data-credits]").forEach(a => a.onclick = () => close());
     syncWire(s);
     const xe = $("[data-xexport]", s); if (xe) xe.onclick = () => exportFile();
@@ -5772,7 +5879,7 @@ function vLibrary() {
       <button class="btn gold" data-act="newpl">${I.plus}New</button></div>
     ${NATIVE ? `<button class="panel progresslink" data-go="downloads"><span><b>Downloads</b><br><span class="note">${dlSummary()}</span></span><span class="dur">›</span></button>` : ""}
     <button class="panel progresslink" data-go="read"><span><b>Read</b><br><span class="note">${pearlCount() ? `${pearlCount()} pearl${pearlCount() > 1 ? "s" : ""} kept · what you've read, by day` : "Finish a section and a sentence from it is kept here"}</span></span><span class="dur">›</span></button>
-    <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${TRACKS.filter(t => isDone(t.id)).length} chapters done</span></span><span class="dur">›</span></button>
+    <button class="panel progresslink" data-go="progress"><span><b>Progress</b><br><span class="note">${nCh(TRACKS.filter(t => isDone(t.id)).length)} done</span></span><span class="dur">›</span></button>
     ${pinnedPls().length ? `<section><div class="sec-h"><h2>Pinned playlists</h2></div><div class="shelf">${pinnedPls().map(plCard).join("")}</div></section>` : ""}
     <section><div class="sec-h"><h2>Your lists</h2></div><div class="list">${["review", "later", "liked"].map(k => { const pl = listPl(k), due = k === "review" ? state.lists.review.filter(r => r.due <= Date.now()).length : 0;
       return `<button class="trk" data-act="playlist" data-id="${k}" style="grid-template-columns:44px 1fr auto"><span class="listic ${k}">${k === "review" ? I.repeat : k === "later" ? I.clock : I.heartOn}</span>
@@ -5787,7 +5894,7 @@ function vLibrary() {
     <section><div class="sec-h"><h2>Yours</h2></div>
       ${state.mine.length ? `<div class="list">${state.mine.map(pl => `<button class="trk" data-act="playlist" data-id="${pl.id}" style="grid-template-columns:56px 1fr auto">
         <div style="width:56px">${plArt(pl).replace('class="plart"', 'class="plart" style="border-radius:12px"').replace(/<div class="badge">.*?<\/div>/, "")}</div>
-        <div class="txt"><div class="t">${esc(pl.name)}</div><div class="m">${pl.tracks.length} chapters · ${mins(plDur(pl.tracks)) || "no recordings"}</div></div><span class="dur">›</span></button>`).join("")}</div>`
+        <div class="txt"><div class="t">${esc(pl.name)}</div><div class="m">${nCh(pl.tracks.length)} · ${mins(plDur(pl.tracks)) || "no recordings"}</div></div><span class="dur">›</span></button>`).join("")}</div>`
       : `<div class="panel empty"><div class="em-orb" aria-hidden="true">${I.plus}</div><b style="color:var(--pearl)">No playlists yet</b><span>Make one, then add chapters from any book with the + button.</span>
           <button class="btn gold" data-act="newpl">${I.plus}Create a playlist</button></div>`}</section>
     <section><div class="sec-h"><h2>Made for you</h2></div><div class="shelf">${madeForYou().map(plCard).join("")}</div></section>
@@ -5804,7 +5911,7 @@ function vPlaylist(id) {
   view.innerHTML = `<div class="view">
     <div class="vhead">${plArt(pl)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
       <div class="eyebrow">${own ? "Your playlist" : pl.kind === "list" ? "Your list" : pl.cal ? "On the calendar" : pl.kind === "auto" ? "Made for you" : pl.group === "topic" ? "Playlist by topic" : pl.group === "book" ? "The whole book" : "Curated"}</div><h1>${esc(R(pl.name))}</h1>
-      <div class="stats"><span>${ts.length} chapters</span><span>${mins(plDur(pl.tracks)) || "no recordings"}</span></div></div></div>
+      <div class="stats"><span>${nCh(ts.length)}</span><span>${mins(plDur(pl.tracks)) || "no recordings"}</span></div></div></div>
     ${pl.blurb ? `<p class="sub" style="margin:0">${esc(pl.blurb)}</p>` : ""}
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn gold" data-act="playpl" data-id="${pl.id}" ${ts.length ? "" : "disabled"}>${I.play}Play</button>
@@ -5855,7 +5962,7 @@ const xlSecs = (t, i) => { const c = XL.ch[t.id], en = t._en && t._en.sectionTit
   return (c ? Object.values(c).map(v => (v.s || [])[i] || "").join(" ") : "") + en; };
 // a searched word as a regex on folded titles: the word and its usual endings, or (start) any word it begins
 const wordRe = (w, start) => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (start ? "" : "(?:s|es|ing|ings|ed|er|ers|im|ot|h|e|n)?(?![\\p{L}\\p{N}])"), "u");
-const SEARCH_HINT = `<br><span class="note">Tip: put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</span>`;
+const SEARCH_HINT = `<br><span class="note">Tip: put words in quotes to find them together (“fish with milk”). Type OR between two words to find either one (fish OR milk), and a minus to leave one out (fish -bones).</span>`;
 /* Recent searches (Curió, 16 Dec 2026): the last 8, on this device only, never synced or sent. A search is kept when
    the reader opens one of its results or presses Enter, not on every keystroke. searchLog() reads, searchLog(q) adds,
    searchLog(null, q) removes one, searchLog(null, true) clears. */
@@ -5951,6 +6058,8 @@ function vSearch(q = "") {
         if (!text) continue;
         if (not || minus) neg.push(text); else alts[alts.length - 1].push({ text, phrase: !m[3], raw: (m[3] ? w.replace(/^-/, "") : m[2]).trim() });
         not = false; } }
+    // a Hebrew word with a prefix joined on (בקידוש) or in a short spelling (ערוב) is searched as the books' own word (קידוש, עירוב)
+    { const N = window.PEARLS_SEARCH && PEARLS_SEARCH.heNorm; if (N) for (const a of alts) for (const x of a) if (!x.phrase && /[\u05d0-\u05ea]/.test(x.text)) { const b = N(x.text); if (b) x.text = x.raw = b; } }
     const why = new Map(), heW = {};
     // an English word matches where a word starts ("rain" finds "Rain" and "Raining", not "grain" or "train");
     // a Hebrew word ("קידוש") matches by its letters against the English spellings (ק-י-ד-ו-ש finds "Kiddush"), since most chapters have English titles only
@@ -6165,14 +6274,14 @@ function vSearch(q = "") {
     const bookHas = (f, w) => wre(w, false).test(f) || (CT.has(w) && CT.get(w).alt.some(r => r.test(f)));
     const books = sw.length && !act ? VOLS.filter(v => { const f = tfold(R(v.title)) + " " + tfold(v.short || "");
       return sw.every(w => f.split(/[^\p{L}\p{N}]+/u).some(x => x.startsWith(w))) || plan.some(p => !p.he && p.words.length && p.words.every(w => bookHas(f, w))); }) : [];
-    const booksHTML = books.length ? `<div class="sbooks">${books.map(v => `<button class="brow" data-act="vol" data-id="${v.book}">${cover(v)}<span><b>${esc(R(v.title))}</b><span class="m">Book · ${volTracks(v).length} chapters</span></span></button>`).join("")}</div>` : "";
+    const booksHTML = books.length ? `<div class="sbooks">${books.map(v => `<button class="brow" data-act="vol" data-id="${v.book}">${cover(v)}<span><b>${esc(R(v.title))}</b><span class="m">Book · ${nCh(volTracks(v).length)}</span></span></button>`).join("")}</div>` : "";
     const shown = res.slice(0, s.length > 1 || act ? 40 : 400), top = s.length > 1 && !most && shown.length > 1;
     $("#results").innerHTML = suggHTML + fixLine + meanLine + loadLine + (most ? `<p class="note searchmost">No chapter has all your words. These have some of them, most words first.</p>` : "") + booksHTML
       + (res.length ? shown.map((t, i) => trackRow(t, { why: whyOf(t), top: top && !i })).join("")
       : (s || act ? `<div class="empty">Nothing matches ${/^".*"$/.test(q) ? esc(q.replace(/^"|"$/g, "“").replace(/“$/, "”")) : `“${esc(q)}”`}${k ? ` in ${KIND()[k].label}` : ""}. Try a broader word${k ? " or All" : ""}.${SEARCH_HINT}</div>` : ""
         + (searchLog().length ? `<section class="scomp"><div class="sec-h"><h2>Recent searches</h2><button class="linkbtn" data-sclear>Clear</button></div><div class="chips recentq">${searchLog().map(x => `<span class="chip rq"><button class="rqgo" data-rq="${esc(x)}">${esc(x)}</button><button class="rqx" data-rqx="${esc(x)}" aria-label="Remove “${esc(x)}”">${I.x}</button></span>`).join("")}</div></section>` : "")
         + (state.history.some(h => BYID[h.id]) ? `<section class="scomp"><div class="sec-h"><h2>Recently opened</h2><button class="linkbtn" data-go="history">All history</button></div><div class="panel readch histlist">${state.history.filter(h => BYID[h.id]).slice(0, 3).map(h => historyRow(h)).join("")}</div></section>` : "")
-        + `<p class="note stip">Searches the titles, sections and full text of ${TRACKS.length} chapters. Put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).</p>`));
+        + `<p class="note stip">Searches the titles, sections and full text of ${TRACKS.length} chapters. Put words in quotes to find them together (“fish with milk”). Type OR between two words to find either one (fish OR milk), and a minus to leave one out (fish -bones).</p>`));
     // a screen reader hears how many chapters were found once the list settles (WCAG 4.1.3)
     const st = $("#sstat"), said = s.length > 1 || act ? (res.length ? `${res.length} ${res.length === 1 ? "chapter" : "chapters"} found` : "Nothing matches your search") : "";
     if (st && st.dataset.said !== said) { st.dataset.said = said; st.textContent = said; }
@@ -6446,10 +6555,31 @@ function reportDialog(opts = {}) {
     };
   });
 }
-async function reportPost(rep) {
-  const r = await fetch(REPORT_BASE + "/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rep),
+/* The server wants a ticket for each report (GET /api/report), at least a few seconds old, with a small proof of work on
+   it: a few thousand hashes, under a second even on a slow phone. Bots that skip the page can't skip that. */
+async function reportTicket(rep) {
+  const r = await fetch(REPORT_BASE + "/api/report", { credentials: REPORT_BASE ? "omit" : "same-origin", cache: "no-store" });
+  if (!r.ok) throw new Error("ticket " + r.status);
+  const { c, bits, wait } = await r.json(), enc = new TextEncoder(), at = Date.now();
+  const hex = b => [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+  const d = hex((new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(
+    ["kind", "ch", "sec", "quote", "fix", "note"].map(k => String(rep[k] == null ? "" : rep[k])).join("\u0001")))).slice(0, 8)));
+  let n = 0;
+  for (; n < 5e6; n++) {
+    const h = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(c + ":" + d + ":" + n)));
+    let ok = true; for (let i = 0; i < bits && ok; i++) if (h[i >> 3] & (0x80 >> (i & 7))) ok = false;
+    if (ok) break;
+  }
+  const left = (wait || 0) + 150 - (Date.now() - at);
+  if (left > 0) await new Promise(res => setTimeout(res, left));
+  return { c, n };
+}
+async function reportPost(rep, again) {
+  const pow = await reportTicket(rep);
+  const r = await fetch(REPORT_BASE + "/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...rep, pow }),
     credentials: REPORT_BASE ? "omit" : "same-origin", cache: "no-store" });
   let j = {}; try { j = await r.json(); } catch {}
+  if (r.status === 409 && j.retry && !again) return reportPost(rep, true);   // the ticket went stale (e.g. a new network): once more
   return { ok: r.ok, status: r.status, error: j.error || "" };
 }
 async function reportSend(rep) {
@@ -6588,7 +6718,7 @@ function addTo(id) {
   dialog(`<h3>Add to playlist</h3><p class="note" style="margin:0">${esc(R(t.title))}</p>
     <button class="opt" data-new>${'<span class="iconbtn">' + I.plus + "</span>"}<b>New playlist</b></button>
     ${state.mine.map(pl => `<button class="opt" data-pl="${pl.id}"><span style="width:44px">${plArt(pl).replace(/<div class="badge">.*?<\/div>/, "")}</span>
-      <span style="flex:1;min-width:0"><b>${esc(pl.name)}</b><br><span class="dur">${pl.tracks.length} chapters${pl.tracks.includes(id) ? " · already added" : ""}</span></span></button>`).join("")}`, (s, close) => {
+      <span style="flex:1;min-width:0"><b>${esc(pl.name)}</b><br><span class="dur">${nCh(pl.tracks.length)}${pl.tracks.includes(id) ? " · already added" : ""}</span></span></button>`).join("")}`, (s, close) => {
     $("[data-new]", s).onclick = () => { close(); newPlaylist(id); };
     s.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => {
       const pl = state.mine.find(p => p.id === b.dataset.pl); if (!pl.tracks.includes(id)) pl.tracks.push(id); save.mine(); close(); toast(`Added to “${pl.name}”`);
@@ -6994,12 +7124,15 @@ async function contentSync(force) {
   const CU = window.PEARLS_CONTENT_UPD, last = +(localStorage.getItem("pearls.contentCheck") || 0);
   if (!force && Date.now() - last < 864e5) return;
   let remote;
+  // the list must carry Pearls' signature (content-apply.js, PEARLS_CONTENT_CHECK): a list from anyone else is ignored
   try { const r = await fetch(PEARLS_SITE + "/content.js", { cache: "no-store" }); if (!r.ok) return;
-    const t = await r.text(); remote = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch { return; }
+    remote = window.PEARLS_CONTENT_CHECK ? await window.PEARLS_CONTENT_CHECK(await r.text()) : null; } catch { return; }
   if (!remote || !remote.v || !remote.files) return;
   if (remote.v <= C.v || (CU && remote.v === CU.v && !CU.partial)) { localStorage.setItem("pearls.contentCheck", String(Date.now())); return; }
   const have = Object.assign({}, C.files, CU ? CU.files : {});
-  const todo = Object.entries(remote.files).filter(([p, [h]]) => !have[p] || have[p][0] !== h);
+  // hashes may be longer in a newer list (128 bits since 20 Dec 2026): the same file when one is the start of the other
+  const same = (a, b) => !!a && !!b && (a.startsWith(b) || b.startsWith(a));
+  const todo = Object.entries(remote.files).filter(([p, [h]]) => /^[0-9a-f]{16,64}$/.test(h) && !(have[p] && same(have[p][0], h)));
   const bytes = todo.reduce((a, [, [, n]]) => a + n, 0);
   let metered = false; try { metered = !!JSON.parse(NATIVE.info()).metered; } catch {}
   if (metered && bytes > 3e6) return;
@@ -7007,7 +7140,7 @@ async function contentSync(force) {
   for (const [p, [h, n]] of todo) {
     try { const r = await fetch(`${PEARLS_SITE}/${p}`, { cache: "no-store" }); if (!r.ok) { failed++; continue; }
       const t = await r.text(); if (!(await sameFile(t, h, n)) || NATIVE.writeText(cuKey(p), t) === false) { failed++; continue; }
-      if (C.files[p] && C.files[p][0] === h) delete kept[p]; else kept[p] = [h, n];
+      if (C.files[p] && same(C.files[p][0], h)) delete kept[p]; else kept[p] = [h, n];
     } catch { failed++; }
   }
   const u = { v: remote.v, files: kept, partial: failed > 0 };
@@ -7018,7 +7151,7 @@ async function contentSync(force) {
 async function sameFile(t, h, n) {
   const b = new TextEncoder().encode(t);
   if (b.length !== n) return false;
-  if (!(window.crypto && crypto.subtle)) return true;
+  if (!(window.crypto && crypto.subtle)) return false;   // without a hash check nothing is kept
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", b));
   return [...d].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, h.length) === h;
 }
@@ -7038,7 +7171,7 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, voiceTip, voiceCueOn, onbVoiceWords, engineChoice, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking, renderMini, sleepSet, sleepExtend, sleepStop, stillBar, carMode, saveMoment, stepBack, bedtimeCheck, sunsetToday, SUN, LEVEL, evenVol, skipB, skipF, fridayCheck, betweenCue, sleepLabel };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, alignAt, alignWant, alignSec, tokenFrac, ALIGN, webDevice, unlockSpeech, keepStorage, positionState, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, voiceTip, voiceCueOn, onbVoiceWords, engineChoice, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking, renderMini, sleepSet, sleepExtend, sleepStop, stillBar, carMode, saveMoment, stepBack, bedtimeCheck, sunsetToday, SUN, LEVEL, evenVol, skipB, skipF, fridayCheck, betweenCue, sleepLabel };   // handy for debugging
 })();
 
 /* Rows that scroll sideways (the section chips, a section's tools) show a flat "›" at the right edge while more is hidden
@@ -7047,12 +7180,14 @@ window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keep
 const HCUE_SEL = ".toc.secchips .seclist, .sectools";
 // measured first and changed after, for every row at once: measuring a row after another was changed made the browser
 // lay the page out again for each one (a chapter has a row per section; 19 Dec 2026, a tenth of a second on a slow phone)
-const hcueMore = row => { const cs = getComputedStyle(row); return row.scrollWidth - row.clientWidth - row.scrollLeft > 4 && cs.overflowX !== "hidden" && cs.flexDirection !== "column"; };
+// right to left (the Hebrew interface): scrollLeft runs from 0 down to negative, the cue sits at the left edge and points left
+const hcueMore = row => { const cs = getComputedStyle(row); return row.scrollWidth - row.clientWidth - Math.abs(row.scrollLeft) > 4 && cs.overflowX !== "hidden" && cs.flexDirection !== "column"; };
 function hcuePut(row, more) {
   let c = row.querySelector(":scope > .hcue");
   if (!c && !more) return;
-  if (!c) { c = document.createElement("span"); c.className = "hcue"; c.setAttribute("aria-hidden", "true"); c.textContent = "›";
-    c.onclick = e => { e.stopPropagation(); row.scrollBy({ left: row.clientWidth * .8, behavior: stillMotion() ? "auto" : "smooth" }); }; row.appendChild(c); }
+  if (!c) { c = document.createElement("span"); c.className = "hcue"; c.setAttribute("aria-hidden", "true");
+    c.onclick = e => { e.stopPropagation(); const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: row.clientWidth * (rtl ? -.8 : .8), behavior: stillMotion() ? "auto" : "smooth" }); }; row.appendChild(c); }
+  if (more) c.textContent = getComputedStyle(row).direction === "rtl" ? "‹" : "›";
   c.hidden = !more;
 }
 const hcueSet = row => hcuePut(row, hcueMore(row));

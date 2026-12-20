@@ -32,8 +32,18 @@ const [cmd, ...pre] = W.split(" ");
 const dev = spawn(cmd, [...pre, ...args], { stdio: "ignore", env: { ...process.env, WRANGLER_SEND_METRICS: "false" } });
 for (let i = 0; i < 60; i++) { try { await fetch(base + "/signout"); break; } catch { await sleep(1000); } }
 
-const send = (body, ip = "10.0.0.1", headers = {}) => fetch(base + "/api/report", { method: "POST",
+// Every report carries a ticket from GET /api/report, at least 2.5 seconds old, and a small proof of work over its words
+// (webauth/reports.js). Tickets are fetched once per address and aged together, so the test waits only once.
+const { reportDigest, powOk, fenceSafe } = await import("./webauth/reports.js");
+const tickets = {};
+const ticketFor = async ip => {
+  if (!tickets[ip]) { tickets[ip] = (async () => { const t = await (await fetch(base + "/api/report", { headers: { "CF-Connecting-IP": ip } })).json(); await sleep(t.wait + 200); return t; })(); }
+  return tickets[ip];
+};
+const solve = async (c, body) => { const d = await reportDigest(body); for (let k = 0; ; k++) if (await powOk(c, d, k)) return k; };
+const rawSend = (body, ip, headers = {}) => fetch(base + "/api/report", { method: "POST",
   headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip, ...headers }, body: JSON.stringify(body) });
+const send = async (body, ip = "10.0.0.1", headers = {}) => { const { c } = await ticketFor(ip); return rawSend({ ...body, pow: { c, n: await solve(c, body) } }, ip, headers); };
 const good = { kind: "translation", ch: "06-01", sec: 1, lang: "en", text: "ai", scheme: "neo", quote: "equal to all the mitzvot", fix: "equivalent to all the mitzvot", note: "Closer to the Hebrew", ms: 9000, app: { ver: "2.6.5", shell: "android" } };
 const adm = { "Cf-Access-Jwt-Assertion": await jwt("admin@x.org") };
 const inbox = async (tab = "new") => (await fetch(base + "/admin?view=reports&tab=" + tab, { headers: adm })).text();
@@ -56,6 +66,26 @@ let last;
 for (let i = 0; i < 14; i++) last = await send({ ...good, note: "flood " + i }, "10.9.9.9");
 ok(last.status === 429, "one address can't send more than a dozen a day");
 ok((await send(good, "10.0.0.2")).status === 200, "another address still can");
+// S2: the bot checks are the server's own, and the daily limit holds when everything arrives at once
+r = await rawSend(good, "10.0.0.3");
+ok(r.status === 400 && /update Pearls/.test((await r.json()).error), "a report with no ticket is refused, saying to update");
+{ const { c } = await ticketFor("10.0.0.4"), d = await reportDigest(good); let k = 0; while (await powOk(c, d, k)) k++;
+  r = await rawSend({ ...good, pow: { c, n: k } }, "10.0.0.4"); }
+ok(r.status === 409, "a wrong proof of work is refused");
+{ const { c } = await ticketFor("10.0.0.5"); r = await rawSend({ ...good, pow: { c, n: await solve(c, good) } }, "10.0.0.6"); }
+ok(r.status === 409, "a ticket from another address is refused");
+{ const t = await (await fetch(base + "/api/report", { headers: { "CF-Connecting-IP": "10.0.0.8" } })).json();
+  r = await rawSend({ ...good, pow: { c: t.c, n: await solve(t.c, good) } }, "10.0.0.8"); }
+ok(r.status === 409, "a ticket used at once (before 2.5 seconds) is refused");
+{ const { c } = await ticketFor("10.0.0.9"); const n0 = await solve(c, good);
+  r = await rawSend({ ...good, note: "other words", pow: { c, n: n0 } }, "10.0.0.9"); }
+ok(r.status === 409, "a proof made for other words is refused");
+{ const bodies = Array.from({ length: 30 }, (_, i) => ({ ...good, note: "burst " + i }));
+  await ticketFor("10.7.7.7");
+  const res = await Promise.all(bodies.map(b => send(b, "10.7.7.7")));
+  const kept = res.filter(x => x.status === 200).length;
+  ok(kept > 0 && kept <= 12, `30 reports at once from one address: at most a dozen kept (kept ${kept})`); }
+ok(fenceSafe("```js\n@all <b>") === "\\u0060\\u0060\\u0060js\n\\u0040all \\u003cb>", "a report quoted on GitHub can't close its code block, mention anyone or open a tag");
 const page0 = await inbox();
 ok(!page0.includes("BUY NOW") && !page0.includes("too quick"), "spam is not in the inbox");
 
@@ -68,7 +98,9 @@ const ids = [...page0.matchAll(/name="id" value="([^"]+)"/g)].map(m => m[1]);
 const idOf = txt => { const i = page0.indexOf(txt); return [...page0.slice(0, i).matchAll(/id="r-([^"]+)"/g)].pop()[1]; };
 const repId = idOf("Closer to the Hebrew"), msgId = idOf("Thank you for Pearls!");
 ok(ids.length >= 3, "each report has its own form");
-const post = (form, headers = {}) => fetch(base + "/admin?view=reports", { method: "POST", headers: { ...adm, Origin: base, ...headers }, body: new URLSearchParams(form) });
+const csrf = page0.match(/name="csrf" value="([^"]+)"/)?.[1];
+const post = (form, headers = {}) => fetch(base + "/admin?view=reports", { method: "POST", headers: { ...adm, Origin: base, ...headers }, body: new URLSearchParams({ csrf, ...form }) });
+ok((await fetch(base + "/admin?view=reports", { method: "POST", headers: { ...adm, Origin: base }, body: new URLSearchParams({ id: "x", act: "approve" }) })).status === 403, "an inbox post without its form token is refused");
 ok((await post({ id: repId, act: "approve" }, { Origin: "https://evil.example" })).status === 403, "a cross-site approve is refused");
 r = await post({ id: repId, act: "approve", find: "equal to all the mitzvot", fixed: "equivalent to all the mitzvot", rule: "שקולה is 'equivalent', not 'equal'", target: "ai" });
 ok(r.status === 200 && (await r.text()).includes("Approved."), "approve, with the fix and a rule");
@@ -121,7 +153,7 @@ await page.fill("#repNote", "Seen on my phone");
 await shot("report-form.png");
 await sleep(2600);   // a person takes more than 2.5 seconds
 await page.click(".dialog [data-ok]");
-await page.waitForSelector(".toast", { timeout: 5000 });
+await page.waitForSelector(".toast", { timeout: 15000 });
 ok((await page.textContent(".toast")).includes("Thank you"), "the reader is thanked");
 const after = await inbox();
 ok(after.includes("Seen on my phone") && !after.includes("reader@x.org") && after.includes("06-01 §2") && after.includes("Typo"), "it arrives with its chapter, section and kind, and no name or email");
@@ -133,15 +165,17 @@ await page.fill("#repQuote", "words while offline");
 await sleep(2600);
 await page.click(".dialog [data-ok]");
 await page.waitForSelector(".toast");
-ok((await page.textContent(".toast")).includes("when you're online"), "offline: the report waits");
+await page.waitForFunction(() => [...document.querySelectorAll(".toast")].some(t => /online/.test(t.textContent)), null, { timeout: 8000 }).catch(() => {});
+ok(await page.evaluate(() => [...document.querySelectorAll(".toast")].some(t => t.textContent.includes("when you're online"))), "offline: the report waits");
 ok(await page.evaluate(() => JSON.parse(localStorage.getItem("pearls:reportOutbox") || "[]").length === 1), "it is kept on the device");
 await ctx.setOffline(false);
 await page.evaluate(() => window.dispatchEvent(new Event("online")));
-await sleep(1500);
+await page.waitForFunction(() => JSON.parse(localStorage.getItem("pearls:reportOutbox") || "[]").length === 0, null, { timeout: 15000 }).catch(() => {});
 ok(await page.evaluate(() => JSON.parse(localStorage.getItem("pearls:reportOutbox") || "[]").length === 0) && (await inbox()).includes("words while offline"), "and is sent when the connection is back");
 
 // Contact us, from Settings
 await page.click('[data-act="spelling"]');
+await page.click("[data-sgtab=more]");
 await page.click("[data-contact]");
 await page.waitForSelector("#repNote");
 ok(!(await page.$("#repQuote")) && !(await page.$("#repContact")) && (await page.textContent(".dialog h3")) === "Contact us", "Settings → Contact us asks only for a message, and no email");

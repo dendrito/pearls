@@ -1,4 +1,4 @@
-// node test_cite_links.js  -> must end "cite links: 123/123"
+// node test_cite_links.js  -> must end "cite links: 185/185"
 global.window = global;
 global.localStorage = {getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0};
 require('./www/meldar-cite.js');
@@ -282,18 +282,82 @@ const rsBad = RS.filter(([t, id, want, mark, why]) => {
   return false;
 });
 if (rsBad.length) r.failures.push({rishonim: rsBad.map(([t]) => t + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {}).map(h => [h.text, h.ref || h.why])))});
+// the place in brackets after a name: a se'if katan, a siman, a responsum or "ibid." (05-06, 05-07)
+const PREF = id => 'Peninei Halakhah, ' + ({'05': 'Zemanim', '20': 'The Nation and the Land'})[id.slice(0, 2)] + ' ' + +id.slice(3);
+const PAREN = [
+ ['as the Magen Avraham (564:2) and Mishnah Berurah (6) write. Kaf HaChayim (10) cites several Acharonim', '05-07', ['Magen Avraham 564:2', 'Mishnah Berurah 564:6', 'Kaf HaChaim 564:10']],
+ ['The Taz (sec. 549), however, dismisses his words, as does the Bi’ur Halachah (ibid.), based on the Ritva', '05-06', ['Turei Zahav on Shulchan Arukh, Orach Chayim 549', 'Beur Halakha 549']],
+ ['so wrote the Tur (siman 270) and the Rivash (387).', '05-01', ['Tur, Orach Chayim 270', 'Teshuvot HaRivash 387']],
+ ['Choul’han ‘Aroukh (252, 5) et Michna Beroura (272, 23)', '05-01', ['Shulchan Arukh, Orach Chayim 252:5', 'Mishnah Berurah 272:23']],
+ ['therefore it is fitting (MB 426:11). Nonetheless, the Mishnah Berurah (ibid.) and other Acharonim', '05-10', ['Mishnah Berurah 426:11', 'Mishnah Berurah 426:11']],
+ ['see Responsa Maharil (196) and She’iltot (165).', '20-01', ['Teshuvot Maharil 196', "Sheiltot d'Rav Achai Gaon 165"]],
+ ['the Netziv, She’iltot 147, and Responsa Maharil HaChadashot 6', '20-01', []],   // his commentary on them; the New Responsa are another book
+ ['The Taz (2) agrees.', '05-07', []]];   // no siman before it: stays plain
+const parBad = PAREN.filter(([t, id, want]) => JSON.stringify(PEARLS_CITE.find(t, {id, ref: PREF(id)}).filter(h => h.resolved).map(h => h.ref)) !== JSON.stringify(want));
+if (parBad.length) r.failures.push({paren: parBad.map(([t, id]) => t.slice(0, 60) + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {id, ref: PREF(id)}).filter(h => h.resolved).map(h => h.ref)))});
+// responsa by volume (C1, audit of 20 Dec 2026): each volume opens that volume, checked against Sefaria's text
+const RESP = [['Tashbetz 1:21', 'Sefer HaTashbetz, Part I 21'], ['Tashbetz (2:271)', 'Sefer HaTashbetz, Part II 271'], ['Tashbetz 3:179', 'Sefer HaTashbetz, Part III 179'],
+ ['Maharsham 1:197', 'Teshuvot Maharsham Volume I 197'], ['Maharsham 2:184', 'Teshuvot Maharsham Volume II 184'], ['Maharsham 3:337', 'Teshuvot Maharsham Volume III 337'],
+ ['Melamed Le-ho’il 1:33', "Melamed Leho'il Part I 33"], ['Melamed Le-ho’il 2:32', "Melamed Leho'il Part II 32"], ['Melamed Le-ho’il 3:8', "Melamed Leho'il Part III 8"],
+ ['She’ilat Ya’avetz 1:67', 'Sheilat Yaavetz, Volume I 67'], ['She’ilat Ya’avetz 2:5', 'Sheilat Yaavetz, Volume II 5'],
+ ['Meshiv Davar 1:26', 'Teshuvot Meshiv Davar, Volume I 26'], ['Meshiv Davar 2:31', 'Teshuvot Meshiv Davar, Volume II 31'],
+ ['Rashba 4:278', 'Teshuvot haRashba part IV 278']];
+const respBad = RESP.filter(([t, want]) => (PEARLS_CITE.find(t, {}).filter(h => h.resolved).map(h => h.ref)[0] || '') !== want);
+if (respBad.length) r.failures.push({responsa: respBad.map(([t]) => t + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {}).map(h => h.ref || h.why)))});
+// the audit of 20 Dec 2026 (C3–C9): Hebrew work (section n, n), Spanish Tur sections, transliterated Tanakh, other
+// spellings, the Noda Bi-Yehuda by edition, the Maharik, a Rambam range, the Ritva, Tosafot and Tosafot HaRosh on a folio,
+// Torat HaBayit; every target read against Sefaria's text
+const AUD = [['כמבואר בשולחן ערוך (יו"ד שעב, א; שסט, א)', '', ["Shulchan Arukh, Yoreh De'ah 372:1", "Shulchan Arukh, Yoreh De'ah 369:1"]],
+ ['כמבואר בשולחן ערוך (חו"מ קסג, א)', '', ['Shulchan Arukh, Choshen Mishpat 163:1']],
+ ['(Tur Ioré Deá 87)', '', ["Tur, Yoreh De'ah 87"]],
+ ['(Vayikrá 19:18; Ishaiahu 58:13; Yéhezkel 44:22; Melajim I 8:2; Shemuel II 6:14; Dvarim 6:7)', '',
+  ['Leviticus 19:18', 'Isaiah 58:13', 'Ezekiel 44:22', 'I Kings 8:2', 'II Samuel 6:14', 'Deuteronomy 6:7']],
+ ['(Kohelet Rabá 1:4; Vayikrá Rabá 34:3)', '', ['Kohelet Rabbah 1:4', 'Vayikra Rabbah 34:3']],
+ ['(Zohar Bemidbar 120:2)', '', ['Zohar, Bamidbar 7:65-8:73']],   // the Zohar's page, not Numbers 120
+ ['(Pitchei Teshuvá YD 179:3)', '', ["Pitchei Teshuva on Shulchan Arukh, Yoreh De'ah 179:3"]],
+ ['Noda Bi-Yehuda (parte 2, YD 210)', '', ['Noda BiYehudah II, Yoreh Deah 210']],
+ ['Noda Bi-Yehuda (Kamma YD 46)', '', ['Noda BiYehudah I, Yoreh Deah 46']],
+ ['(Noda BiYehudá, YD, Segunda Edição, 180)', '', ['Noda BiYehudah II, Yoreh Deah 180']],
+ ['(Maharik, Shoresh 88)', '', ['Teshuvot Maharik 88']],
+ ['(Maharik 148)', '', ['Teshuvot Maharik 148']],
+ ['(Maharik 177)', '', []],   // Sefaria's numbering runs two behind from about 150
+ ['(Rambam, Laws of Shabbat 12:1-4)', '', ['Mishneh Torah, Sabbath 12:1-4']],
+ ['(רמב"ם שבת יב, א-ד)', '', ['Mishneh Torah, Sabbath 12:1-4']],
+ ['(Ritva, Pesaḥim 25a)', '', ['Ritva on Pesachim 25a']],
+ ['(Tosafot (Yevamot 103a, «Vehá»)', '', ['Tosafot on Yevamot 103a']],
+ ['(Tosafot HaRosh (Nidá 20a)', '', ['Tosafot HaRosh on Niddah 20a']],
+ ['(Torat Ha-bayit He-arokh 4:1)', '', ['Torat HaBayit HaAroch, The Fourth House, The First Gate']],
+ ['(Torat Ha-bayit Ha-katzar 3:7)', '', ['Torat HaBayit HaKatzar, The Third House, The Seventh Gate']],
+ ['(Torat Ha-bayit 4:1)', '', []]];   // long or short: not said
+const AUD_WHY = [['(Shmirat Shabat Kehiljatá 42:1)', 'Shmirat Shabat Kehiljatá is not on Sefaria, so this is not linked.'],
+ ['(SSK ch. 42)', 'Shemirat Shabbat Ke-Hilkhata is not on Sefaria, so this is not linked.'],
+ ['(Maamar Mordechai 1:2)', 'Maamar Mordechai is not on Sefaria, so this is not linked.'],
+ ['(Asé Lejá Rav 1:2)', 'Asé Lejá Rav is not on Sefaria, so this is not linked.'],
+ ['(Igrot Moshé Oraj Jaím 4:74)', 'Igrot Moshé is not on Sefaria, so this is not linked.']];
+const audBad = AUD.filter(([t, id, want]) => JSON.stringify(PEARLS_CITE.find(t, id ? {id} : {}).filter(h => h.resolved).map(h => h.ref)) !== JSON.stringify(want))
+  .concat(AUD_WHY.filter(([t, want]) => { const h = PEARLS_CITE.find(t, {})[0]; return !h || h.why !== want; }));
+if (audBad.length) r.failures.push({audit: audBad.map(([t]) => t + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {}).map(h => h.ref || h.why)))});
+// no name may be declared twice in the module's scope: with var the later one silently wins everywhere (C1, C8)
+const src = require('fs').readFileSync(__dirname + '/www/pearls-cite-links.js', 'utf8'), names = {}, dupes = [];
+src.split('\n').forEach(l => { const m = /^  (?:var|function) ([A-Za-z_$][\w$]*)/.exec(l); if (m) { if (names[m[1]]) dupes.push(m[1]); names[m[1]] = 1; } });
+src.split('\n').forEach(l => { const m = /^  var ([A-Za-z_$][\w$]* = [^;]*?(?:, ([A-Za-z_$][\w$]*) = ))/.exec(l); if (m && m[2]) { if (names[m[2]] && !dupes.includes(m[2])) dupes.push(m[2]); names[m[2]] = 1; } });
+if (dupes.length) r.failures.push({declaredTwice: dupes});
 // the notes read in the interface language, book names too (ui-words.js, ui-lang.js)
 global.document = {documentElement: {classList: {toggle() {}}, lang: 'en', setAttribute() {}, getAttribute() { return null; }}, body: null, addEventListener() {}, querySelectorAll() { return []; }};
 require('./www/ui-words.js'); require('./www/ui-lang.js');
-const UI = [['he', 'Igrot Moshe is not on Sefaria, so this is not linked.', 'אגרות משה אינו בספריא, ולכן אין קישור.'],
+const UI = [['es', 'licence not stated by the source', 'licencia no indicada por la fuente'],
+ ['he', 'licence not stated by the source', 'הרישיון לא צוין במקור'],
+ ['pt', 'Sefaria has no English translation of this text. The one it has is in French.', 'O Sefaria não tem tradução para o inglês deste texto. A que ele tem está em francês.'],
+ ['fr', 'Sefaria has no English translation of this text. The one it has is in French.', 'Sefaria n’a pas de traduction anglaise de ce texte. Celle qu’il propose est en français.'],
+ ['he', 'Igrot Moshe is not on Sefaria, so this is not linked.', 'אגרות משה אינו בספריא, ולכן אין קישור.'],
  ['he', 'Sefaria has Biur HaGra, but Pearls cannot point to this place in it yet, so it is not linked.', 'בספריא יש את ביאור הגר״א, אבל Pearls עדיין לא יכול להצביע על המקום הזה, ולכן אין קישור.'],
  ['he', 'Sefaria has parts I and IV–VII of the Rashba’s responsa, not part III, so this is not linked.', 'בספריא יש את חלקים א ו־ד–ז של שו״ת הרשב״א, ולא את חלק ג, ולכן אין לזה קישור.'],
  ['he', 'Sefaria’s Rashba on Avodah Zarah has nothing on 52b, so it is not linked.', 'בחידושי הרשב״א על מסכת עבודה זרה שבספריא אין דבר על דף נ״ב ע״ב, ולכן אין לו קישור.'],
  ['es', 'Of part I of the Rashba’s responsa, Sefaria has only a few, not this one, so it is not linked.', 'De la parte I de las respuestas del Rashbá, Sefaria solo tiene unas pocas, y no esta, por eso no tiene enlace.']];
 const uiBad = UI.filter(([l, en, want]) => { window.PEARLS_UI.set(l); const got = window.PEARLS_UI.t(en); window.PEARLS_UI.set('en'); return got !== want; });
 if (uiBad.length) r.failures.push({uiNotes: uiBad.map(([l, en]) => { window.PEARLS_UI.set(l); const g = window.PEARLS_UI.t(en); window.PEARLS_UI.set('en'); return l + ': ' + g; })});
-const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + (okRp ? 1 : 0) + XREF.length - xrBad.length + RS.length - rsBad.length + UI.length - uiBad.length,
-  total = r.pass + r.fail + 5 + XREF.length + RS.length + UI.length;
+const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + (okRp ? 1 : 0) + XREF.length - xrBad.length + RS.length - rsBad.length + PAREN.length - parBad.length + UI.length - uiBad.length + RESP.length - respBad.length + AUD.length + AUD_WHY.length - audBad.length + (dupes.length ? 0 : 1),
+  total = r.pass + r.fail + 5 + XREF.length + RS.length + PAREN.length + UI.length + RESP.length + AUD.length + AUD_WHY.length + 1;
 if (r.failures.length) console.log(JSON.stringify(r.failures, null, 1));
 console.log('cite links: ' + pass + '/' + total);
 process.exit(pass === total ? 0 : 1);

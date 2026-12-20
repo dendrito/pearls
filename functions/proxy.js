@@ -28,11 +28,16 @@ export async function onRequestGet({ request }) {
       return new Response("Bad Gateway", { status: 502 });
     t = next;
   }
-  let ct = (r.headers.get("Content-Type") || "application/json").split(";")[0].trim();
-  // This answer is served from Pearls' own address, so a page from elsewhere must never run here as HTML.
-  const headers = { "Content-Type": ct + "; charset=utf-8", "Cache-Control": "public, max-age=3600",
-                    "X-Content-Type-Options": "nosniff" };
-  if (ct === "text/html") headers["Content-Security-Policy"] = "sandbox; default-src 'none'";
+  let ct = (r.headers.get("Content-Type") || "application/json").split(";")[0].trim().toLowerCase();
+  // This answer is served from Pearls' own address, so nothing fetched here may ever run as a page: every answer is
+  // sandboxed, and a type Pearls doesn't read (anything but HTML, JSON, plain text, PDF or a bitmap image; SVG and XML
+  // can carry script) is handed over as a download of plain bytes.
+  const READ = /^(text\/html|application\/json|text\/plain|application\/pdf|image\/(png|jpeg|gif|webp))$/;
+  const textual = /^(text\/|application\/json)/.test(ct);
+  const headers = { "Content-Type": READ.test(ct) ? ct + (textual ? "; charset=utf-8" : "") : "application/octet-stream",
+                    "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff",
+                    "Content-Security-Policy": "sandbox; default-src 'none'" };
+  if (!READ.test(ct)) headers["Content-Disposition"] = "attachment";
   return new Response(r.body, {
     status: r.status,
     headers,

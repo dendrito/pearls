@@ -4,19 +4,21 @@
 # One spelling per language is enough: search reduces every transliteration to a sound key by the rules of every
 # tradition (www/search.js keys()), so Shabbos, Shabat, Šabat, Xabat and Sjabbat are already the same word.
 # Everyday names include Yiddish-English ones readers type (shul, daven, bentch, yontif, milchig, treif, cholent).
+# Hebrew abbreviations readers type (לשה"ר, יוה"כ, ברהמ"ז) are members too: search drops the quote marks (לשהר). Leave out one that
+# is also a plain word once the quotes go (ק"ש would be קש, straw).
 shabbat | sabbath | he:שבת | es:shabat | pt:shabat | fr:chabbat | es:sábado | pt:sábado
 pesach | passover | he:פסח | es:pesaj | pt:pessach | fr:pessah | fr:pâque | es:pascua | pt:páscoa
 sukkot | tabernacles | feast of booths | he:סוכות | es:sucot | pt:sucot | fr:souccot | fr:cabanes | es:cabañas | pt:cabanas
 sukka | booth | he:סוכה | es:suca | pt:suca | fr:souccah | fr:cabane | es:cabaña | pt:cabana
 shavuot | pentecost | feast of weeks | he:שבועות | es:shavuot | pt:shavuot | fr:chavouot
-rosh hashana | new year | jewish new year | he:ראש השנה | es:rosh hashaná | pt:rosh hashaná | fr:roch hachana | es:año nuevo | pt:ano novo | fr:nouvel an
-yom kippur | day of atonement | he:יום כיפור | he:יום הכיפורים | es:yom kipur | pt:yom kipur | fr:yom kippour | es:día del perdón | fr:grand pardon | pt:dia do perdão | es:yom kipur
+rosh hashana | new year | jewish new year | he:ראש השנה | es:rosh hashaná | pt:rosh hashaná | fr:roch hachana | es:año nuevo | pt:ano novo | fr:nouvel an | he:ר"ה
+yom kippur | day of atonement | he:יום כיפור | he:יום הכיפורים | es:yom kipur | pt:yom kipur | fr:yom kippour | es:día del perdón | fr:grand pardon | pt:dia do perdão | es:yom kipur | he:יוה"כ
 hanuka | chanukah | festival of lights | he:חנוכה | es:janucá | pt:chanucá | fr:hanouka
 purim | he:פורים | es:purim | pt:purim | fr:pourim
 megilla | scroll of esther | he:מגילה | es:meguilá | pt:meguilá | fr:méguila
-tisha beav | ninth of av | he:תשעה באב | es:tishá beav | pt:tishá beav | fr:ticha beav
-yom tov | yomtov | festival | holiday | yontif | yuntif | he:יום טוב | es:yom tov | pt:yom tov | fr:yom tov | es:festividad | fr:fête
-rosh hodesh | new month | he:ראש חודש | es:rosh jodesh | pt:rosh chodesh | fr:roch hodech
+tisha beav | ninth of av | he:תשעה באב | es:tishá beav | pt:tishá beav | fr:ticha beav | he:ט"ב
+yom tov | yomtov | festival | holiday | yontif | yuntif | he:יום טוב | es:yom tov | pt:yom tov | fr:yom tov | es:festividad | fr:fête | he:יו"ט
+rosh hodesh | new month | he:ראש חודש | es:rosh jodesh | pt:rosh chodesh | fr:roch hodech | he:ר"ח
 omer | counting of the omer | sefira | sefirat haomer | he:עומר | he:ספירה | he:ספירת העומר | es:omer | pt:omer | fr:omer
 matza | unleavened bread | matzo | he:מצה | es:matzá | pt:matsá | fr:matsa | es:pan ácimo | fr:pain azyme
 hametz | leaven | chametz | he:חמץ | es:jametz | pt:chamets | fr:hamets | es:levadura | fr:levain
@@ -24,12 +26,12 @@ seder | he:סדר | es:seder | pt:sêder | fr:séder
 kiddush | sanctification | he:קידוש | es:kidush | pt:kidush | fr:kiddouch | fr:kidouch
 havdala | he:הבדלה | es:havdalá | pt:havdalá | fr:havdala
 berakha | blessing | bracha | brocho | brachot | brachos | berakhot | brochos | he:ברכה | es:bendición | pt:bênção | fr:bénédiction | es:berajá | pt:berachá
-birkat hamazon | grace after meals | bentching | bentch | benching | bensching | benshing | benshen | he:ברכת המזון | es:bircat hamazón | pt:bircat hamazon | fr:birkat hamazone
+birkat hamazon | grace after meals | bentching | bentch | benching | bensching | benshing | benshen | he:ברכת המזון | es:bircat hamazón | pt:bircat hamazon | fr:birkat hamazone | he:ברהמ"ז | he:בהמ"ז
 tefilla | prayer | davening | daven | he:תפילה | es:rezo | es:oración | pt:oração | pt:reza | fr:prière | fr:téfila
 shaharit | morning prayer | he:שחרית | es:shajarit | pt:shacharit | fr:chaharit
 minha | afternoon prayer | mincha | he:מנחה | es:minjá | pt:minchá | fr:minha
 arvit | maariv | evening prayer | he:ערבית | es:arvit | pt:arvit | fr:arvit
-amida | shemoneh esrei | he:עמידה | es:amidá | pt:amidá | fr:amida
+amida | shemoneh esrei | he:עמידה | es:amidá | pt:amidá | fr:amida | he:שמו"ע
 shema | keriat shema | kriat shema | krias shema | he:שמע | es:shemá | pt:shemá | fr:chéma
 kaddish | he:קדיש | es:kadish | pt:cadish | fr:kaddich
 minyan | quorum | he:מנין | es:minián | pt:minian | fr:minyane
@@ -52,7 +54,7 @@ wine | he:יין | es:vino | pt:vinho | fr:vin
 bread | he:לחם | es:pan | pt:pão | fr:pain
 hamotzi | ha-motzi | he:המוציא | es:hamotzí | pt:hamotsi | fr:hamotsi
 hala | challah | dough offering | he:חלה | es:jalá | pt:chalá | fr:hala
-netilat yadayim | hand washing | washing hands | he:נטילת ידיים | es:netilat iadaim | pt:netilat iadáyim | fr:nétilat yadayim | negel vasser | negel vaser
+netilat yadayim | hand washing | washing hands | he:נטילת ידיים | es:netilat iadaim | pt:netilat iadáyim | fr:nétilat yadayim | negel vasser | negel vaser | he:נט"י
 mikve | ritual bath | mikvah | he:מקוה | he:מקווה | es:mikve | pt:micvê | fr:mikvé
 tevila | immersion | he:טבילה | es:inmersión | pt:imersão | fr:immersion | fr:tévila
 niddah | menstruation | he:נידה | he:נדה | es:nidá | pt:nidá | fr:nida
@@ -96,7 +98,7 @@ tevilat kelim | immersing vessels | toveling | he:טבילת כלים | es:inmer
 kashering | koshering | hagala | libun | he:הכשרה | he:הגעלה | he:ליבון | es:kasherizar | pt:casherizar | fr:cachérisation
 melikha | salting meat | salting | he:מליחה | es:salado | pt:salga | fr:salage
 shehita | slaughter | shechita | he:שחיטה | es:faena | pt:shechitá | pt:abate | fr:abattage
-lashon hara | gossip | evil speech | slander | he:לשון הרע | es:maledicencia | pt:maledicência | fr:médisance
+lashon hara | gossip | evil speech | slander | he:לשון הרע | es:maledicencia | pt:maledicência | fr:médisance | he:לשה"ר
 kibbud av vaem | honoring parents | kibud av vaem | kibud av va'em | kibbud av va'em | he:כיבוד אב ואם | es:honrar a los padres | pt:honrar os pais | fr:honorer ses parents
 eretz yisrael | land of israel | israel | he:ארץ ישראל | es:tierra de israel | pt:terra de israel | fr:terre d'israël
 yishuv haaretz | settling the land | he:ישוב הארץ | es:asentamiento de la tierra | pt:assentamento da terra | fr:peuplement de la terre
@@ -105,10 +107,10 @@ teshuva | repentance | he:תשובה | es:arrepentimiento | pt:arrependimento | 
 tumah | impurity | he:טומאה | es:impureza | pt:impureza | fr:impureté
 kohen | priest | cohen | he:כהן | es:cohen | pt:cohen | fr:cohen
 birkat kohanim | priestly blessing | duchening | he:ברכת כהנים | es:bendición sacerdotal | pt:bênção sacerdotal | fr:bénédiction des cohanim
-keriat hatorah | torah reading | he:קריאת התורה | es:lectura de la torá | pt:leitura da torá | fr:lecture de la torah
+keriat hatorah | torah reading | he:קריאת התורה | es:lectura de la torá | pt:leitura da torá | fr:lecture de la torah | he:קה"ת
 haftara | he:הפטרה | es:haftará | pt:haftará | fr:haftara
 parasha | weekly portion | sidra | he:פרשה | es:parashá | pt:parashá | fr:paracha
-hol hamoed | intermediate days | chol hamoed | he:חול המועד | es:jol hamoed | pt:chol hamoed | fr:hol hamoed
+hol hamoed | intermediate days | chol hamoed | he:חול המועד | es:jol hamoed | pt:chol hamoed | fr:hol hamoed | he:חוה"מ
 eruv tavshilin | he:עירוב תבשילין | es:eruv tavshilín | pt:eruv tavshilin | fr:érouv tavchiline
 bedikat hametz | search for chametz | he:בדיקת חמץ | es:búsqueda del jametz | pt:busca do chamets | fr:recherche du hamets
 biur hametz | burning chametz | he:ביעור חמץ | es:quema del jametz | pt:queima do chamets | fr:destruction du hamets

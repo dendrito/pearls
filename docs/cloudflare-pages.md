@@ -70,7 +70,14 @@ give the same pass: a signed, HttpOnly cookie that lasts 90 days. The code is in
    Then redeploy, which also makes the settings take effect.
 
 **Adding people:** for Google or a code, add their email to the "Pearls readers" policy. For a link, use `/admin`.
-**Signing everyone out:** change `SESSION_SECRET`. This also cancels every invite link.
+**Signing one person out:** /admin → *Sign someone out*, with their email. Their pass stops working within a minute;
+also take them off the "Pearls readers" policy, or they can sign in again. An invite link's pass ends when you cancel the link.
+**Signing everyone out:** add a plain variable `PASS_SINCE` with today's date and time (e.g. `2026-12-20T10:00Z`) and
+redeploy: every pass made before then stops working, and invite links keep working. Changing `SESSION_SECRET` does the
+same and also cancels every invite link.
+**Each site its own pass:** a pass names the site it was made on (`PEARLS_EDITION`: main, study, review, candidate), so a
+pass from one site never opens another, even when they share a `SESSION_SECRET`. Still, give each Pages project its own
+`SESSION_SECRET`: it is the one key that signs passes, invite links and form tokens.
 Preview deployments have no `SESSION_SECRET` and answer "not set up", so they stay closed.
 
 
@@ -106,17 +113,28 @@ Readers report a passage that needs work from the app, and send messages from Se
 `functions/api/report.js`, `webauth/reports.js`; the whole loop, up to applying approved fixes, is in
 `work/corrections/README.md`.
 
-- **Nothing new to set up.** Reports use the same KV namespace as sync (`SYNC`, else `INVITES`), under `rep:`, `rl:`
-  and `rd:`. `/api/report` is open without a sign-in, because the apps aren't always signed in; a signed-in browser's
-  reports say who sent them.
-- **Spam:** a hidden form field, a 2.5-second floor, at most 12 reports a day from one network address (stored only
-  as a salted hash that changes daily) and 300 a day overall. Change the overall ceiling with `REPORTS_PER_DAY`.
-  Each report costs 3 KV writes.
+- **Storage:** reports are kept in their own KV namespace when one is bound as `REPORTS` (recommended: create
+  `pearls-reports` and bind it under Settings → Bindings → KV namespace, variable name `REPORTS`), so a flood of reports
+  can't use up the writes the invite links and the password limit need. Without it they fall back to `SYNC`, else
+  `INVITES`, as before; reports kept there stay readable in the inbox after you add `REPORTS`. Keys: `rep:<id>` (a
+  report) and `rq:<day>:<address hash>:<place>` (one per report, deleted after two days). `/api/report` is open without
+  a sign-in, because the apps aren't always signed in.
+- **Spam, checked by the server:** the app first asks `GET /api/report` for a ticket, waits 2.5 seconds and solves a
+  small proof of work over the report's words; a report without a valid ticket from the same address is refused
+  (older apps are told to update). A hidden form field still catches simple bots. At most 12 reports a day from one
+  network address (stored only as a salted hash that changes daily) and 300 a day overall; change the overall ceiling
+  with `REPORTS_PER_DAY`. The limits count before writing and again after taking a place, so reports sent all at once
+  can't slip past together, but KV takes up to a minute to agree between Cloudflare's data centres, so they are best
+  effort. Each report costs 2 KV writes and 2 lists. **On the free plan KV allows 1,000 writes and 1,000 lists a day for
+  the whole account**, so for a hard limit add a rate-limiting rule as well: Cloudflare dashboard → the site's domain →
+  Security → WAF → Rate limiting rules → *URI Path equals /api/report* and *Request Method equals POST*, 5 requests per
+  10 seconds per IP, action Block (this needs the site on a custom domain, e.g. pearlsph.com; pearls.pages.dev itself
+  can't have WAF rules).
 - **Optional: approvals as GitHub issues.** Add a Secret `GITHUB_TOKEN`: a fine-grained token for dendrito/pearls
   only, with *Issues: Read and write*. Each approval then also becomes an issue labelled `reader-fix`, so "apply the
   approved reports" needs no downloaded file. Without it, use *Download the approved fixes* in the inbox.
   (`GITHUB_REPO` changes the repository.)
-- **Test:** `WRANGLER=… NODE_PATH=$(npm root -g) node test_reports.mjs` (must end "reports: 45/45").
+- **Test:** `WRANGLER=… NODE_PATH=$(npm root -g) node test_reports.mjs` (must end "reports: 53/53").
 
 ## When a merge to main doesn't deploy
 
@@ -136,4 +154,32 @@ A second Pages project, **pearls-study**, deploys the same repository and the sa
   own password. The site stays private.
 - KV `INVITES` can be the same namespace as the main site's; an optional `GLOSS` namespace keeps on-demand glosses.
 - Optional `ANTHROPIC_API_KEY` (secret): lets `/api/gloss` write a section's glosses the first time it is opened, up to
-  `GLOSS_PER_DAY` sections a day (default 300). Without it, only the glosses made by `tools/make_il.py` show.
+  `GLOSS_PER_DAY` sections a day (default 300). Without it, only the glosses made by `tools/make_il.py` show. The
+  ceiling is reserved before the model is asked and needs KV (`GLOSS` or `INVITES`): without KV nothing is asked. A
+  section's glosses are kept under its words and its text, so a request with made-up text never changes what other
+  readers see. Test: `node test_gloss.mjs` (must end "gloss: 7/7").
+
+## Security headers
+
+`functions/_middleware.js` adds `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`
+and a `Permissions-Policy` (no camera, microphone, location, payment or USB) to every answer, and a content security
+policy to every page: scripts only from the site itself and cdn.jsdelivr.net (the voices' engine), and the page's own
+inline scripts by their hash, worked out as the page is served, so editing index.html needs no change here. Workers
+(the voices) carry no policy of their own. The apps are served by their own shells and never see these headers. A
+version-stamped file is kept for a year as `private` while the site needs a pass, `public` once `SITE_PUBLIC` is set.
+`/proxy` sandboxes everything it fetches and hands over any type Pearls doesn't read as a download.
+
+## Signed content updates for the apps
+
+The apps run the content list they download (`content.js`, written by the weekly refresh) only when it carries a valid
+signature (`window.PEARLS_CONTENT_SIG`, ECDSA P-256, checked in `www/content-apply.js`), and only files whose SHA-256 it
+lists. Until the key exists the apps refuse every update and keep what they shipped with (they still work offline).
+One-time setup, on the Mac:
+
+1. `python3 tools/content_sign.py keygen` writes the public key into `www/content-apply.js` and prints the private key.
+2. GitHub → dendrito/pearls → Settings → Secrets and variables → Actions → New repository secret
+   `CONTENT_SIGNING_KEY`, with the printed private key (all of it, BEGIN and END lines included). Don't save it in a file.
+3. Commit `www/content-apply.js`, then release the apps. The next weekly refresh signs `content.js`
+   (`tools/weekly_refresh.py`); `python3 tools/content_sign.py verify www/content.js` checks it.
+
+Test: `node test_content_sign.mjs` (must end "content sign: 4/4").

@@ -132,3 +132,18 @@ Hebrew titles, the index). `plainWhy()` in `pearls-cite-links.js` now gives read
 Sefaria, so this is not linked.", "Sefaria has the Rosh, but Pearls cannot point to this place in it yet, so
 it is not linked.", "This citation does not say which book of the Mishneh Torah, so it is not linked." `meldar-cite.js`
 is unchanged. The "Books not on Sefaria" page (`www/cite-missing.js`) now lists the books whose old note said "not checked".
+
+## Places in brackets after a name (20 Dec 2026)
+
+Curió found "Magen Avraham (564:2)" linked beside a plain "Mishnah Berurah (6)" and "Kaf HaChayim (10)" (Zemanim 7).
+Meldar's grammar reads a bracketed place only in the full "siman:se'if" form, so a name followed by "(6)", "(sec. 549)",
+"(siman 270)" or "(ibid.)" came out with no place at all, and the audit missed them too (it looks for a name, a space
+and a number). `PAREN_PLACE` in `findIn` now reads them: a bare number is the se'if katan of the siman just cited
+(Mishnah Berurah, Kaf HaChayim, Magen Avraham, Taz, Shakh…), a siman for the Tur, the Beit Yosef and the Rivash's
+responsa, and "(ibid.)" the siman cited just before (within 300 letters). French "(252, 5)" and Spanish "(6)" read the
+same way. She'iltot and Responsa Maharil were added to `GEN_WORKS` (each place checked on Sefaria). About 240 more links
+across all languages (103,466 -> 103,702 in the name-blind count).
+
+Left plain on purpose: a bare number with no siman before it ("The Taz (2)"); Arukh HaShulchan "(10)" and the Gra's
+bare numbers (se'if or siman, can't tell); the Smak (Sefaria numbers it differently); Torat HaMo'adim and Responsa
+Rosh Yosef (not on Sefaria).

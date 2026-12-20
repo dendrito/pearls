@@ -7,6 +7,8 @@ The cloud build machine can't reach ph.yhb.org.il, so run this where it can (a M
     python3 fetch_xl_official.py            # es and fr; existing files are skipped
     python3 fetch_xl_official.py es --force
     python3 fetch_xl_official.py ru         # Russian: for measuring their forms (work/TRANSLATE-ru.md)
+    python3 fetch_xl_official.py es 10-00 18-00 --force   # only these chapters
+A chapter's sections are asked for from -00 up: a preface is published as BB-00-00.
 """
 import html, json, os, re, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,8 +24,9 @@ def get(url):
 
 def main():
     force = "--force" in sys.argv
-    langs = [a for a in sys.argv[1:] if not a.startswith("-")] or ["es", "fr"]
-    ids = sorted(f[:-5] for f in os.listdir(os.path.join(HERE, "work", "he")) if f.endswith(".json"))
+    only = [a for a in sys.argv[1:] if re.fullmatch(r"\d\d-\d\d", a)]
+    langs = [a for a in sys.argv[1:] if not a.startswith("-") and a not in only] or ["es", "fr"]
+    ids = sorted(f[:-5] for f in os.listdir(os.path.join(HERE, "work", "he")) if f.endswith(".json") and (not only or f[:-5] in only))
     for lang in langs:
         out = os.path.join(HERE, "src", lang); os.makedirs(out, exist_ok=True)
         api = f"https://ph.yhb.org.il/{lang}/wp-json/wp/v2"; whole = part = 0
@@ -31,7 +34,7 @@ def main():
             path = os.path.join(out, cid + ".json")
             if os.path.exists(path) and not force: continue
             n = len(json.load(open(os.path.join(HERE, "work", "he", cid + ".json")))["sections"])
-            slugs = ",".join(f"{cid}-{i:02d}" for i in range(1, max(n + 3, 30) + 1))
+            slugs = ",".join(f"{cid}-{i:02d}" for i in range(0, max(n + 3, 30) + 1))   # from -00: prefaces are BB-00-00
             posts = sorted(get(f"{api}/posts?per_page=50&_fields=slug,title,content,link,categories&slug={slugs}"), key=lambda p: p["slug"])
             chapter = ""
             if posts and posts[0].get("categories"):

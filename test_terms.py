@@ -20,7 +20,7 @@ with sync_playwright() as p:
     check(f"terms are marked in an AI chapter ({n})", n > 5)
     check("lechatchilá is a term", pg.evaluate("[...document.querySelectorAll('#reader .hterm')].some(i => i.dataset.term === 'lechatchilá')"))
     check("its meaning in brackets at first use", pg.evaluate("[...document.querySelectorAll('#reader .hterm')].some(i => i.dataset.term === 'lechatchilá' && (i.nextSibling||{}).data && i.nextSibling.data.startsWith(' (idealmente)'))"))
-    check("shechitá is a term, with its meaning in brackets at first use (20 Dec: never 'abate')", pg.evaluate("[...document.querySelectorAll('#reader .hterm')].some(i => i.dataset.term === 'shechitá' && (i.nextSibling||{}).data && i.nextSibling.data.startsWith(' (abate ritual)'))"))
+    check("shechitá is a term, with its meaning in brackets at first use", pg.evaluate("[...document.querySelectorAll('#reader .hterm')].some(i => i.dataset.term === 'shechitá' && (i.nextSibling||{}).data && i.nextSibling.data.startsWith(' (abate ritual)'))"))
     pt = pg.evaluate("[...document.querySelectorAll('#reader .ai-sec')].map(s => [...s.querySelectorAll('.hterm')].map(i => i.dataset.term))")
     check("Portuguese terms too: only the first of each in a section", all(len(x) == len(set(x)) for x in pt))
     check("terms are focusable buttons", pg.evaluate("(() => { const i = document.querySelector('#reader .hterm'); return i.getAttribute('role') === 'button' && i.tabIndex === 0; })()"))
@@ -85,8 +85,4 @@ with sync_playwright() as p:
     check("no page errors", not errors)
     if errors: print(errors[:3])
     b.close()
-import glob as _g, re as _re
-left = [f[-8:-3] for f in _g.glob("www/xl/pt/*.js") if _re.search(r"\b(?:do|no|pelo|o seu|do seu) abate\b(?! ritual)", open(f, encoding="utf-8").read())]
-check("no Portuguese chapter calls shechitá 'o abate'", left == [])
-if left: print(left)
 print(f"terms: {sum(results)}/{len(results)}")

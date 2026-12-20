@@ -104,13 +104,14 @@ ok((await call("/api/sync", { token })).status === 401, "unlinking signs the app
 
 // an invite link's devices close when the invite is cancelled
 const adm = { "Cf-Access-Jwt-Assertion": await jwt("admin@x.org"), Origin: base };
-const html = await (await fetch(base + "/admin", { method: "POST", headers: adm, body: new URLSearchParams({ name: "Guest", days: "5" }) })).text();
+const csrfOf = async () => (await (await fetch(base + "/admin", { headers: adm })).text()).match(/name="csrf" value="([^"]+)"/)[1];   // admin forms carry a token (S11)
+const html = await (await fetch(base + "/admin", { method: "POST", headers: adm, body: new URLSearchParams({ csrf: await csrfOf(), name: "Guest", days: "5" }) })).text();
 const invPass = passOf(await fetch(base + html.match(/\/i\/[A-Za-z0-9_.-]+/)[0], { redirect: "manual" }));
 const icode = (await (await call("/api/link", { method: "POST", cookie: invPass, origin: base })).json()).code;
 const itok = (await (await call("/api/claim", { method: "POST", body: { code: icode } })).json()).token;
 ok((await call("/api/sync", { token: itok })).status === 200, "an invited reader can link an app");
 const ahtml = await (await fetch(base + "/admin", { headers: adm })).text();
-await fetch(base + "/admin", { method: "POST", headers: adm, body: new URLSearchParams({ cancel: ahtml.match(/name="cancel" value="([^"]+)"/)[1] }) });
+await fetch(base + "/admin", { method: "POST", headers: adm, body: new URLSearchParams({ csrf: await csrfOf(), cancel: ahtml.match(/name="cancel" value="([^"]+)"/)[1] }) });
 await new Promise(r => setTimeout(r, 300));
 ok((await call("/api/sync", { token: itok })).status === 401, "cancelling the invite closes that reader's apps too");
 

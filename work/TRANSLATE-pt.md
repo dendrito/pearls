@@ -59,7 +59,9 @@ PH has no Portuguese, so these follow what was measured in Har Bracha's 67 Spani
 - לכתחילה → ***lechatchilá***; בדיעבד → ***bediavad***, in italics, never a priori / a posteriori (Curió, 17 Dec 2026:
   a learner must learn the Hebrew term, as Har Bracha's English keeps le-khatḥila / be-di'avad). The first time each
   appears in a section, add the plain meaning: *lechatchilá* (idealmente), *bediavad* (depois de feito). After that, the
-  term alone. Where the Hebrew paraphrases rather than uses the term, plain Portuguese (idealmente, se já fez) is fine.
+  term alone. Never "de antemão", "de início", "a princípio" or "depois do fato" for these words: they turn a
+  level of preference into a point in time (the 20 Dec 2026 audit replaced about 550). "De antemão" stays for מראש,
+  "desde o início" for מלכתחילה / מתחילה. Where the Hebrew paraphrases rather than uses the term, plain Portuguese (idealmente, se já fez) is fine.
 - ארץ ישראל → **terra de Israel**, lower-case t, as theirs (tierra de Israel 234, never with a capital).
 - ראשונים → **os rishonim**, lower case, or **sábios medievais**; אחרונים → **Acharonim**.
 - בדיקה (checking for blood, insects, chamets) → **verificar / verificação** (their revisar), not examinar.
@@ -89,11 +91,7 @@ PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRA
   of a sentence; Curió, 19 Dec 2026, as Chabad writes it; never gentio). עובד עבודה זרה stays **idólatra**.
 - מעשר → **dízimo** (primeiro dízimo, segundo dízimo, dízimo do pobre); תרומה → **oferta** (grande oferta, oferta do
   dízimo); an italic Hebrew gloss keeps the Hebrew (<i>maasser kesafim</i>).
-- שחיטה → ***shechitá*** (feminine: a shechitá, da shechitá, a sua shechitá é válida), in italics, never "abate"
-  (Curió, 20 Dec 2026: a learner must learn the term, as Har Bracha's English keeps sheḥita). The first time it appears
-  in a section, add the plain meaning: *shechitá* (abate ritual); after that, the term alone. The verb stays
-  **abater** (abate-se, quem abate, abatido), as their English says "slaughter"; שוחט → **shochet**, plural
-  **shochetim**, never abatedor. A verse keeps plain Portuguese ("ovelhas para o abate"). Citations keep Hilchot Shechitá.
+- שחיטה → **<i>shechitá</i>** (feminine: a shechitá, da shechitá, a sua shechitá é válida), never «abate» for the noun; שוחט → **shochet**, plural **shochetim** (never «abatedor»). The first time it appears in a section, add the plain meaning: *shechitá* (abate ritual), as for lechatchilá; after that, the term alone (the tap-a-term card explains it too). The verb stays Portuguese (abater, abatido, se abate), and «abate» stays for a slaughter that is not shechitá (Psalms 44:23 «ovelhas para o abate»). Citations keep Hilchot Shechitá (Rambam, Shechitá 4:11). Curió, 20 Dec 2026.
 - Talmud Bavli → **Talmud Babilônico**; Yerushalmi → **Talmud de Jerusalém** (a citation such as "Yerushalmi Berakhot 1:1"
   keeps the house form). A translated word is never italicised.
 - Where the Spanish quotes a blessing transliterated (Har Bracha's form), the Portuguese does too, respelled for a
