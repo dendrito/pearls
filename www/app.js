@@ -1985,6 +1985,8 @@ const POP_BY = {
   pt: [["São Paulo", "BR"], ["Rio de Janeiro", "BR"], ["Porto Alegre", "BR"], ["Lisbon", "PT"], ["Porto", "PT"], ["Belém", "BR"], ["Recife", "BR"], ["Belmonte", "PT"], ["Viana do Castelo", "PT"]],
   he: []
 };
+const CITY_EG = { en: "Jerusalem, London, New York…", es: "Buenos Aires, Madrid, Jerusalén…", pt: "São Paulo, Lisboa, Jerusalém…", fr: "Paris, Genève, Jérusalem…", he: "ירושלים, תל אביב, חיפה…" };
+const cityEg = () => CITY_EG[uiLang()] || CITY_EG.en;
 const POP_N = 8;   // at least this many; a language with more cities of its own shows them all
 function popularList() {
   const l = uiLang(), own = POP_BY[l] || [], seen = {};
@@ -2032,8 +2034,8 @@ function cityFavToggle(c) {
 function cityDialog(onPick) {
   if (document.getElementById("cityList")) return;
   dialog(`<h3>Choose a city</h3>
-    <div class="field"><label for="cityQ">Search for a city</label><input id="cityQ" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Jerusalem, London, New York…"></div>
-    <p class="note" style="margin:0 0 8px">Pearls never asks where you are. Sunset is worked out on this ${DEVICE} from the city you choose.</p>
+    <div class="field"><label for="cityQ">Search for a city</label><input id="cityQ" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${cityEg()}"></div>
+    <p class="note" style="margin:0 0 8px">Sunset is worked out on your device from the city you choose.</p>
     <div id="cityList" class="citylist" aria-live="polite"></div>
     <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn line" data-x>Close</button></div>`, (s, close) => {
     const q = $("#cityQ", s), list = $("#cityList", s); $("[data-x]", s).onclick = close; setTimeout(() => q.focus(), 50);
@@ -3344,6 +3346,7 @@ function vCredits() {
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
         <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Joshua (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Davi, Miguel and Jacó (the faber, cadu and jeff voices), the Portuguese Isaac, and the Spanish David (davefx), CC0; the Spanish Gabriel (the ald voice), the Unlicense (public domain); the French Sarah (the SIWIS corpus, Idiap Research Institute), and the French Yehouda and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Benjamin, Davi, Isaac, Raquel and Sarah were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Joshua, Miguel, Jacó, David and Gabriel from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi; in Spanish Elías, Rafael and Rebeca; in Portuguese Eliezer, Samuel and Débora; in French Rivka) are Apache 2.0, like its model; its French voice was trained on the SIWIS corpus (Idiap Research Institute, CC BY 4.0). Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>Your location</b>: <span>Pearls never asks where you are. For the Friday stop you pick a city yourself, and it stays on your device.</span></li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
@@ -5878,15 +5881,13 @@ function listenExtrasHTML() {
     ${FEATURES.sunStop ? sunFieldHTML() : ""}`;
 }
 const sunChipLabel = n => n === 60 ? "An hour" : n + " minutes";
+const sunSummary = () => { const n = +state.prefs.sunStop || 0; return n ? (n === 60 ? "An hour" : n + " minutes") + " before sunset" + (SUN.loc ? " · " + cityName(SUN.loc) : "") : ""; };
+function sunPaint() { document.querySelectorAll("[data-sunsum]").forEach(b => { b.textContent = sunSummary(); const row = b.closest(".lx-sunsum"); if (row) row.hidden = !(+state.prefs.sunStop); });
+  document.querySelectorAll("[data-sunon]").forEach(b => { const on = !!(+state.prefs.sunStop); b.setAttribute("aria-pressed", on); b.querySelector(".radio").classList.toggle("on", on); }); }
 function sunFieldHTML() {
-  const sun = +state.prefs.sunStop || 0, other = sun && !SUN_MIN.includes(sun);
-  return `<div class="field"><label>On Fridays, stop before sunset</label>
-    ${lxChips("sunStop", [[0, "Off"]].concat(SUN_MIN.map(n => [n, sunChipLabel(n)]), [["other", "Other"]]), other ? "other" : sun)}
-    <div class="lx-sunother"${other || sunOther ? "" : " hidden"}><label for="lxSunMin">Minutes before sunset</label><input type="number" inputmode="numeric" id="lxSunMin" min="${SUN_LO}" max="${SUN_HI}" value="${other ? sun : ""}" placeholder="${SUN_LO}–${SUN_HI}"></div>
-    <span class="note">Many communities stop 18 minutes before sunset; Jerusalem keeps 40. Choose the time your community keeps, or type your own.</span>
-    <div class="lx-sunplace"${sun ? "" : " hidden"}><label>City</label>
-      <button class="opt" data-lxcity><span style="flex:1"><b>${SUN.loc ? esc(cityLabel(SUN.loc)) : "Choose a city"}</b><br><span class="note" data-sunnext>${SUN.loc ? "" : "Sunset is worked out for this city."}</span></span></button>
-      <span class="note">Pearls never asks where you are. Playback pauses on its own; sunset is worked out on this ${DEVICE} from the city you choose, with KosherJava's calculator, and needs no connection.</span></div></div>`;
+  const on = !!(+state.prefs.sunStop);
+  return `<button class="opt" data-sunon aria-pressed="${on}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>On Fridays, stop before sunset</b></span></button>
+    <button class="opt lx-sunsum" data-sunsheet${on ? "" : " hidden"}><span style="flex:1"><b data-sunsum>${esc(sunSummary())}</b></span><span aria-hidden="true">›</span></button>`;
 }
 function sunNextLine(s) {
   const el = $("[data-sunnext]", s); if (!el || !SUN.loc) return;
@@ -5895,10 +5896,32 @@ function sunNextLine(s) {
     const stop = at - m * 60000; el.textContent = `Next Friday: pauses at ${hhmm(stop, SUN.loc.z)}, sunset ${hhmm(at, SUN.loc.z)}`; }).catch(() => { el.textContent = ""; });
 }
 function sunSet(n, s, btn) {
-  const p = state.prefs; p.sunStop = n; save.prefs();
-  s.querySelectorAll('[data-lx="sunStop"]').forEach(x => { const on = btn ? x === btn : (n === 0 ? x.dataset.v === "0" : SUN_MIN.includes(n) ? +x.dataset.v === n : x.dataset.v === "other"); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
-  const pl = $(".lx-sunplace", s); if (pl) pl.hidden = !n;
-  if (n) { toast(`On Fridays, playback pauses ${sunMinWords(n)} before sunset`); if (!SUN.loc) cityDialog(() => { const b = $("[data-lxcity] b", s); if (b) b.textContent = cityLabel(SUN.loc); sunNextLine(s); }); else sunNextLine(s); }
+  const p = state.prefs; p.sunStop = n; if (n) p.sunLast = n; save.prefs();
+  if (s) s.querySelectorAll('[data-lx="sunStop"]').forEach(x => { const on = btn ? x === btn : (SUN_MIN.includes(n) ? +x.dataset.v === n : x.dataset.v === "other"); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  sunPaint(); if (s) sunNextLine(s);
+}
+/* The Friday stop's own sheet: minutes and city, kept out of Settings so that page stays short. */
+function sunSheet() {
+  if (document.getElementById("sunSheet")) return;
+  const n = +state.prefs.sunStop || 18, other = !SUN_MIN.includes(n);
+  dialog(`<div id="sunSheet"><h3>On Fridays, stop before sunset</h3>
+    <div class="field"><label>Minutes before sunset</label>
+      ${lxChips("sunStop", SUN_MIN.map(m => [m, sunChipLabel(m)]).concat([["other", "Other"]]), other ? "other" : n)}
+      <div class="lx-sunother"${other ? "" : " hidden"}><label for="lxSunMin">Minutes before sunset</label><input type="number" inputmode="numeric" id="lxSunMin" min="${SUN_LO}" max="${SUN_HI}" value="${other ? n : ""}" placeholder="${SUN_LO}–${SUN_HI}"></div></div>
+    <div class="field"><label>City</label>
+      <button class="opt" data-lxcity><span style="flex:1"><b>${SUN.loc ? esc(cityLabel(SUN.loc)) : "Choose a city"}</b><br><span class="note" data-sunnext></span></span></button></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn line" data-x>Close</button></div></div>`, (s, close) => {
+    s.querySelectorAll('[data-lx="sunStop"]').forEach(b => b.onclick = () => {
+      const v = b.dataset.v;
+      if (v === "other") { $(".lx-sunother", s).hidden = false; s.querySelectorAll('[data-lx="sunStop"]').forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); $("#lxSunMin", s).focus(); return; }
+      $(".lx-sunother", s).hidden = true; sunSet(+v, s, b);
+    });
+    const smin = $("#lxSunMin", s);
+    smin.onchange = () => { const m = Math.round(+smin.value); if (!(m >= SUN_LO && m <= SUN_HI)) { toast(`Type a number from ${SUN_LO} to ${SUN_HI}.`); return; } sunSet(m, s, null); };
+    const cb = $("[data-lxcity]", s), pick = () => cityDialog(() => { $("b", cb).textContent = cityLabel(SUN.loc); sunPaint(); sunNextLine(s); });
+    cb.onclick = pick; $("[data-x]", s).onclick = close; sunNextLine(s);
+    if (!SUN.loc) pick();
+  });
 }
 function wireListenExtras(s) {
   const p = state.prefs;
@@ -5908,16 +5931,10 @@ function wireListenExtras(s) {
     if (k === "skipBack" || k === "skipFwd") { p[k] = +v; save.prefs(); mark(k, b); renderMini(); syncNP(true); return; }
     if (k === "between") { p.between = v; save.prefs(); mark(k, b); if (v !== "off") { actxWarm(); chime(); } return; }
     if (k === "bedM") { p.bedtime = { ...(p.bedtime || {}), m: v }; save.prefs(); mark(k, b); return; }
-    if (k === "sunStop") {
-      if (v === "other") { sunOther = true; $(".lx-sunother", s).hidden = false; mark(k, b); const i = $("#lxSunMin", s); i.focus(); return; }
-      sunOther = false; $(".lx-sunother", s).hidden = true; sunSet(+v, s, b);
-    }
   });
-  const smin = $("#lxSunMin", s);
-  if (smin) smin.onchange = () => { const n = Math.round(+smin.value); if (!(n >= SUN_LO && n <= SUN_HI)) { toast(`Type a number from ${SUN_LO} to ${SUN_HI}.`); return; } sunSet(n, s, null); };
-  const cb = $("[data-lxcity]", s);
-  if (cb) cb.onclick = () => cityDialog(() => { const b = $("b", cb); b.textContent = cityLabel(SUN.loc); toast("Sunset now follows " + cityName(SUN.loc)); sunNextLine(s); });
-  sunNextLine(s);
+  const son = $("[data-sunon]", s);
+  if (son) son.onclick = () => { const was = +p.sunStop || 0; if (was) { p.sunLast = was; p.sunStop = 0; save.prefs(); sunPaint(); } else { sunSet(+p.sunLast || 18, null, null); sunSheet(); } };
+  const ssh = $("[data-sunsheet]", s); if (ssh) ssh.onclick = sunSheet;
   s.querySelectorAll("[data-lxo]").forEach(b => b.onclick = () => {
     const k = b.dataset.lxo; let on;
     if (k === "backAfterPause") { on = p.backAfterPause === false; p.backAfterPause = on; }
