@@ -74,3 +74,16 @@ Pearls shows these exactly as published.
 - **English Zemanim 3 §5 (05-03-05)**: "Weddings and Engagements During the Omer Peeriod" ("Period").
 - **French Shabbat 6 §4 (fr/01-06-04)**: "Les vins u04. Les vins utilisables pour le Qidouchtilisables pour le Qidouch"
   (should read "Les vins utilisables pour le Qidouch").
+
+## Footnote marks and notes that do not match, found by the weekly sweep (20 Dec 2026)
+
+Pearls shows these exactly as published (no mending, since 8 Dec). A mark that opens the wrong note, a note with no mark in the text,
+or a mark with no note. Full list: pearls-audit/sweep-2026-12-20/notes-and-crossrefs.md. Examples:
+
+- **05-04 (en)**: Zemanim 4: the endnote links of marks 10 to 14 (§9, §10, §11, §13) all point at note 1 (`#_ze01fen4_1`) instead of `_10` to `_14`.
+- **17-09 (en)**: Kashrut 9 §14: marks 18 and 19 have no notes in the chapter.
+- **17-12 (en)**: Kashrut 12 §17: mark 21 has no note.
+- **01-02 (fr)**: French Shabbat 2: 17 notes (1 to 17) are listed at the end but their marks are missing from the text.
+- **02-05 (fr)**: French Prayer 5 §3 and §8: marks 2 to 4 have no notes; §10 mark 2 opens note 11.
+- **02-03 (fr)**: French Prayer 3 §4 and §7: mark 4 opens note 5; mark 3 has no note.
+- **14-05 (fr)**: French Simchat Habayit 5 §6: mark 1 links to `#_ftn1`, an address that is not in the page.
