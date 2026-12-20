@@ -131,6 +131,21 @@ async function places(store, prefix) {
 }
 
 // Store one report, after the checks and limits. Returns a Response.
+// A new report also opens a short GitHub issue, so GitHub's own email tells the admin one is waiting (Curió, 20 Dec 2026).
+// It names only where the report is about and links the inbox: a reader's words are never copied into GitHub here.
+// Needs GITHUB_TOKEN (Issues: read and write). Without it nothing is sent. Best effort: a failure never fails the report.
+async function tellAdmin(env, request, rec) {
+  if (!env.GITHUB_TOKEN) return;
+  const repo = env.GITHUB_REPO || "dendrito/pearls", x = exportShape(rec);
+  const where = x.ch ? `${x.ch}${x.sec ? ` §${x.sec}` : ""}` : "no chapter";
+  const inbox = new URL("/admin?view=reports", request.url).href;
+  try {
+    await fetch(`https://api.github.com/repos/${repo}/issues`, { method: "POST",
+      headers: { Authorization: "Bearer " + env.GITHUB_TOKEN, Accept: "application/vnd.github+json", "User-Agent": "pearls-reports", "Content-Type": "application/json" },
+      body: JSON.stringify({ title: `New reader report: ${where} (${x.kind})`, body: `A reader sent a report. Read it in the inbox: ${inbox}\n\nThis issue holds no report text; close it when you have dealt with the report.`, labels: ["reader-report"] }) });
+  } catch { /* the report is already kept */ }
+}
+
 export async function receive(request, env) {
   const store = rstore(env);
   if (!store || !env.SESSION_SECRET) return json({ error: "Reports aren't set up: add a KV binding called REPORTS (or SYNC, or INVITES)." }, 503);
@@ -164,6 +179,7 @@ export async function receive(request, env) {
   }
   const rec = { id, at: Date.now(), status: "new", ...v.rec };
   await store.put("rep:" + id, JSON.stringify(rec));
+  await tellAdmin(env, request, rec);
   return json({ ok: true, id });
 }
 
