@@ -52,7 +52,7 @@
       { f: ["mikvê"], he: "מקוה", say: "mik-VÊ", m: "Banho ritual de água natural, usado para a imersão." },
       { f: ["shechiná"], he: "שכינה", say: "she-chi-NÁ", m: "A presença de D’us no mundo." },
       { f: ["segulá"], he: "סגולה", say: "se-gu-LÁ", m: "Virtude especial, muitas vezes oculta; também uma prática à qual se atribui proteção ou bênção." },
-      { f: ["halachá lemoshé misinai"], he: "הלכה למשה מסיני", say: "ha-la-CHÁ le-mo-SHÉ mi-si-NAI", m: "Lei transmitida oralmente a Moshé no Sinai, sem fonte escrita no versículo." },
+      { f: ["halachá lemoshé misinai"], he: "הלכה למשה מסיני", say: "ha-la-CHÁ le-mo-SHÉ mi-si-NAI", m: "Lei transmitida oralmente a Moshé no Sinai, sem fonte escrita no texto da Torá." },
       { f: ["karet"], he: "כרת", say: "KA-ret", m: "Literalmente “corte”, “extirpação”: um termo da Torá. O livro explica o que significa e quando se aplica." },
       { f: ["mehadrin"], go: "17-38:4", he: "מהדרין", say: "me-ha-DRIN", m: "Quem cumpre a mitsvá da forma mais bela, além do mínimo exigido." },
       { f: ["meonen"], he: "מעונן", say: "me-o-NEN", m: "Adivinho: quem anuncia tempos propícios ou ilude os olhos; uma das formas de feitiçaria." },

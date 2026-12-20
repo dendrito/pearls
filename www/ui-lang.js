@@ -20,12 +20,12 @@ const D = {
   /* top bar and tabs */
   "Beta": ["Beta", "Beta", "Bêta", "בטא"],
   "Powered by Peninei Halakha": ["Con Peninei Halakha", "Com Peninei Halakha", "Avec Peninei Halakha", "מבוסס על פניני הלכה"],
-  "Back": ["Atrás", "Voltar", "Retour", "חזרה"],
+  "Back": ["Atrás", "Voltar", "Retour", "אחורה"],
   "Settings": ["Ajustes", "Ajustes", "Réglages", "הגדרות"],
   "Search": ["Buscar", "Buscar", "Rechercher", "חיפוש"],
   "Home": ["Inicio", "Início", "Accueil", "בית"],
   "Books": ["Libros", "Livros", "Livres", "ספרים"],
-  "Playlists": ["Listas", "Playlists", "Playlists", "רשימות"],
+  "Playlists": ["Playlists", "Playlists", "Playlists", "רשימות השמעה"],
   "Store": ["Tienda", "Loja", "Boutique", "חנות"],
   "Sections": ["Secciones", "Seções", "Sections", "מדורים"],
   "Store: Har Bracha's books (opens in a new tab)": ["Tienda: los libros de Har Bracha (se abre en otra pestaña)", "Loja: os livros de Har Bracha (abre em outra aba)", "Boutique : les livres de Har Bracha (s’ouvre dans un nouvel onglet)", "חנות: הספרים של הר ברכה (נפתח בכרטיסייה חדשה)"],
@@ -35,7 +35,7 @@ const D = {
   "Listen": ["Escuchar", "Ouvir", "Écouter", "האזנה"],
   "Guides": ["Guías", "Guias", "Guides", "מדריכים"],
   "Show on Home": ["Mostrar en Inicio", "Mostrar no Início", "Afficher sur l’accueil", "להציג בדף הבית"],
-  "A pearl for you": ["Una perla para ti", "Uma pérola para você", "Une perle pour vous", "פנינה בשבילך"],
+  "A pearl for you": ["Una perla para ti", "Uma pérola para você", "Une perle pour vous", "פנינה בשבילכם"],
   "A saying from Peninei Halakha": ["Una frase de Peninei Halakha", "Uma frase de Peninei Halakha", "Une phrase de Peninei Halakha", "משפט מפניני הלכה"],
   "Another one": ["Otra", "Outra", "Une autre", "עוד אחד"],
   "From": ["De", "De", "Tiré de", "מתוך"],
@@ -43,7 +43,7 @@ const D = {
   "by Rabbi Eliezer Melamed": ["del Rav Eliezer Melamed", "do Rav Eliezer Melamed", "du Rav Eliézer Melamed", "מאת הרב אליעזר מלמד"],
   "This section on ph.yhb.org.il ↗": ["Esta sección en ph.yhb.org.il ↗", "Esta seção em ph.yhb.org.il ↗", "Cette section sur ph.yhb.org.il ↗", "המדור הזה ב־ph.yhb.org.il ↗"],
   "This chapter on ph.yhb.org.il ↗": ["Este capítulo en ph.yhb.org.il ↗", "Este capítulo em ph.yhb.org.il ↗", "Ce chapitre sur ph.yhb.org.il ↗", "הפרק הזה ב־ph.yhb.org.il ↗"],
-  "For you": ["Para ti", "Para você", "Pour vous", "בשבילך"],
+  "For you": ["Para ti", "Para você", "Pour vous", "בשבילכם"],
   "Today": ["Hoy", "Hoje", "Aujourd’hui", "היום"],
   "This week": ["Esta semana", "Esta semana", "Cette semaine", "השבוע"],
   "Today's Pearl · two halakhot": ["La perla de hoy · dos halajot", "A pérola de hoje · duas halachot", "La perle du jour · deux halakhot", "הפנינה היומית · שתי הלכות"],
@@ -53,9 +53,9 @@ const D = {
   "A little every day": ["Un poco cada día", "Um pouco a cada dia", "Un peu chaque jour", "קצת בכל יום"],
   "On the calendar": ["En el calendario", "No calendário", "Au calendrier", "בלוח השנה"],
   "The year": ["El año", "O ano", "L’année", "השנה"],
-  "Made for you": ["Hecho para ti", "Feito para você", "Choisi pour vous", "נבחר בשבילך"],
-  "All playlists": ["Todas las listas", "Todas as playlists", "Toutes les playlists", "כל רשימות ההשמעה"],
-  "Your Daily Mix": ["Tu mezcla del día", "Seu mix do dia", "Votre mix du jour", "המיקס היומי שלך"],
+  "Made for you": ["Hecho para ti", "Feito para você", "Choisi pour vous", "נבחר בשבילכם"],
+  "All playlists": ["Todas las playlists", "Todas as playlists", "Toutes les playlists", "כל רשימות ההשמעה"],
+  "Your Daily Mix": ["Tu mezcla del día", "Seu mix do dia", "Votre mix du jour", "המיקס היומי שלכם"],
   "Fits one sitting": ["De una sola vez", "De uma vez só", "Pour une séance", "לישיבה אחת"],
   "The books": ["Los libros", "Os livros", "Les livres", "הספרים"],
   "See all": ["Ver todo", "Ver tudo", "Tout voir", "הצגת הכול"],
@@ -81,7 +81,7 @@ const D = {
   "Mark as done": ["Marcar como hecho", "Marcar como concluído", "Marquer comme terminé", "סימון כגמור"],
   "Listen next": ["Escuchar después", "Ouvir em seguida", "À écouter ensuite", "להאזנה בהמשך"],
   "Like": ["Me gusta", "Curtir", "J’aime", "אהבתי"],
-  "Add to playlist": ["Añadir a una lista", "Adicionar à playlist", "Ajouter à une playlist", "הוספה לרשימת השמעה"],
+  "Add to playlist": ["Añadir a una playlist", "Adicionar à playlist", "Ajouter à une playlist", "הוספה לרשימת השמעה"],
   "Sections in this chapter": ["Secciones de este capítulo", "Seções deste capítulo", "Sections de ce chapitre", "המדורים בפרק"],
   "How sections show": ["Cómo se muestran las secciones", "Como as seções aparecem", "Affichage des sections", "איך המדורים מוצגים"],
   "Save this section": ["Guardar esta sección", "Salvar esta seção", "Garder cette section", "לשמור את המדור"],
@@ -95,12 +95,12 @@ const D = {
   "AI translation": ["Traducción con IA", "Tradução por IA", "Traduction par IA", "תרגום AI"],
   "Official translation": ["Traducción oficial", "Tradução oficial", "Traduction officielle", "תרגום רשמי"],
   /* mini player */
-  "Play": ["Reproducir", "Tocar", "Lire", "ניגון"],
+  "Play": ["Reproducir", "Tocar", "Écouter", "ניגון"],
   "Pause": ["Pausa", "Pausar", "Pause", "השהיה"],
   "Read along": ["Leer mientras escuchas", "Ler junto", "Lire en écoutant", "לקרוא תוך כדי"],
   "Now playing": ["Sonando ahora", "Tocando agora", "En cours de lecture", "מתנגן עכשיו"],
   "Shuffle": ["Aleatorio", "Aleatório", "Aléatoire", "ערבוב"],
-  "Repeat": ["Repetir", "Repetir", "Répéter", "חזרה"],
+  "Repeat": ["Repetir", "Repetir", "Répéter", "השמעה חוזרת"],
   "Continue the book": ["Seguir con el libro", "Continuar o livro", "Continuer le livre", "להמשיך בספר"],
   "Sleep timer": ["Temporizador", "Timer para dormir", "Minuterie", "טיימר שינה"],
   /* Hebrew beside the text */
@@ -115,13 +115,15 @@ const LN = { Spanish: ["español", "espanhol", "espagnol", "ספרדית"], Port
 const ln = (n, i) => (LN[n] || [])[i] || n;
 /* Phrases with numbers or names: [pattern, es, pt, fr, he]; $1, $2 … are the matched parts */
 const P = [
+  [/^2 chapters$/, "2 capítulos", "2 capítulos", "2 chapitres", "שני פרקים"],
   [/^(\d+) chapters$/, "$1 capítulos", "$1 capítulos", "$1 chapitres", "$1 פרקים"],
   [/^1 chapter$/, "1 capítulo", "1 capítulo", "1 chapitre", "פרק אחד"],
   [/^(\d+) chapters · (\d+) min$/, "$1 capítulos · $2 min", "$1 capítulos · $2 min", "$1 chapitres · $2 min", "$1 פרקים · $2 דק׳"],
   [/^1 chapter · (\d+) min$/, "1 capítulo · $1 min", "1 capítulo · $1 min", "1 chapitre · $1 min", "פרק אחד · $1 דק׳"],
   [/^Play (\d+) chapters · (\d+) min$/, "Reproducir $1 capítulos · $2 min", "Tocar $1 capítulos · $2 min", "Écouter $1 chapitres · $2 min", "לנגן $1 פרקים · $2 דק׳"],
-  [/^in (\d+) days$/, "en $1 días", "em $1 dias", "dans $1 jours", "בעוד $1 ימים"],
-  [/^in (\d+) days · a good time to learn it$/, "en $1 días · buen momento para estudiarlo", "em $1 dias · bom momento para estudar", "dans $1 jours · un bon moment pour l’étudier", "בעוד $1 ימים · זמן טוב ללמוד"],
+  [/^in (\d+) days$/, "en $1 días", "em $1 dias", "dans $1 jours", m => +m[1] === 2 ? "בעוד יומיים" : `בעוד ${m[1]} ימים`],
+  [/^in (\d+) days · a good time to learn it$/, "en $1 días · buen momento para estudiarlo", "em $1 dias · bom momento para estudar", "dans $1 jours · un bon moment pour l’étudier", m => (+m[1] === 2 ? "בעוד יומיים" : `בעוד ${m[1]} ימים`) + " · זמן טוב ללמוד"],
+  [/^· (.+) in 2 days$/, "· $1 en 2 días", "· $1 em 2 dias", "· $1 dans 2 jours", "· $1 בעוד יומיים"],
   [/^· (.+) in (\d+) days$/, "· $1 en $2 días", "· $1 em $2 dias", "· $1 dans $2 jours", "· $1 בעוד $2 ימים"],
   [/^Get ready for (.+)$/, "Prepárate para $1", "Prepare-se para $1", "Préparez-vous pour $1", "מתכוננים ל$1"],
   [/^Play (.+)$/, "Reproducir $1", "Tocar $1", "Écouter $1", "לנגן: $1"],
@@ -159,7 +161,7 @@ const P = [
     m => `Traducido al ${ln(m[1], 0)} con IA del hebreo del Rav Melamed. No es una traducción oficial y no la revisó Yeshivat Har Bracha ni un rabino. Puede tener errores: consulta el hebreo antes de aplicarla en la práctica. Cada sección enlaza con su fuente en hebreo.`,
     m => `Traduzido para o ${ln(m[1], 1)} por IA a partir do hebraico do Rav Melamed. Não é uma tradução oficial e não foi revisado pela Yeshivat Har Bracha nem por um rabino. Pode conter erros: confira o hebraico antes de seguir na prática. Cada seção tem um link para a sua fonte em hebraico.`,
     m => `Traduit en ${ln(m[1], 2)} par IA à partir de l’hébreu du Rav Melamed. Ce n’est pas une traduction officielle et elle n’a été relue ni par Yeshivat Har Bracha ni par un rabbin. Elle peut contenir des erreurs : vérifiez l’hébreu avant de l’appliquer en pratique. Chaque section renvoie à sa source en hébreu.`,
-    m => `תורגם ל${ln(m[1], 3)} בבינה מלאכותית מהעברית של הרב מלמד. זה אינו תרגום רשמי, והוא לא נבדק על ידי ישיבת הר ברכה או רב. ייתכנו בו טעויות: יש לבדוק את העברית לפני שמסתמכים עליו למעשה. כל מדור מקשר למקור העברי שלו.`]
+    m => `תרגום AI ל${ln(m[1], 3)} מהעברית של הרב מלמד. זה אינו תרגום רשמי, והוא לא נבדק על ידי ישיבת הר ברכה או רב. ייתכנו בו טעויות: יש לבדוק את העברית לפני שמסתמכים עליו למעשה. כל מדור מקשר למקור העברי שלו.`]
 ];
 /* ui-words.js: loaded at startup for a reader using another interface language, and otherwise only when one is chosen
    (lazy.js), which calls add() once it is in */

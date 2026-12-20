@@ -42,7 +42,7 @@ window.PEARLS_UI_WORDS = [
     "Pas encore d’édition anglaise officielle. Traduction par IA de l’hébreu du Rav Melamed ; non relue par Har Bracha ni par un rabbin.",
     "עדיין אין מהדורה רשמית באנגלית. תרגום AI מהעברית של הרב מלמד; לא נבדק על ידי הר ברכה או רב."],
   ["Translation", "Traducción", "Tradução", "Traduction", "תרגום"],
-  ["Save as playlist", "Guardar como lista", "Salvar como playlist", "Enregistrer comme playlist", "שמירה כרשימה"],
+  ["Save as playlist", "Guardar como playlist", "Salvar como playlist", "Enregistrer comme playlist", "שמירה כרשימת השמעה"],
   /* player */
   ["Where it is reading", "Dónde va la lectura", "Onde está a leitura", "Où en est la lecture", "איפה הקריאה"],
   ["Drag to move the player. Double-tap to put it back.", "Arrastra para mover el reproductor. Toca dos veces para devolverlo a su sitio.", "Arraste para mover o player. Toque duas vezes para colocá-lo de volta.", "Faites glisser pour déplacer le lecteur. Touchez deux fois pour le remettre en place.", "גררו כדי להזיז את הנגן. הקשה כפולה מחזירה אותו למקומו."],
@@ -57,7 +57,7 @@ window.PEARLS_UI_WORDS = [
   ["Language: reading and listening", "Idioma: lectura y audio", "Idioma: leitura e áudio", "Langue : lecture et écoute", "שפה: קריאה והאזנה"],
   ["More controls", "Más controles", "Mais controles", "Plus de commandes", "פקדים נוספים"],
   ["Close player", "Cerrar el reproductor", "Fechar o player", "Fermer le lecteur", "סגירת הנגן"],
-  ["Repeat: off", "Repetir: no", "Repetir: desligado", "Répéter : non", "חזרה: כבויה"],
+  ["Repeat: off", "Repetir: no", "Repetir: desligado", "Répéter : non", "השמעה חוזרת: כבויה"],
   ["Continue the book, then the next book", "Seguir con el libro y después con el siguiente", "Continuar o livro e depois o próximo", "Continuer le livre, puis le suivant", "להמשיך בספר ואחר כך בספר הבא"],
   ["Seek", "Avanzar", "Avançar", "Position", "דילוג"],
   ["Speed", "Velocidad", "Velocidade", "Vitesse", "מהירות"],
@@ -70,7 +70,7 @@ window.PEARLS_UI_WORDS = [
   ["Recording: Yeshivat Har Bracha ·", "Grabación: Yeshivat Har Bracha ·", "Gravação: Yeshivat Har Bracha ·", "Enregistrement : Yeshivat Har Bracha ·", "הקלטה: ישיבת הר ברכה ·"],
   ["by Rabbi Eliezer Melamed ·", "del Rav Eliezer Melamed ·", "do Rav Eliezer Melamed ·", "du Rav Eliézer Melamed ·", "מאת הרב אליעזר מלמד ·"],
   ["The text of section 1, where you are", "El texto de la sección 1, donde estás", "O texto da seção 1, onde você está", "Le texte de la section 1, où vous êtes", "הטקסט של מדור 1, היכן שאתם"],
-  ["Playlist", "Lista", "Playlist", "Playlist", "רשימה"],
+  ["Playlist", "Playlist", "Playlist", "Playlist", "רשימת השמעה"],
   ["Spectrum", "Espectro", "Espectro", "Spectre", "ספקטרום"],
   ["Up next", "A continuación", "A seguir", "À suivre", "הבא בתור"],
   ["Close", "Cerrar", "Fechar", "Fermer", "סגירה"],
@@ -107,17 +107,17 @@ window.PEARLS_UI_WORDS = [
   ["Search chapters", "Buscar capítulos", "Buscar capítulos", "Rechercher des chapitres", "חיפוש פרקים"],
   ["Calendar", "Calendario", "Calendário", "Calendrier", "לוח שנה"],
   ["Torah reading", "Lectura de la Torá", "Leitura da Torá", "Lecture de la Torah", "קריאת התורה"],
-  ["Tip: put words in quotes to find them together (“fish with milk”), OR to find either word, and a minus to leave one out (fish -bones).",
-    "Consejo: pon palabras entre comillas para encontrarlas juntas («pescado con leche»), O para encontrar una u otra, y un menos para dejar una fuera (pescado -espinas).",
-    "Dica: ponha palavras entre aspas para encontrá-las juntas (“peixe com leite”), OU para encontrar uma ou outra, e um menos para deixar uma de fora (peixe -espinhas).",
-    "Astuce : mettez des mots entre guillemets pour les trouver ensemble (« poisson au lait »), OU pour trouver l’un ou l’autre, et un moins pour en exclure un (poisson -arêtes).",
+  ["Tip: put words in quotes to find them together (“fish with milk”). Type OR between two words to find either one (fish OR milk), and a minus to leave one out (fish -bones).",
+    "Consejo: pon palabras entre comillas para encontrarlas juntas («pescado con leche»). Escribe O entre dos palabras para encontrar una u otra (pescado O leche), y un menos para dejar una fuera (pescado -espinas).",
+    "Dica: ponha palavras entre aspas para encontrá-las juntas (“peixe com leite”). Escreva OU entre duas palavras para encontrar uma ou outra (peixe OU leite), e um menos para deixar uma de fora (peixe -espinhas).",
+    "Astuce : mettez des mots entre guillemets pour les trouver ensemble (« poisson au lait »). Tapez OU entre deux mots pour trouver l’un ou l’autre (poisson OU lait), et un moins pour en exclure un (poisson -arêtes).",
     "טיפ: \"או\" בין שתי מילים מוצא אחת מהן (קידוש או הבדלה), ומינוס משמיט מילה (קידוש -יין)."],
   ["Recently opened", "Abiertos hace poco", "Abertos recentemente", "Ouverts récemment", "נפתחו לאחרונה"],
   ["All history", "Todo el historial", "Todo o histórico", "Tout l’historique", "כל ההיסטוריה"],
   ["Kiddush, shofar, rain, muktze…", "Kidush, shofar, lluvia, muktzé…", "Kidush, shofar, chuva, muktsé…", "Kiddouch, chofar, pluie, mouktsé…", "קידוש, שופר, גשם, מוקצה…"],
   ["Clear the search", "Borrar la búsqueda", "Limpar a busca", "Effacer la recherche", "ניקוי החיפוש"],
   /* playlists, downloads, history */
-  ["New playlist", "Nueva lista", "Nova playlist", "Nouvelle playlist", "רשימה חדשה"],
+  ["New playlist", "Nueva playlist", "Nova playlist", "Nouvelle playlist", "רשימת השמעה חדשה"],
   ["Name", "Nombre", "Nome", "Nom", "שם"],
   ["Cancel", "Cancelar", "Cancelar", "Annuler", "ביטול"],
   ["Friday commute", "Trayecto del viernes", "Trajeto de sexta", "Trajet du vendredi", "הנסיעה של יום שישי"],
@@ -153,15 +153,15 @@ window.PEARLS_UI_WORDS = [
   ["Pin", "Fijar", "Fixar", "Épingler", "הצמדה"],
   ["Unpin", "Soltar", "Desafixar", "Désépingler", "ביטול ההצמדה"],
   ["Save a copy", "Guardar una copia", "Salvar uma cópia", "Enregistrer une copie", "שמירת עותק"],
-  ["This playlist is empty. Browse a book and tap + on any chapter.", "Esta lista está vacía. Abre un libro y toca + en cualquier capítulo.", "Esta playlist está vazia. Abra um livro e toque em + em qualquer capítulo.", "Cette playlist est vide. Ouvrez un livre et touchez + sur un chapitre.", "הרשימה ריקה. פתחו ספר ולחצו + על פרק כלשהו."],
+  ["This playlist is empty. Browse a book and tap + on any chapter.", "Esta playlist está vacía. Abre un libro y toca + en cualquier capítulo.", "Esta playlist está vazia. Abra um livro e toque em + em qualquer capítulo.", "Cette playlist est vide. Ouvrez un livre et touchez + sur un chapitre.", "רשימת ההשמעה ריקה. פתחו ספר ולחצו + על פרק כלשהו."],
   ["Browse the books", "Ver los libros", "Ver os livros", "Parcourir les livres", "עיון בספרים"],
   /* Settings → More */
   ["Move your Pearls to another device", "Pasa tu Pearls a otro dispositivo", "Leve seu Pearls para outro dispositivo", "Transférer votre Pearls sur un autre appareil", "העברת Pearls למכשיר אחר"],
-  ["Save a file with where you are, what you've finished, your lists, playlists, saved passages, pearls and settings. Open it on another phone or computer to merge it in. Nothing goes online.",
-    "Guarda un archivo con dónde estás, lo que terminaste, tus listas, pasajes guardados, perlas y ajustes. Ábrelo en otro teléfono u ordenador para sumarlo. Nada se sube a internet.",
-    "Salve um arquivo com onde você está, o que terminou, suas listas, playlists, trechos salvos, pérolas e ajustes. Abra em outro celular ou computador para juntar. Nada vai para a internet.",
-    "Enregistrez un fichier avec où vous en êtes, ce que vous avez terminé, vos listes, playlists, passages, perles et réglages. Ouvrez-le sur un autre téléphone ou ordinateur pour le fusionner. Rien ne part en ligne.",
-    "שמרו קובץ עם המקום שבו אתם, מה שסיימתם, הרשימות, הקטעים השמורים, הפנינים וההגדרות. פתחו אותו בטלפון או במחשב אחר כדי למזג. שום דבר לא עולה לרשת."],
+  ["Save a file with where you are, what you've finished, your lists, playlists, saved passages, pearls and settings. Open it on another device to add it in. Nothing goes online.",
+    "Guarda un archivo con dónde estás, lo que terminaste, tus listas, pasajes guardados, perlas y ajustes. Ábrelo en otro dispositivo para sumarlo. Nada se sube a internet.",
+    "Salve um arquivo com onde você está, o que terminou, suas listas, playlists, trechos salvos, pérolas e ajustes. Abra em outro dispositivo para juntar. Nada vai para a internet.",
+    "Enregistrez un fichier avec où vous en êtes, ce que vous avez terminé, vos listes, playlists, passages, perles et réglages. Ouvrez-le sur un autre appareil pour l’ajouter. Rien ne part en ligne.",
+    "שמרו קובץ עם המקום שבו אתם, מה שסיימתם, הרשימות, הקטעים השמורים, הפנינים וההגדרות. פתחו אותו במכשיר אחר כדי למזג. שום דבר לא עולה לרשת."],
   ["Export file", "Exportar archivo", "Exportar arquivo", "Exporter le fichier", "ייצוא קובץ"],
   ["Import file", "Importar archivo", "Importar arquivo", "Importer un fichier", "ייבוא קובץ"],
   /* Daily Pearl */
@@ -172,7 +172,7 @@ window.PEARLS_UI_WORDS = [
   ["Get it from Peninei Halakha", "Recíbela de Peninei Halakha", "Receba de Peninei Halakha", "La recevoir de Peninei Halakha", "לקבל מפניני הלכה"],
   ["Sign up for the messages, in English or Hebrew, on Peninei Halakha's site. The English group may follow its own order; the days above are the Hebrew program's.",
     "Suscríbete a los mensajes, en inglés o en hebreo, en el sitio de Peninei Halakha. El grupo en inglés puede seguir su propio orden; los días de arriba son los del programa en hebreo.",
-    "Inscreva-se para as mensagens, em inglês ou hebraico, no site de Peninei Halakha. O grupo em inglês pode seguir uma ordem própria; os dias acima são os do programa em hebraico.",
+    "Inscreva-se nas mensagens, em inglês ou hebraico, no site de Peninei Halakha. O grupo em inglês pode seguir uma ordem própria; os dias acima são os do programa em hebraico.",
     "Inscrivez-vous aux messages, en anglais ou en hébreu, sur le site de Peninei Halakha. Le groupe anglais peut suivre son propre ordre ; les jours ci-dessus sont ceux du programme hébreu.",
     "הירשמו להודעות, באנגלית או בעברית, באתר פניני הלכה. הקבוצה באנגלית עשויה ללכת בסדר משלה; הימים למעלה הם של התוכנית בעברית."],
   ["The Daily Pearl in English", "La Perla del Día en inglés", "A Pérola do Dia em inglês", "La Perle du jour en anglais", "הפנינה היומית באנגלית"],
@@ -191,9 +191,9 @@ window.PEARLS_UI_WORDS = [
   ["Saved passages", "Pasajes guardados", "Trechos salvos", "Passages enregistrés", "קטעים שמורים"],
   ["Tap Save under any section to keep it here, with your own note.", "Toca Guardar bajo cualquier sección para tenerla aquí, con tu propia nota.", "Toque em Salvar sob qualquer seção para guardá-la aqui, com sua própria nota.", "Touchez Enregistrer sous une section pour la garder ici, avec votre note.", "לחצו שמירה מתחת למדור כדי לשמור אותו כאן, עם הערה משלכם."],
   ["Yours", "Tuyas", "Suas", "Les vôtres", "שלכם"],
-  ["No playlists yet", "Todavía no hay listas", "Ainda não há playlists", "Pas encore de playlists", "עדיין אין רשימות"],
+  ["No playlists yet", "Todavía no hay playlists", "Ainda não há playlists", "Pas encore de playlists", "עדיין אין רשימות השמעה"],
   ["Make one, then add chapters from any book with the + button.", "Crea una y añade capítulos de cualquier libro con el botón +.", "Crie uma e adicione capítulos de qualquer livro com o botão +.", "Créez-en une, puis ajoutez des chapitres de n’importe quel livre avec le bouton +.", "צרו רשימה והוסיפו פרקים מכל ספר בכפתור +."],
-  ["Create a playlist", "Crear una lista", "Criar uma playlist", "Créer une playlist", "יצירת רשימה"],
+  ["Create a playlist", "Crear una playlist", "Criar uma playlist", "Créer une playlist", "יצירת רשימת השמעה"],
   ["Curated", "Seleccionadas", "Selecionadas", "Sélections", "מבחר"],
   ["By topic", "Por tema", "Por tema", "Par thème", "לפי נושא"],
   ["By book", "Por libro", "Por livro", "Par livre", "לפי ספר"],
@@ -243,15 +243,15 @@ window.PEARLS_UI_WORDS = [
     "El diseño Calma: papel suave, una letra clara, más espacio y nada se mueve en la página. A muchos lectores les resulta más fácil concentrarse.",
     "O tema Calma: papel suave, uma letra clara, mais espaço e nada se move na página. Muitos leitores acham mais fácil se concentrar.",
     "Le thème Calme : papier doux, caractères clairs, plus d’espace, et rien ne bouge sur la page. Beaucoup de lecteurs s’y concentrent plus facilement.",
-    "העיצוב שקט: נייר רך, גופן ברור, יותר מרווח, ושום דבר בעמוד לא זז. לקוראים רבים קל יותר להתרכז כך."],
+    "העיצוב ״שקט״: נייר רך, גופן ברור, יותר מרווח, ושום דבר בעמוד לא זז. לקוראים רבים קל יותר להתרכז כך."],
   ["Wide spacing", "Espaciado amplio", "Espaçamento amplo", "Espacement large", "ריווח רחב"],
   ["More room between letters, words and lines, which helps many readers with dyslexia", "Más espacio entre letras, palabras y líneas, que ayuda a muchos lectores con dislexia", "Mais espaço entre letras, palavras e linhas, o que ajuda muitos leitores com dislexia", "Plus d’espace entre les lettres, les mots et les lignes, ce qui aide beaucoup de lecteurs dyslexiques", "יותר מרווח בין אותיות, מילים ושורות, מה שעוזר לקוראים רבים עם דיסלקציה"],
   ["Line focus", "Enfoque de línea", "Foco na linha", "Focus de ligne", "מיקוד שורה"],
-  ["Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a phone, scroll the text through it or tap a line",
-    "Atenúa la página por encima y por debajo de las líneas que lees, como una regla sobre la página. Sigue al ratón; en el teléfono, desplaza el texto o toca una línea",
-    "Escurece a página acima e abaixo das linhas que você lê, como uma régua na página. Segue o mouse; no celular, role o texto ou toque numa linha",
-    "Assombrit la page au-dessus et au-dessous des lignes que vous lisez, comme une règle sur la page. Elle suit la souris ; sur un téléphone, faites défiler le texte ou touchez une ligne",
-    "מעמעם את העמוד מעל ומתחת לשורות שאתם קוראים, כמו סרגל על הדף. עוקב אחרי העכבר; בטלפון גללו את הטקסט או הקישו על שורה"],
+  ["Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a touch screen, scroll the text through it or tap a line",
+    "Atenúa la página por encima y por debajo de las líneas que lees, como una regla sobre la página. Sigue al ratón; en una pantalla táctil, desplaza el texto o toca una línea",
+    "Escurece a página acima e abaixo das linhas que você lê, como uma régua na página. Segue o mouse; numa tela sensível ao toque, role o texto ou toque numa linha",
+    "Assombrit la page au-dessus et au-dessous des lignes que vous lisez, comme une règle sur la page. Elle suit la souris ; sur un écran tactile, faites défiler le texte ou touchez une ligne",
+    "מעמעם את העמוד מעל ומתחת לשורות שאתם קוראים, כמו סרגל על הדף. עוקב אחרי העכבר; במסך מגע גללו את הטקסט או הקישו על שורה"],
   ["High contrast", "Alto contraste", "Alto contraste", "Contraste élevé", "ניגודיות גבוהה"],
   ["Pure black and white, no glows", "Blanco y negro puros, sin brillos", "Preto e branco puros, sem brilhos", "Noir et blanc purs, sans halo", "שחור ולבן בלבד, בלי זוהר"],
   ["Tint look-alike Hebrew letters", "Colorear letras hebreas parecidas", "Colorir letras hebraicas parecidas", "Colorer les lettres hébraïques semblables", "צביעת אותיות דומות"],
@@ -260,10 +260,8 @@ window.PEARLS_UI_WORDS = [
   ["Same as the skin", "Igual que el diseño", "Igual ao tema", "Comme le thème", "כמו בעיצוב"],
   ["Clear (Atkinson Hyperlegible)", "Clara (Atkinson Hyperlegible)", "Clara (Atkinson Hyperlegible)", "Claire (Atkinson Hyperlegible)", "ברור (Atkinson Hyperlegible)"],
   ["Atkinson Hyperlegible was drawn for readers with low vision: letters that look alike elsewhere, such as I, l and 1, are easy to tell apart. It works with any skin.", "Atkinson Hyperlegible se diseñó para lectores con baja visión: letras que en otras fuentes se parecen, como I, l y 1, se distinguen con facilidad. Funciona con cualquier diseño.", "Atkinson Hyperlegible foi desenhada para leitores com baixa visão: letras que em outras fontes se parecem, como I, l e 1, são fáceis de distinguir. Funciona com qualquer tema.", "Atkinson Hyperlegible a été dessinée pour les lecteurs malvoyants : des lettres qui se ressemblent ailleurs, comme I, l et 1, se distinguent facilement. Elle fonctionne avec tous les thèmes.", "Atkinson Hyperlegible עוצב לקוראים עם ראייה ירודה: אותיות שדומות זו לזו בגופנים אחרים, כמו I,‏ l ו־1, קל להבחין ביניהן. הוא מתאים לכל עיצוב."],
-  ["How would you like to read?", "¿Cómo prefieres leer?", "Como você prefere ler?", "Comment préférez-vous lire ?", "איך נוח לך לקרוא?"],
-  ["The whole chapter", "El capítulo entero", "O capítulo inteiro", "Le chapitre entier", "את כל הפרק"],
-  ["One section at a time", "Una sección cada vez", "Uma seção de cada vez", "Une section à la fois", "מדור אחד בכל פעם"],
-  ["We only ask this once. You can switch later with All sections and One at a time.", "Solo lo preguntamos una vez. Puedes cambiarlo después con Todas las secciones y Una a una.", "Só perguntamos uma vez. Você pode mudar depois com Todas as seções e Uma de cada vez.", "Nous ne le demandons qu’une fois. Vous pourrez changer ensuite avec Toutes les sections et Une à la fois.", "שואלים רק פעם אחת. אפשר להחליף אחר כך עם כל המדורים ואחד בכל פעם."],
+  ["How would you like to read?", "¿Cómo prefieres leer?", "Como você prefere ler?", "Comment préférez-vous lire ?", "איך נוח לכם לקרוא?"],
+  ["We only ask this once. You can switch later with “All sections” and “One at a time”.", "Solo lo preguntamos una vez. Puedes cambiarlo después con «Todas las secciones» y «Una a una».", "Só perguntamos uma vez. Você pode mudar depois com “Todas as seções” e “Uma de cada vez”.", "Nous ne le demandons qu’une fois. Vous pourrez changer ensuite avec « Toutes les sections » et « Une à la fois ».", "שואלים רק פעם אחת. אפשר להחליף אחר כך עם ״כל המדורים״ ו״אחד בכל פעם״."],
   ["the default; a classic book face with clear vowels", "la predeterminada; una letra clásica de libro con vocales claras", "a padrão; uma letra clássica de livro com vogais claras", "par défaut ; une police de livre classique aux voyelles claires", "ברירת המחדל; גופן ספר קלאסי עם ניקוד ברור"],
   ["a classic Israeli book face", "una letra clásica de libro israelí", "uma letra clássica de livro israelense", "une police de livre israélienne classique", "גופן ספר ישראלי קלאסי"],
   ["in the style of Koren, as in the Koren siddur and Tanakh", "al estilo de Koren, como en el sidur y el Tanaj de Koren", "no estilo Koren, como no sidur e no Tanach da Koren", "dans le style Koren, comme le siddour et le Tanakh Koren", "בסגנון קורן, כמו בסידור ובתנ״ך של קורן"],
@@ -297,7 +295,7 @@ window.PEARLS_UI_WORDS = [
   ["Appearance", "Aspecto", "Aparência", "Apparence", "מראה"], ["As designed", "Como fue diseñado", "Como foi desenhado", "Comme conçu", "כפי שעוצב"],
   ["Light", "Claro", "Claro", "Clair", "בהיר"], ["Dark", "Oscuro", "Escuro", "Sombre", "כהה"],
   ["Match {dev}", "Como {this}", "Igual a {this}", "Comme {this}", "לפי {this}"],
-  ["Every skin has a light and a dark version. As designed shows the skin's own one.", "Cada diseño tiene una versión clara y una oscura. «Como fue diseñado» muestra la propia del diseño.", "Cada tema tem uma versão clara e uma escura. «Como foi desenhado» mostra a do próprio tema.", "Chaque thème a une version claire et une sombre. « Comme conçu » montre celle du thème.", "לכל עיצוב יש גרסה בהירה וכהה. ״כפי שעוצב״ מציג את זו של העיצוב עצמו."],
+  ["Every skin has a light and a dark version. “As designed” shows the one the skin was made in.", "Cada diseño tiene una versión clara y una oscura. «Como fue diseñado» muestra la versión en la que se hizo el diseño.", "Cada tema tem uma versão clara e uma escura. “Como foi desenhado” mostra a versão em que o tema foi feito.", "Chaque thème a une version claire et une sombre. « Comme conçu » montre celle dans laquelle le thème a été fait.", "לכל עיצוב יש גרסה בהירה וכהה. ״כפי שעוצב״ מציג את זו של העיצוב עצמו."],
   ["Read the English aloud where there's no recording", "Leer el texto en voz alta donde no hay grabación", "Ler o texto em voz alta onde não há gravação", "Lire le texte à voix haute là où il n’y a pas d’enregistrement", "הקראת הטקסט כשאין הקלטה"],
   ["An AI voice reads the translation, section by section. Labelled \"AI voice\".", "Una voz de IA lee la traducción, sección por sección. Marcada «Voz de IA».", "Uma voz de IA lê a tradução, seção por seção. Marcada «Voz de IA».", "Une voix IA lit la traduction, section par section. Signalée « Voix IA ».", "קול AI מקריא את התרגום, מדור אחר מדור. מסומן ״קול AI״."],
   ["Which voice", "Qué voz", "Qual voz", "Quelle voix", "איזה קול"],
@@ -306,16 +304,16 @@ window.PEARLS_UI_WORDS = [
   ["The most natural voice, and it says the Hebrew guttural ḥ. It runs on {this}, so nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).",
     "La voz más natural, y pronuncia la ḥ gutural hebrea. Funciona en {this}, así que nada se envía a ninguna parte. Rápida en un Mac, un PC o un iPad reciente; en la mayoría de los teléfonos habrá pausas. Un solo modelo tiene todas sus voces, así que después del modelo cada voz es una descarga pequeña (unos 0,5 MB).",
     "A voz mais natural, e pronuncia o ḥ gutural hebraico. Roda em {this}, então nada é enviado a lugar nenhum. Rápida num Mac, num PC ou num iPad recente; na maioria dos celulares haverá pausas. Um só modelo tem todas as vozes, então depois do modelo cada voz é um download pequeno (cerca de 0,5 MB).",
-    "La voix la plus naturelle, et elle dit le ḥ guttural hébreu. Elle tourne sur {this}, donc rien n’est envoyé nulle part. Rapide sur un Mac, un PC ou un iPad récent ; sur la plupart des téléphones, attendez-vous à des pauses. Un seul modèle contient toutes ses voix : après le modèle, chaque voix est un petit téléchargement (environ 0,5 Mo).",
+    "La voix la plus naturelle, et elle dit le ‘h guttural hébreu. Elle tourne sur {this}, donc rien n’est envoyé nulle part. Rapide sur un Mac, un PC ou un iPad récent ; sur la plupart des téléphones, attendez-vous à des pauses. Un seul modèle contient toutes ses voix : après le modèle, chaque voix est un petit téléchargement (environ 0,5 Mo).",
     "הקול הטבעי ביותר, והוא הוגה את ח׳ הגרונית. הוא פועל על {this}, כך ששום דבר לא נשלח לשום מקום. מהיר במק, ב־PC או באייפד חדש; ברוב הטלפונים יהיו הפסקות. מודל אחד מחזיק את כל הקולות, כך שאחרי המודל כל קול הוא הורדה קטנה (כ־0.5 MB)."],
   ["It also runs on {this} and is much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are free to use (licences on the Credits page).",
     "También funciona en {this} y es mucho más ligera: va al ritmo en cualquier dispositivo. Más robótica, sin ḥ gutural. Cada voz es un modelo propio (unos 63 MB). Solo voces cuyas grabaciones son de uso libre (licencias en Créditos).",
     "Também roda em {this} e é muito mais leve: acompanha em qualquer aparelho. Mais robótica, sem ḥ gutural. Cada voz é um modelo próprio (cerca de 63 MB). Só vozes cujas gravações são de uso livre (licenças em Créditos).",
-    "Elle tourne aussi sur {this} et est bien plus légère : elle suit sur n’importe quel appareil. Plus robotique, sans ḥ guttural. Chaque voix est un modèle entier (environ 63 Mo). Seulement des voix dont les enregistrements sont libres (licences dans Crédits).",
+    "Elle tourne aussi sur {this} et est bien plus légère : elle suit le rythme sur n’importe quel appareil. Plus robotique, sans ‘h guttural. Chaque voix est un modèle entier (environ 63 Mo). Seulement des voix dont les enregistrements sont libres (licences dans Crédits).",
     "גם הוא פועל על {this} והוא קל בהרבה: עומד בקצב בכל מכשיר. רובוטי יותר, בלי ח׳ גרונית. כל קול הוא מודל שלם (כ־63 MB). רק קולות שהקלטותיהם חופשיות לשימוש (הרישיונות בעמוד הקרדיטים)."],
-  ["For chapters you read in Português. It says the guttural ḥ the Brazilian way, like rr.", "Para los capítulos que lees en portugués. Pronuncia la ḥ gutural a la brasileña, como rr.", "Para os capítulos que você lê em português. Pronuncia o ḥ gutural do jeito brasileiro, como rr.", "Pour les chapitres lus en portugais. Elle dit le ḥ guttural à la brésilienne, comme rr.", "לפרקים שאתם קוראים בפורטוגזית. הוגה את ח׳ הגרונית כמו בברזיל, כמו rr."],
-  ["For chapters you read in Español. It says the guttural ḥ like the Spanish j.", "Para los capítulos que lees en español. Pronuncia la ḥ gutural como la j española.", "Para os capítulos que você lê em espanhol. Pronuncia o ḥ gutural como o j espanhol.", "Pour les chapitres lus en espagnol. Elle dit le ḥ guttural comme la jota espagnole.", "לפרקים שאתם קוראים בספרדית. הוגה את ח׳ הגרונית כמו ה־j הספרדית."],
-  ["For chapters you read in Français. It says the guttural ḥ like the French r.", "Para los capítulos que lees en francés. Pronuncia la ḥ gutural como la r francesa.", "Para os capítulos que você lê em francês. Pronuncia o ḥ gutural como o r francês.", "Pour les chapitres lus en français. Elle dit le ḥ guttural comme le r français.", "לפרקים שאתם קוראים בצרפתית. הוגה את ח׳ הגרונית כמו ה־r הצרפתית."],
+  ["For chapters you read in Português. It says the guttural ḥ the Brazilian way, like rr.", "Para los capítulos que lees en portugués. Pronuncia la ḥ gutural a la brasileña, como rr.", "Para os capítulos que você lê em português. Pronuncia o ḥ gutural do jeito brasileiro, como rr.", "Pour les chapitres lus en portugais. Elle dit le ‘h guttural à la brésilienne, comme rr.", "לפרקים שאתם קוראים בפורטוגזית. הוגה את ח׳ הגרונית כמו בברזיל, כמו rr."],
+  ["For chapters you read in Español. It says the guttural ḥ like the Spanish j.", "Para los capítulos que lees en español. Pronuncia la ḥ gutural como la j española.", "Para os capítulos que você lê em espanhol. Pronuncia o ḥ gutural como o j espanhol.", "Pour les chapitres lus en espagnol. Elle dit le ‘h guttural comme la jota espagnole.", "לפרקים שאתם קוראים בספרדית. הוגה את ח׳ הגרונית כמו ה־j הספרדית."],
+  ["For chapters you read in Français. It says the guttural ḥ like the French r.", "Para los capítulos que lees en francés. Pronuncia la ḥ gutural como la r francesa.", "Para os capítulos que você lê em francês. Pronuncia o ḥ gutural como o r francês.", "Pour les chapitres lus en français. Elle dit le ‘h guttural comme le r français.", "לפרקים שאתם קוראים בצרפתית. הוגה את ח׳ הגרונית כמו ה־r הצרפתית."],
   ["{this}'s voice", "La voz de {this}", "A voz de {this}", "La voix de {this}", "הקול של {this}"],
   ["Always there, nothing to download. How it sounds depends on the voices installed.", "Siempre disponible, sin nada que descargar. Cómo suena depende de las voces instaladas.", "Sempre disponível, nada para baixar. Como soa depende das vozes instaladas.", "Toujours là, rien à télécharger. Le son dépend des voix installées.", "תמיד זמין, אין מה להוריד. הצליל תלוי בקולות המותקנים."],
   ["Loading the voices on {this}…", "Cargando las voces de {this}…", "Carregando as vozes de {this}…", "Chargement des voix de {this}…", "טוען את הקולות של {this}…"],
@@ -401,6 +399,7 @@ window.PEARLS_UI_WORDS = [
     "Atteindre des objectifs peut fortement élever l’humeur de certains, surtout de ceux qui ont connu des périodes d’humeur anormalement haute, et l’usage tard le soir peut coûter du sommeil. Le relevé ne vous sollicite jamais, reste silencieux la nuit, et ses jalons sont fixes. Ils ne grandissent jamais.",
     "השגת יעדים עלולה להרים מאוד את מצב הרוח אצל חלק מהאנשים, במיוחד מי שחווה תקופות של מצב רוח מרומם במיוחד, ושימוש בשעות הלילה עלול לפגוע בשינה. הרישום אף פעם לא פונה אליכם, שקט בלילה, וציוני הדרך שלו קבועים. הם אף פעם לא גדלים."],
   ["“Last studied” is shown only if you switch it on separately.", "«Último estudio» solo se muestra si lo activas aparte.", "«Último estudo» só aparece se você ativar separadamente.", "« Dernière étude » ne s’affiche que si vous l’activez à part.", "״למדתם לאחרונה״ מוצג רק אם מפעילים אותו בנפרד."],
+  ["The record stays on this device. No teacher, programme, beth din or study partner sees it.", "El registro se queda en este dispositivo. Ningún maestro, programa, bet din ni compañero de estudio lo ve.", "O registro fica neste dispositivo. Nenhum professor, programa, bet din ou parceiro de estudo o vê.", "Le relevé reste sur cet appareil. Aucun enseignant, programme, beth din ou partenaire d’étude ne le voit.", "הרישום נשאר במכשיר הזה. שום מורה, תוכנית, בית דין או חברותא לא רואים אותו."],
   ["The record stays on this device. No teacher, programme, beth din or study partner sees it, and it appears nowhere near conversion.",
     "El registro se queda en este dispositivo. Ningún maestro, programa, bet din ni compañero de estudio lo ve, y no aparece en nada relacionado con la conversión.",
     "O registro fica neste dispositivo. Nenhum professor, programa, bet din ou parceiro de estudo o vê, e ele não aparece em nada ligado à conversão.",
@@ -419,6 +418,11 @@ window.PEARLS_UI_PATS = [
   [/^You're offline and “(.+)” isn't downloaded\.$/, "Estás sin conexión y «$1» no está descargado.", "Você está sem conexão e “$1” não foi baixado.", "Vous êtes hors ligne et « $1 » n’est pas téléchargé.", "אין חיבור לרשת ו„$1“ לא הורד."],
   [/^Chapter (\d+) · (\d+) min$/, "Capítulo $1 · $2 min", "Capítulo $1 · $2 min", "Chapitre $1 · $2 min", "פרק $1 · $2 דק׳"],
   [/^Chapter (\d+)$/, "Capítulo $1", "Capítulo $1", "Chapitre $1", "פרק $1"],
+  [/^1 chapter · no recordings$/, "1 capítulo · sin grabaciones", "1 capítulo · sem gravações", "1 chapitre · sans enregistrements", "פרק אחד · ללא הקלטות"],
+  [/^1 chapter · (.+)$/, "1 capítulo · $1", "1 capítulo · $1", "1 chapitre · $1", "פרק אחד · $1"],
+  [/^1 chapter done$/, "1 capítulo terminado", "1 capítulo concluído", "1 chapitre terminé", "פרק אחד הושלם"],
+  [/^(Pinned|Book) · 1 chapter$/, m => (m[1] === "Book" ? "Libro" : "Fijada") + " · 1 capítulo", m => (m[1] === "Book" ? "Livro" : "Fixada") + " · 1 capítulo", m => (m[1] === "Book" ? "Livre" : "Épinglée") + " · 1 chapitre", m => (m[1] === "Book" ? "ספר" : "מוצמדת") + " · פרק אחד"],
+  [/^2 chapters · (.+)$/, "2 capítulos · $1", "2 capítulos · $1", "2 chapitres · $1", "שני פרקים · $1"],
   [/^(\d+) chapters · no recordings$/, "$1 capítulos · sin grabaciones", "$1 capítulos · sem gravações", "$1 chapitres · sans enregistrements", "$1 פרקים · ללא הקלטות"],
   [/^(\d+) chapters · (.+)$/, "$1 capítulos · $2", "$1 capítulos · $2", "$1 chapitres · $2", "$1 פרקים · $2"],
   [/^(\d+) of (\d+) chapters done$/, "$1 de $2 capítulos terminados", "$1 de $2 capítulos concluídos", "$1 sur $2 chapitres terminés", "$1 מתוך $2 פרקים הושלמו"],
@@ -530,7 +534,7 @@ window.PEARLS_UI_WORDS.push(
     "Le texte de Har Bracha, dans toutes les langues, est présenté tel qu’ils le publient : les mots et l’orthographe sont les leurs. Chaque chapitre et section renvoie à sa page sur",
     "הטקסט של הר ברכה, בכל שפה, מוצג כפי שהם מפרסמים אותו: המילים והכתיב שלהם. כל פרק ומדור מקשר לעמוד שלו ב"],
   ["Hebrew-only volumes are translated into English by AI, as above.", "Los tomos solo en hebreo se traducen con IA, como se indica arriba.", "Os volumes só em hebraico são traduzidos por IA, como acima.", "Les volumes en hébreu seulement sont traduits par IA, comme ci-dessus.", "כרכים שקיימים רק בעברית מתורגמים ב־AI, כמתואר למעלה."],
-  ["Chapters are tagged by topic and grouped into playlists and recommendations.", "Los capítulos se etiquetan por tema y se agrupan en listas y recomendaciones.", "Os capítulos são marcados por tema e agrupados em playlists e recomendações.", "Les chapitres sont classés par thème et regroupés en playlists et recommandations.", "הפרקים מתויגים לפי נושא ומקובצים לרשימות ולהמלצות."],
+  ["Chapters are tagged by topic and grouped into playlists and recommendations.", "Los capítulos se etiquetan por tema y se agrupan en playlists y recomendaciones.", "Os capítulos são marcados por tema e agrupados em playlists e recomendações.", "Les chapitres sont classés par thème et regroupés en playlists et recommandations.", "הפרקים מתויגים לפי נושא ומקובצים לרשימות השמעה ולהמלצות."],
   ["Pearls does not print. The complete books are", "Pearls no imprime. Los libros completos los", "O Pearls não imprime. Os livros completos são", "Pearls n’imprime pas. Les livres complets sont", "Pearls אינו מדפיס. הספרים המלאים"],
   ["sold by Har Bracha", "vende Har Bracha", "vendidos pela Har Bracha", "vendus par Har Bracha", "נמכרים על ידי הר ברכה"],
   ["The recordings stream; Pearls does not download them.", "Las grabaciones se reproducen en línea; Pearls no las descarga.", "As gravações tocam on-line; o Pearls não as baixa.", "Les enregistrements sont diffusés ; Pearls ne les télécharge pas.", "ההקלטות מושמעות ישירות; Pearls אינו מוריד אותן."],
@@ -638,7 +642,7 @@ window.PEARLS_UI_WORDS.push(
   ["on any section.", "en cualquier sección.", "em qualquer seção.", "sur n'importe quelle section.", "בכל מדור."],
   ["December 16, 2026", "16 de diciembre de 2026", "16 de dezembro de 2026", "16 décembre 2026", "16 בדצמבר 2026"],
   ["Calmer pages and more voices", "Páginas más tranquilas y más voces", "Páginas mais tranquilas e mais vozes", "Des pages plus calmes et plus de voix", "דפים רגועים יותר ועוד קולות"],
-  ["Home is laid out like a music app: Read, Listen and Playlists at the top, and \"Jump back in\" to carry on where you stopped.", "El Inicio se organiza como una app de música: Leer, Escuchar y Listas arriba, y «Retomar» para seguir donde lo dejaste.", "A tela inicial está organizada como um app de música: Ler, Ouvir e Playlists no topo, e “Voltar a ouvir” para continuar de onde você parou.", "L'accueil est organisé comme une appli de musique : Lire, Écouter et Playlists en haut, et « Reprendre » pour continuer là où vous vous étiez arrêté.", "מסך הבית בנוי כמו אפליקציית מוזיקה: קריאה, האזנה ופלייליסטים למעלה, ו״חזרה למה שהתחלתם״ כדי להמשיך מאיפה שעצרתם."],
+  ["Home is laid out like a music app: Read, Listen and Playlists at the top, and \"Jump back in\" to carry on where you stopped.", "El Inicio se organiza como una app de música: Leer, Escuchar y Playlists arriba, y «Retomar» para seguir donde lo dejaste.", "A tela inicial está organizada como um app de música: Ler, Ouvir e Playlists no topo, e “Voltar a ouvir” para continuar de onde você parou.", "L'accueil est organisé comme une appli de musique : Lire, Écouter et Playlists en haut, et « Reprendre » pour continuer là où vous vous étiez arrêté.", "מסך הבית בנוי כמו אפליקציית מוזיקה: קריאה, האזנה ורשימות השמעה למעלה, ו״חזרה למה שהתחלתם״ כדי להמשיך מאיפה שעצרתם."],
   ["Calm, a quieter skin with off-white paper, more space and nothing that moves. It is offered beside the reading options as \"A quieter page\".", "Calma, un aspecto más sereno con papel blanco roto, más espacio y nada que se mueva. Se ofrece junto a las opciones de lectura como «Una página más tranquila».", "Calmo, um visual mais sereno com papel esbranquiçado, mais espaço e nada que se mexa. Ele aparece junto às opções de leitura como “Uma página mais tranquila”.", "Calme, un thème plus apaisé : papier blanc cassé, plus d'espace et rien qui bouge. Il est proposé à côté des options de lecture sous le nom « Une page plus calme ».", "רגוע, ערכת עיצוב שקטה יותר: נייר אוף־וייט, יותר מרווח ושום דבר שזז. היא מוצעת לצד אפשרויות הקריאה בשם ״דף שקט יותר״."],
   ["Settings is in five tabs: Comfort, Look, Language, Listening and More.", "Ajustes tiene cinco pestañas: Comodidad, Aspecto, Idioma, Escucha y Más.", "As Configurações têm cinco abas: Conforto, Visual, Idioma, Áudio e Mais.", "Les Réglages ont cinq onglets : Confort, Apparence, Langue, Écoute et Plus.", "ההגדרות מחולקות לחמש לשוניות: נוחות, מראה, שפה, האזנה ועוד."],
   ["More AI voices to choose from, in English, Spanish, French and Portuguese, each downloaded only when you choose it. The English voices say the books' Hebrew words the Hebrew way.", "Más voces de IA para elegir, en inglés, español, francés y portugués, y cada una se descarga solo cuando la eliges. Las voces en inglés pronuncian las palabras hebreas de los libros a la manera hebrea.", "Mais vozes de IA para escolher, em inglês, espanhol, francês e português, e cada uma só é baixada quando você a escolhe. As vozes em inglês dizem as palavras hebraicas dos livros do jeito hebraico.", "Plus de voix IA au choix, en anglais, espagnol, français et portugais, chacune téléchargée seulement quand vous la choisissez. Les voix anglaises prononcent les mots hébreux des livres à la manière hébraïque.", "עוד קולות AI לבחירה, באנגלית, ספרדית, צרפתית ופורטוגזית, וכל אחד יורד רק כשבוחרים בו. הקולות באנגלית הוגים את המילים העבריות שבספרים כמו בעברית."],
@@ -651,8 +655,8 @@ window.PEARLS_UI_WORDS.push(
   ["Your recent searches appear under the search box, on this device only. Remove one with ×, or clear them all.", "Tus búsquedas recientes aparecen bajo el cuadro de búsqueda, solo en este dispositivo. Quita una con ×, o bórralas todas.", "Suas buscas recentes aparecem abaixo da caixa de busca, só neste dispositivo. Remova uma com ×, ou apague todas.", "Vos recherches récentes s'affichent sous la zone de recherche, sur cet appareil uniquement. Retirez-en une avec ×, ou effacez-les toutes.", "החיפושים האחרונים שלכם מופיעים מתחת לתיבת החיפוש, במכשיר הזה בלבד. אפשר להסיר אחד עם ×, או לנקות את כולם."],
   ["Search suggests titles as you type, lists the books that match, and shows the best chapter first with a Play button. On a computer, ↑ and ↓ move through the results and Enter opens one. The × clears the box.", "La búsqueda sugiere títulos mientras escribes, muestra los libros que coinciden y pone primero el mejor capítulo con un botón Reproducir. En un ordenador, ↑ y ↓ recorren los resultados y Enter abre uno. La × vacía el cuadro.", "A busca sugere títulos enquanto você digita, mostra os livros que combinam e coloca o melhor capítulo primeiro, com um botão Reproduzir. No computador, ↑ e ↓ percorrem os resultados e Enter abre um. O × limpa a caixa.", "La recherche suggère des titres pendant la saisie, liste les livres correspondants et montre d'abord le meilleur chapitre avec un bouton Lecture. Sur ordinateur, ↑ et ↓ parcourent les résultats et Entrée en ouvre un. La × vide la zone.", "החיפוש מציע כותרות תוך כדי הקלדה, מציג את הספרים המתאימים ומראה קודם את הפרק המתאים ביותר עם כפתור ניגון. במחשב, ↑ ו־↓ עוברים בין התוצאות ו־Enter פותח אחת. ה־× מנקה את התיבה."],
   ["Every chapter's ⋯ menu can now add it to the end of the queue, go to its book or share it. On a computer, right-click a chapter to open the menu, and each line has a letter key.", "El menú ⋯ de cada capítulo ahora puede añadirlo al final de la cola, ir a su libro o compartirlo. En un ordenador, haz clic derecho en un capítulo para abrir el menú; cada línea tiene una tecla.", "O menu ⋯ de cada capítulo agora pode colocá-lo no fim da fila, ir para o livro dele ou compartilhá-lo. No computador, clique com o botão direito em um capítulo para abrir o menu; cada linha tem uma tecla de atalho.", "Le menu ⋯ de chaque chapitre peut désormais l'ajouter à la fin de la file, aller à son livre ou le partager. Sur ordinateur, faites un clic droit sur un chapitre pour ouvrir le menu ; chaque ligne a une touche.", "תפריט ה־⋯ של כל פרק יכול עכשיו להוסיף אותו לסוף התור, לעבור לספר שלו או לשתף אותו. במחשב, לחיצה ימנית על פרק פותחת את התפריט, ולכל שורה יש מקש."],
-  ["History, in Library, lists the chapters you have opened, newest first. The latest also appear on the Search page.", "Historial, en Biblioteca, muestra los capítulos que has abierto, del más reciente al más antiguo. Los últimos también aparecen en la página de Búsqueda.", "Histórico, na Biblioteca, mostra os capítulos que você abriu, do mais recente ao mais antigo. Os últimos também aparecem na página de Busca.", "Historique, dans Bibliothèque, liste les chapitres que vous avez ouverts, du plus récent au plus ancien. Les derniers apparaissent aussi sur la page Recherche.", "היסטוריה, בספרייה, מציגה את הפרקים שפתחתם, מהחדש לישן. האחרונים מופיעים גם בדף החיפוש."],
-  ["At Yeshivat Har Bracha's request, Pearls no longer prints and the recordings stream rather than being kept on the device.", "A petición de la Yeshivat Har Bracha, Pearls ya no imprime y las grabaciones se escuchan en streaming en lugar de guardarse en el dispositivo.", "A pedido da Yeshivat Har Bracha, o Pearls não imprime mais e as gravações são ouvidas por streaming em vez de ficarem guardadas no dispositivo.", "À la demande de la Yeshivat Har Bracha, Pearls n'imprime plus et les enregistrements sont lus en streaming au lieu d'être gardés sur l'appareil.", "לבקשת ישיבת הר ברכה, Pearls כבר לא מדפיסה, וההקלטות מושמעות בסטרימינג ולא נשמרות במכשיר."],
+  ["History, in Playlists, lists the chapters you have opened, newest first. The latest also appear on the Search page.", "Historial, en Playlists, muestra los capítulos que has abierto, del más reciente al más antiguo. Los últimos también aparecen en la página de Búsqueda.", "Histórico, em Playlists, mostra os capítulos que você abriu, do mais recente ao mais antigo. Os últimos também aparecem na página de Busca.", "Historique, dans Playlists, liste les chapitres que vous avez ouverts, du plus récent au plus ancien. Les derniers apparaissent aussi sur la page Recherche.", "היסטוריה, ברשימות ההשמעה, מציגה את הפרקים שפתחתם, מהחדש לישן. האחרונים מופיעים גם בדף החיפוש."],
+  ["At Yeshivat Har Bracha's request, Pearls no longer prints and the recordings stream rather than being kept on the device.", "A petición de la Yeshivat Har Bracha, Pearls ya no imprime y las grabaciones se escuchan en streaming en lugar de guardarse en el dispositivo.", "A pedido da Yeshivat Har Bracha, o Pearls não imprime mais e as gravações são ouvidas por streaming em vez de ficarem guardadas no dispositivo.", "À la demande de la Yeshivat Har Bracha, Pearls n'imprime plus et les enregistrements sont lus en streaming au lieu d'être gardés sur l'appareil.", "לבקשת ישיבת הר ברכה, Pearls כבר לא מדפיס, וההקלטות מושמעות בסטרימינג ולא נשמרות במכשיר."],
   ["December 13, 2026", "13 de diciembre de 2026", "13 de dezembro de 2026", "13 décembre 2026", "13 בדצמבר 2026"],
   ["New from Yeshivat Har Bracha", "Novedades de la Yeshivat Har Bracha", "Novidades da Yeshivat Har Bracha", "Nouveau de la Yeshivat Har Bracha", "חדש מישיבת הר ברכה"],
   ["New English recordings from Har Bracha: Laws of Pesah 3–4; Laws of the Days of Awe 8–9.", "Nuevas grabaciones en inglés de Har Bracha: Pesaj 3–4; Yamim Noraim 8–9.", "Novas gravações em inglês da Har Bracha: Pessach 3–4; Yamim Noraim 8–9.", "Nouveaux enregistrements en anglais de Har Bracha : Pessa'h 3–4 ; Yamim Noraim 8–9.", "הקלטות חדשות באנגלית מהר ברכה: פסח 3–4; ימים נוראים 8–9."],
@@ -725,17 +729,17 @@ window.PEARLS_UI_WORDS.push(
   [". All the text and recordings, used with Har Bracha's permission. See the Licence section of Credits.", ". Todo el texto y las grabaciones, usados con permiso de Har Bracha. Mira la sección Licencia de Créditos.", ". Todo o texto e as gravações, usados com permissão da Har Bracha. Veja a seção Licença nos Créditos.", ". Tout le texte et les enregistrements, utilisés avec l'autorisation de Har Bracha. Voir la section Licence des Crédits.", ". כל הטקסט וההקלטות, בשימוש ברשות הר ברכה. ראו את חלק הרישיון בקרדיטים."],
   ["Sefaria", "Sefaria", "Sefaria", "Sefaria", "ספריא"],
   [", Sefaria and the editors of each text.", ", Sefaria y los editores de cada texto.", ", Sefaria e os editores de cada texto.", ", Sefaria et les éditeurs de chaque texte.", ", ספריא והעורכים של כל טקסט."],
-  [". Passages opened from a citation come live from Sefaria. The sheet shows each version's own licence and editor; Pearls keeps a copy on your device for reading offline and does not resell it.", ". Los pasajes que se abren desde una cita llegan en directo de Sefaria. La ficha muestra la licencia y el editor de cada versión; Pearls guarda una copia en tu dispositivo para leer sin conexión y no la revende.", ". Os trechos abertos a partir de uma citação vêm ao vivo da Sefaria. A janela mostra a licença e o editor de cada versão; o Pearls guarda uma cópia no seu dispositivo para leitura offline e não a revende.", ". Les passages ouverts depuis une citation viennent en direct de Sefaria. La fiche indique la licence et l'éditeur de chaque version ; Pearls en garde une copie sur votre appareil pour la lecture hors ligne et ne la revend pas.", ". קטעים שנפתחים ממובאה מגיעים ישירות מספריא. החלונית מציגה את הרישיון והעורך של כל גרסה; Pearls שומר עותק במכשיר שלכם לקריאה ללא חיבור ואינו מוכר אותו."],
+  [". Passages opened from a citation come live from Sefaria. The sheet shows each version's own licence and editor; Pearls keeps a copy on your device for reading offline and does not resell it.", ". Los pasajes que se abren desde una cita llegan en directo de Sefaria. La ficha muestra la licencia y el editor de cada versión; Pearls guarda una copia en tu dispositivo para leer sin conexión y no la revende.", ". Os trechos abertos a partir de uma citação vêm ao vivo do Sefaria. A janela mostra a licença e o editor de cada versão; o Pearls guarda uma cópia no seu dispositivo para leitura offline e não a revende.", ". Les passages ouverts depuis une citation viennent en direct de Sefaria. La fiche indique la licence et l'éditeur de chaque version ; Pearls en garde une copie sur votre appareil pour la lecture hors ligne et ne la revend pas.", ". קטעים שנפתחים ממובאה מגיעים ישירות מספריא. החלונית מציגה את הרישיון והעורך של כל גרסה; Pearls שומר עותק במכשיר שלכם לקריאה ללא חיבור ואינו מוכר אותו."],
   [", made for Pearls.", ", hecho para Pearls.", ", feito para o Pearls.", ", conçu pour Pearls.", ", נוצר עבור Pearls."],
   [". Not by Rabbi Melamed or Har Bracha. See What Pearls uses, in Credits.", ". No es obra del Rav Melamed ni de Har Bracha. Mira Lo que usa Pearls, en Créditos.", ". Não é do Rav Melamed nem da Har Bracha. Veja O que o Pearls usa, nos Créditos.", ". Ni du Rav Melamed ni de Har Bracha. Voir Ce que Pearls utilise, dans les Crédits.", ". לא של הרב מלמד ולא של הר ברכה. ראו ״במה Pearls משתמש״ בקרדיטים."],
   [", OpenJS Foundation and contributors.", ", OpenJS Foundation y colaboradores.", ", OpenJS Foundation e colaboradores.", ", OpenJS Foundation et contributeurs.", ", קרן OpenJS והתורמים."],
   [". The Windows app (electron 44.9.3, built with electron-builder 26.17.0, MIT). The installer carries Electron's LICENSE and Chromium's LICENSES.chromium.html, which list the open-source components inside Chromium.", ". La app de Windows (electron 44.9.3, compilada con electron-builder 26.17.0, MIT). El instalador incluye el LICENSE de Electron y el LICENSES.chromium.html de Chromium, que enumeran los componentes de código abierto dentro de Chromium.", ". O app para Windows (electron 44.9.3, gerado com electron-builder 26.17.0, MIT). O instalador traz o LICENSE do Electron e o LICENSES.chromium.html do Chromium, que listam os componentes de código aberto dentro do Chromium.", ". L'appli Windows (electron 44.9.3, construite avec electron-builder 26.17.0, MIT). L'installateur contient le LICENSE d'Electron et le LICENSES.chromium.html de Chromium, qui listent les composants open source de Chromium.", ". אפליקציית Windows ‏(electron 44.9.3, נבנתה עם electron-builder 26.17.0, ‏MIT). תוכנת ההתקנה כוללת את קובץ ה־LICENSE של Electron ואת LICENSES.chromium.html של Chromium, שמפרטים את רכיבי הקוד הפתוח שבתוך Chromium."],
   [". The Android app is plain Android code with no third-party library inside; it uses the system WebView. The Apple app uses WKWebView, AVFoundation and ONNX Runtime (above).", ". La app de Android es código Android sencillo sin ninguna biblioteca de terceros; usa el WebView del sistema. La app de Apple usa WKWebView, AVFoundation y ONNX Runtime (arriba).", ". O app para Android é código Android simples, sem nenhuma biblioteca de terceiros; ele usa o WebView do sistema. O app da Apple usa WKWebView, AVFoundation e ONNX Runtime (acima).", ". L'appli Android est du code Android simple, sans aucune bibliothèque tierce ; elle utilise le WebView du système. L'appli Apple utilise WKWebView, AVFoundation et ONNX Runtime (ci-dessus).", ". אפליקציית Android היא קוד Android פשוט בלי ספריות צד שלישי; היא משתמשת ב־WebView של המערכת. אפליקציית Apple משתמשת ב־WKWebView,‏ AVFoundation ו־ONNX Runtime (למעלה)."],
   ["Some of this (the voice models and the speech engine) is not part of the app files: it is fetched from its publisher only when you choose to download a voice, and runs on your Linux computer. Pearls is free and is not sold.", "Parte de esto (los modelos de voz y el motor de habla) no forma parte de los archivos de la app: se obtiene de su editor solo cuando eliges descargar una voz, y se ejecuta en tu ordenador Linux. Pearls es gratuita y no se vende.", "Parte disso (os modelos de voz e o motor de fala) não faz parte dos arquivos do app: é baixada de quem a publica só quando você escolhe baixar uma voz, e roda no seu computador Linux. O Pearls é gratuito e não é vendido.", "Une partie de tout cela (les modèles de voix et le moteur de synthèse vocale) ne fait pas partie des fichiers de l'appli : elle est récupérée auprès de son éditeur seulement quand vous choisissez de télécharger une voix, et tourne sur votre ordinateur Linux. Pearls est gratuit et n'est pas vendu.", "חלק מזה (מודלי הקול ומנוע הדיבור) אינו חלק מקבצי האפליקציה: הוא מורד מהמפרסם שלו רק כשבוחרים להוריד קול, ופועל במחשב ה־Linux שלכם. Pearls חינמי ולא נמכר."],
-  ["Most sources Peninei Halakha cites open from the text: tap one to read it from Sefaria. These 67 books aren't on Sefaria, so their 5,432 citations are named but not linked. Some are recent works still under copyright; others Sefaria doesn't carry yet.", "La mayoría de las fuentes que cita Peninei Halakha se abren desde el texto: toca una para leerla en Sefaria. Estos 67 libros no están en Sefaria, así que sus 5.432 citas aparecen nombradas pero sin enlace. Algunos son obras recientes todavía con derechos de autor; otros, Sefaria aún no los tiene.", "A maioria das fontes que Peninei Halakha cita abre a partir do texto: toque em uma para lê-la na Sefaria. Estes 67 livros não estão na Sefaria, por isso suas 5.432 citações aparecem com o nome, mas sem link. Alguns são obras recentes ainda protegidas por direitos autorais; outros a Sefaria ainda não tem.", "La plupart des sources que cite Peninei Halakha s'ouvrent depuis le texte : touchez-en une pour la lire sur Sefaria. Ces 67 livres ne sont pas sur Sefaria, donc leurs 5 432 citations sont nommées mais sans lien. Certains sont des œuvres récentes encore protégées par le droit d'auteur ; d'autres, Sefaria ne les propose pas encore.", "את רוב המקורות שפניני הלכה מביא אפשר לפתוח מתוך הטקסט: הקישו על אחד כדי לקרוא אותו בספריא. 67 הספרים האלה אינם בספריא, ולכן 5,432 המובאות שלהם מוזכרות בשמן אבל בלי קישור. חלקם חיבורים חדשים שעדיין מוגנים בזכויות יוצרים; אחרים ספריא עדיין לא מחזיקה."],
+  ["Most sources Peninei Halakha cites open from the text: tap one to read it from Sefaria. These 67 books aren't on Sefaria, so their 5,432 citations are named but not linked. Some are recent works still under copyright; others Sefaria doesn't carry yet.", "La mayoría de las fuentes que cita Peninei Halakha se abren desde el texto: toca una para leerla en Sefaria. Estos 67 libros no están en Sefaria, así que sus 5.432 citas aparecen nombradas pero sin enlace. Algunos son obras recientes todavía con derechos de autor; otros, Sefaria aún no los tiene.", "A maioria das fontes que Peninei Halakha cita abre a partir do texto: toque em uma para lê-la no Sefaria. Estes 67 livros não estão na Sefaria, por isso suas 5.432 citações aparecem com o nome, mas sem link. Alguns são obras recentes ainda protegidas por direitos autorais; outros o Sefaria ainda não tem.", "La plupart des sources que cite Peninei Halakha s'ouvrent depuis le texte : touchez-en une pour la lire sur Sefaria. Ces 67 livres ne sont pas sur Sefaria, donc leurs 5 432 citations sont nommées mais sans lien. Certains sont des œuvres récentes encore protégées par le droit d'auteur ; d'autres, Sefaria ne les propose pas encore.", "את רוב המקורות שפניני הלכה מביא אפשר לפתוח מתוך הטקסט: הקישו על אחד כדי לקרוא אותו בספריא. 67 הספרים האלה אינם בספריא, ולכן 5,432 המובאות שלהם מוזכרות בשמן אבל בלי קישור. חלקם חיבורים חדשים שעדיין מוגנים בזכויות יוצרים; אחרים ספריא עדיין לא מחזיקה."],
   ["Also spelled Shaar HaTziyun, Sha’ar HaTziyun, Sha’ar Ha-Tziyun", "También escrito Shaar HaTziyun, Sha’ar HaTziyun, Sha’ar Ha-Tziyun", "Também grafado Shaar HaTziyun, Sha’ar HaTziyun, Sha’ar Ha-Tziyun", "Également écrit Shaar HaTziyun, Sha’ar HaTziyun, Sha’ar Ha-Tziyun", "נכתב גם Shaar HaTziyun,‏ Sha’ar HaTziyun,‏ Sha’ar Ha-Tziyun"],
   ["Also spelled Pe’at Ha-Shulḥan, Pe’at Ha-shulḥan, Pe’at HaShulchan", "También escrito Pe’at Ha-Shulḥan, Pe’at Ha-shulḥan, Pe’at HaShulchan", "Também grafado Pe’at Ha-Shulḥan, Pe’at Ha-shulḥan, Pe’at HaShulchan", "Également écrit Pe’at Ha-Shulḥan, Pe’at Ha-shulḥan, Pe’at HaShulchan", "נכתב גם Pe’at Ha-Shulḥan,‏ Pe’at Ha-shulḥan,‏ Pe’at HaShulchan"],
-  ["Checked against Sefaria's full list of titles; list made 2026-12-16. A citation is also left unlinked when it doesn't say enough to find the passage (a Zohar page, a volume not named); those books are on Sefaria and aren't listed here.", "Comprobado con la lista completa de títulos de Sefaria; lista hecha el 16-12-2026. Una cita también queda sin enlace cuando no dice lo suficiente para encontrar el pasaje (una página del Zóhar, un volumen sin nombrar); esos libros sí están en Sefaria y no aparecen aquí.", "Conferido com a lista completa de títulos da Sefaria; lista feita em 16/12/2026. Uma citação também fica sem link quando não diz o suficiente para achar o trecho (uma página do Zohar, um volume não indicado); esses livros estão na Sefaria e não aparecem aqui.", "Vérifié avec la liste complète des titres de Sefaria ; liste établie le 16/12/2026. Une citation reste aussi sans lien quand elle ne dit pas assez pour trouver le passage (une page du Zohar, un volume non précisé) ; ces livres sont sur Sefaria et ne figurent pas ici.", "נבדק מול הרשימה המלאה של הכותרים בספריא; הרשימה הוכנה ב־16.12.2026. מובאה נשארת בלי קישור גם כשאין בה מספיק פרטים כדי למצוא את הקטע (עמוד בזוהר, כרך שלא צוין); הספרים האלה נמצאים בספריא ואינם מופיעים כאן."]
+  ["Checked against Sefaria's full list of titles; list made 2026-12-16. A citation is also left unlinked when it doesn't say enough to find the passage (a Zohar page, a volume not named); those books are on Sefaria and aren't listed here.", "Comprobado con la lista completa de títulos de Sefaria; lista hecha el 16-12-2026. Una cita también queda sin enlace cuando no dice lo suficiente para encontrar el pasaje (una página del Zóhar, un volumen sin nombrar); esos libros sí están en Sefaria y no aparecen aquí.", "Conferido com a lista completa de títulos do Sefaria; lista feita em 16/12/2026. Uma citação também fica sem link quando não diz o suficiente para achar o trecho (uma página do Zohar, um volume não indicado); esses livros estão no Sefaria e não aparecem aqui.", "Vérifié avec la liste complète des titres de Sefaria ; liste établie le 16/12/2026. Une citation reste aussi sans lien quand elle ne dit pas assez pour trouver le passage (une page du Zohar, un volume non précisé) ; ces livres sont sur Sefaria et ne figurent pas ici.", "נבדק מול הרשימה המלאה של הכותרים בספריא; הרשימה הוכנה ב־16.12.2026. מובאה נשארת בלי קישור גם כשאין בה מספיק פרטים כדי למצוא את הקטע (עמוד בזוהר, כרך שלא צוין); הספרים האלה נמצאים בספריא ואינם מופיעים כאן."]
 );
 /* Citation sheet: why a citation is not linked (pearls-cite-links.js PLAIN_WHY), and a few more */
 window.PEARLS_UI_WORDS.push(
@@ -752,7 +756,7 @@ window.PEARLS_UI_WORDS.push(
   ["This is another work’s own numbering, not the Mishnah’s, so it is not linked.", "Es la numeración propia de otra obra, no la de la Mishná, por eso no tiene enlace.", "É a numeração própria de outra obra, não a da Mishná, por isso não tem link.", "C’est la numérotation propre d’une autre œuvre, pas celle de la Michna, il n’a donc pas de lien.", "זה מספור של חיבור אחר, לא של המשנה, ולכן אין לו קישור."],
   ["Sefaria numbers the Zohar by parasha, not by volume and page, so this reference is not linked.", "Sefaria numera el Zóhar por parashá, no por tomo y página, por eso esta referencia no tiene enlace.", "O Sefaria numera o Zôhar por parashá, não por volume e página, por isso esta referência não tem link.", "Sefaria numérote le Zohar par paracha, et non par volume et page, cette référence n’a donc pas de lien.", "בספריא הזוהר ממוספר לפי פרשות, לא לפי כרך ועמוד, ולכן אין להפניה הזו קישור."],
   ["From Peninei Halakha by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0.", "De Peninei Halakha, del Rav Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — con licencia CC BY 4.0.", "De Peninei Halakha, do Rav Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licença CC BY 4.0.", "Extrait de Peninei Halakha, du Rav Eliézer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — sous licence CC BY 4.0.", "מתוך פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה, ברישיון CC BY 4.0."],
-  ["by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. Translated into English by AI (changes: translation; footnote markers kept).", "del Rav Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — con licencia CC BY 4.0. Traducido al inglés con IA (cambios: traducción; se conservan las marcas de las notas).", "do Rav Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licença CC BY 4.0. Traduzido para o inglês por IA (mudanças: tradução; marcas das notas mantidas).", "du Rav Eliézer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — sous licence CC BY 4.0. Traduit en anglais par IA (changements : traduction ; appels de notes conservés).", "מאת הרב אליעזר מלמד, מכון הר ברכה, ברישיון CC BY 4.0. תורגם לאנגלית ב־AI (שינויים: תרגום; סימני ההערות נשמרו)."],
+  ["by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. Translated into English by AI (what changed: translated; footnote numbers kept).", "del Rav Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — con licencia CC BY 4.0. Traducido al inglés con IA (cambios: traducción; se conservan las marcas de las notas).", "do Rav Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licença CC BY 4.0. Traduzido para o inglês por IA (mudanças: tradução; marcas das notas mantidas).", "du Rav Eliézer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — sous licence CC BY 4.0. Traduit en anglais par IA (changements : traduction ; appels de notes conservés).", "מאת הרב אליעזר מלמד, מכון הר ברכה, ברישיון CC BY 4.0. תרגום AI לאנגלית (שינויים: תרגום; סימני ההערות נשמרו)."],
   ["by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0.", "del Rav Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — con licencia CC BY 4.0.", "do Rav Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licença CC BY 4.0.", "du Rav Eliézer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — sous licence CC BY 4.0.", "מאת הרב אליעזר מלמד, מכון הר ברכה, ברישיון CC BY 4.0."],
   ["From", "De", "De", "Extrait de", "מתוך"]
 );
@@ -762,6 +766,20 @@ window.PEARLS_UI_PATS.push(
   [/^Also about (.+)$/, "También sobre $1", "Também sobre $1", "Aussi sur $1", "גם על $1"]
 );
 window.PEARLS_UI_WORDS.push(["Same book", "Mismo libro", "Mesmo livro", "Même livre", "אותו ספר"]);
+/* a book's foreword or preface stands where a chapter number would ("Kashrut · Foreword · 12 min"): the line is translated
+   as if it said "ch. 999", then the number is swapped for the word */
+window.PEARLS_UI_WORDS.push(["Foreword", "Prólogo", "Prefácio", "Avant-propos", "הקדמה"], ["Preface", "Prefacio", "Prefácio", "Préface", "הקדמה"]);
+{
+  const W = { Foreword: ["Prólogo", "Prefácio", "Avant-propos", "הקדמה"], Preface: ["Prefacio", "Prefácio", "Préface", "הקדמה"] };
+  const f = i => m => {
+    if (m[1] && !/· $/.test(m[1])) return null;
+    for (const c of ["ch. 999", "Chapter 999"]) { const t = PEARLS_UI.t(m[1] + c + m[3]); if (t !== m[1] + c + m[3]) return t.replace(/(?:[Cc]ap\.|[Cc]h\.|Cap[ií]tulo|Chapitre|פרק) 999/, W[m[2]][i]); }
+    return null; };
+  window.PEARLS_UI_PATS.push([/^((?:.* )?)(Foreword|Preface)((?: · .*)?)$/, f(0), f(1), f(2), f(3)]);
+  /* a row's line after its "Same book" label: "· Chapter 2 · 12 min" */
+  const g = i => m => { const t = PEARLS_UI.t(m[1]); return t === m[1] ? null : "· " + t; };
+  window.PEARLS_UI_PATS.push([/^Chapter (\d+)$/, "Capítulo $1", "Capítulo $1", "Chapitre $1", "פרק $1"], [/^· (.+)$/, g(0), g(1), g(2), g(3)]);
+}
 window.PEARLS_UI_WORDS.push(["Report these words", "Avisar sobre estas palabras", "Avisar sobre estas palavras", "Signaler ces mots", "דיווח על המילים האלה"]);
 window.PEARLS_UI_PATS.push(
   [/^(Spanish|Portuguese|French) isn't available for this chapter yet, so it's shown in (English|Hebrew)\.$/,
@@ -808,7 +826,7 @@ window.PEARLS_UI_WORDS.push(
   ["Nothing","Nada","Nada","Rien","כלום"],
   ["A soft chime","Un timbre suave","Um toque suave","Un carillon doux","צליל עדין"],
   ["A chime, and the section's name on screen","Un timbre, y el nombre de la sección en la pantalla","Um toque, e o nome da seção na tela","Un carillon, et le nom de la section à l’écran","צליל, ושם המדור על המסך"],
-  ["Skip back","Saltar atrás","Voltar","Reculer","דילוג אחורה"],
+  ["Skip back","Saltar atrás","Retroceder","Reculer","דילוג אחורה"],
   ["Skip forward","Saltar adelante","Avançar","Avancer","דילוג קדימה"],
   ["Step back a little when you resume","Retroceder un poco al reanudar","Voltar um pouco ao retomar","Reculer un peu à la reprise","לחזור מעט אחורה כשממשיכים"],
   ["After a pause, Play starts 3 seconds back, or 10 seconds back after a minute or more, so you pick up the thread.","Después de una pausa, Reproducir empieza 3 segundos atrás, o 10 segundos atrás después de un minuto o más, para que retomes el hilo.","Depois de uma pausa, Tocar começa 3 segundos antes, ou 10 segundos antes depois de um minuto ou mais, para você retomar o fio.","Après une pause, Lire reprend 3 secondes plus tôt, ou 10 secondes plus tôt après une minute ou plus, pour que vous repreniez le fil.","אחרי השהיה, ניגון מתחיל 3 שניות אחורה, או 10 שניות אחורה אחרי דקה או יותר, כדי שתמצאו את החוט."],
@@ -911,8 +929,8 @@ window.PEARLS_UI_WORDS.push(
   [/^Section (\d+): (.+)$/, "Sección $1: $2", "Seção $1: $2", "Section $1 : $2", "מדור $1: $2"],
   [/^Section (\d+)$/, "Sección $1", "Seção $1", "Section $1", "מדור $1"],
   [/^Saved: section (\d+) at (\d+:\d\d(?::\d\d)?)\. Find it in Playlists → Saved passages\.$/,
-    "Guardado: sección $1 en $2. Lo encontrarás en Listas → Pasajes guardados.", "Salvo: seção $1 em $2. Está em Playlists → Trechos salvos.",
-    "Gardé : section $1 à $2. Vous le trouverez dans Playlists → Passages enregistrés.", "נשמר: מדור $1 ב־$2. אפשר למצוא אותו ברשימות ← קטעים שמורים."],
+    "Guardado: sección $1 en $2. Lo encontrarás en Playlists → Pasajes guardados.", "Salvo: seção $1 em $2. Está em Playlists → Trechos salvos.",
+    "Gardé : section $1 à $2. Vous le trouverez dans Playlists → Passages enregistrés.", "נשמר: מדור $1 ב־$2. אפשר למצוא אותו ברשימות ההשמעה ← קטעים שמורים."],
   [/^(.+? \d+:\d+)(?= · (?:at|AI translation))( · at (\d+:\d\d(?::\d\d)?))?( · AI translation)?$/,
     m => m[1] + (m[3] ? " · en " + m[3] : "") + (m[4] ? " · traducción con IA" : ""),
     m => m[1] + (m[3] ? " · em " + m[3] : "") + (m[4] ? " · tradução por IA" : ""),
@@ -963,10 +981,10 @@ window.PEARLS_UI_WORDS.push(
     m => "Nada corresponde a " + m[1] + (m[3] ? " em " + PEARLS_UI.t(m[3]) : "") + ". Tente uma palavra mais ampla" + (m[4] ? " ou Tudo" : "") + ".",
     m => "Rien ne correspond à " + m[1] + (m[3] ? " dans " + PEARLS_UI.t(m[3]) : "") + ". Essayez un mot plus large" + (m[4] ? " ou Tout" : "") + ".",
     m => "אין תוצאות עבור " + m[1] + (m[3] ? " ב" + PEARLS_UI.t(m[3]) : "") + ". כדאי לנסות מילה כללית יותר" + (m[4] ? " או הכול" : "") + "."],
-  [/^Searches the titles, sections and full text of (\d+) chapters\. Put words in quotes to find them together \(“fish with milk”\), OR to find either word, and a minus to leave one out \(fish -bones\)\.$/,
-    "Busca en los títulos, las secciones y el texto completo de $1 capítulos. Pon palabras entre comillas para encontrarlas juntas (“pescado con leche”), OR para encontrar una u otra, y un signo menos para dejar una fuera (pescado -espinas).",
-    "Busca nos títulos, nas seções e no texto completo de $1 capítulos. Ponha palavras entre aspas para encontrá-las juntas (“peixe com leite”), OR para encontrar uma ou outra, e um sinal de menos para deixar uma de fora (peixe -espinhas).",
-    "Recherche dans les titres, les sections et le texte complet de $1 chapitres. Mettez des mots entre guillemets pour les trouver ensemble (« poisson avec du lait »), OR pour trouver l’un ou l’autre, et un signe moins pour en exclure un (poisson -arêtes).",
+  [/^Searches the titles, sections and full text of (\d+) chapters\. Put words in quotes to find them together \(“fish with milk”\)\. Type OR between two words to find either one \(fish OR milk\), and a minus to leave one out \(fish -bones\)\.$/,
+    "Busca en los títulos, las secciones y el texto completo de $1 capítulos. Pon palabras entre comillas para encontrarlas juntas («pescado con leche»). Escribe O entre dos palabras para encontrar una u otra (pescado O leche), y un signo menos para dejar una fuera (pescado -espinas).",
+    "Busca nos títulos, nas seções e no texto completo de $1 capítulos. Ponha palavras entre aspas para encontrá-las juntas (“peixe com leite”). Escreva OU entre duas palavras para encontrar uma ou outra (peixe OU leite), e um sinal de menos para deixar uma de fora (peixe -espinhas).",
+    "Recherche dans les titres, les sections et le texte complet de $1 chapitres. Mettez des mots entre guillemets pour les trouver ensemble (« poisson au lait »). Tapez OU entre deux mots pour trouver l’un ou l’autre (poisson OU lait), et un signe moins pour en exclure un (poisson -arêtes).",
     "מחפש בכותרות, במדורים ובטקסט המלא של $1 פרקים. \"או\" בין שתי מילים מוצא אחת מהן (קידוש או הבדלה), ומינוס משאיר מילה בחוץ (קידוש -יין)."],
   [/^This citation does not say which part of the Shulchan Arukh it means, and siman (\d+) is not on this chapter’s subject, so it is not linked\.$/,
     "Esta cita no dice a qué parte del Shulján Aruj se refiere, y el siman $1 no trata del tema de este capítulo, así que no tiene enlace.",
@@ -1128,11 +1146,11 @@ window.PEARLS_UI_WORDS.push(
     "O Sefaria tem os três primeiros volumes das respostas do Maharsham, não este.",
     "Sefaria a les trois premiers volumes des responsa du Maharcham, pas celui-ci.",
     "בספריא יש את שלושת החלקים הראשונים של שו״ת מהרש״ם, לא את זה."],
-  ["Shulchan Arukh HaRav is on Sefaria for Orach Chayim only, and this chapter is not set to Orach Chayim.",
-    "El Shulján Aruj HaRav está en Sefaria solo para Óraj Jaim, y este capítulo no está asignado a Óraj Jaim.",
-    "O Shulchan Aruch HaRav está no Sefaria só para Orach Chayim, e este capítulo não está ligado a Orach Chayim.",
-    "Le Choul‘han Aroukh HaRav n’est sur Sefaria que pour Ora‘h ‘Haïm, et ce chapitre n’est pas rattaché à Ora‘h ‘Haïm.",
-    "שולחן ערוך הרב נמצא בספריא רק על אורח חיים, והפרק הזה אינו משויך לאורח חיים."],
+  ["Shulchan Arukh HaRav is on Sefaria for Orach Chayim only, and this citation does not say it is on Orach Chayim.",
+    "El Shulján Aruj HaRav está en Sefaria solo para Óraj Jaim, y esta cita no dice que sea de Óraj Jaim.",
+    "O Shulchan Aruch HaRav está no Sefaria só para Orach Chayim, e esta citação não diz que é de Orach Chayim.",
+    "Le Choul‘han Aroukh HaRav n’est sur Sefaria que pour Ora‘h ‘Haïm, et cette citation ne dit pas qu’il s’agit d’Ora‘h ‘Haïm.",
+    "שולחן ערוך הרב נמצא בספריא רק על אורח חיים, והמובאה הזאת אינה אומרת שמדובר באורח חיים."],
   ["Sifrei covers Bamidbar and Devarim, and we could not tell which part this is.",
     "El Sifré abarca Bamidbar y Devarim, y no pudimos saber qué parte es esta.",
     "O Sifrê abrange Bamidbar e Devarim, e não conseguimos saber que parte é esta.",
@@ -1189,8 +1207,8 @@ window.PEARLS_UI_WORDS.push(
     "Cette référence au Zohar ne donne pas à la fois le volume et la page, elle n’a donc pas de lien.",
     "ההפניה הזו לזוהר אינה מציינת גם כרך וגם עמוד, ולכן אין לה קישור."],
   ["This volume of Peninei Halakha is not in Pearls, and Sefaria does not carry it, so it is not linked.",
-    "Este tomo de Peninei Halajá no está en Pearls, y Sefaria no lo tiene, por eso no tiene enlace.",
-    "Este volume de Peninei Halachá não está no Pearls, e o Sefaria não o tem, por isso não tem link.",
+    "Este tomo de Peninei Halakha no está en Pearls, y Sefaria no lo tiene, por eso no tiene enlace.",
+    "Este volume de Peninei Halakha não está no Pearls, e o Sefaria não o tem, por isso não tem link.",
     "Ce volume de Peninei Halakha n’est pas dans Pearls, et Sefaria ne l’a pas, il n’a donc pas de lien.",
     "הכרך הזה של פניני הלכה אינו ב־Pearls, וגם לא בספריא, ולכן אין לו קישור."],
   ["Tosafot named without a tractate and folio, which is what its reference needs.",
@@ -1227,8 +1245,8 @@ window.PEARLS_UI_WORDS.push(
   ["After", "Después", "Depois", "Ensuite", "ואז"],
   ["the book carries on", "el libro sigue", "o livro continua", "le livre continue", "הספר ממשיך"],
   ["The whole book", "El libro entero", "O livro inteiro", "Le livre entier", "הספר כולו"],
-  ["Your library", "Tu biblioteca", "Sua biblioteca", "Votre bibliothèque", "הספרייה שלך"],
-  ["Your lists, saved passages and every playlist · pin the ones you use most", "Tus listas, pasajes guardados y todas las listas · fija las que más usas", "Suas listas, trechos salvos e todas as playlists · fixe as que você mais usa", "Vos listes, passages enregistrés et toutes les playlists · épinglez celles que vous utilisez le plus", "הרשימות שלך, קטעים שמורים וכל רשימות ההשמעה · הצמידו את אלה שאתם משתמשים בהן הכי הרבה"],
+  ["Your playlists and lists", "Tus playlists y listas", "Suas playlists e listas", "Vos playlists et listes", "רשימות ההשמעה והרשימות שלכם"],
+  ["Your lists, saved passages and every playlist · pin the ones you use most", "Tus listas, pasajes guardados y todas las playlists · fija las que más usas", "Suas listas, trechos salvos e todas as playlists · fixe as que você mais usa", "Vos listes, passages enregistrés et toutes les playlists · épinglez celles que vous utilisez le plus", "הרשימות שלכם, קטעים שמורים וכל רשימות ההשמעה · הצמידו את אלה שאתם משתמשים בהן הכי הרבה"],
   ["today", "hoy", "hoje", "aujourd’hui", "היום"],
   ["tomorrow", "mañana", "amanhã", "demain", "מחר"],
   ["tomorrow · a good time to learn it", "mañana · buen momento para estudiarlo", "amanhã · bom momento para estudar", "demain · un bon moment pour l’étudier", "מחר · זמן טוב ללמוד"],
@@ -1247,23 +1265,23 @@ window.PEARLS_UI_WORDS.push(
     [/^More (.+)$/, m => name(m, v => "Más sobre " + v), m => name(m, v => "Mais sobre " + v), m => name(m, v => "Plus sur " + v), m => name(m, v => "עוד על " + v)],
     [/^day (\d+) of (\d+)$/, "día $1 de $2", "dia $1 de $2", "jour $1 sur $2", "יום $1 מתוך $2"],
     [/^(.+) day (\d+) of (\d+)$/, m => name(m, v => `${v}, día ${m[2]} de ${m[3]}`), m => name(m, v => `${v}, dia ${m[2]} de ${m[3]}`), m => name(m, v => `${v}, jour ${m[2]} sur ${m[3]}`), m => name(m, v => `${v}, יום ${m[2]} מתוך ${m[3]}`)],
-    [/^(.+) in (\d+) days$/, m => name(m, v => `${v} en ${m[2]} días`), m => name(m, v => `${v} em ${m[2]} dias`), m => name(m, v => `${v} dans ${m[2]} jours`), m => name(m, v => `${v} בעוד ${m[2]} ימים`)],
+    [/^(.+) in (\d+) days$/, m => name(m, v => `${v} en ${m[2]} días`), m => name(m, v => `${v} em ${m[2]} dias`), m => name(m, v => `${v} dans ${m[2]} jours`), m => name(m, v => `${v} ${+m[2] === 2 ? "בעוד יומיים" : `בעוד ${m[2]} ימים`}`)],
     [/^(.+) tomorrow$/, m => name(m, v => v + " mañana"), m => name(m, v => v + " amanhã"), m => name(m, v => v + " demain"), m => name(m, v => v + " מחר")],
     [/^(.+) today$/, m => name(m, v => v + " hoy"), m => name(m, v => v + " hoje"), m => name(m, v => v + " aujourd’hui"), m => name(m, v => v + " היום")],
     [/^Book · (\d+) chapters$/, "Libro · $1 capítulos", "Livro · $1 capítulos", "Livre · $1 chapitres", "ספר · $1 פרקים"],
     [/^(.+) · chapter (\d+) · section (\d+)$/, "$1 · capítulo $2 · sección $3", "$1 · capítulo $2 · seção $3", "$1 · chapitre $2 · section $3", m => `${H(m[1])} · פרק ${m[2]} · מדור ${m[3]}`],
     [/^(.+) · chapter (\d+)( ·)?$/, "$1 · capítulo $2$3", "$1 · capítulo $2$3", "$1 · chapitre $2$3", m => `${H(m[1])} · פרק ${m[2]}${m[3] || ""}`],
     /* the credit at the end of a chapter ("From <i>Peninei Halakha</i> …"); the Hebrew names in it stay as they are */
-    [/^by Rabbi Eliezer Melamed — (.+?) — licensed CC BY 4\.0\. Translated into (\w+) by AI from the Hebrew \(changes: translation; footnote markers kept\)\.$/,
+    [/^by Rabbi Eliezer Melamed — (.+?) — licensed CC BY 4\.0\. Translated into (\w+) by AI from the Hebrew \(what changed: translated; footnote numbers kept\)\.$/,
       m => L(m[2], 0) ? `${BY[0]} — ${m[1]} — ${CR[0]}. Traducido al ${L(m[2], 0)} con IA a partir del hebreo (cambios: traducción; se conservan las llamadas de las notas).` : null,
       m => L(m[2], 1) ? `${BY[1]} — ${m[1]} — ${CR[1]}. Traduzido para o ${L(m[2], 1)} por IA a partir do hebraico (mudanças: tradução; as chamadas das notas foram mantidas).` : null,
       m => L(m[2], 2) ? `${BY[2]} — ${m[1]} — ${CR[2]}. Traduit en ${L(m[2], 2)} par IA à partir de l’hébreu (modifications : traduction ; appels de notes conservés).` : null,
-      m => L(m[2], 3) ? `${BY[3]} — ${m[1]} — ${CR[3]}. תורגם ל${L(m[2], 3)} בבינה מלאכותית מהעברית (שינויים: תרגום; סימוני ההערות נשמרו).` : null],
-    [/^by Rabbi Eliezer Melamed — (.+?) — licensed CC BY 4\.0\. Translated into English by AI \(changes: translation; footnote markers kept\)\.$/,
+      m => L(m[2], 3) ? `${BY[3]} — ${m[1]} — ${CR[3]}. תרגום AI ל${L(m[2], 3)} מהעברית (שינויים: תרגום; סימוני ההערות נשמרו).` : null],
+    [/^by Rabbi Eliezer Melamed — (.+?) — licensed CC BY 4\.0\. Translated into English by AI \(what changed: translated; footnote numbers kept\)\.$/,
       m => `${BY[0]} — ${m[1]} — ${CR[0]}. Traducido al inglés con IA (cambios: traducción; se conservan las llamadas de las notas).`,
       m => `${BY[1]} — ${m[1]} — ${CR[1]}. Traduzido para o inglês por IA (mudanças: tradução; as chamadas das notas foram mantidas).`,
       m => `${BY[2]} — ${m[1]} — ${CR[2]}. Traduit en anglais par IA (modifications : traduction ; appels de notes conservés).`,
-      m => `${BY[3]} — ${m[1]} — ${CR[3]}. תורגם לאנגלית בבינה מלאכותית (שינויים: תרגום; סימוני ההערות נשמרו).`],
+      m => `${BY[3]} — ${m[1]} — ${CR[3]}. תרגום AI לאנגלית (שינויים: תרגום; סימוני ההערות נשמרו).`],
     [/^by Rabbi Eliezer Melamed — (.+?) — licensed CC BY 4\.0\.$/, m => `${BY[0]} — ${m[1]} — ${CR[0]}.`, m => `${BY[1]} — ${m[1]} — ${CR[1]}.`, m => `${BY[2]} — ${m[1]} — ${CR[2]}.`, m => `${BY[3]} — ${m[1]} — ${CR[3]}.`],
     [/^by Rabbi Eliezer Melamed — (.+?) — licensed CC BY 4\.0\. (\w+) translation by Yeshivat Har Bracha, as published on ph\.yhb\.org\.il\.$/,
       m => L(m[2], 0) ? `${BY[0]} — ${m[1]} — ${CR[0]}. Traducción al ${L(m[2], 0)} de Yeshivat Har Bracha, tal como se publica en ph.yhb.org.il.` : null,
@@ -1284,19 +1302,20 @@ window.PEARLS_UI_WORDS.push(
 window.PEARLS_UI_WORDS.push(
   ["Recommended chapters", "Capítulos recomendados", "Capítulos recomendados", "Chapitres recommandés", "פרקים מומלצים"],
   ["Recommended for you", "Recomendado para ti", "Recomendado para você", "Recommandé pour vous", "מומלץ בשבילכם"],
-  ["Your playlists", "Tus listas", "Suas playlists", "Vos playlists", "הרשימות שלכם"],
-  ["Your playlist", "Tu lista", "Sua playlist", "Votre playlist", "הרשימה שלכם"],
+  ["Your playlists", "Tus playlists", "Suas playlists", "Vos playlists", "רשימות ההשמעה שלכם"],
+  ["Your playlist", "Tu playlist", "Sua playlist", "Votre playlist", "רשימת ההשמעה שלכם"],
   ["Your daily plan", "Tu plan diario", "Seu plano diário", "Votre programme quotidien", "התוכנית היומית שלכם"],
   ["Pinned", "Fijada", "Fixada", "Épinglée", "מוצמדת"],
-  ["Pinned playlists", "Listas fijadas", "Playlists fixadas", "Playlists épinglées", "רשימות מוצמדות"],
+  ["Curated playlists", "Playlists seleccionadas", "Playlists selecionadas", "Playlists choisies", "רשימות השמעה נבחרות"],
+  ["Pinned playlists", "Playlists fijadas", "Playlists fixadas", "Playlists épinglées", "רשימות השמעה מוצמדות"],
   ["Pinned to Home and your library", "Fijada en Inicio y en tu biblioteca", "Fixada no Início e na sua biblioteca", "Épinglée sur l’accueil et dans votre bibliothèque", "הוצמדה לדף הבית ולספרייה שלכם"],
   ["Unpinned", "Ya no está fijada", "Desafixada", "Désépinglée", "ההצמדה בוטלה"],
-  ["Playlist by topic", "Lista por tema", "Playlist por tema", "Playlist par thème", "רשימה לפי נושא"],
-  ["Playlists by topic", "Listas por tema", "Playlists por tema", "Playlists par thème", "רשימות לפי נושא"],
+  ["Playlist by topic", "Playlist por tema", "Playlist por tema", "Playlist par thème", "רשימת השמעה לפי נושא"],
+  ["Playlists by topic", "Playlists por tema", "Playlists por tema", "Playlists par thème", "רשימות השמעה לפי נושא"],
   ["Rename", "Cambiar el nombre", "Renomear", "Renommer", "שינוי שם"],
-  ["Rename playlist", "Cambiar el nombre de la lista", "Renomear a playlist", "Renommer la playlist", "שינוי שם הרשימה"],
+  ["Rename playlist", "Cambiar el nombre de la playlist", "Renomear a playlist", "Renommer la playlist", "שינוי שם רשימת ההשמעה"],
   ["Delete", "Borrar", "Excluir", "Supprimer", "מחיקה"],
-  ["Playlist deleted", "Lista borrada", "Playlist excluída", "Playlist supprimée", "הרשימה נמחקה"],
+  ["Playlist deleted", "Playlist borrada", "Playlist excluída", "Playlist supprimée", "רשימת ההשמעה נמחקה"],
   ["Move up", "Subir", "Mover para cima", "Monter", "הזזה למעלה"],
   ["Move down", "Bajar", "Mover para baixo", "Descendre", "הזזה למטה"],
   ["Remove", "Quitar", "Remover", "Retirer", "הסרה"],
@@ -1305,7 +1324,7 @@ window.PEARLS_UI_WORDS.push(
   ["Added", "Añadido", "Adicionado", "Ajouté", "נוסף"],
   ["Edit note", "Editar la nota", "Editar a nota", "Modifier la note", "עריכת ההערה"],
   ["Your note", "Tu nota", "Sua nota", "Votre note", "ההערה שלכם"],
-  ["Suggested for this playlist", "Sugerencias para esta lista", "Sugestões para esta playlist", "Suggestions pour cette playlist", "הצעות לרשימה הזאת"],
+  ["Suggested for this playlist", "Sugerencias para esta playlist", "Sugestões para esta playlist", "Suggestions pour cette playlist", "הצעות לרשימת ההשמעה הזאת"],
   ["Liked Pearls", "Perlas que te gustaron", "Pérolas curtidas", "Perles aimées", "פנינים שאהבתם"],
   ["Chapters you tapped ♥ on.", "Capítulos en los que tocaste ♥.", "Capítulos em que você tocou ♥.", "Les chapitres où vous avez touché ♥.", "פרקים שסימנתם ב־♥."],
   ["Chapters you tapped ♥ on. You'll be offered more like them.", "Capítulos en los que tocaste ♥. Te ofreceremos más como esos.", "Capítulos em que você tocou ♥. Vamos sugerir mais capítulos parecidos.", "Les chapitres où vous avez touché ♥. On vous en proposera d’autres du même genre.", "פרקים שסימנתם ב־♥. נציע לכם עוד פרקים כאלה."],
@@ -1317,8 +1336,8 @@ window.PEARLS_UI_WORDS.push(
     "Gardés pour quand vous aurez le temps. Un chapitre lancé reprend à la section où vous étiez ; une fois terminé, il quitte la liste.",
     "נשמרו לזמן פנוי. ניגון פרק מתחיל במדור שבו עצרתם; סיום הפרק מוריד אותו מהרשימה."],
   ["What the calendar is pointing at.", "Lo que señala el calendario.", "O que o calendário está indicando.", "Ce que le calendrier annonce.", "מה שלוח השנה מצביע עליו."],
-  ["Due today", "Toca hoy", "Para hoje", "À revoir aujourd’hui", "לחזרה היום"],
-  ["Due tomorrow", "Toca mañana", "Para amanhã", "À revoir demain", "לחזרה מחר"],
+  ["Due today", "Para repasar hoy", "Para hoje", "À revoir aujourd’hui", "לחזרה היום"],
+  ["Due tomorrow", "Para repasar mañana", "Para amanhã", "À revoir demain", "לחזרה מחר"],
   /* History and Read */
   ["Nothing here yet. Chapters you open appear here.", "Todavía no hay nada aquí. Los capítulos que abras aparecerán aquí.", "Ainda não há nada aqui. Os capítulos que você abrir aparecem aqui.", "Rien ici pour l’instant. Les chapitres que vous ouvrez apparaissent ici.", "אין כאן עדיין כלום. פרקים שתפתחו יופיעו כאן."],
   ["Find something to read", "Buscar algo para leer", "Encontrar algo para ler", "Trouver quelque chose à lire", "למצוא משהו לקרוא"],
@@ -1359,7 +1378,7 @@ window.PEARLS_UI_WORDS.push(
   ["Share these words", "Compartir estas palabras", "Compartilhar estas palavras", "Partager ces mots", "שיתוף המילים האלה"],
   ["Copied", "Copiado", "Copiado", "Copié", "הועתק"],
   ["Saved", "Guardado", "Salvo", "Enregistré", "נשמר"],
-  ["Saved. To add a note, go to Playlists → Saved passages.", "Guardado. Para añadir una nota, ve a Listas → Pasajes guardados.", "Salvo. Para acrescentar uma nota, vá em Playlists → Trechos salvos.", "Enregistré. Pour ajouter une note, allez dans Playlists → Passages enregistrés.", "נשמר. כדי להוסיף הערה, עברו אל רשימות ← קטעים שמורים."],
+  ["Saved. To add a note, go to Playlists → Saved passages.", "Guardado. Para añadir una nota, ve a Playlists → Pasajes guardados.", "Salvo. Para acrescentar uma nota, vá em Playlists → Trechos salvos.", "Enregistré. Pour ajouter une note, allez dans Playlists → Passages enregistrés.", "נשמר. כדי להוסיף הערה, עברו אל רשימות השמעה ← קטעים שמורים."],
   ["Removed from Saved", "Quitado de Pasajes guardados", "Removido de Trechos salvos", "Retiré des Passages enregistrés", "הוסר מהקטעים השמורים"],
   ["Liked. You'll be offered more chapters like this.", "Te gusta. Te ofreceremos más capítulos como este.", "Curtido. Vamos sugerir mais capítulos como este.", "Aimé. On vous proposera d’autres chapitres comme celui-ci.", "אהבתם. נציע לכם עוד פרקים כאלה."],
   ["Removed from liked", "Quitado de Favoritos", "Removido dos Favoritos", "Retiré des Favoris", "הוסר מהמועדפים"],
@@ -1376,15 +1395,15 @@ window.PEARLS_UI_WORDS.push(
   ["The queue in order; when it ends, a recommendation", "La cola en orden; al terminar, una recomendación", "A fila em ordem; quando acaba, uma recomendação", "La file dans l’ordre ; à la fin, une recommandation", "התור לפי הסדר; בסופו, המלצה"],
   ["After each chapter, the next one in the book; at the end of a book, the next book", "Tras cada capítulo, el siguiente del libro; al final de un libro, el libro siguiente", "Depois de cada capítulo, o próximo do livro; no fim de um livro, o livro seguinte", "Après chaque chapitre, le suivant du livre ; à la fin d’un livre, le livre suivant", "אחרי כל פרק, הפרק הבא בספר; בסוף ספר, הספר הבא"],
   ["The rest of the queue in random order", "El resto de la cola en orden aleatorio", "O resto da fila em ordem aleatória", "Le reste de la file dans un ordre aléatoire", "שאר התור בסדר אקראי"],
-  ["Repeat chapter", "Repetir el capítulo", "Repetir o capítulo", "Répéter le chapitre", "חזרה על הפרק"],
+  ["Repeat chapter", "Repetir el capítulo", "Repetir o capítulo", "Répéter le chapitre", "השמעה חוזרת של הפרק"],
   ["Hear this chapter again and again", "Escuchar este capítulo una y otra vez", "Ouvir este capítulo várias vezes seguidas", "Écouter ce chapitre encore et encore", "להאזין לפרק הזה שוב ושוב"],
-  ["Repeat queue", "Repetir la cola", "Repetir a fila", "Répéter la file", "חזרה על התור"],
+  ["Repeat queue", "Repetir la cola", "Repetir a fila", "Répéter la file", "השמעה חוזרת של התור"],
   ["Back to the first chapter when the queue ends", "Volver al primer capítulo cuando termina la cola", "Voltar ao primeiro capítulo quando a fila acaba", "Revenir au premier chapitre à la fin de la file", "חזרה לפרק הראשון כשהתור נגמר"],
-  ["Repeat section", "Repetir la sección", "Repetir a seção", "Répéter la section", "חזרה על המדור"],
+  ["Repeat section", "Repetir la sección", "Repetir a seção", "Répéter la section", "השמעה חוזרת של המדור"],
   ["Loop the current section, to learn it by heart (ḥazara)", "Repetir la sección en curso una y otra vez, para aprenderla de memoria (jazará)", "Repetir a seção atual várias vezes, para aprendê-la de cor (chazará)", "Répéter la section en cours en boucle, pour l’apprendre par cœur (‘hazara)", "לחזור על המדור הנוכחי שוב ושוב, כדי ללמוד אותו בעל פה (חזרה)"],
-  ["Repeat: the queue", "Repetir: la cola", "Repetir: a fila", "Répéter : la file", "חזרה: התור"],
-  ["Repeat: this chapter", "Repetir: este capítulo", "Repetir: este capítulo", "Répéter : ce chapitre", "חזרה: הפרק הזה"],
-  ["Repeat: this section", "Repetir: esta sección", "Repetir: esta seção", "Répéter : cette section", "חזרה: המדור הזה"],
+  ["Repeat: the queue", "Repetir: la cola", "Repetir: a fila", "Répéter : la file", "השמעה חוזרת: התור"],
+  ["Repeat: this chapter", "Repetir: este capítulo", "Repetir: este capítulo", "Répéter : ce chapitre", "השמעה חוזרת: הפרק הזה"],
+  ["Repeat: this section", "Repetir: esta sección", "Repetir: esta seção", "Répéter : cette section", "השמעה חוזרת: המדור הזה"],
   ["This chapter will play again.", "Este capítulo volverá a sonar.", "Este capítulo vai tocar de novo.", "Ce chapitre sera rejoué.", "הפרק הזה יתנגן שוב."],
   ["This section will play again.", "Esta sección volverá a sonar.", "Esta seção vai tocar de novo.", "Cette section sera rejouée.", "המדור הזה יתנגן שוב."],
   ["Fewer controls", "Menos controles", "Menos controles", "Moins de commandes", "פחות פקדים"],
@@ -1401,6 +1420,9 @@ window.PEARLS_UI_WORDS.push(
   ["This chapter", "Este capítulo", "Este capítulo", "Ce chapitre", "הפרק הזה"],
   ["This section", "Esta sección", "Esta seção", "Cette section", "המדור הזה"],
   ["This and the next two chapters", "Este y los dos capítulos siguientes", "Este e os dois capítulos seguintes", "Celui-ci et les deux chapitres suivants", "הפרק הזה ושני הפרקים הבאים"],
+  /* Print's choices (print is off on the main site; ready for when it returns) */
+  ["This playlist · 1 chapter", "Esta playlist · 1 capítulo", "Esta playlist · 1 capítulo", "Cette playlist · 1 chapitre", "רשימת ההשמעה הזאת · פרק אחד"],
+  ["The whole book · 1 chapter", "El libro entero · 1 capítulo", "O livro inteiro · 1 capítulo", "Le livre entier · 1 chapitre", "הספר כולו · פרק אחד"],
   ["English · AI voice", "Inglés · voz de IA", "Inglês · voz de IA", "Anglais · voix IA", "אנגלית · קול AI"],
   /* the citation sheet */
   ["Open on Sefaria", "Abrir en Sefaria", "Abrir no Sefaria", "Ouvrir sur Sefaria", "פתיחה בספריא"],
@@ -1441,7 +1463,7 @@ window.PEARLS_UI_WORDS.push(
   ["The AI voice couldn't read this section — playing the Hebrew", "La voz de IA no pudo leer esta sección — se reproduce el hebreo", "A voz de IA não conseguiu ler esta seção — tocando o hebraico", "La voix IA n’a pas pu lire cette section — lecture de l’hébreu", "קול ה־AI לא הצליח לקרוא את המדור הזה — מתנגנת העברית"],
   ["The English recording didn't load: the AI voice is reading this section", "La grabación en inglés no se cargó: la voz de IA lee esta sección", "A gravação em inglês não carregou: a voz de IA está lendo esta seção", "L’enregistrement anglais ne s’est pas chargé : la voix IA lit cette section", "ההקלטה באנגלית לא נטענה: קול ה־AI קורא את המדור הזה"],
   ["No English reading for this section — playing the Hebrew", "Esta sección no tiene lectura en inglés — se reproduce el hebreo", "Esta seção não tem leitura em inglês — tocando o hebraico", "Pas de lecture en anglais pour cette section — lecture de l’hébreu", "אין קריאה באנגלית למדור הזה — מתנגנת העברית"],
-  ["Har Bracha updated the text. You'll see it next time you open Pearls.", "Har Bracha actualizó el texto. Lo verás la próxima vez que abras Pearls.", "A Har Bracha atualizou o texto. Você vai vê-lo na próxima vez que abrir o Pearls.", "Har Bracha a mis le texte à jour. Vous le verrez à la prochaine ouverture de Pearls.", "הר ברכה עדכנו את הטקסט. תראו אותו בפעם הבאה שתפתחו את Pearls."],
+  ["Har Bracha updated the text. You'll see it next time you open Pearls.", "Har Bracha actualizó el texto. Lo verás la próxima vez que abras Pearls.", "A Har Bracha atualizou o texto. Você vai vê-lo na próxima vez que abrir o Pearls.", "Har Bracha a mis le texte à jour. Vous le verrez à la prochaine ouverture de Pearls.", "הר ברכה עדכנה את הטקסט. תראו אותו בפעם הבאה שתפתחו את Pearls."],
   ["Exported", "Exportado", "Exportado", "Exporté", "יוצא"],
   ["That file isn't a Pearls export.", "Ese archivo no es una exportación de Pearls.", "Esse arquivo não é uma exportação do Pearls.", "Ce fichier n’est pas un export de Pearls.", "הקובץ הזה אינו ייצוא של Pearls."],
   /* Licences: who made each part */
@@ -1479,9 +1501,9 @@ window.PEARLS_UI_WORDS.push(
     [/^· (English|Hebrew)$/, m => "· " + (m[1] === "English" ? "Inglés" : "Hebreo"), m => "· " + (m[1] === "English" ? "Inglês" : "Hebraico"), m => "· " + (m[1] === "English" ? "Anglais" : "Hébreu"), m => "· " + (m[1] === "English" ? "אנגלית" : "עברית")],
     [/^· English · AI voice$/, "· Inglés · voz de IA", "· Inglês · voz de IA", "· Anglais · voix IA", "· אנגלית · קול AI"],
     [/^· (.+) · AI voice$/, m => `· ${m[1]} · voz de IA`, m => `· ${m[1]} · voz de IA`, m => `· ${m[1]} · voix IA`, m => `· ${H(m[1])} · קול AI`],
-    [/^Due in (\d+) days · review (\d+) of (\d+)$/, "Toca en $1 días · repaso $2 de $3", "Para daqui a $1 dias · revisão $2 de $3", "À revoir dans $1 jours · révision $2 sur $3", "לחזרה בעוד $1 ימים · חזרה $2 מתוך $3"],
-    [/^Due tomorrow · review (\d+) of (\d+)$/, "Toca mañana · repaso $1 de $2", "Para amanhã · revisão $1 de $2", "À revoir demain · révision $1 sur $2", "לחזרה מחר · חזרה $1 מתוך $2"],
-    [/^Due today · review (\d+) of (\d+)$/, "Toca hoy · repaso $1 de $2", "Para hoje · revisão $1 de $2", "À revoir aujourd’hui · révision $1 sur $2", "לחזרה היום · חזרה $1 מתוך $2"],
+    [/^Due in (\d+) days · review (\d+) of (\d+)$/, "Para repasar en $1 días · repaso $2 de $3", "Para daqui a $1 dias · revisão $2 de $3", "À revoir dans $1 jours · révision $2 sur $3", "לחזרה בעוד $1 ימים · חזרה $2 מתוך $3"],
+    [/^Due tomorrow · review (\d+) of (\d+)$/, "Para repasar mañana · repaso $1 de $2", "Para amanhã · revisão $1 de $2", "À revoir demain · révision $1 sur $2", "לחזרה מחר · חזרה $1 מתוך $2"],
+    [/^Due today · review (\d+) of (\d+)$/, "Para repasar hoy · repaso $1 de $2", "Para hoje · revisão $1 de $2", "À revoir aujourd’hui · révision $1 sur $2", "לחזרה היום · חזרה $1 מתוך $2"],
     [/^(\d+) chapters? · (\d+) due today$/,
       m => `${m[1]} ${pl(m[1], "capítulo", "capítulos")} · ${m[2]} ${pl(m[2], "toca", "tocan")} hoy`,
       m => `${m[1]} ${pl(m[1], "capítulo", "capítulos")} · ${m[2]} para hoje`,
@@ -1500,7 +1522,7 @@ window.PEARLS_UI_WORDS.push(
     [/^Read (\d{1,2}[:.]\d{2}.*)$/, "Leída a las $1", "Lida às $1", "Lue à $1", "נקרא ב־$1"],
     [/^(.+ \d+:\d+) · at (\d+:\d\d)( · AI translation)?$/, m => `${m[1]} · en ${m[2]}${m[3] ? " · traducción con IA" : ""}`, m => `${m[1]} · em ${m[2]}${m[3] ? " · tradução por IA" : ""}`, m => `${m[1]} · à ${m[2]}${m[3] ? " · traduction par IA" : ""}`, m => `${H(m[1])} · ב־${m[2]}${m[3] ? " · תרגום AI" : ""}`],
     [/^(.+ \d+:\d+) · AI translation$/, "$1 · traducción con IA", "$1 · tradução por IA", "$1 · traduction par IA", m => `${H(m[1])} · תרגום AI`],
-    [/^Play from (\d+:\d\d)$/, "Reproducir desde $1", "Tocar a partir de $1", "Lire à partir de $1", "ניגון מ־$1"],
+    [/^Play from (\d+:\d\d)$/, "Reproducir desde $1", "Tocar a partir de $1", "Écouter à partir de $1", "ניגון מ־$1"],
     [/^Matches “(.+)”$/, "Coincide con «$1»", "Combina com “$1”", "Correspond à « $1 »", "מתאים ל„$1”"],
     [/^Sent (\d+) waiting reports\. Thank you!$/, "Se enviaron $1 avisos pendientes. ¡Gracias!", "Foram enviados $1 avisos pendentes. Obrigado!", "$1 signalements en attente ont été envoyés. Merci !", "נשלחו $1 דיווחים שחיכו. תודה!"],
     [/^Sent your waiting report\. Thank you!$/, "Se envió tu aviso pendiente. ¡Gracias!", "Seu aviso pendente foi enviado. Obrigado!", "Votre signalement en attente a été envoyé. Merci !", "הדיווח שחיכה נשלח. תודה!"],
@@ -1573,7 +1595,6 @@ function pearlsHebNum(n) {
     ["Don't show this again", "No volver a mostrar esto", "Não mostrar isto de novo", "Ne plus afficher ceci", "לא להציג זאת שוב"],
     ["Later", "Más tarde", "Mais tarde", "Plus tard", "אחר כך"],
     ["Use it", "Usarla", "Usar", "L’utiliser", "להשתמש בו"],
-    ["A lighter voice would read more smoothly.", "Una voz más ligera leería con más fluidez.", "Uma voz mais leve leria com mais fluidez.", "Une voix plus légère lirait plus fluidement.", "קול קל יותר יקרא בצורה שוטפת יותר."],
     ["A more natural voice is available.", "Hay una voz más natural disponible.", "Há uma voz mais natural disponível.", "Une voix plus naturelle est disponible.", "קיים קול טבעי יותר."],
     ["AI voice reading Har Bracha's English of", "Voz de IA que lee el inglés de Har Bracha de", "Voz de IA lendo o inglês de Har Bracha de", "Voix IA qui lit l’anglais de Har Bracha de", "קול AI שקורא את האנגלית של הר ברכה מתוך"],
     ["AI voice reading an AI translation of", "Voz de IA que lee una traducción con IA de", "Voz de IA lendo uma tradução por IA de", "Voix IA qui lit une traduction par IA de", "קול AI שקורא תרגום AI של"],
@@ -1601,17 +1622,60 @@ function pearlsHebNum(n) {
   D3(new RegExp("^on your ([A-Za-z ]+) reads the (" + ALL + ") \\(voice: (.+)\\)\\.$"), (m, i) => {
     const d = dv(m[1], i), v = K(m[3]), l = m[2];
     return [`de ${d} lee ${art(l, 0)} (voz: ${v}).`, `de ${d} lê ${art(l, 1)} (voz: ${v}).`, `de ${d} lit ${art(l, 2)} (voix : ${v}).`, `${heB(d)} (קול: ${v}).`][i]; });
-  D3(/^AI voice: (.+?)\. (?:A (smoother|more natural) voice suits this ([A-Za-z ]+)\. )?Tap to change$/, (m, i) => {
-    const lab = K(m[1]), d = m[3] ? dv(m[3], i) : "", nat = m[2] === "more natural";
-    const mid = !m[2] ? "" : [` Una voz más ${nat ? "natural" : "suave"} le conviene a ${d}.`, ` Uma voz mais ${nat ? "natural" : "suave"} combina com ${d}.`, ` Une voix plus ${nat ? "naturelle" : "fluide"} conviendrait à ${d}.`, ` קול ${nat ? "טבעי" : "חלק"} יותר מתאים ${heL(d)}.`][i];
+  D3(/^AI voice: (.+?)\. (?:The (Light|Natural) voice suits this ([A-Za-z ]+)\. )?Tap to change$/, (m, i) => {
+    const lab = K(m[1]), d = m[3] ? dv(m[3], i) : "", nat = m[2] === "Natural";
+    const mid = !m[2] ? "" : [` La voz ${nat ? "Natural" : "Ligera"} le va bien a ${d}.`, ` A voz ${nat ? "Natural" : "Leve"} combina com ${d}.`, ` La voix ${nat ? "Naturelle" : "Légère"} convient à ${d}.`, ` הקול ה${nat ? "טבעי" : "קל"} מתאים ${heL(d)}.`][i];
     return [`Voz de IA: ${lab}.${mid} Toca para cambiar`, `Voz de IA: ${lab}.${mid} Toque para mudar`, `Voix IA : ${lab}.${mid} Touchez pour changer`, `קול AI: ${lab}.${mid} הקישו לשינוי`][i]; });
-  D3(/^Install a (smoother|more natural) voice for this ([A-Za-z ]+)$/, (m, i) => {
-    const d = dv(m[2], i), n = m[1] === "more natural";
-    return [`Instalar una voz más ${n ? "natural" : "suave"} para ${d}`, `Instalar uma voz mais ${n ? "natural" : "suave"} para ${d}`, `Installer une voix plus ${n ? "naturelle" : "fluide"} pour ${d}`, `להתקין קול ${n ? "טבעי" : "חלק"} יותר עבור ${d}`][i]; });
-  D3(/^The (natural|light) voice is on this ([A-Za-z ]+) but didn't start, so its own voice is reading$/, (m, i) => {
-    const d = dv(m[2], i), n = m[1] === "natural";
-    return [`La voz ${n ? "natural" : "ligera"} está en ${d}, pero no arrancó; lee la propia voz del dispositivo`, `A voz ${n ? "natural" : "leve"} está em ${d}, mas não iniciou; quem lê é a voz do próprio dispositivo`,
-      `La voix ${n ? "naturelle" : "légère"} est sur ${d}, mais elle n’a pas démarré ; c’est la voix de l’appareil qui lit`, `הקול ה${n ? "טבעי" : "קל"} נמצא ${heB(d)}, אך לא התחיל; קורא קול המכשיר עצמו`][i]; });
+  D3(/^Install the (Light|Natural) voice for this ([A-Za-z ]+)$/, (m, i) => {
+    const d = dv(m[2], i), n = m[1] === "Natural";
+    return [`Instalar la voz ${n ? "Natural" : "Ligera"} para ${d}`, `Instalar a voz ${n ? "Natural" : "Leve"} para ${d}`, `Installer la voix ${n ? "Naturelle" : "Légère"} pour ${d}`, `להתקין את הקול ה${n ? "טבעי" : "קל"} עבור ${d}`][i]; });
+  D3(/^The (Natural|Light) voice is on this ([A-Za-z ]+) but didn't start, so the \2's own voice is reading$/, (m, i) => {
+    const d = dv(m[2], i), n = m[1] === "Natural";
+    return [`La voz ${n ? "Natural" : "Ligera"} está en ${d}, pero no arrancó; lee la propia voz del dispositivo`, `A voz ${n ? "Natural" : "Leve"} está em ${d}, mas não iniciou; quem lê é a voz do próprio dispositivo`,
+      `La voix ${n ? "Naturelle" : "Légère"} est sur ${d}, mais elle n’a pas démarré ; c’est la voix de l’appareil qui lit`, `הקול ה${n ? "טבעי" : "קל"} נמצא ${heB(d)}, אך לא התחיל; קורא קול המכשיר עצמו`][i]; });
+  /* the quick Voice dialog (quickVoiceBody) and the welcome screen's voice offer (onbVoiceWords) */
+  for (const r of [
+    ["The Light voice would read without pauses.", "La voz Ligera leería sin pausas.", "A voz Leve leria sem pausas.", "La voix Légère lirait sans pauses.", "הקול הקל יקרא בלי הפסקות."],
+    ["Reading now:", "Leyendo ahora:", "Lendo agora:", "Lecture en cours :", "קורא עכשיו:"],
+    ["The most natural voice. It runs on {this}, so nothing is sent anywhere.", "La voz más natural. Funciona en {this}, así que no se envía nada a ningún sitio.", "A voz mais natural. Ela roda em {this}, então nada é enviado a lugar nenhum.", "La voix la plus naturelle. Elle tourne sur {this}, donc rien n’est envoyé nulle part.", "הקול הכי טבעי. הוא פועל על {this}, כך ששום דבר לא נשלח לשום מקום."],
+    ["Lighter, and keeps up on any device.", "Más ligera, y sigue el ritmo en cualquier dispositivo.", "Mais leve, e acompanha o ritmo em qualquer dispositivo.", "Plus légère, et elle suit le rythme sur n’importe quel appareil.", "קל יותר, ומדביק את הקצב בכל מכשיר."],
+    ["Nothing to download. How it sounds depends on the voices installed.", "Nada que descargar. Cómo suena depende de las voces instaladas.", "Nada para baixar. O som depende das vozes instaladas.", "Rien à télécharger. Le son dépend des voix installées.", "אין מה להוריד. איך שהוא נשמע תלוי בקולות המותקנים."],
+    ["Speaker:", "Voz:", "Voz:", "Voix :", "קול:"],
+    ["(default)", "(predeterminada)", "(padrão)", "(par défaut)", "(ברירת מחדל)"],
+    ["Change", "Cambiar", "Trocar", "Changer", "החלפה"],
+    ["Hear a word", "Escuchar una palabra", "Ouvir uma palavra", "Écouter un mot", "להאזין למילה"],
+    ["chosen", "elegida", "escolhida", "choisie", "נבחר"],
+    ["Suits your {dev}", "Va bien con tu {dev}", "Combina com seu {dev}", "Convient à votre {dev}", "מתאים ל{dev} שלכם"],
+    ["Sounds more natural on {this}: tap it to switch", "Suena más natural en {this}: tócala para cambiar", "Soa mais natural em {this}: toque nela para trocar", "Plus naturelle sur {this} : touchez-la pour changer", "נשמע טבעי יותר על {this}: הקישו עליו כדי לעבור"],
+    ["Sounds more natural on {this}: download it to switch", "Suena más natural en {this}: descárgala para cambiar", "Soa mais natural em {this}: baixe-a para trocar", "Plus naturelle sur {this} : téléchargez-la pour changer", "נשמע טבעי יותר על {this}: הורידו אותו כדי לעבור"],
+    ["Reads without pauses on {this}: tap it to switch", "Lee sin pausas en {this}: tócala para cambiar", "Lê sem pausas em {this}: toque nela para trocar", "Lit sans pauses sur {this} : touchez-la pour changer", "קורא בלי הפסקות על {this}: הקישו עליו כדי לעבור"],
+    ["Reads without pauses on {this}: download it to switch", "Lee sin pausas en {this}: descárgala para cambiar", "Lê sem pausas em {this}: baixe-a para trocar", "Lit sans pauses sur {this} : téléchargez-la pour changer", "קורא בלי הפסקות על {this}: הורידו אותו כדי לעבור"],
+    ["On a website, Natural keeps up only with a graphics chip to run on; on {this} Light reads without pauses.", "En un sitio web, la voz Natural sigue el ritmo solo si tiene un chip gráfico en el que funcionar; en {this}, la Ligera lee sin pausas.", "Em um site, a voz Natural só acompanha o ritmo se tiver um chip gráfico para rodar; em {this}, a Leve lê sem pausas.", "Sur un site web, la voix Naturelle ne suit le rythme qu’avec une puce graphique ; sur {this}, la Légère lit sans pauses.", "באתר אינטרנט הקול הטבעי מדביק את הקצב רק כשיש שבב גרפי שיריץ אותו; על {this} הקול הקל קורא בלי הפסקות."],
+    ["All voices and speakers", "Todas las voces", "Todas as vozes", "Toutes les voix", "כל הקולות"],
+    ["Add the Natural reading voice?", "¿Añadir la voz de lectura Natural?", "Adicionar a voz de leitura Natural?", "Ajouter la voix de lecture Naturelle ?", "להוסיף את קול הקריאה הטבעי?"],
+    ["Add the Light reading voice?", "¿Añadir la voz de lectura Ligera?", "Adicionar a voz de leitura Leve?", "Ajouter la voix de lecture Légère ?", "להוסיף את קול הקריאה הקל?"],
+    ["Not now", "Ahora no", "Agora não", "Pas maintenant", "לא עכשיו"],
+  ]) window.PEARLS_UI_WORDS.push(r);
+  window.PEARLS_UI_PATS.push(
+    [/^Hear This ([A-Za-z ]+)'s voice$/, m => `Escuchar la voz de ${dv(m[1], 0)}`, m => `Ouvir a voz de ${dv(m[1], 1)}`, m => `Écouter la voix de ${dv(m[1], 2)}`, m => `להאזין לקול של ${dv(m[1], 3)}`],
+    [/^Hear (.+)$/, m => `Escuchar ${K(m[1])}`, m => `Ouvir ${K(m[1])}`, m => `Écouter ${K(m[1])}`, m => `להאזין: ${K(m[1])}`],
+    [/^Download · (\d+\.\d) MB$/, "Descargar · $1 MB", "Baixar · $1 MB", m => `Télécharger · ${m[1].replace(".", ",")} Mo`, "הורדה · $1 MB"],
+    [/^Downloading… ([\d.]+ [MG]B)(?: of ([\d.]+ [MG]B))?$/, m => `Descargando… ${m[1]}${m[2] ? ` de ${m[2]}` : ""}`, m => `Baixando… ${m[1]}${m[2] ? ` de ${m[2]}` : ""}`, m => `Téléchargement… ${m[1].replace("MB", "Mo").replace("GB", "Go")}${m[2] ? ` sur ${m[2].replace("MB", "Mo").replace("GB", "Go")}` : ""}`, m => `מוריד… ${m[1]}${m[2] ? ` מתוך ${m[2]}` : ""}`],
+  );
+  D3(/^Chapters with no recording are read by an AI voice, and Natural \(([^,]+), (British|American) English, made with Kokoro\) sounds most like a person\. You download it once, it runs on this ([A-Za-z ]+?)('s graphics chip)?, and nothing is sent anywhere\.$/, (m, i) => {
+    const d = dv(m[3], i), uk = m[2] === "British", chip = !!m[4];
+    const acc = [uk ? "británico" : "estadounidense", uk ? "britânico" : "americano", uk ? "britannique" : "américain", uk ? "בריטית" : "אמריקאית"][i];
+    return [`Los capítulos sin grabación los lee una voz de IA, y la Natural (${m[1]}, inglés ${acc}, hecha con Kokoro) es la que más se parece a una persona. Se descarga una vez, funciona ${chip ? `en el chip gráfico de ${d}` : `en ${d}`} y no se envía nada a ningún sitio.`,
+      `Os capítulos sem gravação são lidos por uma voz de IA, e a Natural (${m[1]}, inglês ${acc}, feita com Kokoro) é a que mais parece uma pessoa. Você baixa uma vez, ela roda ${chip ? `no chip gráfico de ${d}` : `em ${d}`} e nada é enviado a lugar nenhum.`,
+      `Les chapitres sans enregistrement sont lus par une voix IA, et la Naturelle (${m[1]}, anglais ${acc}, faite avec Kokoro) est celle qui ressemble le plus à une personne. Vous la téléchargez une fois, elle tourne ${chip ? `sur la puce graphique de ${d}` : `sur ${d}`} et rien n’est envoyé nulle part.`,
+      `פרקים בלי הקלטה נקראים בקול AI, והקול הטבעי (${m[1]}, אנגלית ${acc}, נוצר עם Kokoro) נשמע הכי דומה לאדם. מורידים אותו פעם אחת, הוא פועל ${chip ? `על השבב הגרפי של ${d}` : heB(d)}, ושום דבר לא נשלח לשום מקום.`][i]; });
+  D3(/^Chapters with no recording are read by an AI voice, and Light \(([^,]+), (British|American) English, made with Piper\) keeps up on any device, so it reads without pauses\. You download it once, it runs on this ([A-Za-z ]+), and nothing is sent anywhere\.$/, (m, i) => {
+    const d = dv(m[3], i), uk = m[2] === "British";
+    const acc = [uk ? "británico" : "estadounidense", uk ? "britânico" : "americano", uk ? "britannique" : "américain", uk ? "בריטית" : "אמריקאית"][i];
+    return [`Los capítulos sin grabación los lee una voz de IA, y la Ligera (${m[1]}, inglés ${acc}, hecha con Piper) sigue el ritmo en cualquier dispositivo, así que lee sin pausas. Se descarga una vez, funciona en ${d} y no se envía nada a ningún sitio.`,
+      `Os capítulos sem gravação são lidos por uma voz de IA, e a Leve (${m[1]}, inglês ${acc}, feita com Piper) acompanha o ritmo em qualquer dispositivo, então lê sem pausas. Você baixa uma vez, ela roda em ${d} e nada é enviado a lugar nenhum.`,
+      `Les chapitres sans enregistrement sont lus par une voix IA, et la Légère (${m[1]}, anglais ${acc}, faite avec Piper) suit le rythme sur n’importe quel appareil, donc elle lit sans pauses. Vous la téléchargez une fois, elle tourne sur ${d} et rien n’est envoyé nulle part.`,
+      `פרקים בלי הקלטה נקראים בקול AI, והקול הקל (${m[1]}, אנגלית ${acc}, נוצר עם Piper) מדביק את הקצב בכל מכשיר, ולכן קורא בלי הפסקות. מורידים אותו פעם אחת, הוא פועל ${heB(d)}, ושום דבר לא נשלח לשום מקום.`][i]; });
   D3(/^Your ([A-Za-z ]+)'s own voice is the one available here\.$/, (m, i) => {
     const d = dv(m[1], i);
     return [`La voz propia de ${d} es la única disponible aquí.`, `A voz própria de ${d} é a única disponível aqui.`, `La voix propre de ${d} est la seule disponible ici.`, `הקול של ${d} עצמו הוא היחיד הזמין כאן.`][i]; });
@@ -1653,6 +1717,12 @@ window.PEARLS_UI_WORDS.push(
   ["Sefaria has Tosafot HaRosh only on Berakhot, Kiddushin, Niddah and Horayot, so this is not linked.", "Sefaria tiene el Tosafot HaRosh solo sobre Berajot, Kidushín, Nidá y Horayot, por eso esto no tiene enlace.", "O Sefaria tem o Tosafot HaRosh só sobre Berachot, Kidushin, Nidá e Horayot, por isso isto não tem link.", "Sefaria n’a les Tossefot HaRoch que sur Berakhot, Kiddouchin, Nidda et Horayot, ceci n’a donc pas de lien.", "בספריא יש תוספות הרא״ש רק על ברכות, קידושין, נדה והוריות, ולכן אין לזה קישור."]
 );
 window.PEARLS_UI_PATS.push(
+  [/^This playlist · (\d+) chapters$/, "Esta playlist · $1 capítulos", "Esta playlist · $1 capítulos", "Cette playlist · $1 chapitres", m => `רשימת ההשמעה הזאת · ${+m[1] === 2 ? "שני פרקים" : m[1] + " פרקים"}`],
+  [/^The whole book · (\d+) chapters$/, "El libro entero · $1 capítulos", "O livro inteiro · $1 capítulos", "Le livre entier · $1 chapitres", m => `הספר כולו · ${+m[1] === 2 ? "שני פרקים" : m[1] + " פרקים"}`],
+  [/^This chapter · (\d+) sections$/, "Este capítulo · $1 secciones", "Este capítulo · $1 seções", "Ce chapitre · $1 sections", "הפרק הזה · $1 מדורים"],
+  [/^This section · (.+)$/, m => `Esta sección · ${m[1]}`, m => `Esta seção · ${m[1]}`, m => `Cette section · ${m[1]}`, m => `המדור הזה · ${m[1]}`],
+  [/^Added to “(.+)”$/, "Añadido a «$1»", "Adicionado a “$1”", "Ajouté à « $1 »", "נוסף ל״$1״"],
+  [/^Saved “(.+)” to your playlists$/, "«$1» guardada en tus playlists", "“$1” salva nas suas playlists", "« $1 » enregistrée dans vos playlists", "״$1״ נשמרה ברשימות ההשמעה שלכם"],
   [/^Sefaria does not have the Rosh on (.+), so this is not linked\.$/, "Sefaria no tiene el Rosh sobre $1, por eso esto no tiene enlace.", "O Sefaria não tem o Rosh sobre $1, por isso isto não tem link.", "Sefaria n’a pas le Roch sur $1, ceci n’a donc pas de lien.", "בספריא אין את הרא״ש על מסכת $1, ולכן אין לזה קישור."],
   [/^Sefaria’s Rosh on (.+) has no siman at (\d+):(\d+)\. The number may follow another edition, so it is not linked\.$/, "El Rosh sobre $1 de Sefaria no tiene siman en $2:$3. El número puede seguir otra edición, por eso no tiene enlace.", "O Rosh sobre $1 do Sefaria não tem siman em $2:$3. O número pode seguir outra edição, por isso não tem link.", "Le Roch sur $1 de Sefaria n’a pas de siman en $2:$3. Le numéro suit peut-être une autre édition, il n’a donc pas de lien.", "ברא״ש על מסכת $1 שבספריא אין פרק $2 סימן $3. ייתכן שהמספר לפי מהדורה אחרת, ולכן אין לו קישור."],
   [/^Sefaria’s responsa of the Rosh have no siman at (\d+):(\d+)\. The number may follow another edition, so it is not linked\.$/, "Las respuestas del Rosh en Sefaria no tienen siman en $1:$2. El número puede seguir otra edición, por eso no tiene enlace.", "As respostas do Rosh no Sefaria não têm siman em $1:$2. O número pode seguir outra edição, por isso não tem link.", "Les responsa du Roch sur Sefaria n’ont pas de siman en $1:$2. Le numéro suit peut-être une autre édition, il n’a donc pas de lien.", "בשו״ת הרא״ש שבספריא אין כלל $1 סימן $2. ייתכן שהמספר לפי מהדורה אחרת, ולכן אין לו קישור."],

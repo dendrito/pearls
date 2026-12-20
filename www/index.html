@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="skins.css?v=4d48206aa1">
 <link rel="stylesheet" href="modes.css?v=fc541be22a">
 <!-- the edition, then what loads at startup and what waits until it is used (lazy.js); the stamps are tools/stamp_assets.py's -->
-<script>window.PEARLS_V = {"fonts/web/fonts.css":"b36dd762f6","fonts/web/ui-hebrew.css":"8e8e762816","app.css":"1f191f5076","wide.css":"292e8e9759","pearls-cite-links.css":"7defbf60c9","skins.css":"4d48206aa1","modes.css":"fc541be22a","lazy.js":"b3ffd5c5ed","ui-lang.js":"211de3c43d","version.js":"97a141aecb","data.js":"e2bfc99d57","covers.js":"3479628679","translit.js":"fa051439b3","sefaria.js":"fd655a4131","meldar-record.js":"53a56ee551","note-counts.js":"f0323425d4","xl/langs.js":"fcbabd3be4","calendar.js":"4e985fa28a","search-words.js":"ccd1b39b8d","search.js":"dfc4918117","pearls-sync-merge.js":"619ec38938","say-words.js":"7c2fa1fe0f","say-words-pt.js":"11d5c44405","terms.js":"b18eb90126","pearls-say.js":"dd76f394e9","voice.js":"6a8d61a361","install.js":"6635b6fe24","app.js":"1cd7c9f1de","ui-words.js":"76ba95ed42","titles-pt.js":"e82691cfe6","light.js":"1034b27645","guides.js":"41bcd4644b","meldar-cite.js":"9109400b2f","ibid-map.js":"0a996cefc9","zohar-daf.js":"2091cf380e","pearls-cite-links.js":"cc045bdb8a","cite-missing.js":"9989913be9","licences.js":"3eca2069b2","interlinear.js":"3ea5cffd50","print.js":"dc1142a7d0","content-apply.js":"34e3194e61","study.css":"f00044c701","review.css":"7025c745fa","print.css":"6e80ff68bc"};</script>
+<script>window.PEARLS_V = {"fonts/web/fonts.css":"b36dd762f6","fonts/web/ui-hebrew.css":"8e8e762816","app.css":"1f191f5076","wide.css":"292e8e9759","pearls-cite-links.css":"7defbf60c9","skins.css":"4d48206aa1","modes.css":"fc541be22a","lazy.js":"b3ffd5c5ed","ui-lang.js":"838a18d873","version.js":"97a141aecb","data.js":"e2bfc99d57","covers.js":"3479628679","translit.js":"fa051439b3","sefaria.js":"fd655a4131","meldar-record.js":"53a56ee551","note-counts.js":"f0323425d4","xl/langs.js":"fcbabd3be4","calendar.js":"4e985fa28a","search-words.js":"ccd1b39b8d","search.js":"dfc4918117","pearls-sync-merge.js":"619ec38938","say-words.js":"7c2fa1fe0f","say-words-pt.js":"11d5c44405","terms.js":"b9a15427b2","pearls-say.js":"dd76f394e9","voice.js":"6a8d61a361","install.js":"9b70ca9f60","app.js":"f891da1c15","ui-words.js":"08f6b285de","titles-pt.js":"e82691cfe6","light.js":"1034b27645","guides.js":"41bcd4644b","meldar-cite.js":"9109400b2f","ibid-map.js":"0a996cefc9","zohar-daf.js":"2091cf380e","pearls-cite-links.js":"d943951f23","cite-missing.js":"9989913be9","licences.js":"3eca2069b2","interlinear.js":"3ea5cffd50","print.js":"dc1142a7d0","content-apply.js":"34e3194e61","study.css":"f00044c701","review.css":"7025c745fa","print.css":"6e80ff68bc"};</script>
 <script src="edition.js"></script>
 <script src="lazy.js?v=b3ffd5c5ed"></script>
 <script>PEARLS_LAZY.css()</script>
@@ -54,7 +54,7 @@ if (location.host === "appassets.androidplatform.net" || /(^|\.)pearls(-[a-z]+)?
 try { var N = window.PearlsNative, m = N && N.takeMigration && N.takeMigration();
   if (m) { var d = JSON.parse(m); Object.keys(d).forEach(function (k) { if (localStorage.getItem(k) == null) localStorage.setItem(k, d[k]); }); } } catch (e) {}
 </script>
-<script>PEARLS_LAZY.boot("words")</script><script src="ui-lang.js?v=211de3c43d"></script>
+<script>PEARLS_LAZY.boot("words")</script><script src="ui-lang.js?v=838a18d873"></script>
 <script src="version.js?v=97a141aecb"></script>
 <script src="updates.js"></script>
 <script src="catalog.js"></script>
@@ -80,11 +80,11 @@ try { var N = window.PearlsNative, m = N && N.takeMigration && N.takeMigration()
 <script src="pearls-sync-merge.js?v=619ec38938"></script>
 <script src="say-words.js?v=7c2fa1fe0f"></script>
 <script src="say-words-pt.js?v=11d5c44405"></script>
-<script src="terms.js?v=b18eb90126"></script>
+<script src="terms.js?v=b9a15427b2"></script>
 <script src="pearls-say.js?v=dd76f394e9"></script>
 <script src="voice.js?v=6a8d61a361"></script>
 <script>PEARLS_LAZY.boot("print"); PEARLS_LAZY.boot("content")</script>
-<script src="install.js?v=6635b6fe24"></script>
-<script src="app.js?v=1cd7c9f1de"></script>
+<script src="install.js?v=9b70ca9f60"></script>
+<script src="app.js?v=f891da1c15"></script>
 </body>
 </html>

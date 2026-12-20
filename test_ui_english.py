@@ -84,6 +84,9 @@ SCAN = r"""
 }
 """
 
+VOICE_STUB = """() => { if (!window.Voice) window.Voice = { needsDownload: () => true, wifiOnly: () => true, setWifiOnly() {},
+  status: async () => ({ bytes: 0 }), mayDownload: () => ({ ok: true }), sizeMb: () => 93, SIZE_MB: 370, remove: async () => {} }; }"""
+
 ok, fails, errors = 0, [], []
 LIM = 900 if os.environ.get("FULL") else 120   # FULL=1 prints each leak whole
 def check(name, cond, detail=""):
@@ -155,7 +158,23 @@ with sync_playwright() as p:
                     else:
                         scan(lang, f"#{r} · {act}")
                 close_all(); pg.evaluate("h => { if (location.hash !== '#' + h) location.hash = h }", r); pg.wait_for_timeout(150)
-        pg.evaluate("location.hash = ''"); pg.wait_for_timeout(200)
+        # the quick Voice dialog and the welcome screen's voice offer, with a voice engine on hand (a stand-in for voice.js,
+        # as in test_voice.py, when its models can't load here), so both are drawn in full
+        pg.evaluate("location.hash = ''"); pg.wait_for_timeout(300)
+        pg.evaluate(VOICE_STUB)
+        pg.evaluate("PEARLS.quickVoice()"); pg.wait_for_timeout(300)
+        scan(lang, "quick voice")
+        for eng in pg.evaluate("[...document.querySelectorAll('[data-qch]')].map(b => b.dataset.qch)"):
+            pg.evaluate("e => document.querySelector(`[data-qch='${e}']`).click()", eng); pg.wait_for_timeout(200)
+            scan(lang, "quick voice · speakers " + eng)
+        close_all()
+        pg.evaluate("""() => { const d = document.createElement('div'); d.id = 'onbtest';
+          d.innerHTML = [true, false].map(n => `<div class="voicetip onbvoice"><span class="vt-t">${PEARLS.onbVoiceWords(n)}</span>
+            <span class="vt-b"><button class="btn line">Download · 63 MB</button><button class="btn line">Not now</button></span></div>`).join('');
+          document.querySelector('main, #view, body').prepend(d); }""")
+        pg.wait_for_timeout(200)
+        scan(lang, "welcome voice offer")
+        pg.evaluate("document.getElementById('onbtest').remove()"); pg.wait_for_timeout(100)
     b.close()
 
 check("no script errors", not errors, "\n".join(errors[:5]))
