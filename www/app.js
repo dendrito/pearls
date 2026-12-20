@@ -3749,6 +3749,19 @@ function fnClicks(root) {
   root.addEventListener("click", e => {
     const b = e.target.closest(".fnbtn");
     if (b && root.contains(b)) { const w = b.closest(".fnfold"), open = b.getAttribute("aria-expanded") !== "true"; fnOpen(w, open); if ((state.prefs.read || "en") === "side") { try { sideAlign(root); } catch (_) {} } return; }
+    /* the way back: a note's own number (…ftnrefN, …fenrefN, #fnref-…) goes to its mark in the text. Never followed as an #id: the router would take it for a page. */
+    const back = e.target.closest("a[href^='#']");
+    if (back && root.contains(back) && back.closest(".fnpanel") && /(ftn|fen|fn)-?ref/i.test(back.getAttribute("href"))) {
+      e.preventDefault();
+      let h = back.getAttribute("href").slice(1); try { h = decodeURIComponent(h); } catch (_) {}
+      let mark = document.getElementById(h);
+      if (!mark) {   // no anchor under that id here: find the mark by its number, in the same section's text
+        const n = (back.textContent.match(/\d+/) || [])[0], blk = back.closest(".ai-sec,.heb-orig,.en-body,.hebslot,section");
+        if (n && blk) mark = [...blk.querySelectorAll("sup")].find(s => !s.closest(".fnpanel") && (s.textContent.match(/\d+/) || [])[0] === n);
+      }
+      if (mark) { const at = mark.closest("sup") || mark; at.scrollIntoView({ behavior: smooth(), block: "center" }); at.classList.add("flash"); setTimeout(() => at.classList.remove("flash"), 1600); }
+      return;
+    }
     const m = e.target.closest("sup"); if (!m || !root.contains(m)) return;
     const a = m.querySelector("a"), num = (m.textContent.match(/\d+/) || [])[0]; if (!num && !(a && a.hash)) return;   // [*]: an editor's note, found by its id
     const blk = m.closest(".ai-sec,.heb-orig,.en-body,.hebslot,section"); if (!blk) return;
