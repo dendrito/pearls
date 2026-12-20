@@ -414,6 +414,7 @@ window.PEARLS_UI_WORDS = [
   ["passages saved", "pasajes guardados", "trechos salvos", "passages enregistrés", "קטעים שמורים"]
 ];
 /* Phrases with numbers or names, added to ui-lang.js's own list */
+var SEF_TL = {"French": ["francés", "francês", "français", "צרפתית"], "Spanish": ["español", "espanhol", "espagnol", "ספרדית"], "German": ["alemán", "alemão", "allemand", "גרמנית"], "Portuguese": ["portugués", "português", "portugais", "פורטוגזית"], "Italian": ["italiano", "italiano", "italien", "איטלקית"], "Russian": ["ruso", "russo", "russe", "רוסית"], "another language": ["otro idioma", "outro idioma", "une autre langue", "שפה אחרת"]};   // the languages Sefaria's "English" can really be in (citation sheet)
 window.PEARLS_UI_PATS = [
   [/^You're offline and “(.+)” isn't downloaded\.$/, "Estás sin conexión y «$1» no está descargado.", "Você está sem conexão e “$1” não foi baixado.", "Vous êtes hors ligne et « $1 » n’est pas téléchargé.", "אין חיבור לרשת ו„$1“ לא הורד."],
   [/^Chapter (\d+) · (\d+) min$/, "Capítulo $1 · $2 min", "Capítulo $1 · $2 min", "Chapitre $1 · $2 min", "פרק $1 · $2 דק׳"],
@@ -1425,6 +1426,7 @@ window.PEARLS_UI_WORDS.push(
   ["The whole book · 1 chapter", "El libro entero · 1 capítulo", "O livro inteiro · 1 capítulo", "Le livre entier · 1 chapitre", "הספר כולו · פרק אחד"],
   ["English · AI voice", "Inglés · voz de IA", "Inglês · voz de IA", "Anglais · voix IA", "אנגלית · קול AI"],
   /* the citation sheet */
+  ["licence not stated by the source", "licencia no indicada por la fuente", "licença não informada pela fonte", "licence non indiquée par la source", "הרישיון לא צוין במקור"],
   ["Open on Sefaria", "Abrir en Sefaria", "Abrir no Sefaria", "Ouvrir sur Sefaria", "פתיחה בספריא"],
   ["Loading from Sefaria…", "Cargando desde Sefaria…", "Carregando do Sefaria…", "Chargement depuis Sefaria…", "טוען מספריא…"],
   ["This reference couldn't be turned into a text address.", "No se pudo convertir esta referencia en la dirección de un texto.", "Não foi possível transformar esta referência no endereço de um texto.", "Cette référence n’a pas pu être convertie en adresse de texte.", "לא הצלחנו להפוך את ההפניה הזאת לכתובת של טקסט."],
@@ -1532,6 +1534,11 @@ window.PEARLS_UI_WORDS.push(
       "O siman é do autor. A parte ($1) é a nossa leitura deste capítulo, porque a citação não a nomeia.",
       "Le siman est de l’auteur. La partie ($1) est notre lecture de ce chapitre, car la citation ne la nomme pas.",
       m => `הסימן הוא של המחבר. החלק (${H(m[1])}) הוא הקריאה שלנו בפרק הזה, כי הציטוט אינו מציין אותו.`],
+    [/^Sefaria has no English translation of this text\. The one it has is in (French|Spanish|German|Portuguese|Italian|Russian|another language)\.$/,
+      m => `Sefaria no tiene traducción al inglés de este texto. La que tiene está en ${SEF_TL[m[1]][0]}.`,
+      m => `O Sefaria não tem tradução para o inglês deste texto. A que ele tem está em ${SEF_TL[m[1]][1]}.`,
+      m => `Sefaria n’a pas de traduction anglaise de ce texte. Celle qu’il propose est en ${SEF_TL[m[1]][2]}.`,
+      m => `בספריא אין תרגום לאנגלית של הטקסט הזה. התרגום שיש שם הוא ב${SEF_TL[m[1]][3]}.`],
     [/^(.+?)\. (This is an AI translation, so your eyes help most\. )?Someone reads every report before anything in the text changes\.$/,
       m => `${m[1]}. ${m[2] ? "Es una traducción con IA, así que tus ojos ayudan mucho. " : ""}Alguien lee cada aviso antes de cambiar nada en el texto.`,
       m => `${m[1]}. ${m[2] ? "Esta é uma tradução por IA, então seus olhos ajudam muito. " : ""}Alguém lê cada aviso antes de qualquer mudança no texto.`,
