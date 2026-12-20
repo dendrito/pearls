@@ -62,7 +62,7 @@ const D = {
   "Official": ["Oficial", "Oficial", "Officiel", "רשמי"],
   "AI": ["IA", "IA", "IA", "AI"],
   "Pearls is in beta.": ["Pearls está en beta.", "O Pearls está em beta.", "Pearls est en bêta.", "Pearls בגרסת בטא."],
-  "It is free and open to everyone, and it changes often as translations and audio are reviewed and added.": ["Es gratis y abierto a todos, y cambia a menudo a medida que se revisan y añaden traducciones y audios.", "É gratuito e aberto a todos, e muda com frequência à medida que traduções e áudios são revisados e acrescentados.", "Il est gratuit et ouvert à tous, et il change souvent à mesure que des traductions et des enregistrements sont relus et ajoutés.", "היא חינמית ופתוחה לכולם, ומשתנה לעיתים קרובות כשתרגומים והקלטות נבדקים ומתווספים."],
+  "It is free and open to everyone, and it changes often as translations and audio are reviewed and added.": ["Es gratis y abierto a todos, y cambia a menudo a medida que se revisan y añaden traducciones y audios.", "É gratuito e aberto a todos, e muda com frequência à medida que traduções e áudios são revisados e acrescentados.", "Il est gratuit et ouvert à tous, et il change souvent à mesure que des traductions et des enregistrements sont relus et ajoutés.", "הוא חינמי ופתוח לכולם, ומשתנה לעיתים קרובות כשתרגומים והקלטות נבדקים ומתווספים."],
   "Credits, licence and thanks": ["Créditos, licencia y agradecimientos", "Créditos, licença e agradecimentos", "Crédits, licence et remerciements", "קרדיטים, רישיון ותודות"],
   /* chapter page */
   "Language": ["Idioma", "Idioma", "Langue", "שפה"],

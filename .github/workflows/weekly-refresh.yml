@@ -14,6 +14,7 @@ on:
     paths:
       - tools/weekly_refresh.py
       - .github/workflows/weekly-refresh.yml
+      - test_refresh.py
 permissions:
   contents: write
   issues: write
@@ -52,6 +53,21 @@ jobs:
           python3 patch_webfonts.py   # builds the few letters a face can make from its own glyphs (ḥ, ʼ, …)
           python3 test_fonts.py       # anything else fails the run and nothing is committed
           python3 tools/stamp_assets.py   # a changed file gets its new version stamp in index.html
+      - name: The app still works and keeps Har Bracha's conditions
+        # a rebuild that breaks the app, or a switch that drifts from Har Bracha's terms, fails here and is never committed
+        if: github.event_name != 'pull_request' && steps.refresh.outputs.code == '0'
+        run: |
+          pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
+          # the tests name the browser at the path used on the build machine
+          chrome=$(ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | head -1)
+          sudo mkdir -p /opt/pw-browsers/chromium-1243/chrome-linux64
+          sudo ln -sf "$chrome" /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
+          python3 test_refresh.py > /tmp/rf.txt || { cat /tmp/rf.txt; echo "::error::the refresh guards failed"; exit 1; }
+          python3 test_hb.py | tee /tmp/hb.txt | tail -1
+          tail -1 /tmp/hb.txt | grep -Eq '^har bracha: ([0-9]+)/\1$' || { echo "::error::test_hb.py failed: nothing is committed"; exit 1; }
+          python3 test_app.py | tee /tmp/app.txt | tail -1
+          tail -1 /tmp/app.txt | grep -q '^errors: none$' || { echo "::error::the smoke test failed: nothing is committed"; exit 1; }
       - name: Commit
         if: github.event_name != 'pull_request' && steps.refresh.outputs.code == '0'
         run: |
@@ -82,13 +98,16 @@ jobs:
           open_ = subprocess.run(["gh", "issue", "list", "--repo", os.environ["GITHUB_REPOSITORY"], "--state", "open",
                                   "--search", 'in:title "Weekly refresh: something to look at"', "--json", "number"],
                                  capture_output=True, text=True).stdout.strip()
-          if open_ not in ("", "[]"): raise SystemExit(0)
           body = []
           if he:
               body.append("Har Bracha revised the Hebrew of chapters that Pearls translates with AI. The AI translations were made "
                           "from the earlier Hebrew (work/he is never changed by the weekly job). Worth comparing:\n\n" + ", ".join(he))
           if kept:
               body.append("The site returned less text than Pearls has, so Pearls kept its copy:\n\n" + "\n".join("- " + k for k in kept))
+          if open_ not in ("", "[]"):   # one issue at a time: today's items go on the open one as a comment
+              n = str(json.loads(open_)[0]["number"])
+              subprocess.run(["gh", "issue", "comment", n, "--repo", os.environ["GITHUB_REPOSITORY"], "--body", "\n\n".join(body)], check=False)
+              raise SystemExit(0)
           subprocess.run(["gh", "issue", "create", "--repo", os.environ["GITHUB_REPOSITORY"],
                           "--title", "Weekly refresh: something to look at", "--body", "\n\n".join(body)], check=False)
           PY

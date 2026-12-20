@@ -98,6 +98,25 @@ def category_name(lang, cid_):
     return name
 
 def full(p): return bool(((p.get("content") or {}).get("rendered") or "").strip())
+def letters(p):   # how much text a section really has: tags, entities and spaces are not text (<p></p> has none)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", (p.get("content") or {}).get("rendered") or ""))
+    return len(re.findall(r"\w", t))
+# what a site sends when something broke on its side; never a section of Peninei Halakha
+BROKEN = re.compile(r"error establishing a database connection|briefly unavailable for scheduled maintenance|"
+                    r"there has been a critical error|fatal error|page not found|404 not found|service unavailable|"
+                    r"lorem ipsum|bad gateway|gateway time-?out", re.I)
+MIN_LETTERS = 40   # every section Pearls has holds well over 80 letters (measured 20 Dec 2026)
+def faults(posts, old_posts):
+    """Why a fetched chapter must not replace ours: a section that is empty, a placeholder or an error page, or one that
+    lost more than half its text. [] when it is fine."""
+    old = {q["slug"]: letters(q) for q in old_posts if full(q)}; out = []
+    for q in posts:
+        if not full(q): continue
+        n = letters(q); text = html.unescape(re.sub(r"<[^>]+>", " ", q["content"]["rendered"]))
+        if n < MIN_LETTERS: out.append(f"{q['slug']} has only {n} letters")
+        elif n < 400 and BROKEN.search(text): out.append(f"{q['slug']} reads like an error page")
+        elif old.get(q["slug"]) and n < old[q["slug"]] / 2: out.append(f"{q['slug']} fell from {old[q['slug']]} to {n} letters")
+    return out
 def core(posts): return [(p["slug"], (p.get("title") or {}).get("rendered", ""), (p.get("content") or {}).get("rendered", "")) for p in posts if full(p)]
 def slim(p): return {"slug": p["slug"], "link": p.get("link", ""), "title": {"rendered": p["title"]["rendered"]}, "content": {"rendered": p["content"]["rendered"]}}
 def jload(p, default=None):
@@ -145,8 +164,10 @@ def readable(ids):
     return "; ".join(parts)
 
 # ---------- 1-2. text ----------
-def refresh_lang(lang, listing, old_state, ids, report, dry):
-    """Fetch the chapters of `ids` that changed on the site; write src/<lang>/BB-CC.json. Returns the ids written."""
+def refresh_lang(lang, listing, old_state, ids, report, dry, kept=None):
+    """Fetch the chapters of `ids` that changed on the site; write src/<lang>/BB-CC.json. Returns the ids written.
+    A chapter whose new text is refused goes on `kept`, so main() keeps its old dates and it is fetched again next run."""
+    kept = [] if kept is None else kept
     by_ch = collections.defaultdict(dict)
     for slug, mod in listing.items():
         m = CID.match(slug)
@@ -169,7 +190,11 @@ def refresh_lang(lang, listing, old_state, ids, report, dry):
         if sum(map(full, posts)) < sum(map(full, old_posts)):
             report["kept"].append(f"{lang} {cid_}: the site now has {sum(map(full, posts))} sections with text where we had "
                                   f"{sum(map(full, old_posts))}; our copy is kept")
-            continue
+            kept.append(cid_); continue
+        bad = faults(posts, old_posts)
+        if bad:   # an emptied, placeholder or error section is never shipped: our copy stays and the dates are not taken
+            report["kept"].append(f"{lang} {cid_}: {'; '.join(bad)}; our copy is kept")
+            kept.append(cid_); continue
         say(f"  {lang} {cid_}: {'new' if not old_posts else 'updated'} ({sum(map(full, posts))} sections)")
         written.append(cid_)
         if dry: continue
@@ -186,6 +211,16 @@ def refresh_lang(lang, listing, old_state, ids, report, dry):
             json.dump({"chapter": chapter,
                        "posts": [dict(slim(p), categories=p.get("categories", [])) for p in posts]}, open(path, "w"), ensure_ascii=False)
     return written
+
+def keep_dates(listing, old, kept):
+    """The dates to save: a kept chapter keeps its old dates (or none), so its real edit is fetched again on the next run."""
+    out = dict(listing)
+    for sl in listing:
+        m = CID.match(sl)
+        if m and m.group(1) in kept:
+            if old and sl in old: out[sl] = old[sl]
+            else: out.pop(sl)
+    return out
 
 def catalog_titles(cid_, posts):
     """A volume with official English keeps its titles in catalog_en.json: set them to the site's own, word for word
@@ -322,7 +357,9 @@ def main():
                     changed = {CID.match(s).group(1) for s, m in listing.items() if CID.match(s) and old.get(s) != m}
                     report["he_changed_ai"] = sorted(changed & ai_translated())
             else:
-                written[lang] = refresh_lang(lang, listing, old, en_ids if lang == "en" else all_ids, report, dry)
+                kept = []
+                written[lang] = refresh_lang(lang, listing, old, en_ids if lang == "en" else all_ids, report, dry, kept)
+                listing = keep_dates(listing, old, kept)
             new_state[lang] = dict(sorted(listing.items()))
     except Blocked as e:
         say("The site refused us; nothing is written this week:", e)

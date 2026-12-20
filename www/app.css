@@ -1358,9 +1358,10 @@ body.has-mini .herebtn{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10p
   .aibanner{flex-direction:column;gap:6px}
 }
 /* a row that scrolls sideways says so: a flat "›" at its right edge while there is more to see */
-.hcue{position:sticky;right:0;flex:none;align-self:stretch;display:grid;place-items:center;width:30px;margin-left:-30px;background:var(--ink);border-left:1px solid var(--line);color:var(--mist);font-size:20px;line-height:1;cursor:pointer;z-index:1;box-shadow:24px 0 0 var(--ink)}
+.hcue{position:sticky;inset-inline-end:0;flex:none;align-self:stretch;display:grid;place-items:center;width:30px;margin-inline-start:-30px;background:var(--ink);border-inline-start:1px solid var(--line);color:var(--mist);font-size:20px;line-height:1;cursor:pointer;z-index:1;box-shadow:24px 0 0 var(--ink)}
 /* (the shadow, flat and unblurred, covers the row's own right padding, where the end of a link showed past the cue) */
 .hcue[hidden]{display:none}
+html.ui-rtl .hcue{box-shadow:-24px 0 0 var(--ink)}
 /* Now Playing: Order, Speed, Follow, Voice and Sleep up front; Playlist, Spectrum, Review and Study later in one fold */
 .np-more{display:inline-block}
 .np-more[open]{display:block;flex-basis:100%}
@@ -1408,6 +1409,11 @@ body.has-mini .herebtn{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10p
    English (a title, a section name, English text) takes its direction from its own words. */
 html.ui-rtl :is(p,h1,h2,h3,h4,li,dd,dt,.t,.m,.note,.txt,.trk b,.chip,.say-q,.say-ref,.toc button){unicode-bidi:plaintext;text-align:start}
 html.ui-rtl [style*="text-align:left"]{text-align:start!important}
+/* a right-to-left page: Back and "go on" chevrons point the other way; Hebrew small capitals are not letter-spaced */
+html.ui-rtl .back svg{transform:scaleX(-1)}
+html.ui-rtl .eyebrow{letter-spacing:0}
+/* media controls and the seek bar stay left to right, as in Apple's and Material's guidance: time runs left to right */
+html.ui-rtl .np :is(.ctrls,.seek,.times){direction:ltr}
 /* the chapter menu: compact and grouped, as in a music app; at the pointer on a right-click */
 .dialog.tmenu{gap:2px;max-width:420px}
 .dialog.tmenu h3{font-size:20px}
