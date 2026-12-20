@@ -25,6 +25,8 @@ Two apostrophes, as Har Bracha prints them (14,028 ’ and 3,204 ‘ in their 18
 
 ## Hebrew terms (the usage of French-speaking Jewish communities)
 - ח → **‘h** (Pessa‘h, ‘Hanouka, Yits‘haq), כ without dagesh → **kh** (berakha, halakha, Birkat).
+  Ordinary Hebrew words in prose take ‘h too, never ḥ: **che‘hita**, **cho‘het**, **‘hélev**, **sefi‘him**, **‘hamets**,
+  **‘houppa**, **‘hala**; ḥ stays only inside book titles and citations (Ḥullin, Shulḥan Aroukh). טרפה → **tréfa**, plural **tréfot**.
 - ש → ch (Chabbat, Qidouch), the u sound → ou (Qidouch, Soukot), צ → ts (mitsva, matsa), **ק → q** as Har Bracha writes it
   (Yits‘haq, Aqiba, Ya‘aqov, miqvé, Qidouch, ‘iqar, Pisqé, Yalqout, Tsadiq; they write no k for ק), final ה not written.
 - Prefix ה written **Ha** joined, capitalised when it begins a name: Hamotsi, Haguéfen; after Birkat it is lower case, as Har

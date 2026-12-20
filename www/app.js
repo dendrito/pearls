@@ -3787,7 +3787,7 @@ function vChapter(id) {
     applyReadLang(t, r);
     nowSecShown = null; paintNowSec();
   }).catch(() => {
-    const r = $("#reader"); if (r) r.innerHTML = `<div class="panel note">Couldn't load the text. You need a connection the first time a chapter opens. The audio may still play.
+    const r = $("#reader"); if (r) r.innerHTML = `<div class="panel note">${NATIVE ? "Couldn't load the text. You need a connection the first time a chapter opens. The audio may still play." : "Couldn't load the text. Check your connection and try again."}
       <div style="margin-top:10px"><button class="btn ghost" data-act="chapter" data-id="${t.id}">Try again</button></div></div>`;
   });
 }
@@ -3883,9 +3883,16 @@ function termsApply(r, l) {
     if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault(); e.stopPropagation();
     const lang = i.closest("[lang]").lang, w = PEARLS_TERMS.words(lang);
-    dialog(`${PEARLS_TERMS.card(lang, i.dataset.term)}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn gold" data-ok lang="${lang}">${esc(w.close)}</button></div>`,
+    const id = (location.hash.match(/^#ch-(\d\d-\d\d)/) || [])[1], sec = i.closest("section[id^=sec-]");
+    const here = id && sec ? `${id}:${sec.id.slice(4)}` : "";
+    dialog(`${PEARLS_TERMS.card(lang, i.dataset.term, here)}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn gold" data-ok lang="${lang}">${esc(w.close)}</button></div>`,
       (s, close) => { $("[data-ok]", s).onclick = close;
-        const g = $("[data-termgo]", s); if (g) g.onclick = ev => { ev.preventDefault(); close(); goSection(g.dataset.termgo, +g.dataset.sec); }; });
+        const g = $("[data-termgo]", s); if (g) g.onclick = ev => { ev.preventDefault(); close();
+          const from = id ? { id, y: scrollY, sec: window._secOne, key: null } : null;
+          const to = g.dataset.termgo, old = $("#reader");
+          goSection(to, +g.dataset.sec);
+          if (from) xrWait(() => { const r = $("#reader"); return location.hash.startsWith(`#ch-${to}`) && r && (to === id || r !== old) && r.querySelector(":scope > section"); },
+            () => setTimeout(() => xrBack(from, lang), 120)); }; });   // the page change clears the bar, so it goes up once the chapter is in
   };
   r.addEventListener("click", open); r.addEventListener("keydown", open);
 }
@@ -5922,7 +5929,7 @@ function vSearch(q = "") {
     // ח and כ are written ḥ, ĥ, ch, kh or h across the books, so search folds them (and doubled letters, a final -h) to one form
     // (kept from one search to the next: the same titles are folded on every keystroke, and on a phone that was most of the wait)
     const fold = x => { x = String(x); let r = SEARCH_FOLD.get(x); if (r !== undefined) return r;
-      r = x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'-]/g, "")
+      r = x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'‘-]/g, "")
         .replace(/[ck]h/g, "h").replace(/([a-z])\1/g, "$1").replace(/ah\b/g, "a");
       if (SEARCH_FOLD.size > 30000) SEARCH_FOLD.clear(); SEARCH_FOLD.set(x, r); return r; };
     // a title's hyphenated words also count as two (The After-Blessing: "after blessing"; Ha-motzi: "ha motzi" and "hamotzi")

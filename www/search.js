@@ -68,14 +68,19 @@
     const len = d.len, avg = len.reduce((a, b) => a + b, 0) / len.length;
     // post[i]: word i's list once its part has arrived; plen[i]: how long that list is, known at once (how common the word is)
     const post = d.post ? d.post.split("\n") : new Array(words.length), plen = d.post ? post.map(x => x.length) : d.plen.split(",").map(x => parseInt(x, 36));
-    IDX[d.lang] = { lang: d.lang, ids: d.ids, len, avg, words, shown, at, post, plen, parts: d.post ? 0 : d.parts, wait: {}, cache: new Map(), byKey: null, kat: 0 };
+    IDX[d.lang] = { lang: d.lang, ids: d.ids, len, avg, words, shown, at, post, plen, parts: d.post ? 0 : d.parts, b: d.b, wait: {}, cache: new Map(), byKey: null, kat: 0 };
     // the sound keys of every word are worked out a little at a time while the page is idle, not on the first keystroke
     // (all at once it held a slow phone for over a second)
     const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 60));
     idle(function go(dl) { while (!keyStep(d.lang)) if (dl.timeRemaining() < 3) return idle(go, { timeout: 1500 }); }, { timeout: 4000 });
   }
-  function part(lang, b, s) {
+  function part(lang, b, s, build) {
     const ix = IDX[lang]; if (!ix) return;
+    if (build && ix.b && build !== ix.b) {   // the site was updated since the word list came: fetch the new one, then search again
+      if (!ix.stale) { ix.stale = true; delete WAIT[lang];
+        const p = script(base + lang + ".js?b=" + build).catch(() => failed()).finally(() => { inflight.delete(p); }); inflight.add(p); batch = null; }
+      return;
+    }
     s.split("\n").forEach((x, j) => { ix.post[b + j * ix.parts] = x; });
   }
   function dict(s, terms, names) {
@@ -112,7 +117,7 @@
   const inflight = new Set(); let batch = null;
   function want(ix, b) {
     if (ix.wait[b] || offline()) return;
-    const p = ix.wait[b] = script(base + ix.lang + "/" + b + ".js").catch(() => { delete ix.wait[b]; failed(); }).finally(() => { inflight.delete(p); });
+    const p = ix.wait[b] = script(base + ix.lang + "/" + b + ".js" + (ix.b ? "?b=" + ix.b : "")).catch(() => { delete ix.wait[b]; failed(); }).finally(() => { inflight.delete(p); });
     inflight.add(p); batch = null;
   }
   const pending = () => !inflight.size ? null : batch || (batch = Promise.all([...inflight]).then(() => {}));

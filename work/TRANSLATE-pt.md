@@ -84,8 +84,9 @@ PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRA
   ("que nos santificou com Seus mandamentos"). Fixed Hebrew phrases stay as they are: Bar/Bat Mitsvá, se'udat mitsvá, met
   mitsvá, Ner Mitsvá, hidur mitsvá, Sefer Mitsvot Gadol/Katan, and any italic Hebrew phrase (<i>mitsvá min hamuvchar</i>).
 - פוסקים → **posekim**, singular **posek**, not italicised (Curió, 19 Dec 2026; never juristas or decisores); חז"ל → **os nossos sábios**.
-- גוי / נכרי → **não judeu**, **não judia**, plural **não judeus** / **não judias**, no hyphen (Curió, 19 Dec 2026, as Chabad
-  writes it; never gentio). עובד עבודה זרה stays **idólatra**.
+- טרפה → **trefá**, plural **trefot** (never terefá).
+- גוי / נכרי → **não-judeu**, **não-judia**, plural **não-judeus** / **não-judias**, with the hyphen (**Não-judeu** at the start
+  of a sentence; Curió, 19 Dec 2026, as Chabad writes it; never gentio). עובד עבודה זרה stays **idólatra**.
 - מעשר → **dízimo** (primeiro dízimo, segundo dízimo, dízimo do pobre); תרומה → **oferta** (grande oferta, oferta do
   dízimo); an italic Hebrew gloss keeps the Hebrew (<i>maasser kesafim</i>).
 - שחיטה → **abate** (masculine), glossed once per chapter: abate (<i>shechitá</i>). Citations keep Hilchot Shechitá.

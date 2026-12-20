@@ -18,7 +18,7 @@
       { f: ["rishonim"], he: "ראשונים", say: "ri-sho-NIM", m: "Os sábios da Idade Média, antes do Shulchan Aruch (Rashi, Rambam, Ramban e outros)." },
       { f: ["acharonim"], he: "אחרונים", say: "a-cha-ro-NIM", m: "Os sábios do Shulchan Aruch (século XVI) em diante." },
       { f: ["taref"], he: "טרף", say: "ta-REF", m: "Proibido para comer; não casher." },
-      { f: ["terefá", "terefot"], go: "17-20:1", he: "טרפה", say: "te-re-FÁ", m: "Animal com um defeito grave que o desqualifica mesmo com uma shechitá correta; também se diz de alimento não casher." },
+      { f: ["trefá", "trefot"], go: "17-20:1", he: "טרפה", say: "tre-FÁ", m: "Animal com um defeito grave que o desqualifica mesmo com uma shechitá correta; também se diz de alimento não casher." },
       { f: ["nevelá", "nevelot"], go: "17-20:1", he: "נבלה", say: "ne-ve-LÁ", m: "Animal que morreu sem uma shechitá correta." },
       { f: ["shechitá"], go: "17-18:1", he: "שחיטה", say: "she-chi-TÁ", m: "O abate ritual de um animal segundo a halachá." },
       { f: ["kashrut"], he: "כשרות", say: "kash-RUT", m: "As leis do que se pode comer e de como prepará-lo." },
@@ -95,11 +95,11 @@
     /* French: the translation writes these in plain text, not italics, so they are found by their spelling (every form
        the chapters use, case as written) and only the first one in each section is marked. */
     fr: [
-      { f: ["cheḥita", "ché‘hita"], go: "17-18:1", he: "שחיטה", say: "ché-‘hi-TA", m: "L’abattage rituel d’un animal selon la halakha." },
-      { f: ["tréfa", "tréfot", "tereifa", "terefa"], go: "17-20:1", he: "טרפה", say: "tré-FA", m: "Animal atteint d’un défaut grave qui le rend impropre même après une cheḥita correcte ; se dit aussi d’un aliment non cacher." },
-      { f: ["névéla", "nevela", "névélot"], go: "17-20:1", he: "נבלה", say: "né-vé-LA", m: "Animal mort sans cheḥita correcte." },
-      { f: ["sirkha", "sirkhot"], go: "17-20:5", he: "סירכא", say: "SIR-kha", m: "Adhérence sur le poumon de l’animal, que l’on examine après la cheḥita." },
-      { f: ["‘hélev", "ḥelev", "hélev"], go: "17-21:2", he: "חלב", say: "‘HÉ-lev", m: "Certaines graisses de l’animal que la Torah interdit de manger." },
+      { f: ["che‘hita"], go: "17-18:1", he: "שחיטה", say: "che-‘hi-TA", m: "L’abattage rituel d’un animal selon la halakha." },
+      { f: ["tréfa", "tréfot"], go: "17-20:1", he: "טרפה", say: "tré-FA", m: "Animal atteint d’un défaut grave qui le rend impropre même après une che‘hita correcte ; se dit aussi d’un aliment non cacher." },
+      { f: ["névéla", "nevela", "névélot"], go: "17-20:1", he: "נבלה", say: "né-vé-LA", m: "Animal mort sans che‘hita correcte." },
+      { f: ["sirkha", "sirkhot"], go: "17-20:5", he: "סירכא", say: "SIR-kha", m: "Adhérence sur le poumon de l’animal, que l’on examine après la che‘hita." },
+      { f: ["‘hélev"], go: "17-21:2", he: "חלב", say: "‘HÉ-lev", m: "Certaines graisses de l’animal que la Torah interdit de manger." },
       { f: ["guid hanaché"], go: "17-21:4", he: "גיד הנשה", say: "guid ha-na-CHÉ", m: "Le nerf sciatique de l’animal, que la Torah interdit de manger." },
       { f: ["nikour"], go: "17-21:7", he: "ניקור", say: "ni-KOUR", m: "Retirer de la viande le ‘hélev et le nerf sciatique." },
       { f: ["chératsim"], go: "17-23:1", he: "שרצים", say: "ché-ra-TSIM", m: "Petites créatures qui rampent ou grouillent, comme les insectes et les vers." },
@@ -208,6 +208,7 @@
   function mark(root, lang, on) {
     if (!idx[lang] || !root) return;
     if (PLAIN[lang]) { if (on) markPlain(root, lang); return; }
+    const seen = new Set();   // only the first use of each term in a section is marked, as in French
     root.querySelectorAll("i").forEach(i => {
       if (i.closest("a,h3,.hterm")) return;
       const e = find(lang, i.textContent); if (!e) return;
@@ -219,7 +220,8 @@
         if (/\([“"]?$/.test(before) && /^[”"]?\)/.test(after)) return;
         const q = /^[”"]/.test(after) ? 1 : 0;   // “ben yomo” (do mesmo dia): the closing quote sits between term and bracket
         if (/^ \(/.test(after.slice(q)) && !(e.gloss && after.slice(q).startsWith(` (${e.gloss})`))) return;
-        asButton(i, e);
+        if (seen.has(e)) return;
+        seen.add(e); asButton(i, e);
       } else if (e.gloss) {
         const n = i.nextSibling, g = ` (${e.gloss})`;
         if (n && n.nodeType === 3 && n.data.startsWith(g)) n.data = n.data.slice(g.length);
@@ -228,21 +230,21 @@
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
   /* "Read it in the book": the Peninei Halakha section that explains the term, by its title in the reader's language */
-  function goLink(lang, e, w) {
-    if (!e.go) return "";
+  function goLink(lang, e, w, here) {
+    if (!e.go || e.go === here) return "";   // no link to the section the reader is already in
     const [id, sec] = e.go.split(":"), xl = window.PH_XL && PH_XL.ch && PH_XL.ch[id], tl = xl && xl[lang] && xl[lang].s && xl[lang].s[sec - 1];
     if (!tl) return "";
     const t = tl.replace(/<[^>]+>/g, "");
     return `<p class="hterm-go"><a href="#ch-${esc(id)}" data-termgo="${esc(id)}" data-sec="${+sec}">${esc(w.go)}${w.sp || ""}: ${esc(w.q(t))} ›</a></p>`;
   }
-  function card(lang, term) {
+  function card(lang, term, here) {
     const e = idx[lang] && idx[lang][term]; if (!e) return "";
     const w = WORDS[lang] || WORDS.pt;
     return `<div class="hterm-card" lang="${lang}"><p class="hterm-kind">${esc(w.title)}</p>
       <h3><i>${esc(e.f[0])}</i> <span class="hterm-he" lang="he" dir="rtl">${esc(e.he)}</span></h3>
       <p>${esc(e.m)}</p>
       <p class="note"><b>${esc(w.say)}${w.sp || ""}:</b> ${esc(e.say)}${(lang === "fr" ? /‘h/i : /ch/i).test(e.say) && SAY_CH[lang] ? ` · ${esc(SAY_CH[lang])}` : ""}</p>
-      ${goLink(lang, e, w)}
+      ${goLink(lang, e, w, here)}
       <p class="note">${esc(w.from)}</p></div>`;
   }
   window.PEARLS_TERMS = { mark, card, has: l => !!T[l], words: l => WORDS[l] || WORDS.pt, list: l => T[l] || [] };
