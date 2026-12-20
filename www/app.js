@@ -246,7 +246,7 @@ const STUDY_EDITION = window.PEARLS_EDITION === "study";
    stays. Turning it on also needs SYNC_ON on the server (functions/_middleware.js). */
 const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: STUDY_EDITION, sync: false,
   /* On hold (Curió, 20 Dec 2026): each tradition works out the Friday stop its own way; waits for Har Bracha */
-  sunStop: false,
+  sunStop: true,
   /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
   interlinear: STUDY_EDITION }, window.PEARLS_FEATURES);
 /* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
