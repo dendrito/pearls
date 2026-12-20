@@ -1,3 +1,4 @@
+import { addTester } from "./test_addtester.mjs";
 // Sync end to end in two browsers: a signed-in browser on the web edition (served by `wrangler pages dev`) and a
 // stand-in for the Android / Apple app (the same www/ served from another origin, linked with a code, using a token).
 //   WRANGLER=/path/to/wrangler node test_sync_app.mjs     (must end "sync app: N/N")
@@ -34,6 +35,8 @@ for (let i = 0; i < 60; i++) { try { await fetch(base + "/signout"); break; } ca
 
 const h = b64u(JSON.stringify({ alg: "RS256", kid: "k1" })), c = b64u(JSON.stringify({ email: "reader@x.org", aud: ["AUD1"], iss: "https://team.cloudflareaccess.com", exp: Date.now() / 1000 + 600 }));
 const jwt = h + "." + c + "." + b64u(await C.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, Buffer.from(h + "." + c)));
+{ const ah = b64u(JSON.stringify({ alg: "RS256", kid: "k1" })), ac = b64u(JSON.stringify({ email: "admin@x.org", aud: ["AUD1"], iss: "https://team.cloudflareaccess.com", exp: Date.now() / 1000 + 600 }));
+  await addTester(base, ah + "." + ac + "." + b64u(await C.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, Buffer.from(ah + "." + ac))), "reader@x.org"); }
 const passCookie = (await fetch(base + "/signin", { headers: { "Cf-Access-Jwt-Assertion": jwt }, redirect: "manual" })).headers.get("set-cookie").match(/pearls_pass=([^;]+)/)[1];
 
 const browser = await chromium.launch();

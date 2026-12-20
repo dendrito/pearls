@@ -1,3 +1,4 @@
+import { addTester } from "./test_addtester.mjs";
 // Reader reports: the API (limits, spam, CORS), the /admin inbox (approve, edit, set aside, export), a browser
 // sending one from a chapter, and tools/apply_reports.py on the export.
 //   WRANGLER=/path/to/wrangler NODE_PATH=$(npm root -g) node test_reports.mjs     (must end "reports: N/N")
@@ -122,6 +123,7 @@ await post({ act: "applied-all" });
 ok((await inbox("applied")).includes("Closer to the Hebrew") && !(await inbox("approved")).includes("Closer to the Hebrew"), "Mark all approved as applied empties the waiting list");
 
 /* ---- a reader in the browser ---- */
+await addTester(base, await jwt("admin@x.org"), "reader@x.org");
 const passCookie = (await fetch(base + "/signin", { headers: { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org") }, redirect: "manual" })).headers.get("set-cookie").match(/pearls_pass=([^;]+)/)[1];
 const browser = await chromium.launch();
 const errors = [];

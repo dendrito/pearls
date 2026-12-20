@@ -31,7 +31,7 @@ const csrfOf = async h => (await (await get("/admin", h)).text()).match(/name="c
 const adminPost = async (h, fields, extra = {}) => fetch(base + "/admin", { method: "POST", redirect: "manual", headers: { ...h, ...extra },
   body: new URLSearchParams({ csrf: await csrfOf(h), ...fields }) });
 
-let r = await get("/");
+let r = await get("/"), html;
 ok(r.status === 401 && (await r.text()).includes("Sign in with Google"), "no pass: sign-in page");
 ok(r.headers.get("x-robots-tag")?.includes("noindex"), "noindex header");
 ok((await get("/app.js")).status === 401, "static files are gated too");
@@ -43,6 +43,13 @@ ok((await get("/signin", { "Cf-Access-Jwt-Assertion": await jwt("a@x.org", { iss
 ok((await get("/signin", { "Cf-Access-Jwt-Assertion": await jwt("a@x.org", { exp: 1 }) })).status === 403, "expired token refused");
 const other = await C.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign"]);
 ok((await get("/signin", { "Cf-Access-Jwt-Assertion": await jwt("a@x.org", { key: other.privateKey }) })).status === 403, "forged signature refused");
+// Testers (20 Dec 2026): Access proves the email; the Testers list on /admin decides who is let in
+const adm = { "Cf-Access-Jwt-Assertion": await jwt("admin@x.org"), Origin: base };
+r = await get("/signin", { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org") });
+ok(r.status === 403 && !passOf(r), "a valid Access email that is not a tester gets no pass");
+r = await adminPost(adm, { testers: "Reader@X.org, not-an-email\nother@x.org" });
+html = await r.text();
+ok(r.status === 200 && html.includes("2 testers added") && html.includes("1 did not look like an email") && html.includes("reader@x.org"), "admin adds testers (normalised, bad one skipped)");
 r = await get("/signin", { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org") });
 const readerPass = passOf(r);
 ok(r.status === 302 && readerPass, "Access sign-in sets a pass");
@@ -50,11 +57,10 @@ ok((await get("/", { Cookie: readerPass })).status === 200, "pass opens the app"
 ok((await get("/", { Cookie: readerPass.replace(/.$/, c => c === "A" ? "B" : "A") })).status === 401, "tampered pass refused");
 
 ok((await get("/admin", { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org") })).status === 403, "non-admin kept off /admin");
-const adm = { "Cf-Access-Jwt-Assertion": await jwt("admin@x.org"), Origin: base };
 r = await get("/admin", adm);
 ok(r.status === 200 && (await r.text()).includes("Make a link"), "admin page opens");
 r = await adminPost(adm, { name: "Daphna <test>", days: "30" });
-let html = await r.text();
+html = await r.text();
 const link = html.match(/\/i\/([A-Za-z0-9_.-]+)/)?.[0];
 ok(link && html.includes("Daphna &lt;test&gt;"), "admin makes an invite link (name escaped)");
 r = await adminPost(adm, { name: "x" }, { Origin: "https://evil.example" });
@@ -88,10 +94,28 @@ await adminPost(adm, { cancel: id });
 ok((await get(link)).status === 403, "cancelled link refused");
 ok((await get("/", { Cookie: invPass })).status === 401, "cancelling also signs that person out");
 ok((await get("/", { Cookie: readerPass })).status === 200, "Access pass unaffected");
+// A tester is never an admin, and loses the site when removed
+ok((await get("/admin?view=reports", { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org"), Cookie: readerPass })).status === 403, "a tester is kept out of the reader reports");
+r = await fetch(base + "/admin", { method: "POST", headers: { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org"), Cookie: readerPass, Origin: base }, body: new URLSearchParams({ testers: "evil@x.org" }) });
+ok(r.status === 403, "a tester cannot add testers");
+ok(!(await (await get("/admin", adm)).text()).includes("evil@x.org"), "nothing was added by the tester");
+const tkey = (await (await get("/admin", adm)).text()).match(/reader@x\.org<\/b>[\s\S]*?name="untest" value="([0-9a-f]+)"/)?.[1];
+ok(tkey, "admin sees Remove for each tester");
+{
+  const tmp = await sign(SECRET, { via: "access", h: "ffff", tester: 1, site: "main", exp: Date.now() + DAY });
+  ok((await get("/", { Cookie: "pearls_pass=" + tmp })).status === 401, "a tester pass with no tester on file is refused");
+}
+r = await adminPost(adm, { untest: tkey });
+ok((await r.text()).includes("Tester removed"), "admin removes a tester");
+ok((await get("/signin", { "Cf-Access-Jwt-Assertion": await jwt("other@x.org") })).status === 302, "another tester is unaffected");
+r = await get("/signin", { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org") });
+ok(r.status === 403, "a removed tester cannot sign in again");
+await adminPost(adm, { testers: "reader@x.org" });
 // S9: an admin can sign one Access reader out early; signing in again gives a new pass that works
+const readerPass2 = passOf(await get("/signin", { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org") }));
 r = await adminPost(adm, { signout: "Reader@x.org" });
 ok(r.status === 200 && (await r.text()).includes("is signed out"), "admin signs a reader out");
-ok((await get("/", { Cookie: readerPass })).status === 401, "that reader's pass no longer opens the site");
+ok((await get("/", { Cookie: readerPass2 })).status === 401, "that reader's pass no longer opens the site");
 await new Promise(res => setTimeout(res, 20));
 const again = passOf(await get("/signin", { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org") }));
 ok(again && (await get("/", { Cookie: again })).status === 200, "signing in again works");

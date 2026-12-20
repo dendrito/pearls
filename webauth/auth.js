@@ -92,6 +92,16 @@ export const madeAt = p => +p.made || (+p.exp ? p.exp - PASS_DAYS * 864e5 : 0);
 const since = env => { const t = env.PASS_SINCE ? Date.parse(env.PASS_SINCE) : NaN; return isNaN(t) ? 0 : t; };
 // Someone signed in with Google or an email code can be signed out from /admin: out:<code> holds the time.
 export const outKey = h => "out:" + h;
+// Testers (Curió, 20 Dec 2026): people invited with their email on /admin. They sign in with Access's emailed code and
+// need no site password. A tester is kept under tst:<emailCode> (the admin page shows the email; nothing else reads it).
+// A tester is a reader and never an admin: /admin and the reader reports answer only to ADMIN_EMAILS (isAdmin).
+export const testerKey = h => "tst:" + h;
+export const normEmail = s => String(s || "").trim().toLowerCase();
+export const looksLikeEmail = s => s.length <= 200 && /^[^\s@<>,;"']+@[^\s@<>,;"']+\.[^\s@<>,;"']+$/.test(s);
+export async function isTester(env, email) {
+  if (!env.INVITES || !email) return false;
+  return !!(await env.INVITES.get(testerKey(await emailCode(email)), { cacheTtl: 60 }));
+}
 
 // The pass is valid if its signature holds, it is a pass (not another kind of signed token), it is for this site, it
 // was made after PASS_SINCE and after any withdrawal on /admin, and, for an invite, the invite is still in KV.
@@ -106,6 +116,9 @@ export async function readPass(req, env) {
   if (p.via === "access" && p.h && env.INVITES) {
     const out = +(await env.INVITES.get(outKey(p.h), { cacheTtl: 60 }) || 0);
     if (out && madeAt(p) <= out) return null;
+  }
+  if (p.tester) {   // a tester's pass lasts only while they are still on the Testers list
+    if (!env.INVITES || !p.h || !(await env.INVITES.get(testerKey(p.h), { cacheTtl: 60 }))) return null;
   }
   if (p.via === "password") {
     if (!env.SITE_PASSWORD || p.pv !== await pwTag(env)) return null;

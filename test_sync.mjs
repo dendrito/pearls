@@ -1,3 +1,4 @@
+import { addTester } from "./test_addtester.mjs";
 // Sync: the merge rules, then the API under `wrangler pages dev` (a browser pass, a linked app, unlinking, revoking).
 //   WRANGLER=/path/to/wrangler node test_sync.mjs     (must end "sync: N/N")
 import { spawn } from "node:child_process";
@@ -64,6 +65,7 @@ const call = (p, { method = "GET", cookie, token, body, origin } = {}) => fetch(
 
 ok((await call("/api/sync")).status === 401, "no pass: sync refused");
 ok((await call("/api/sync", { token: "junk.junk" })).status === 401, "bad token refused");
+for (const e of ["reader@x.org", "someone@x.org"]) await addTester(base, await jwt("admin@x.org"), e);
 const cookie = passOf(await fetch(base + "/signin", { headers: { "Cf-Access-Jwt-Assertion": await jwt("Reader@x.org") }, redirect: "manual" }));
 let r = await call("/api/sync", { method: "POST", cookie, body: { doc: A } }), j = await r.json();
 ok(r.status === 200 && j.who === "" && j.doc.plays["01-01"].pos === 40 && j.changed, "browser pushes its progress, and no email comes back");
