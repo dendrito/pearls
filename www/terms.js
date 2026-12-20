@@ -20,7 +20,7 @@
       { f: ["taref"], he: "טרף", say: "ta-REF", m: "Proibido para comer; não casher." },
       { f: ["trefá", "trefot"], go: "17-20:1", he: "טרפה", say: "tre-FÁ", m: "Animal com um defeito grave que o desqualifica mesmo com uma shechitá correta; também se diz de alimento não casher." },
       { f: ["nevelá", "nevelot"], go: "17-20:1", he: "נבלה", say: "ne-ve-LÁ", m: "Animal que morreu sem uma shechitá correta." },
-      { f: ["shechitá"], go: "17-18:1", he: "שחיטה", say: "she-chi-TÁ", m: "O abate ritual de um animal segundo a halachá." },
+      { f: ["shechitá"], go: "17-18:1", he: "שחיטה", say: "she-chi-TÁ", gloss: "abate ritual", m: "O abate ritual de um animal segundo a halachá." },
       { f: ["kashrut"], he: "כשרות", say: "kash-RUT", m: "As leis do que se pode comer e de como prepará-lo." },
       { f: ["hag’alá", "hag'alá"], go: "17-33:2", he: "הגעלה", say: "hag-a-LÁ", m: "Tornar casher um utensílio em água fervente, para que solte o sabor que absorveu." },
       { f: ["libun"], go: "17-33:7", he: "ליבון", say: "li-BUN", m: "Tornar casher um utensílio aquecendo-o ao fogo até ficar em brasa." },
