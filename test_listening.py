@@ -35,7 +35,7 @@ def serve(route):
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--allow-file-access-from-files"])
     c = b.new_context(viewport={"width": 400, "height": 860}, device_scale_factor=2)
-    c.add_init_script("localStorage.setItem('pearls:interests','[\"shabbat\"]'); localStorage.setItem('pearls:onb','1')"); c.add_init_script(SWAP)
+    c.add_init_script("localStorage.setItem('pearls:interests','[\"shabbat\"]'); localStorage.setItem('pearls:onb','1'); window.PEARLS_FEATURES = { sunStop: true }"); c.add_init_script(SWAP)
     pg = c.new_page(); pg.route("https://**", serve); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     E = lambda js: pg.evaluate(js)
     tap = lambda sel: E(f"document.querySelector({sel!r}).click()")
@@ -157,5 +157,13 @@ with sync_playwright() as p:
     check("bedtime switch shows its time", pg.is_visible("#lxBedAt") and E("PEARLS.state.prefs.bedtime.on"))
     pg.locator('[data-lxo="bedtime"]').first.scroll_into_view_if_needed(); pg.screenshot(path=f"{shots}/settings-listening.png")
     check("no page errors", not errs, errs[:3])
+
+    # 9. the Friday stop is on hold on the real sites: no setting, no location kept, no pause
+    c2 = b.new_context(viewport={"width": 400, "height": 860})
+    c2.add_init_script("""localStorage.setItem('pearls:interests','["shabbat"]'); localStorage.setItem('pearls:onb','1'); if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x','1'); localStorage.setItem('pearls:sunLoc','{"lat":51.51,"lon":-0.13}'); }""")
+    q = c2.new_page(); q.route("https://**", serve); q.goto(url + "#home"); q.wait_for_timeout(700)
+    q.evaluate("PEARLS.settingsDialog()"); q.wait_for_timeout(300); q.click('[data-sgtab="listen"]'); q.wait_for_timeout(200)
+    check("on hold: no Friday stop in Settings → Listening", "before sunset" not in q.inner_text("body").lower())
+    check("on hold: a kept location is removed", q.evaluate("localStorage.getItem('pearls:sunLoc') === null && !PEARLS.SUN.loc"))
     b.close()
 print(f"listening: {ok}/{ok + len(fails)}")
