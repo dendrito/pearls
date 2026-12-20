@@ -53,7 +53,7 @@ give the same pass: a signed, HttpOnly cookie that lasts 90 days. The code is in
 2. **Zero Trust → Access → Applications → Add → Self-hosted**, named "Pearls sign-in".
    - Domains: `pearls.pages.dev` with path `signin`, plus a second entry, `pearls.pages.dev` with path `admin`.
    - Login methods: Google and One-time PIN.
-   - Policy "Pearls readers", action Allow, Include → Emails: your address, plus anyone else who should sign in this way.
+   - Policy "Pearls readers", action Allow, Include → **Everyone**. Access only proves that someone owns the email they type (it sends the one-time code); who is let in is decided by Pearls' own **Testers** list on /admin, and /admin itself answers only to `ADMIN_EMAILS`. (Before 20 Dec 2026 this policy listed emails; with a list, a tester would never receive a code.)
    - Once it is saved, copy the application's **Audience (AUD) tag** from its Overview.
 3. **Workers & Pages → KV → Create**, a namespace named `pearls-invites`.
 4. **Pages project → Settings**:
@@ -69,7 +69,7 @@ give the same pass: a signed, HttpOnly cookie that lasts 90 days. The code is in
 
    Then redeploy, which also makes the settings take effect.
 
-**Adding people:** for Google or a code, add their email to the "Pearls readers" policy. For a link, use `/admin`.
+**Adding people:** testers: /admin → *Testers*, paste their emails (one per line or separated by commas) and press *Add testers*; *Remove* takes one off (their pass stops within about a minute). A tester types their email on /signin, receives a one-time code and reads the site with no password. A tester is never an admin. For a person who shouldn't type an email, use an invite link on /admin.
 **Signing one person out:** /admin → *Sign someone out*, with their email. Their pass stops working within a minute;
 also take them off the "Pearls readers" policy, or they can sign in again. An invite link's pass ends when you cancel the link.
 **Signing everyone out:** add a plain variable `PASS_SINCE` with today's date and time (e.g. `2026-12-20T10:00Z`) and

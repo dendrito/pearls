@@ -49,10 +49,10 @@ export async function moveLegacy(env, email, h) {
 }
 
 // The pass for a Cloudflare Access sign-in: only the code goes in the cookie.
-export async function accessPass(env, email) {
+export async function accessPass(env, email, tester) {
   const h = await emailCode(email);
   await moveLegacy(env, email, h).catch(() => {});
-  return passCookie(env, { via: "access", h });
+  return passCookie(env, tester ? { via: "access", h, tester: 1 } : { via: "access", h });
 }
 
 // The caller: {uid, who, via: "pass"|"device", dev}. null if not signed in.
