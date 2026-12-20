@@ -27,6 +27,8 @@ FONTS = [  # (npm package, css files, family name used in app.css)
     ("@fontsource-variable/bricolage-grotesque", ["wght.css", "index.css"], "Bricolage Grotesque"),
     ("@fontsource/suez-one", ["400.css"], "Suez One"),
     ("@fontsource-variable/assistant", ["wght.css", "index.css"], "Assistant"),
+    # Pearls' own headings (Classic and Night & Pearl, 20 Dec 2026): draws ḥ ĥ ḳ ʿ ʾ itself, so nothing is patched in
+    ("@fontsource-variable/merriweather", ["standard.css"], "Merriweather"),
     # Parchment's body face (it was named in skins.css but never bundled; test_fonts.py now catches that)
     ("@fontsource-variable/inter", ["wght.css", "index.css"], "Inter"),
     # Words quoted in another script (Allah الله, Bog Бог in Ḥafetzei Kodesh 11) are marked <span lang="ar|ru"> and drawn
