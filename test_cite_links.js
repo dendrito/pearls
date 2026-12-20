@@ -282,6 +282,19 @@ const rsBad = RS.filter(([t, id, want, mark, why]) => {
   return false;
 });
 if (rsBad.length) r.failures.push({rishonim: rsBad.map(([t]) => t + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {}).map(h => [h.text, h.ref || h.why])))});
+// the place in brackets after a name: a se'if katan, a siman, a responsum or "ibid." (05-06, 05-07)
+const PREF = id => 'Peninei Halakhah, ' + ({'05': 'Zemanim', '20': 'The Nation and the Land'})[id.slice(0, 2)] + ' ' + +id.slice(3);
+const PAREN = [
+ ['as the Magen Avraham (564:2) and Mishnah Berurah (6) write. Kaf HaChayim (10) cites several Acharonim', '05-07', ['Magen Avraham 564:2', 'Mishnah Berurah 564:6', 'Kaf HaChaim 564:10']],
+ ['The Taz (sec. 549), however, dismisses his words, as does the Bi’ur Halachah (ibid.), based on the Ritva', '05-06', ['Turei Zahav on Shulchan Arukh, Orach Chayim 549', 'Beur Halakha 549']],
+ ['so wrote the Tur (siman 270) and the Rivash (387).', '05-01', ['Tur, Orach Chayim 270', 'Teshuvot HaRivash 387']],
+ ['Choul’han ‘Aroukh (252, 5) et Michna Beroura (272, 23)', '05-01', ['Shulchan Arukh, Orach Chayim 252:5', 'Mishnah Berurah 272:23']],
+ ['therefore it is fitting (MB 426:11). Nonetheless, the Mishnah Berurah (ibid.) and other Acharonim', '05-10', ['Mishnah Berurah 426:11', 'Mishnah Berurah 426:11']],
+ ['see Responsa Maharil (196) and She’iltot (165).', '20-01', ['Teshuvot Maharil 196', "Sheiltot d'Rav Achai Gaon 165"]],
+ ['the Netziv, She’iltot 147, and Responsa Maharil HaChadashot 6', '20-01', []],   // his commentary on them; the New Responsa are another book
+ ['The Taz (2) agrees.', '05-07', []]];   // no siman before it: stays plain
+const parBad = PAREN.filter(([t, id, want]) => JSON.stringify(PEARLS_CITE.find(t, {id, ref: PREF(id)}).filter(h => h.resolved).map(h => h.ref)) !== JSON.stringify(want));
+if (parBad.length) r.failures.push({paren: parBad.map(([t, id]) => t.slice(0, 60) + ' -> ' + JSON.stringify(PEARLS_CITE.find(t, {id, ref: PREF(id)}).filter(h => h.resolved).map(h => h.ref)))});
 // the notes read in the interface language, book names too (ui-words.js, ui-lang.js)
 global.document = {documentElement: {classList: {toggle() {}}, lang: 'en', setAttribute() {}, getAttribute() { return null; }}, body: null, addEventListener() {}, querySelectorAll() { return []; }};
 require('./www/ui-words.js'); require('./www/ui-lang.js');
@@ -292,8 +305,8 @@ const UI = [['he', 'Igrot Moshe is not on Sefaria, so this is not linked.', 'א�
  ['es', 'Of part I of the Rashba’s responsa, Sefaria has only a few, not this one, so it is not linked.', 'De la parte I de las respuestas del Rashbá, Sefaria solo tiene unas pocas, y no esta, por eso no tiene enlace.']];
 const uiBad = UI.filter(([l, en, want]) => { window.PEARLS_UI.set(l); const got = window.PEARLS_UI.t(en); window.PEARLS_UI.set('en'); return got !== want; });
 if (uiBad.length) r.failures.push({uiNotes: uiBad.map(([l, en]) => { window.PEARLS_UI.set(l); const g = window.PEARLS_UI.t(en); window.PEARLS_UI.set('en'); return l + ': ' + g; })});
-const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + (okRp ? 1 : 0) + XREF.length - xrBad.length + RS.length - rsBad.length + UI.length - uiBad.length,
-  total = r.pass + r.fail + 5 + XREF.length + RS.length + UI.length;
+const pass = r.pass + (okHe ? 1 : 0) + (okMap ? 1 : 0) + (okFix ? 1 : 0) + (okWorks ? 1 : 0) + (okRp ? 1 : 0) + XREF.length - xrBad.length + RS.length - rsBad.length + PAREN.length - parBad.length + UI.length - uiBad.length,
+  total = r.pass + r.fail + 5 + XREF.length + RS.length + PAREN.length + UI.length;
 if (r.failures.length) console.log(JSON.stringify(r.failures, null, 1));
 console.log('cite links: ' + pass + '/' + total);
 process.exit(pass === total ? 0 : 1);
