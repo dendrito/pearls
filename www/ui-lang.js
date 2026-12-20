@@ -95,7 +95,7 @@ const D = {
   "AI translation": ["Traducción con IA", "Tradução por IA", "Traduction par IA", "תרגום AI"],
   "Official translation": ["Traducción oficial", "Tradução oficial", "Traduction officielle", "תרגום רשמי"],
   /* mini player */
-  "Play": ["Reproducir", "Tocar", "Lire", "ניגון"],
+  "Play": ["Reproducir", "Tocar", "Écouter", "ניגון"],
   "Pause": ["Pausa", "Pausar", "Pause", "השהיה"],
   "Read along": ["Leer mientras escuchas", "Ler junto", "Lire en écoutant", "לקרוא תוך כדי"],
   "Now playing": ["Sonando ahora", "Tocando agora", "En cours de lecture", "מתנגן עכשיו"],
@@ -161,7 +161,7 @@ const P = [
     m => `Traducido al ${ln(m[1], 0)} con IA del hebreo del Rav Melamed. No es una traducción oficial y no la revisó Yeshivat Har Bracha ni un rabino. Puede tener errores: consulta el hebreo antes de aplicarla en la práctica. Cada sección enlaza con su fuente en hebreo.`,
     m => `Traduzido para o ${ln(m[1], 1)} por IA a partir do hebraico do Rav Melamed. Não é uma tradução oficial e não foi revisado pela Yeshivat Har Bracha nem por um rabino. Pode conter erros: confira o hebraico antes de seguir na prática. Cada seção tem um link para a sua fonte em hebraico.`,
     m => `Traduit en ${ln(m[1], 2)} par IA à partir de l’hébreu du Rav Melamed. Ce n’est pas une traduction officielle et elle n’a été relue ni par Yeshivat Har Bracha ni par un rabbin. Elle peut contenir des erreurs : vérifiez l’hébreu avant de l’appliquer en pratique. Chaque section renvoie à sa source en hébreu.`,
-    m => `תורגם ל${ln(m[1], 3)} בבינה מלאכותית מהעברית של הרב מלמד. זה אינו תרגום רשמי, והוא לא נבדק על ידי ישיבת הר ברכה או רב. ייתכנו בו טעויות: יש לבדוק את העברית לפני שמסתמכים עליו למעשה. כל מדור מקשר למקור העברי שלו.`]
+    m => `תרגום AI ל${ln(m[1], 3)} מהעברית של הרב מלמד. זה אינו תרגום רשמי, והוא לא נבדק על ידי ישיבת הר ברכה או רב. ייתכנו בו טעויות: יש לבדוק את העברית לפני שמסתמכים עליו למעשה. כל מדור מקשר למקור העברי שלו.`]
 ];
 /* ui-words.js: loaded at startup for a reader using another interface language, and otherwise only when one is chosen
    (lazy.js), which calls add() once it is in */
