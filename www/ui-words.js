@@ -784,6 +784,7 @@ window.PEARLS_UI_WORDS.push(
   ["{this} can't share its location, so this stays off.","No se puede obtener la ubicación de {this}, así que esto queda apagado.","Não é possível obter a localização de {this}, então isto fica desligado.","Impossible d’obtenir la position de {this}, donc ceci reste désactivé.","אי אפשר לקבל את המיקום של {this}, ולכן זה נשאר כבוי."],
   ["Sunset now follows where you are","La puesta del sol ahora sigue donde estás","O pôr do sol agora segue onde você está","Le coucher du soleil suit maintenant l’endroit où vous êtes","השקיעה מחושבת עכשיו לפי המקום שבו אתם נמצאים"],
   ["Use where I am now","Usar donde estoy ahora","Usar onde estou agora","Utiliser l’endroit où je suis","להשתמש במקום שבו אני עכשיו"],
+  ["A sleep timer that starts by itself at bedtime: Settings → Listening.","Un temporizador que empieza solo a la hora de dormir: Ajustes → Audio.","Um timer para dormir que começa sozinho na hora de dormir: Ajustes → Áudio.","Une minuterie qui démarre d’elle-même à l’heure du coucher : Réglages → Écoute.","טיימר שינה שמתחיל מעצמו בשעת השינה: הגדרות → האזנה."],
   ["On Fridays, stop before sunset","Los viernes, parar antes de la puesta del sol","Às sextas-feiras, parar antes do pôr do sol","Le vendredi, arrêter avant le coucher du soleil","בימי שישי, לעצור לפני השקיעה"],
   ["30 minutes before","30 minutos antes","30 minutos antes","30 minutes avant","30 דקות לפני"],
   ["An hour before","Una hora antes","Uma hora antes","Une heure avant","שעה לפני"],

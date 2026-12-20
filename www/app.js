@@ -245,6 +245,8 @@ const STUDY_EDITION = window.PEARLS_EDITION === "study";
 /* sync across devices is off (Curió, 13 Dec 2026) until readers can sync without sharing anything personal; the code
    stays. Turning it on also needs SYNC_ON on the server (functions/_middleware.js). */
 const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: STUDY_EDITION, sync: false,
+  /* On hold (Curió, 20 Dec 2026): each tradition works out the Friday stop its own way; waits for Har Bracha */
+  sunStop: false,
   /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
   interlinear: STUDY_EDITION }, window.PEARLS_FEATURES);
 /* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
@@ -1757,7 +1759,7 @@ audio.addEventListener("ended", () => {
 });
 /* ---------- Listening extras (17 Dec 2026; Curió picked all eleven ideas borrowed from other listening apps) ----------
    The sleep timer fades out and can be extended with a tap (or a shake), can stop after 2 or 3 sections, starts by
-   itself at bedtime and stops before sunset on Fridays; after the timer, Play starts from the paragraph where you
+   itself at bedtime and (on hold, FEATURES.sunStop) stops before sunset on Fridays; after the timer, Play starts from the paragraph where you
    fell asleep; after an ordinary pause it steps back a few seconds. Skip lengths are a choice. Car mode, a chime
    between sections, even volume and shorter pauses for Har Bracha's recordings (worked out on the device while
    playing; the recording itself is untouched), and Save this moment. Everything here stays on the device. */
@@ -1797,7 +1799,7 @@ function sleepDialog() {
   dialog(`<h3>Sleep timer</h3>${[10, 20, 30, 45, 60].map(m => o(m, `${m} minutes`)).join("")}
     ${o("s1", "End of this section")}${o("s2", "After 2 sections")}${o("s3", "After 3 sections")}${o("end", "End of this chapter")}${sleepOn() ? o("off", "Turn off", I.x) : ""}
     <p class="note">A timer in minutes fades the sound over its last 30 seconds; tap the screen then for ${EXTEND_MIN} more minutes. Next time, Play starts again from the paragraph you were hearing.</p>
-    <p class="note">A sleep timer that starts by itself at bedtime, and a stop before sunset on Fridays: Settings → Listening.</p>`, (s, close) => {
+    <p class="note">${FEATURES.sunStop ? "A sleep timer that starts by itself at bedtime, and a stop before sunset on Fridays: Settings → Listening." : "A sleep timer that starts by itself at bedtime: Settings → Listening."}</p>`, (s, close) => {
     s.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { close(); sleepSet(b.dataset.m); });
   });
 }
@@ -1859,6 +1861,8 @@ function bedtimeCheck() {
    only when this is on), at sea level, for where the device was when the reader turned it on, in the device's own
    time zone. No candle-lighting time is shown or implied: only sunset. */
 const SUN = { loc: (() => { try { return JSON.parse(localStorage.getItem("pearls:sunLoc")); } catch { return null; } })(), kz: null, day: "", at: 0 };
+/* While the Friday stop is on hold, nothing asks for or keeps a location: a place kept before is removed. */
+if (!FEATURES.sunStop) { SUN.loc = null; try { localStorage.removeItem("pearls:sunLoc"); } catch {} }
 function kzLoad() {
   return SUN.kz || (SUN.kz = new Promise((ok, no) => {
     if (window.KosherZmanim) return ok(window.KosherZmanim);
@@ -1878,6 +1882,7 @@ async function sunsetToday() {
 }
 const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 function fridayCheck() {
+  if (!FEATURES.sunStop) return;
   const m = +state.prefs.sunStop || 0, today = new Date().toDateString();
   if (!m || audio.paused || new Date().getDay() !== 5 || !SUN.loc || P.sunDone === today) return;
   sunsetToday().then(at => {
@@ -1887,6 +1892,7 @@ function fridayCheck() {
 }
 setInterval(fridayCheck, 20000);
 function sunAsk(done) {   // the location, asked once when the reader turns this on, rounded and kept on the device
+  if (!FEATURES.sunStop) return done(false);
   if (!navigator.geolocation) { toast(`This ${DEVICE} can't share its location, so this stays off.`); return done(false); }
   navigator.geolocation.getCurrentPosition(p => {
     SUN.loc = { lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100 }; SUN.day = "";
@@ -5649,8 +5655,8 @@ function listenExtrasHTML() {
     ${touchy() && typeof DeviceMotionEvent !== "undefined" ? lxOpt("shake", p.shake !== false, "Shake for more time", `When “Still listening?” shows, shaking this ${DEVICE} gives ${EXTEND_MIN} more minutes. Turn it off if a bump in bed could set it off.`) : ""}
     <div class="field lx-bed"${bed.on ? "" : " hidden"}><label for="lxBedAt">Starts at</label><input type="time" id="lxBedAt" value="${esc(bed.at || "22:00")}">
       ${lxChips("bedM", BED_OPTS, bed.m || "30")}</div>
-    <div class="field"><label>On Fridays, stop before sunset</label>${lxChips("sunStop", [[0, "Off"], [30, "30 minutes before"], [60, "An hour before"]], sun)}
-      <span class="note">Playback pauses on its own. Pearls asks for your location once, rounds it, and keeps it only on this ${DEVICE}; sunset is worked out on the ${DEVICE} with KosherJava's calculator.${SUN.loc && sun ? ` <button class="linkbtn" data-lxsunreset>Use where I am now</button>` : ""}</span></div>`;
+    ${FEATURES.sunStop ? `<div class="field"><label>On Fridays, stop before sunset</label>${lxChips("sunStop", [[0, "Off"], [30, "30 minutes before"], [60, "An hour before"]], sun)}
+      <span class="note">Playback pauses on its own. Pearls asks for your location once, rounds it, and keeps it only on this ${DEVICE}; sunset is worked out on the ${DEVICE} with KosherJava's calculator.${SUN.loc && sun ? ` <button class="linkbtn" data-lxsunreset>Use where I am now</button>` : ""}</span></div>` : ""}`;
 }
 function wireListenExtras(s) {
   const p = state.prefs;
