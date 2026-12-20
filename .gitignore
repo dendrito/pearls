@@ -17,3 +17,4 @@ __pycache__/
 /.wrangler/
 /dist/windows/
 work/align/audio/
+/.sweep-cache/

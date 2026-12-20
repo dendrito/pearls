@@ -1,0 +1,74 @@
+# Every Wednesday, open every chapter in every shipped reading language and check the notes and the links (tools/sweep.mjs).
+# No AI, no paid service. It changes nothing in the repository.
+# - Every footnote mark opens its own note in the same chapter, and every note's number goes back to its mark.
+# - Every "see below 3, note 4" opens a chapter, section or note that exists, and "Back to where you were" returns.
+# - Every citation link is looked up on Sefaria: the place must exist and have text. Answers are kept in the Actions cache
+#   (a good one for 28 days, a bad one is asked again every week), so the first run is long and later runs are short.
+# The report is on the run's summary page and in the "sweep-report" download. When something is wrong it opens the issue
+# "Weekly sweep: notes and links to look at" (or updates the open one), so Curió gets an email. A clean week says nothing.
+# Run it by hand: Actions -> Weekly sweep -> Run workflow. On a Mac: see the top of tools/sweep.mjs.
+name: Weekly sweep
+on:
+  schedule:
+    - cron: "17 5 * * 3"   # Wednesday, 05:17 UTC
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: "Reading languages to sweep"
+        default: "en,es,pt,fr"
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: weekly-sweep
+  cancel-in-progress: false
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Last run's answers from Sefaria
+        uses: actions/cache/restore@v4
+        with:
+          path: .sweep-cache
+          key: sweep-cache-${{ github.run_id }}
+          restore-keys: sweep-cache-
+      - name: Sweep
+        run: |
+          node tools/sweep.mjs --langs "${{ github.event.inputs.langs || 'en,es,pt,fr' }}" --max-minutes 110 --out build/sweep
+          # (the exit code is 3 when Sefaria could not be reached for most links: that is a failed run, not a clean one)
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+      - name: Summary
+        if: always()
+        run: '[ -f build/sweep/report.md ] && cat build/sweep/report.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-report
+          path: build/sweep
+          retention-days: 30
+      - name: Keep Sefaria's answers
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .sweep-cache
+          key: sweep-cache-${{ github.run_id }}
+      - name: Issue when there is something to look at
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/sweep_issue.sh build/sweep
+      - name: Tell Curió when the run failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/job_failed.sh
