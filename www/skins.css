@@ -327,7 +327,7 @@ body[data-skin="cutpaper"] .hello em,body[data-skin="azulejo"] .hello em{font-st
    a big serif English title with the Hebrew small beneath it. Flat: no gradients, blurs or shadows. */
 body[data-skin="nightpearl"]{--ink:#12110F;--ink-2:#1B1916;--ink-3:#24211D;--line:#2C2925;--hair:rgba(239,231,216,.10);--pearl:#EFE7D8;--text:#EFE7D8;--mist:#B3AB9C;--dim:#A29A8B;
   --gold:#EFE7D8;--gold-2:#E2B65C;--on-gold:#12110F;--ok:#BFD9C7;--on-tint:#F4EEE2;
-  --f-display:"Frank Ruhl Libre",Georgia,serif;--f-body:"Instrument Sans",system-ui,sans-serif;--f-label:"Instrument Sans",system-ui,sans-serif;--f-read:"Frank Ruhl Libre",Georgia,serif;--f-cyr:"Noto Serif",serif;--f-ar:"Noto Naskh Arabic",serif;--dw:900;--dls:-.02em;
+  --f-display:"Merriweather",Georgia,serif;--f-body:"Instrument Sans",system-ui,sans-serif;--f-label:"Instrument Sans",system-ui,sans-serif;--f-read:"Frank Ruhl Libre",Georgia,serif;--f-cyr:"Noto Serif",serif;--f-ar:"Noto Naskh Arabic",serif;--dw:800;--dls:-.02em;
   --r:20px;--r-hero:24px;
   --top-bg:var(--ink);--tabs-bg:var(--ink);--hero-bg:#1B1916;--hero-line:rgba(239,231,216,.12);--hero-shadow:none;--shadow:none;--glow:none;--cover-filter:none;
   --chip-on-bg:rgba(239,231,216,.08);--chip-on-line:rgba(239,231,216,.55);--glass:#24211D;--glass-line:#33302A;--float-shadow:none;--track:rgba(239,231,216,.14);
