@@ -44,6 +44,15 @@ like slips rather than a convention.
   three chapters, so "י, ז" cannot be right as printed. Yerushalmi Mo'ed Katan 1:7 does not have these words; Yerushalmi
   Ketubot 1:1 does ("משה התקין לישראל שבעת ימי המשתה"). Probably Ketubot 1:1, but that is for Har Bracha to confirm.
 
+- **English Prayer 23 §11 or §12 (02-23)**: "see earlier in this book, 18:18" for the rule about passing within four *amot* of a
+  person praying the Amidah. Prayer chapter 18 has only 10 sections, and that rule is in chapter 17 ("One May Not Sit
+  Within Four Amot of a Person Reciting the Amidah"), so "18:18" cannot be right as printed. Found by the weekly sweep, 20 Dec 2026.
+
+- **English chapters 03-07 and 07-01 (and the Hebrew of 07-01)**: "Rambam, Hilkhot Yesodei Ha-Torah 4:14", for the
+  mitzva of every person, man or woman, to love and fear God. Sefaria's chapter 4 has 13 halakhot: the love and fear is
+  4:12 and "known by great and small, man or woman" is 4:13. Probably an edition that divides the chapter differently;
+  Har Bracha to confirm which. Found by the weekly sweep, 20 Dec 2026.
+
 ## Footnote links on ph.yhb.org.il that do not work (found Nov 2026)
 
 Pearls used to mend these on screen; since 8 Dec 2026 it shows the notes exactly as the site has them, so they are
