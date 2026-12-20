@@ -1994,9 +1994,9 @@ function popularList() {
   return mine.filter(x => { const k = x.join(); if (seen[k]) return false; return seen[k] = true; }).slice(0, Math.max(POP_N, 2 + own.length));
 }
 /* spellings people type that GeoNames writes another way */
-const CITY_ALIAS = { "Jerusalem": "ירושלים Yerushalayim", "Har Bracha": "הר ברכה Har Brakha Har Berakha", "Tel Aviv": "תל אביב", "Bnei Brak": "בני ברק", "Haifa": "חיפה", "Netanya": "נתניה", "Bet Shemesh": "בית שמש Beit Shemesh", "Petaẖ Tiqwa": "Petah Tikva", "Rishon LeẔiyyon": "Rishon LeZion", "Beersheba": "Beer Sheva Be'er Sheva", "Bet Shemesh": "Beit Shemesh", "H̱olon": "Holon", "Reẖovot": "Rehovot", "Modi‘in Makkabbim Re‘ut": "Modiin Modi'in", "Modiin Ilit": "Modi'in Illit", "Jaffa": "Yafo", "Acre": "Akko", "New York City": "NYC New York", "Kyiv": "Kiev", "Mumbai": "Bombay", "Zürich": "Zurich", "Antwerpen": "Antwerp", "Montréal": "Montreal", "Genève": "Geneva Geneve" };
+const CITY_ALIAS = { "Jerusalem": "ירושלים Yerushalayim", "Har Bracha": "הר ברכה Har Brakha Har Berakha", "Tel Aviv": "תל אביב", "Bnei Brak": "בני ברק", "Haifa": "חיפה", "Netanya": "נתניה", "Bet Shemesh": "בית שמש Beit Shemesh", "Petah Tiqwa": "Petah Tikva", "Rishon LeZiyyon": "Rishon LeZion", "Beersheba": "Beer Sheva Be'er Sheva", "Bet Shemesh": "Beit Shemesh", "Holon": "Holon", "Rehovot": "Rehovot", "Modi’in Makkabbim Re’ut": "Modiin Modi'in", "Modiin Ilit": "Modi'in Illit", "Jaffa": "Yafo", "Acre": "Akko", "New York City": "NYC New York", "Kyiv": "Kiev", "Mumbai": "Bombay", "Zürich": "Zurich", "Antwerpen": "Antwerp", "Montréal": "Montreal", "Genève": "Geneva Geneve" };
 let CITIES = null;
-const plain = t => String(t).normalize("NFD").replace(/[\u0300-\u036f\u1ab0-\u1aff\u20d0-\u20ff]/g, "").replace(/[’‘'`ʻʼ]/g, "").replace(/\bqiryat\b/gi, "kiryat").toLowerCase();
+const plain = t => String(t).normalize("NFD").replace(/[\u0300-\u036f\u1ab0-\u1aff\u20d0-\u20ff]/g, "").replace(/[’‘'`\u02bb\u02bc]/g, "").replace(/\bqiryat\b/gi, "kiryat").toLowerCase();
 const cityOf = r => ({ n: r[0], cc: r[1], lat: +r[2], lon: +r[3], z: CITIES.z[+r[4]], pop: +r[5] });
 function citiesLoad() {
   return (CITIES ? Promise.resolve(CITIES) : (window.PEARLS_LAZY ? PEARLS_LAZY.need("cities") : Promise.resolve()).then(() => {
