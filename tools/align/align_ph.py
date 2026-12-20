@@ -25,6 +25,7 @@ from html.parser import HTMLParser
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 AUDIO = "https://cdn1.yhb.org.il/mp3/en/en-{id}-{ss}.mp3"
 DROP_REFS = os.environ.get("KEEP_REFS") != "1"   # KEEP_REFS=1 if the reader does read the references aloud
+DOUBT_BELOW = 0.2
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh) PearlsAlign/1.0"}
 
 # ---------- text: the same paragraphs the app counts (speechParas / blocksIn in www/app.js) ----------
@@ -213,7 +214,16 @@ def main(id_):
     slim = {k: v["p"] for k, v in res.items()}
     open(os.path.join(wdir, f"{id_}.js"), "w").write(f"PEARLS_ALIGN_LOAD({json.dumps(id_)},{json.dumps(slim, separators=(',', ':'))});\n")
     ids = sorted(f[:-3] for f in os.listdir(wdir) if re.match(r"\d\d-\d\d\.js$", f))
-    open(os.path.join(wdir, "index.js"), "w").write(f"window.PEARLS_ALIGNED={json.dumps(ids)};\n")
+    # sections whose mean confidence is under DOUBT_BELOW keep their timings in the file, but the app does not use them (it shows the
+    # even estimate instead of a confident wrong word) until someone has listened: window.PEARLS_ALIGN_DOUBT, and docs/align-doubtful.md
+    doubt = {}
+    for f in sorted(os.listdir(os.path.join(ROOT, "work", "align"))):
+        if not re.match(r"\d\d-\d\d\.json$", f): continue
+        for n, v in json.load(open(os.path.join(ROOT, "work", "align", f))).items():
+            a = v.get("audit") or []; w = sum(x["words"] for x in a)
+            if w and sum(x["score"] * x["words"] for x in a) / w < DOUBT_BELOW: doubt.setdefault(f[:-5], []).append(int(n))
+    open(os.path.join(wdir, "index.js"), "w").write(f"window.PEARLS_ALIGNED={json.dumps(ids)};\nwindow.PEARLS_ALIGN_DOUBT={json.dumps(doubt, separators=(',', ':'))};\n")
+    if doubt: print("\nSections the app will not follow word by word until someone listens (mean score under %.2f): %s" % (DOUBT_BELOW, doubt))
     # audit
     print("\nAudit: paragraphs the model was least sure of (listen to these):")
     allp = [(k, a) for k, v in res.items() for a in v["audit"]]

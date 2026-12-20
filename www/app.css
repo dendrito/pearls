@@ -683,6 +683,7 @@ details.chmore[open]>summary .more{opacity:.6}
 .toc.secchips .seclist{display:flex;flex-direction:row;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}
 .toc.secchips .seclist::-webkit-scrollbar{display:none}
 .toc.secchips button{flex:none;display:flex;gap:6px;grid-template-columns:none;padding:7px 12px;border:1px solid var(--hair);border-radius:999px;font-size:13px;max-width:240px}
+.toc.secchips .secmode button{display:block;max-width:none;text-align:center}   /* the two mode buttons are not section chips: they share the row evenly on a tablet */
 .toc.secchips button span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toc.secchips button.nowsec{border-color:var(--gold-2)}
 .toc.secchips button.cur{background:var(--ink-3);color:var(--text);border-color:var(--mist)}
@@ -1258,9 +1259,11 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .mini .mfollow{width:34px;height:34px;background:none;color:var(--pearl)}
 .mini .mfollow svg{width:20px;height:20px}
 .mini .mfollow.on{color:var(--gold-2)}
-.mini .msleep{width:34px;height:34px;background:none;color:var(--on-tint-c,var(--pearl))}
+.mini .msleep{width:34px;height:34px;background:none;color:var(--pearl)}   /* the expanded bar is not tinted, so it takes the page's own text colour (was white on white) */
+.mini.compact .msleep{color:var(--on-tint-c,var(--pearl))}
 .mini .msleep svg{width:20px;height:20px}
-.mini .sleepchip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 9px;border-radius:999px;border:1.5px solid currentColor;background:none;color:var(--on-tint-c,var(--pearl));font:700 12px/1 var(--f-ui,system-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini .sleepchip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 9px;border-radius:999px;border:1.5px solid currentColor;background:none;color:var(--pearl);font:700 12px/1 var(--f-ui,system-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini.compact .sleepchip{color:var(--on-tint-c,var(--pearl))}
 .mini .sleepchip svg{width:16px;height:16px}
 .mini .sleepchip:not(:has(.sleepcd)){width:34px;padding:0;justify-content:center}
 .top .setbtn svg{display:block}
@@ -1436,7 +1439,7 @@ html.ui-rtl [style*="text-align:left"]{text-align:start!important}
 .stillov .still-go b{font-size:28px;font-weight:600}
 .stillov .still-go span{max-width:22em;color:var(--mist)}
 .stillov .still-stop{justify-self:center;min-height:52px;padding:0 28px;border:1.5px solid var(--line);border-radius:999px;color:var(--pearl);font-size:16px;font-weight:600}
-.carmode{box-sizing:border-box;position:fixed;inset:0;z-index:95;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:16px;background:var(--ink);color:var(--pearl);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.carmode{box-sizing:border-box;position:fixed;inset:0;z-index:95;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:16px;background:var(--ink);color:var(--pearl);padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .carmode .car-h{display:flex;align-items:flex-start;gap:12px}
 .carmode .car-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .carmode .car-t b{font-size:22px;line-height:1.25}
@@ -1462,3 +1465,13 @@ html body.rclear{--f-read:"Atkinson Hyperlegible",system-ui,sans-serif}
 .secask{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 .secask .chips{margin:0}
 body.langwait, body.langwait * { cursor: progress; }
+
+/* A phone turned sideways (short and wide): Now Playing puts a small cover beside the title and controls, so Play shows without scrolling */
+@media (orientation:landscape) and (max-height:499px) and (max-width:899px){
+  .np{max-width:none;display:grid;grid-template-columns:min(26vh,120px) minmax(0,1fr);column-gap:20px;row-gap:8px;align-content:start;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .np > *{grid-column:2;min-width:0}
+  .np > .npstage{grid-column:1;grid-row:1 / span 4;align-self:start;padding:6px}
+  .np .npstage .bigart{width:100%;margin:0}
+  .np .npstage .np-spec,.np .npstage .spec-note{display:none}
+  .np .tt{font-size:22px}
+}
