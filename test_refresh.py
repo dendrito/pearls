@@ -1,6 +1,6 @@
 """The daily refresh (tools/weekly_refresh.py) against made-up answers from Har Bracha's site: an emptied, placeholder,
 error or much shorter section never replaces our copy, a kept chapter keeps its old dates (so it is fetched again), and a
-real revision is written. Offline. Must end "refresh: N/N"."""
+real revision is written; Hebrew that only changed its formatting asks for no translation work. Offline. Must end "refresh: N/N"."""
 import copy, json, os, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "tools"))
 import weekly_refresh as wr
@@ -45,6 +45,24 @@ check("a real revision is written", w == ["01-02"] and not same and not report["
 
 st = wr.keep_dates({"01-02-01": "new", "01-03-01": "new", "01-02-09": "new"}, {"01-02-01": "old", "01-03-01": "old"}, ["01-02"])
 check("a kept chapter keeps its old dates and drops new ones", st == {"01-02-01": "old", "01-03-01": "new"})
+
+# the Hebrew under an AI translation: Har Bracha's site moves the footnotes after an <hr> and writes "[2] ." before each,
+# which is formatting; only a change of wording asks for the AI translation to be updated (Kashrut 20, 14-17 Dec 2026)
+wr.HERE = HERE
+HE = json.load(open(os.path.join(HERE, "work", "he", "17-20.json")))
+def site(sections):
+    return [{"slug": s["slug"], "title": {"rendered": s["title_he"]}, "content": {"rendered":
+             s["body_he"].replace("<p>", "<p dir='rtl'>") + "<div><hr size=\"1\" /><div>" + "".join(
+             f'<p><a id="_ka17ftn20_{n['n']}" href="#">[{n['n']}]</a> . {n['he']}</p>' for n in s.get("notes_he") or []) + "</div></div>"}}
+            for s in sections]
+check("Hebrew with its footnotes laid out the site's way: formatting only", wr.he_revised("17-20", site(HE["sections"])) == [])
+alt = copy.deepcopy(HE["sections"]); alt[4]["body_he"] = alt[4]["body_he"].replace("טריפה", "נבילה", 1)
+check("a changed word is found, in its own section", wr.he_revised("17-20", site(alt)) == ["17-20-05"])
+alt = copy.deepcopy(HE["sections"]); alt[1]["notes_he"][0]["he"] += " ועוד."
+check("a changed footnote is found too", wr.he_revised("17-20", site(alt)) == ["17-20-02"])
+check("a section the site dropped is listed", wr.he_revised("17-20", site(HE["sections"][:-1])) == ["17-20-16"])
+check("official translations wait for Har Bracha, AI ones follow the Hebrew",
+      wr.translations("17-20", set(), {("es", "17-20")}) == (["en", "pt", "fr"], ["es"]))
 
 shutil.rmtree(tmp)
 print(f"refresh: {ok}/{total}")
