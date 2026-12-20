@@ -7,13 +7,18 @@
 import { createRequire } from "module"; import fs from "fs";
 const require = createRequire(process.cwd() + "/");
 const cities = require("all-the-cities"), tz = require("tz-lookup");
+// The page's typefaces draw Latin-1 letters and little beyond them (test_fonts.py), so a name is written with those and
+// plain letters: Vietnamese and Arabic-transliteration marks are dropped (ế → e, ẖ → h), ʻ becomes ’, ł becomes l.
+const SPECIAL = { "ł": "l", "Ł": "L", "đ": "d", "Đ": "D", "ı": "i", "ʻ": "’", "ʼ": "’", "ʿ": "’", "ʾ": "’", "‘": "’" };
+const fold = n => [...n].map(ch => { if (SPECIAL[ch]) return SPECIAL[ch]; const o = ch.codePointAt(0); if (o < 128 || (o >= 0xC0 && o <= 0xFF && o !== 0xD7 && o !== 0xF7) || ch === "’") return ch;
+  return ch.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }).join("");
 const out = process.argv[2] || "cities.js", zones = [], zi = {}, rows = [];
 for (const c of cities) {
   const p = +c.population, low = c.country === "IL" || c.country === "PS" ? 5000 : c.country === "GI" ? 1000 : 50000;
   if (p < low) continue;
   const [lon, lat] = c.loc.coordinates; let z; try { z = tz(lat, lon); } catch { continue; }
   if (!(z in zi)) { zi[z] = zones.length; zones.push(z); }
-  rows.push([c.name, c.country, Math.round(lat * 100) / 100, Math.round(lon * 100) / 100, zi[z], p]);
+  rows.push([fold(c.name), c.country, Math.round(lat * 100) / 100, Math.round(lon * 100) / 100, zi[z], p]);
 }
 // Places GeoNames' list is too coarse for: Har Bracha (the yeshiva's settlement on Mount Gerizim, about 32.18 N 35.26 E),
 // placed with Israel's cities at Curió's request (20 Dec 2026).

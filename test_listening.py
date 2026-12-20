@@ -183,7 +183,7 @@ with sync_playwright() as p:
     check("popular: English readers get New York and London", "New York City" in pop and "London" in pop, pop)
     check("Popular is the only list at first", pg.locator(".citysec").all_inner_texts() == ["Popular"], pg.locator(".citysec").all_inner_texts())
     pg.fill("#cityQ", "petah tikva"); pg.wait_for_timeout(150)
-    check("search finds a city by a common spelling", "Petaẖ Tiqwa" in pg.locator("#cityList .cityrow b").all_inner_texts(), pg.locator("#cityList .cityrow b").all_inner_texts())
+    check("search finds a city by a common spelling", "Petah Tiqwa" in pg.locator("#cityList .cityrow b").all_inner_texts(), pg.locator("#cityList .cityrow b").all_inner_texts())
     pg.fill("#cityQ", "zurich"); pg.wait_for_timeout(150)
     check("search ignores accents", any("rich" in t for t in pg.locator("#cityList .cityrow b").all_inner_texts()))
     pg.fill("#cityQ", "xqzxqz"); pg.wait_for_timeout(150)
