@@ -18,11 +18,9 @@ WORK = os.path.join(HERE, "work"); OUT = os.path.join(HERE, "www", "xl")
 
 # code -> name shown in the language pickers (in the language itself) and the note for a missing chapter
 LANGS = {
-    "es": {"name": "Español", "short": "ES", "english": "Spanish",
-           "video": "[Vídeo en la página original en hebreo]"},
-    "pt": {"name": "Português", "short": "PT", "english": "Portuguese",
-           "video": "[Vídeo na página original em hebraico]"},
-    "fr": {"name": "Français", "short": "FR", "english": "French", "video": "[Vidéo sur la page originale en hébreu]"},
+    "es": {"name": "Español", "short": "ES", "english": "Spanish"},
+    "pt": {"name": "Português", "short": "PT", "english": "Portuguese"},
+    "fr": {"name": "Français", "short": "FR", "english": "French"},
 }
 
 GREEK = re.compile(r"[\u0370-\u03FF]+(?:[ \u00A0]+[\u0370-\u03FF]+)*")
@@ -44,10 +42,12 @@ def valid(lang, cid):
     return r.returncode == 0, r.stdout.strip()
 
 def clean(h, lang):
-    """Drop check-padding (empty paragraphs) and set video/image placeholders apart, as clean_en does for English."""
+    """Drop check-padding (empty paragraphs) and video placeholders, and set image placeholders apart, as clean_en does for English."""
     if not h: return h or ""
     h = re.sub(r"<p>\s*</p>", "", h)
-    h = re.sub(r"<p>(?:<i>)?\[V[íi]deo\](?:</i>)?</p>", f'<p class="ph-media"><i>{LANGS[lang]["video"]}</i></p>', h)
+    # a video paragraph is dropped: the app removes the video from Har Bracha's Hebrew page (Curió, 5 Nov 2026), so the
+    # line would point at nothing (20 Dec 2026 audit, T5). Described images and maps keep their bracket.
+    h = re.sub(r"<p>(?:<i>)?\[V[íi]d[ée]o\](?:</i>)?</p>\s*", "", h)
     h = re.sub(r"<p>(?:<i>)?(\[[^\]<]{1,60}\])(?:</i>)?</p>", r'<p class="ph-media"><i>\1</i></p>', h)
     return h
 
