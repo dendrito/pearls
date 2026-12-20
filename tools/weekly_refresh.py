@@ -35,6 +35,7 @@ STATE = os.path.join(HERE, "src", "ph-modified.json")
 EN_TITLES = os.path.join(HERE, "src", "en_titles.json")   # Har Bracha's English chapter titles for the Hebrew-only volumes
 LOG = os.path.join(HERE, "src", "refresh-log.md")
 REPORT = os.path.join(HERE, "build", "refresh-report.json")
+SIGN_ERROR = ""   # set by sign_manifest when CONTENT_SIGNING_KEY doesn't sign
 FIRST_RUN_SINCE = "2026-11-20T00:00:00"   # our copies were fetched 22 Nov: on the first run, only newer edits are re-fetched
 PAUSE = 1.0
 CID = re.compile(r"^(\d\d-\d\d)-\d\d$")
@@ -347,7 +348,13 @@ def sign_manifest():
     """The apps take the list only with Pearls' signature (tools/content_sign.py, secret CONTENT_SIGNING_KEY)."""
     sys.path.insert(0, os.path.join(HERE, "tools")); import content_sign
     out = os.path.join(HERE, "www", "content.js"); t = open(out).read()
-    s = content_sign.sign_text(t, os.environ.get("CONTENT_SIGNING_KEY", ""))
+    global SIGN_ERROR
+    try:
+        s = content_sign.sign_text(t, os.environ.get("CONTENT_SIGNING_KEY", ""))
+    except content_sign.SigningError as e:
+        # A key that won't sign must not hold back Har Bracha's text: the site still gets today's files, and the apps simply
+        # refuse an unsigned list until the key is fixed. The run says so and the issue step reports it.
+        SIGN_ERROR = str(e); say("::warning::content.js was not signed: " + SIGN_ERROR); return
     if s != t: open(out, "w").write(s)
     if not os.environ.get("CONTENT_SIGNING_KEY"): say("no CONTENT_SIGNING_KEY: content.js is unsigned, so the apps won't take this week's files")
 
@@ -468,7 +475,7 @@ def main():
         head, _, rest = old_log.partition("\n## ")
         open(LOG, "w").write(head.rstrip("\n") + "\n\n" + "\n".join(log) + "\n" + ("\n## " + rest if rest else ""))
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
-    json.dump({"items": items, "written": written, "zemanim": zem, "audio": new_audio, **report}, open(REPORT, "w"), ensure_ascii=False, indent=1)
+    json.dump({"items": items, "written": written, "zemanim": zem, "audio": new_audio, "sign_error": SIGN_ERROR, **report}, open(REPORT, "w"), ensure_ascii=False, indent=1)
     say("\n".join(log))
     return 0
 
