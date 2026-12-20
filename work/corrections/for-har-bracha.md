@@ -44,6 +44,10 @@ like slips rather than a convention.
   three chapters, so "י, ז" cannot be right as printed. Yerushalmi Mo'ed Katan 1:7 does not have these words; Yerushalmi
   Ketubot 1:1 does ("משה התקין לישראל שבעת ימי המשתה"). Probably Ketubot 1:1, but that is for Har Bracha to confirm.
 
+- **English Prayer 23 §11 or §12 (02-23)**: "see earlier in this book, 18:18" for the rule about passing within four *amot* of a
+  person praying the Amidah. Prayer chapter 18 has only 10 sections, and that rule is in chapter 17 ("One May Not Sit
+  Within Four Amot of a Person Reciting the Amidah"), so "18:18" cannot be right as printed. Found by the weekly sweep, 20 Dec 2026.
+
 ## Footnote links on ph.yhb.org.il that do not work (found Nov 2026)
 
 Pearls used to mend these on screen; since 8 Dec 2026 it shows the notes exactly as the site has them, so they are
