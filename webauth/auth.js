@@ -10,6 +10,13 @@
 //   ACCESS_CERTS_URL  (tests only) where to fetch Access's signing keys
 //   SITE_PASSWORD   secret, optional: one shared password (functions/password.js). Changing it signs out everyone who used the old one.
 //   INVITES         KV namespace binding (invite links; without it /admin cannot make links)
+//   PASS_SINCE      optional: a date (2026-12-20 or 2026-12-20T15:00Z). Every pass made before it stops working, on this
+//                   site only, without changing SESSION_SECRET (which would also cancel every invite link)
+//   PEARLS_EDITION  which site this is (main, study, review, candidate). A pass names its site and opens no other.
+//
+// Everything is signed with SESSION_SECRET, so each kind of token says what it is: a pass carries `via`, an invite
+// link's token `k: "inv"`, a form token `k: "csrf"`, an app's old device token `t: "dev"`. readPass() takes only a pass,
+// so an invite link's own token, or an app's device token, never opens the site (security audit S1, 20 Dec 2026).
 export const PASS = "pearls_pass";
 export const PASS_DAYS = 90;
 const enc = new TextEncoder();
@@ -48,12 +55,21 @@ export async function emailCode(email) {
 
 export function cookie(req, name) {
   const m = (req.headers.get("Cookie") || "").match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
-  return m ? decodeURIComponent(m[1]) : null;
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]); } catch { return null; }   // a broken cookie counts as none, never a 500
 }
-export async function passCookie(env, who) {
-  const exp = Date.now() + PASS_DAYS * 864e5;
-  const tok = await sign(env.SESSION_SECRET, { ...who, exp });
-  return `${PASS}=${tok}; Path=/; Max-Age=${PASS_DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`;
+// Which site a pass belongs to. The four Pages projects (main, study, review, candidate) may share SESSION_SECRET.
+export const siteOf = env => String(env.PEARLS_EDITION || "main");
+export async function passCookie(env, who, exp) {
+  exp = exp || Date.now() + PASS_DAYS * 864e5;
+  const tok = await sign(env.SESSION_SECRET, { ...who, site: siteOf(env), made: +who.made || Date.now(), exp });
+  const age = Math.max(0, Math.round((exp - Date.now()) / 1000));
+  return `${PASS}=${tok}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
+}
+// A pass from before 20 Dec 2026 (no site in it), made again with this site in and the same end date and made time.
+export async function renewPass(env, p) {
+  const { exp, site, made, ...who } = p;
+  return passCookie(env, { ...who, made: madeAt(p) }, exp);
 }
 export const clearPass = `${PASS}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 
@@ -71,10 +87,26 @@ export async function sameSecret(env, a, b) {
   return d === 0;
 }
 
-// The pass is valid if its signature holds and, for an invite, the invite is still in KV (revoking deletes it).
+// When a pass was made. Passes from before 20 Dec 2026 have no `made`; they were all made PASS_DAYS before they end.
+export const madeAt = p => +p.made || (+p.exp ? p.exp - PASS_DAYS * 864e5 : 0);
+const since = env => { const t = env.PASS_SINCE ? Date.parse(env.PASS_SINCE) : NaN; return isNaN(t) ? 0 : t; };
+// Someone signed in with Google or an email code can be signed out from /admin: out:<code> holds the time.
+export const outKey = h => "out:" + h;
+
+// The pass is valid if its signature holds, it is a pass (not another kind of signed token), it is for this site, it
+// was made after PASS_SINCE and after any withdrawal on /admin, and, for an invite, the invite is still in KV.
+// Passes made before 20 Dec 2026 name no site; they still work (nobody is signed out) and middleware renews them
+// with the site in, so each carries over to no other site from then on.
 export async function readPass(req, env) {
   const p = await unsign(env.SESSION_SECRET, cookie(req, PASS));
-  if (!p) return null;
+  if (!p || typeof p !== "object") return null;
+  if (!["access", "password", "invite"].includes(p.via) || p.t || (p.k && p.k !== "pass")) return null;
+  if (p.site != null && p.site !== siteOf(env)) return null;
+  if (madeAt(p) < since(env)) return null;
+  if (p.via === "access" && p.h && env.INVITES) {
+    const out = +(await env.INVITES.get(outKey(p.h), { cacheTtl: 60 }) || 0);
+    if (out && madeAt(p) <= out) return null;
+  }
   if (p.via === "password") {
     if (!env.SITE_PASSWORD || p.pv !== await pwTag(env)) return null;
   }
@@ -111,6 +143,14 @@ export async function accessEmail(req, env, fetchCerts) {
   const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
   const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, unb64u(parts[2]), enc.encode(parts[0] + "." + parts[1]));
   return ok && claims.email ? String(claims.email).toLowerCase() : null;
+}
+// A form token for /admin, so a page elsewhere can't post to it (S11). Tied to the admin's email code, 12 hours.
+export async function csrfToken(env, email) {
+  return sign(env.SESSION_SECRET, { k: "csrf", e: await emailCode(email), exp: Date.now() + 12 * 36e5 });
+}
+export async function csrfOk(env, email, tok) {
+  const t = await unsign(env.SESSION_SECRET, String(tok || ""));
+  return !!t && t.k === "csrf" && t.e === await emailCode(email);
 }
 export const isAdmin = (env, email) => !!email && String(env.ADMIN_EMAILS || "").toLowerCase().split(",").map(s => s.trim()).includes(email);
 

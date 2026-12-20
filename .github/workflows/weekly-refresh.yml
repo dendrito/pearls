@@ -37,6 +37,8 @@ jobs:
       - name: Refresh
         id: refresh
         if: github.event_name != 'pull_request'
+        env:
+          CONTENT_SIGNING_KEY: ${{ secrets.CONTENT_SIGNING_KEY }}   # signs www/content.js for the apps (tools/content_sign.py)
         run: |
           set +e
           python3 tools/weekly_refresh.py
