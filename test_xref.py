@@ -62,6 +62,27 @@ with sync_playwright() as p:
         check(pg.is_visible("body > .xrback .xrgo"), "back is offered in the same chapter too")
         pg.click("body > .xrback .xrx"); pg.wait_for_timeout(200)
         check(pg.query_selector("body > .xrback") is None, "the close button dismisses it")
+    # the AI translations name the note too ("nota" / "note"), so a section-and-note reference links there (audit T6)
+    for lang, ch, t, ref, n in [("pt", "#ch-06-08", "acima, 5:5, nota 4", "5:5", "4"), ("es", "#ch-16-07", "más adelante 11, nota 2", "11:1", "2"),
+                                ("fr", "#ch-20-12", "plus haut 11:8, note 9", "11:8", "9")]:
+        pg.evaluate(f"PEARLS.setLang('{lang}')"); pg.wait_for_timeout(300); go(ch)
+        a = pg.query_selector(link(t))
+        check(a is not None and a.get_attribute("data-note") == n and a.get_attribute("data-ref").endswith(" " + ref), f"{lang}: {t} links note {n}")
+    pg.evaluate("PEARLS.setLang('en')"); pg.wait_for_timeout(300)
+    # a footnote mark opens its note and never leaves the chapter (Curió, 20 Dec 2026: Zemanim 6:3 [2] opened Home):
+    # the endnote ids of Zemanim 6 (…fen6_2) and the editor's note [*] of Festivals 1
+    go("#ch-05-06")
+    m = pg.query_selector("#sec-3 sup a:text-is('[2]')")
+    check(m is not None, "Zemanim 6:3 has note mark [2]")
+    if m:
+        m.scroll_into_view_if_needed(); m.click(); pg.wait_for_timeout(900)
+        check(pg.evaluate("location.hash") == "#ch-05-06", "the note mark stays in the chapter")
+        n2 = pg.evaluate("(()=>{const e=document.getElementById('_te01fen6_2');if(!e)return null;const p=e.closest('.fnpanel');const r=e.getBoundingClientRect();return {open:!!p&&!p.hidden,top:r.top}})()")
+        check(bool(n2) and n2["open"] and 0 < n2["top"] < 844, f"note 2 is open and on screen ({n2})")
+    go("#ch-12-01")
+    m = pg.query_selector("#sec-1 sup a:text-is('[*]')")
+    if m: m.scroll_into_view_if_needed(); m.click(); pg.wait_for_timeout(600)
+    check(m is not None and pg.evaluate("location.hash") == "#ch-12-01", "the editor's note [*] stays in the chapter")
     # nothing overflows on a phone with the back button up
     check(pg.evaluate("document.documentElement.scrollWidth") <= 390, "no overflow")
     check(not errors, f"no page errors {errors}")

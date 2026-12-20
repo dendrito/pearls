@@ -24,6 +24,12 @@ let pass = 0, n = 0;
 const ok = (c, msg) => { n++; if (c) pass++; else console.log("FAIL", msg); };
 const get = (p, h = {}) => fetch(base + p, { headers: h, redirect: "manual" });
 const passOf = r => (r.headers.get("set-cookie") || "").match(/pearls_pass=[^;]+/)?.[0];
+const { sign } = await import("./webauth/auth.js");
+const SECRET = vars.SESSION_SECRET, DAY = 864e5;
+const forged = async o => "pearls_pass=" + await sign(SECRET, { exp: Date.now() + 30 * DAY, ...o });
+const csrfOf = async h => (await (await get("/admin", h)).text()).match(/name="csrf" value="([^"]+)"/)?.[1];
+const adminPost = async (h, fields, extra = {}) => fetch(base + "/admin", { method: "POST", redirect: "manual", headers: { ...h, ...extra },
+  body: new URLSearchParams({ csrf: await csrfOf(h), ...fields }) });
 
 let r = await get("/");
 ok(r.status === 401 && (await r.text()).includes("Sign in with Google"), "no pass: sign-in page");
@@ -47,26 +53,48 @@ ok((await get("/admin", { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org") }
 const adm = { "Cf-Access-Jwt-Assertion": await jwt("admin@x.org"), Origin: base };
 r = await get("/admin", adm);
 ok(r.status === 200 && (await r.text()).includes("Make a link"), "admin page opens");
-r = await fetch(base + "/admin", { method: "POST", headers: adm, body: new URLSearchParams({ name: "Daphna <test>", days: "30" }) });
+r = await adminPost(adm, { name: "Daphna <test>", days: "30" });
 let html = await r.text();
 const link = html.match(/\/i\/([A-Za-z0-9_.-]+)/)?.[0];
 ok(link && html.includes("Daphna &lt;test&gt;"), "admin makes an invite link (name escaped)");
-r = await fetch(base + "/admin", { method: "POST", headers: { ...adm, Origin: "https://evil.example" }, body: new URLSearchParams({ name: "x" }) });
+r = await adminPost(adm, { name: "x" }, { Origin: "https://evil.example" });
 ok(r.status === 403, "cross-site admin post refused");
+r = await fetch(base + "/admin", { method: "POST", headers: adm, body: new URLSearchParams({ name: "x" }) });
+ok(r.status === 403, "admin post without its form token refused");
+r = await adminPost(adm, { name: "x" }, { "Sec-Fetch-Site": "cross-site" });
+ok(r.status === 403, "admin post the browser marks cross-site refused");
+r = await fetch(base + "/admin", { method: "POST", headers: adm, body: new URLSearchParams({ name: "x", csrf: await sign(SECRET, { k: "csrf", e: "someone-else", exp: Date.now() + 6e5 }) }) });
+ok(r.status === 403, "another admin's form token refused");
 
 r = await get(link);
 const invPass = passOf(r);
 ok(r.status === 302 && invPass, "invite link sets a pass");
 ok((await get("/", { Cookie: invPass })).status === 200, "invite pass opens the app");
 ok((await get("/i/" + link.slice(3, -2) + "xx")).status === 403, "altered invite refused");
+// S1: only a real pass opens the site, never another signed token used as the cookie
+ok((await get("/", { Cookie: "pearls_pass=" + link.slice(3) })).status === 401, "invite link token as a cookie refused");
+ok((await get("/", { Cookie: await forged({ t: "dev", id: "d1" }) })).status === 401, "device token as a cookie refused");
+ok((await get("/", { Cookie: await forged({ k: "csrf", e: "x" }) })).status === 401, "form token as a cookie refused");
+ok((await get("/", { Cookie: await forged({ via: "access", h: "abc", site: "study" }) })).status === 401, "a pass for another site refused");
+r = await get("/", { Cookie: await forged({ via: "access", h: "abc" }) });
+ok(r.status === 200 && /site/.test(Buffer.from((passOf(r) || "").split("=")[1]?.split(".")[0] || "", "base64url").toString()), "an older pass still works and is given its site");
+ok((await get("/", { Cookie: await forged({ via: "invite", id: "nope" }) })).status === 401, "a pass for an invite that doesn't exist refused");
+ok((await get("/", { Cookie: "pearls_pass=%E0%A4%A" })).status === 401, "a broken cookie is a 401, not an error");
 
 html = await (await get("/admin", adm)).text();
 ok(/opened 1×/.test(html), "admin sees the link was opened");
 const id = html.match(/name="cancel" value="([^"]+)"/)?.[1];
-await fetch(base + "/admin", { method: "POST", headers: adm, body: new URLSearchParams({ cancel: id }) });
+await adminPost(adm, { cancel: id });
 ok((await get(link)).status === 403, "cancelled link refused");
 ok((await get("/", { Cookie: invPass })).status === 401, "cancelling also signs that person out");
 ok((await get("/", { Cookie: readerPass })).status === 200, "Access pass unaffected");
+// S9: an admin can sign one Access reader out early; signing in again gives a new pass that works
+r = await adminPost(adm, { signout: "Reader@x.org" });
+ok(r.status === 200 && (await r.text()).includes("is signed out"), "admin signs a reader out");
+ok((await get("/", { Cookie: readerPass })).status === 401, "that reader's pass no longer opens the site");
+await new Promise(res => setTimeout(res, 20));
+const again = passOf(await get("/signin", { "Cf-Access-Jwt-Assertion": await jwt("reader@x.org") }));
+ok(again && (await get("/", { Cookie: again })).status === 200, "signing in again works");
 
 // shared password
 r = await get("/");
@@ -96,6 +124,31 @@ r = await call({ SITE_PUBLIC: "1", SITE_INDEX: "1" });
 ok(r.status === 200 && !r.headers.get("x-robots-tag"), "public + SITE_INDEX: indexable");
 r = await onRequest({ request: new Request("https://x.test/api/sync"), env: { SITE_PUBLIC: "1" }, next: async () => stub() });
 ok(r.status === 410, "sync API off unless SYNC_ON");
+// S9: PASS_SINCE withdraws every pass made before it
+{
+  const reqWith = c => new Request("https://x.test/", { headers: { Cookie: c } });
+  const oldPass = await forged({ via: "access", h: "a", site: "main", made: Date.now() - 5 * DAY });
+  const env = { SESSION_SECRET: SECRET, PASS_SINCE: new Date(Date.now() - DAY).toISOString() };
+  ok((await onRequest({ request: reqWith(oldPass), env, next: async () => stub() })).status === 401, "PASS_SINCE refuses an older pass");
+  const newPass = await forged({ via: "access", h: "a", site: "main", made: Date.now() });
+  ok((await onRequest({ request: reqWith(newPass), env, next: async () => stub() })).status === 200, "PASS_SINCE keeps a newer pass");
+}
+// S6: security headers on every answer, a content security policy on pages
+{
+  const html = () => new Response("<!doctype html><script>window.A=1</script><p>x</p>", { headers: { "content-type": "text/html; charset=utf-8" } });
+  r = await onRequest({ request: new Request("https://x.test/"), env: { SITE_PUBLIC: "1" }, next: async () => html() });
+  const csp = r.headers.get("content-security-policy") || "";
+  const want = "'sha256-" + Buffer.from(await C.subtle.digest("SHA-256", Buffer.from("window.A=1"))).toString("base64") + "'";
+  ok(csp.includes(want) && /frame-ancestors 'self'/.test(csp) && /object-src 'none'/.test(csp) && !/script-src[^;]*unsafe-inline/.test(csp), "page CSP hashes its own inline script");
+  ok(r.headers.get("x-content-type-options") === "nosniff" && r.headers.get("x-frame-options") === "SAMEORIGIN"
+    && r.headers.get("referrer-policy") && /geolocation=\(\)/.test(r.headers.get("permissions-policy") || ""), "security headers set");
+  ok((await r.text()).includes("window.A=1"), "page body unchanged");
+  const stamp = new Response("x", { headers: { "content-type": "application/javascript" } });
+  const v = Buffer.from(await C.subtle.digest("SHA-256", Buffer.from("x"))).toString("hex").slice(0, 10);
+  r = await onRequest({ request: new Request("https://x.test/a.js?v=" + v, { headers: { Cookie: await forged({ via: "access", h: "a", site: "main" }) } }),
+    env: { SESSION_SECRET: SECRET }, next: async () => stamp });
+  ok(/^private/.test(r.headers.get("cache-control") || "") && !r.headers.get("content-security-policy"), "a stamped file on the private site is kept privately, no CSP on scripts");
+}
 r = await call({ SESSION_SECRET: "s", SITE_INDEX: "1" });
 ok(r.status === 401 && r.headers.get("x-robots-tag")?.includes("noindex"), "SITE_INDEX alone opens nothing");
 

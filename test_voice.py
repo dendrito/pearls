@@ -235,7 +235,7 @@ with sync_playwright() as p:
         pg.click('[data-act="playch"]'); pg.wait_for_timeout(1200)
         cue = E("(() => { const c = document.querySelector('.mini .aipill'), l = document.querySelector('.mini .vtline'); return c ? [c.className, getComputedStyle(c).animationName, getComputedStyle(c).display, l ? l.innerText : ''] : null; })()")
         if not still:
-            check("the device voice reading: the voice pill itself pulses, shown on a phone too, with a caption to install a better voice", cue and "vtcue" in cue[0] and "pulse" in cue[0] and cue[1] == "vtpulse" and cue[2] != "none" and "Install a more natural voice" in cue[3], cue)
+            check("the device voice reading: the voice pill itself pulses, shown on a phone too, with a caption to install a better voice", cue and "vtcue" in cue[0] and "pulse" in cue[0] and cue[1] == "vtpulse" and cue[2] != "none" and "Install the Natural voice" in cue[3], cue)
             pg.click(".mini .vtline-go"); pg.wait_for_timeout(300)
             d = E("[(document.querySelector('[data-qvoice] .vtcap') || {}).textContent || '', (document.querySelector('[data-qvoice] .vtrow') || {}).className || '', (document.querySelector('[data-qvoice] .vtrow [data-qdl], [data-qvoice] .vtrow [data-qeng]') || {}).outerHTML || '', (document.querySelector('.mini .aipill') || {}).className || '']")
             check("the caption opens the quick Voice dialog with the suggested voice outlined and captioned, and the pill stops pulsing", "Sounds more natural" in d[0] and "pulse" in d[1] and "natural" in d[2] and "vtcue" in d[3] and "pulse" not in d[3], d)

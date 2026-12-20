@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.click("[data-act=installhow]"); chk("iPhone: three steps open in place", pg.locator(".installcard .ins-steps li").count() == 3 and "Add to Home Screen" in pg.inner_text(".installcard"))
     chk("iPhone: each step has its picture", pg.locator(".installcard .ins-fig").count() == 3)
     pg.screenshot(path="/tmp/ins-ios-steps.png")
-    pg.click(".installcard .ins-link"); chk("Not now removes it", not has(pg))
+    pg.click(".installcard .ins-link"); chk("No thanks removes it", not has(pg))
     pg.reload(); pg.wait_for_timeout(1000); chk("and it stays away after a reload", not has(pg))
     # iPhone, the x button
     pg = page(IOS); pg.click(".installcard .ins-x"); pg.reload(); pg.wait_for_timeout(1000); chk("the x is remembered too", not has(pg))

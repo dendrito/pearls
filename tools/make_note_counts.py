@@ -18,9 +18,9 @@ def load_js(path):
 
 def max_ftn(html):
     mx = 0
-    for m in re.finditer(r"id=['\"][^'\"]*ftn(?!ref)[^'\"]*['\"][^>]*>\s*\[?(\d+)\]?", html or "", re.I):
+    for m in re.finditer(r"id=['\"][^'\"]*(?:ftn|fen)(?!ref)[^'\"]*['\"][^>]*>\s*\[?(\d+)\]?", html or "", re.I):
         mx = max(mx, int(m.group(1)))
-    for m in re.finditer(r"href=['\"]#[^'\"]*ftnref[^'\"]*['\"][^>]*>\s*\[?(\d+)\]?", html or "", re.I):
+    for m in re.finditer(r"href=['\"]#[^'\"]*(?:ftnref|fenref)[^'\"]*['\"][^>]*>\s*\[?(\d+)\]?", html or "", re.I):
         mx = max(mx, int(m.group(1)))
     return mx
 

@@ -4,28 +4,28 @@
    iPhone or iPad the three steps, since iOS has no prompt (⋯ then Share, Add to Home Screen, Add: since iOS 26 Safari keeps
    Share under ⋯, and the tip covers older iPhones with Share in the toolbar). Firefox on Android: ⋮, Add to Home screen.
    It is never offered in an installed app, inside the Android / Apple / Windows apps, or on a computer, and one tap on
-   "Not now" (or the x) is remembered on the device (localStorage pearls:installNo) and is final.
+   "No thanks" (or the x) is remembered on the device (localStorage pearls:installNo) and is final.
    Words: English, Spanish, Portuguese, French and Hebrew, by the reading language ("both" and "side" read in English). Nothing is sent anywhere and nothing is counted. */
 (() => {
 const KEY = "pearls:installNo";
 const S = {
-  en: { h: "Install Pearls", p: "Open it like an app.", go: "Install", how: "Show me how", no: "Not now", close: "Close",
+  en: { h: "Install Pearls", p: "Open it like an app.", go: "Install", how: "Show me how", no: "No thanks", close: "Close",
     ff: ["Tap the ⋮ menu.", "Tap Add to Home screen."],
     ios: ["Tap ⋯, then Share.", "Choose Add to Home Screen.", "Tap Add."], iosC: ["Tap Share in the address bar.", "Scroll down and choose Add to Home Screen.", "Tap Add."],
     tip: "No ⋯ button? Tap Share in the toolbar.", tipC: "Not there? Tap Edit Actions and add it." },
-  es: { h: "Instalar Pearls", p: "Ábrelo como una app.", go: "Instalar", how: "Cómo hacerlo", no: "Ahora no", close: "Cerrar",
+  es: { h: "Instalar Pearls", p: "Ábrelo como una app.", go: "Instalar", how: "Cómo hacerlo", no: "No, gracias", close: "Cerrar",
     ff: ["Toca el menú ⋮.", "Toca Añadir a la pantalla de inicio."],
     ios: ["Toca ⋯ y luego Compartir.", "Elige Añadir a pantalla de inicio.", "Toca Añadir."], iosC: ["Toca Compartir en la barra de direcciones.", "Desplázate hacia abajo y elige Añadir a pantalla de inicio.", "Toca Añadir."],
     tip: "¿No ves ⋯? Toca Compartir en la barra de herramientas.", tipC: "¿No aparece? Toca Editar acciones y añádelo." },
-  pt: { h: "Instalar o Pearls", p: "Abra-o como um app.", go: "Instalar", how: "Como fazer", no: "Agora não", close: "Fechar",
+  pt: { h: "Instalar o Pearls", p: "Abra-o como um app.", go: "Instalar", how: "Como fazer", no: "Não, obrigado", close: "Fechar",
     ff: ["Toque no menu ⋮.", "Toque em Adicionar à tela inicial."],
     ios: ["Toque em ⋯ e depois em Compartilhar.", "Escolha Adicionar à Tela de Início.", "Toque em Adicionar."], iosC: ["Toque em Compartilhar na barra de endereço.", "Role para baixo e escolha Adicionar à Tela de Início.", "Toque em Adicionar."],
     tip: "Não vê ⋯? Toque em Compartilhar na barra de ferramentas.", tipC: "Não aparece? Toque em Editar Ações e adicione." },
-  fr: { h: "Installer Pearls", p: "Ouvrez-le comme une app.", go: "Installer", how: "Comment faire", no: "Plus tard", close: "Fermer",
+  fr: { h: "Installer Pearls", p: "Ouvrez-le comme une app.", go: "Installer", how: "Comment faire", no: "Non merci", close: "Fermer",
     ff: ["Touchez le menu ⋮.", "Touchez Ajouter à l’écran d’accueil."],
     ios: ["Touchez ⋯, puis Partager.", "Choisissez Sur l’écran d’accueil.", "Touchez Ajouter."], iosC: ["Touchez Partager dans la barre d’adresse.", "Faites défiler et choisissez Sur l’écran d’accueil.", "Touchez Ajouter."],
     tip: "Pas de bouton ⋯ ? Touchez Partager dans la barre d’outils.", tipC: "Introuvable ? Touchez Modifier les actions et ajoutez-le." },
-  he: { h: "להתקין את Pearls", p: "פותחים אותו כמו אפליקציה.", go: "להתקין", how: "איך עושים את זה", no: "לא עכשיו", close: "סגירה",
+  he: { h: "להתקין את Pearls", p: "פותחים אותו כמו אפליקציה.", go: "להתקין", how: "איך עושים את זה", no: "לא, תודה", close: "סגירה",
     ff: ["לוחצים על התפריט ⋮.", "לוחצים על ״הוספה למסך הבית״."],
     ios: ["לוחצים על ⋯ ואז על ״שיתוף״.", "בוחרים ״הוספה למסך הבית״.", "לוחצים על ״הוסף״."], iosC: ["לוחצים על שיתוף בשורת הכתובת.", "גוללים למטה ובוחרים ״הוספה למסך הבית״.", "לוחצים על ״הוסף״."],
     tip: "אין כפתור ⋯? לוחצים על ״שיתוף״ בסרגל הכלים.", tipC: "לא רואים? לוחצים על ״עריכת פעולות״ ומוסיפים אותו." }

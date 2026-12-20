@@ -26,11 +26,12 @@ def valid(cid):
     return r.returncode == 0, r.stdout.strip()
 
 def clean_en(h):
-    """Drop check-padding (empty paragraphs) and unify video/diagram placeholders."""
+    """Drop check-padding (empty paragraphs) and video placeholders."""
     import re
     if not h: return h
     h = re.sub(r"<p>\s*</p>", "", h)
-    h = re.sub(r"<p>(?:<i>)?\[Video\](?:</i>)?</p>", '<p class="ph-media"><i>[Video in the original Hebrew page]</i></p>', h)
+    # the app removes the video from Har Bracha's Hebrew page (Curió, 5 Nov 2026), so its placeholder goes too (T5)
+    h = re.sub(r"<p>(?:<i>)?\[Video\](?:</i>)?</p>\s*", "", h)
     return h
 
 def official_en(cid, he):

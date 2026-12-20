@@ -21,24 +21,37 @@ export async function onRequestPost({ request, env }) {
   if (env.PEARLS_EDITION !== "study") return json({ error: "off" }, 404);
   let q; try { q = await request.json(); } catch { return json({ error: "bad request" }, 400); }
   const id = String(q.id || ""), sec = String(q.sec || ""), lang = String(q.lang || "en");
+  // Word by word is English only until Curió has checked it (CLAUDE.md), so the other languages are refused here too.
+  if (lang !== "en") return json({ error: "English only for now" }, 400);
   const words = Array.isArray(q.words) ? q.words.map(String).filter(w => /^[א-ת"']{1,30}$/.test(w)).slice(0, 400) : [];
   const text = String(q.text || "").slice(0, 20000);
+  // only forms that stand in the section's text, so the model is never asked about words the page doesn't show
+  for (let i = words.length - 1; i >= 0; i--) if (!text.includes(words[i])) words.splice(i, 1);
   if (!/^\d\d-\d\d$/.test(id) || !/^\d{1,3}$/.test(sec) || !LANG[lang] || !words.length || !/[א-ת]/.test(text)) return json({ error: "bad request" }, 400);
   const kv = env.GLOSS || env.INVITES;
-  const key = `gl1:${lang}:${id}:${sec}:${await digest(words.join(" "))}`;
+  // The section's own text is part of the key (security audit S3): glosses made from other words than the section's
+  // are kept under those words, so they never reach a reader who sends the real text.
+  const key = `gl2:${lang}:${id}:${sec}:${await digest(words.join(" "))}:${await digest(text)}`;
   if (kv) { const hit = await kv.get(key); if (hit) return new Response(hit, { headers: { "content-type": "application/json; charset=utf-8" } }); }
   if (!env.ANTHROPIC_API_KEY) return json({ error: "not ready" }, 503);
-  // a ceiling on what this can spend in a day (GLOSS_PER_DAY, default 300 sections)
-  if (kv) {
-    const day = `gl1:day:${new Date().toISOString().slice(0, 10)}`, n = +(await kv.get(day)) || 0;
-    if (n >= (+env.GLOSS_PER_DAY || 300)) return json({ error: "limit" }, 429);
-    await kv.put(day, String(n + 1), { expirationTtl: 172800 });
+  // A ceiling on what this can spend in a day (GLOSS_PER_DAY, default 300 sections), reserved BEFORE the model is asked.
+  // Each call takes a place (gl2:day:<day>:<time>-<random>) and goes on only if it is among the first N of the day, so
+  // requests sent all at once can't all pass a count they read at the same moment. KV is slow to agree between
+  // Cloudflare's data centres, so this is best effort; without KV there is no ceiling and no model call.
+  if (!kv) return json({ error: "not ready" }, 503);
+  {
+    const cap = +env.GLOSS_PER_DAY || 300, pre = `gl2:day:${new Date().toISOString().slice(0, 10)}:`;
+    const places = async () => { const out = []; let cursor; do { const r = await kv.list({ prefix: pre, cursor }); out.push(...r.keys.map(k => k.name)); cursor = r.list_complete ? null : r.cursor; } while (cursor); return out; };
+    if ((await places()).length >= cap) return json({ error: "limit" }, 429);
+    const mine = pre + Date.now().toString(36).padStart(9, "0") + "-" + crypto.randomUUID().slice(0, 8);
+    await kv.put(mine, "1", { expirationTtl: 172800 });
+    if ((await places()).sort().indexOf(mine) >= cap) { try { await kv.delete(mine); } catch {} return json({ error: "limit" }, 429); }
   }
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: env.GLOSS_MODEL || MODEL, max_tokens: 32000,
+      model: env.GLOSS_MODEL || MODEL, max_tokens: Math.min(32000, 400 + words.length * 60),
       output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
       system: SYSTEM.replace("{LANG}", LANG[lang]),
       messages: [{ role: "user", content: `Section ${id}-${sec.padStart(2, "0")}:\n\n${text}\n\nWord forms (${words.length}):\n${words.join("\n")}` }]
@@ -49,6 +62,6 @@ export async function onRequestPost({ request, env }) {
   if (m.stop_reason !== "end_turn") return json({ error: m.stop_reason || "no answer" }, 502);
   let out; try { out = JSON.parse((m.content || []).filter(b => b.type === "text").map(b => b.text).join("")); } catch { return json({ error: "bad answer" }, 502); }
   const body = JSON.stringify({ words: (out.words || []).filter(w => w && w.w).map(w => ({ w: String(w.w), tr: String(w.tr || ""), g: String(w.g || "") })) });
-  if (kv) await kv.put(key, body);
+  await kv.put(key, body);
   return new Response(body, { headers: { "content-type": "application/json; charset=utf-8" } });
 }
