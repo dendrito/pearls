@@ -100,3 +100,18 @@ Har Bracha's Spanish pages (ph.yhb.org.il/es/) carry no footnotes in these 62 ch
 Chapters (as numbered in Pearls: volumes 10, 17 and 18): 10-01, 10-02, 10-03, 10-04, 10-05, 10-07, 10-08, 10-09, 10-10, 10-11, 10-12, 10-13, 10-14, 10-15, 10-16, 10-17, 10-18, 17-02, 17-03, 17-06, 17-07, 17-08, 17-09, 17-10, 17-11, 17-12, 17-13, 17-14, 17-15, 17-16, 17-17, 17-18, 17-19, 17-20, 17-21, 17-22, 17-23, 17-24, 17-25, 17-26, 17-27, 17-28, 17-29, 17-30, 17-31, 17-32, 17-33, 17-34, 17-35, 17-36, 17-37, 17-38, 18-01, 18-02, 18-03, 18-04, 18-05, 18-06, 18-07, 18-08, 18-09, 18-10.
 
 Addition (20 Dec 2026): in every Spanish chapter we compared, the author's own source notes are missing, not only in the 62 chapters above. Where the Spanish pages do have notes (54 chapters, 71 sections compared against the Hebrew), they are the Spanish editors' own glosses (for example "n. de t.", "N. de E."), not translations of the Hebrew notes. Their numbering restarts at [1] in every section while the Hebrew counts through the chapter, and a few have no mark in the text. Only 5 of the 71 sections have the same notes as the Hebrew. Examples: ph.yhb.org.il/es/01-01-09/ (a note about Portuguese; the Hebrew has none) and ph.yhb.org.il/es/17-32-11/ (a note explaining "nat bar nat", with no mark in the text).
+
+## Note numbers that go past the end of the chapter they point at (found by the weekly sweep, 20 Dec 2026)
+
+Each reference below is in the Hebrew as published (checked against the Hebrew text; the numbers of notes in the target chapter come from the Hebrew pages). The note it names is not in the chapter.
+
+- **05-11 §8** cites "Women's Prayer 2:9, note 10"; Women's Prayer chapter 2 has 6 notes.
+- **11-02 §13** (and the Hebrew chapter 21-09 §8) cites "Simchat Habayit 5:21, note 21"; chapter 5 has 10 notes.
+- **11-02 and 21-11 §17** cite "Simchat Habayit 2:17, note 17"; chapter 2 has 4 notes.
+- **20-26 §6** cites "Berakhot 15:21, note 15"; Berakhot chapter 15 has 11 notes.
+- **20-30 §9** cites "Berakhot 5:8, note 13"; Berakhot chapter 5 has 10 notes.
+- **21-09 §2** cites "Sukkot 7, note 3"; Sukkot chapter 7 has 2 notes.
+
+## Zemanim 14: the English edition stops at section 10
+
+The Hebrew of Zemanim chapter 14 has 13 sections (and notes up to 14); the official English has only sections 1 to 10. Hebrew chapter 19-03 §22 cites "Zemanim 14:11, note 12", which exists in the Hebrew (section 11, note 12) but not in the English edition, so the reference cannot be followed in English, Spanish, Portuguese or French.
