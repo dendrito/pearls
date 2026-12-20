@@ -166,7 +166,7 @@ with sync_playwright() as p:
     pg.locator("[data-sunon]").click(); pg.wait_for_timeout(500)
     check("turning it on opens the sheet", pg.locator("#sunSheet").count() == 1)
     chips = pg.locator('#sunSheet [data-lx="sunStop"]')
-    check("sheet minutes: 18, 20, 22, 30, 40, An hour, Other", [chips.nth(i).inner_text().strip().lower() for i in range(chips.count())] == ["18 minutes", "20 minutes", "22 minutes", "30 minutes", "40 minutes", "an hour", "other"], [chips.nth(i).inner_text() for i in range(chips.count())])
+    check("sheet minutes: 14, 18, 40, Other", [chips.nth(i).inner_text().strip().lower() for i in range(chips.count())] == ["14 minutes", "18 minutes", "40 minutes", "other"], [chips.nth(i).inner_text() for i in range(chips.count())])
     check("it starts at 18 minutes", E("PEARLS.state.prefs.sunStop") == 18)
     check("choosing minutes opens the city list at once", pg.locator("#cityList").count() == 1)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
