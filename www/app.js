@@ -4103,7 +4103,7 @@ function citeClicks(root) {
     e.preventDefault(); e.stopPropagation();
     const ref = a.dataset.ref || "";
     if (a.classList.contains("pc-cite-internal")) return openPHRef(ref, +a.dataset.note || 0, a);
-    citeSheet({ ref, base: a.dataset.base || "", text: a.textContent, resolved: !!ref, why: ref ? "" : a.title, secBy: a.dataset.secby || "", sec: a.dataset.sec || "" });
+    citeSheet({ ref, base: a.dataset.base || "", text: a.textContent, resolved: !!ref, why: ref ? "" : a.title, secBy: a.dataset.secby || "", sec: a.dataset.sec || "", noVerse: a.dataset.novs || "", noVerseBy: a.dataset.novby || "" });
   });
 }
 /* Peninei Halakha pointing inside itself ("see below 3, note 4", "above 12:7", "לעיל הערה 13", "plus haut 3:2, note 5"):
@@ -4176,8 +4176,9 @@ function openPHRef(ref, note, link) {   // "Peninei Halakhah, Shabbat 21:8" -> t
 function citeSheet(h) {
   const lic = (v, l) => v ? `<div class="pc-lic"><span data-noui>${esc(v)}</span> · <span>${esc(l && !/^unknown$/i.test(l) ? l : "licence not stated by the source")}</span></div>` : "";
   const LANG_NAME = { fr: "French", es: "Spanish", de: "German", pt: "Portuguese", it: "Italian", ru: "Russian" };
-  const sec = h.secBy === "vol" || h.secBy === "chapter"
-    ? `<p class="pc-note">The siman is the author's. The section (${esc(h.sec)}) is our reading of this chapter, because the citation doesn't name one.</p>` : "";
+  const nov = h.noVerse ? `<p class="pc-note">${esc(h.noVerseBy)} has no comment on ${esc(h.noVerse)}, so this opens his comments on the whole chapter.</p>` : "";
+  const sec = nov + (h.secBy === "vol" || h.secBy === "chapter"
+    ? `<p class="pc-note">The siman is the author's. The section (${esc(h.sec)}) is our reading of this chapter, because the citation doesn't name one.</p>` : "");
   dialog(`<div class="pc-sheet"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
       <h3>${esc(uiLang() === "he" && /[\u05d0-\u05ea]/.test(h.text || "") ? h.text : h.resolved ? phName(h.ref) : HB.asPublished ? h.text : phName(h.text))}</h3><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
     ${h.resolved ? `${sec}<div class="pc-body"><div class="loading"><div class="spin"></div>Loading from Sefaria…</div></div>
