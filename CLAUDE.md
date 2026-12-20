@@ -126,7 +126,7 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
     for 18-01, put back afterwards), and back to English. It must end "other languages: 30/30".
   - `python3 test_dateline.py`: Home's date line (season, festival, "day N of M", Rosh Ḥodesh) through every day of a Hebrew year, with a fake clock, in es, pt, fr and he; fails on any English left. It must end "dateline: 78/78".
-  - `python3 test_refresh.py`: the daily refresh (`tools/weekly_refresh.py`) against made-up answers from the site: an emptied, placeholder, error or much shorter section keeps our copy and its old dates (fetched again next run); a real revision is written. The workflow runs it, `test_hb.py` and `test_app.py` before committing to main. It must end "refresh: 13/13".
+  - `python3 test_refresh.py`: the daily refresh (`tools/weekly_refresh.py`) against made-up answers from the site: an emptied, placeholder, error or much shorter section keeps our copy and its old dates (fetched again next run); a real revision is written; Hebrew under an AI translation that only changed its layout (footnotes moved after an `<hr>`, "[2] .") is a note, and only a change of wording is listed. The workflow runs it, `test_hb.py` and `test_app.py` before committing to main. It must end "refresh: 18/18".
   - `node test_stamps.mjs`: the version stamps in index.html match the files, and the site keeps a stamped file for a
     year only when its stamp matches. It must end "stamps: 9/9".
   - `python3 test_search_sweep.py`: 94 real searches in en, es, pt, fr and he, each with the chapter that must come first (or within the first 2-4 where two chapters are fair answers, e.g. he הדלקת נרות: Shabbat or Ḥanuka candles). Run it after any change to `www/search.js`, the search code in app.js, `www/search-words.js` or `tools/search_concepts.tsv`. Add a search here the moment a reader finds one that goes wrong. It must end "search sweep: 94/94".
@@ -270,6 +270,10 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
   `make_xl_books.py` then ships a chapter as `"translator": "official"` (index `"o": 1`) when every section is there,
   instead of the AI text, and `renderXlOfficial()` shows it labelled "Official translation" with Har Bracha's credit and
   no AI marks. A chapter the site has only partly stays AI. There is no official Portuguese.
+- **A revised Hebrew changes only our AI translations** (Curió, 20 Dec 2026). When Har Bracha changes the wording of a
+  chapter's Hebrew (the daily refresh compares the words with `work/he` and opens the issue "Weekly refresh: something to
+  look at"), update `work/he` and the AI translations of the changed sections; a translation that is Har Bracha's own stays
+  as they published it until they revise it. Steps: "When Har Bracha revises the Hebrew" in `work/TRANSLATE.md`.
 - Size: each language adds about 10.5 MB of text (about 3 MB compressed in the APK); the index is 190 KB with two.
 
 ## Offline and downloads (Android)

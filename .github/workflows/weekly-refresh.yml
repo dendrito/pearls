@@ -92,7 +92,7 @@ jobs:
           python3 - <<'PY'
           import json, os, subprocess
           r = json.load(open("build/refresh-report.json"))
-          he, kept = r.get("he_changed_ai") or [], r.get("kept") or []
+          he, kept, rev = r.get("he_changed_ai") or [], r.get("kept") or [], r.get("he_revised") or {}
           if not (he or kept): raise SystemExit(0)
           # a daily run must not open the same issue again while the last one is still open
           open_ = subprocess.run(["gh", "issue", "list", "--repo", os.environ["GITHUB_REPOSITORY"], "--state", "open",
@@ -100,8 +100,14 @@ jobs:
                                  capture_output=True, text=True).stdout.strip()
           body = []
           if he:
-              body.append("Har Bracha revised the Hebrew of chapters that Pearls translates with AI. The AI translations were made "
-                          "from the earlier Hebrew (work/he is never changed by the weekly job). Worth comparing:\n\n" + ", ".join(he))
+              body.append("Har Bracha changed the wording of the Hebrew in chapters that Pearls translates with AI (a change of "
+                          "formatting only is not listed). Bring our AI translations up to date from the new Hebrew; translations "
+                          "that are Har Bracha's own stay as they are until Har Bracha revises them (work/he is never changed by "
+                          "the daily job):\n\n" + "\n".join(
+                              f"- {c}: sections {', '.join(s[-2:] for s in rev.get(c, {}).get('sections', []))}; AI: "
+                              f"{', '.join(rev.get(c, {}).get('ai', [])) or 'none'}"
+                              + (f"; Har Bracha's own translation, leave as it is: {', '.join(rev[c]['official'])}" if rev.get(c, {}).get("official") else "")
+                              for c in he))
           if kept:
               body.append("The site returned less text than Pearls has, so Pearls kept its copy:\n\n" + "\n".join("- " + k for k in kept))
           if open_ not in ("", "[]"):   # one issue at a time: today's items go on the open one as a comment

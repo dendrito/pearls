@@ -14,8 +14,11 @@ chapters) and adds recordings. Once a day (GitHub Actions, free) this script
      adds a plain-language entry to the What's new page (www/updates.js) and a line to src/refresh-log.md.
 A day with nothing new writes nothing at all: no log line, no new manifest timestamp, no audio or What's new entry, so the
 workflow finds no diff and makes no commit (and Cloudflare Pages does not redeploy).
-The Hebrew of chapters we translated with AI is never changed here (work/ is only edited by hand); when Har Bracha revises it,
-the chapters are listed in the log and in a GitHub issue so the translation can be looked at.
+The Hebrew of chapters we translated with AI is never changed here (work/ is only edited by hand). When Har Bracha touches
+the Hebrew of such a chapter, its words are compared with work/he (footnote numbers, spaces and markup aside): a change of
+formatting only is a note in the log, and a real change of wording lists the chapter, its sections and its AI translations in
+the log and in a GitHub issue so those translations can be brought up to date. Translations that are Har Bracha's own stay as
+they are until Har Bracha revises them (Curió, 20 Dec 2026): only our AI translations follow a revised Hebrew.
 
 Har Bracha's words are saved exactly as the site sends them. Nothing here edits text.
 
@@ -134,6 +137,28 @@ def en_catalog():
 def ai_translated():
     """Chapters whose English, Spanish, Portuguese or French is our AI translation from the Hebrew in work/he."""
     return {os.path.basename(f)[:-5] for d in ("en", "es", "pt", "fr") for f in glob.glob(os.path.join(HERE, "work", d, "*.json"))}
+
+def he_key(h):
+    """The words of a Hebrew section as a comparable string: no footnote marks or numbers, no tags, no spaces.
+    Har Bracha's site moves footnotes into a <div> after an <hr> and writes "[2] ." before each; work/he keeps them apart."""
+    h = re.sub(r"<sup[^>]*>.*?</sup>", "", h, flags=re.S)
+    h = html.unescape(re.sub(r"<[^>]+>", " ", h))
+    h = re.sub(r"\[\d+\][\s.]*", "", h)
+    return re.sub(r"\s+", "", h)
+def he_revised(cid_, posts):
+    """Sections of chapter cid_ whose Hebrew words differ from work/he (or that were added or removed). [] = formatting only."""
+    d = jload(os.path.join(HERE, "work", "he", cid_ + ".json"), {})
+    ours = {s["slug"]: he_key(s.get("body_he", "") + "".join((n.get("he") or "").lstrip(" .") for n in s.get("notes_he") or []))
+            for s in d.get("sections", [])}
+    site = {p["slug"]: he_key((p.get("content") or {}).get("rendered") or "") for p in posts if full(p)}
+    return sorted(s for s in set(ours) | set(site) if ours.get(s) != site.get(s))
+def translations(cid_, off_en, off_xl):
+    """(AI, official) languages of a chapter that Pearls has: AI ones follow a revised Hebrew, official ones wait for Har Bracha."""
+    ai, off = [], []
+    for l in ("en", "es", "pt", "fr"):
+        if not os.path.exists(os.path.join(HERE, "work", l, cid_ + ".json")): continue
+        (off if (cid_ in off_en if l == "en" else (l, cid_) in off_xl) else ai).append(l)
+    return ai, off
 
 def names():
     """chapter id -> a short readable name ("Kashrut 5", "Shabbat 21")."""
@@ -338,7 +363,7 @@ def add_update_entry(items):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--no-audio", action="store_true")
     a = ap.parse_args(); dry = a.dry_run
-    report = {"kept": [], "notes": [], "he_changed_ai": []}
+    report = {"kept": [], "notes": [], "he_changed_ai": [], "he_revised": {}}
     state = jload(STATE, {}); new_state = dict(state)
     ids_he = he_ids(); HE_BOOKS.update(c[:2] for c in ids_he); cat = en_catalog()
     # Zemanim's English: from Sefaria while fetch_en_text.py skips volume 05 (Curió's choice of 1 Dec), else from ph.yhb.org.il
@@ -355,7 +380,19 @@ def main():
             if lang == "he":
                 if old is not None:
                     changed = {CID.match(s).group(1) for s, m in listing.items() if CID.match(s) and old.get(s) != m}
-                    report["he_changed_ai"] = sorted(changed & ai_translated())
+                    for c in sorted(changed & ai_translated()):
+                        slugs = set(he_sections(c)) | {s for s in listing if s.startswith(c + "-") and CID.match(s)}
+                        revised = he_revised(c, fetch_chapter("he", slugs))
+                        if not revised:
+                            report["notes"].append(f"{c}: Har Bracha touched the Hebrew, but its words are unchanged (formatting only): nothing to translate")
+                            continue
+                        ai, off = translations(c, before_en, before_xl)
+                        if not ai:
+                            report["notes"].append(f"{c}: Har Bracha changed the Hebrew of sections {', '.join(s[-2:] for s in revised)}; "
+                                                   "every translation of it Pearls shows is Har Bracha's own, so nothing of ours to update")
+                            continue
+                        report["he_changed_ai"].append(c)
+                        report["he_revised"][c] = {"sections": revised, "ai": ai, "official": off}
             else:
                 kept = []
                 written[lang] = refresh_lang(lang, listing, old, en_ids if lang == "en" else all_ids, report, dry, kept)
@@ -421,8 +458,10 @@ def main():
     run(sys.executable, os.path.join("tools", "stamp_assets.py"))   # a rebuilt file gets its new stamp in index.html
     day = datetime.date.today().isoformat()
     log = [f"## {day}"] + [f"- {i}" for i in items] + \
-          ([f"- Hebrew revised by Har Bracha in chapters we translated with AI: {', '.join(report['he_changed_ai'])} "
-            "(our translations were made from the earlier Hebrew; work/he is left as it was)"] if report["he_changed_ai"] else []) + \
+          [f"- Hebrew wording revised by Har Bracha in {c} (sections {', '.join(s[-2:] for s in r['sections'])}): update our AI "
+           f"translation ({', '.join(r['ai']) or 'none'}) from the new Hebrew; work/he is left as it was"
+           + (f"; Har Bracha's own translation ({', '.join(r['official'])}) stays as it is until they revise it" if r["official"] else "")
+           for c, r in report["he_revised"].items()] + \
           [f"- Kept our copy: {k}" for k in report["kept"]] + [f"- Note: {n}" for n in report["notes"]]
     if items or report["he_changed_ai"] or report["kept"]:   # a day with nothing for readers writes no log line
         old_log = open(LOG).read() if os.path.exists(LOG) else "# Daily refresh of Har Bracha's content\n\nNewest first. Written by tools/weekly_refresh.py.\n\n"

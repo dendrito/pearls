@@ -76,6 +76,17 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
 - Numbers, measures (kezayit, revi'it, kebeitza) — keep the Hebrew term, with the author's own conversions as given.
 - Do not reproduce Hebrew script in the English except where the author is discussing the Hebrew wording itself (then give the Hebrew word, then its transliteration and meaning).
 
+## When Har Bracha revises the Hebrew
+The daily refresh compares the words of a revised Hebrew chapter with `work/he` and opens the issue "Weekly refresh:
+something to look at" only when the wording changed (a change of layout or footnote formatting is not listed). Then:
+- **Only our AI translations change** (Curió, 20 Dec 2026). A translation that is Har Bracha's own (official English,
+  Spanish or French) stays exactly as they published it until Har Bracha revises it themselves; never retranslate it,
+  even where their Hebrew now says something new. The issue lists, per chapter, which languages are AI and which are theirs.
+- Put the new Hebrew of the listed sections into `work/he/BB-CC.json` (as the site sends it), then bring each AI
+  translation of those sections in line with it: translate what was added or changed, remove what was taken out, and
+  leave the rest as it is. Every rule in this brief and in the language's own brief applies to the new words.
+- Run `python3 -I work/check.py --lang <lang> BB-CC` for each language you touched.
+
 ## Before you finish each chapter
 Run `python3 -I work/check.py BB-CC` and fix anything it reports (missing sections, missing notes, missing footnote markers, Hebrew left in the English, length outliers). A chapter is done only when it passes.
 
