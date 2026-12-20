@@ -28,6 +28,7 @@ given here so they can correct it. Numbering is the usual one (Sefaria, Koren).
 
 - **14-04 §17**, note 19: (שם יג, ג) for the forbidden foods called to'eva → **דברים יד, ג** (Deut 14:3). Found 11 Dec 2026.
 - **01-02 §5**: (שם יז, ט) for "טוֹב פַּת חֲרֵבָה" → **משלי יז, א** (Prov 17:1). Found 11 Dec 2026.
+- **20-01 §6**, note 3: (כח, טו) in the list of places where Israel is to bring blessing to all the families of the earth → **בראשית כח, יד** (Gen 28:14, "וְנִבְרְכוּ בְךָ כָּל מִשְׁפְּחֹת הָאֲדָמָה וּבְזַרְעֶךָ"). Found 20 Dec 2026.
 
 **In Har Bracha's own Spanish** (found 11 Dec 2026): **15-10 §6** reads "(ídem 16:23-4)"; the Hebrew and English give
 16:23-24. Pearls shows the text as published and links the ibid. to Leviticus 16:23-24.

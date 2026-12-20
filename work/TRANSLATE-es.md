@@ -61,7 +61,7 @@ Arabic numerals; **kazait**, **reviít**, **kabeitzá** (Har Bracha's forms) kee
 ## Words and expressions, measured against Har Bracha's Spanish (29 Nov 2026)
 Counted in their 67 official chapters against our AI text of the same sections; evidence and the places each rule would
 change are in `docs/translation-rules-audit.md`.
-- לכתחילה → **a priori** (123 in Har Bracha; never lejatjilá, en principio or de antemano for this word); בדיעבד → **a
+- לכתחילה → **a priori** (123 in Har Bracha; never lejatjilá, en principio, de antemano or de entrada for this word; the 20 Dec 2026 audit found «de entrada» in 138 places, which blurs the ideal / after-the-fact pair); בדיעבד → **a
   posteriori** (54; never bediavad).
 - ארץ ישראל → **tierra de Israel**, lower-case t (234; never Tierra de Israel).
 - ראשונים → **los rishonim**, lower case, or **sabios medievales** (40 and 52; Rishonim with a capital 4); אחרונים → **Ajaronim**.
@@ -81,7 +81,7 @@ change are in `docs/translation-rules-audit.md`.
 - God: **D’s** (never "Dios"); **HaShem** in prose and in translated verses (see The Divine Name).
 - A Name in transliteration is written hyphenated or with k: **Ad-onai**, **Elokim**, **Elokeinu** (never Adonai, Elohim).
 - Spellings: **Shabat** (tractate citations stay "Shabbat 21a"), **Ben Ish Ḥai**, **Yeḥaveh Da'at**, **hefsek tahará**, **Shehejeianu** (as Har Bracha; never Shehejeyanu).
-- **Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write. מרן הרב קוק and a bare מרן הרב are **nuestro maestro el Rav Kuk**, as Har Bracha's Spanish writes it (Kuk, not Kook). A bare מרן is **Maran**; no name in brackets. מר"ן can be מ + ר"ן, "from the Ran": «וכן עולה מר"ן» beside the Rema 282:1 is **y así se desprende del Ran**.
+- **Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write. מרן הרב קוק and a bare מרן הרב are **nuestro maestro el Rav Kuk**, as Har Bracha's Spanish writes it (Kuk, not Kook, for the whole family: Rav Tzví Yehudá Kuk). A bare מרן is **Maran**; no name in brackets. מר"ן can be מ + ר"ן, "from the Ran": «וכן עולה מר"ן» beside the Rema 282:1 is **y así se desprende del Ran**.
 
 ## Terms Har Bracha translates (Curió, 22 Nov 2026: "fully, terms too"; measured against their Spanish edition)
 - מצוה → **precepto** (masculine: el precepto, este precepto, los 613 preceptos). Keep **mitzvá** only in fixed Hebrew
