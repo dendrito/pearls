@@ -2427,7 +2427,7 @@ function flagsOpen() {
    shown lately (kept on this device only). Curió, 13 Dec 2026: only Har Bracha's own translations open Home, and only
    short ones (one glance on a phone), so the AI sayings stay in sayings.js unshown and Português gets the English. */
 const SAY_MAX = { en: 140 };   // characters; Spanish and French run longer for the same sentence, so 160 there
-const SAY_HI = { en: "A pearl for you", es: "Una perla para ti", pt: "Uma pérola para você", fr: "Une perle pour vous", he: "פנינה בשבילך" };   // offers a pearl, never calls the reader one (Curió)
+const SAY_HI = { en: "A pearl for you", es: "Una perla para ti", pt: "Uma pérola para você", fr: "Une perle pour vous", he: "פנינה בשבילכם" };   // offers a pearl, never calls the reader one (Curió)
 const SAY = Object.fromEntries(Object.entries(window.PEARLS_SAYINGS || {}).map(([l, a]) => [l, a.filter(e => e[3] === "o" && e[2].length <= (SAY_MAX[l] || 160))]));
 const sayLang = () => { const l = uiLang(); return SAY[l] && SAY[l].length ? l : l === "en" ? "en" : ""; };   // never a saying in another language than the page
 const sayPicked = {};   // lang -> index, for this app open
@@ -3404,10 +3404,10 @@ function wireXlLang(xn) { if (!xn) return; xn.onclick = e => {
    the language as big flags (a language with voices of its own offers them right here), then a few topics to start */
 const ONB_WORDS = {
   en: ["Pearls", "Peninei Halakha, to read and to hear.", "Your language", "What would you like to learn?", "Let's go", "Skip"],
-  es: ["Pearls", "Peninei Halajá, para leer y escuchar.", "Tu idioma", "¿Qué te interesa?", "Empezar", "Omitir"],
-  pt: ["Pearls", "Peninei Halachá, para ler e ouvir.", "Seu idioma", "O que te interessa?", "Começar", "Pular"],
-  fr: ["Pearls", "Peninei Halakha, à lire et à écouter.", "Votre langue", "Qu'est-ce qui vous attire ?", "C'est parti", "Passer"],
-  he: ["Pearls", "פניני הלכה, לקרוא ולשמוע.", "השפה שלך", "מה מעניין אותך?", "מתחילים", "דילוג"],
+  es: ["Pearls", "Peninei Halakha, para leer y escuchar.", "Tu idioma", "¿Qué te interesa?", "Empezar", "Omitir"],
+  pt: ["Pearls", "Peninei Halakha, para ler e ouvir.", "Seu idioma", "O que te interessa?", "Começar", "Pular"],
+  fr: ["Pearls", "Peninei Halakha, à lire et à écouter.", "Votre langue", "Qu’est-ce qui vous attire ?", "C’est parti", "Passer"],
+  he: ["Pearls", "פניני הלכה, לקרוא ולשמוע.", "השפה שלכם", "מה מעניין אתכם?", "מתחילים", "דילוג"],
 };
 function vOnboard() {
   setTop(null); setTab("home");
