@@ -1,5 +1,5 @@
 """Smoke test: drive the app in headless Chromium at phone size and screenshot key screens."""
-import os, subprocess, sys
+import os, re, subprocess, sys
 from playwright.sync_api import sync_playwright
 here = os.path.dirname(os.path.abspath(__file__))
 shots = os.path.join(here, "shots"); os.makedirs(shots, exist_ok=True)
@@ -66,6 +66,12 @@ with sync_playwright() as p:
     pg.goto(url + "#search"); pg.wait_for_timeout(200)
     if "Recently opened" not in pg.inner_text("#results"): errors.append("search: no Recently opened")
     w = pg.evaluate("document.documentElement.scrollWidth"); print("scrollWidth", w)
+    # the HTML cleaner is inert and drops handlers and javascript: links (security audit S5); the words stay
+    out = pg.evaluate("""() => { window.__c = 0; const h = PEARLS.cleanHTML('<p>Shabbat <b>shalom</b></p><img src=nope onerror="window.__c=1"><a href="javascript:window.__c=2">l</a><a href=" JaVa\\tScript:x">m</a><svg onload="window.__c=3"></svg><a href="https://ph.yhb.org.il/x" onclick="window.__c=4">ok</a><a href="#ftn1">1</a>');
+      return new Promise(r => setTimeout(() => r({ c: window.__c, h }), 400)); }""")
+    if out["c"]: errors.append(f"cleanHTML ran a planted handler ({out['c']})")
+    if re.search(r"\son\w+=|javascript:", out["h"], re.I): errors.append(f"cleanHTML kept a handler or javascript: link: {out['h']}")
+    if "Shabbat <b>shalom</b>" not in out["h"] or 'href="https://ph.yhb.org.il/x"' not in out["h"] or 'href="#ftn1"' not in out["h"]: errors.append(f"cleanHTML changed the text or a good link: {out['h']}")
     b.close()
 print("errors:", errors or "none")
 sys.exit(1 if errors else 0)

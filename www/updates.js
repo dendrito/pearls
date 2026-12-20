@@ -20,7 +20,7 @@ window.PEARLS_UPDATES = [
       "Search suggests titles as you type, lists the books that match, and shows the best chapter first with a Play button. On a computer, ↑ and ↓ move through the results and Enter opens one. The × clears the box.",
       "Results stay steady while you type: a word you are still typing is completed, not corrected, and suggestions open over the results instead of pushing them down. The Search page is shorter too: one row of topics, then your recent searches.",
       "Every chapter's ⋯ menu can now add it to the end of the queue, go to its book or share it. On a computer, right-click a chapter to open the menu, and each line has a letter key.",
-      "History, in Library, lists the chapters you have opened, newest first. The latest also appear on the Search page.",
+      "History, in Playlists, lists the chapters you have opened, newest first. The latest also appear on the Search page.",
       "At Yeshivat Har Bracha's request, Pearls no longer prints and the recordings stream rather than being kept on the device."
     ] },
   { date: "2026-12-13", title: "New from Yeshivat Har Bracha",

@@ -8,7 +8,8 @@
    asked for again for a while, and offline() says so, so the page can say the text wasn't searched.
 
    A query word is looked up in four steps, each only if the one before found nothing:
-   1. the word itself;
+   1. the word itself (Hebrew: also without a joined prefix ו ה ב ל מ ש כ when the books use that word far more, and
+      then with the yud and vav a short spelling leaves out: חנכה is חנוכה);
    2. its concept: every spelling and translation of the same Hebrew term (Shabbos = Shabbat = Sabbath = Šabat = שבת);
    3. its sound key: transliterations reduced by the rules of every tradition (Ashkenazi, Sephardi, S&P London and
       de Sola–Gaster, Amsterdam and Dutch, Pérez's Brazilian, Spanish j, French 'h and ou) to their consonants;
@@ -206,6 +207,27 @@
     : /[^si]s$/.test(w) ? [w.slice(0, -1)]   /* not -is: beis is Beit, not bei */ : /x$/.test(w) ? [w.slice(0, -1)] : /y$/.test(w) ? [w.slice(0, -1) + "ies", w + "s"] : /(?:s|x|z|ch|sh)$/.test(w) ? [w + "es"] : [w + "s", w + "es"])];
   // the same word is looked up on every keystroke while the rest of the query is typed: keep the answers (the indexes never change)
   const MEMO = new Map();
+  /* Hebrew written with fewer matres lectionis: the books' words that are the typed word with only ו and י added
+     (חנכה: חנוכה; ערוב: עירוב, never ערב). Keyed by the word with every ו and י after its first letter dropped. */
+  const heBare = w => w[0] + w.slice(1).replace(/[וי]/g, "");
+  function fuller(q) {
+    const ix = IDX.he; if (!ix || q.length < 2) return [];
+    if (!ix.bare) { ix.bare = new Map(); ix.words.forEach((w, i) => { if (!/[א-ת]/.test(w[0])) return; const k = heBare(w); const a = ix.bare.get(k); a ? a.push(i) : ix.bare.set(k, [i]); }); }
+    const sub = (a, b) => { let j = 0; for (const c of b) if (c === a[j]) j++; else if (c !== "ו" && c !== "י") return false; return j === a.length; };
+    return (ix.bare.get(heBare(q)) || []).filter(i => ix.words[i].length > q.length && sub(q, ix.words[i])).sort((a, b) => ix.plen[b] - ix.plen[a]).slice(0, 3);
+  }
+  /* the books' own form of a typed Hebrew word, for app.js to search instead (titles and text alike), or null:
+     without a joined prefix when the books use that word far more often (בקידוש: קידוש; שבת stays שבת), else, for a word
+     the books don't have, its fuller spelling (ערוב: עירוב, תפלין: תפילין) */
+  function heNorm(w) {
+    const ix = IDX.he, q = hfold(w); if (!ix || !isHe(q) || q.length < 3 || /["'׳״]/.test(w) || (DICT && DICT.concept.has("he:" + q))) return null;   // an abbreviation (לשה"ר) or a term the dictionary knows is searched as typed
+    const f = r => { const i = ix.at.get(r); return i === undefined ? 0 : ix.plen[i]; }, fw = f(q);
+    const bare = HE_PRE.filter(p => q.startsWith(p) && q.length - p.length >= 3).map(p => q.slice(p.length)).sort((a, b) => f(b) - f(a));
+    if (bare.length && (f(bare[0]) >= 4 * Math.max(1, fw) || (fw <= 80 && f(bare[0]) >= 2 * fw) || (DICT && DICT.concept.has("he:" + bare[0]) && f(bare[0]) > fw))) return bare[0];   // (plen: how long a word's list is, about how many chapters use it; a term the dictionary knows, בהבדלה: הבדלה, needs only to be the commoner one)
+    if (fw) return null;
+    for (const r of [q, ...bare]) { const i = fuller(r)[0]; if (i !== undefined) return ix.words[i]; }
+    return null;
+  }
   function lookup(w, langs, opt) {
     const mk = w + "\u0001" + langs.join(",") + (opt && opt.noTypo ? "\u0001n" : "");
     if (MEMO.has(mk)) return MEMO.get(mk);
@@ -227,6 +249,15 @@
     // concepts: spellings and translations of the same word count as the word itself (Sabbath finds what Shabbos finds)
     const concepts = new Set(), tryConcept = (l, f, onlyCurated) => { for (const g of (DICT && DICT.concept.get(l + ":" + f)) || []) if ((DICT.curated[g] || !onlyCurated) && DICT.group[g].some((m, j) => m.l === l && m.w === f && (DICT.curated[g] ? m.s >= .85 : j === 0 || m.s >= .95))) concepts.add(g); };
     if (isHe(q)) { tryConcept("he", q); for (const p of HE_PRE) if (q.startsWith(p) && q.length - p.length > 1) tryConcept("he", q.slice(p.length)); }
+    if (isHe(q) && IDX.he) {
+      const ix = IDX.he, fw = ix.at.has(q) ? ix.plen[ix.at.get(q)] : 0;
+      const bare = HE_PRE.filter(p => q.startsWith(p) && q.length - p.length >= 3).map(p => q.slice(p.length));
+      // a prefix on the typed word (בקידוש, והקידוש, שבהבדלה): the word without it counts too, but only when the books use
+      // that word far more often than the whole one, so a word whose first letter is its own (שבת is not ש + בת) stays itself
+      for (const r of bare) { const i = ix.at.get(r); if (i !== undefined && ix.plen[i] >= 4 * Math.max(1, fw)) { take("he", i, .9, "word"); found = true; tryConcept("he", r); } }
+      // written without the yud or vav the books add (ktiv ḥaser: חנכה, סכה, תפלין, ערוב): the fuller spellings of it
+      if (!found) for (const r of [q, ...bare]) for (const i of fuller(r)) { take("he", i, .85, "spelling"); found = true; tryConcept("he", ix.words[i]); }
+    }
     else for (const l of ["en", "es", "pt", "fr"]) tryConcept(l, q);
     if (!found && !isHe(q)) for (const l of langs) if (l !== "he") {
       // a word the books write with its Hebrew article joined on (Ha-gomel, Ha-motzi: hagomel), or with or without the
@@ -323,6 +354,6 @@
     return [...out];
   }
   const isTerm = w => !!DICT && DICT.names.has(fold(w));   // a name the books capitalise (Sukkot, Pinḥas), shown so
-  window.PEARLS_SEARCH = { IDX, put, part, dict, need, has, pending, offline, fold, keys, lookup, prefix, chapters, dist, near, typo, isTerm, same,
+  window.PEARLS_SEARCH = { IDX, put, part, dict, need, has, pending, offline, fold, keys, lookup, heNorm, prefix, chapters, dist, near, typo, isTerm, same,
     get ready() { return !!DICT; } };
 })();

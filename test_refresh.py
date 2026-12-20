@@ -1,0 +1,51 @@
+"""The daily refresh (tools/weekly_refresh.py) against made-up answers from Har Bracha's site: an emptied, placeholder,
+error or much shorter section never replaces our copy, a kept chapter keeps its old dates (so it is fetched again), and a
+real revision is written. Offline. Must end "refresh: N/N"."""
+import copy, json, os, shutil, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "tools"))
+import weekly_refresh as wr
+
+tmp = tempfile.mkdtemp(); os.makedirs(os.path.join(tmp, "src", "en"))
+shutil.copy(os.path.join(HERE, "catalog_en.json"), tmp)
+SRC = os.path.join(tmp, "src", "en", "01-02.json")
+ORIG = json.load(open(os.path.join(HERE, "src", "en", "01-02.json")))
+wr.HERE = tmp; wr.EN_TITLES = os.path.join(tmp, "src", "en_titles.json"); wr.say = lambda *a: None
+slugs = [p["slug"] for p in ORIG]
+listing = {s: "2026-12-19T10:00:00" for s in slugs}; old_state = {s: "2026-11-01T10:00:00" for s in slugs}
+ok = total = 0
+def check(name, cond):
+    global ok, total; total += 1; ok += bool(cond); print(("ok   " if cond else "FAIL ") + name)
+
+def run(edit):
+    json.dump(ORIG, open(SRC, "w"))
+    posts = copy.deepcopy(ORIG); edit(posts)
+    wr.fetch_chapter = lambda lang, s: copy.deepcopy(posts)
+    report = {"kept": [], "notes": [], "he_changed_ai": []}; kept = []
+    w = wr.refresh_lang("en", listing, old_state, ["01-02"], report, False, kept)
+    return w, kept, report, json.load(open(SRC)) == ORIG
+
+def setc(i, html):
+    def f(ps): ps[i]["content"]["rendered"] = html
+    return f
+cases = [
+    ("an emptied section (<p></p>)", setc(3, "<p></p>")),
+    ("a section of spaces and tags", setc(3, "<p>&nbsp;</p>\n<p> </p>")),
+    ("an error sentence", setc(3, "<p>Error establishing a database connection</p>")),
+    ("a maintenance page", setc(0, "<h1>Briefly unavailable for scheduled maintenance. Check back in a minute.</h1>")),
+    ("a section that lost most of its text", lambda ps: ps[2]["content"].__setitem__("rendered", ps[2]["content"]["rendered"][:len(ps[2]["content"]["rendered"]) // 4] + "</p>")),
+    ("no posts", lambda ps: ps.clear()),
+]
+for name, edit in cases:
+    w, kept, report, same = run(edit)
+    check(f"{name}: our copy is kept", not w and same)
+    if name != "no posts": check(f"{name}: reported and its dates not taken", report["kept"] and kept == ["01-02"])
+
+w, kept, report, same = run(lambda ps: ps[1]["content"].__setitem__("rendered", ps[1]["content"]["rendered"].replace("</p>", " (revised)</p>", 1)))
+check("a real revision is written", w == ["01-02"] and not same and not report["kept"])
+
+st = wr.keep_dates({"01-02-01": "new", "01-03-01": "new", "01-02-09": "new"}, {"01-02-01": "old", "01-03-01": "old"}, ["01-02"])
+check("a kept chapter keeps its old dates and drops new ones", st == {"01-02-01": "old", "01-03-01": "new"})
+
+shutil.rmtree(tmp)
+print(f"refresh: {ok}/{total}")
+sys.exit(ok != total)

@@ -29,6 +29,16 @@
   .vhead{grid-template-columns:168px 1fr;gap:24px}
   .volgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px}
   .reader{font-size:calc(1em * 1.04)}
+
+  /* the Hebrew interface (right to left): the rail sits on the right, as the rest of the page mirrors */
+  html.ui-rtl body{padding-left:0;padding-right:calc(var(--rail) + env(safe-area-inset-right,0px))}
+  html.ui-rtl .top{padding-left:0;padding-right:24px}
+  html.ui-rtl main{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:24px}
+  html.ui-rtl .tabs{left:auto;right:0;width:calc(var(--rail) + env(safe-area-inset-right,0px));
+    padding:calc(env(safe-area-inset-top,0px) + 78px) calc(10px + env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) 10px;
+    border-right:0;border-left:var(--bw) solid var(--hair)}
+  html.ui-rtl .mini{left:max(24px,env(safe-area-inset-left,0px));right:calc(var(--rail) + env(safe-area-inset-right,0px) + 24px)}
+  html.ui-rtl .toast{left:16px;right:calc(var(--rail) + 16px)}
 }
 
 /* Now Playing in landscape on a tablet or a Mac window: cover on the left, everything else on the right. */

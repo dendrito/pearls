@@ -18,11 +18,9 @@ WORK = os.path.join(HERE, "work"); OUT = os.path.join(HERE, "www", "xl")
 
 # code -> name shown in the language pickers (in the language itself) and the note for a missing chapter
 LANGS = {
-    "es": {"name": "Español", "short": "ES", "english": "Spanish",
-           "video": "[Vídeo en la página original en hebreo]"},
-    "pt": {"name": "Português", "short": "PT", "english": "Portuguese",
-           "video": "[Vídeo na página original em hebraico]"},
-    "fr": {"name": "Français", "short": "FR", "english": "French", "video": "[Vidéo sur la page originale en hébreu]"},
+    "es": {"name": "Español", "short": "ES", "english": "Spanish"},
+    "pt": {"name": "Português", "short": "PT", "english": "Portuguese"},
+    "fr": {"name": "Français", "short": "FR", "english": "French"},
 }
 
 GREEK = re.compile(r"[\u0370-\u03FF]+(?:[ \u00A0]+[\u0370-\u03FF]+)*")
@@ -44,20 +42,26 @@ def valid(lang, cid):
     return r.returncode == 0, r.stdout.strip()
 
 def clean(h, lang):
-    """Drop check-padding (empty paragraphs) and set video/image placeholders apart, as clean_en does for English."""
+    """Drop check-padding (empty paragraphs) and video placeholders, and set image placeholders apart, as clean_en does for English."""
     if not h: return h or ""
     h = re.sub(r"<p>\s*</p>", "", h)
-    h = re.sub(r"<p>(?:<i>)?\[V[íi]deo\](?:</i>)?</p>", f'<p class="ph-media"><i>{LANGS[lang]["video"]}</i></p>', h)
+    # a video paragraph is dropped: the app removes the video from Har Bracha's Hebrew page (Curió, 5 Nov 2026), so the
+    # line would point at nothing (20 Dec 2026 audit, T5). Described images and maps keep their bracket.
+    h = re.sub(r"<p>(?:<i>)?\[V[íi]d[ée]o\](?:</i>)?</p>\s*", "", h)
     h = re.sub(r"<p>(?:<i>)?(\[[^\]<]{1,60}\])(?:</i>)?</p>", r'<p class="ph-media"><i>\1</i></p>', h)
     return h
 
 def official(lang, cid, he):
-    """The official translation of a chapter, section by section, or None if the site lacks any section of it."""
+    """The official translation of a chapter, section by section; None if there is none, False if the site lacks a section,
+    "extra:<slugs>" if it has a section the Hebrew list does not (never dropped silently; for an official-English volume,
+    where the list is the English site's, the chapter still ships and main() reports what was left out)."""
     p = os.path.join(HERE, "src", lang, f"{cid}.json")
     if not os.path.exists(p): return None
     raw = json.load(open(p)); raw = raw.get("posts", []) if isinstance(raw, dict) else raw
     posts = {q["slug"]: q for q in raw if (q.get("content") or {}).get("rendered", "").strip()}
     if not posts: return None
+    extra = sorted(set(posts) - {s["slug"] for s in he["sections"]})
+    if extra and not he.get("fromEn"): return "extra:" + ", ".join(extra)   # the site has a section the Hebrew list lacks: matching by slug could ship the wrong page, so the AI chapter stays
     secs = []
     for s in he["sections"]:
         q = posts.get(s["slug"])
@@ -94,15 +98,21 @@ def main():
                 ep = os.path.join(HERE, "src", "en", f"{cid}.json")
                 if not os.path.exists(ep): report.append(f"{cid}: no Hebrew source"); continue
                 he = {"sections": [{"slug": q["slug"], "link": f"https://ph.yhb.org.il/{q['slug']}/"} for q in json.load(open(ep))
-                                   if (q.get("content") or {}).get("rendered", "").strip()]}
+                                   if (q.get("content") or {}).get("rendered", "").strip()], "fromEn": True}
             off = official(lang, cid, he)
             if off is False: report.append(f"{cid}: official translation lacks a section, AI kept")
+            if isinstance(off, str):   # loud: Har Bracha's own translation exists and is not shown until someone checks it
+                report.append(f"{cid}: CHECK BY HAND, AI kept: the official translation has sections the Hebrew lacks ({off[6:]})"); off = None
             if off:
                 src = json.load(open(os.path.join(HERE, "src", lang, f"{cid}.json")))
                 data = {"id": cid, "lang": lang, "translator": "official", "sections": off,
                         "title": ch_title((src.get("chapter") if isinstance(src, dict) else "") or "")}
                 open(os.path.join(d, f"{cid}.js"), "w").write("window.PH_BOOK_LOAD(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n")
                 index["ch"].setdefault(cid, {})[lang] = {"t": data["title"], "s": [s["title"] for s in off], "o": 1}
+                if he.get("fromEn"):   # an official-English volume: sections the English site lacks have nothing to sit beside, said out loud
+                    raw = src.get("posts", []) if isinstance(src, dict) else src
+                    left = sorted({q["slug"] for q in raw if (q.get("content") or {}).get("rendered", "").strip()} - {s["slug"] for s in off})
+                    if left: report.append(f"{cid}: official shipped without {', '.join(left)} (no English section to match)")
                 shipped += 1; n_off += 1; continue
             if not os.path.exists(f) or not os.path.exists(hp): continue
             ok, msg = valid(lang, cid)

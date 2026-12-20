@@ -65,7 +65,8 @@ Arabic numerals; **kazaït**, **revi‘it**, **kabeitsa** (Har Bracha's forms) k
 - Cross-references: "plus haut 3:6", "plus loin 10, note 11".
 - Blessing names as Har Bracha writes them: Hamotsi, Mézonot, Al hami‘hia, Mé‘ein chaloch, Boré Néfachot, Haguéfen,
   Chéhakol, Ha‘ets, Ha-adama, Hatov vé-hamétiv, Birkat hamazon, Birkat hagomel, Zimoun (with a capital, 307 against 1).
-- "a priori" / "a posteriori" for lekhatḥila / bediavad.
+- "a priori" / "a posteriori" for lekhatḥila / bediavad, never « après coup » for the halakhic בדיעבד; « après coup » only
+  where the Hebrew means "in hindsight" (11-01-18).
 - A person's name follows the French prose rules (Rav Mordekhaï Eliyahou); a book title keeps the house form.
 
 ## Words and expressions, measured against Har Bracha's French (29 Nov 2026)
