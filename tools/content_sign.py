@@ -54,12 +54,23 @@ def openssl(args, data=None):
     return subprocess.run(["openssl"] + args, input=data, capture_output=True, check=True).stdout
 
 
+def tidy_pem(pem):
+    """A secret pasted into a web form often loses its line breaks (or gets \\n typed in, or quotes around it): put them back.
+    The key itself is never changed, only how it is laid out."""
+    s = pem.strip().strip("\"'").replace("\\n", "\n").replace("\r", "")
+    m = re.search(r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----", s, re.S)
+    if not m: return s + "\n"
+    body = re.sub(r"\s+", "", m.group(2))
+    return f"-----BEGIN {m.group(1)}-----\n" + "\n".join(body[i:i + 64] for i in range(0, len(body), 64)) + f"\n-----END {m.group(1)}-----\n"
+
+
 def sign_text(text, pem):
     """Returns content.js with a fresh signature line (or none, without a key)."""
     text = SIG.sub("", text)
     if not pem: return text
+    pem = tidy_pem(pem)
     with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False) as f:
-        f.write(pem if pem.endswith("\n") else pem + "\n"); key = f.name
+        f.write(pem); key = f.name
     try:
         os.chmod(key, 0o600)
         der = openssl(["dgst", "-sha256", "-sign", key], payload(text).encode())
