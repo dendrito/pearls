@@ -745,7 +745,7 @@ function voiceLabel(v) { return v ? `${v.name.replace(/\s*\(.*\)$/, "")} · ${v.
 if (canSpeak()) { try { speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", () => { if (typeof refreshVoiceUI === "function") refreshVoiceUI(); }); } catch {} }
 /* the words to say for one section: title, then each paragraph; footnotes, citations in brackets and Hebrew script left out */
 function speechParas(html, title, lang) {
-  const d = document.createElement("div"); d.innerHTML = html || "";
+  const d = inertDiv(html);
   const hr = d.querySelector("hr"); if (hr) { let n = hr; while (n) { const x = n.nextSibling; n.remove(); n = x; } }
   d.querySelectorAll("sup,script,style,.footnotes,.fn").forEach(e => e.remove());
   /* PEARLS_SAY.hebrew: ḥ and ĥ become kh, and the Hebrew words the books spell with "ch" (berachah) too (pearls-say.js) */
@@ -3594,8 +3594,31 @@ function fixNoteLinks(d) {
     const n = num(a), t = notes.find(b => d.contains(b) && num(b) === n && b.id); if (t) a.setAttribute("href", "#" + t.id);
   });
 }
+/* Parsing HTML safely (security audit S5, 20 Dec 2026). A div made by the page loads its images and runs their onerror
+   even before it is attached, so text that is being cleaned goes into a div of a separate, script-less document instead:
+   nothing loads and nothing runs there. scrubHTML() then drops every on… attribute (Har Bracha's pages carry
+   onclick='return fdfootnote_show(…)'; footnotes are opened by fnClicks() instead) and any link or source that is not
+   http(s), mailto, tel, a #note or a path on the same site. The words themselves are never touched. */
+const INERT = document.implementation.createHTMLDocument("");
+function inertDiv(html) { const d = INERT.createElement("div"); d.innerHTML = html || ""; scrubHTML(d); return d; }
+const URL_ATTRS = ["href", "src", "xlink:href", "action", "formaction", "poster", "background", "srcset", "data", "ping"];
+function scrubHTML(root) {
+  root.querySelectorAll("*").forEach(e => {
+    for (const a of [...e.attributes]) {
+      const n = a.name.toLowerCase();
+      if (n.startsWith("on")) { e.removeAttribute(a.name); continue; }
+      if (!URL_ATTRS.includes(n)) continue;
+      const v = a.value.replace(/[\u0000-\u0020\u007f-\u009f]/g, "").toLowerCase();
+      const scheme = (v.match(/^([a-z][a-z0-9+.\-]*):/) || [])[1];
+      const ok = !scheme || ["http", "https", "mailto", "tel"].includes(scheme)
+        || (scheme === "data" && n === "src" && e.tagName === "IMG" && /^data:image\/(png|gif|jpe?g|webp);/.test(v));
+      if (!ok || (n === "srcset" && /(^|,)(?!https?:)[a-z][a-z0-9+.\-]*:/.test(v))) e.removeAttribute(a.name);
+    }
+  });
+  return root;
+}
 function cleanHeb(html) {
-  const d = document.createElement("div"); d.innerHTML = html;
+  const d = inertDiv(html);
   d.querySelectorAll("script,style,iframe,form,svg,noscript").forEach(e => e.remove());
   // ph.yhb.org.il embeds its YouTube shiurim as a still frame (Embed Plus "facade": a thumbnail from i.ytimg.com
   // plus a play button). It is not the text, plays nothing here, and Curió asked for it gone (5 Nov 2026).
@@ -3665,7 +3688,7 @@ function fnClicks(root) {
   });
 }
 function cleanHTML(html, t) {
-  const d = document.createElement("div"); d.innerHTML = html;
+  const d = inertDiv(html);
   d.querySelectorAll("script,style,iframe,form,img[src^='http:'],.epyt-video-wrapper,.epyt-facade,img[alt='YouTube player'],img[src*='ytimg.com']").forEach(e => e.remove());
   fixNoteLinks(d);
   d.querySelectorAll("a[href]").forEach(a => { if (a.getAttribute("href").startsWith("#")) return; a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
@@ -3822,7 +3845,7 @@ function renderHebrewChapter(t, d, r) {
     secs.map((s, i) => {
       const heb = `<div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" ${d.translated ? "hidden" : ""}>${s.body_he != null ? `<h3 aria-level="2">${s.title_he}</h3>${s.body_he}${notesHTML((s.notes_he || []).map(n => ({ n: n.n, he: n.he })), "he")}` : ""}</div>`;
       if (!d.translated || !s.body_en) return `<section id="sec-${i + 1}">${heb}<p class="foot"><a href="${esc(s.link)}" target="_blank" rel="noopener">Source: ph.yhb.org.il</a></p></section>`;
-      const box = document.createElement("div"); box.innerHTML = s.body_en + notesHTML(s.notes_en); curlyQuotes(box); phNameTree(box); linkCites(box, t); respellTree(box);
+      const box = inertDiv(s.body_en + notesHTML(s.notes_en)); curlyQuotes(box); phNameTree(box); linkCites(box, t); respellTree(box);
       return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec"><h3 aria-level="2">${esc(R(s.title_en || ""))} <span class="aitag sm">AI</span></h3>${box.innerHTML}</div>${heb}</section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${d.translated ? "Translated into English by AI (changes: translation; footnote markers kept)." : ""}</p>`;
@@ -3866,7 +3889,7 @@ function renderXlChapter(t, d, r) {
   r.innerHTML = `<div class="aibanner" role="note"><span class="aitag">AI translation</span>
     <span>Translated into ${esc(x.english)} by AI from Rabbi Melamed's Hebrew. Not an official translation and not reviewed by Yeshivat Har Bracha or a rabbi. It can be wrong: check the Hebrew before relying on it in practice. Each section links to its Hebrew source.</span></div>` +
     secs.map((s, i) => {   // citation links run on the translation too; no respelling or Hebrew tints, which are for English and Hebrew
-      const box = document.createElement("div"); box.innerHTML = s.body + notesHTML((s.notes || []).map(n => ({ n: n.n, en: n.t }))); linkCites(box, t);
+      const box = inertDiv(s.body + notesHTML((s.notes || []).map(n => ({ n: n.n, en: n.t })))); linkCites(box, t);
       return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec" lang="${l}"><h3 aria-level="2">${xlText(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. Translated into ${esc(x.english)} by AI from the Hebrew (changes: translation; footnote markers kept).</p>`;
@@ -3908,7 +3931,7 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
   r.innerHTML = `<div class="aibanner official" role="note"><span class="aitag off">Official translation</span>
     <span>Yeshivat Har Bracha's own ${esc(x.english)} translation of Rabbi Melamed's Hebrew, from ph.yhb.org.il. Each section links to its ${esc(x.english)} page and to the Hebrew.</span></div>` +
     d.sections.map((s, i) => {
-      const box = document.createElement("div"); box.innerHTML = cleanXlHTML(s.body); linkCites(box, t);
+      const box = inertDiv(cleanXlHTML(s.body)); linkCites(box, t);
       return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button>${s.src ? `<a class="linkbtn" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(x.english)} source ↗</a>` : ""}<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec off-sec" lang="${l}"><h3 aria-level="2">${xlText(s.title)}</h3>${box.innerHTML}
       </div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
@@ -3919,7 +3942,7 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
   hebToggles(t, r);
 }
 function cleanXlHTML(html) {   // the site's HTML, as cleanHTML treats the English: no scripts or inline styles, links open outside
-  const d = document.createElement("div"); d.innerHTML = html;
+  const d = inertDiv(html);
   d.querySelectorAll("script,style,iframe,form,img[src^='http:']").forEach(e => e.remove());
   fixNoteLinks(d);
   d.querySelectorAll("a[href]").forEach(a => { if (a.getAttribute("href").startsWith("#")) return; a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
@@ -4129,7 +4152,7 @@ const printPrefs = () => Object.assign({ style: "classic", format: "pages", cove
 function comingShabbat(d = new Date()) { const x = new Date(d); x.setHours(12, 0, 0, 0); while (x.getDay() !== 6) x.setDate(x.getDate() + 1); return x; }
 const gbDate = d => d.toLocaleDateString(uiLoc(), { day: "numeric", month: "long", year: "numeric" });
 function printClean(html, opts = {}) {   // the reader's HTML, made for paper: no links, buttons, images or inline styles
-  const d = document.createElement("div"); d.innerHTML = html;
+  const d = inertDiv(html);
   d.querySelectorAll("script,style,iframe,form,img,svg,button,video,audio,noscript,.secfoot,.sectools,.epyt-video-wrapper,.epyt-facade,[hidden]").forEach(e => e.remove());
   d.querySelectorAll("a").forEach(a => a.replaceWith(...a.childNodes));
   d.querySelectorAll("[style],[id],[class]").forEach(e => { e.removeAttribute("style"); e.removeAttribute("id"); if (!e.matches("ol")) e.removeAttribute("class"); });
@@ -4351,7 +4374,7 @@ async function fillNPText(t, part) {
     const xl = xlOf(t);
     if (xl) {   // the other reading language: its text, while the audio stays English (or Hebrew)
       const s = (await loadXl(t, xl)).sections[part];
-      if (s && s.body) { const box = document.createElement("div"); box.innerHTML = s.body; linkCites(box, t);
+      if (s && s.body) { const box = inertDiv(s.body); linkCites(box, t);
         return put(`<div class="en-body" lang="${xl}"><h3>${esc(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div>`); }
     }
     if (langPref() === "he" || kindOf(t) === "he") {
@@ -6452,10 +6475,31 @@ function reportDialog(opts = {}) {
     };
   });
 }
-async function reportPost(rep) {
-  const r = await fetch(REPORT_BASE + "/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rep),
+/* The server wants a ticket for each report (GET /api/report), at least a few seconds old, with a small proof of work on
+   it: a few thousand hashes, under a second even on a slow phone. Bots that skip the page can't skip that. */
+async function reportTicket(rep) {
+  const r = await fetch(REPORT_BASE + "/api/report", { credentials: REPORT_BASE ? "omit" : "same-origin", cache: "no-store" });
+  if (!r.ok) throw new Error("ticket " + r.status);
+  const { c, bits, wait } = await r.json(), enc = new TextEncoder(), at = Date.now();
+  const hex = b => [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+  const d = hex((new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(
+    ["kind", "ch", "sec", "quote", "fix", "note"].map(k => String(rep[k] == null ? "" : rep[k])).join("\u0001")))).slice(0, 8)));
+  let n = 0;
+  for (; n < 5e6; n++) {
+    const h = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(c + ":" + d + ":" + n)));
+    let ok = true; for (let i = 0; i < bits && ok; i++) if (h[i >> 3] & (0x80 >> (i & 7))) ok = false;
+    if (ok) break;
+  }
+  const left = (wait || 0) + 150 - (Date.now() - at);
+  if (left > 0) await new Promise(res => setTimeout(res, left));
+  return { c, n };
+}
+async function reportPost(rep, again) {
+  const pow = await reportTicket(rep);
+  const r = await fetch(REPORT_BASE + "/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...rep, pow }),
     credentials: REPORT_BASE ? "omit" : "same-origin", cache: "no-store" });
   let j = {}; try { j = await r.json(); } catch {}
+  if (r.status === 409 && j.retry && !again) return reportPost(rep, true);   // the ticket went stale (e.g. a new network): once more
   return { ok: r.ok, status: r.status, error: j.error || "" };
 }
 async function reportSend(rep) {
@@ -7000,12 +7044,15 @@ async function contentSync(force) {
   const CU = window.PEARLS_CONTENT_UPD, last = +(localStorage.getItem("pearls.contentCheck") || 0);
   if (!force && Date.now() - last < 864e5) return;
   let remote;
+  // the list must carry Pearls' signature (content-apply.js, PEARLS_CONTENT_CHECK): a list from anyone else is ignored
   try { const r = await fetch(PEARLS_SITE + "/content.js", { cache: "no-store" }); if (!r.ok) return;
-    const t = await r.text(); remote = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch { return; }
+    remote = window.PEARLS_CONTENT_CHECK ? await window.PEARLS_CONTENT_CHECK(await r.text()) : null; } catch { return; }
   if (!remote || !remote.v || !remote.files) return;
   if (remote.v <= C.v || (CU && remote.v === CU.v && !CU.partial)) { localStorage.setItem("pearls.contentCheck", String(Date.now())); return; }
   const have = Object.assign({}, C.files, CU ? CU.files : {});
-  const todo = Object.entries(remote.files).filter(([p, [h]]) => !have[p] || have[p][0] !== h);
+  // hashes may be longer in a newer list (128 bits since 20 Dec 2026): the same file when one is the start of the other
+  const same = (a, b) => !!a && !!b && (a.startsWith(b) || b.startsWith(a));
+  const todo = Object.entries(remote.files).filter(([p, [h]]) => /^[0-9a-f]{16,64}$/.test(h) && !(have[p] && same(have[p][0], h)));
   const bytes = todo.reduce((a, [, [, n]]) => a + n, 0);
   let metered = false; try { metered = !!JSON.parse(NATIVE.info()).metered; } catch {}
   if (metered && bytes > 3e6) return;
@@ -7013,7 +7060,7 @@ async function contentSync(force) {
   for (const [p, [h, n]] of todo) {
     try { const r = await fetch(`${PEARLS_SITE}/${p}`, { cache: "no-store" }); if (!r.ok) { failed++; continue; }
       const t = await r.text(); if (!(await sameFile(t, h, n)) || NATIVE.writeText(cuKey(p), t) === false) { failed++; continue; }
-      if (C.files[p] && C.files[p][0] === h) delete kept[p]; else kept[p] = [h, n];
+      if (C.files[p] && same(C.files[p][0], h)) delete kept[p]; else kept[p] = [h, n];
     } catch { failed++; }
   }
   const u = { v: remote.v, files: kept, partial: failed > 0 };
@@ -7024,7 +7071,7 @@ async function contentSync(force) {
 async function sameFile(t, h, n) {
   const b = new TextEncoder().encode(t);
   if (b.length !== n) return false;
-  if (!(window.crypto && crypto.subtle)) return true;
+  if (!(window.crypto && crypto.subtle)) return false;   // without a hash check nothing is kept
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", b));
   return [...d].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, h.length) === h;
 }

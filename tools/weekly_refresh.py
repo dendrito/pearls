@@ -269,17 +269,27 @@ def write_manifest():
     for p in paths:
         f = os.path.join(HERE, "www", p)
         if not os.path.exists(f): continue
-        b = open(f, "rb").read(); files[p.replace(os.sep, "/")] = [hashlib.sha256(b).hexdigest()[:16], len(b)]
+        b = open(f, "rb").read(); files[p.replace(os.sep, "/")] = [hashlib.sha256(b).hexdigest()[:32], len(b)]
     out = os.path.join(HERE, "www", "content.js")
     old = open(out).read() if os.path.exists(out) else ""
     m = re.search(r"window\.PEARLS_CONTENT = (\{.*\});", old, re.S)
     try:
-        if m and json.loads(m.group(1)).get("files") == files: return   # nothing changed: keep the file (and its timestamp) as it is
+        if m and json.loads(m.group(1)).get("files") == files:   # nothing changed: keep the file (and its timestamp) as it is
+            sign_manifest(); return
     except ValueError: pass
     v = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     open(out, "w").write(
         "/* The content files the apps can refresh from the site (tools/weekly_refresh.py; app.js contentSync). */\n"
         "window.PEARLS_CONTENT = " + json.dumps({"v": v, "files": files}, separators=(",", ":")) + ";\n")
+    sign_manifest()
+
+def sign_manifest():
+    """The apps take the list only with Pearls' signature (tools/content_sign.py, secret CONTENT_SIGNING_KEY)."""
+    sys.path.insert(0, os.path.join(HERE, "tools")); import content_sign
+    out = os.path.join(HERE, "www", "content.js"); t = open(out).read()
+    s = content_sign.sign_text(t, os.environ.get("CONTENT_SIGNING_KEY", ""))
+    if s != t: open(out, "w").write(s)
+    if not os.environ.get("CONTENT_SIGNING_KEY"): say("no CONTENT_SIGNING_KEY: content.js is unsigned, so the apps won't take this week's files")
 
 def add_update_entry(items):
     path = os.path.join(HERE, "www", "updates.js")

@@ -2,7 +2,7 @@
  * app has (android/java/.../PearlsBridge.java), so downloads, offline Hebrew, sync and the media keys work unchanged.
  *
  *   app://pearls/...              the web app, from www/ inside the package
- *   app://pearls/proxy?u=         text from ph.yhb.org.il, fetched here (the site sends no CORS headers); only that host
+ *   app://pearls/proxy?u=         text from ph.yhb.org.il and cdn1.yhb.org.il, fetched here (the site sends no CORS headers); only those hosts
  *   app://pearls/dl/NAME          downloaded audio, with Range support so seeking works
  *
  * The page's own code decides everything else. Voices (Kokoro, Piper, the device's voices) run in the page exactly as
@@ -60,12 +60,30 @@ function serveFile(file, req) {
     "content-type": type, "content-length": String(size), "accept-ranges": "bytes" } });
 }
 
+// Only Har Bracha's two hosts, and a redirect is followed by hand only while it stays on them (at most three hops), so
+// this is never an open proxy. Whatever comes back is sandboxed, and a type the page doesn't read (SVG and XML can carry
+// script) is handed over as plain bytes, the same rules as functions/proxy.js on the web.
+const PROXY_HOSTS = ["ph.yhb.org.il", "cdn1.yhb.org.il"];
+const PROXY_READ = /^(text\/html|application\/json|text\/plain|application\/pdf|image\/(png|jpeg|gif|webp))$/;
 async function proxy(target) {
   let t; try { t = new URL(target); } catch { return notFound(); }
-  if (t.protocol !== "https:" || t.hostname !== "ph.yhb.org.il") return notFound();   // never an open proxy
+  if (t.protocol !== "https:" || !PROXY_HOSTS.includes(t.hostname)) return notFound();   // never an open proxy
   try {
-    const r = await net.fetch(t.href, { headers: { "User-Agent": UA } });
-    return new Response(r.body, { status: r.status, headers: { "content-type": r.headers.get("content-type") || "text/html; charset=utf-8" } });
+    let r;
+    for (let hop = 0; ; hop++) {
+      r = await net.fetch(t.href, { headers: { "User-Agent": UA }, redirect: "manual" });
+      if (r.status < 300 || r.status >= 400) break;
+      let next = null; try { next = new URL(r.headers.get("location") || "", t); } catch {}
+      if (hop >= 3 || !next || next.protocol !== "https:" || !PROXY_HOSTS.includes(next.hostname))
+        return new Response("Bad Gateway", { status: 502, headers: { "content-type": "text/plain" } });
+      t = next;
+    }
+    if (!r.status) return new Response("Bad Gateway", { status: 502, headers: { "content-type": "text/plain" } });
+    const ct = (r.headers.get("content-type") || "text/html").split(";")[0].trim().toLowerCase();
+    const headers = { "content-type": PROXY_READ.test(ct) ? ct + (/^(text\/|application\/json)/.test(ct) ? "; charset=utf-8" : "") : "application/octet-stream",
+      "x-content-type-options": "nosniff", "content-security-policy": "sandbox; default-src 'none'" };
+    if (!PROXY_READ.test(ct)) headers["content-disposition"] = "attachment";
+    return new Response(r.body, { status: r.status, headers });
   } catch (e) {
     return new Response(String(e && e.message || e), { status: 502, headers: { "content-type": "text/plain" } });
   }
