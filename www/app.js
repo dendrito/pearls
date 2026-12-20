@@ -3306,11 +3306,12 @@ function vMissing() {
     <div><div class="eyebrow">Citations</div>
       <h1 class="hello">Books we <em>can't link</em>.</h1>
       <p class="sub">Most sources Peninei Halakha cites open from the text: tap one to read it from Sefaria. These ${books.length} books aren't on Sefaria, so their ${total.toLocaleString("en")} citations are named but not linked. Some are recent works still under copyright; others Sefaria doesn't carry yet.</p></div>
-    <section><div class="list">${books.map(b => `<details class="panel mbook">
-        <summary><b>${esc(b.name)}</b>${b.he ? ` <span lang="he" dir="rtl" class="he" style="font-family:var(--f-heb)">${esc(b.he)}</span>` : ""}
+    <section><div class="list">${books.map(b => { const hn = uiLang() === "he" && window.pearlsHeName ? (b.he || pearlsHeName(b.name)) : "";   // a Hebrew interface names the book in Hebrew
+      return `<details class="panel mbook">
+        <summary>${hn ? `<b lang="he">${esc(hn)}</b>` : `<b>${esc(b.name)}</b>${b.he ? ` <span lang="he" dir="rtl" class="he" style="font-family:var(--f-heb)">${esc(b.he)}</span>` : ""}`}
           <span class="note" style="margin-left:auto">${b.n} ${b.n === 1 ? "citation" : "citations"} · ${b.ch.length} ${b.ch.length === 1 ? "chapter" : "chapters"}</span></summary>
-        ${b.also.length ? `<p class="foot" style="margin:6px 0 0">Also spelled ${b.also.map(esc).join(", ")}</p>` : ""}
-        <div class="chips" style="margin-top:8px">${b.ch.map(chip).join("")}</div></details>`).join("")}</div>
+        ${b.also.length && !hn ? `<p class="foot" style="margin:6px 0 0">Also spelled ${b.also.map(esc).join(", ")}</p>` : ""}
+        <div class="chips" style="margin-top:8px">${b.ch.map(chip).join("")}</div></details>`; }).join("")}</div>
       <p class="foot">Checked against Sefaria's full list of titles${M.made ? `; list made ${esc(M.made)}` : ""}. A citation is also left unlinked when it doesn't say enough to find the passage (a Zohar page, a volume not named); those books are on Sefaria and aren't listed here.</p></section>
   </div>`;
 }
@@ -3769,7 +3770,7 @@ function vChapter(id) {
         if (n === shown) return; shown = n;
         list.querySelectorAll("button").forEach(b => { const on = b.dataset.sec === String(n); b.classList.toggle("cur", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
         const b = list.querySelector("button.cur"); if (b) { const wide = list.scrollHeight > list.clientHeight + 1, lr = list.getBoundingClientRect(), br = b.getBoundingClientRect();
-          if (wide) { if (br.top < lr.top || br.bottom > lr.bottom) list.scrollTop += br.top - lr.top - 40; } else if (list.scrollWidth > list.clientWidth) list.scrollLeft += br.left - lr.left - 16; } };
+          if (wide) { if (br.top < lr.top || br.bottom > lr.bottom) list.scrollTop += br.top - lr.top - 40; } else if (list.scrollWidth > list.clientWidth) list.scrollLeft += getComputedStyle(list).direction === "rtl" ? br.right - lr.right + 16 : br.left - lr.left - 16; } };
       window._secScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
       addEventListener("scroll", window._secScroll, { passive: true }); setTimeout(paint, 600); setTimeout(paint, 1800);
       const rd = view.querySelector("#reader"); if (rd) { window._secOne = state.where && state.where.id === t.id && state.where.sec > 1 ? state.where.sec : 1;
@@ -4069,7 +4070,7 @@ function citeSheet(h) {
   const sec = h.secBy === "vol" || h.secBy === "chapter"
     ? `<p class="pc-note">The siman is the author's. The section (${esc(h.sec)}) is our reading of this chapter, because the citation doesn't name one.</p>` : "";
   dialog(`<div class="pc-sheet"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
-      <h3>${esc(h.resolved ? phName(h.ref) : HB.asPublished ? h.text : phName(h.text))}</h3><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
+      <h3>${esc(uiLang() === "he" && /[\u05d0-\u05ea]/.test(h.text || "") ? h.text : h.resolved ? phName(h.ref) : HB.asPublished ? h.text : phName(h.text))}</h3><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
     ${h.resolved ? `${sec}<div class="pc-body"><div class="loading"><div class="spin"></div>Loading from Sefaria…</div></div>
       <div class="meldarrow"><a class="tool" href="${PEARLS_CITE.sefariaUrl(h.ref)}" target="_blank" rel="noopener">${I.ext}<span>Open on Sefaria</span></a>
       ${FEATURES.meldar ? `<a class="tool" href="${PEARLS_CITE.meldarUrl(h.ref)}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a>` : ""}</div>`
@@ -4084,7 +4085,7 @@ function citeSheet(h) {
       `<button role="radio" data-m="${v}" ${v === "he" ? 'lang="he"' : ""}>${l}</button>`).join("")}</div>`);
     const btns = [...s.querySelectorAll(".pc-modes button")];
     const paint = () => {
-      const m = state.prefs.citeMode || "both";
+      const m = state.prefs.citeMode || (uiLang() === "he" ? "he" : "both");
       btns.forEach(b => { const on = b.dataset.m === m; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
       body.innerHTML = refs.map((r, i) => {
         const x = got[i], head = refs.length > 1 ? `<h4 class="pc-sub">${esc(phName(r))}</h4>` : "";
@@ -5738,7 +5739,7 @@ function settingsDialog() {
       const pick = (t, focus) => { tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#sg-" + x.dataset.sgtab, s).hidden = !on; });
         if (focus) t.focus(); t.scrollIntoView({ block: "nearest", inline: "nearest" }); state.prefs.setTab = t.dataset.sgtab; save.prefs(); };
       tabs.forEach((t, i) => { t.onclick = () => pick(t, false);
-        t.onkeydown = ev => { const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[ev.key]; if (j === undefined) return; ev.preventDefault(); pick(tabs[(j + tabs.length) % tabs.length], true); }; }); }
+        t.onkeydown = ev => { const f = document.documentElement.dir === "rtl" ? -1 : 1, j = { ArrowRight: i + f, ArrowLeft: i - f, Home: 0, End: tabs.length - 1 }[ev.key];   /* right to left: ArrowLeft is the next tab */ if (j === undefined) return; ev.preventDefault(); pick(tabs[(j + tabs.length) % tabs.length], true); }; }); }
     s.querySelectorAll("[data-credits]").forEach(a => a.onclick = () => close());
     syncWire(s);
     const xe = $("[data-xexport]", s); if (xe) xe.onclick = () => exportFile();
@@ -5957,6 +5958,8 @@ function vSearch(q = "") {
         if (!text) continue;
         if (not || minus) neg.push(text); else alts[alts.length - 1].push({ text, phrase: !m[3], raw: (m[3] ? w.replace(/^-/, "") : m[2]).trim() });
         not = false; } }
+    // a Hebrew word with a prefix joined on (בקידוש) or in a short spelling (ערוב) is searched as the books' own word (קידוש, עירוב)
+    { const N = window.PEARLS_SEARCH && PEARLS_SEARCH.heNorm; if (N) for (const a of alts) for (const x of a) if (!x.phrase && /[\u05d0-\u05ea]/.test(x.text)) { const b = N(x.text); if (b) x.text = x.raw = b; } }
     const why = new Map(), heW = {};
     // an English word matches where a word starts ("rain" finds "Rain" and "Raining", not "grain" or "train");
     // a Hebrew word ("קידוש") matches by its letters against the English spellings (ק-י-ד-ו-ש finds "Kiddush"), since most chapters have English titles only
@@ -7053,12 +7056,14 @@ window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keep
 const HCUE_SEL = ".toc.secchips .seclist, .sectools";
 // measured first and changed after, for every row at once: measuring a row after another was changed made the browser
 // lay the page out again for each one (a chapter has a row per section; 19 Dec 2026, a tenth of a second on a slow phone)
-const hcueMore = row => { const cs = getComputedStyle(row); return row.scrollWidth - row.clientWidth - row.scrollLeft > 4 && cs.overflowX !== "hidden" && cs.flexDirection !== "column"; };
+// right to left (the Hebrew interface): scrollLeft runs from 0 down to negative, the cue sits at the left edge and points left
+const hcueMore = row => { const cs = getComputedStyle(row); return row.scrollWidth - row.clientWidth - Math.abs(row.scrollLeft) > 4 && cs.overflowX !== "hidden" && cs.flexDirection !== "column"; };
 function hcuePut(row, more) {
   let c = row.querySelector(":scope > .hcue");
   if (!c && !more) return;
-  if (!c) { c = document.createElement("span"); c.className = "hcue"; c.setAttribute("aria-hidden", "true"); c.textContent = "›";
-    c.onclick = e => { e.stopPropagation(); row.scrollBy({ left: row.clientWidth * .8, behavior: stillMotion() ? "auto" : "smooth" }); }; row.appendChild(c); }
+  if (!c) { c = document.createElement("span"); c.className = "hcue"; c.setAttribute("aria-hidden", "true");
+    c.onclick = e => { e.stopPropagation(); const rtl = getComputedStyle(row).direction === "rtl"; row.scrollBy({ left: row.clientWidth * (rtl ? -.8 : .8), behavior: stillMotion() ? "auto" : "smooth" }); }; row.appendChild(c); }
+  if (more) c.textContent = getComputedStyle(row).direction === "rtl" ? "‹" : "›";
   c.hidden = !more;
 }
 const hcueSet = row => hcuePut(row, hcueMore(row));
