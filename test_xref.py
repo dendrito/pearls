@@ -62,6 +62,13 @@ with sync_playwright() as p:
         check(pg.is_visible("body > .xrback .xrgo"), "back is offered in the same chapter too")
         pg.click("body > .xrback .xrx"); pg.wait_for_timeout(200)
         check(pg.query_selector("body > .xrback") is None, "the close button dismisses it")
+    # the AI translations name the note too ("nota" / "note"), so a section-and-note reference links there (audit T6)
+    for lang, ch, t, ref, n in [("pt", "#ch-06-08", "acima, 5:5, nota 4", "5:5", "4"), ("es", "#ch-16-07", "más adelante 11, nota 2", "11:1", "2"),
+                                ("fr", "#ch-20-12", "plus haut 11:8, note 9", "11:8", "9")]:
+        pg.evaluate(f"PEARLS.setLang('{lang}')"); pg.wait_for_timeout(300); go(ch)
+        a = pg.query_selector(link(t))
+        check(a is not None and a.get_attribute("data-note") == n and a.get_attribute("data-ref").endswith(" " + ref), f"{lang}: {t} links note {n}")
+    pg.evaluate("PEARLS.setLang('en')"); pg.wait_for_timeout(300)
     # nothing overflows on a phone with the back button up
     check(pg.evaluate("document.documentElement.scrollWidth") <= 390, "no overflow")
     check(not errors, f"no page errors {errors}")
