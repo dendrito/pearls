@@ -89,7 +89,11 @@ PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRA
   of a sentence; Curió, 19 Dec 2026, as Chabad writes it; never gentio). עובד עבודה זרה stays **idólatra**.
 - מעשר → **dízimo** (primeiro dízimo, segundo dízimo, dízimo do pobre); תרומה → **oferta** (grande oferta, oferta do
   dízimo); an italic Hebrew gloss keeps the Hebrew (<i>maasser kesafim</i>).
-- שחיטה → **abate** (masculine), glossed once per chapter: abate (<i>shechitá</i>). Citations keep Hilchot Shechitá.
+- שחיטה → ***shechitá*** (feminine: a shechitá, da shechitá, a sua shechitá é válida), in italics, never "abate"
+  (Curió, 20 Dec 2026: a learner must learn the term, as Har Bracha's English keeps sheḥita). The first time it appears
+  in a section, add the plain meaning: *shechitá* (abate ritual); after that, the term alone. The verb stays
+  **abater** (abate-se, quem abate, abatido), as their English says "slaughter"; שוחט → **shochet**, plural
+  **shochetim**, never abatedor. A verse keeps plain Portuguese ("ovelhas para o abate"). Citations keep Hilchot Shechitá.
 - Talmud Bavli → **Talmud Babilônico**; Yerushalmi → **Talmud de Jerusalém** (a citation such as "Yerushalmi Berakhot 1:1"
   keeps the house form). A translated word is never italicised.
 - Where the Spanish quotes a blessing transliterated (Har Bracha's form), the Portuguese does too, respelled for a

@@ -20,6 +20,7 @@ with sync_playwright() as p:
     check(f"terms are marked in an AI chapter ({n})", n > 5)
     check("lechatchilá is a term", pg.evaluate("[...document.querySelectorAll('#reader .hterm')].some(i => i.dataset.term === 'lechatchilá')"))
     check("its meaning in brackets at first use", pg.evaluate("[...document.querySelectorAll('#reader .hterm')].some(i => i.dataset.term === 'lechatchilá' && (i.nextSibling||{}).data && i.nextSibling.data.startsWith(' (idealmente)'))"))
+    check("shechitá is a term, with its meaning in brackets at first use (20 Dec: never 'abate')", pg.evaluate("[...document.querySelectorAll('#reader .hterm')].some(i => i.dataset.term === 'shechitá' && (i.nextSibling||{}).data && i.nextSibling.data.startsWith(' (abate ritual)'))"))
     pt = pg.evaluate("[...document.querySelectorAll('#reader .ai-sec')].map(s => [...s.querySelectorAll('.hterm')].map(i => i.dataset.term))")
     check("Portuguese terms too: only the first of each in a section", all(len(x) == len(set(x)) for x in pt))
     check("terms are focusable buttons", pg.evaluate("(() => { const i = document.querySelector('#reader .hterm'); return i.getAttribute('role') === 'button' && i.tabIndex === 0; })()"))
@@ -34,7 +35,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape")
     pg.evaluate("PEARLS.state.prefs.terms = false; PEARLS.render && PEARLS.render()"); pg.goto(url + "#ch-07-12"); pg.goto(url + "#ch-17-30"); pg.wait_for_timeout(900)
     check("switch off: no marks", pg.evaluate("document.querySelectorAll('#reader .hterm').length") == 0)
-    check("switch off: no meanings in brackets", pg.evaluate("!/(idealmente)|(depois de feito)/.test(document.querySelector('#reader').innerText.replace(/[()]/g, m => m))") and pg.evaluate("!document.querySelector('#reader').innerText.includes('(idealmente)')"))
+    check("switch off: no meanings in brackets", pg.evaluate("!/(idealmente)|(depois de feito)|(abate ritual)/.test(document.querySelector('#reader').innerText.replace(/[()]/g, m => m))") and pg.evaluate("!document.querySelector('#reader').innerText.includes('(idealmente)')"))
     pg.evaluate("PEARLS.state.prefs.terms = true; PEARLS.setLang('en')"); pg.goto(url + "#ch-01-06"); pg.wait_for_timeout(700)
     check("official English gets nothing", pg.evaluate("document.querySelectorAll('#reader .hterm').length") == 0)
     # the cards say what a word means and leave the rules to the book (Har Bracha: no halakhic content of our own)
@@ -84,4 +85,8 @@ with sync_playwright() as p:
     check("no page errors", not errors)
     if errors: print(errors[:3])
     b.close()
+import glob as _g, re as _re
+left = [f[-8:-3] for f in _g.glob("www/xl/pt/*.js") if _re.search(r"\b(?:do|no|pelo|o seu|do seu) abate\b(?! ritual)", open(f, encoding="utf-8").read())]
+check("no Portuguese chapter calls shechitá 'o abate'", left == [])
+if left: print(left)
 print(f"terms: {sum(results)}/{len(results)}")
