@@ -115,3 +115,8 @@ Each reference below is in the Hebrew as published (checked against the Hebrew t
 ## Zemanim 14: the English edition stops at section 10
 
 The Hebrew of Zemanim chapter 14 has 13 sections (and notes up to 14); the official English has only sections 1 to 10. Hebrew chapter 19-03 §22 cites "Zemanim 14:11, note 12", which exists in the Hebrew (section 11, note 12) but not in the English edition, so the reference cannot be followed in English, Spanish, Portuguese or French.
+
+## Sections that exist in the Hebrew but not in the English, Spanish or French (found 20 Dec 2026)
+
+- **Zemanim 14 (05-14)**, sections 11 to 13 (Amalek who accepts the seven Noahide commandments, the Fast of Esther, the half-shekel charity): about 4,900 characters of text, not only notes. The English, Spanish and French stop at section 10.
+- **Zemanim 10 (05-10)**, sections 22 to 25 (the fifteenth of Av: why it was one of Israel's best days, the third reason, matchmaking and the dancing of the daughters of Jerusalem, and what follows): about 9,500 characters. The English, Spanish and French stop at section 21.
