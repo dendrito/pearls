@@ -1482,3 +1482,13 @@ body.langwait, body.langwait * { cursor: progress; }
   .np .npstage .np-spec,.np .npstage .spec-note{display:none}
   .np .tt{font-size:22px}
 }
+
+/* Friday stop: the city picker and the minutes box */
+.citylist{max-height:46vh;overflow:auto}
+.citysec{margin:12px 0 2px;font-size:13px;font-weight:700;color:var(--muted)}
+.cityrow{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+.cityrow .opt{border-bottom:0;flex:1;min-width:0}
+.cityfav{min-width:44px;min-height:44px;font-size:20px;color:var(--gold-2)}
+.lx-sunother,.lx-sunplace{margin-top:8px}
+.lx-sunother input{width:7em}
+.lx-sunplace>label{display:block;margin-bottom:2px}

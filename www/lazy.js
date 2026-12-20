@@ -7,6 +7,7 @@
    - "he", "pt": the Hebrew and Portuguese titles (titles-he.js, titles-pt.js);
    - "cite":   the citation links (Meldar's grammar and Pearls' layer), when a chapter opens;
    - "missing", "licences": the Credits pages that list them;
+   - "cities": the offline city list (cities.js, 340 KB), only when the reader opens the city picker for the Friday stop;
    - "guides", "print", "study", "content": only on the editions or in the apps that have them.
    boot(group) is called in index.html where the group's scripts used to stand: it writes them into the page there, so a
    reader who needs them at startup gets them in the same order as before. need(group) loads a group later and returns a
@@ -23,6 +24,7 @@
     cite: ["meldar-cite.js", "ibid-map.js", "zohar-daf.js", "pearls-cite-links.js"],
     missing: ["cite-missing.js"],
     licences: ["licences.js"],
+    cities: ["cities.js"],
     study: ["quiz.js", "interlinear.js"],
     print: ["print.js"],
     content: ["content.js", "content-apply.js"]
@@ -32,7 +34,7 @@
     words: function () { return !!window.PEARLS_UI_WORDS; }, xl: function () { return !!window.PH_XL; },
     he: function () { return !!window.PH_TITLES_HE; }, pt: function () { return !!window.PH_TITLES_PT; },
     guides: function () { return !!window.PEARLS_GUIDES; }, cite: function () { return !!window.PEARLS_CITE; },
-    missing: function () { return !!window.PEARLS_MISSING; }, licences: function () { return !!window.PEARLS_LICENCES; },
+    missing: function () { return !!window.PEARLS_MISSING; }, licences: function () { return !!window.PEARLS_LICENCES; }, cities: function () { return !!window.PEARLS_CITIES; },
     study: function () { return !!window.PEARLS_IL; }, print: function () { return !!window.PEARLS_PRINT; },
     content: function () { return !!window.PEARLS_CONTENT; }
   };
