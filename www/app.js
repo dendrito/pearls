@@ -3642,8 +3642,8 @@ function fixNoteLinks(d) {
   let have = ids();
   const ok = a => { let h = (a.getAttribute("href") || "").slice(1); try { h = decodeURIComponent(h); } catch {} return !!h && have.has(h); };
   const num = a => (a.textContent.match(/^\s*\[?(\d+)\]?\s*\.?\s*$/) || [])[1];
-  const all = [...d.querySelectorAll("a[href^='#']")].filter(a => /ftn/i.test(a.getAttribute("href")) && num(a));
-  const notes = all.filter(a => /ftnref/i.test(a.getAttribute("href"))), refs = all.filter(a => !/ftnref/i.test(a.getAttribute("href")));
+  const all = [...d.querySelectorAll("a[href^='#']")].filter(a => /ftn|fen/i.test(a.getAttribute("href")) && num(a));   // fen: the endnotes of a few Zemanim chapters
+  const notes = all.filter(a => /ftnref|fenref/i.test(a.getAttribute("href"))), refs = all.filter(a => !/ftnref|fenref/i.test(a.getAttribute("href")));
   notes.filter(a => !ok(a)).forEach(a => {
     const n = num(a);
     if (notes.some(b => b !== a && num(b) === n && d.contains(b) && ok(b))) {   // a stray copy of a note that is already there
@@ -3704,15 +3704,16 @@ function cleanHeb(html) {
    English or Hebrew) and the official pages' <div><hr><div><a id="…ftnN">[N]</a>…</div></div>. Print never sees this: it builds from the data. */
 const NOTES_BTN = { en: ["Show notes", "Hide notes"], he: ["הצג הערות", "הסתר הערות"], es: ["Mostrar notas", "Ocultar notas"], pt: ["Mostrar notas", "Ocultar notas"], fr: ["Afficher les notes", "Masquer les notes"] };
 let fnSeq = 0;
+const NOTE_ID = "a[id*='ftn'], a[id*='fen']";   // a note's own anchor: …ftnN, or …fenN in a few Zemanim chapters (05-06)
 function foldNotes(root) {
   if (!root) return;
   const found = new Set();
   root.querySelectorAll("ol.fn, div.footnotes").forEach(o => found.add(o));
-  root.querySelectorAll("hr").forEach(h => { const p = h.parentElement; if (p && p.querySelector("a[id*='ftn']")) found.add(p); });
+  root.querySelectorAll("hr").forEach(h => { const p = h.parentElement; if (p && p.querySelector(NOTE_ID)) found.add(p); });
   found.forEach(box => {
     if (box.closest(".fnfold") || box.querySelector(".fnfold")) return;
     const lang = (box.closest("[lang]") || {}).lang || "en", L = NOTES_BTN[lang] || NOTES_BTN.en, he = lang === "he";
-    const id = `fnp-${++fnSeq}`, n = box.matches("ol") ? box.children.length : box.matches("div.footnotes") ? box.querySelectorAll("li").length : box.querySelectorAll(":scope > div > a[id*='ftn']").length;
+    const id = `fnp-${++fnSeq}`, n = box.matches("ol") ? box.children.length : box.matches("div.footnotes") ? box.querySelectorAll("li").length : box.querySelectorAll(":scope > div > a[id*='ftn'], :scope > div > p > a[id*='fen']").length;
     const wrap = document.createElement("div"); wrap.className = "fnfold"; if (he) wrap.dir = "rtl";
     wrap.innerHTML = `<button type="button" class="fnbtn" aria-expanded="false" aria-controls="${id}" data-show="${L[0]}" data-hide="${L[1]}">${L[0]}${n ? ` <span class="fnn">(${n})</span>` : ""}</button>`;
     box.before(wrap); const panel = document.createElement("div"); panel.className = "fnpanel"; panel.id = id; panel.hidden = true; panel.appendChild(box); wrap.appendChild(panel);
@@ -3749,11 +3750,12 @@ function fnClicks(root) {
     const b = e.target.closest(".fnbtn");
     if (b && root.contains(b)) { const w = b.closest(".fnfold"), open = b.getAttribute("aria-expanded") !== "true"; fnOpen(w, open); if ((state.prefs.read || "en") === "side") { try { sideAlign(root); } catch (_) {} } return; }
     const m = e.target.closest("sup"); if (!m || !root.contains(m)) return;
-    const a = m.querySelector("a"), num = (m.textContent.match(/\d+/) || [])[0]; if (!num) return;
+    const a = m.querySelector("a"), num = (m.textContent.match(/\d+/) || [])[0]; if (!num && !(a && a.hash)) return;   // [*]: an editor's note, found by its id
     const blk = m.closest(".ai-sec,.heb-orig,.en-body,.hebslot,section"); if (!blk) return;
     let target = a && a.hash ? document.getElementById(decodeURIComponent(a.hash.slice(1)).replace(/^#/, "")) : null;
-    const wrap = target ? target.closest(".fnfold") : blk.querySelector(".fnfold"); if (!wrap) return;
-    if (!target) target = wrap.querySelector(`li[value="${num}"]`) || wrap.querySelector(`a[id$="ftn${num}"]`);
+    const wrap = target ? target.closest(".fnfold") : blk.querySelector(".fnfold");
+    if (!wrap) { if (a && a.hash) e.preventDefault(); if (target) target.scrollIntoView({ behavior: smooth(), block: "center" }); return; }   // never follow a note's #id: the router would take it for a page
+    if (!target) target = wrap.querySelector(`li[value="${num}"]`) || wrap.querySelector(`a[id$="ftn${num}"]`) || wrap.querySelector(`a[id$="fen${num}"]`);
     e.preventDefault(); fnOpen(wrap, true);
     if (target) { const li = target.closest("li") || target.parentElement || target; li.scrollIntoView({ behavior: smooth(), block: "center" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); }
   });
@@ -4104,7 +4106,7 @@ function phHas(vol, c, s, note, lang) {   // does Pearls have this chapter (and 
 function noteEl(n) {   // footnote n of the open chapter, in the language on screen
   const r = $("#reader"); if (!r) return null;
   const shown = e => { for (let p = e.parentElement; p && p !== r; p = p.parentElement) if (p.hidden && !p.classList.contains("fnpanel")) return false; return true; };
-  return [...r.querySelectorAll(`.fnpanel li[value="${n}"], .fnpanel a[id*="ftn" i]:not([id*="ftnref" i])`)]
+  return [...r.querySelectorAll(`.fnpanel li[value="${n}"], .fnpanel a[id*="ftn" i]:not([id*="ftnref" i]), .fnpanel a[id*="fen" i]:not([id*="fenref" i])`)]
     .filter(e => e.tagName === "LI" || (e.textContent.match(/\d+/) || [])[0] === String(n)).find(shown) || null;
 }
 const XR_BACK = { en: "Back to where you were", es: "Volver a donde estabas", pt: "Voltar para onde você estava", fr: "Revenir là où vous étiez", he: "חזרה למקום שקראתם" };
@@ -5534,7 +5536,7 @@ function keepPearl(t, sec, how) {
   state.pearls[k] = { at: Date.now(), how }; pearlFor(t, sec); save.pearls(); logDay(0, null);
   const el = document.getElementById(`sec-${sec}`);
   if (el && location.hash === `#ch-${t.id}`) { paintPearl(t, el); const m = el.querySelector(".secpearl"); if (m) { m.classList.add("just"); setTimeout(() => m.classList.remove("just"), 1400); } }
-  if (how === "read") toast(`Sentence kept from section ${sec} of ${nSections(t)}`);
+  if (how === "read") toast(`Section ${sec} of ${nSections(t)} done. A sentence from it is saved with what you've read.`);
   return true;
 }
 /* condition 1 for a kept sentence: where it is from, who wrote it, AI when it is our translation, and the link back */
@@ -5546,9 +5548,11 @@ function paintPearl(t, el) {
   const sec = +el.id.slice(4), n = nSections(t), p = pearlFor(t, sec), m = el.querySelector(":scope > .secpearl"); if (!m) return;
 
   m.classList.toggle("kept", !!p);
+  /* Curió, 20 Dec 2026: the sentence quoted here, right under the text it came from, read as something he had kept by
+     hand. The card now only says the section is done and where its sentence went; the sentence shows on the Read page. */
   m.innerHTML = p
-    ? `<div class="sp-row">${PEARL_SVG(true)}<span><b>Sentence kept</b> from section ${sec} of ${n}${p.how === "heard" ? " · you listened to it" : ""}</span></div>${p.s ? `<blockquote class="sp-q">${esc(p.s)}</blockquote>${pearlCite(t, sec, p)}` : ""}`
-    : `<div class="sp-row">${PEARL_SVG(false)}<span>Section ${sec} of ${n} · Finish this section to keep a sentence from it</span></div>`;
+    ? `<div class="sp-row">${PEARL_SVG(true)}<span><b>Section ${sec} of ${n} done</b>${p.how === "heard" ? ` · <span>you listened to it</span>` : ""}<br><a class="sp-go" href="#read">A sentence from it is saved with what you've read</a></span></div>`
+    : `<div class="sp-row">${PEARL_SVG(false)}<span>Section ${sec} of ${n}</span></div>`;
 }
 let pearlIO = null;
 function decorateSections(t) {

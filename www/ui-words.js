@@ -1008,7 +1008,9 @@ window.PEARLS_UI_PATS.push(
     m => m[1] + " · בטקסט" + (m[2] ? ": " + m[2] : "")]);
 /* "section N" wherever the app says where you are (17 Dec audit: these were left in English) */
 window.PEARLS_UI_WORDS.push(
-  ["Sentence kept", "Frase guardada", "Frase guardada", "Phrase gardée", "משפט שמור"]);
+  ["Sentence kept", "Frase guardada", "Frase guardada", "Phrase gardée", "משפט שמור"],
+  ["you listened to it", "la escuchaste", "você ouviu", "vous l’avez écoutée", "שמעתם אותו"],
+  ["A sentence from it is saved with what you've read", "Una frase de ella queda guardada con lo que has leído", "Uma frase dela fica salva com o que você leu", "Une phrase en est gardée avec ce que vous avez lu", "משפט ממנו נשמר עם מה שקראתם"]);
 window.PEARLS_UI_PATS.push(
   [/^section (\d+)$/, "sección $1", "seção $1", "section $1", "מדור $1"],
   [/^Resume at section (\d+)$/, "Seguir en la sección $1", "Continuar na seção $1", "Reprendre à la section $1", "להמשיך במדור $1"],
@@ -1020,6 +1022,9 @@ window.PEARLS_UI_PATS.push(
     m => (PEARLS_UI.t(m[1])) + " · cap. " + m[2] + " · seção " + m[3] + " de " + m[4] + ": " + m[5],
     m => (PEARLS_UI.t(m[1])) + " · ch. " + m[2] + " · section " + m[3] + " sur " + m[4] + " : " + m[5],
     m => "\u2068" + PEARLS_UI.t(m[1]) + "\u2069 · פרק " + m[2] + " · מדור " + m[3] + " מתוך " + m[4] + ": \u2068" + m[5] + "\u2069"],
+  [/^Section (\d+) of (\d+) done$/, "Sección $1 de $2 terminada", "Seção $1 de $2 concluída", "Section $1 sur $2 terminée", "מדור $1 מתוך $2 הושלם"],
+  [/^Section (\d+) of (\d+)$/, "Sección $1 de $2", "Seção $1 de $2", "Section $1 sur $2", "מדור $1 מתוך $2"],
+  [/^Section (\d+) of (\d+) done\. A sentence from it is saved with what you've read\.$/, "Sección $1 de $2 terminada. Una frase de ella queda guardada con lo que has leído.", "Seção $1 de $2 concluída. Uma frase dela fica salva com o que você leu.", "Section $1 sur $2 terminée. Une phrase en est gardée avec ce que vous avez lu.", "מדור $1 מתוך $2 הושלם. משפט ממנו נשמר עם מה שקראתם."],
   [/^Sentence kept from section (\d+) of (\d+)$/, "Frase guardada de la sección $1 de $2", "Frase guardada da seção $1 de $2", "Phrase gardée de la section $1 sur $2", "משפט נשמר ממדור $1 מתוך $2"],
   [/^from section (\d+) of (\d+)( · you listened to it)?$/,
     m => "de la sección " + m[1] + " de " + m[2] + (m[3] ? " · la escuchaste" : ""),
