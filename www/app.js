@@ -4702,7 +4702,7 @@ function voiceTip() {
 function voiceTipHTML(cls) {
   const a = voiceTip(); if (!a) return "";
   const have = engineHas(a.rec);
-  return `<div class="voicetip ${cls || ""}" role="note"><span class="vt-t"><b>${a.rec === "natural" ? "A more natural voice is available." : "A lighter voice would read more smoothly."}</b> ${esc(a.why)}</span>
+  return `<div class="voicetip ${cls || ""}" role="note"><span class="vt-t"><b>${a.rec === "natural" ? "A more natural voice is available." : "The Light voice would read without pauses."}</b> ${esc(a.why)}</span>
     <span class="vt-b"><button class="btn gold" data-act="vtrytip">${have ? "Use it" : `Try it · ${Math.round(a.rec === "natural" ? naturalMb() : (PIPER_VOICES[piperChoice()] || {}).mb || 63)} MB`}</button><button class="btn line" data-act="vlatertip">Later</button><button class="iconbtn" data-act="vnevertip" aria-label="Don't show this again" title="Don't show this again">${I.x}</button></span></div>`;
 }
 /* Voice cue (Curió, 16 Dec 2026): while the plain device voice reads and the reader never chose a voice, a button on the
@@ -4730,13 +4730,13 @@ const VCAP_KEY = "pearls.voiceCap";
 function voiceCapHTML() {
   const a = voiceCueOn(); if (!a) return "";
   try { const u = +JSON.parse(localStorage.getItem(VCAP_KEY) || "{}").until; if (u && Date.now() < u) return ""; } catch {}
-  const mb = a.rec === "natural" ? 370 : 63, nm = a.rec === "natural" ? "natural voice" : "light voice";
-  const txt = a.have ? `The ${nm} is on this ${esc(DEVICE)} but didn't start, so its own voice is reading<small> · try it again</small>`
-    : `${a.rec === "natural" ? "Install a more natural voice" : "Install a smoother voice"} for this ${esc(DEVICE)}<small> · free, about ${mb} MB, once</small>`;
+  const mb = a.rec === "natural" ? 370 : 63, nm = a.rec === "natural" ? "Natural" : "Light";
+  const txt = a.have ? `The ${nm} voice is on this ${esc(DEVICE)} but didn't start, so the ${esc(DEVICE)}'s own voice is reading<small> · try it again</small>`
+    : `Install the ${nm} voice for this ${esc(DEVICE)}<small> · free, about ${mb} MB, once</small>`;
   return `<div class="vtline${cuePulse() ? " pulse" : ""}"><button class="vtline-go" data-act="voicecue">${txt}</button><button class="iconbtn vtline-x" data-act="vcaphide" aria-label="Hide this note for a month" title="Hide this note for a month">${I.x}</button></div>`;
 }
 function aiPillHTML() {
-  const a = voiceCueOn(), lbl = `AI voice: ${currentVoiceLabel()}. ${a ? (a.rec === "natural" ? "A more natural voice suits this " + DEVICE + ". " : "A smoother voice suits this " + DEVICE + ". ") : ""}Tap to change`;
+  const a = voiceCueOn(), lbl = `AI voice: ${currentVoiceLabel()}. ${a ? (a.rec === "natural" ? "The Natural voice suits this " + DEVICE + ". " : "The Light voice suits this " + DEVICE + ". ") : ""}Tap to change`;
   return `<button class="aipill${a ? " vtcue" + (cuePulse() ? " pulse" : "") : ""}" data-act="${a ? "voicecue" : "voice"}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${esc(shortVoiceLabel())}${a ? '<span class="vtdot" aria-hidden="true"></span>' : ""}</button>`;
 }
 async function voiceGet(rec) {   // switch to this engine, downloading it first if it isn't on the device
@@ -4757,10 +4757,10 @@ function onbVoiceWords(nat) {
   if (nat) {
     const v = KOKORO_VOICES[kokoroChoice()] || "Reuben · UK", who = v.split(" · ")[0];
     const where = NK.on() ? `on this ${DEVICE}` : `on this ${DEVICE}'s graphics chip`;
-    return `<b>Add a more natural reading voice?</b> Chapters with no recording are read by an AI voice, and Natural (${who}, ${accent(v)} English, made with Kokoro) sounds most like a person. You download it once, it runs ${where}, and nothing is sent anywhere.`;
+    return `<b>Add the Natural reading voice?</b> Chapters with no recording are read by an AI voice, and Natural (${who}, ${accent(v)} English, made with Kokoro) sounds most like a person. You download it once, it runs ${where}, and nothing is sent anywhere.`;
   }
   const pk = piperChoice(), p = PIPER_VOICES[pk] || { name: "Joshua", note: "US" };
-  return `<b>Add a clearer reading voice?</b> Chapters with no recording are read by an AI voice, and Light (${p.name}, ${/^en_GB/.test(pk) ? "British" : "American"} English, made with Piper) is clearer than this ${DEVICE}'s own voice. You download it once, it runs on this ${DEVICE}, and nothing is sent anywhere.`;
+  return `<b>Add the Light reading voice?</b> Chapters with no recording are read by an AI voice, and Light (${p.name}, ${/^en_GB/.test(pk) ? "British" : "American"} English, made with Piper) keeps up on any device, so it reads without pauses. You download it once, it runs on this ${DEVICE}, and nothing is sent anywhere.`;
 }
 function onbVoiceHTML() {
   const V = VX(); if (!V) return "";
@@ -4776,7 +4776,7 @@ function quickVoiceBody() {
   const sizeOf = id => id === "natural" ? naturalMb() : (PIPER_VOICES[piperChoice()] || {}).mb || 63;
   const info = {
     natural: ["Natural (Kokoro)", "The most natural voice. It runs on this " + DEVICE + ", so nothing is sent anywhere."],
-    piper: ["Light (Piper)", "Plainer and lighter, and keeps up on any device."],
+    piper: ["Light (Piper)", "Lighter, and keeps up on any device."],
     device: [`This ${DEVICE}'s voice`, "Nothing to download. How it sounds depends on the voices installed."]
   };
   const ids = (V ? ["natural", "piper"] : []).concat(canSpeak() || AV.on() ? ["device"] : []);
@@ -4797,7 +4797,7 @@ function quickVoiceBody() {
       : `<button class="btn gold" data-qdl="${id}">Download · ${Math.round(sizeOf(id))} MB</button>`;
     const [who, dflt] = speakerOf(id), open = QOPEN === id;
     const spk = who ? `<div class="qspeaker"><span class="note">Speaker: <b>${esc(who)}</b>${dflt ? " (default)" : ""}</span><button class="btn line small" data-qch="${id}" aria-expanded="${open}">${open ? "Close" : "Change"}</button></div>` : "";
-    const cue = isRec && voiceCueOn() ? `<p class="vtcap ${VCUE_PULSE_ROW ? "pulse" : ""}">${id === "natural" ? "Sounds more natural" : "Reads more smoothly"} on this ${DEVICE}: ${engineHas(id) ? "tap it to switch" : "download it to switch"}</p>` : "";
+    const cue = isRec && voiceCueOn() ? `<p class="vtcap ${VCUE_PULSE_ROW ? "pulse" : ""}">${id === "natural" ? "Sounds more natural" : "Reads without pauses"} on this ${DEVICE}: ${engineHas(id) ? "tap it to switch" : "download it to switch"}</p>` : "";
     return `${cue}<div class="voicerow ${cue ? "vtrow" + (VCUE_PULSE_ROW ? " pulse" : "") : ""}"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>${spk}${open ? `<div class="qspeakers">${speakersOf(id)}</div>` : ""}`;
   };
   const models = V && !NK.on() && ids.includes("natural") && !gpuComputer() ? `<p class="note qmodelnote">On a website, Natural keeps up only with a graphics chip to run on; on this ${DEVICE} Light reads without pauses.</p>` : "";

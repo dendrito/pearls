@@ -1550,7 +1550,6 @@ function pearlsHebNum(n) {
     ["Don't show this again", "No volver a mostrar esto", "Não mostrar isto de novo", "Ne plus afficher ceci", "לא להציג זאת שוב"],
     ["Later", "Más tarde", "Mais tarde", "Plus tard", "אחר כך"],
     ["Use it", "Usarla", "Usar", "L’utiliser", "להשתמש בו"],
-    ["A lighter voice would read more smoothly.", "Una voz más ligera leería con más fluidez.", "Uma voz mais leve leria com mais fluidez.", "Une voix plus légère lirait plus fluidement.", "קול קל יותר יקרא בצורה שוטפת יותר."],
     ["A more natural voice is available.", "Hay una voz más natural disponible.", "Há uma voz mais natural disponível.", "Une voix plus naturelle est disponible.", "קיים קול טבעי יותר."],
     ["AI voice reading Har Bracha's English of", "Voz de IA que lee el inglés de Har Bracha de", "Voz de IA lendo o inglês de Har Bracha de", "Voix IA qui lit l’anglais de Har Bracha de", "קול AI שקורא את האנגלית של הר ברכה מתוך"],
     ["AI voice reading an AI translation of", "Voz de IA que lee una traducción con IA de", "Voz de IA lendo uma tradução por IA de", "Voix IA qui lit une traduction par IA de", "קול AI שקורא תרגום AI של"],
@@ -1578,17 +1577,60 @@ function pearlsHebNum(n) {
   D3(new RegExp("^on your ([A-Za-z ]+) reads the (" + ALL + ") \\(voice: (.+)\\)\\.$"), (m, i) => {
     const d = dv(m[1], i), v = K(m[3]), l = m[2];
     return [`de ${d} lee ${art(l, 0)} (voz: ${v}).`, `de ${d} lê ${art(l, 1)} (voz: ${v}).`, `de ${d} lit ${art(l, 2)} (voix : ${v}).`, `${heB(d)} (קול: ${v}).`][i]; });
-  D3(/^AI voice: (.+?)\. (?:A (smoother|more natural) voice suits this ([A-Za-z ]+)\. )?Tap to change$/, (m, i) => {
-    const lab = K(m[1]), d = m[3] ? dv(m[3], i) : "", nat = m[2] === "more natural";
-    const mid = !m[2] ? "" : [` Una voz más ${nat ? "natural" : "suave"} le conviene a ${d}.`, ` Uma voz mais ${nat ? "natural" : "suave"} combina com ${d}.`, ` Une voix plus ${nat ? "naturelle" : "fluide"} conviendrait à ${d}.`, ` קול ${nat ? "טבעי" : "חלק"} יותר מתאים ${heL(d)}.`][i];
+  D3(/^AI voice: (.+?)\. (?:The (Light|Natural) voice suits this ([A-Za-z ]+)\. )?Tap to change$/, (m, i) => {
+    const lab = K(m[1]), d = m[3] ? dv(m[3], i) : "", nat = m[2] === "Natural";
+    const mid = !m[2] ? "" : [` La voz ${nat ? "Natural" : "Ligera"} le va bien a ${d}.`, ` A voz ${nat ? "Natural" : "Leve"} combina com ${d}.`, ` La voix ${nat ? "Naturelle" : "Légère"} convient à ${d}.`, ` הקול ה${nat ? "טבעי" : "קל"} מתאים ${heL(d)}.`][i];
     return [`Voz de IA: ${lab}.${mid} Toca para cambiar`, `Voz de IA: ${lab}.${mid} Toque para mudar`, `Voix IA : ${lab}.${mid} Touchez pour changer`, `קול AI: ${lab}.${mid} הקישו לשינוי`][i]; });
-  D3(/^Install a (smoother|more natural) voice for this ([A-Za-z ]+)$/, (m, i) => {
-    const d = dv(m[2], i), n = m[1] === "more natural";
-    return [`Instalar una voz más ${n ? "natural" : "suave"} para ${d}`, `Instalar uma voz mais ${n ? "natural" : "suave"} para ${d}`, `Installer une voix plus ${n ? "naturelle" : "fluide"} pour ${d}`, `להתקין קול ${n ? "טבעי" : "חלק"} יותר עבור ${d}`][i]; });
-  D3(/^The (natural|light) voice is on this ([A-Za-z ]+) but didn't start, so its own voice is reading$/, (m, i) => {
-    const d = dv(m[2], i), n = m[1] === "natural";
-    return [`La voz ${n ? "natural" : "ligera"} está en ${d}, pero no arrancó; lee la propia voz del dispositivo`, `A voz ${n ? "natural" : "leve"} está em ${d}, mas não iniciou; quem lê é a voz do próprio dispositivo`,
-      `La voix ${n ? "naturelle" : "légère"} est sur ${d}, mais elle n’a pas démarré ; c’est la voix de l’appareil qui lit`, `הקול ה${n ? "טבעי" : "קל"} נמצא ${heB(d)}, אך לא התחיל; קורא קול המכשיר עצמו`][i]; });
+  D3(/^Install the (Light|Natural) voice for this ([A-Za-z ]+)$/, (m, i) => {
+    const d = dv(m[2], i), n = m[1] === "Natural";
+    return [`Instalar la voz ${n ? "Natural" : "Ligera"} para ${d}`, `Instalar a voz ${n ? "Natural" : "Leve"} para ${d}`, `Installer la voix ${n ? "Naturelle" : "Légère"} pour ${d}`, `להתקין את הקול ה${n ? "טבעי" : "קל"} עבור ${d}`][i]; });
+  D3(/^The (Natural|Light) voice is on this ([A-Za-z ]+) but didn't start, so the \2's own voice is reading$/, (m, i) => {
+    const d = dv(m[2], i), n = m[1] === "Natural";
+    return [`La voz ${n ? "Natural" : "Ligera"} está en ${d}, pero no arrancó; lee la propia voz del dispositivo`, `A voz ${n ? "Natural" : "Leve"} está em ${d}, mas não iniciou; quem lê é a voz do próprio dispositivo`,
+      `La voix ${n ? "Naturelle" : "Légère"} est sur ${d}, mais elle n’a pas démarré ; c’est la voix de l’appareil qui lit`, `הקול ה${n ? "טבעי" : "קל"} נמצא ${heB(d)}, אך לא התחיל; קורא קול המכשיר עצמו`][i]; });
+  /* the quick Voice dialog (quickVoiceBody) and the welcome screen's voice offer (onbVoiceWords) */
+  for (const r of [
+    ["The Light voice would read without pauses.", "La voz Ligera leería sin pausas.", "A voz Leve leria sem pausas.", "La voix Légère lirait sans pauses.", "הקול הקל יקרא בלי הפסקות."],
+    ["Reading now:", "Leyendo ahora:", "Lendo agora:", "Lecture en cours :", "קורא עכשיו:"],
+    ["The most natural voice. It runs on {this}, so nothing is sent anywhere.", "La voz más natural. Funciona en {this}, así que no se envía nada a ningún sitio.", "A voz mais natural. Ela roda em {this}, então nada é enviado a lugar nenhum.", "La voix la plus naturelle. Elle tourne sur {this}, donc rien n’est envoyé nulle part.", "הקול הכי טבעי. הוא פועל על {this}, כך ששום דבר לא נשלח לשום מקום."],
+    ["Lighter, and keeps up on any device.", "Más ligera, y sigue el ritmo en cualquier dispositivo.", "Mais leve, e acompanha o ritmo em qualquer dispositivo.", "Plus légère, et elle suit le rythme sur n’importe quel appareil.", "קל יותר, ומדביק את הקצב בכל מכשיר."],
+    ["Nothing to download. How it sounds depends on the voices installed.", "Nada que descargar. Cómo suena depende de las voces instaladas.", "Nada para baixar. O som depende das vozes instaladas.", "Rien à télécharger. Le son dépend des voix installées.", "אין מה להוריד. איך שהוא נשמע תלוי בקולות המותקנים."],
+    ["Speaker:", "Voz:", "Voz:", "Voix :", "קול:"],
+    ["(default)", "(predeterminada)", "(padrão)", "(par défaut)", "(ברירת מחדל)"],
+    ["Change", "Cambiar", "Trocar", "Changer", "החלפה"],
+    ["Hear a word", "Escuchar una palabra", "Ouvir uma palavra", "Écouter un mot", "להאזין למילה"],
+    ["chosen", "elegida", "escolhida", "choisie", "נבחר"],
+    ["Suits your {dev}", "Va bien con tu {dev}", "Combina com seu {dev}", "Convient à votre {dev}", "מתאים ל{dev} שלכם"],
+    ["Sounds more natural on {this}: tap it to switch", "Suena más natural en {this}: tócala para cambiar", "Soa mais natural em {this}: toque nela para trocar", "Plus naturelle sur {this} : touchez-la pour changer", "נשמע טבעי יותר על {this}: הקישו עליו כדי לעבור"],
+    ["Sounds more natural on {this}: download it to switch", "Suena más natural en {this}: descárgala para cambiar", "Soa mais natural em {this}: baixe-a para trocar", "Plus naturelle sur {this} : téléchargez-la pour changer", "נשמע טבעי יותר על {this}: הורידו אותו כדי לעבור"],
+    ["Reads without pauses on {this}: tap it to switch", "Lee sin pausas en {this}: tócala para cambiar", "Lê sem pausas em {this}: toque nela para trocar", "Lit sans pauses sur {this} : touchez-la pour changer", "קורא בלי הפסקות על {this}: הקישו עליו כדי לעבור"],
+    ["Reads without pauses on {this}: download it to switch", "Lee sin pausas en {this}: descárgala para cambiar", "Lê sem pausas em {this}: baixe-a para trocar", "Lit sans pauses sur {this} : téléchargez-la pour changer", "קורא בלי הפסקות על {this}: הורידו אותו כדי לעבור"],
+    ["On a website, Natural keeps up only with a graphics chip to run on; on {this} Light reads without pauses.", "En un sitio web, la voz Natural sigue el ritmo solo si tiene un chip gráfico en el que funcionar; en {this}, la Ligera lee sin pausas.", "Em um site, a voz Natural só acompanha o ritmo se tiver um chip gráfico para rodar; em {this}, a Leve lê sem pausas.", "Sur un site web, la voix Naturelle ne suit le rythme qu’avec une puce graphique ; sur {this}, la Légère lit sans pauses.", "באתר אינטרנט הקול הטבעי מדביק את הקצב רק כשיש שבב גרפי שיריץ אותו; על {this} הקול הקל קורא בלי הפסקות."],
+    ["All voices and speakers", "Todas las voces", "Todas as vozes", "Toutes les voix", "כל הקולות"],
+    ["Add the Natural reading voice?", "¿Añadir la voz de lectura Natural?", "Adicionar a voz de leitura Natural?", "Ajouter la voix de lecture Naturelle ?", "להוסיף את קול הקריאה הטבעי?"],
+    ["Add the Light reading voice?", "¿Añadir la voz de lectura Ligera?", "Adicionar a voz de leitura Leve?", "Ajouter la voix de lecture Légère ?", "להוסיף את קול הקריאה הקל?"],
+    ["Not now", "Ahora no", "Agora não", "Pas maintenant", "לא עכשיו"],
+  ]) window.PEARLS_UI_WORDS.push(r);
+  window.PEARLS_UI_PATS.push(
+    [/^Hear This ([A-Za-z ]+)'s voice$/, m => `Escuchar la voz de ${dv(m[1], 0)}`, m => `Ouvir a voz de ${dv(m[1], 1)}`, m => `Écouter la voix de ${dv(m[1], 2)}`, m => `להאזין לקול של ${dv(m[1], 3)}`],
+    [/^Hear (.+)$/, m => `Escuchar ${K(m[1])}`, m => `Ouvir ${K(m[1])}`, m => `Écouter ${K(m[1])}`, m => `להאזין: ${K(m[1])}`],
+    [/^Download · (\d+\.\d) MB$/, "Descargar · $1 MB", "Baixar · $1 MB", m => `Télécharger · ${m[1].replace(".", ",")} Mo`, "הורדה · $1 MB"],
+    [/^Downloading… ([\d.]+ [MG]B)(?: of ([\d.]+ [MG]B))?$/, m => `Descargando… ${m[1]}${m[2] ? ` de ${m[2]}` : ""}`, m => `Baixando… ${m[1]}${m[2] ? ` de ${m[2]}` : ""}`, m => `Téléchargement… ${m[1].replace("MB", "Mo").replace("GB", "Go")}${m[2] ? ` sur ${m[2].replace("MB", "Mo").replace("GB", "Go")}` : ""}`, m => `מוריד… ${m[1]}${m[2] ? ` מתוך ${m[2]}` : ""}`],
+  );
+  D3(/^Chapters with no recording are read by an AI voice, and Natural \(([^,]+), (British|American) English, made with Kokoro\) sounds most like a person\. You download it once, it runs on this ([A-Za-z ]+?)('s graphics chip)?, and nothing is sent anywhere\.$/, (m, i) => {
+    const d = dv(m[3], i), uk = m[2] === "British", chip = !!m[4];
+    const acc = [uk ? "británico" : "estadounidense", uk ? "britânico" : "americano", uk ? "britannique" : "américain", uk ? "בריטית" : "אמריקאית"][i];
+    return [`Los capítulos sin grabación los lee una voz de IA, y la Natural (${m[1]}, inglés ${acc}, hecha con Kokoro) es la que más se parece a una persona. Se descarga una vez, funciona ${chip ? `en el chip gráfico de ${d}` : `en ${d}`} y no se envía nada a ningún sitio.`,
+      `Os capítulos sem gravação são lidos por uma voz de IA, e a Natural (${m[1]}, inglês ${acc}, feita com Kokoro) é a que mais parece uma pessoa. Você baixa uma vez, ela roda ${chip ? `no chip gráfico de ${d}` : `em ${d}`} e nada é enviado a lugar nenhum.`,
+      `Les chapitres sans enregistrement sont lus par une voix IA, et la Naturelle (${m[1]}, anglais ${acc}, faite avec Kokoro) est celle qui ressemble le plus à une personne. Vous la téléchargez une fois, elle tourne ${chip ? `sur la puce graphique de ${d}` : `sur ${d}`} et rien n’est envoyé nulle part.`,
+      `פרקים בלי הקלטה נקראים בקול AI, והקול הטבעי (${m[1]}, אנגלית ${acc}, נוצר עם Kokoro) נשמע הכי דומה לאדם. מורידים אותו פעם אחת, הוא פועל ${chip ? `על השבב הגרפי של ${d}` : heB(d)}, ושום דבר לא נשלח לשום מקום.`][i]; });
+  D3(/^Chapters with no recording are read by an AI voice, and Light \(([^,]+), (British|American) English, made with Piper\) keeps up on any device, so it reads without pauses\. You download it once, it runs on this ([A-Za-z ]+), and nothing is sent anywhere\.$/, (m, i) => {
+    const d = dv(m[3], i), uk = m[2] === "British";
+    const acc = [uk ? "británico" : "estadounidense", uk ? "britânico" : "americano", uk ? "britannique" : "américain", uk ? "בריטית" : "אמריקאית"][i];
+    return [`Los capítulos sin grabación los lee una voz de IA, y la Ligera (${m[1]}, inglés ${acc}, hecha con Piper) sigue el ritmo en cualquier dispositivo, así que lee sin pausas. Se descarga una vez, funciona en ${d} y no se envía nada a ningún sitio.`,
+      `Os capítulos sem gravação são lidos por uma voz de IA, e a Leve (${m[1]}, inglês ${acc}, feita com Piper) acompanha o ritmo em qualquer dispositivo, então lê sem pausas. Você baixa uma vez, ela roda em ${d} e nada é enviado a lugar nenhum.`,
+      `Les chapitres sans enregistrement sont lus par une voix IA, et la Légère (${m[1]}, anglais ${acc}, faite avec Piper) suit le rythme sur n’importe quel appareil, donc elle lit sans pauses. Vous la téléchargez une fois, elle tourne sur ${d} et rien n’est envoyé nulle part.`,
+      `פרקים בלי הקלטה נקראים בקול AI, והקול הקל (${m[1]}, אנגלית ${acc}, נוצר עם Piper) מדביק את הקצב בכל מכשיר, ולכן קורא בלי הפסקות. מורידים אותו פעם אחת, הוא פועל ${heB(d)}, ושום דבר לא נשלח לשום מקום.`][i]; });
   D3(/^Your ([A-Za-z ]+)'s own voice is the one available here\.$/, (m, i) => {
     const d = dv(m[1], i);
     return [`La voz propia de ${d} es la única disponible aquí.`, `A voz própria de ${d} é a única disponível aqui.`, `La voix propre de ${d} est la seule disponible ici.`, `הקול של ${d} עצמו הוא היחיד הזמין כאן.`][i]; });
