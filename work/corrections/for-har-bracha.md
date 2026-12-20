@@ -106,8 +106,8 @@ Addition (20 Dec 2026): in every Spanish chapter we compared, the author's own s
 Each reference below is in the Hebrew as published (checked against the Hebrew text; the numbers of notes in the target chapter come from the Hebrew pages). The note it names is not in the chapter.
 
 - **05-11 §8** cites "Women's Prayer 2:9, note 10"; Women's Prayer chapter 2 has 6 notes.
-- **11-02 §13** (and the Hebrew chapter 21-09 §8) cites "Simchat Habayit 5:21, note 21"; chapter 5 has 10 notes.
-- **11-02 and 21-11 §17** cite "Simchat Habayit 2:17, note 17"; chapter 2 has 4 notes.
+- **11-02 §13 and 21-09 §8** cites "Simchat Habayit 5:21, note 21"; chapter 5 has 10 notes.
+- **21-11 §17** cites "Simchat Habayit 2:17, note 17"; chapter 2 has 4 notes.
 - **20-26 §6** cites "Berakhot 15:21, note 15"; Berakhot chapter 15 has 11 notes.
 - **20-30 §9** cites "Berakhot 5:8, note 13"; Berakhot chapter 5 has 10 notes.
 - **21-09 §2** cites "Sukkot 7, note 3"; Sukkot chapter 7 has 2 notes.
