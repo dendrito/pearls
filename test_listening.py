@@ -215,12 +215,12 @@ with sync_playwright() as p:
     check("sunset for another city, offline, in its own zone", bool(at), at)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
 
-    # 9. the Friday stop is on hold on the real sites: no setting, no location kept, no pause
+    # 9. the Friday stop is on by default: the setting shows, and a location kept by the earlier test version is removed
     c2 = b.new_context(viewport={"width": 400, "height": 860})
     c2.add_init_script("""localStorage.setItem('pearls:interests','["shabbat"]'); localStorage.setItem('pearls:onb','1'); if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x','1'); localStorage.setItem('pearls:sunLoc','{"lat":51.51,"lon":-0.13}'); }""")
     q = c2.new_page(); q.route("https://**", serve); q.goto(url + "#home"); q.wait_for_timeout(700)
     q.evaluate("PEARLS.settingsDialog()"); q.wait_for_timeout(300); q.click('[data-sgtab="listen"]'); q.wait_for_timeout(200)
-    check("on hold: no Friday stop in Settings → Listening", "before sunset" not in q.inner_text("body").lower())
-    check("on hold: a location kept by the earlier test version is removed", q.evaluate("localStorage.getItem('pearls:sunLoc') === null && !PEARLS.SUN.loc"))
+    check("Friday stop shows in Settings → Listening without any test switch", "before sunset" in q.inner_text("body").lower())
+    check("a location kept by the earlier test version is removed", q.evaluate("localStorage.getItem('pearls:sunLoc') === null && !PEARLS.SUN.loc"))
     b.close()
 print(f"listening: {ok}/{ok + len(fails)}")
