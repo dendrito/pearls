@@ -246,7 +246,7 @@ const STUDY_EDITION = window.PEARLS_EDITION === "study";
    stays. Turning it on also needs SYNC_ON on the server (functions/_middleware.js). */
 const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: STUDY_EDITION, sync: false,
   /* On hold (Curió, 20 Dec 2026): each tradition works out the Friday stop its own way; waits for Har Bracha */
-  sunStop: false,
+  sunStop: true,
   /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
   interlinear: STUDY_EDITION }, window.PEARLS_FEATURES);
 /* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
@@ -1910,12 +1910,20 @@ function bedtimeCheck() {
   P.bedNight = night; sleepSet(b.m || "30", true);
 }
 
-/* Fridays: stop a chosen time before sunset. Sunset comes from KosherJava's NOAA calculator (kosher-zmanim, loaded
-   only when this is on), at sea level, for where the device was when the reader turned it on, in the device's own
-   time zone. No candle-lighting time is shown or implied: only sunset. */
-const SUN = { loc: (() => { try { return JSON.parse(localStorage.getItem("pearls:sunLoc")); } catch { return null; } })(), kz: null, day: "", at: 0 };
-/* While the Friday stop is on hold, nothing asks for or keeps a location: a place kept before is removed. */
-if (!FEATURES.sunStop) { SUN.loc = null; try { localStorage.removeItem("pearls:sunLoc"); } catch {} }
+/* Fridays: stop a chosen number of minutes before sunset. No location is ever asked for (Curió, 20 Dec 2026): the reader
+   picks a city from a list that ships with the app (cities.js, loaded only when the picker opens), with Popular, Recent
+   and Favorites. Sunset comes from KosherJava's NOAA calculator (kosher-zmanim, loaded only when this is on), at sea
+   level, in the city's own time zone, worked out on the device with no network. Only the city name, its rounded
+   coordinates and its time zone are kept, in `pearls:sunPlace`, on this device only (never synced). No candle-lighting
+   time is shown or implied: only sunset, and the number of minutes before it is the reader's own. */
+const SUNP = (() => { try { const o = JSON.parse(localStorage.getItem("pearls:sunPlace")); return o && typeof o === "object" ? o : {}; } catch { return {}; } })();
+SUNP.fav = Array.isArray(SUNP.fav) ? SUNP.fav : []; SUNP.recent = Array.isArray(SUNP.recent) ? SUNP.recent : [];
+try { localStorage.removeItem("pearls:sunLoc"); } catch {}   // an earlier test version kept the device's own location: it is removed
+const sunSave = () => { try { localStorage.setItem("pearls:sunPlace", JSON.stringify({ city: SUNP.city || null, fav: SUNP.fav, recent: SUNP.recent })); } catch {} };
+const SUN = { loc: SUNP.city || null, kz: null, day: "", at: 0 };
+let sunOther = false;
+const SUN_MIN = [14, 18, 40], SUN_LO = 5, SUN_HI = 120;
+const sunKey = c => c.lat + "," + c.lon;
 function kzLoad() {
   return SUN.kz || (SUN.kz = new Promise((ok, no) => {
     if (window.KosherZmanim) return ok(window.KosherZmanim);
@@ -1924,33 +1932,132 @@ function kzLoad() {
     document.head.appendChild(s);
   }));
 }
-async function sunsetToday() {
-  const d = new Date(), key = d.toDateString(); if (SUN.day === key) return SUN.at;
-  if (!SUN.loc) return 0;
-  const KZ = await kzLoad(), tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  const c = new KZ.ComplexZmanimCalendar(new KZ.GeoLocation("pearls", SUN.loc.lat, SUN.loc.lon, 0, tz));
-  c.setDate(KZ.Luxon.DateTime.fromObject({ year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() }, { zone: tz }));
-  const s = c.getSeaLevelSunset(), ms = s ? (typeof s.toMillis === "function" ? s.toMillis() : +s) : 0;
-  SUN.day = key; SUN.at = isFinite(ms) ? ms : 0; return SUN.at;
+/* the date and weekday in the city itself (0 = Sunday), which is not always the device's */
+function cityDay(z, at) {
+  try {
+    const p = {}; new Intl.DateTimeFormat("en-US", { timeZone: z, year: "numeric", month: "numeric", day: "numeric", weekday: "short" }).formatToParts(at == null ? new Date() : new Date(at)).forEach(x => p[x.type] = x.value);
+    return { y: +p.year, m: +p.month, d: +p.day, wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday) };
+  } catch { const d = new Date(at == null ? Date.now() : at); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), wd: d.getDay() }; }
 }
-const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+/* sunset in a city on a given calendar day: milliseconds, or 0 when there is none (polar summer) */
+async function sunsetOn(c, day) {
+  const KZ = await kzLoad(), tz = c.z || "UTC";
+  const k = new KZ.ComplexZmanimCalendar(new KZ.GeoLocation(c.n || "city", c.lat, c.lon, 0, tz));
+  k.setDate(KZ.Luxon.DateTime.fromObject({ year: day.y, month: day.m, day: day.d }, { zone: tz }));
+  const s = k.getSeaLevelSunset(), ms = s ? (typeof s.toMillis === "function" ? s.toMillis() : +s) : 0;
+  return isFinite(ms) ? ms : 0;
+}
+async function sunsetToday() {
+  if (!SUN.loc) return 0;
+  const day = cityDay(SUN.loc.z), key = SUN.loc.z + day.y + "-" + day.m + "-" + day.d + sunKey(SUN.loc); if (SUN.day === key) return SUN.at;
+  const at = await sunsetOn(SUN.loc, day); SUN.day = key; SUN.at = at; return at;
+}
+/* the coming Friday's sunset in the chosen city (today, if it is Friday there), for the line under the city */
+async function sunsetNextFriday() {
+  const c = SUN.loc; if (!c) return 0;
+  const now = Date.now(), wd = cityDay(c.z, now).wd; let n = (5 - wd + 7) % 7, at = 0;
+  for (let i = 0; i < 2; i++, n += 7) { at = await sunsetOn(c, cityDay(c.z, now + n * 864e5)); if (at > now - 3600e3) break; }
+  return at;
+}
+const hhmm = (ms, z) => { try { return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", timeZone: z || undefined }); } catch { return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } };
+const sunMinWords = m => m === 60 ? "an hour" : m + " minutes";
 function fridayCheck() {
   if (!FEATURES.sunStop) return;
-  const m = +state.prefs.sunStop || 0, today = new Date().toDateString();
-  if (!m || audio.paused || new Date().getDay() !== 5 || !SUN.loc || P.sunDone === today) return;
+  const m = +state.prefs.sunStop || 0;
+  if (!m || audio.paused || !SUN.loc) return;
+  const day = cityDay(SUN.loc.z), today = day.y + "-" + day.m + "-" + day.d;
+  if (day.wd !== 5 || P.sunDone === today) return;
   sunsetToday().then(at => {
     if (!at || audio.paused || P.sunDone === today) return; const now = Date.now();
-    if (now >= at - m * 60000 && now < at + 4 * 3600e3) { P.sunDone = today; audio.pause(); toast(`Paused ${m === 60 ? "an hour" : m + " minutes"} before sunset (${hhmm(at)}). Shabbat shalom.`); }
+    if (now >= at - m * 60000 && now < at + 4 * 3600e3) { P.sunDone = today; audio.pause(); toast(`Paused ${sunMinWords(m)} before sunset (${hhmm(at, SUN.loc.z)}). Shabbat shalom.`); }
   }).catch(() => {});
 }
 setInterval(fridayCheck, 20000);
-function sunAsk(done) {   // the location, asked once when the reader turns this on, rounded and kept on the device
-  if (!FEATURES.sunStop) return done(false);
-  if (!navigator.geolocation) { toast(`This ${DEVICE} can't share its location, so this stays off.`); return done(false); }
-  navigator.geolocation.getCurrentPosition(p => {
-    SUN.loc = { lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100 }; SUN.day = "";
-    try { localStorage.setItem("pearls:sunLoc", JSON.stringify(SUN.loc)); } catch {} done(true);
-  }, () => { toast("Pearls needs your location once to work out sunset. It wasn't shared, so this stays off."); done(false); }, { timeout: 15000, maximumAge: 864e5 });
+
+/* the city list: ["name|CC|lat|lon|zone|people", …] from cities.js, with a plain-letter copy of each name to search */
+/* Popular cities (agreed with Curió, 20 Dec 2026): about 8, Jerusalem and Har Bracha first, then the cities of the reader's own
+   language, then Israel's, then the English ones. Search finds every other city. */
+const POP_IL = [["Jerusalem", "IL"], ["Har Bracha", "IL"], ["Tel Aviv", "IL"], ["Bnei Brak", "IL"], ["Haifa", "IL"], ["Bet Shemesh", "IL"], ["Netanya", "IL"]];
+const POP_BY = {
+  en: [["New York City", "US"], ["Los Angeles", "US"], ["Miami", "US"], ["Toronto", "CA"], ["London", "GB"], ["Manchester", "GB"], ["Melbourne", "AU"], ["Johannesburg", "ZA"]],
+  fr: [["Paris", "FR"], ["Marseille", "FR"], ["Lyon", "FR"], ["Strasbourg", "FR"], ["Nice", "FR"], ["Montréal", "CA"], ["Brussels", "BE"], ["Genève", "CH"], ["Bordeaux", "FR"]],
+  es: [["Buenos Aires", "AR"], ["Mexico City", "MX"], ["Madrid", "ES"], ["Barcelona", "ES"], ["Panamá", "PA"], ["Santiago", "CL"], ["Montevideo", "UY"]],
+  pt: [["São Paulo", "BR"], ["Rio de Janeiro", "BR"], ["Porto Alegre", "BR"], ["Lisbon", "PT"], ["Porto", "PT"], ["Belém", "BR"], ["Recife", "BR"], ["Belmonte", "PT"], ["Viana do Castelo", "PT"]],
+  he: []
+};
+const CITY_EG = { en: "Jerusalem, London, New York…", es: "Buenos Aires, Madrid, Jerusalén…", pt: "São Paulo, Lisboa, Jerusalém…", fr: "Paris, Genève, Jérusalem…", he: "ירושלים, תל אביב, חיפה…" };
+const cityEg = () => CITY_EG[uiLang()] || CITY_EG.en;
+const POP_N = 8;   // at least this many; a language with more cities of its own shows them all
+function popularList() {
+  const l = uiLang(), own = POP_BY[l] || [], seen = {};
+  const mine = l === "he" ? POP_IL : POP_IL.slice(0, 2).concat(own, POP_IL.slice(2), POP_BY.en);
+  return mine.filter(x => { const k = x.join(); if (seen[k]) return false; return seen[k] = true; }).slice(0, Math.max(POP_N, 2 + own.length));
+}
+/* spellings people type that GeoNames writes another way */
+const CITY_ALIAS = { "Jerusalem": "ירושלים Yerushalayim", "Har Bracha": "הר ברכה Har Brakha Har Berakha", "Tel Aviv": "תל אביב", "Bnei Brak": "בני ברק", "Haifa": "חיפה", "Netanya": "נתניה", "Bet Shemesh": "בית שמש Beit Shemesh", "Petaẖ Tiqwa": "Petah Tikva", "Rishon LeẔiyyon": "Rishon LeZion", "Beersheba": "Beer Sheva Be'er Sheva", "Bet Shemesh": "Beit Shemesh", "H̱olon": "Holon", "Reẖovot": "Rehovot", "Modi‘in Makkabbim Re‘ut": "Modiin Modi'in", "Modiin Ilit": "Modi'in Illit", "Jaffa": "Yafo", "Acre": "Akko", "New York City": "NYC New York", "Kyiv": "Kiev", "Mumbai": "Bombay", "Zürich": "Zurich", "Antwerpen": "Antwerp", "Montréal": "Montreal", "Genève": "Geneva Geneve" };
+let CITIES = null;
+const plain = t => String(t).normalize("NFD").replace(/[\u0300-\u036f\u1ab0-\u1aff\u20d0-\u20ff]/g, "").replace(/[’‘'`ʻʼ]/g, "").replace(/\bqiryat\b/gi, "kiryat").toLowerCase();
+const cityOf = r => ({ n: r[0], cc: r[1], lat: +r[2], lon: +r[3], z: CITIES.z[+r[4]], pop: +r[5] });
+function citiesLoad() {
+  return (CITIES ? Promise.resolve(CITIES) : (window.PEARLS_LAZY ? PEARLS_LAZY.need("cities") : Promise.resolve()).then(() => {
+    const D = window.PEARLS_CITIES; if (!D) throw new Error("no cities");
+    CITIES = { z: D.z, rows: D.c.split("\n").map(l => l.split("|")) };
+    CITIES.find = CITIES.rows.map(r => plain(r[0] + " " + (CITY_ALIAS[r[0]] || "") + " " + r[1]));
+    return CITIES;
+  }));
+}
+const regionName = cc => { try { return new Intl.DisplayNames([uiLoc()], { type: "region" }).of(cc) || cc; } catch { return cc; } };
+const CITY_HE = { Jerusalem: "ירושלים", "Har Bracha": "הר ברכה", "Tel Aviv": "תל אביב", "Bnei Brak": "בני ברק", Haifa: "חיפה", "Bet Shemesh": "בית שמש", Netanya: "נתניה" };   // Hebrew readers see these in Hebrew
+const cityName = c => (uiLang() === "he" && c.cc === "IL" && CITY_HE[c.n]) || c.n;
+const cityLabel = c => c ? cityName(c) + ", " + regionName(c.cc) : "";
+function citySearch(q) {
+  const t = plain(q).trim().split(/\s+/).filter(Boolean); if (!t.length) return [];
+  const out = [];
+  CITIES.find.forEach((f, i) => {
+    let sc = 0; for (const w of t) { const at = f.indexOf(w); if (at < 0) { sc = -1; break; } sc += (at === 0 || f[at - 1] === " ") ? 2 : 1; }
+    if (sc >= 0) out.push([sc, i]);
+  });
+  out.sort((a, b) => b[0] - a[0] || +CITIES.rows[b[1]][5] - +CITIES.rows[a[1]][5]);
+  return out.slice(0, 40).map(x => cityOf(CITIES.rows[x[1]]));
+}
+function cityPopular() {
+  return popularList().map(([n, cc]) => CITIES.rows.find(r => r[0] === n && r[1] === cc)).filter(Boolean).map(cityOf);
+}
+function cityPick(c) {
+  const k = sunKey(c); SUNP.city = SUN.loc = { n: c.n, cc: c.cc, lat: c.lat, lon: c.lon, z: c.z }; SUN.day = "";
+  SUNP.recent = [SUNP.city].concat(SUNP.recent.filter(x => sunKey(x) !== k)).slice(0, 6); sunSave();
+}
+function cityFavToggle(c) {
+  const k = sunKey(c), had = SUNP.fav.some(x => sunKey(x) === k);
+  SUNP.fav = had ? SUNP.fav.filter(x => sunKey(x) !== k) : SUNP.fav.concat([{ n: c.n, cc: c.cc, lat: c.lat, lon: c.lon, z: c.z }]); sunSave(); return !had;
+}
+function cityDialog(onPick) {
+  if (document.getElementById("cityList")) return;
+  dialog(`<h3>Choose a city</h3>
+    <div class="field"><label for="cityQ">Search for a city</label><input id="cityQ" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${cityEg()}"></div>
+    <p class="note" style="margin:0 0 8px">Sunset is worked out on your device from the city you choose.</p>
+    <div id="cityList" class="citylist" aria-live="polite"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn line" data-x>Close</button></div>`, (s, close) => {
+    const q = $("#cityQ", s), list = $("#cityList", s); $("[data-x]", s).onclick = close; setTimeout(() => q.focus(), 50);
+    const row = c => { const fav = SUNP.fav.some(x => sunKey(x) === sunKey(c));
+      return `<div class="cityrow"><button class="opt" data-pick="${esc(sunKey(c))}"><span style="flex:1"><b>${esc(cityName(c))}</b><br><span class="note">${esc(regionName(c.cc))}</span></span></button>
+        <button class="iconbtn cityfav" data-fav="${esc(sunKey(c))}" aria-pressed="${fav}" aria-label="${fav ? "Remove from favorites" : "Add to favorites"}">${fav ? "★" : "☆"}</button></div>`; };
+    const sect = (title, cs) => cs.length ? `<h4 class="citysec">${title}</h4>${cs.map(row).join("")}` : "";
+    let shown = [];
+    const draw = () => {
+      const v = q.value.trim();
+      if (v) { const r = citySearch(v); shown = r; list.innerHTML = r.length ? r.map(row).join("") : `<p class="note">No city matches “${esc(v)}”. Try another spelling, or a bigger city nearby.</p>`; }
+      else { const pop = cityPopular(); shown = SUNP.fav.concat(SUNP.recent, pop); list.innerHTML = sect("Favorites", SUNP.fav) + sect("Recent", SUNP.recent) + sect("Popular", pop) ; }
+    };
+    list.innerHTML = `<p class="note">Loading the cities…</p>`;
+    citiesLoad().then(draw, () => { list.innerHTML = `<p class="note">The city list couldn’t be loaded. Check your connection and try again.</p>`; });
+    q.oninput = () => { if (CITIES) draw(); };
+    list.onclick = e => {
+      const f = e.target.closest("[data-fav]"), p = e.target.closest("[data-pick]");
+      if (f) { const c = shown.find(x => sunKey(x) === f.dataset.fav) || SUNP.fav.find(x => sunKey(x) === f.dataset.fav); if (c) { const was = $("[data-pick]:focus,[data-fav]:focus", list); cityFavToggle(c); draw(); const again = list.querySelector(`[data-fav="${CSS.escape(f.dataset.fav)}"]`); if (again) again.focus(); } return; }
+      if (p) { const c = shown.find(x => sunKey(x) === p.dataset.pick); if (c) { cityPick(c); close(); onPick && onPick(c); } }
+    };
+  });
 }
 
 /* Car mode: three big buttons and nothing else. The screen stays on while it is open, where the browser allows. */
@@ -3239,6 +3346,7 @@ function vCredits() {
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
         <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Joshua (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Davi, Miguel and Jacó (the faber, cadu and jeff voices), the Portuguese Isaac, and the Spanish David (davefx), CC0; the Spanish Gabriel (the ald voice), the Unlicense (public domain); the French Sarah (the SIWIS corpus, Idiap Research Institute), and the French Yehouda and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Benjamin, Davi, Isaac, Raquel and Sarah were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Joshua, Miguel, Jacó, David and Gabriel from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi; in Spanish Elías, Rafael and Rebeca; in Portuguese Eliezer, Samuel and Débora; in French Rivka) are Apache 2.0, like its model; its French voice was trained on the SIWIS corpus (Idiap Research Institute, CC BY 4.0). Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>Your location</b>: <span>Don’t worry: Pearls never asks for your location. The city you pick stays on your device.</span></li>
       </ul></section>
 
     <section><div class="sec-h"><h2>Licence</h2></div>
@@ -5770,8 +5878,50 @@ function listenExtrasHTML() {
     ${touchy() && typeof DeviceMotionEvent !== "undefined" ? lxOpt("shake", p.shake !== false, "Shake for more time", `When “Still listening?” shows, shaking this ${DEVICE} gives ${EXTEND_MIN} more minutes. Turn it off if a bump in bed could set it off.`) : ""}
     <div class="field lx-bed"${bed.on ? "" : " hidden"}><label for="lxBedAt">Starts at</label><input type="time" id="lxBedAt" value="${esc(bed.at || "22:00")}">
       ${lxChips("bedM", BED_OPTS, bed.m || "30")}</div>
-    ${FEATURES.sunStop ? `<div class="field"><label>On Fridays, stop before sunset</label>${lxChips("sunStop", [[0, "Off"], [30, "30 minutes before"], [60, "An hour before"]], sun)}
-      <span class="note">Playback pauses on its own. Pearls asks for your location once, rounds it, and keeps it only on this ${DEVICE}; sunset is worked out on the ${DEVICE} with KosherJava's calculator.${SUN.loc && sun ? ` <button class="linkbtn" data-lxsunreset>Use where I am now</button>` : ""}</span></div>` : ""}`;
+    ${FEATURES.sunStop ? sunFieldHTML() : ""}`;
+}
+const sunChipLabel = n => n === 60 ? "An hour" : n + " minutes";
+const sunSummary = () => { const n = +state.prefs.sunStop || 0; return n ? (n === 60 ? "An hour" : n + " minutes") + " before sunset" + (SUN.loc ? " · " + cityName(SUN.loc) : "") : ""; };
+function sunPaint() { document.querySelectorAll("[data-sunsum]").forEach(b => { b.textContent = sunSummary(); const row = b.closest(".lx-sunsum"); if (row) row.hidden = !(+state.prefs.sunStop); });
+  document.querySelectorAll("[data-sunon]").forEach(b => { const on = !!(+state.prefs.sunStop); b.setAttribute("aria-pressed", on); b.querySelector(".radio").classList.toggle("on", on); }); }
+function sunFieldHTML() {
+  const on = !!(+state.prefs.sunStop);
+  return `<button class="opt" data-sunon aria-pressed="${on}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>On Fridays, stop before sunset</b></span></button>
+    <button class="opt lx-sunsum" data-sunsheet${on ? "" : " hidden"}><span style="flex:1"><b data-sunsum>${esc(sunSummary())}</b></span><span aria-hidden="true">›</span></button>`;
+}
+function sunNextLine(s) {
+  const el = $("[data-sunnext]", s); if (!el || !SUN.loc) return;
+  const m = +state.prefs.sunStop || 0; if (!m) return;
+  sunsetNextFriday().then(at => { if (!at) { el.textContent = "The sun does not set there on that Friday."; return; }
+    const stop = at - m * 60000; el.textContent = `Next Friday: pauses at ${hhmm(stop, SUN.loc.z)}, sunset ${hhmm(at, SUN.loc.z)}`; }).catch(() => { el.textContent = ""; });
+}
+function sunSet(n, s, btn) {
+  const p = state.prefs; p.sunStop = n; if (n) p.sunLast = n; save.prefs();
+  if (s) s.querySelectorAll('[data-lx="sunStop"]').forEach(x => { const on = btn ? x === btn : (SUN_MIN.includes(n) ? +x.dataset.v === n : x.dataset.v === "other"); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  sunPaint(); if (s) sunNextLine(s);
+}
+/* The Friday stop's own sheet: minutes and city, kept out of Settings so that page stays short. */
+function sunSheet() {
+  if (document.getElementById("sunSheet")) return;
+  const n = +state.prefs.sunStop || 18, other = !SUN_MIN.includes(n);
+  dialog(`<div id="sunSheet"><h3>On Fridays, stop before sunset</h3>
+    <div class="field"><label>Minutes before sunset</label>
+      ${lxChips("sunStop", SUN_MIN.map(m => [m, sunChipLabel(m)]).concat([["other", "Other"]]), other ? "other" : n)}
+      <div class="lx-sunother"${other ? "" : " hidden"}><label for="lxSunMin">Minutes before sunset</label><input type="number" inputmode="numeric" id="lxSunMin" min="${SUN_LO}" max="${SUN_HI}" value="${other ? n : ""}" placeholder="${SUN_LO}–${SUN_HI}"></div></div>
+    <div class="field"><label>City</label>
+      <button class="opt" data-lxcity><span style="flex:1"><b>${SUN.loc ? esc(cityLabel(SUN.loc)) : "Choose a city"}</b><br><span class="note" data-sunnext></span></span></button></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn line" data-x>Close</button></div></div>`, (s, close) => {
+    s.querySelectorAll('[data-lx="sunStop"]').forEach(b => b.onclick = () => {
+      const v = b.dataset.v;
+      if (v === "other") { $(".lx-sunother", s).hidden = false; s.querySelectorAll('[data-lx="sunStop"]').forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); $("#lxSunMin", s).focus(); return; }
+      $(".lx-sunother", s).hidden = true; sunSet(+v, s, b);
+    });
+    const smin = $("#lxSunMin", s);
+    smin.onchange = () => { const m = Math.round(+smin.value); if (!(m >= SUN_LO && m <= SUN_HI)) { toast(`Type a number from ${SUN_LO} to ${SUN_HI}.`); return; } sunSet(m, s, null); };
+    const cb = $("[data-lxcity]", s), pick = () => cityDialog(() => { $("b", cb).textContent = cityLabel(SUN.loc); sunPaint(); sunNextLine(s); });
+    cb.onclick = pick; $("[data-x]", s).onclick = close; sunNextLine(s);
+    if (!SUN.loc) pick();
+  });
 }
 function wireListenExtras(s) {
   const p = state.prefs;
@@ -5781,11 +5931,10 @@ function wireListenExtras(s) {
     if (k === "skipBack" || k === "skipFwd") { p[k] = +v; save.prefs(); mark(k, b); renderMini(); syncNP(true); return; }
     if (k === "between") { p.between = v; save.prefs(); mark(k, b); if (v !== "off") { actxWarm(); chime(); } return; }
     if (k === "bedM") { p.bedtime = { ...(p.bedtime || {}), m: v }; save.prefs(); mark(k, b); return; }
-    if (k === "sunStop") {
-      const set = () => { p.sunStop = +v; save.prefs(); mark(k, b); if (+v) toast(`On Fridays, playback pauses ${+v === 60 ? "an hour" : v + " minutes"} before sunset`); };
-      if (+v && !SUN.loc) sunAsk(ok => { if (ok) set(); }); else set();
-    }
   });
+  const son = $("[data-sunon]", s);
+  if (son) son.onclick = () => { const was = +p.sunStop || 0; if (was) { p.sunLast = was; p.sunStop = 0; save.prefs(); sunPaint(); } else { sunSet(+p.sunLast || 18, null, null); sunSheet(); } };
+  const ssh = $("[data-sunsheet]", s); if (ssh) ssh.onclick = sunSheet;
   s.querySelectorAll("[data-lxo]").forEach(b => b.onclick = () => {
     const k = b.dataset.lxo; let on;
     if (k === "backAfterPause") { on = p.backAfterPause === false; p.backAfterPause = on; }
@@ -5795,7 +5944,6 @@ function wireListenExtras(s) {
     save.prefs(); b.querySelector(".radio").classList.toggle("on", on); b.setAttribute("aria-pressed", on);
   });
   const at = $("#lxBedAt", s); if (at) at.onchange = () => { p.bedtime = { ...(p.bedtime || {}), at: at.value || "22:00" }; save.prefs(); };
-  const rs = $("[data-lxsunreset]", s); if (rs) rs.onclick = () => sunAsk(ok => { if (ok) toast("Sunset now follows where you are"); });
 }
 function settingsDialog() {
   dialog(`<h3>Settings</h3>
