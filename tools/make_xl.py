@@ -52,6 +52,11 @@ def helper(lang, cid):
         if m: out[int(m.group(1))] = plain(x["title"]["rendered"]) + "\n\n" + plain(x["content"]["rendered"])
     return out
 
+# what the trial showed the briefs leave open (21 Dec 2026): the Portuguese mixed Isaiah, Isaías and Yeshayahu in one chapter
+EXTRA = {"pt": """Books of the Bible are named in Portuguese, as the Pearls Portuguese chapters already name them: Gênesis, Êxodo, Levítico, Números, Deuteronômio, Josué, Juízes, I Samuel, II Samuel, I Reis, II Reis, Isaías, Jeremias, Ezequiel, Oseias, Joel, Amós, Obadias, Jonas, Miqueias, Naum, Habacuque, Sofonias, Ageu, Zacarias, Malaquias, Salmos, Provérbios, Jó, Cântico dos Cânticos, Rute, Lamentações, Eclesiastes, Ester, Daniel, Esdras, Neemias, I Crônicas, II Crônicas. Never the English (Isaiah, Psalms) or the Hebrew (Yeshayahu, Shemot, Tehilim), even where the Spanish helper writes them. Other works keep their house forms, as the brief says.
+
+"""}
+
 def system(lang):
     brief = open(os.path.join(WORK, "TRANSLATE.md"), encoding="utf8").read()
     own = open(os.path.join(WORK, f"TRANSLATE-{lang}.md"), encoding="utf8").read()
@@ -61,7 +66,7 @@ How this job differs from what the briefs say about files: you are given ONE sec
 
 Har Bracha's own {HELPER_NAME[HELPER[lang]]} translation of the same section is attached when it exists, as the helper the {NAME[lang]} brief describes: use it to check your reading of a hard sentence, an abbreviation or a reference, and for Har Bracha's own terms and names. The Hebrew is the source. It can belong to an older edition, so where it and the Hebrew differ, follow the Hebrew, and never carry over a sentence the Hebrew does not have.
 
-=== work/TRANSLATE.md ===
+{EXTRA.get(lang, "")}=== work/TRANSLATE.md ===
 {brief}
 
 === work/TRANSLATE-{lang}.md ===
