@@ -4077,13 +4077,13 @@ const xlStandIn = {};
 const xlHasEn = t => !(heVol(t) && !t.translated);
 function xlAsk(t) {
   const r = $("#reader"); if (!r) return; const l = xlLang(), x = XL.langs[l];
-  r.innerHTML = `<div class="panel xlmissing xlask" role="note"><p><b lang="${l}">${esc(x.name)}</b> <span>This chapter hasn't been translated into ${esc(x.english)} yet.</span></p>
+  r.innerHTML = `<div class="panel xlmissing xlask" role="note"><p><span>This chapter hasn't been translated into ${esc(x.english)} yet.</span></p>
     <div class="xlask-b">${xlHasEn(t) ? `<button class="btn ghost" data-act="standin" data-v="en">Read in English</button>` : ""}<button class="btn ghost" data-act="standin" data-v="he">Read in Hebrew</button></div></div>`;
 }
 function xlMissing(t) {   // the other language is chosen but this chapter isn't translated into it yet: say what the reader chose instead
   const l = xlLang(); if (!l || xlOf(t)) return "";
   const x = XL.langs[l], shown = xlStandIn[l] === "he" || !xlHasEn(t) ? "he" : "en", other = shown === "he" ? "en" : "he";
-  return `<div class="aiflag xlmissing" role="note"><b lang="${l}">${esc(x.name)}</b> <span>This chapter hasn't been translated into ${esc(x.english)} yet.</span> <span>${shown === "he" ? "You're reading it in Hebrew." : "You're reading it in English."}</span>`
+  return `<div class="aiflag xlmissing" role="note"><span>This chapter hasn't been translated into ${esc(x.english)} yet.</span> <span>${shown === "he" ? "You're reading it in Hebrew." : "You're reading it in English."}</span>`
     + (other === "he" || xlHasEn(t) ? ` <button class="linkbtn" data-act="standin" data-v="${other}">${other === "he" ? "Read in Hebrew" : "Read in English"}</button>` : "") + `</div>`
     + (t._aiTitles ? `<div class="aiflag" role="note"><span class="aitag">AI translation</span> <span>The chapter and section titles are an AI translation of Har Bracha's titles.</span></div>` : "");
 }
