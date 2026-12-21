@@ -783,12 +783,16 @@ window.PEARLS_UI_WORDS.push(["Foreword", "Prólogo", "Prefácio", "Avant-propos"
   window.PEARLS_UI_PATS.push([/^Chapter (\d+)$/, "Capítulo $1", "Capítulo $1", "Chapitre $1", "פרק $1"], [/^· (.+)$/, g(0), g(1), g(2), g(3)]);
 }
 window.PEARLS_UI_WORDS.push(["Report these words", "Avisar sobre estas palabras", "Avisar sobre estas palavras", "Signaler ces mots", "דיווח על המילים האלה"]);
+/* a chapter not translated into the reading language yet: the reader chooses English or Hebrew (21 Dec 2026) */
+window.PEARLS_UI_WORDS.push(
+  ["Read in English", "Leer en inglés", "Ler em inglês", "Lire en anglais", "קריאה באנגלית"],
+  ["Read in Hebrew", "Leer en hebreo", "Ler em hebraico", "Lire en hébreu", "קריאה בעברית"],
+  ["You're reading it in English.", "Lo estás leyendo en inglés.", "Você está lendo em inglês.", "Vous le lisez en anglais.", "הפרק מוצג באנגלית."],
+  ["You're reading it in Hebrew.", "Lo estás leyendo en hebreo.", "Você está lendo em hebraico.", "Vous le lisez en hébreu.", "הפרק מוצג בעברית."]);
 window.PEARLS_UI_PATS.push(
-  [/^(Spanish|Portuguese|French) isn't available for this chapter yet, so it's shown in (English|Hebrew)\.$/,
-    m => `todavía no está disponible para este capítulo, así que se muestra en ${m[2] === "English" ? "inglés" : "hebreo"}.`,
-    m => `ainda não está disponível para este capítulo, por isso aparece em ${m[2] === "English" ? "inglês" : "hebraico"}.`,
-    m => `n’est pas encore disponible pour ce chapitre : il est donc affiché en ${m[2] === "English" ? "anglais" : "hébreu"}.`,
-    m => `עדיין אינה זמינה לפרק הזה, ולכן הוא מוצג ב${m[2] === "English" ? "אנגלית" : "עברית"}.`]);
+  [/^This chapter hasn't been translated into (Spanish|Portuguese|French) yet\.$/,
+    "Este capítulo todavía no está traducido al español.", "Este capítulo ainda não foi traduzido para o português.",
+    "Ce chapitre n’est pas encore traduit en français.", m => `הפרק הזה עדיין לא תורגם ל${{ Spanish: "ספרדית", Portuguese: "פורטוגזית", French: "צרפתית" }[m[1]]}.`]);
 /* Listening extras, the chapter menu, search and the citations page (merged 17 Dec 2026) */
 /* Listening extras, the compact chapter menu, search, the citations page, credits and updates (17 Dec 2026) */
 window.PEARLS_UI_WORDS.push(

@@ -3999,6 +3999,7 @@ function vChapter(id) {
   const cmb = view.querySelector(".chmorebtn"), cmp = view.querySelector(".chmore-in"); if (cmb && cmp) cmb.onclick = () => { const on = cmp.hidden; cmp.hidden = !on; cmb.setAttribute("aria-expanded", String(on)); state.prefs.chMoreOpen = on; save.prefs(); };
   view.querySelectorAll(".toc .seclist button").forEach(b => b.onclick = () => { const s = secEl(b.dataset.sec); if (s) s.scrollIntoView({ behavior: smooth(), block: secMode() === "one" ? "start" : "nearest" }); });
   const xl = xlOf(t);
+  if (!xl && xlLang() && !xlStandIn[xlLang()]) return xlAsk(t);   // never a stand-in language without the reader choosing it
   (xl ? loadXl(t, xl) : fetchSections(t)).then(posts => {
     const r = $("#reader"); if (!r || !document.body.contains(r)) return;
     if (xl) return renderXlChapter(t, posts, r);
@@ -4070,12 +4071,24 @@ function hebToggles(t, r) {
 /* ---------- other reading languages (Spanish…): AI translations from the Hebrew, bundled in xl/<lang>/ ---------- */
 const xlCache = {};
 function loadXl(t, l) { const k = `${l}:${t.id}`; return xlCache[k] ? Promise.resolve(xlCache[k]) : loadBook(t.id, `xl/${l}`).then(d => (xlCache[k] = d)); }
-function xlMissing(t) {   // the other language is chosen but this chapter isn't translated into it yet
+/* a chapter not yet translated into the chosen language is never shown in another one unasked: the reader picks English or
+   Hebrew (Curió, 21 Dec 2026), and the choice holds for that language until the app is closed */
+const xlStandIn = {};
+const xlHasEn = t => !(heVol(t) && !t.translated);
+function xlAsk(t) {
+  const r = $("#reader"); if (!r) return; const l = xlLang(), x = XL.langs[l];
+  r.innerHTML = `<div class="panel xlmissing xlask" role="note"><p><b lang="${l}">${esc(x.name)}</b> <span>This chapter hasn't been translated into ${esc(x.english)} yet.</span></p>
+    <div class="xlask-b">${xlHasEn(t) ? `<button class="btn ghost" data-act="standin" data-v="en">Read in English</button>` : ""}<button class="btn ghost" data-act="standin" data-v="he">Read in Hebrew</button></div></div>`;
+}
+function xlMissing(t) {   // the other language is chosen but this chapter isn't translated into it yet: say what the reader chose instead
   const l = xlLang(); if (!l || xlOf(t)) return "";
-  const x = XL.langs[l], shown = heVol(t) && !t.translated ? "Hebrew" : "English";
-  return `<div class="aiflag xlmissing" role="note"><b lang="${l}">${esc(x.name)}</b> ${esc(x.english)} isn't available for this chapter yet, so it's shown in ${shown}.</div>`
+  const x = XL.langs[l], shown = xlStandIn[l] === "he" || !xlHasEn(t) ? "he" : "en", other = shown === "he" ? "en" : "he";
+  return `<div class="aiflag xlmissing" role="note"><b lang="${l}">${esc(x.name)}</b> <span>This chapter hasn't been translated into ${esc(x.english)} yet.</span> <span>${shown === "he" ? "You're reading it in Hebrew." : "You're reading it in English."}</span>`
+    + (other === "he" || xlHasEn(t) ? ` <button class="linkbtn" data-act="standin" data-v="${other}">${other === "he" ? "Read in Hebrew" : "Read in English"}</button>` : "") + `</div>`
     + (t._aiTitles ? `<div class="aiflag" role="note"><span class="aitag">AI translation</span> <span>The chapter and section titles are an AI translation of Har Bracha's titles.</span></div>` : "");
 }
+/* the reading mode a chapter is drawn in: the chosen one, or Hebrew when the reader chose Hebrew for an untranslated chapter */
+const readMode = t => { const m = state.prefs.read || "en"; return t && isXl(m) && !xlOf(t) && xlStandIn[m] === "he" ? "he" : m; };
 function renderXlChapter(t, d, r) {
   const l = d.lang, x = XL.langs[l] || { english: l }, secs = d.sections || [];
   if (!secs.length) { r.innerHTML = `<p class="note">This chapter has no text.</p>`; return; }
@@ -5204,7 +5217,7 @@ function langSheet(t) {
 /* Show the chapter in the reader's language: English, Hebrew, both (Hebrew under each English section) or side by side
    (English and Hebrew in two columns, paragraph beside paragraph; on a phone each Hebrew paragraph sits under its English). */
 function applyReadLang(t, r) {
-  const mode0 = state.prefs.read || "en", mode = ilOn() && (mode0 === "en" || isXl(mode0)) ? "both" : mode0;   // word by word needs the Hebrew showing
+  const mode0 = readMode(t), mode = ilOn() && (mode0 === "en" || isXl(mode0)) ? "both" : mode0;   // word by word needs the Hebrew showing
   r.classList.toggle("read-he", mode === "he"); r.classList.toggle("read-both", mode === "both"); r.classList.toggle("read-side", mode === "side");
   if (mode === "en" || isXl(mode)) { r.querySelectorAll(".hebfail").forEach(x => x.remove()); r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Show Hebrew"; }); r.querySelectorAll(".hebslot").forEach(s => { if (!s.dataset.user) s.hidden = true; }); r.querySelectorAll(".heb-orig").forEach(h => { if (!h.dataset.user) h.hidden = true; }); return; }
   const slots = [...r.querySelectorAll(".hebslot, .heb-orig")];
@@ -5225,7 +5238,7 @@ function hebLabels(r) { r.querySelectorAll("section").forEach(sec => { const b =
 /* one notice with one Retry, instead of the same sentence and button row under every section */
 function hebFail(r, msg) {
   r.querySelectorAll(".hebfail").forEach(x => x.remove());
-  const m = state.prefs.read || "en"; if (m === "en" || isXl(m)) return;   // the reader has gone back to one language meanwhile
+  const m = readMode(BYID[(location.hash.match(/ch-(\d\d-\d\d)/) || [])[1]]); if (m === "en" || isXl(m)) return;   // the reader has gone back to one language meanwhile
   r.insertAdjacentHTML("afterbegin", `<div class="aiflag hebfail" role="status"><b>Hebrew not shown</b> ${esc(msg)} <button class="linkbtn" data-act="retryheb">Try again</button></div>`);
 }
 /* Side by side: pair each English block with its Hebrew one so they share a row. The translations keep the Hebrew's
@@ -7180,6 +7193,7 @@ document.addEventListener("click", e => {
     case "npclose": history.back(); break;
     case "readalong": readAlong(); break;
     case "gosec": goSection(b.dataset.id, +b.dataset.sec); break;
+    case "standin": { const l = xlLang(); if (l) { xlStandIn[l] = b.dataset.v; render(); } break; }
     case "retryheb": { const r = $("#reader"), tid = (location.hash.match(/ch-(\d\d-\d\d)/) || [])[1], t = BYID[tid]; if (r && t) { r.querySelectorAll(".hebslot, .heb-orig").forEach(x => { if (!x.innerHTML.trim()) x.hidden = false; }); applyReadLang(t, r); } break; }
     case "miniexp": state.prefs.miniFull = !state.prefs.miniFull; save.prefs(); renderMini(); break;
     case "mshuffle": modeToggle(playMode() === "shuffle" ? "next" : "shuffle"); break;
