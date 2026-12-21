@@ -1270,7 +1270,7 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .mini .sleepchip svg{width:16px;height:16px}
 .mini .sleepchip:not(:has(.sleepcd)){width:34px;padding:0;justify-content:center}
 .top .setbtn svg{display:block}
-.recbadge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ai-fg);background:var(--ai-tag)}
+.recbadge{display:inline-block;margin-left:2px;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ai-fg);background:var(--ai-tag)}
 .qadvice{margin:0 0 8px}
 .qspeaker{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 6px 32px}
 .qspeaker .btn{min-height:36px;padding:4px 14px}
