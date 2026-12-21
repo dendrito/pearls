@@ -72,6 +72,34 @@ def official(lang, cid, he):
         secs.append({"slug": s["slug"], "link": s["link"], "src": q.get("link") or "", "title": title, "body": mark_scripts(body.strip()), "notes": []})
     return secs
 
+HE_NUM = {c: v for c, v in zip("אבגדהוזחטיכלמנסעפצקרשת", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400])}
+def he_number(t):   # "ח – קטנים" -> 8, "יא – ..." -> 11
+    m = re.match(r"^\s*([א-ת]{1,3})['׳\"״]?\s*[-–—]", t or "")
+    return sum(HE_NUM.get(c, 0) for c in m.group(1)) if m else None
+
+def official_by_number(lang, cid, hen):
+    """An official translation that follows a newer Hebrew edition than the English (es 03-05: the English has nine
+    sections, the Hebrew and Har Bracha's Spanish eight): match its sections to work/he-en by their printed numbers.
+    Only when every Hebrew section has exactly one counterpart and nothing is left over; otherwise None."""
+    p = os.path.join(HERE, "src", lang, f"{cid}.json")
+    if not os.path.exists(p) or not hen: return None
+    raw = json.load(open(p)); raw = raw.get("posts", []) if isinstance(raw, dict) else raw
+    posts = [q for q in raw if (q.get("content") or {}).get("rendered", "").strip()]
+    by = {}
+    for q in posts:
+        m = re.match(r"^\s*(\d{1,2})\s*[\.\)–—-]", html.unescape(re.sub(r"<[^>]+>", "", q["title"]["rendered"])))
+        if not m or int(m.group(1)) in by: return None
+        by[int(m.group(1))] = q
+    nums = [he_number(s["title_he"]) for s in hen["sections"]]
+    if None in nums or len(set(nums)) != len(nums) or set(nums) != set(by): return None
+    secs = []
+    for s, n in zip(hen["sections"], nums):
+        q = by[n]
+        body = re.sub(r"(?is)<(script|style|iframe|form)\b.*?</\1>", "", q["content"]["rendered"])
+        title = sec_title(html.unescape(re.sub(r"<[^>]+>", "", q["title"]["rendered"])).strip())
+        secs.append({"slug": s["slug"], "link": s["link"], "src": q.get("link") or "", "title": title, "body": mark_scripts(body.strip()), "notes": []})
+    return secs
+
 # The app numbers chapters and sections itself, so a number at the start (or, in Kashrut, the end) of a title is dropped
 # for display: "4 – La opinión…", "Capítulo 04 - Introducción", "La leche y sus derivados - 30". The text is untouched.
 def sec_title(t):
@@ -93,6 +121,8 @@ def main():
         for cid in ids:
             f = os.path.join(WORK, lang, f"{cid}.json")
             hp = os.path.join(WORK, "he", f"{cid}.json")
+            hep = os.path.join(WORK, "he-en", f"{cid}.json")   # Har Bracha's Hebrew of an official-English volume (tools/make_he_en.py)
+            hen = json.load(open(hep)) if os.path.exists(hep) else None
             if os.path.exists(hp): he = json.load(open(hp))
             else:   # a volume with official English: Har Bracha's translation into this language can ship as official too
                 ep = os.path.join(HERE, "src", "en", f"{cid}.json")
@@ -100,6 +130,9 @@ def main():
                 he = {"sections": [{"slug": q["slug"], "link": f"https://ph.yhb.org.il/{q['slug']}/"} for q in json.load(open(ep))
                                    if (q.get("content") or {}).get("rendered", "").strip()], "fromEn": True}
             off = official(lang, cid, he)
+            if off is False and he.get("fromEn"):
+                off = official_by_number(lang, cid, hen) or False
+                if off: report.append(f"{cid}: official shipped, its sections matched to the Hebrew by number ({len(off)} sections)")
             if off is False: report.append(f"{cid}: official translation lacks a section, AI kept")
             if isinstance(off, str):   # loud: Har Bracha's own translation exists and is not shown until someone checks it
                 report.append(f"{cid}: CHECK BY HAND, AI kept: the official translation has sections the Hebrew lacks ({off[6:]})"); off = None
@@ -111,10 +144,14 @@ def main():
                 index["ch"].setdefault(cid, {})[lang] = {"t": data["title"], "s": [s["title"] for s in off], "o": 1}
                 if he.get("fromEn"):   # an official-English volume: sections the English site lacks have nothing to sit beside, said out loud
                     raw = src.get("posts", []) if isinstance(src, dict) else src
-                    left = sorted({q["slug"] for q in raw if (q.get("content") or {}).get("rendered", "").strip()} - {s["slug"] for s in off})
+                    used = {re.sub(r"^.*/(\d\d-\d\d-\d\d)/?$", r"\1", s.get("src") or "") for s in off} | {s["slug"] for s in off}
+                    left = sorted({q["slug"] for q in raw if (q.get("content") or {}).get("rendered", "").strip()} - used)
                     if left: report.append(f"{cid}: official shipped without {', '.join(left)} (no English section to match)")
                 shipped += 1; n_off += 1; continue
-            if not os.path.exists(f) or not os.path.exists(hp): continue
+            if not os.path.exists(f): continue
+            if not os.path.exists(hp):
+                if not hen: continue
+                he = hen   # an AI chapter of an official-English volume follows Har Bracha's Hebrew sections
             ok, msg = valid(lang, cid)
             if not ok: report.append(f"{cid}: failing checks, not shipped\n{msg}"); continue
             xl = json.load(open(f))

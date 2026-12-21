@@ -82,13 +82,17 @@ try:
       pg.goto(url + "#ch-01-06"); pg.wait_for_timeout(600)
       check("official-English chapter with Har Bracha's Spanish shows it as official",
             bool(pg.query_selector("#reader .aibanner.official")) and bool(pg.query_selector('#reader [lang="es"]')) and not pg.query_selector(".aitag:not(.off)"))
-      # an official-English chapter with no Spanish: English, with a note that Spanish isn't there yet
-      gap = pg.evaluate("PEARLS.TRACKS.find(t => !t.vol.he && !(PH_XL.ch[t.id] && PH_XL.ch[t.id].es)).id")
+      # an official-English chapter with no Spanish: never English unasked; the reader picks English or Hebrew
+      # (Spanish has every chapter now, so one is taken away for the test, in this page only)
+      gap = pg.evaluate("(PEARLS.TRACKS.find(t => !t.vol.he && !(PH_XL.ch[t.id] && PH_XL.ch[t.id].es)) || (delete PH_XL.ch['01-02'].es, PEARLS.BYID['01-02'])).id")
       pg.goto(url + "#ch-" + gap); pg.wait_for_timeout(600)
+      ask = pg.query_selector("#reader .xlask")
+      check("untranslated chapter asks before showing another language", bool(ask) and "hasn't been translated into Spanish" in ask.evaluate("e => PEARLS_UI.en(e)")
+            and not pg.query_selector("#reader .en-body") and bool(pg.query_selector('#reader [data-act="standin"][data-v="en"]')) and bool(pg.query_selector('#reader [data-act="standin"][data-v="he"]')))
+      pg.click('#reader [data-act="standin"][data-v="en"]'); pg.wait_for_timeout(600)
       note = pg.query_selector("#reader .xlmissing")
-      check("official chapter falls back to English with a note", bool(note) and "isn't available for this chapter yet" in note.evaluate("e => PEARLS_UI.en(e)") and "English" in note.evaluate("e => PEARLS_UI.en(e)"))
-      check("…and shows the English text", pg.evaluate("document.querySelectorAll('#reader .en-body').length") > 0 and not pg.query_selector('.ai-sec[lang="es"]'))
-
+      check("…English when chosen, with a note saying so", bool(note) and "reading it in English" in note.evaluate("e => PEARLS_UI.en(e)")
+            and pg.evaluate("document.querySelectorAll('#reader .en-body').length") > 0 and not pg.query_selector('.ai-sec[lang="es"]'))
       # Settings carries the choice, and switching back to English redraws the chapter in English
       pg.evaluate("document.querySelector('[data-act=\"spelling\"]').click()"); pg.wait_for_timeout(300)
       chip = pg.query_selector('[data-read="es"]')

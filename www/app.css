@@ -333,6 +333,7 @@ body[data-skin="calm"] .onb-flags .fp-f{animation:none}
 .hebtitle{font-family:var(--f-heb);font-size:20px;color:var(--gold-2)}
 
 .aiflag.xlmissing{margin-bottom:14px}
+.xlask p{margin:0 0 12px}.xlask-b{display:flex;flex-wrap:wrap;gap:10px}
 .aiflag.official,.aibanner.official{background:var(--ink-2);border-color:var(--line)}
 .aitag.off{color:var(--ink);background:var(--pearl)}
 

@@ -1,0 +1,53 @@
+# AI translations of whole chapters (tools/make_xl.py), run on GitHub's machines so nothing needs a Mac.
+# It uses the repository secret ANTHROPIC_API_KEY (Settings -> Secrets and variables -> Actions); the key never leaves GitHub.
+# Two ways to run it:
+#   - push a change to work/xl-batch/run.txt on any branch: its first line is the command, e.g.
+#     "plan --lang pt", "submit --lang pt --only 01-02", "submit --lang pt", "fetch";
+#   - Actions -> Translate chapters -> Run workflow (once this file is on main), with the same command.
+# Results (work/xl-batch/<lang>/*.json, finished chapters in work/<lang>/, check-<lang>.txt and the batch ids) are
+# committed to the branch it ran on.
+name: Translate chapters
+on:
+  push:
+    paths:
+      - work/xl-batch/run.txt
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: "make_xl.py command, e.g. plan --lang pt, submit --lang pt --only 01-02, fetch"
+        required: true
+        default: fetch
+permissions:
+  contents: write
+concurrency:
+  group: translate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet anthropic
+      - name: Run make_xl.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CMD: ${{ github.event.inputs.cmd }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::The repository secret ANTHROPIC_API_KEY is not set."; exit 1; fi
+          if [ -z "$CMD" ]; then CMD=$(head -n1 work/xl-batch/run.txt); fi
+          case "$CMD" in plan*|submit*|fetch*|assemble*) ;; *) echo "::error::Unknown command: $CMD"; exit 1;; esac
+          echo "make_xl.py $CMD"
+          python3 tools/make_xl.py $CMD | tee work/xl-batch/last-run.txt
+      - name: Commit
+        run: |
+          git config user.name "Pearls translate"
+          git config user.email "pearls-refresh@users.noreply.github.com"
+          git add -A work/xl-batch work/es work/pt work/fr
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Translate chapters: $(head -n1 work/xl-batch/run.txt 2>/dev/null || echo run)"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
