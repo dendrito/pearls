@@ -86,7 +86,7 @@ def section_prompt(he, s, help_txt, fix):
     else:
         parts.append("Footnotes: none (return an empty notes list).")
     if help_txt: parts.append(f"Helper, Har Bracha's own translation of section {num} (may be an older edition):\n" + help_txt)
-    if fix: parts.append("A first translation of this section failed the check, which said:\n" + fix + "\nTranslate it again and meet every rule.")
+    if fix: parts.append("A first translation of this section failed the check, which said:\n" + fix + "\nTranslate it again and meet every rule. A [?] should be settled from the Hebrew and its context where you can; keep it only where the Hebrew itself is unclear. A cited place reported missing may be a misreading by the checker: write the places the Hebrew gives, no more and no fewer.")
     return "\n\n".join(parts)
 
 def done(lang):
@@ -101,6 +101,10 @@ def requests(a):
         for cid in sorted({s[:5] for s in redo}):
             r = subprocess.run([sys.executable, "-I", os.path.join(WORK, "check.py"), "--lang", a.lang, cid], capture_output=True, text=True)
             for line in r.stdout.splitlines():
+                m = re.match(r"\s*-\s*(\d\d-\d\d-\d\d): (.*)", line)
+                if m and m.group(1) in redo: redo[m.group(1)] += m.group(2) + "\n"
+            r = subprocess.run([sys.executable, os.path.join(HERE, "tools", "xl_lint.py"), "--lang", a.lang, cid], capture_output=True, text=True)
+            for line in r.stdout.splitlines():   # and what the second look said (tools/xl_lint.py)
                 m = re.match(r"\s*-\s*(\d\d-\d\d-\d\d): (.*)", line)
                 if m and m.group(1) in redo: redo[m.group(1)] += m.group(2) + "\n"
     out = []

@@ -27,7 +27,8 @@ FORBIDDEN = {
         (r"\b(?:Adonai|Elohim)\b", "Adonai/Elohim (the brief: Ad-onai, Elokim, HaShem)"),
         (r"\b[Aa] (?:priori|posteriori)\b", "a priori / a posteriori (the brief: lechatchilá, bediavad)"),
         (r"\b(?:depois do fato)\b", "depois do fato (the brief: bediavad)"),
-        (r"\b(?:[Mm]itzv\w*|[Mm]atz[áo]t?|[Tt]zitzit|[Tt]zedak\w*|Eretz)\b", "tz (the brief: ts — mitsvá, matsá, tsitsit, tsedaká, Erets)"),
+        # titles keep their spelling (Sefer Ha-mitzvot, Hilkhot Tzitzit, Eretz Tzvi), so only a lower-case word in prose
+        (r"(?<![-\w])(?:mitzv\w*|matz[áo]t?|tzitzit|tzedak\w*)\b(?!\s*\d)", "tz (the brief: ts — mitsvá, matsá, tsitsit, tsedaká)"),
         (r"\bPêssach\b", "Pêssach (the brief: Pessach)"),
         (r"\b(?:juristas?|decisores)\b", "juristas/decisores (the brief: posekim)"),
         (r"\bgentios?\b", "gentio (the brief: não-judeu)"),
@@ -37,7 +38,7 @@ FORBIDDEN = {
         (r"\bTossafot\b", "Tossafot (the brief: Tosafot)"),
         (r"\bPeninei Halach", "Peninei Halacha (the series is Peninei Halakha)"),
         (r"\b(?:%s) \d+:\d" % BIBLE_EN, "a Bible book named in English (the brief: Portuguese names)"),
-        (r"\b(?:%s) \d+:\d" % BIBLE_HE, "a Bible book named in Hebrew (the brief: Portuguese names)"),
+        (r"(?<!Devar )(?<!Penei )\b(?:%s) \d+:\d" % BIBLE_HE, "a Bible book named in Hebrew (the brief: Portuguese names)"),
     ],
     # es and fr keep Har Bracha's "a priori" for לכתחילה (TRANSLATE-es.md, TRANSLATE-fr.md)
     "es": [(r"\b[Ll]ejatjil[aá]\b", "lejatjilá (the brief: a priori)"),

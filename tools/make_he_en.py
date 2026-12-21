@@ -39,7 +39,7 @@ def paged(endpoint, fields):
 
 # the notes start at the rule followed by the first note's back link (a page may have other rules in its text)
 FOOT = re.compile(r"(?:<div[^>]*>\s*)?<hr[^>]*>(?=(?:\s|</?(?:div|p)[^>]*>|&nbsp;|&lt;)*<a [^>]*href=['\"]#[^'\"]*(?:ftnref|ref_))(.*)$", re.S)
-NOTE = re.compile(r"<a [^>]*href=['\"]#[^'\"]*(?:ftnref|ref_)[^'\"]*['\"][^>]*>\s*\[(\d+)\]\s*</a>\s*\.?\s*")
+NOTE = re.compile(r"<a [^>]*href=['\"]#[^'\"]*(?:ftnref|ref_)[^'\"]*['\"][^>]*>\s*(?:<sup>\s*)?\[(\d+)\]\s*(?:</sup>\s*)?</a>\s*\.?\s*")   # Zemanim puts <sup> inside the link
 VIDEO = re.compile(r"<div class=\"epyt-video-wrapper\">.*?</button>\s*</div>\s*</div>", re.S)
 
 def section(content):
@@ -48,7 +48,7 @@ def section(content):
     m = FOOT.search(content); body, foot = (content[:m.start()], m.group(1)) if m else (content, "")
     body = re.sub(r"<p\s[^>]*>", "<p>", body)
     body = re.sub(r"<sup>\s*<a [^>]*>\s*\[(\d+)\]\s*</a>\s*</sup>", r"<sup>\1</sup>", body)
-    body = re.sub(r"<a [^>]*>\s*\[(\d+)\]\s*</a>", r"<sup>\1</sup>", body)
+    body = re.sub(r"<a [^>]*>\s*(?:<sup>\s*)?\[(\d+)\]\s*(?:</sup>\s*)?</a>", r"<sup>\1</sup>", body)
     notes = []
     parts = NOTE.split(foot)   # [before, n1, text1, n2, text2, ...]
     for i in range(1, len(parts), 2):
