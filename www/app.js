@@ -683,8 +683,8 @@ const hasHe = t => !AUD[t.id] || !!AUD[t.id][0], hasEn = t => !!(AUD[t.id] && AU
 const langPref = () => state.prefs.read || "en";
 /* Other reading languages: AI translations from the Hebrew into Spanish, Portuguese and French, built by
    make_xl_books.py into xl/<lang>/BB-CC.js (loaded when a chapter opens) and xl/index.js (PH_XL: which chapters have
-   which language, with their translated titles). Reading only: listening stays as it is (English recording, the English
-   AI voice, else Hebrew), so for listenLang() an other language counts as English. Interface chrome stays English. */
+   which language, with their translated titles). Listen follows the reading language: a chapter that has it is read by
+   an AI voice in that language (xlListen), even where there is an English recording, which stays a labelled choice. */
 // xl/index.js loads at startup only for a reader using one of these languages (lazy.js); until then the names of the
 // languages come from xl/langs.js, and xlIndex() fills in the rest when it is needed
 const XL = window.PH_XL || { langs: window.PH_XL_LANGS || {}, ch: {} };
@@ -716,6 +716,7 @@ const titleHTML = t => { const l = xlOf(t); return l && XL.ch[t.id][l].t ? `<spa
 const wantsEnglish = t => hasEn(t) && (!hasHe(t) || langPref() !== "he");
 const aiVoiceOn = () => state.prefs.aiVoice !== false && (canSpeak() || (typeof neuralReady === "function" && neuralReady()));
 function listenLang(t) {
+  if (xlListen(t)) return "tts";   // the reading language comes before Har Bracha's English recording
   const en = langPref() !== "he" || !hasHe(t);
   if (en && hasEn(t)) return "en";
   if (en && enText(t) && aiVoiceOn()) return "tts";
@@ -723,7 +724,7 @@ function listenLang(t) {
 }
 const playable = t => !!t && (hasHe(t) || hasEn(t) || (enText(t) && aiVoiceOn()));
 const LANG_NAME = { en: "English", he: "Hebrew", tts: "English · AI voice" };
-const listenName = t => { const l = listenLang(t); return l === "tts" && xlListen(t) ? `${XL.langs[xlListen(t)].name} · AI voice` : LANG_NAME[l]; };
+const listenName = t => { const x = xlListen(t) || xlNeedsVoice(t); return x ? `${XL.langs[x].name} · AI voice` : LANG_NAME[listenLang(t)]; };
 /* ---------- AI voice: the device reads the English aloud ----------
    Har Bracha recorded English for some chapters only. Every other chapter with English text (the official
    translation or an AI translation) is read by the device's own speech engine (speechSynthesis), section by section,
@@ -1001,8 +1002,15 @@ const xlName = v => PIPER_VOICES[v] ? PIPER_VOICES[v].name : kName(v);
 /* a Natural (Kokoro) voice of another language needs the Natural model and its own small file */
 const xlHas = v => KOKORO_XL[v] ? naturalHas() && kokoroHas(v) : piperHas(v);
 const xlChoice = l => { const v = (state.prefs.xlVoice || {})[l] || (l === "pt" ? state.prefs.ptVoice : ""); return xlLangOf(v) === l && xlHas(v) ? v : xlVoices(l).find(piperHas) || xlKokoro(l).find(xlHas) || ""; };
-/* the language a chapter is read aloud in by one of these voices, else "" */
-const xlListen = t => { const l = langPref(); return !!t && XL_VOICE_LANGS.includes(l) && !!(XL.ch[t.id] && XL.ch[t.id][l]) && !!VX() && !!xlChoice(l) && state.prefs.aiVoice !== false && !neuralFailed ? l : ""; };
+/* Listen follows the reading language (21 Dec 2026). xlWant: the other language a chapter could be read aloud in (the
+   one it is shown in, alone or beside the Hebrew). listenEn: the reader chose to hear it in English instead
+   (prefs.listenEn[lang]). xlListen: the language a voice reads it in now. xlNeedsVoice: no voice for it is on
+   this device yet, so tapping Listen asks first (askXlVoice) rather than playing English unasked. */
+const xlWant = t => { const l = xlOf(t); return l && XL_VOICE_LANGS.includes(l) && !!VX() && state.prefs.aiVoice !== false ? l : ""; };
+const listenEn = l => !!(state.prefs.listenEn || {})[l];
+const setListenEn = (l, on) => { state.prefs.listenEn = { ...(state.prefs.listenEn || {}), [l]: on }; save.prefs(); };
+const xlListen = t => { const l = xlWant(t); return l && !listenEn(l) && xlChoice(l) ? l : ""; };
+const xlNeedsVoice = t => { const l = xlWant(t); return l && !listenEn(l) && !xlChoice(l) ? l : ""; };
 async function voiceFilesModule() { return [await import("./voice-store.js"), await import("./voice-files.js")]; }
 async function checkVoices() {   // what is really on this device
   try {
@@ -1638,6 +1646,7 @@ function keepStorage(afterDownload) {
 }
 function playQueue(ids, start = 0, ctx = null, part = null) {
   unlockSpeech();
+  if (xlNeedsVoice(BYID[ids[start]])) { askXlVoice(BYID[ids[start]], () => playQueue(ids, start, ctx, part)); return; }   // no voice for the reading language yet: ask before playing English
   const first = ids[start]; ids = ids.filter(id => playable(BYID[id]));
   if (!ids.length) { toast("No recording of this yet. The text is here to read."); return; }
   if (NATIVE && !online()) {                 // offline: only what's on the phone can play
@@ -1683,6 +1692,7 @@ function toggle() { if (!cur()) return; audio.paused ? resume() : audio.pause();
    and skips that only make sense once the reader has asked for sound. */
 function resume() {
   stopTrial(); unlockSpeech();
+  if (!document.hidden && xlNeedsVoice(cur())) { askXlVoice(cur(), resume); return; }   // a place kept from before: the same question as playQueue
   if (P.idleFail) { load(true); return; }
   if (betweenMode() !== "off") actxWarm();
   stepBack();
@@ -2164,6 +2174,8 @@ audio.addEventListener("error", () => {
   }
   if (P.lang === "en" && enText(t) && aiVoiceOn()) { P.lang = "tts"; audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast("The English recording didn't load: the AI voice is reading this section"); return; }
   if (P.lang === "en") { P.lang = "he"; audio.src = partUrl(t, P.part, "he"); audio.play().catch(() => {}); renderMini(); toast("No English reading for this section — playing the Hebrew"); return; }
+  if (P.lang === "tts" && xlListen(t)) {   // its voice failed: stop and say so, rather than go on in English or Hebrew
+    keepPlace(); audio.pause(); P.wants = false; P.idleFail = true; renderMini(); toast("This voice didn't start. Press play to try again, or choose another voice in Settings → Listening."); return; }
   if (P.lang === "tts" && audio.neural && canSpeak()) { neuralFailed = true; const why = Neural.lastError ? ` (${Neural.lastError.slice(0, 120)})` : ""; keepPlace(); audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast(`The ${engineChoice() === "natural" ? "natural voice" : engineChoice() === "piper" ? "light voice" : "voice you chose"} didn't start${why}, so your ${DEVICE}'s own voice is reading. To try again: Settings → Listening.`); return; }
   if (P.lang === "tts") { if (hasHe(t)) { P.lang = "he"; audio.src = srcFor(t, P.part, "he"); audio.play().catch(() => {}); renderMini(); toast("The AI voice couldn't read this section — playing the Hebrew"); return; }
     toast("The AI voice couldn't read this section."); P.fails++; if (P.fails <= 2 && P.part < nSections(t) - 1) { P.part++; load(true); } return; }
@@ -4632,16 +4644,17 @@ function setLangNow(v, pair) {
   document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); });
   document.querySelectorAll('[data-act="playch"] .plang').forEach(pl => { const x = BYID[pl.parentNode.dataset.id]; if (x) pl.textContent = ` · ${listenName(x)}`; });
   const t = cur();
-  if (t && listenLang(t) !== P.lang && (online() || listenLang(t) === "tts")) load(!audio.paused);
+  if (t && (listenLang(t) !== P.lang || (P.lang === "tts" && audio.src !== srcFor(t, P.part, "tts"))) && (online() || listenLang(t) === "tts")) { if (audio.speaking && listenLang(t) === "tts") keepPlace(); load(!audio.paused); }
   renderMini(); syncNP(true);
 }
 function audioNote(t) {   // under the language control: what you'll hear
   if (!playable(t)) return "No recording of this chapter yet.";
   const l = listenLang(t), en = langPref() !== "he";
+  const LN = { pt: "Portuguese", es: "Spanish", fr: "French" }, xl = xlWant(t);
+  if (xl && xlListen(t)) return `The AI voice on your ${DEVICE} reads the ${LN[xl]} (voice: ${esc(xlName(xlChoice(xl)))}). <button class="linkbtn" data-act="voice">Change voice</button>${hasEn(t) ? ` <button class="linkbtn" data-act="listenen" data-id="${t.id}">Play the English recording instead</button>` : ""}`;
+  if (xl && !listenEn(xl)) return `The AI voice can read this chapter in ${LN[xl]} once a ${LN[xl]} voice is on this ${DEVICE}. <button class="linkbtn" data-act="listenxl" data-id="${t.id}">Get a ${LN[xl]} voice</button>`;
+  if (xl) return `${l === "en" ? "You'll hear Har Bracha's English recording." : l === "tts" ? `The AI voice on your ${DEVICE} reads the English.` : "You'll hear the Hebrew recording."} <button class="linkbtn" data-act="listenxl" data-id="${t.id}">Listen in ${LN[xl]}</button>`;
   if (l === "en") return `You'll hear Har Bracha's English recording.`;
-  const LN = { pt: "Portuguese", es: "Spanish", fr: "French" }, xl = langPref();
-  if (l === "tts" && xlListen(t)) return `There's no recording in ${LN[xl]}, so the <b>AI voice</b> on your ${DEVICE} reads the ${LN[xl]} (voice: ${esc(xlName(xlChoice(xl)))}). <button class="linkbtn" data-act="voice">Change voice</button>`;
-  if (l === "tts" && LN[xl] && XL.ch[t.id] && XL.ch[t.id][xl] && VX()) return `There's no recording in ${LN[xl]}. Until a ${LN[xl]} voice is on this ${DEVICE}, the <b>AI voice</b> reads the English (voice: ${esc(currentVoiceLabel())}). <button class="linkbtn" data-act="xlvoices">Get a ${LN[xl]} voice</button>`;
   if (l === "tts") return `There's no English recording of this chapter, so the <b>AI voice</b> on your ${DEVICE} reads the English (voice: ${esc(currentVoiceLabel())}). <button class="linkbtn" data-act="voice">Change voice</button>`;
   return en ? `You'll hear the Hebrew recording; this chapter has no English to read aloud.` : `You'll hear the Hebrew recording.`;
 }
@@ -4707,9 +4720,9 @@ const XL_NATURAL = {
   fr: n => n.includes(",") ? `Les voix naturelles (${n}) viennent avec le modèle Naturelle : téléchargez-le dans Réglages → Écoute → Quelle voix, puis l’une d’elles (environ 0,5 Mo chacune).` : `La voix naturelle (${n}) vient avec le modèle Naturelle : téléchargez-le dans Réglages → Écoute → Quelle voix, puis la voix elle-même (environ 0,5 Mo).`,
 };
 const XL_LISTEN = {
-  pt: ["Ouvir em português", "Baixe uma voz (cerca de 63 MB). Ela lê em voz alta os capítulos em português."],
-  es: ["Escuchar en español", "Descarga una voz (de 63 a 77 MB). Lee en voz alta los capítulos en español."],
-  fr: ["Écouter en français", "Téléchargez une voix (de 63 à 77 Mo). Elle lit à voix haute les chapitres en français."],
+  pt: ["Ouvir em português", "Baixe uma voz de IA (cerca de 63 MB). Ela lê em voz alta os capítulos em português."],
+  es: ["Escuchar en español", "Descarga una voz de IA (de 63 a 77 MB). Lee en voz alta los capítulos en español."],
+  fr: ["Écouter en français", "Téléchargez une voix IA (de 63 à 77 Mo). Elle lit à voix haute les chapitres en français."],
 };
 const xlLangBody = () => { const l = langPref(); return xlOffered(l) ? `<label lang="${l}">${XL_LISTEN[l][0]}</label><span class="note" lang="${l}">${XL_LISTEN[l][1]}</span>${xlRows(l)}` : ""; };
 function engineList() {
@@ -4746,7 +4759,7 @@ function engineList() {
   if (V && !DESKTOP && (NATIVE || PHONEISH)) { const wo = V.wifiOnly(); out += `<button class="opt" data-vwifi aria-pressed="${wo}"><span style="flex:1"><b>Download voices on Wi-Fi only</b></span><span class="switch ${wo ? "on" : ""}" aria-hidden="true"></span></button>`; }
   return out;
 }
-function refreshEngines() { document.querySelectorAll("[data-henote]").forEach(n => { n.hidden = langPref() !== "he"; }); document.querySelectorAll("[data-voicewrap]").forEach(n => { n.hidden = langPref() === "he"; }); document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-xllang]").forEach(n => { n.innerHTML = xlLangBody(); n.hidden = !xlOffered(langPref()); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); document.querySelectorAll("[data-onbvoice]").forEach(n => { if (!n.dataset.done) n.innerHTML = onbVoiceHTML(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
+function refreshEngines() { document.querySelectorAll("[data-henote]").forEach(n => { n.hidden = langPref() !== "he"; }); document.querySelectorAll("[data-voicewrap]").forEach(n => { n.hidden = langPref() === "he"; }); document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-xllang]").forEach(n => { n.innerHTML = xlLangBody(); n.hidden = !xlOffered(langPref()); }); document.querySelectorAll("[data-xlask]").forEach(n => { const l = n.dataset.xlask; n.innerHTML = xlRows(l); const go = $("[data-go]", n.closest(".dialog")); if (go) go.hidden = !xlChoice(l); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); document.querySelectorAll("[data-onbvoice]").forEach(n => { if (!n.dataset.done) n.innerHTML = onbVoiceHTML(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
 function voiceStatus() { const V = VX(); if (V) V.status().then(x => { VSTAT = x; refreshEngines(); }).catch(() => {}); if (V) kokoroFiles(); checkVoices().then(refreshEngines); }
 /* a new voice takes over where the old one was, not at the start of the section: starting over sounded like the
    reading looping, and it happened by itself when the app's voices arrived after the device voice had begun */
@@ -4780,7 +4793,7 @@ async function downloadVoice(id) {
 }
 /* one Piper voice, or one more Kokoro speaker: downloaded only when asked for, then chosen */
 const piperSiblings = v => Object.keys(PIPER_VOICES).filter(w => w.split("#")[0] === v.split("#")[0]);
-function pickXlVoice(v) { state.prefs.xlVoice = { ...(state.prefs.xlVoice || {}), [xlLangOf(v)]: v }; save.prefs(); refreshEngines(); setLang(langPref()); reloadVoice(); }
+function pickXlVoice(v) { state.prefs.xlVoice = { ...(state.prefs.xlVoice || {}), [xlLangOf(v)]: v }; setListenEn(xlLangOf(v), false); refreshEngines(); setLang(langPref()); reloadVoice(); }
 async function downloadOne(kind, v) {
   const V = VX(), id = kind + ":" + v; if (!V || DLP[id]) return;
   const size = kind === "p" ? PIPER_VOICES[v].mb : 0.5, ok = V.mayDownload(size);
@@ -4798,6 +4811,7 @@ async function downloadOne(kind, v) {
     else if (kind === "p") { state.prefs.piperVoice = v; if (engineChoice() !== "piper") state.prefs.voiceEngine = "piper"; }
     else if (KOKORO_XL[v]) state.prefs.xlVoice = { ...(state.prefs.xlVoice || {}), [KOKORO_XL[v].xl]: v };   // reads its own language only
     else state.prefs.kokoroVoice = v;
+    if (xlLangOf(v)) setListenEn(xlLangOf(v), false);
     keepStorage(true); save.prefs(); neuralFailed = false; toast(`${name} is on this ${DEVICE}`); setLang(langPref()); reloadVoice();
   } catch (err) { delete DLP[id]; toast(`${name} didn't download: ${err.message}`); }
   refreshEngines();
@@ -4812,6 +4826,20 @@ async function removeOne(kind, v) {
   VHAVE.set(id, false); if (kind === "p") for (const w of piperSiblings(v)) VHAVE.set("p:" + w, false);   // their shared model is gone too
   toast(`${name} removed from this ${DEVICE}`); setLang(langPref()); reloadVoice(); refreshEngines();
 }
+/* Listen on a chapter read in Português, Español or Français before one of its voices is on this device: offer the
+   voice, or English. Never English unasked. play: what to do once the reader has chosen. */
+function askXlVoice(t, play) {
+  const l = xlWant(t); if (!l) return play && play();
+  dialog(`<h3 lang="${l}">${XL_LISTEN[l][0]}</h3><p class="note" lang="${l}">${XL_LISTEN[l][1]}</p><div data-xlask="${l}">${xlRows(l)}</div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn line" data-en>${hasEn(t) ? "Play the English recording" : "Play in English (AI voice)"}</button><button class="btn gold" data-go ${xlChoice(l) ? "" : "hidden"}>${I.play}Listen</button></div>`, (s, close) => {
+    wireXlLang($("[data-xlask]", s));
+    const done = () => { close(); refreshListen(); if (play) play(); };
+    $("[data-en]", s).onclick = () => { unlockSpeech(); setListenEn(l, true); done(); };
+    $("[data-go]", s).onclick = () => { unlockSpeech(); setListenEn(l, false); done(); };
+  });
+}
+/* after the reader changes what Listen plays: the labels, the note and whatever is playing */
+const refreshListen = () => setLang(langPref());
 const trialEl = new Audio(); let trialTurn = 0, trialMaking = "", trialUrl = "";
 const trialPlay = blob => { if (trialUrl) URL.revokeObjectURL(trialUrl); trialEl.src = trialUrl = URL.createObjectURL(blob); trialEl.playbackRate = 1; return trialEl.play(); };
 /* choosing a voice or speaker only chooses it: a sample plays only from its ▶ button. Pressing play stops a sample
@@ -6625,7 +6653,8 @@ function refreshPlaying() {
 let npEl = null;
 /* condition 1 for what is playing: who made the recording (or that an AI voice reads), and the link back. Now Playing and car mode. */
 function playCredit(t) {
-  return `<p class="phcredit">${P.lang === "tts" ? `AI voice reading ${heVol(t) ? "an AI translation of" : "Har Bracha's English of"} <i>Peninei Halakha</i> by Rabbi Eliezer Melamed` : `Recording: Yeshivat Har Bracha · <i>Peninei Halakha</i> by Rabbi Eliezer Melamed`} · <a href="${phPage(t, P.part + 1, P.lang === "en" || (P.lang === "tts" && !heVol(t)) ? "en" : "he")}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a></p>`;
+  const x = P.lang === "tts" ? xlListen(t) : "";   // read in Português, Español or Français
+  return `<p class="phcredit">${x ? `AI voice reading ${XL.ch[t.id][x].o ? "Har Bracha's translation of" : "an AI translation of"} <i>Peninei Halakha</i> by Rabbi Eliezer Melamed` : P.lang === "tts" ? `AI voice reading ${heVol(t) ? "an AI translation of" : "Har Bracha's English of"} <i>Peninei Halakha</i> by Rabbi Eliezer Melamed` : `Recording: Yeshivat Har Bracha · <i>Peninei Halakha</i> by Rabbi Eliezer Melamed`} · <a href="${phPage(t, P.part + 1, x ? phLangOf(t) : P.lang === "en" || (P.lang === "tts" && !heVol(t)) ? "en" : "he")}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a></p>`;
 }
 function openNP() {
   const t = cur(); if (!t) return; closeNP();
@@ -7103,11 +7132,12 @@ document.addEventListener("click", e => {
       if (a && a.have && engineChoice() === a.rec) { setEngine(a.rec); renderMini(); toast(`Trying the ${a.rec === "natural" ? "natural" : "light"} voice again`); }
       else { quickVoice(true); renderMini(); } break; }
     case "vcaphide": try { localStorage.setItem(VCAP_KEY, JSON.stringify({ until: Date.now() + 30 * 864e5 })); } catch {} renderMini(); break;
-    case "xlvoices": state.prefs.setTab = "lang"; save.prefs(); settingsDialog(); break;
     case "vtrytip": voiceTipTry(); break;
     case "vlatertip": vtipSet({ until: Date.now() + 7 * 864e5 }); renderMini(); if (npEl) syncNP(true); break;
     case "vnevertip": vtipSet({ never: true }); renderMini(); if (npEl) syncNP(true); break;
     case "playsec": { const t = BYID[id]; const ids = TRACKS.filter(x => x.vol === t.vol).map(x => x.id); playQueue(ids, ids.indexOf(id), t.vol.title, +b.dataset.sec - 1); break; }
+    case "listenxl": { const t = BYID[id], l = xlWant(t); if (!l) break; setListenEn(l, false); if (xlChoice(l)) refreshListen(); else askXlVoice(t); break; }
+    case "listenen": { const l = xlWant(BYID[id]); if (l) { setListenEn(l, true); refreshListen(); } break; }
     case "readlang": { const order = ["en", "he", "both", "side"]; state.prefs.read = order[(order.indexOf(state.prefs.read || "en") + 1) % order.length]; save.prefs();
       b.textContent = "Read · " + READ_LABEL[state.prefs.read]; const r = $("#reader"); if (r && BYID[id || (location.hash.match(/ch-(\d\d-\d\d)/) || [])[1]]) applyReadLang(BYID[id || location.hash.match(/ch-(\d\d-\d\d)/)[1]], r);
       toast(state.prefs.read === "he" ? "Reading in Hebrew" : state.prefs.read === "both" ? "English with the Hebrew under each section" : state.prefs.read === "side" ? "English and Hebrew side by side" : "Reading in English"); break; }

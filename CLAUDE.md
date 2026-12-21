@@ -271,8 +271,12 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
   `renderXlChapter()` shows it under an AI banner that names the Hebrew source, with "AI" on every section,
   `lang="es"` on the text, Show Hebrew per section and the Rabbi Melamed / Har Bracha credit. A chapter without it is
   shown in English (or Hebrew, if it has no English either) with a note saying so (`xlMissing()`).
-- Citation links run on the translation; respelling and Hebrew tints don't. Listening is unchanged: an other language
-  counts as English for `listenLang()`. Interface chrome stays English.
+- Citation links run on the translation; respelling and Hebrew tints don't.
+- **Listen follows the reading language** (21 Dec 2026): a chapter read in es/pt/fr is read aloud by an AI voice in that
+  language (`xlListen()`), even where Har Bracha recorded English. With no voice for it on the device yet, a Listen tap
+  asks (`askXlVoice()`): download one, or hear English; never English unasked. "English" is kept per language
+  (`prefs.listenEn`), and the note under the language control switches back. The question sits in `playQueue()` and
+  `resume()`, so every play button asks. A voice that fails stops and says so; it never goes on in English.
 - **Official translations win.** Har Bracha publishes its own Spanish (Berakhot, Kashrut I and II, Taharat HaMishpaja)
   and French (Berakhot) at ph.yhb.org.il/es and /fr, CC BY 4.0, with the same `BB-CC-SS` slugs. `fetch_xl_official.py`
   saves them to `src/<lang>/BB-CC.json`; it must run where that site is reachable (the cloud build machine is blocked).
@@ -358,7 +362,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
   - **Better voice on the playbar (16 Dec 2026, Curió):** whenever the device's own voice is what actually reads and a better engine suits this device (`voiceCueOn()`: the chosen engine is device, or the chosen Natural/Light is missing, not ready or failed (`!neuralReady()`); `voiceAdvice()` not device; even if the reader once picked the device voice or dismissed the old tip), the voice pill itself (`aiPillHTML()`, also in the compact player) gets a gold ring and dot, paused or playing, and a caption under the row (`voiceCapHTML()`) says "Install a more natural voice for this Mac · free, about 370 MB, once", or, when the engine is on the device but didn't start, "The natural voice is on this Mac but didn't start · try it again" (tapping retries it with `setEngine`). On the first show after Pearls opens (`cuePulse()`) the ring pulses strongly 3 times (4.2 s, under WCAG 2.2.2’s 5 s) and the caption flashes gold once. Both open the quick Voice dialog with the recommended engine outlined and captioned. Nothing moves under `stillMotion()` (reduced motion, Calm); the caption's x hides it for 30 days (`pearls.voiceCap`), the pill keeps its ring.
   - **The first-run offer** ("What would you like to learn?", `onbVoiceHTML()` / `onbVoiceWords()`) names the voice in plain words: the speaker (Reuben, Joshua…), British or American English, Kokoro or Piper, that it is an AI voice for chapters with no recording, downloaded once, running on this device (Natural: on its graphics chip) with nothing sent anywhere. Whether a graphics chip is there is asked once with `navigator.gpu.requestAdapter()` (`GPU_ADAPTER`, `gpuThere()`): no adapter, or the browser's software fallback, means Light is advised. A weak chip still passes; the first reading measures Natural's speed (`rtfs()`), and below real time the advice turns to Light.
   - Test: `python3 test_voice.py` (a stand-in for voice.js, since its models come from the network). It must end
-    "voice: 57/57".
+    "voice: 64/64".
   - **The device's own voices in the Apple app** come from the app (`apple/Pearls/AppleVoice.swift`): WKWebView's
     speechSynthesis lists only compact voices, so the app lists the English ones (`AVSpeechSynthesisVoice`, Premium and
     Enhanced labelled, best and male first) and renders each piece to a WAV (`AVSpeechSynthesizer.write`) at

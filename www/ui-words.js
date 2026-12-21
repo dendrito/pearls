@@ -1646,6 +1646,11 @@ function pearlsHebNum(n) {
     ["Use it", "Usarla", "Usar", "L’utiliser", "להשתמש בו"],
     ["A more natural voice is available.", "Hay una voz más natural disponible.", "Há uma voz mais natural disponível.", "Une voix plus naturelle est disponible.", "קיים קול טבעי יותר."],
     ["AI voice reading Har Bracha's English of", "Voz de IA que lee el inglés de Har Bracha de", "Voz de IA lendo o inglês de Har Bracha de", "Voix IA qui lit l’anglais de Har Bracha de", "קול AI שקורא את האנגלית של הר ברכה מתוך"],
+    ["Play the English recording", "Escuchar la grabación en inglés", "Ouvir a gravação em inglês", "Écouter l’enregistrement en anglais", "לנגן את ההקלטה באנגלית"],
+    ["Play the English recording instead", "Escuchar la grabación en inglés", "Ouvir a gravação em inglês", "Écouter plutôt l’enregistrement en anglais", "לנגן במקום זאת את ההקלטה באנגלית"],
+    ["This voice didn't start. Press play to try again, or choose another voice in Settings → Listening.", "Esta voz no arrancó. Pulsa reproducir para volver a intentarlo o elige otra voz en Ajustes → Audio.", "Esta voz não iniciou. Toque em reproduzir para tentar de novo ou escolha outra voz em Ajustes → Áudio.", "Cette voix n’a pas démarré. Appuyez sur lecture pour réessayer, ou choisissez une autre voix dans Réglages → Écoute.", "הקול הזה לא התחיל. לחצו על ניגון כדי לנסות שוב, או בחרו קול אחר בהגדרות ← האזנה."],
+    ["Play in English (AI voice)", "Escuchar en inglés (voz de IA)", "Ouvir em inglês (voz de IA)", "Écouter en anglais (voix IA)", "לנגן באנגלית (קול AI)"],
+    ["AI voice reading Har Bracha's translation of", "Voz de IA que lee la traducción de Har Bracha de", "Voz de IA lendo a tradução de Har Bracha de", "Voix IA qui lit la traduction de Har Bracha de", "קול AI שקורא את התרגום של הר ברכה מתוך"],
     ["AI voice reading an AI translation of", "Voz de IA que lee una traducción con IA de", "Voz de IA lendo uma tradução por IA de", "Voix IA qui lit une traduction par IA de", "קול AI שקורא תרגום AI של"],
   ];
   for (const r of ROWS) window.PEARLS_UI_WORDS.push(r);
@@ -1659,13 +1664,18 @@ function pearlsHebNum(n) {
     [/^· try it again$/, "· inténtalo de nuevo", "· tente de novo", "· réessayez", "· נסו שוב"],
     [/^reads the English \(voice: (.+)\)\.$/, m => `lee el inglés (voz: ${K(m[1])}).`, m => `lê o inglês (voz: ${K(m[1])}).`, m => `lit l’anglais (voix : ${K(m[1])}).`, m => `(קול: ${K(m[1])}).`],
   );
-  D3(new RegExp("^There's no recording in (" + LNG + ")\\. Until a \\1 voice is on this (" + "[A-Za-z ]+" + "), the$"), (m, i) => {
+  D3(new RegExp("^The AI voice on your ([A-Za-z ]+) reads the (" + LNG + ") \\(voice: (.+)\\)\\.$"), (m, i) => {
+    const d = dv(m[1], i), l = m[2], v = K(m[3]);
+    return [`La voz de IA de ${d} lee ${art(l, 0)} (voz: ${v}).`, `A voz de IA de ${d} lê ${art(l, 1)} (voz: ${v}).`, `La voix IA de ${d} lit ${art(l, 2)} (voix : ${v}).`, `קול ה־AI של ${d} קורא ${art(l, 3)} (קול: ${v}).`][i]; });
+  D3(new RegExp("^The AI voice can read this chapter in (" + LNG + ") once a \\1 voice is on this ([A-Za-z ]+)\\.$"), (m, i) => {
     const d = dv(m[2], i), l = m[1];
-    return [`No hay grabación en ${nm(l, 0)}. Hasta que haya una voz en ${nm(l, 0)} en ${d}, la`, `Não há gravação em ${nm(l, 1)}. Até haver uma voz em ${nm(l, 1)} em ${d}, a`,
-      `Il n’y a pas d’enregistrement en ${nm(l, 2)}. Tant qu’il n’y a pas de voix en ${nm(l, 2)} sur ${d}, la`, `אין הקלטה ב${nm(l, 3)}. עד שיהיה קול ב${nm(l, 3)} ${heB(d)}, האנגלית תיקרא בידי`][i]; });
-  D3(new RegExp("^There's no recording in (" + LNG + "), so the$"), (m, i) => {
-    const l = m[1];
-    return [`No hay grabación en ${nm(l, 0)}, así que la`, `Não há gravação em ${nm(l, 1)}, então a`, `Il n’y a pas d’enregistrement en ${nm(l, 2)}, donc la`, `אין הקלטה ב${nm(l, 3)}, ולכן ה${nm(l, 3)} תיקרא בידי`][i]; });
+    return [`La voz de IA puede leer este capítulo en ${nm(l, 0)} cuando haya una voz en ${nm(l, 0)} en ${d}.`, `A voz de IA pode ler este capítulo em ${nm(l, 1)} quando houver uma voz em ${nm(l, 1)} em ${d}.`,
+      `La voix IA peut lire ce chapitre en ${nm(l, 2)} dès qu’une voix en ${nm(l, 2)} est sur ${d}.`, `קול ה־AI יוכל לקרוא את הפרק הזה ב${nm(l, 3)} כשיהיה קול ב${nm(l, 3)} ${heB(d)}.`][i]; });
+  D3(new RegExp("^Get a (" + LNG + ") voice$"), (m, i) => [`Descargar una voz en ${nm(m[1], 0)}`, `Baixar uma voz em ${nm(m[1], 1)}`, `Télécharger une voix en ${nm(m[1], 2)}`, `להוריד קול ב${nm(m[1], 3)}`][i]);
+  D3(new RegExp("^Listen in (" + LNG + ")$"), (m, i) => [`Escuchar en ${nm(m[1], 0)}`, `Ouvir em ${nm(m[1], 1)}`, `Écouter en ${nm(m[1], 2)}`, `להאזין ב${nm(m[1], 3)}`][i]);
+  D3(/^The AI voice on your ([A-Za-z ]+) reads the English\.$/, (m, i) => {
+    const d = dv(m[1], i);
+    return [`La voz de IA de ${d} lee el inglés.`, `A voz de IA de ${d} lê o inglês.`, `La voix IA de ${d} lit l’anglais.`, `קול ה־AI של ${d} קורא את האנגלית.`][i]; });
   D3(/^There's no English recording of this chapter, so the$/, (m, i) =>
     ["Este capítulo no tiene grabación en inglés, así que la", "Este capítulo não tem gravação em inglês, então a", "Ce chapitre n’a pas d’enregistrement en anglais, donc la", "אין לפרק הזה הקלטה באנגלית, ולכן האנגלית תיקרא בידי"][i]);
   D3(new RegExp("^on your ([A-Za-z ]+) reads the (" + ALL + ") \\(voice: (.+)\\)\\.$"), (m, i) => {
