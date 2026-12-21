@@ -1,1 +1,1 @@
-submit --lang pt --only 02-22 --effort high
+fetch
