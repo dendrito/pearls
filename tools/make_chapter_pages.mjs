@@ -75,7 +75,6 @@ for (const v of vols) {
   }
 }
 const url = (lang, ch) => `${SITE}/read/${lang}/${ch.slug}/${ch.n}`;
-const hub = lang => `${SITE}/read/${lang}`;
 
 /* ---------- words, per language ---------- */
 const T = {
@@ -87,8 +86,7 @@ const T = {
     he: "The Hebrew original, by Rabbi Eliezer Melamed. The full text is on ph.yhb.org.il and in Pearls.",
     notes: "The footnotes are in Pearls.", home: "Pearls", series: "Peninei Halakha",
     tail: "Peninei Halakha by Rabbi Eliezer Melamed, free to read and listen in Pearls.",
-    hubT: "Peninei Halakha, every chapter", hubD: "Every chapter of Peninei Halakha by Rabbi Eliezer Melamed of Yeshivat Har Bracha, free to read and listen in Pearls, in English.",
-    hubP: "Peninei Halakha, by Rabbi Eliezer Melamed of Yeshivat Har Bracha, one page for each chapter." },
+    hubT: "Peninei Halakha, every chapter" },
   es: { dir: "ltr", ch: "Capítulo", sec: "En este capítulo", open: "Leer y escuchar en Pearls", cont: "Seguir leyendo en Pearls", all: "Todos los capítulos",
     opening: "Así comienza el capítulo", others: "Este capítulo en otros idiomas", prev: "Capítulo anterior", next: "Capítulo siguiente",
     credit: "De <i>Peninei Halakha</i>, del Rav Eliezer Melamed, Yeshivat Har Bracha.", onph: "Este capítulo en ph.yhb.org.il",
@@ -96,16 +94,14 @@ const T = {
     ai: "Traducción con IA a partir del hebreo. La traducción propia de Har Bracha ocupará su lugar cuando aparezca.",
     he: "", notes: "Las notas están en Pearls.", home: "Pearls", series: "Peninei Halakha",
     tail: "Peninei Halakha del Rav Eliezer Melamed, para leer y escuchar gratis en Pearls.",
-    hubT: "Peninei Halakha, todos los capítulos", hubD: "Todos los capítulos de Peninei Halakha (Peninei Halajá) del Rav Eliezer Melamed, de Yeshivat Har Bracha, para leer y escuchar gratis en Pearls, en español.",
-    hubP: "Peninei Halakha (Peninei Halajá), del Rav Eliezer Melamed, de Yeshivat Har Bracha: una página por capítulo." },
+    hubT: "Peninei Halakha, todos los capítulos" },
   pt: { dir: "ltr", ch: "Capítulo", sec: "Neste capítulo", open: "Ler e ouvir no Pearls", cont: "Continuar a ler no Pearls", all: "Todos os capítulos",
     opening: "Como o capítulo começa", others: "Este capítulo em outros idiomas", prev: "Capítulo anterior", next: "Próximo capítulo",
     credit: "De <i>Peninei Halakha</i>, do Rav Eliezer Melamed, Yeshivat Har Bracha.", onph: "Este capítulo em ph.yhb.org.il",
     official: "", ai: "Tradução feita por IA a partir do hebraico. A tradução própria da Har Bracha tomará o seu lugar quando surgir.",
     he: "", notes: "As notas estão no Pearls.", home: "Pearls", series: "Peninei Halakha",
     tail: "Peninei Halakha do Rav Eliezer Melamed, para ler e ouvir de graça no Pearls.",
-    hubT: "Peninei Halakha, todos os capítulos", hubD: "Todos os capítulos de Peninei Halakha, do Rav Eliezer Melamed, da Yeshivat Har Bracha, para ler e ouvir de graça no Pearls, em português.",
-    hubP: "Peninei Halakha, do Rav Eliezer Melamed, da Yeshivat Har Bracha: uma página por capítulo." },
+    hubT: "Peninei Halakha, todos os capítulos" },
   fr: { dir: "ltr", ch: "Chapitre", sec: "Dans ce chapitre", open: "Lire et écouter dans Pearls", cont: "Continuer la lecture dans Pearls", all: "Tous les chapitres",
     opening: "Le début du chapitre", others: "Ce chapitre dans d’autres langues", prev: "Chapitre précédent", next: "Chapitre suivant",
     credit: "Tiré de <i>Peninei Halakha</i> du Rav Eliézer Melamed, Yeshivat Har Bracha.", onph: "Ce chapitre sur ph.yhb.org.il",
@@ -113,32 +109,29 @@ const T = {
     ai: "Traduction par IA à partir de l’hébreu. La traduction de Har Bracha la remplacera dès qu’elle paraîtra.",
     he: "", notes: "Les notes sont dans Pearls.", home: "Pearls", series: "Peninei Halakha",
     tail: "Peninei Halakha du Rav Eliézer Melamed, à lire et à écouter gratuitement dans Pearls.",
-    hubT: "Peninei Halakha, tous les chapitres", hubD: "Tous les chapitres de Peninei Halakha du Rav Eliézer Melamed, de Yeshivat Har Bracha, à lire et à écouter gratuitement dans Pearls, en français.",
-    hubP: "Peninei Halakha, du Rav Eliézer Melamed, de Yeshivat Har Bracha : une page par chapitre." },
+    hubT: "Peninei Halakha, tous les chapitres" },
   he: { dir: "rtl", ch: "פרק", sec: "בפרק הזה", open: "לקריאה ולהאזנה ב־Pearls", cont: "להמשך הקריאה ב־Pearls", all: "כל הפרקים",
     opening: "", others: "הפרק הזה בשפות אחרות", prev: "הפרק הקודם", next: "הפרק הבא",
     credit: "מתוך <i>פניני הלכה</i> מאת הרב אליעזר מלמד, ישיבת הר ברכה.", onph: "הפרק באתר פניני הלכה",
     official: "", ai: "", he: "הטקסט בעברית של הרב אליעזר מלמד. את הפרק המלא אפשר לקרוא באתר פניני הלכה וב־Pearls.",
     notes: "", home: "Pearls", series: "פניני הלכה",
     tail: "פניני הלכה מאת הרב אליעזר מלמד, לקריאה ולהאזנה בחינם ב־Pearls.",
-    hubT: "פניני הלכה, כל הפרקים", hubD: "כל הפרקים של פניני הלכה מאת הרב אליעזר מלמד, ישיבת הר ברכה, לקריאה ולהאזנה בחינם ב־Pearls.",
-    hubP: "פניני הלכה מאת הרב אליעזר מלמד, ישיבת הר ברכה: עמוד לכל פרק." }
+    hubT: "פניני הלכה, כל הפרקים" }
 };
 /* the words the page around the chapter needs (header, lists, tags) */
 const T2 = {
   en: { skip: "Skip to the main content", homeL: "Pearls, home", openApp: "Open Pearls", crumbL: "Where you are", aiTag: "AI translation", offTag: "Official translation",
-    secHint: "Each section opens in Pearls.", pnL: "More chapters in this book", langL: "Language", books: "Books", chs: "{n} chapters", chs1: "1 chapter", up: "Back to the books" },
+    secHint: "Each section opens in Pearls.", pnL: "More chapters in this book" },
   es: { skip: "Ir al contenido", homeL: "Pearls, inicio", openApp: "Abrir Pearls", crumbL: "Dónde está", aiTag: "Traducción con IA", offTag: "Traducción oficial",
-    secHint: "Cada sección se abre en Pearls.", pnL: "Más capítulos de este libro", langL: "Idioma", books: "Libros", chs: "{n} capítulos", chs1: "1 capítulo", up: "Volver a los libros" },
+    secHint: "Cada sección se abre en Pearls.", pnL: "Más capítulos de este libro" },
   pt: { skip: "Ir para o conteúdo", homeL: "Pearls, início", openApp: "Abrir o Pearls", crumbL: "Onde você está", aiTag: "Tradução por IA", offTag: "Tradução oficial",
-    secHint: "Cada seção abre no Pearls.", pnL: "Mais capítulos deste livro", langL: "Idioma", books: "Livros", chs: "{n} capítulos", chs1: "1 capítulo", up: "Voltar aos livros" },
+    secHint: "Cada seção abre no Pearls.", pnL: "Mais capítulos deste livro" },
   fr: { skip: "Aller au contenu", homeL: "Pearls, accueil", openApp: "Ouvrir Pearls", crumbL: "Vous êtes ici", aiTag: "Traduction par IA", offTag: "Traduction officielle",
-    secHint: "Chaque section s’ouvre dans Pearls.", pnL: "Autres chapitres de ce livre", langL: "Langue", books: "Livres", chs: "{n} chapitres", chs1: "1 chapitre", up: "Retour aux livres" },
+    secHint: "Chaque section s’ouvre dans Pearls.", pnL: "Autres chapitres de ce livre" },
   he: { skip: "דילוג לתוכן", homeL: "Pearls, דף הבית", openApp: "לפתיחת Pearls", crumbL: "ניווט", aiTag: "", offTag: "",
-    secHint: "כל סעיף נפתח ב־Pearls.", pnL: "פרקים נוספים בספר", langL: "שפה", books: "ספרים", chs: "{n} פרקים", chs1: "פרק אחד", up: "חזרה לרשימת הספרים" }
+    secHint: "כל סעיף נפתח ב־Pearls.", pnL: "פרקים נוספים בספר" }
 };
 for (const l of LANGS) Object.assign(T[l], T2[l]);
-const chCount = (lang, n) => n === 1 ? T[lang].chs1 : T[lang].chs.replace("{n}", n);
 const kindLine = (lang, kind) => kind === "official" ? T[lang].official : kind === "ai" ? T[lang].ai : T[lang].he;
 function gematria(n) {
   if (n <= 0) return "";
@@ -248,17 +241,8 @@ ol.rows a:hover .t{text-decoration:underline;text-underline-offset:.18em}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:30px 0 0}
 .pn a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;color:var(--pearl);text-decoration:none;min-height:48px}
 .pn a:hover{border-color:var(--gold)}.pn small{color:var(--mist);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.pn .nx{text-align:end;grid-column:2}
-.books{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
-.books a{display:flex;gap:12px;align-items:center;min-height:64px;padding:4px 0;color:var(--pearl);text-decoration:none}
-.books .art{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--c1)}.books .art .cv{display:block;width:100%;height:100%}
-.books b{display:block;font-size:16px;line-height:1.3}.books small{display:block;margin-top:2px;color:var(--mist);font-size:14px}
-.books a:hover b{text-decoration:underline;text-underline-offset:.18em}
-section.book{scroll-margin-top:84px}
-.bhead{display:flex;gap:14px;align-items:center;margin:40px 0 10px}.bhead .art{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--c1)}.bhead .art .cv{width:100%;height:100%;display:block}
-.bhead h2{margin:0}.bhead small{display:block;color:var(--mist);font-size:14px;margin-top:2px}
-.up{display:inline-block;margin:10px 0 0;font-size:15px}
 footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line)}
-@media(max-width:520px){.pn{grid-template-columns:1fr}.pn .nx{grid-column:1}.books{grid-template-columns:1fr;gap:4px}}`;
+@media(max-width:520px){.pn{grid-template-columns:1fr}.pn .nx{grid-column:1}}`;
 const COV = (() => { const w = {}; vm.runInContext(fs.readFileSync(path.join(WWW, "covers.js"), "utf8"), vm.createContext({ window: w })); return w.PEARLS_COVERS; })();
 const art = slug => { try { return COV.svg(slug) || ""; } catch { return ""; } };
 const tint = book => { const m = META[book]; return `--c1:${m.c1};--c2:${m.c2};--c3:${m.c3}`; };
@@ -316,7 +300,7 @@ function chapterPage(ch, lang) {
   const kl = kindLine(lang, p.kind), tag = p.kind === "ai" ? `<span class="tag ai">${esc(t.aiTag)}</span>` : p.kind === "official" ? `<span class="tag off">${esc(t.offTag)}</span>` : "";
   const pnTitle = c => esc(c.n === 0 ? c.per[lang].title : `${lang === "he" ? gematria(c.n) : c.n}. ${c.per[lang].title}`);
   const body = [
-    `<nav class="crumb" aria-label="${esc(t.crumbL)}"><a href="${rel(hub(lang))}">${esc(t.all)}</a><span aria-hidden="true">›</span><a href="${rel(hub(lang))}#${ch.slug}">${esc(tt.vol)}</a></nav>`,
+    `<nav class="crumb" aria-label="${esc(t.crumbL)}"><a href="${booksUrl(lang)}">${esc(t.all)}</a><span aria-hidden="true">›</span><a href="${volUrl(lang, ch)}">${esc(tt.vol)}</a></nav>`,
     `<div class="band" style="${tint(ch.book)}" aria-hidden="true">${art(ch.slug)}<span class="bk">${esc(tt.vol)}</span>${num ? `<span class="num">${num}</span>` : ""}</div>`,
     `<h1>${esc(tt.full)}</h1>`,
     kl ? `<div class="kind">${tag}<p>${esc(kl)}</p></div>` : "",
@@ -326,7 +310,7 @@ function chapterPage(ch, lang) {
     ex ? `<h2>${t.opening}${firstSec ? ": " + esc(firstSec) : ""}</h2>\n<div class="sheet"><div class="text" lang="${lang}">${ex}</div>\n<p class="notes">${t.notes}</p></div>\n<p class="acts"><a class="btn" href="${appUrl(lang, ch)}">${t.cont}</a></p>` : "",
     avail.length > 1 ? `<h2>${esc(t.others)}</h2>\n<nav class="chips" aria-label="${esc(t.others)}">${avail.map(l => l === lang ? `<span aria-current="page" lang="${l}">${NATIVE[l]}</span>` : `<a href="${rel(url(l, ch))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join("")}</nav>` : "",
     (prev || next) ? `<nav class="pn" aria-label="${esc(t.pnL)}">${prev ? `<a href="${rel(url(lang, prev))}" rel="prev"><small>${esc(t.prev)}</small>${pnTitle(prev)}</a>` : ""}${next ? `<a class="nx" href="${rel(url(lang, next))}" rel="next"><small>${esc(t.next)}</small>${pnTitle(next)}</a>` : ""}</nav>` : "",
-    `<footer><p class="credit">${t.credit} <a href="${ph}" rel="noopener">${t.onph} ↗</a></p><p class="credit"><a href="${rel(hub(lang))}">${t.all}</a> · <a href="/">${t.home}</a></p></footer>`
+    `<footer><p class="credit">${t.credit} <a href="${ph}" rel="noopener">${t.onph} ↗</a></p><p class="credit"><a href="${booksUrl(lang)}">${t.all}</a> · <a href="/">${t.home}</a></p></footer>`
   ].filter(Boolean).join("\n");
   const ld = [{
     "@context": "https://schema.org", "@type": "Chapter", name: tt.full, inLanguage: lang, ...(ch.n ? { position: ch.n } : {}), url: here,
@@ -337,51 +321,42 @@ function chapterPage(ch, lang) {
   }, {
     "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Pearls", item: SITE + "/" },
-      { "@type": "ListItem", position: 2, name: t.hubT, item: hub(lang) },
-      { "@type": "ListItem", position: 3, name: tt.full, item: here }] }];
+      { "@type": "ListItem", position: 2, name: tt.full, item: here }] }];
   return shell({ lang, title: pageTitle(ch, lang), desc, canon: here, alts, body, ld, open: appUrl(lang, ch) });
 }
 
-function hubPage(lang) {
-  const t = T[lang], list = chapters.filter(c => c.per[lang]), byVol = new Map();
-  for (const c of list) { if (!byVol.has(c.book)) byVol.set(c.book, []); byVol.get(c.book).push(c); }
-  const kinds = new Set(list.map(c => c.per[lang].kind));
-  const bookKind = cs => { const k = new Set(cs.map(c => c.per[lang].kind)); return k.size === 1 ? [...k][0] : "mixed"; };
-  const kindTag = k => kinds.size < 2 || k !== "ai" ? "" : ` · ${esc(t.aiTag)}`;   // where a language has both, the AI books say so
-  const only = kinds.size === 1 && kinds.has("ai") ? `<div class="kind"><span class="tag ai">${esc(t.aiTag)}</span><p>${esc(t.ai)}</p></div>` : "";
-  const count = n => chCount(lang, n);
-  const body = [`<h1>${esc(t.hubT)}</h1>`, `<p class="lead">${esc(t.hubP)}</p>`, only,
-    `<p class="credit">${t.credit}</p>`,
-    `<nav class="chips" aria-label="${esc(t.langL)}">${LANGS.map(l => l === lang ? `<span aria-current="page" lang="${l}">${NATIVE[l]}</span>` : `<a href="${rel(hub(l))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join("")}</nav>`,
-    `<h2 id="books">${esc(t.books)}</h2>`,
-    `<ul class="books">${[...byVol].map(([b, cs]) => `<li><a href="#${META[b].slug}" style="${tint(b)}"><span class="art" aria-hidden="true">${art(META[b].slug)}</span><span><b>${esc(chTitle(cs[0], lang).vol)}</b><small>${count(cs.length)}${kindTag(bookKind(cs))}</small></span></a></li>`).join("")}</ul>`,
-    ...[...byVol].map(([b, cs]) => `<section class="book" id="${META[b].slug}" aria-labelledby="h-${META[b].slug}"><div class="bhead"><span class="art" style="${tint(b)}" aria-hidden="true">${art(META[b].slug)}</span><div><h2 id="h-${META[b].slug}">${esc(chTitle(cs[0], lang).vol)}</h2><small>${count(cs.length)}${kindTag(bookKind(cs))}</small></div></div>`
-      + `<ol class="rows">${cs.map(c => `<li><a href="${rel(url(lang, c))}"><span class="n">${c.n === 0 ? "" : lang === "he" ? gematria(c.n) : c.n}</span><span class="t">${esc(c.per[lang].title)}</span>${ARROW}</a></li>`).join("")}</ol>`
-      + `<a class="up" href="#books">${esc(t.up)}</a></section>`),
-    `<footer><p class="credit">${t.credit} <a href="https://ph.yhb.org.il/${lang === "es" || lang === "fr" || lang === "en" ? lang + "/" : ""}" rel="noopener">ph.yhb.org.il ↗</a></p></footer>`].filter(Boolean).join("\n");
-  const alts = LANGS.map(l => [l, hub(l)]); alts.push(["x-default", hub("en")]);
-  const ld = [{ "@context": "https://schema.org", "@type": "CollectionPage", name: t.hubT, inLanguage: lang, url: hub(lang), isAccessibleForFree: true }];
-  return shell({ lang, title: `${t.hubT} · Pearls`, desc: t.hubD, canon: hub(lang), alts, body, ld, open: `/?read=${lang}` });
-}
-function rootPage() {
-  const n = l => chapters.filter(c => c.per[l]).length;
-  const body = [`<h1>Peninei Halakha, every chapter</h1>`, `<p class="lead">Choose the language you read in.</p>`,
-    `<ol class="rows">${LANGS.map(l => `<li><a href="${rel(hub(l))}" hreflang="${l}"><span class="t" lang="${l}">${NATIVE[l]}</span><span class="notes" lang="${l}">${chCount(l, n(l))}</span>${ARROW}</a></li>`).join("")}</ol>`,
-    `<footer><p class="credit">${T.en.credit} <a href="https://ph.yhb.org.il/" rel="noopener">ph.yhb.org.il ↗</a></p></footer>`].join("\n");
-  return shell({ lang: "en", title: "Peninei Halakha, every chapter · Pearls", desc: T.en.hubD, canon: SITE + "/read", alts: [], body, open: "/",
-    ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Pearls: every chapter", url: SITE + "/read" }] });
+/* /read and /read/<lang> are not pages of their own (Curió, 21 Dec 2026): a reader who arrives there is sent to the app's
+   Books page, in that language. Search engines find the chapters through the sitemap and the links between chapter pages. */
+const booksUrl = lang => lang ? `/?read=${lang}#books` : "/#books";
+const volUrl = (lang, ch) => `/?read=${lang}#vol-${ch.book}`;
+function goPage(lang) {
+  const to = booksUrl(lang), t = T[lang || "en"];
+  return `<!doctype html>
+<html lang="${lang || "en"}" dir="${t.dir}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<meta http-equiv="refresh" content="0; url=${to}">
+<title>${esc(t.hubT)} · Pearls</title>
+<script>location.replace(${JSON.stringify(to)})</script>
+</head>
+<body>
+<p><a href="${to}">${esc(t.hubT)}</a></p>
+</body>
+</html>
+`;
 }
 
 /* ---------- write ---------- */
 const files = new Map();   // path under www -> text
-files.set("read/index.html", rootPage());
-for (const l of LANGS) files.set(`read/${l}/index.html`, hubPage(l));
+files.set("read/index.html", goPage(""));
+for (const l of LANGS) files.set(`read/${l}/index.html`, goPage(l));
 for (const ch of chapters) for (const l of LANGS) if (ch.per[l]) files.set(`read/${l}/${ch.slug}/${ch.n}/index.html`, chapterPage(ch, l));
 
 const sm = [`<?xml version="1.0" encoding="UTF-8"?>`, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`,
-  `  <url><loc>${SITE}/</loc></url>`, `  <url><loc>${SITE}/privacy.html</loc></url>`, `  <url><loc>${SITE}/read</loc></url>`];
+  `  <url><loc>${SITE}/</loc></url>`, `  <url><loc>${SITE}/privacy.html</loc></url>`];
 const entry = (loc, alts) => `  <url><loc>${loc}</loc>${alts.map(([l, u]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${u}"/>`).join("")}</url>`;
-for (const l of LANGS) sm.push(entry(hub(l), LANGS.map(x => [x, hub(x)])));
 for (const ch of chapters) {
   const avail = LANGS.filter(l => ch.per[l]), alts = avail.map(l => [l, url(l, ch)]);
   for (const l of avail) sm.push(entry(url(l, ch), alts));
