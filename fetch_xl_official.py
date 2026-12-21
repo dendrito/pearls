@@ -1,9 +1,8 @@
-"""Fetch Har Bracha's own Spanish, French and Russian translations (ph.yhb.org.il/es, /fr and /ru, CC BY 4.0) of the chapters
-Pearls has only in Hebrew, into src/<lang>/BB-CC.json: {"chapter": the site's chapter title, "posts": [...]}.
-A chapter the site doesn't have is written with no posts. make_xl_books.py ships a chapter as official only when
-every section is there.
+"""Fetch Har Bracha's own Spanish, French and Russian translations (ph.yhb.org.il/es, /fr and /ru, CC BY 4.0), into src/<lang>/BB-CC.json: {"chapter": the site's chapter title, "posts": [...]}.
+A chapter the site doesn't have is written with no posts. make_xl_books.py ships a chapter as official only when it is
+complete, with the sections Har Bracha gives it (src/editions.json says which Hebrew ones they translate).
 
-The cloud build machine can't reach ph.yhb.org.il, so run this where it can (a Mac):
+The daily refresh keeps these up to date. To run it by hand:
     python3 fetch_xl_official.py            # es and fr; existing files are skipped
     python3 fetch_xl_official.py es --force
     python3 fetch_xl_official.py ru         # Russian: for measuring their forms (work/TRANSLATE-ru.md)

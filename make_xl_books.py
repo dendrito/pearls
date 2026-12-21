@@ -106,7 +106,7 @@ def official(lang, cid, he):
         return f"CHECK BY HAND, AI kept: Har Bracha divides this chapter differently from the Hebrew (extra {', '.join(more)}; missing {', '.join(lack) or 'none'}): match its sections in src/editions.json"
     if m is not None and not ed_ok(cid, m, len(posts), heb):
         return f"CHECK BY HAND, AI kept: src/editions.json no longer fits this chapter ({len(posts)} sections, {len(heb)} in the Hebrew)"
-    now = ED["he_now"].get(cid, heb)
+    now = list(ED["he_now"].get(cid, heb))
     def link(i):   # the Hebrew page behind section i; the chapter's first page when the two can't be matched
         if m == 0: return f"https://ph.yhb.org.il/{now[0]}/"
         e = m[i] if m else i + 1
@@ -155,10 +155,12 @@ def main():
             if not ok: report.append(f"{cid}: failing checks, not shipped\n{msg}"); continue
             xl = json.load(open(f))
             by = {s["slug"]: s for s in xl.get("sections", [])}
+            now = list(ED["he_now"].get(cid, []))   # Hebrew rewritten since: these sections' own pages are gone or say something else
+            gone = f"https://ph.yhb.org.il/{now[0]}/" if now else ""
             secs = []
             for s in he["sections"]:
                 t = by[s["slug"]]
-                secs.append({"slug": s["slug"], "link": s["link"], "title": sec_title(t.get(f"title_{lang}")),
+                secs.append({"slug": s["slug"], "link": gone or s["link"], "title": sec_title(t.get(f"title_{lang}")),
                              "body": clean(t.get(f"body_{lang}"), lang),
                              "notes": [{"n": n.get("n"), "t": (n.get(lang) or "").strip().replace("\n", "<br>")} for n in (t.get(f"notes_{lang}") or [])]})
             data = {"id": cid, "lang": lang, "translator": "AI", "title": ch_title(xl.get(f"chapter_{lang}")), "sections": secs}
@@ -180,9 +182,10 @@ def editions(ch):
     """www/editions.js (PEARLS_ED): what the app needs to move between two editions of a chapter without assuming that their
     section numbers mean the same thing.
       he:  chapter -> the Hebrew page numbers, where they aren't simply 1 to the number of sections the English has
+      ht:  chapter -> the Hebrew section titles in the Hebrew's own order, where the English is divided differently
       no:  chapter -> language -> the page numbers of that official translation, where they aren't 1 to its number of sections
       map: chapter -> language -> the Hebrew positions behind each section of the edition Pearls shows (0: not matched)"""
-    out, bad = {"he": {}, "no": {}, "map": {}}, []
+    out, bad = {"he": {}, "ht": {}, "no": {}, "map": {}}, []
     plain = lambda cid, n: [0] if cid.endswith("-00") else list(range(1, n + 1))   # a foreword is page 00
     ids = sorted({os.path.basename(p)[:-5] for d in ("he", "he-en") for p in glob.glob(os.path.join(WORK, d, "*.json"))})
     for cid in ids:
@@ -190,6 +193,9 @@ def editions(ch):
         now, en = ED["he_now"].get(cid, heb), site_posts("en", cid)
         n_en = len(en) if en and (cid[:2] in EN_VOLS or [q["slug"] for q in en] == heb) else len(heb)
         nums = [int(s[-2:]) for s in now]
+        if ed_map(cid, "en") is not None and cid[:2] in EN_VOLS:   # the app's other Hebrew titles follow the English order
+            out["ht"][cid] = [now[s] for s in now] if isinstance(now, dict) else [
+                re.sub(r"^\s*[א-ת]{1,2}\s*[–-]\s*", "", s["title_he"]).strip() for s in hebrew(cid)["sections"]]
         if nums != plain(cid, n_en): out["he"][cid] = nums
         for lang in ("en", *LANGS):
             if lang == "en": n, made = n_en, not (cid[:2] in EN_VOLS)

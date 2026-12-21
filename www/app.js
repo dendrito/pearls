@@ -146,10 +146,12 @@ for (const v of VOLS) [v.title, v.short].forEach(x => x && OFFICIAL_TXT.add(x));
 for (const t of TRACKS) if (!t.vol.he || t.official) [t.title, ...(t.sectionTitles || [])].forEach(x => x && OFFICIAL_TXT.add(x));
 /* the page on ph.yhb.org.il for a section (sec, 1-based) or a chapter (sec null: its first section), in a language the
    site has (en, es, fr, ru, else the Hebrew original) */
-function phPage(t, sec, lang) {
+function phPage(t, sec, lang, from) {   // from: the edition whose numbering sec is in (the one on screen, if not said)
   if (!t) return "https://ph.yhb.org.il/";
-  const ss = t.n === 0 ? "00" : String(sec || 1).padStart(2, "0"), l = ["en", "es", "fr", "ru"].includes(lang) ? lang + "/" : "";
-  return `https://ph.yhb.org.il/${l}${t.id}-${ss}/`;
+  const site = ["en", "es", "fr", "ru"].includes(lang), ed = site ? lang : "he";
+  const k = secMove(t, sec || 1, from || edShown(t), ed) || 1;
+  const n = (ed === "he" ? heNos(t) : (ED.no[t.id] || {})[ed] || (t.n === 0 ? [0] : []))[k - 1];
+  return `https://ph.yhb.org.il/${site ? lang + "/" : ""}${t.id}-${String(n == null ? k : n).padStart(2, "0")}/`;
 }
 /* the language a chapter is on screen in, for its link back: Har Bracha's own translation where that is what shows, else
    the Hebrew original (behind every AI translation, and Hebrew reading) */
@@ -159,7 +161,7 @@ function phLangOf(t) {
   return (t.vol.he && !t.official) || (state.prefs.read || "en") === "he" ? "he" : "en";
 }
 /* a guide step's source, on Peninei Halakha's own site, beside the in-app link */
-const phSrc = (t, sec) => t ? `<a class="lc-ph" href="${phPage(t, sec, (t.vol.he && !t.official) ? "he" : "en")}" target="_blank" rel="noopener" aria-label="This section on ph.yhb.org.il">ph ↗</a>` : "";
+const phSrc = (t, sec) => t ? `<a class="lc-ph" href="${phPage(t, sec, (t.vol.he && !t.official) ? "he" : "en", "en")}" target="_blank" rel="noopener" aria-label="This section on ph.yhb.org.il">ph ↗</a>` : "";
 /* condition 1: the credit and link, on every chapter page (and, shorter, on Now Playing) */
 function phCredit(t, sec, lang) {
   const url = phPage(t, sec, lang || phLangOf(t));
@@ -234,6 +236,7 @@ const SEF = window.PH_SEFARIA || {};
 function sefRef(t, sec) {           // sec: 1-based section number or null
   const m = SEF[t.vol.book]; if (!m || t.n === 0) return null;
   const exact = !m.exact || m.exact.includes(t.n);
+  if (sec) sec = secMove(t, sec, edShown(t), "en");   // Sefaria's sections are the English edition's
   return `Peninei Halakhah, ${m.t} ${t.n}${sec && exact ? ":" + sec : ""}`;
 }
 const sefUrl = ref => ref ? "https://www.sefaria.org/" + encodeURIComponent(ref.replace(/ (?=\d)/, ".").replace(/:/g, ".").replace(/ /g, "_")).replace(/%2C/g, ",") : null;
@@ -670,9 +673,39 @@ const plDur = ids => ids.reduce((a, id) => a + (dur(BYID[id]) || 0), 0);
    mp3/en/en-BB-CC-SS.mp3). A chapter is still one track in the app; it plays its sections in order. */
 const AUDIO_BASE = "https://cdn1.yhb.org.il/mp3";
 let audioLang = store.get("audioLang", "auto");   // "auto" = English reading where one exists, unless you read in Hebrew
-const nSections = t => Math.max(1, t.sections || 1);
+/* Editions (Curió, 21 Dec 2026). The Hebrew is the original; each translation, Har Bracha's or ours, is an edition of it with
+   its own list of sections, and none of them stands in for another. Har Bracha's translations sometimes divide or order a
+   chapter differently from the Hebrew, so "section 5" belongs to one edition. editions.js (made by make_xl_books.py from
+   src/editions.json) says which Hebrew sections stand behind each section where they differ; a chapter that isn't in it has
+   the same sections in every edition. An edition is "he", "en" or another reading language ("es"…). */
+const ED = window.PEARLS_ED || { he: {}, ht: {}, no: {}, map: {} };
+const heNos = t => ED.he[t.id] || (t.n === 0 ? [0] : Array.from({ length: Math.max(1, t.sections || 1) }, (_, i) => i + 1));   // the numbers of the Hebrew pages (and recordings)
+const edShown = t => xlOf(t) || (readMode(t) === "he" || !xlHasEn(t) ? "he" : "en");   // the edition on screen
+const edPlay = (t, lang) => lang === "he" ? "he" : lang === "en" ? "en" : xlListen(t) || (xlHasEn(t) ? "en" : "he");   // the edition a recording or voice reads
+const playEd = t => P.edId === t.id && P.ed ? P.ed : edPlay(t, listenLang(t));
+const edLen = (t, ed) => ed === "he" ? heNos(t).length : isXl(ed) && XL.ch[t.id] && XL.ch[t.id][ed] ? XL.ch[t.id][ed].s.length : Math.max(1, t.sections || 1);
+const nSections = t => edLen(t, edShown(t));                                       // sections of the chapter on screen
+const nParts = (t, lang) => edLen(t, lang ? edPlay(t, lang) : playEd(t));          // sections of the chapter as it is played
+const edMap = (t, ed) => (ED.map[t.id] || {})[ed];
+/* the positions, in the Hebrew's own list, of what a section translates; none when the two editions can't be matched */
+const hebSecs = (t, sec, ed = edShown(t)) => { const m = edMap(t, ed); return m === 0 ? [] : m ? [].concat(m[sec - 1] || []) : [sec]; };
+/* the same passage in another edition: its section number there, or null when that edition has none */
+function secMove(t, sec, from, to) {
+  if (!sec || from === to || !ED.map[t.id]) return sec;
+  const a = edMap(t, from), b = edMap(t, to);
+  if (from !== "he" && to !== "he" && JSON.stringify(a) === JSON.stringify(b)) return sec;
+  const h = hebSecs(t, sec, from)[0]; if (!h || b === 0) return null;
+  if (!b) return h <= edLen(t, to) ? h : null;
+  const i = b.findIndex(x => [].concat(x).includes(h)); return i < 0 ? null : i + 1;
+}
+const nowSec = t => secMove(t, P.part + 1, playEd(t), edShown(t));                 // the section on screen that is being read aloud, or null
+/* the body on screen of the section being read aloud, only where it is the very text being read (its paragraphs match) */
+const nowBody = t => { if (!t || location.hash !== `#ch-${t.id}`) return null; const n = nowSec(t);
+  return n && (!ED.map[t.id] || playEd(t) === edShown(t)) ? $(`#sec-${n} .en-body, #sec-${n} .ai-sec`) : null; };
+const shownTitles = t => { const ed = edShown(t); return isXl(ed) ? XL.ch[t.id][ed].s.map(x => String(x || "").replace(/<\/?i>/g, "")) : ed === "he" && ED.ht[t.id] || t.sectionTitles; };
+const whereSec = t => { const w = state.where; return w && t && w.id === t.id ? secMove(t, w.sec, w.ed || edShown(t), edShown(t)) || 0 : 0; };   // where reading stopped, in the edition on screen
 const partUrl = (t, i, lang) => {
-  const ss = String(i + 1).padStart(2, "0");
+  const ss = String(lang === "he" ? heNos(t)[i] ?? i + 1 : i + 1).padStart(2, "0");
   return lang === "en" ? `${AUDIO_BASE}/en/en-${t.id}-${ss}.mp3` : `${AUDIO_BASE}/${t.id}-${ss}.mp3`;
 };
 const AUD = window.PH_AUDIO || {};
@@ -710,7 +743,8 @@ const xlOfficial = t => { const l = xlOf(t); return !!(l && XL.ch[t.id][l].o); }
    Portuguese writes "<i>cohanim</i>"), which is shown in italics rather than as the tag */
 const xlText = s => esc(s || "").replace(/&lt;(\/?)i&gt;/g, "<$1i>");
 /* A section's title in the reading language when the chapter has one there, as plain text */
-const secTitle = (t, i) => { const l = xlOf(t), x = l && (XL.ch[t.id][l].s || [])[i]; return x ? String(x).replace(/<\/?i>/g, "") : R(t.sectionTitles[i] || ""); };
+const secTitle = (t, i) => { const x = shownTitles(t)[i] || ""; return isXl(edShown(t)) ? x : R(x); };
+const nowTitle = t => { const n = nowSec(t); return n ? secTitle(t, n - 1) : ""; };   // ...of the section being read aloud
 /* A chapter's title in the reading language when it has one there, as HTML (the players show it like the lists do) */
 const titleHTML = t => { const l = xlOf(t); return l && XL.ch[t.id][l].t ? `<span lang="${l}">${xlText(XL.ch[t.id][l].t)}</span>` : esc(R(t.title)); };
 const wantsEnglish = t => hasEn(t) && (!hasHe(t) || langPref() !== "he");
@@ -722,6 +756,10 @@ function listenLang(t) {
   if (en && enText(t) && aiVoiceOn()) return "tts";
   return hasHe(t) ? "he" : hasEn(t) ? "en" : "tts";
 }
+/* Nobody hears English unasked: a Hebrew reader where there is no Hebrew recording, or a Spanish, Portuguese or French reader
+   who turned the AI voice off, is asked first (askEnglish), and the answer is kept for that language (prefs.listenEn). */
+const wantsEnFirst = t => { if (!t || listenLang(t) === "he") return ""; const l = langPref() === "he" ? "he" : xlOf(t);
+  return l && !xlWant(t) && !listenEn(l) ? l : ""; };
 const playable = t => !!t && (hasHe(t) || hasEn(t) || (enText(t) && aiVoiceOn()));
 const LANG_NAME = { en: "English", he: "Hebrew", tts: "English · AI voice" };
 const listenName = t => { const x = xlListen(t) || xlNeedsVoice(t); return x ? `${XL.langs[x].name} · AI voice` : LANG_NAME[listenLang(t)]; };
@@ -1600,8 +1638,9 @@ const PLAY_MODES = [
 const playMode = () => (P.ctx === "radio" && !P.ownMode) ? "book" : state.prefs.playMode || "book";
 function nextInOrder(t) {   // the next chapter with a recording, in book order; after a book's last chapter, the next book
   const ts = TRACKS.filter(x => x.vol === t.vol).sort((a, b) => a.n - b.n);
-  for (const x of ts) if (x.n > t.n && playable(x)) return x;
-  for (let i = VOLS.indexOf(t.vol) + 1; i < VOLS.length; i++) { const f = TRACKS.filter(x => x.vol === VOLS[i]).sort((a, b) => a.n - b.n).find(playable); if (f) return f; }
+  const ok = x => playable(x) && !wantsEnFirst(x);   // running on by itself never drifts into English
+  for (const x of ts) if (x.n > t.n && ok(x)) return x;
+  for (let i = VOLS.indexOf(t.vol) + 1; i < VOLS.length; i++) { const f = TRACKS.filter(x => x.vol === VOLS[i]).sort((a, b) => a.n - b.n).find(ok); if (f) return f; }
   return null;
 }
 function shuffleRest() {   // keep what's playing; shuffle what comes after it, remembering the order to go back to
@@ -1644,9 +1683,10 @@ function keepStorage(afterDownload) {
   keepAsked = 1;
   try { navigator.storage.persisted().then(has => has || navigator.storage.persist()).catch(() => {}); } catch {}
 }
-function playQueue(ids, start = 0, ctx = null, part = null) {
+function playQueue(ids, start = 0, ctx = null, part = null, ed = null) {   // part: a section (from 0) of the edition on screen, or of ed
   unlockSpeech();
-  if (xlNeedsVoice(BYID[ids[start]])) { askXlVoice(BYID[ids[start]], () => playQueue(ids, start, ctx, part)); return; }   // no voice for the reading language yet: ask before playing English
+  if (xlNeedsVoice(BYID[ids[start]])) { askXlVoice(BYID[ids[start]], () => playQueue(ids, start, ctx, part, ed)); return; }   // no voice for the reading language yet: ask before playing English
+  if (wantsEnFirst(BYID[ids[start]])) { askEnglish(BYID[ids[start]], () => playQueue(ids, start, ctx, part, ed)); return; }
   const first = ids[start]; ids = ids.filter(id => playable(BYID[id]));
   if (!ids.length) { toast("No recording of this yet. The text is here to read."); return; }
   if (NATIVE && !online()) {                 // offline: only what's on the phone can play
@@ -1661,19 +1701,26 @@ function playQueue(ids, start = 0, ctx = null, part = null) {
   if (playMode() === "shuffle") shuffleRest();
   if (ctx && state.speedBy[ctx]) state.speed = state.speedBy[ctx];
   store.set("lastQueue", { ids: P.queue, idx: P.idx, ctx }); load(true, true);
-  if (part != null && cur() && cur().id === first && part !== P.part) { P.part = Math.max(0, Math.min(part, nSections(cur()) - 1)); load(true); }
+  if (part != null && cur() && cur().id === first) {
+    const k = (secMove(cur(), part + 1, ed || edShown(cur()), P.ed) || 1) - 1;
+    if (k !== P.part) { P.part = Math.max(0, Math.min(k, nParts(cur()) - 1)); load(true); }
+  }
 }
+/* a kept place ({part, ed}: the section, and the edition it was counted in) in the edition playing now */
+const keptPart = (t, p) => Math.max(0, Math.min((secMove(t, (p.part || 0) + 1, p.ed || P.ed, P.ed) || 1) - 1, nParts(t) - 1));
 function load(autoplay, fresh) {
   const t = cur(); if (!t) return;
   P.wants = !!autoplay; P.idleFail = false; P.pausedAt = 0;
   const p = state.plays[t.id];
-  if (fresh) { P.part = p && !p.done && p.part != null ? Math.min(p.part, nSections(t) - 1) : 0; P.fails = 0; P.fin = null; }
-  if (fresh) { const L = state.lists.later.find(x => x.id === t.id); if (L && L.part && (!p || p.done || (p.part || 0) < L.part)) P.part = Math.min(L.part, nSections(t) - 1); }
-  P.lang = playLang(t);
+  const wasEd = P.edId === t.id ? P.ed : null;
+  P.lang = playLang(t); P.ed = edPlay(t, P.lang); P.edId = t.id;
+  if (!fresh && wasEd && wasEd !== P.ed) P.part = (secMove(t, P.part + 1, wasEd, P.ed) || 1) - 1;   // another language: the same passage, not the same number
+  if (fresh) { P.part = p && !p.done ? keptPart(t, p) : 0; P.fails = 0; P.fin = null; }
+  if (fresh) { const L = state.lists.later.find(x => x.id === t.id), k = L && L.part ? keptPart(t, L) : 0; if (k && (!p || p.done || keptPart(t, p) < k)) P.part = k; }
   audio.src = srcFor(t, P.part, P.lang); audio.playbackRate = state.speed;
   if (fresh) smartSoon(2500);
-  const dz = P.dozed && P.dozed.id === t.id && P.dozed.part === P.part ? P.dozed.to : null;
-  const resumeAt = dz != null ? dz : fresh && p && !p.done && p.part === P.part ? p.pos : 0;
+  const dz = P.dozed && P.dozed.id === t.id && P.dozed.part === P.part && (!P.dozed.ed || P.dozed.ed === P.ed) ? P.dozed.to : null;
+  const resumeAt = dz != null ? dz : fresh && p && !p.done && p.part === P.part && (!p.ed || p.ed === P.ed) ? p.pos : 0;
   audio.addEventListener("loadedmetadata", function once() {
     audio.removeEventListener("loadedmetadata", once);
     if (resumeAt > 5 && resumeAt < audio.duration - 5) audio.currentTime = resumeAt;
@@ -1693,6 +1740,7 @@ function toggle() { if (!cur()) return; audio.paused ? resume() : audio.pause();
 function resume() {
   stopTrial(); unlockSpeech();
   if (!document.hidden && xlNeedsVoice(cur())) { askXlVoice(cur(), resume); return; }   // a place kept from before: the same question as playQueue
+  if (!document.hidden && wantsEnFirst(cur())) { askEnglish(cur(), resume); return; }
   if (P.idleFail) { load(true); return; }
   if (betweenMode() !== "off") actxWarm();
   stepBack();
@@ -1714,14 +1762,14 @@ function nextTrack(skipped) {
 }
 function next(skipped) {           // next section, then next chapter
   const t = cur(); if (!t) return;
-  if (P.part < nSections(t) - 1) { P.part++; P.fails = 0; load(true); }
+  if (P.part < nParts(t) - 1) { P.part++; P.fails = 0; load(true); }
   else if (playMode() === "repeat1" && !skipped) { P.part = 0; P.fails = 0; P.fin = null; load(true); }
   else nextTrack(skipped);
 }
 function prev() {
   if (audio.currentTime > 5) { audio.currentTime = 0; return; }
   if (P.part > 0) { P.part--; load(true); return; }
-  if (P.idx > 0) { P.idx--; const t = cur(); P.part = nSections(t) - 1; load(true); } else audio.currentTime = 0;
+  if (P.idx > 0) { P.idx--; const t = cur(); P.part = nParts(t) - 1; load(true); } else audio.currentTime = 0;
 }
 let tick = 0;
 audio.addEventListener("timeupdate", () => {
@@ -1730,8 +1778,8 @@ audio.addEventListener("timeupdate", () => {
   const p = state.plays[t.id] || (state.plays[t.id] = { sec: 0, pos: 0, part: 0, done: false, n: 0, last: Date.now() });
   const now = Date.now();
   if (!audio.paused && p._t) { const dt = Math.min(2, (now - p._t) / 1000); p.sec += dt * state.speed; if (tick % 8 === 0) logDay(dt * 8 / 60); }
-  p._t = now; p.pos = audio.currentTime; p.part = P.part; p.last = now;
-  if (P.part === nSections(t) - 1 && audio.duration && audio.currentTime / audio.duration > .92 && P.fin !== t.id) {
+  p._t = now; p.pos = audio.currentTime; p.part = P.part; p.ed = P.ed; p.last = now;
+  if (P.part === nParts(t) - 1 && audio.duration && audio.currentTime / audio.duration > .92 && P.fin !== t.id) {
     P.fin = t.id; if (!p.done) { p.done = true; p.n = (p.n || 0) + 1; } else p.n = (p.n || 0) + 1;
     logDay(0, t.id); studied(t.id); smartSoon(5000); }
   if (++tick % 8 === 0) { save.plays(); keepStorage(false); }
@@ -1775,7 +1823,7 @@ function alignAt(id, sec, time) {   // [paragraph, fraction of its tokens said, 
    (references and [bracketed] asides left out). So the token the recording is on is turned into a fraction of SPOKEN words
    here, with the same masking sentenceRanges uses, or the band drifts ahead of or behind the voice (AD2). */
 function tokenFrac(p, k, fallback) {
-  const t = cur(), box = t && location.hash === `#ch-${t.id}` ? $(`#sec-${P.part + 1} .en-body, #sec-${P.part + 1} .ai-sec`) : null, npb = $("#npText"), body = box || (npb && npb.querySelector(".en-body"));
+  const t = cur(), box = nowBody(t), npb = $("#npText"), body = box || (npb && npb.querySelector(".en-body"));
   const el = body && blocksIn(body)[p]; if (!el) return fallback;
   let text = ""; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("sup, .fn, .footnotes") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   for (let n; (n = tw.nextNode());) text += n.data;
@@ -1814,9 +1862,9 @@ function pushMedia() {                         // tell Android what's playing, s
 }
 audio.addEventListener("ended", () => {
   const t = cur(); if (!t) return;
-  keepPearl(t, P.part + 1, "heard");
-  if (P.sleepEnd && P.part >= nSections(t) - 1) { P.sleepEnd = false; toast("Sleep timer: stopped after the chapter"); renderMini(); return; }
-  if (P.sleepSec && !--P.sleepSec) { if (P.part < nSections(t) - 1) { P.part++; load(false); } toast("Sleep timer: stopped after the section"); renderMini(); return; }
+  { const n = nowSec(t); if (n) keepPearl(t, n, "heard"); }
+  if (P.sleepEnd && P.part >= nParts(t) - 1) { P.sleepEnd = false; toast("Sleep timer: stopped after the chapter"); renderMini(); return; }
+  if (P.sleepSec && !--P.sleepSec) { if (P.part < nParts(t) - 1) { P.part++; load(false); } toast("Sleep timer: stopped after the section"); renderMini(); return; }
   if (playMode() === "repeatSec") { audio.currentTime = 0; audio.play().catch(() => {}); return; }
   next(false); betweenCue();
 });
@@ -1898,13 +1946,13 @@ function paraStartAt(t, at) {
 }
 function markDozed(t) {
   const at = audio.currentTime || 0, s = paraStartAt(t, at);
-  P.dozed = { id: t.id, part: P.part, to: Math.max(0, s != null ? s : at - 45) };
+  P.dozed = { id: t.id, part: P.part, ed: P.ed, to: Math.max(0, s != null ? s : at - 45) };
   try { localStorage.setItem("pearls:dozed", JSON.stringify(P.dozed)); } catch {}
 }
 function stepBack() {   // on Play: back to the dozed paragraph, or a little back after a pause
   const t = cur(), d = P.dozed;
   if (d) { P.dozed = null; try { localStorage.removeItem("pearls:dozed"); } catch {} }
-  if (t && d && d.id === t.id && d.part === P.part) { audio.currentTime = d.to; P.pausedAt = 0; toast("From the beginning of the paragraph where you fell asleep"); return; }
+  if (t && d && d.id === t.id && d.part === P.part && (!d.ed || d.ed === P.ed)) { audio.currentTime = d.to; P.pausedAt = 0; toast("From the beginning of the paragraph where you fell asleep"); return; }
   const gap = P.pausedAt ? Date.now() - P.pausedAt : 0; P.pausedAt = 0;
   if (state.prefs.backAfterPause === false || gap < 1500 || !(audio.currentTime > 4)) return;
   audio.currentTime = Math.max(0, audio.currentTime - (gap > 60000 ? 10 : 3));
@@ -2084,8 +2132,8 @@ function carMode(on) {
 }
 function paintCar() {
   const el = document.getElementById("carmode"), t = cur(); if (!el) return; if (!t) { carMode(false); return; }
-  const st = secTitle(t, P.part);
-  keepFocusIn(el, () => el.innerHTML = `<div class="car-h"><div class="car-t"><b>${esc(R(t.title))}</b><span>Section ${P.part + 1} of ${nSections(t)}${st ? ` · ${esc(st)}` : ""}</span></div><button class="car-x" data-act="carclose">Close</button></div>
+  const st = nowTitle(t);
+  keepFocusIn(el, () => el.innerHTML = `<div class="car-h"><div class="car-t"><b>${esc(R(t.title))}</b><span>Section ${P.part + 1} of ${nParts(t)}${st ? ` · ${esc(st)}` : ""}</span></div><button class="car-x" data-act="carclose">Close</button></div>
     <div class="car-b"><button data-act="b15">${skipIc("b")}<span>Back ${skipB()} s</span></button>
       <button class="car-play" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}<span>${audio.paused ? "Play" : "Pause"}</span></button>
       <button data-act="next" aria-label="Next section">${I.next}<span>Next section</span></button></div>
@@ -2107,7 +2155,7 @@ const BETWEEN = [["off", "Nothing"], ["chime", "A soft chime"], ["name", "A chim
 const betweenMode = () => state.prefs.between || "chime";
 function betweenCue() {
   const v = betweenMode(), t = cur(); if (v === "off" || !t) return;
-  chime(); if (v === "name") { const st = secTitle(t, P.part); toast(`Section ${P.part + 1}${st ? `: ${st}` : ""}`); }
+  chime(); if (v === "name") { const st = nowTitle(t); toast(`Section ${P.part + 1}${st ? `: ${st}` : ""}`); }
 }
 
 /* Even volume and shorter pauses, for Har Bracha's recordings. Each section is measured once on the device (fetched
@@ -2153,10 +2201,15 @@ function levelWant() { if ((state.prefs.evenVol || state.prefs.shortPause) && !a
 /* Save this moment: the section and the second, in Saved passages, with a button that plays from there. */
 function saveMoment() {
   const t = cur(); if (!t) return;
-  const sec = P.part + 1, at = Math.max(0, Math.floor(audio.currentTime || 0)), id = `${t.id}-${String(sec).padStart(2, "0")}@${at}`;
+  const sec = nowSec(t) || P.part + 1, at = Math.max(0, Math.floor(audio.currentTime || 0)), id = `${t.id}-${String(sec).padStart(2, "0")}@${at}`;
   if (state.saved.some(s => s.id === id)) { toast("This moment is already saved"); return; }
-  state.saved.unshift({ id, ch: t.id, sec, ref: sefRef(t, sec), title: t.sectionTitles[sec - 1] || `${t.title} §${sec}`, note: "", at: Date.now(), t: at });
+  state.saved.unshift({ id, ch: t.id, sec, ref: sefRef(t, sec), title: nowTitle(t) || `${t.title} §${sec}`, note: "", at: Date.now(), t: at, part: P.part, ed: P.ed });
   save.saved(); toast(`Saved: section ${sec} at ${fmt(at)}. Find it in Playlists → Saved passages.`);
+}
+/* the same passage in another language's recording or voice, when this one fails; false where that edition doesn't have it */
+function playInstead(t, lang) {
+  const ed = edPlay(t, lang), k = secMove(t, P.part + 1, playEd(t), ed); if (!k) return false;
+  P.part = k - 1; P.lang = lang; P.ed = ed; P.edId = t.id; audio.src = srcFor(t, P.part, lang); audio.play().catch(() => {}); renderMini(); return true;
 }
 audio.addEventListener("error", () => {
   const t = cur(); if (!t || !audio.getAttribute("src")) return;
@@ -2172,17 +2225,17 @@ audio.addEventListener("error", () => {
     else { audio.pause(); toast(NATIVE && dlOn() ? "You're offline and this chapter isn't downloaded." : "You're offline. Reconnect to listen."); }
     return;
   }
-  if (P.lang === "en" && enText(t) && aiVoiceOn()) { P.lang = "tts"; audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast("The English recording didn't load: the AI voice is reading this section"); return; }
-  if (P.lang === "en") { P.lang = "he"; audio.src = partUrl(t, P.part, "he"); audio.play().catch(() => {}); renderMini(); toast("No English reading for this section — playing the Hebrew"); return; }
+  if (P.lang === "en" && enText(t) && aiVoiceOn() && playInstead(t, "tts")) { toast("The English recording didn't load: the AI voice is reading this section"); return; }
+  if (P.lang === "en" && hasHe(t) && playInstead(t, "he")) { toast("No English reading for this section — playing the Hebrew"); return; }
   if (P.lang === "tts" && xlListen(t)) {   // its voice failed: stop and say so, rather than go on in English or Hebrew
     keepPlace(); audio.pause(); P.wants = false; P.idleFail = true; renderMini(); toast("This voice didn't start. Press play to try again, or choose another voice in Settings → Listening."); return; }
   if (P.lang === "tts" && audio.neural && canSpeak()) { neuralFailed = true; const why = Neural.lastError ? ` (${Neural.lastError.slice(0, 120)})` : ""; keepPlace(); audio.src = srcFor(t, P.part, "tts"); audio.play().catch(() => {}); renderMini(); toast(`The ${engineChoice() === "natural" ? "natural voice" : engineChoice() === "piper" ? "light voice" : "voice you chose"} didn't start${why}, so your ${DEVICE}'s own voice is reading. To try again: Settings → Listening.`); return; }
-  if (P.lang === "tts") { if (hasHe(t)) { P.lang = "he"; audio.src = srcFor(t, P.part, "he"); audio.play().catch(() => {}); renderMini(); toast("The AI voice couldn't read this section — playing the Hebrew"); return; }
-    toast("The AI voice couldn't read this section."); P.fails++; if (P.fails <= 2 && P.part < nSections(t) - 1) { P.part++; load(true); } return; }
+  if (P.lang === "tts") { if (hasHe(t) && playInstead(t, "he")) { toast("The AI voice couldn't read this section — playing the Hebrew"); return; }
+    toast("The AI voice couldn't read this section."); P.fails++; if (P.fails <= 2 && P.part < nParts(t) - 1) { P.part++; load(true); } return; }
   // a missing section file: skip it, but only when the connection is there (offline, every section would fail the same way)
   if (!P.fails) P.failFrom = P.part;
   P.fails++;
-  if (online() && P.fails <= 2 && P.part < nSections(t) - 1) { P.part++; load(true); return; }
+  if (online() && P.fails <= 2 && P.part < nParts(t) - 1) { P.part++; load(true); return; }
   // giving up: the place goes back to the section that failed first, not two sections on
   if (P.failFrom != null) P.part = P.failFrom;
   P.failFrom = null; P.fails = 0; P.wants = false; P.idleFail = true;   // Play tries this section again
@@ -2246,7 +2299,7 @@ const DL = {
 };
 const saveDl = () => { store.set("dlIdx", DL.idx); store.set("dlFailed", DL.failed); store.set("dlPrefs", DL.prefs); };
 const dlName = (t, i, lang) => `${t.id}-${String(i + 1).padStart(2, "0")}-${lang}.mp3`;
-const dlNames = (t, lang) => Array.from({ length: nSections(t) }, (_, i) => dlName(t, i, lang));
+const dlNames = (t, lang) => Array.from({ length: nParts(t, lang) }, (_, i) => dlName(t, i, lang));
 const online = () => navigator.onLine !== false;
 function dlRefresh() {
   if (!NATIVE) return;
@@ -2279,7 +2332,7 @@ const localSrc = (t, i, lang) => { const n = dlName(t, i, lang); return DL.files
 const srcFor = (t, i, lang) => lang === "tts" ? `speech:${t.id}:${i}${xlListen(t) ? ":" + xlListen(t) : ""}` : localSrc(t, i, lang) || partUrl(t, i, lang);
 function dlBytes(t, lang) {                    // what a chapter will take: Hebrew 64 kbit/s, English ~107 kbit/s
   const e = DL.idx[t.id]; if (e && e.lang === lang) { const s = dlNames(t, lang).reduce((a, n) => a + (DL.files.get(n) || 0), 0); if (s) return s; }
-  const d = dur(t); return d ? d * (lang === "en" ? 16000 : 8000) : nSections(t) * 2e6;
+  const d = dur(t); return d ? d * (lang === "en" ? 16000 : 8000) : nParts(t, lang) * 2e6;
 }
 const dlUsed = () => [...DL.files.values()].reduce((a, b) => a + b, 0);
 const fmtMB = b => b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`;
@@ -2304,7 +2357,7 @@ function downloadTrack(t, opts = {}) {
   if (dlOne() && opts.auto) return false;   // smart downloads are off when only one chapter may be kept
   const lang = opts.lang || dlLang(t), prev = DL.idx[t.id];
   if (prev && prev.lang !== lang) { try { NATIVE.remove(JSON.stringify(dlNames(t, prev.lang))); } catch {} }
-  const jobs = dlNames(t, lang).map((name, i) => ({ url: partUrl(t, i, lang), name, title: `${R(t.title)} (${i + 1}/${nSections(t)})` }))
+  const jobs = dlNames(t, lang).map((name, i) => ({ url: partUrl(t, i, lang), name, title: `${R(t.title)} (${i + 1}/${nParts(t, lang)})` }))
     .filter(j => !DL.files.has(j.name));
   jobs.forEach(j => delete DL.failed[j.name]);
   DL.idx[t.id] = { lang, auto: !!opts.auto && (!prev || prev.auto), at: Date.now() };
@@ -2502,7 +2555,7 @@ const KINDS_XL = [
   { id: "official", label: "Official translation", tag: "Official", h: "Har Bracha's own translation",
     desc: "Translated by Yeshivat Har Bracha and published by them." },
   { id: "en", label: "Official English", tag: "English", h: "Official English translation",
-    desc: "Not in this language yet: shown in Har Bracha's official English." },
+    desc: "Not in this language yet. The chapter asks whether to open in English or Hebrew." },
   { id: "ai", label: "AI translation", tag: "AI", h: "AI translation",
     desc: "No translation by Har Bracha in this language yet. AI translation from Rabbi Melamed's Hebrew; not reviewed by Har Bracha or a rabbi." },
   KINDS_EN[2] ];
@@ -2524,7 +2577,7 @@ const kindChips = (on, counts, attr = "kind") => {   // a filter that holds a si
 /* "ch. 3" / "Chapter 3"; a book's foreword or preface (chapter 0) is called what its title calls it, never "ch. 0" */
 const chNo = (t, long) => t.n ? `${long ? "Chapter" : "ch."} ${t.n}` : /^Foreword/i.test((t._en || t).title) ? "Foreword" : "Preface";
 function trackRow(t, o = {}) {
-  const p = state.plays[t.id] || {}, d = dur(t), pct = !p.done && (p.part || p.pos > 30) ? Math.min(100, ((p.part || 0) + .5) / nSections(t) * 100) : 0;
+  const p = state.plays[t.id] || {}, d = dur(t), pct = !p.done && (p.part || p.pos > 30) ? Math.min(100, ((p.part || 0) + .5) / (p.ed ? edLen(t, p.ed) : nSections(t)) * 100) : 0;
   const playing = cur() && cur().id === t.id;
   return `<div class="trk ${o.top ? "top" : ""} ${playing ? "playing" : ""} ${playing && audio.paused ? "paused" : ""}" data-id="${t.id}">
     <button class="trk-play" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${art(t)}</button>
@@ -2647,7 +2700,7 @@ function vHome() {
   langBtnSync(true);
   const recs = recommend(10), hero = recs[0];
   const resumeList = Object.entries(state.plays).filter(([id, p]) => BYID[id] && !p.done && (p.part || p.pos > 30)).sort((a, b) => b[1].last - a[1].last).slice(0, 6).map(([id]) => BYID[id]);
-  const readHere = state.where && BYID[state.where.id] && !state.read[state.where.id] && state.where.sec > 1 ? BYID[state.where.id] : null;
+  const readHere = state.where && BYID[state.where.id] && !state.read[state.where.id] && whereSec(BYID[state.where.id]) > 1 ? BYID[state.where.id] : null;
   const hr = new Date().getHours(), greet = hr < 12 ? "Boker tov" : hr < 18 ? "Good afternoon" : "Erev tov";
   if (STUDY) return studyHome(greet, hero, recs, readHere, resumeList);
   const chip = homeChip(), pinned = pinnedPls();
@@ -2960,7 +3013,7 @@ function jumpBack(readHere, resumeList, recs, pins = [], mode) {
   const add = (t, act, sec, sub) => { if (!t || seen.has(t.id) || tiles.length >= 6) return; seen.add(t.id);
     tiles.push(`<button class="jb" data-act="${act}" data-id="${t.id}"${sec ? ` data-sec="${sec}"` : ""}>${art(t)}<span><b>${esc(R(t.title))}</b><small>${esc(sub)}</small></span></button>`); };
   const c = mode === "read" ? null : cur(); if (c) add(c, "readalong", 0, audio.paused ? "In the player" : "Listening now");
-  if (readHere) add(readHere, "resumeread", state.where.sec, `Reading · section ${state.where.sec}`);
+  if (readHere) add(readHere, "resumeread", whereSec(readHere), `Reading · section ${whereSec(readHere)}`);
   resumeList.forEach(t => add(t, "chapter", 0, `${R(t.vol.short)} ${t.n} · partway`));
   if (mode === "read") Object.entries(state.plays).filter(([id, p]) => BYID[id] && !p.done).sort((a, b) => b[1].last - a[1].last).forEach(([id]) => add(BYID[id], "chapter", 0, `${R(BYID[id].vol.short)} ${BYID[id].n}`));
   // a way back holds only what the reader played, opened or pinned; suggestions stay under "For you", never mixed in
@@ -2971,12 +3024,14 @@ function jumpBack(readHere, resumeList, recs, pins = [], mode) {
 }
 /* ---------- the Daily Pearl: Peninei Halakha's own two halakhot a day (daily-pearl.js) ---------- */
 const DAILY = window.PH_DAILY;
-const dpHalakha = (t, n) => { const st = t && t.sectionTitles[n - 1]; return st ? R(st) : `Halakha ${n}`; };
+// (the schedule is the Hebrew's, so its section numbers are moved to the edition on screen)
+const dpGo = (t, n) => secMove(t, n, "he", edShown(t));
+const dpHalakha = (t, n) => { const k = t && dpGo(t, n), st = k && secTitle(t, k - 1); return st || `Halakha ${n}`; };
 function dpItems(parts) {   // [{t, sec}] for every halakha that day, in order
   const out = [];
   for (const p of parts) {
     const t = BYID[`${p.book}-${String(p.ch).padStart(2, "0")}`];
-    const to = p.to == null ? (t && nSections(t) || p.from) : p.to;
+    const to = p.to == null ? (t && edLen(t, "he") || p.from) : p.to;
     for (let n = p.from; n <= to; n++) out.push({ t, book: p.book, ch: p.ch, sec: n });
   }
   return out;
@@ -2992,7 +3047,7 @@ function dpRef(parts) {   // "Kashrut 11:12–13", "Days of Awe 10:18 · Kashrut
   return out.join(" · ");
 }
 const dpRow = it => it.t
-  ? `<button class="dprow" data-act="resumeread" data-id="${it.t.id}" data-sec="${it.sec}"><span class="n">${it.ch}:${it.sec}</span><span class="tx"><b dir="auto">${esc(dpHalakha(it.t, it.sec))}</b><span class="m" dir="auto">${esc(R(it.t.title))}</span></span><span class="dur">›</span></button>`
+  ? `<button class="dprow" data-act="resumeread" data-id="${it.t.id}" data-sec="${dpGo(it.t, it.sec) || 1}"><span class="n">${it.ch}:${it.sec}</span><span class="tx"><b dir="auto">${esc(dpHalakha(it.t, it.sec))}</b><span class="m" dir="auto">${esc(R(it.t.title))}</span></span><span class="dur">›</span></button>`
   : `<div class="dprow"><span class="n">${it.ch}:${it.sec}</span><span class="tx"><b>Halakha ${it.sec}</b><span class="m">Not in Pearls yet</span></span></div>`;
 function dailyCard() {
   if (!DAILY) return "";
@@ -3225,9 +3280,9 @@ function dailyLook() {
 /* ---------- read along: the text of what's playing is one tap away ---------- */
 function alongCard() {
   const t = cur(); if (!t) return "";
-  const n = nSections(t), st = t.sectionTitles[P.part];
+  const n = nParts(t), st = nowTitle(t);
   return `<section class="panel along"><div class="along-txt"><div class="eyebrow">${audio.paused ? "In the player" : "Listening now"}</div>
-      <b>${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.short))} · ${chNo(t)} · section ${P.part + 1} of ${n}${st ? `: ${esc(R(st))}` : ""}</span></div>
+      <b>${esc(R(t.title))}</b><span class="note">${esc(R(t.vol.short))} · ${chNo(t)} · section ${P.part + 1} of ${n}${st ? `: ${esc(st)}` : ""}</span></div>
     <button class="btn line" data-act="readalong" data-id="${t.id}">${I.read}Read along</button></section>`;
 }
 /* sections view (prefs.secView): "all" scrolls the whole chapter (the default); "one" shows a single section at a time, chosen from the sections list */
@@ -3253,8 +3308,8 @@ function goSection(id, sec, exact) {   // open a chapter and bring section `sec`
   const where = () => {   // the block and sentence the voice is on, from the player (a recording's place is worked out here when Follow along is off)
     const body = $(`#sec-${sec} .en-body, #sec-${sec} .ai-sec`); if (!body) return null;
     let p = null, f = 0;
-    if (audio.speaking) { if (spokenAt.at === `${id}:${sec - 1}`) { p = spokenAt.p; f = spokenAt.f; } }   // a voice's place counts only if it was reported for this very section
-    else { const a = alignAt(id, sec, audio.currentTime) || estimateAt(audio.currentTime, audio.duration); if (a) [p, f] = a; }
+    if (audio.speaking) { if (spokenAt.at === `${id}:${P.part}` && sec === nowSec(t)) { p = spokenAt.p; f = spokenAt.f; } }   // a voice's place counts only if it was reported for this very section
+    else if (sec === nowSec(t)) { const a = (P.lang === "en" && alignAt(id, P.part + 1, audio.currentTime)) || estimateAt(audio.currentTime, audio.duration); if (a) [p, f] = a; }
     const e = p != null && p !== "" ? blocksIn(body)[+p] : null; if (!e) return null;
     const b = bandAt(e, f); return { e, p, f, rc: (b ? b.r : e).getBoundingClientRect() };
   };
@@ -3268,7 +3323,7 @@ function goSection(id, sec, exact) {   // open a chapter and bring section `sec`
 function readAlong() {   // from the player: the chapter playing, at the section playing
   const t = cur(); if (!t) return;
   closeNP(); if (history.state && history.state.np) history.replaceState(null, "", location.href);
-  goSection(t.id, P.part + 1, true);
+  goSection(t.id, nowSec(t) || 1, true);
 }
 /* in the chapter view, mark the section the player is on; if you were reading the one before, follow it */
 let nowSecShown = null;
@@ -3287,7 +3342,7 @@ function hereSync() {
 }
 function paintNowSec() {
   const r = $("#reader"), t = cur();
-  const on = r && t && location.hash === `#ch-${t.id}` ? P.part + 1 : null;
+  const on = r && t && location.hash === `#ch-${t.id}` ? nowSec(t) : null;
   const was = nowSecShown; nowSecShown = on ? `${t.id}:${on}` : null;
   document.querySelectorAll(".reader section.nowsec").forEach(s => { if (!on || s.id !== `sec-${on}`) s.classList.remove("nowsec"); });
   document.querySelectorAll(".toc button.nowsec").forEach(b => { if (!on || b.dataset.sec !== String(on)) b.classList.remove("nowsec"); });
@@ -3705,7 +3760,7 @@ function textPut(key, v) { if (NATIVE) try { NATIVE.writeText(key, JSON.stringif
 const getJSON = (url, timeout = 25000) => new Promise((ok, bad) => { const x = new XMLHttpRequest(); x.open("GET", net(url)); x.timeout = timeout;
   x.onload = () => { if (x.status !== 200) return bad(new Error("HTTP " + x.status)); try { ok(JSON.parse(x.responseText)); } catch (e) { bad(e); } };
   x.onerror = () => bad(new Error("network")); x.ontimeout = () => bad(new Error("timeout")); x.send(); });
-const slugList = t => { const n = Math.max(t.sections || 0, 1); return Array.from({ length: Math.max(n + 2, 30) }, (_, i) => `${t.id}-${String(i + 1).padStart(2, "0")}`); };
+const slugList = t => { const n = Math.max(t.sections || 0, 1); return Array.from({ length: Math.max(n + 2, 30) + 1 }, (_, i) => `${t.id}-${String(i).padStart(2, "0")}`); };
 const hebPosts = {};
 async function hebrewPosts(t, opts = {}) {   // every Hebrew section of a chapter, one request, kept for offline
   if (hebPosts[t.id]) return hebPosts[t.id];
@@ -3937,7 +3992,7 @@ function vHistory() {
 }
 function vChapter(id) {
   const t = BYID[id]; if (!t) return vBooks();
-  noteOpened(id, state.where && state.where.id === id ? state.where.sec : 0);
+  noteOpened(id, whereSec(BYID[id]));
   setTop(`${t.vol.short} · ${t.n}`); setTab("books");
   const d = dur(t), liked = state.likes.has(t.id), sim = similar(t, 5);
   const prevT = BYID[`${t.vol.book}-${String(t.n - 1).padStart(2, "0")}`], nextT = BYID[`${t.vol.book}-${String(t.n + 1).padStart(2, "0")}`];
@@ -3951,7 +4006,7 @@ function vChapter(id) {
         ${playable(t) ? `<button class="btn gold" data-act="playch" data-id="${t.id}">${I.play}Listen<span class="plang"> · ${listenName(t)}</span></button>` : `<span class="note">No recording of this chapter</span>`}
         <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="Language: ${esc(langPillName())}. Change"><b>${esc(langPillName())}</b></button>
         ${!HB.spelling || (HB.asPublished && kindOf(t) === "official") ? "" : `<button class="chip chmeta" data-act="spelling">Spelling · ${esc(SCHEMES[scheme].name)}</button>`}${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip chmeta">${esc(topicFor(g, t))}</span>`).join("")}
-        ${state.where && state.where.id === t.id && state.where.sec > 1 ? `<button class="chip chcont" data-act="jumpsec" data-sec="${state.where.sec}">Continue at section ${state.where.sec}</button>` : ""}
+        ${whereSec(t) > 1 ? `<button class="chip chcont" data-act="jumpsec" data-sec="${whereSec(t)}">Continue at section ${whereSec(t)}</button>` : ""}
         <span class="chicons"><button class="iconbtn ${liked ? "on" : ""}" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button>
         <button class="iconbtn" data-act="addto" data-id="${t.id}" aria-label="Add to playlist">${I.plus}</button>
         ${printOn() ? `<button class="iconbtn" data-act="print" data-id="${t.id}" aria-label="${printLimited() ? "Print a few sections" : "Print for Shabbat"}">${I.print}</button>` : ""}
@@ -3967,10 +4022,10 @@ function vChapter(id) {
     ${LIGHT_CH.includes(t.id) && window.PEARLS_LIGHT && guidesOn() ? `<details class="lightfold"><summary><span>How to light, night by night</span><span class="more">Open</span></summary>${lightCard()}</details>` : ""}
     <button class="langfab" data-act="langsheet" data-id="${t.id}" aria-label="Language: ${READ_LABEL[state.prefs.read || "en"] || "English"}. Change">${I.lang}<b>${langShort()}</b></button>
     <button class="nowbar" id="nowbar" data-act="tonowsec" hidden>${I.here}<span>Playing now · <span data-n></span></span><span class="go">Go there</span></button>
-    ${t.sectionTitles.length > 1 && state.prefs.secView == null ? `<div class="panel secask" role="group" aria-label="How would you like to read?"><b>How would you like to read?</b>
+    ${nSections(t) > 1 && state.prefs.secView == null ? `<div class="panel secask" role="group" aria-label="How would you like to read?"><b>How would you like to read?</b>
       <div class="chips"><button class="chip" data-secask="all">All sections</button><button class="chip" data-secask="one">One at a time</button></div>
       <span class="note">We only ask this once. You can switch later with “All sections” and “One at a time”.</span></div>` : ""}
-    ${t.sectionTitles.length > 1 ? `<nav class="toc secchips" aria-label="Sections in this chapter"><div class="secwrap"><div class="secmode" role="group" aria-label="How sections show"><button data-secmode="all" aria-pressed="${secMode() === "all"}">All sections</button><button data-secmode="one" aria-pressed="${secMode() === "one"}">One at a time</button></div><div class="seclist">${(xlOf(t) ? XL.ch[t.id][xlOf(t)].s : t.sectionTitles).map((s, i) => `<button data-sec="${i + 1}"><span>${i + 1}</span>${xlOf(t) ? `<span lang="${xlOf(t)}">${xlText(s)}</span>` : `<span>${esc(R(s))}</span>`}</button>`).join("")}</div></div></nav>` : ""}
+    ${nSections(t) > 1 ? `<nav class="toc secchips" aria-label="Sections in this chapter"><div class="secwrap"><div class="secmode" role="group" aria-label="How sections show"><button data-secmode="all" aria-pressed="${secMode() === "all"}">All sections</button><button data-secmode="one" aria-pressed="${secMode() === "one"}">One at a time</button></div><div class="seclist">${(xlOf(t) ? XL.ch[t.id][xlOf(t)].s : shownTitles(t)).map((s, i) => `<button data-sec="${i + 1}"><span>${i + 1}</span>${xlOf(t) ? `<span lang="${xlOf(t)}">${xlText(s)}</span>` : `<span>${esc(R(s))}</span>`}</button>`).join("")}</div></div></nav>` : ""}
     <article class="reader" id="reader"><div class="loading"><div class="spin"></div>Loading the English text…</div></article>
     <div class="secpager" hidden><button class="btn line" data-act="secpage" data-d="-1">← Previous section</button><button class="btn line" data-act="secpage" data-d="1">Next section →</button></div>
     <div class="chend"><button class="btn ${isDone(t.id) ? "ghost" : "gold"}" data-act="markdone" data-id="${t.id}">${isDone(t.id) ? "✓ Done" : "Mark as done"}</button></div>
@@ -4002,7 +4057,7 @@ function vChapter(id) {
           if (wide) { if (br.top < lr.top || br.bottom > lr.bottom) list.scrollTop += br.top - lr.top - 40; } else if (list.scrollWidth > list.clientWidth) list.scrollLeft += getComputedStyle(list).direction === "rtl" ? br.right - lr.right + 16 : br.left - lr.left - 16; } };
       window._secScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
       addEventListener("scroll", window._secScroll, { passive: true }); setTimeout(paint, 600); setTimeout(paint, 1800);
-      const rd = view.querySelector("#reader"); if (rd) { window._secOne = state.where && state.where.id === t.id && state.where.sec > 1 ? state.where.sec : 1;
+      const rd = view.querySelector("#reader"); if (rd) { window._secOne = whereSec(t) || 1;
         new MutationObserver(() => { if (!window._secBusy) { window._secBusy = 1; secApplyMode(); setTimeout(() => window._secBusy = 0, 0); } }).observe(rd, { childList: true }); }
       /* the first chapter asks once how to read it (learner audit 2.6: a clear end in sight helps many ADHD and anxious readers) */
       view.querySelectorAll("[data-secask]").forEach(b => b.onclick = () => { state.prefs.secView = b.dataset.secask; save.prefs(); secApplyMode();
@@ -4013,12 +4068,14 @@ function vChapter(id) {
   view.querySelectorAll(".toc .seclist button").forEach(b => b.onclick = () => { const s = secEl(b.dataset.sec); if (s) s.scrollIntoView({ behavior: smooth(), block: secMode() === "one" ? "start" : "nearest" }); });
   const xl = xlOf(t);
   if (!xl && xlLang() && !xlStandIn[xlLang()]) return xlAsk(t);   // never a stand-in language without the reader choosing it
-  (xl ? loadXl(t, xl) : fetchSections(t)).then(posts => {
+  const own = !xl && !heVol(t) && edShown(t) === "he" && !!ED.map[t.id];   // the Hebrew has its own sections here: show those, not the English ones
+  (xl ? loadXl(t, xl) : own ? hebrewPosts(t) : fetchSections(t)).then(posts => {
     const r = $("#reader"); if (!r || !document.body.contains(r)) return;
     if (xl) return renderXlChapter(t, posts, r);
     if (heVol(t)) return renderHebrewChapter(t, posts, r);
+    if (own) return renderHebrewOwn(t, posts, r);
     if (!posts.length) { r.innerHTML = `<p class="note">The English text for this chapter isn't published online yet. <a href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">Open the site</a></p>`; return; }
-    r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}">${secTools(t, i, { hebrew: true, ph: /ph\.yhb\.org\.il/.test(p.link || "") ? p.link : phPage(t, i + 1, "en") })}<div class="en-body"><h3 aria-level="2">${Rof(p.title.rendered)}</h3>${cleanHTML(p.content.rendered, t)}</div><div class="hebslot" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`).join("") +
+    r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}">${secTools(t, i, { hebrew: true, ph: /ph\.yhb\.org\.il/.test(p.link || "") ? p.link : phPage(t, i + 1, "en", "en") })}<div class="en-body"><h3 aria-level="2">${Rof(p.title.rendered)}</h3>${cleanHTML(p.content.rendered, t)}</div><div class="hebslot" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`).join("") +
       `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד — official English translation by Yeshivat Har Bracha, licensed CC BY 4.0. This chapter on Peninei Halakha's website: <a href="${phPage(t, null, "en")}" target="_blank" rel="noopener">${phPage(t, null, "en").replace("https://", "")}</a>${/sefaria\.org/.test(posts[0].link) ? `. The text shown is Har Bracha's later edit of this volume, as published on <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">Sefaria</a>` : ""}.</p>`;
     numberNotesThrough(r); foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
     applyReadLang(t, r);
@@ -4063,6 +4120,14 @@ function renderHebrewChapter(t, d, r) {
   nowSecShown = null; paintNowSec();
   hebToggles(t, r);
 }
+function renderHebrewOwn(t, posts, r) {   // an official-English chapter read in Hebrew, where the Hebrew is divided differently
+  if (!posts.length) throw new Error("no text");
+  r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}">${secTools(t, i, { ph: p.link })}<div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}"><h3 aria-level="2">${p.title.rendered}</h3>${cleanHeb(p.content.rendered)}</div></section>`).join("")
+    + `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. </p>`;
+  r.querySelectorAll(".heb-orig").forEach(h => hebDone(h, t));
+  citeClicks(r); jumpPending(t); applyReadLang(t, r);
+  nowSecShown = null; paintNowSec();
+}
 /* "Show Hebrew" under an AI-translated section: the Hebrew is fetched on demand in the lite build */
 function hebToggles(t, r) {
   r.onclick = e => { const b = e.target.closest("[data-heb]"); if (!b) return;
@@ -4078,7 +4143,7 @@ function hebToggles(t, r) {
     if (!he.hidden && !he.innerHTML.trim()) {   // lite build: the Hebrew is fetched on demand
       he.innerHTML = `<p class="note">Loading the Hebrew…</p>`;
       hebrewFor(t, +he.dataset.sec).then(h => { he.innerHTML = `<h3 aria-level="2">${h.title.rendered}</h3>${cleanHeb(h.content.rendered)}`; hebDone(he, t); resync(); })
-        .catch(() => { he.innerHTML = `<p class="note">Couldn't load the Hebrew. It needs a connection.</p>`; });
+        .catch(() => { he.innerHTML = heApart(t) ? `<p class="note" lang="en" dir="ltr">${HE_APART}</p>` : `<p class="note">Couldn't load the Hebrew. It needs a connection.</p>`; });
     } };
 }
 /* ---------- other reading languages (Spanish…): AI translations from the Hebrew, bundled in xl/<lang>/ ---------- */
@@ -4150,6 +4215,8 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
   const l = d.lang, x = XL.langs[l] || { english: l };
   r.innerHTML = `<div class="aibanner official" role="note"><span class="aitag off">Official translation</span>
     <span>Yeshivat Har Bracha's own ${esc(x.english)} translation of Rabbi Melamed's Hebrew, from ph.yhb.org.il. Each section links to its ${esc(x.english)} page and to the Hebrew.</span></div>` +
+    (d.intro ? (() => { const box = inertDiv(cleanXlHTML(d.intro.body)); linkCites(box, t);   // the few lines Har Bracha puts before section 1
+      return `<div class="ai-sec off-sec chintro" lang="${l}">${box.innerHTML}</div>`; })() : "") +
     d.sections.map((s, i) => {
       const box = inertDiv(cleanXlHTML(s.body)); linkCites(box, t);
       return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button>${s.src ? `<a class="linkbtn" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(x.english)} source ↗</a>` : ""}<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec off-sec" lang="${l}"><h3 aria-level="2">${xlText(s.title)}</h3>${box.innerHTML}
@@ -4182,7 +4249,7 @@ const SEF_BOOK = {}; for (const b in SEF) SEF_BOOK[SEF[b].t] = b;
    glosses rewrite the text, so with any of them on the links are made first, as before. */
 const citeDefer = () => scheme === "source" && !state.prefs.tint && !ilOn();
 function linkNow(root, t, lang) {
-  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", id: t.id, phHas: (v, c, s, n) => phHas(v, c, s, n, lang),
+  try { PEARLS_CITE.linkify(root, { ref: sefRef(t, null) || "", id: t.id, phHas: (v, c, s, n) => { const b = SEF_BOOK[v], x = b && BYID[`${b}-${String(+c).padStart(2, "0")}`]; return !!x && phHas(v, c, s, n, lang, refEd(t, x, lang)); },
     onOpen: () => {} /* links now stay live in the page, so their own click must not open a second sheet: citeClicks() handles every tap */ }); } catch (e) { /* a page without links beats no page */ }
 }
 const CITE_INLINE = /^(?:I|EM|B|STRONG|U|SPAN|SMALL|FONT|MARK|CITE|Q|ABBR|BDI|BDO|SUP|SUB|A|BR)$/;
@@ -4243,9 +4310,13 @@ function citeClicks(root) {
 /* Peninei Halakha pointing inside itself ("see below 3, note 4", "above 12:7", "לעיל הערה 13", "plus haut 3:2, note 5"):
    the link opens that chapter of Pearls at the section, or opens the chapter's notes at that note (notes are numbered through
    the chapter). The page you left is kept, and a "Back to where you were" button stays on screen until you use it or move on. */
-function phHas(vol, c, s, note, lang) {   // does Pearls have this chapter (and section, and note)? A citation past the end stays plain text
+/* the edition a cross-reference counts in: a published translation points into itself, our own translations keep the Hebrew's
+   numbers (src: the chapter the reference stands in) */
+const refEd = (src, t, lang) => { const l = String(lang || "en").slice(0, 2), x = src && XL.ch[src.id] && XL.ch[src.id][l];
+  return l === "he" || (src && (isXl(l) ? !(x && x.o) : heVol(src))) ? "he" : isXl(l) && !(XL.ch[t.id] && XL.ch[t.id][l]) ? "he" : l; };
+function phHas(vol, c, s, note, lang, ed) {   // does Pearls have this chapter (and section, and note)? A citation past the end stays plain text
   const b = SEF_BOOK[vol], t = b && BYID[`${b}-${String(+c).padStart(2, "0")}`];
-  if (!t || (s && s > Math.max(t.sectionTitles.length, t.sections || 0, 1))) return false;
+  if (!t || (s && s > edLen(t, ed || refEd(null, t, lang)))) return false;
   // a note past the chapter's last one (PH_NOTES, made by tools/make_note_counts.py) is a slip: no link
   const max = note && window.PH_NOTES && (PH_NOTES[String(lang || "en").slice(0, 2)] || {})[t.id];
   return !(max && note > max);
@@ -4298,7 +4369,7 @@ function openPHRef(ref, note, link) {   // "Peninei Halakhah, Shabbat 21:8" -> t
         box.setAttribute("tabindex", "-1"); box.scrollIntoView({ behavior: smooth(), block: "center" }); box.focus({ preventScroll: true }); flash(box);
       } else { const s = secEl(1); if (s) s.scrollIntoView({ behavior: smooth() }); toast(`Note ${note} isn't in the text of this chapter as shown here.`); }
     } else {
-      const s = secEl(+m[3]); if (s) { s.scrollIntoView({ behavior: smooth() }); const h = s.querySelector("h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } flash(s); }
+      const s = secEl(secMove(t, +m[3], refEd(here && BYID[here], t, lang), edShown(t)) || 1); if (s) { s.scrollIntoView({ behavior: smooth() }); const h = s.querySelector("h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } flash(s); }
     }
     if (from) xrBack(from, lang);
   };
@@ -4427,7 +4498,7 @@ async function printChapter(t, lang, wantHe, only) {
   }
   if (wantHe) {
     if (!he) he = await printHebrew(t, heVol(t) ? d || await fetchSections(t) : null);
-    if (he) ch.secs.forEach((s, i) => { if (he[i]) s.he = he[i]; });
+    if (he) ch.secs.forEach((s, i) => { const hs = hebSecs(t, i + 1, xl || "en").map(k => he[k - 1]).filter(Boolean); if (hs.length) s.he = { title: hs[0].title, html: hs.map((h, k) => (k ? `<h4>${h.title}</h4>` : "") + h.html).join("") }; });
     else ch.note = (ch.note ? ch.note + " " : "") + "The Hebrew needs a connection the first time, so it isn't printed beside this chapter.";
   }
   ch.secs = ch.secs.filter(keep);
@@ -4489,8 +4560,8 @@ function printSpecs(kind, id, sec) {
   if (kind === "shabbat") return [shabbatSpec()];
   const t = BYID[id]; if (!t) return [];
   const out = [];
-  if (sec) out.push({ key: "sec", label: `This section · ${sec}`, ids: [t.id], secs: { [t.id]: [+sec] }, title: R((t.sectionTitles[sec - 1]) || t.title), heTitle: t.titleHe });
-  out.push({ key: "ch", label: `This chapter · ${t.sectionTitles.length || t.sections || ""} sections`.replace(/ · $/, ""), ids: [t.id], title: R(t.title), heTitle: t.titleHe });
+  if (sec) out.push({ key: "sec", label: `This section · ${sec}`, ids: [t.id], secs: { [t.id]: [+sec] }, title: secTitle(t, sec - 1) || R(t.title), heTitle: t.titleHe });
+  out.push({ key: "ch", label: `This chapter · ${nSections(t)} sections`.replace(/ · $/, ""), ids: [t.id], title: R(t.title), heTitle: t.titleHe });
   const rest = TRACKS.filter(x => x.vol === t.vol && x.n >= t.n);
   if (rest.length > 1) out.push({ key: "next", label: `This and the next two chapters`, ids: rest.slice(0, 3).map(x => x.id), title: R(t.vol.title), heTitle: t.vol.heb });
   out.push({ key: "vol", label: `The whole book · ${TRACKS.filter(x => x.vol === t.vol).length} chapters`, ids: TRACKS.filter(x => x.vol === t.vol).map(x => x.id), title: R(t.vol.title), heTitle: t.vol.heb });
@@ -4499,11 +4570,11 @@ function printSpecs(kind, id, sec) {
 function printSpecsLimited(kind, id, sec) {   // a section, or a few sections from it on, of one chapter; or the Daily Pearl's halakhot
   if (kind === "shabbat") { const sp = printFits(shabbatSpec()); return sp.ids.length ? [sp] : []; }
   const t = BYID[id]; if (kind !== "ch" || !t) return [];
-  const all = nSections(t), from = Math.min(all, Math.max(1, +sec || (state.where && state.where.id === t.id && state.where.sec) || 1)), out = [];
+  const all = nSections(t), from = Math.min(all, Math.max(1, +sec || whereSec(t) || 1)), out = [];
   for (let k = 1; k <= printAllowed() && from + k - 1 <= all && (k === 1 || k < all); k++) {
     const list = Array.from({ length: k }, (_, i) => from + i);
     out.push({ key: `s${k}`, label: k === 1 ? `This section · ${from}` : `Sections ${from}–${from + k - 1}`, ids: [t.id], secs: { [t.id]: list },
-      title: R(k === 1 ? (t.sectionTitles[from - 1] || t.title) : t.title), heTitle: t.titleHe });
+      title: k === 1 && secTitle(t, from - 1) || R(t.title), heTitle: t.titleHe });
   }
   return out;
 }
@@ -4580,13 +4651,19 @@ function shabbatPrintCard() {
     <div class="row"><button class="btn gold" data-act="printshabbat">${I.print}Print</button>${guidesOn() && window.PEARLS_GUIDES ? `<a class="btn line" href="#guide-shabbat">Shabbat guide</a>` : ""}</div></section>`;
 }
 const hebCache = {};
-async function hebrewFor(t, sec) {           // official English books: the Hebrew original from ph.yhb.org.il (CC BY 4.0)
-  const slug = `${t.id}-${String(sec).padStart(2, "0")}`;
-  if (hebCache[slug]) return hebCache[slug];
-  await hebrewPosts(t);                       // the whole chapter in one request, kept for offline
-  if (!hebCache[slug]) throw new Error("not found");
-  return hebCache[slug];
+/* the Hebrew behind a section on screen: one post, or its sections one after the other; null when there is none */
+function hebBehind(t, sec, ed) {
+  const ps = hebPosts[t.id] || [], got = hebSecs(t, sec, ed).map(k => ps[k - 1]).filter(Boolean);
+  if (got.length < 2) return got[0] || null;
+  return { ...got[0], content: { rendered: got.map((p, i) => (i ? `<h3>${p.title.rendered}</h3>` : "") + p.content.rendered).join("") } };
 }
+async function hebrewFor(t, sec, ed) {           // official English books: the Hebrew original from ph.yhb.org.il (CC BY 4.0)
+  await hebrewPosts(t);                       // the whole chapter in one request, kept for offline
+  const h = hebBehind(t, sec, ed); if (!h) throw new Error("not found");
+  return h;
+}
+const heApart = t => edMap(t, edShown(t)) === 0;   // Har Bracha has rewritten the Hebrew since this translation
+const HE_APART = "Har Bracha rewrote this chapter in Hebrew after this translation was made, so the two no longer match section by section. To read the new Hebrew, choose עברית as your language.";
 async function hebrewChapter(t) { await hebrewPosts(t); }   // all sections of a chapter in one request
 /* Now Playing shows the text of the section playing, in the reading language: listening and reading on one screen */
 async function fillNPText(t, part) {
@@ -4594,11 +4671,12 @@ async function fillNPText(t, part) {
   const key = `${t.id}:${part}:${langPref()}`; box.dataset.k = key;
   const put = html => { if (box.dataset.k === key) { box.innerHTML = html; paintSpokenPara(audio.speaking ? box.dataset.p : null); } };
   try {
+    if (part < 0) return put(`<p class="note">No text for this section.</p>`);
     const xl = xlOf(t);
     if (xl) {   // the other reading language: its text, while the audio stays English (or Hebrew)
       const s = (await loadXl(t, xl)).sections[part];
       if (s && s.body) { const box = inertDiv(s.body); linkCites(box, t);
-        return put(`<div class="en-body" lang="${xl}"><h3>${esc(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div>`); }
+        return put(`<div class="en-body" lang="${xl}"><h3>${esc(s.title)} ${xlOfficial(t) ? "" : `<span class="aitag sm" lang="en">AI</span>`}</h3>${box.innerHTML}</div>`); }
     }
     if (langPref() === "he" || kindOf(t) === "he") {
       const h = await hebrewFor(t, part + 1).catch(() => null);
@@ -4623,13 +4701,13 @@ function setLang(v, pair) {   // pair: the language to put beside the Hebrew in 
     .finally(() => document.body.classList.remove("langwait"));
 }
 function setLangNow(v, pair) {
-  const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), prev = langPref(), prevXl = xlLang();
+  const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), edWas = t0 && edShown(t0), prev = langPref(), prevXl = xlLang();
   state.prefs.read = v; state.prefs.readSet = true;
   if (pair) state.prefs.pair = pair;
   save.prefs(); applyUiLang();
-  if (t0 && (v !== prev || xlLang() !== prevXl) && $("#reader") && (was || xlOf(t0) || xlLang() !== prevXl || isXl(v) !== isXl(prev))) {   // the text itself changes language: redraw it where you were
+  if (t0 && (v !== prev || xlLang() !== prevXl) && $("#reader") && (was || xlOf(t0) || xlLang() !== prevXl || isXl(v) !== isXl(prev) || (ED.map[t0.id] && edShown(t0) !== edWas))) {   // the text itself changes language: redraw it where you were
     const secs = [...document.querySelectorAll("#reader section[id^='sec-']")], at = secs.find(x => x.getBoundingClientRect().bottom > 80);
-    if (at && scrollY > 200) { const r = at.getBoundingClientRect(); pendingSec = { id: t0.id, sec: +at.id.slice(4), frac: r.height > 0 ? Math.max(0, Math.min(1, (80 - r.top) / r.height)) : 0 }; }   // how far through the section, so a long one isn't restarted
+    if (at && scrollY > 200) { const r = at.getBoundingClientRect(); pendingSec = { id: t0.id, sec: secMove(t0, +at.id.slice(4), edWas, edShown(t0)) || 1, frac: r.height > 0 ? Math.max(0, Math.min(1, (80 - r.top) / r.height)) : 0 }; }   // how far through the section, so a long one isn't restarted
     vChapter(t0.id);
   }
   document.querySelectorAll('[data-act="setread"]').forEach(x => { const on = x.dataset.v === v; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
@@ -4855,6 +4933,18 @@ function askXlVoice(t, play) {
     const done = () => { close(); refreshListen(); if (play) play(); };
     $("[data-en]", s).onclick = () => { unlockSpeech(); setListenEn(l, true); done(); };
     $("[data-go]", s).onclick = () => { unlockSpeech(); setListenEn(l, false); done(); };
+  });
+}
+/* no Hebrew recording, or the AI voice is off: English only if the reader says so */
+function askEnglish(t, play) {
+  const l = wantsEnFirst(t); if (!l) return play && play();
+  const he = l === "he";
+  dialog(`<h3>Listen in English?</h3><p class="note">${he ? "Har Bracha has no Hebrew recording of this chapter." : `The AI voice is off, so this chapter can't be read aloud in ${esc(XL.langs[l].english)}.`} <span>${hasEn(t) ? "There is an English recording." : "An AI voice can read the English."}</span></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn line" data-x>Not now</button>${he ? "" : `<button class="btn line" data-on>Turn on the AI voice</button>`}<button class="btn gold" data-en>${I.play}Listen in English</button></div>`, (s, close) => {
+    const done = () => { close(); refreshListen(); if (play) play(); };
+    $("[data-x]", s).onclick = close;
+    if (!he) $("[data-on]", s).onclick = () => { unlockSpeech(); state.prefs.aiVoice = true; save.prefs(); done(); };
+    $("[data-en]", s).onclick = () => { unlockSpeech(); setListenEn(l, true); done(); };
   });
 }
 /* after the reader changes what Listen plays: the labels, the note and whatever is playing */
@@ -5165,7 +5255,7 @@ const spokenWords = el => {   // how many words the voice says in one block (ref
    with a short breath between paragraphs. Close enough to keep your place; the timed chapters (align/) are exact. */
 function estimateAt(time, dur) {
   if (!(dur > 0) || !(time >= 0)) return null;
-  const t = cur(), box = location.hash === `#ch-${t && t.id}` ? $(`#sec-${P.part + 1} .en-body, #sec-${P.part + 1} .ai-sec`) : null, npb = $("#npText"), body = box || (npb && npb.querySelector(".en-body"));
+  const t = cur(), box = nowBody(t), npb = $("#npText"), body = box || (npb && npb.querySelector(".en-body"));
   if (!body) return null;
   const bl = blocksIn(body), w = bl.map(e => spokenWords(e)), BREATH = 4;
   const tot = w.reduce((a, x) => a + x + BREATH, 0); if (!tot) return null;
@@ -5180,7 +5270,7 @@ function paintSpokenPara(p, f) {
   const targets = [];   // [paragraph element, scroll box or null]
   if (p != null && p !== "" && +p >= 0 && t && mode !== "off") {
     const nb = npb && npb.querySelector(".en-body"); if (nb) { const e = blocksIn(nb)[+p]; if (e) targets.push([e, npb]); }
-    if (location.hash === `#ch-${t.id}`) { const body = $(`#sec-${P.part + 1} .en-body, #sec-${P.part + 1} .ai-sec`); const e = body && blocksIn(body)[+p]; if (e) targets.push([e, null]); }
+    if (location.hash === `#ch-${t.id}`) { const body = nowBody(t); const e = body && blocksIn(body)[+p]; if (e) targets.push([e, null]); }
   }
   const band = mode === "sentence" && canBand(), marks = targets.map(([e, box]) => ({ e, box, b: band ? bandAt(e, f) : null }));
   const key = `${mode}|${p}|${marks.map(m => m.b ? m.b.k : "").join(",")}`;
@@ -5209,7 +5299,7 @@ function seekToSentence(blockIdx, f) {
   if (audio.speaking) return audio.neural ? Neural.placeAt(blockIdx, f) : Speaker.placeAt(blockIdx, f);
   const sec = P.part + 1, d = alignSec(t.id, sec);
   if (d) { const hit = d.find(x => x[0] === blockIdx); if (hit && hit[1].length) { audio.currentTime = hit[1][Math.min(hit[1].length - 1, Math.round(f * hit[1].length))] / 100; return true; } }
-  const body = location.hash === `#ch-${t.id}` ? $(`#sec-${sec} .en-body, #sec-${sec} .ai-sec`) : (() => { const n = $("#npText"); return n && n.querySelector(".en-body"); })();
+  const body = location.hash === `#ch-${t.id}` ? nowBody(t) : (() => { const n = $("#npText"); return n && n.querySelector(".en-body"); })();
   if (!body || !(audio.duration > 0)) return false;
   const bl = blocksIn(body), w = bl.map(e => spokenWords(e)), BREATH = 4, tot = w.reduce((a, x) => a + x + BREATH, 0); if (!tot || w[blockIdx] == null) return false;
   let at = 0; for (let k = 0; k < blockIdx; k++) at += w[k] + BREATH;
@@ -5223,7 +5313,7 @@ document.addEventListener("click", e => {
   const tg = e.target; if (!tg || !tg.closest || tg.closest("a, button, summary, label, input, textarea, select, sup, .fn, .footnotes, .sectools, .tools, [data-act], .heb-orig, .hebslot, [lang^='he'], .reppill")) return;
   const body = tg.closest(".en-body, .ai-sec"); if (!body) return;
   const inNP = !!body.closest("#npText"), sx = body.closest("section[id^='sec-']");
-  if (!inNP && !(location.hash === `#ch-${t.id}` && sx && sx.id === `sec-${P.part + 1}`)) return;
+  if (!inNP && !(location.hash === `#ch-${t.id}` && sx && sx.id === `sec-${nowSec(t)}` && nowBody(t))) return;
   const block = tg.closest("p, li, h2, h3, h4"); if (!block || !body.contains(block)) return;
   const cp = document.caretPositionFromPoint ? document.caretPositionFromPoint(e.clientX, e.clientY) : null;
   const cr = !cp && document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
@@ -5277,9 +5367,9 @@ function applyReadLang(t, r) {
   if (!empty.length) return;
   empty.forEach(s => { s.innerHTML = `<div class="loading"><div class="spin"></div>טוען…</div>`; });
   hebrewChapter(t).then(() => empty.forEach(s => {
-    const h = hebCache[`${t.id}-${String(s.dataset.sec).padStart(2, "0")}`];
+    const h = hebBehind(t, +s.dataset.sec);
     if (h) { s.innerHTML = `<h3>${h.title.rendered}</h3>${cleanHeb(h.content.rendered)}`; hebDone(s, t); } else { s.innerHTML = ""; s.hidden = true; missing++; }
-  })).then(() => { hebLabels(r); if (missing) hebFail(r, `No Hebrew was found for ${missing === empty.length ? "this chapter" : missing + " of its sections"}.`); if ((state.prefs.read || "en") === "side" && document.body.contains(r)) sideAlign(r); }).catch(() => { empty.forEach(s => { s.innerHTML = ""; s.hidden = true; }); hebLabels(r); hebFail(r, "The Hebrew needs a connection."); });
+  })).then(() => { hebLabels(r); if (missing) hebFail(r, heApart(t) ? HE_APART : `No Hebrew was found for ${missing === empty.length ? "this chapter" : missing + " of its sections"}.`); if ((state.prefs.read || "en") === "side" && document.body.contains(r)) sideAlign(r); }).catch(() => { empty.forEach(s => { s.innerHTML = ""; s.hidden = true; }); hebLabels(r); hebFail(r, "The Hebrew needs a connection."); });
 }
 /* each section's Show/Hide Hebrew says what that section really shows: a section whose Hebrew didn't load says Show */
 function hebLabels(r) { r.querySelectorAll("section").forEach(sec => { const b = sec.querySelector("[data-heb]"), h = sec.querySelector(".hebslot, .heb-orig"); if (b && h) b.textContent = h.hidden || !h.innerHTML.trim() ? "Show Hebrew" : "Hide Hebrew"; }); }
@@ -5311,7 +5401,7 @@ function sideAlign(r) {
 function toggleSave(t, sec) {
   const slug = `${t.id}-${String(sec).padStart(2, "0")}`, k = state.saved.findIndex(s => s.id === slug);
   if (k >= 0) { state.saved.splice(k, 1); save.saved(); toast("Removed from Saved"); return false; }
-  state.saved.unshift({ id: slug, ch: t.id, sec, ref: sefRef(t, sec), title: t.sectionTitles[sec - 1] || `${t.title} §${sec}`, note: "", at: Date.now() });
+  state.saved.unshift({ id: slug, ch: t.id, sec, ref: sefRef(t, sec), title: secTitle(t, sec - 1) || `${t.title} §${sec}`, note: "", at: Date.now() });
   save.saved(); toast("Saved. To add a note, go to Playlists → Saved passages."); return true;
 }
 /* Share (a section, or selected words). Short on purpose: Har Bracha limited copying whole chapters, so a share is one
@@ -5678,8 +5768,9 @@ window.addEventListener("scroll", () => {
   readTimer = setTimeout(() => {
     const id = location.hash.slice(4), r = $("#reader"); if (!BYID[id] || !r) return;
     let sec = 0; for (const s of r.querySelectorAll("section[id^='sec-']")) if (s.getBoundingClientRect().top < innerHeight / 3) sec = +s.id.slice(4);
-    if (!sec || (state.where && state.where.id === id && state.where.sec === sec)) return;
-    state.where = { id, sec, at: Date.now() }; store.set("where", state.where); noteOpened(id, sec);
+    const ed = edShown(BYID[id]);
+    if (!sec || (state.where && state.where.id === id && state.where.sec === sec && (state.where.ed || ed) === ed)) return;
+    state.where = { id, sec, ed, at: Date.now() }; store.set("where", state.where); noteOpened(id, sec);
   }, 700);
 }, { passive: true });
 var pendingSec = null;
@@ -5779,7 +5870,7 @@ function vRead() {
     const t = BYID[id], n = nSections(t), kept = new Set(Object.keys(state.pearls).filter(k => k.startsWith(id + ":")).map(k => +k.slice(id.length + 1)));
     return `<div class="panel readch"><button class="readhead" data-go="ch-${id}"><span class="t">${esc(R(t.title))}</span><span class="m">${esc(R(t.vol.short || t.vol.title))} ${t.n} · ${kept.size} of ${n} sections</span></button>
       <div class="readdots" aria-label="${kept.size} of ${n} sections kept">${Array.from({ length: n }, (_, i) => `<span class="${kept.has(i + 1) ? "on" : ""}"></span>`).join("")}</div>
-      ${xs.sort((a, b) => a.sec - b.sec).map(x => `<div class="readitem"><button class="readsec" data-act="gosec" data-id="${id}" data-sec="${x.sec}">${PEARL_SVG(true)}<span><span class="t">${x.sec}. ${esc(R(t.sectionTitles[x.sec - 1] || `Section ${x.sec}`))}</span>${x.s ? `<span class="q">“${esc(x.s)}”</span>` : ""}<span class="m">${x.how === "heard" ? "Heard" : "Read"} ${new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></span></button>${x.s ? pearlCite(t, x.sec, x) : ""}</div>`).join("")}</div>`;
+      ${xs.sort((a, b) => a.sec - b.sec).map(x => `<div class="readitem"><button class="readsec" data-act="gosec" data-id="${id}" data-sec="${x.sec}">${PEARL_SVG(true)}<span><span class="t">${x.sec}. ${esc(secTitle(t, x.sec - 1) || `Section ${x.sec}`)}</span>${x.s ? `<span class="q">“${esc(x.s)}”</span>` : ""}<span class="m">${x.how === "heard" ? "Heard" : "Read"} ${new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></span></button>${x.s ? pearlCite(t, x.sec, x) : ""}</div>`).join("")}</div>`;
   }).join("")}</section>`).join("");
   view.innerHTML = `<div class="view">
     <div><h1 class="hello">Read</h1><p class="note" style="margin:6px 0 0">When you finish a section, by reading or listening to the end, Pearls keeps one sentence from it here, in Rabbi Melamed's words. These sentences stay on this device.</p></div>
@@ -6478,7 +6569,8 @@ function vSearch(q = "") {
     const extraWhy = t => { const own = (q.match(/[^\s"]+/g) || []).map(x => fold(x.replace(/^-/, ""))), en = !(window.PEARLS_UI && PEARLS_UI.lang && PEARLS_UI.lang !== "en"),
         ws = extra.get(t).filter(w => en || own.includes(w));
       return ws.length ? `Matched ${ws.map(w => `“${typed(w, t)}”`).join(", ")}, ${ws.length > 1 ? "words" : "a word"} we list for this chapter` : "Found through words we list for this chapter"; };
-    const whyOf = t => why.has(t) && (fullSec.has(t) || !extra.has(t)) ? `§${why.get(t) + 1} ${(xlOf(t) ? (XL.ch[t.id][xlOf(t)].s[why.get(t)] || "").replace(/<\/?i>/g, "") : R(t.sectionTitles[why.get(t)])).replace(/^\s*\d+\s*(?:\.|–|-)\s+/, "")}${asOf(t)}` : extra.has(t) ? extraWhy(t) : "";
+    const whyNo = t => secMove(t, why.get(t) + 1, "en", edShown(t)) || 0;   // search counts sections as the English titles do
+    const whyOf = t => why.has(t) && whyNo(t) && (fullSec.has(t) || !extra.has(t)) ? `§${whyNo(t)} ${secTitle(t, whyNo(t) - 1).replace(/^\s*\d+\s*(?:\.|–|-)\s+/, "")}${asOf(t)}` : extra.has(t) ? extraWhy(t) : "";
     // like a search engine: the corrected word is searched, and what was typed is one tap away
     const fixLine = notes.length && res.length ? `<p class="note searchfix">Showing results for ${notes.map(n => `<b>${esc(/^\p{Lu}/u.test(typed(n.w)) || FZ.isTerm(n.show) ? n.show[0].toUpperCase() + n.show.slice(1) : n.show)}</b>`).join(", ")} · Search for ${notes.map(n => `<button class="linkbtn" data-exact="${esc(n.w)}">“${esc(typed(n.w))}”</button>`).join(", ")} instead</p>` : "";
     const meanLine = means.length && !notes.length ? `<p class="note searchfix">Did you mean ${means.map(n => `<button class="linkbtn" data-alt="${esc(n.w)}">${esc(n.show[0].toUpperCase() + n.show.slice(1))}</button>`).join(", ")}?</p>` : "";
@@ -6589,7 +6681,7 @@ function renderMini() {
   document.body.classList.add("has-mini"); document.body.classList.toggle("mini-full", full);
   requestAnimationFrame(() => document.body.style.setProperty("--mini-h", mini.offsetHeight + "px"));
   mini.classList.toggle("compact", !full); mini.classList.add("tint"); mini.setAttribute("style", coverStyle(t.vol));
-  mini.innerHTML = `<button type="button" class="mgrip" aria-label="Move the player" title="Drag to move the player. Double-tap to put it back."><i></i></button><div class="mrow">${art(t)}<button class="txtbtn" data-act="np"><span class="sr">Open player</span><div class="t">${titleHTML(t)}</div><div class="m">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${nSections(t)}</div></button>
+  mini.innerHTML = `<button type="button" class="mgrip" aria-label="Move the player" title="Drag to move the player. Double-tap to put it back."><i></i></button><div class="mrow">${art(t)}<button class="txtbtn" data-act="np"><span class="sr">Open player</span><div class="t">${titleHTML(t)}</div><div class="m">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${nParts(t)}</div></button>
       <span class="mwide">${mTools(t)}</span>
       <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="${esc(langShort())}: language ${esc(langPillName())}. Change"><b>${esc(langShort())}</b></button>${P.lang === "tts" ? aiPillHTML() : ""}${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}${sleepBtn()}
       <button class="iconbtn mplay" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}</button>
@@ -6689,7 +6781,7 @@ function syncNP(full) {
   const liked = state.likes.has(t.id);
   if (full || npEl.dataset.id !== t.id + ':' + P.part + ':' + P.lang) {
     npEl.dataset.id = t.id + ':' + P.part + ':' + P.lang;
-    setTimeout(() => fillNPText(t, P.part), 0);
+    setTimeout(() => fillNPText(t, (nowSec(t) || 0) - 1), 0);
     const upnext = upcoming(3).filter(i => i !== t.id).map(i => BYID[i]).filter(Boolean), pm = PLAY_MODES.find(x => x[0] === playMode());
     keepFocusIn(npEl, () => {
     npEl.innerHTML = `<div class="sheet-h"><button class="iconbtn" data-act="npclose" aria-label="Close">${I.down}</button>
@@ -6697,10 +6789,10 @@ function syncNP(full) {
       <div class="np"><div class="npstage tint" style="${coverStyle(t.vol)}">${cover(t.vol, "bigart")}${specBlock("np-spec")}</div>
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="min-width:0"><div class="tt">${titleHTML(t)}</div>
           <div class="vv">${esc(R(t.vol.title))} · chapter ${t.n} · <span lang="he" dir="rtl">${esc(t.vol.heb)}</span></div>
-          <div class="vv" style="color:var(--gold-2)">Section ${P.part + 1} of ${nSections(t)}${secTitle(t, P.part) ? ` · ${esc(secTitle(t, P.part))}` : ""}</div>
+          <div class="vv" style="color:var(--gold-2)">Section ${P.part + 1} of ${nParts(t)}${nowTitle(t) ? ` · ${esc(nowTitle(t))}` : ""}</div>
           ${playCredit(t)}</div>
           <button class="iconbtn ${liked ? "on" : ""}" id="npLike" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button></div>
-        <button class="btn line readalong" data-act="readalong" data-id="${t.id}">${I.read}<span>Read along<small>${heVol(t) && !t.translated ? "The Hebrew text" : "The text"} of section ${P.part + 1}, where you are</small></span></button>
+        <button class="btn line readalong" data-act="readalong" data-id="${t.id}">${I.read}<span>Read along<small>${heVol(t) && !t.translated ? "The Hebrew text" : "The text"} of section ${nowSec(t) || P.part + 1}, where you are</small></span></button>
         <div><input type="range" class="seek" id="seek" min="0" step="1" aria-label="Seek"><div class="times"><span id="tCur">0:00</span><span id="tLeft">–</span></div></div>
         <div class="ctrls"><button class="sm" data-act="prev" aria-label="Previous">${I.prev}</button>
           <button class="skip" data-act="b15" aria-label="Back ${skipB()} seconds">${skipIc("b")}</button>
@@ -7027,7 +7119,7 @@ function toggleList(k, id) {
   const L = state.lists[k];
   if (onList(k, id)) { state.lists[k] = L.filter(x => x.id !== id); toast(k === "review" ? "Removed from Review" : "Removed from Study later"); }
   else if (k === "review") { L.push({ id, at: Date.now(), due: Date.now() + REVIEW_STEPS[0] * DAY, step: 0 }); toast("Added to Review. It comes back tomorrow, then after 3, 7, 14 and 30 days."); }
-  else { const c = cur(), here = c && c.id === id; L.push({ id, at: Date.now(), part: here ? P.part : 0, pos: here ? Math.floor(audio.currentTime) : 0 });
+  else { const c = cur(), here = c && c.id === id; L.push({ id, at: Date.now(), part: here ? P.part : 0, ...(here ? { ed: P.ed } : {}), pos: here ? Math.floor(audio.currentTime) : 0 });
     toast(here ? `Study later · saved at section ${P.part + 1}` : "Added to Study later"); }
   save.lists(); paintLists(id); smartSoon();
 }
@@ -7187,9 +7279,9 @@ document.addEventListener("click", e => {
         card.querySelectorAll('[data-act="guidecustom"]').forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); }
       else guideRedraw(card, false, b); break; }
     case "guideson": state.prefs.guides = true; save.prefs(); render(); break;
-    case "lightsrc": { const sec = +b.dataset.sec;   // a section of the Ḥanuka chapters: scroll to it if it's this chapter, else open it there
+    case "lightsrc": { const sec = secMove(BYID[id], +b.dataset.sec, "en", edShown(BYID[id])) || 1;   // a section of the Ḥanuka chapters: scroll to it if it's this chapter, else open it there
       if (location.hash === `#ch-${id}`) { const el = secEl(sec); if (el) { el.scrollIntoView({ behavior: smooth(), block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }
-      else if (REVIEW) window.open(phPage(BYID[id], sec, "en"), "_blank", "noopener");   // the review site has no chapters: the section is read on ph.yhb.org.il
+      else if (REVIEW) window.open(phPage(BYID[id], +b.dataset.sec, "en", "en"), "_blank", "noopener");   // the review site has no chapters: the section is read on ph.yhb.org.il
       else goSection(id, sec); break; }
     case "jumpsec": { const el = secEl(b.dataset.sec); if (el) el.scrollIntoView({ behavior: smooth() }); break; }
     case "opensaved": { const s = state.saved[+b.dataset.i]; go(`ch-${s.ch}`); setTimeout(() => { const el = secEl(s.sec); if (el) el.scrollIntoView({ behavior: smooth() }); }, 700); break; }
@@ -7202,7 +7294,7 @@ document.addEventListener("click", e => {
       slot.dataset.user = 1; if (!slot.hidden) { slot.hidden = true; if ((state.prefs.read || "en") === "side") sideAlign(sec.parentNode); break; }
       slot.hidden = false; slot.innerHTML = `<div class="loading"><div class="spin"></div>טוען…</div>`;
       hebrewFor(BYID[id], +b.dataset.sec).then(h => { slot.innerHTML = `<h3>${h.title.rendered}</h3>${cleanHeb(h.content.rendered)}<p class="foot"><a href="${esc(h.link)}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a></p>`; hebDone(slot, BYID[id]); if ((state.prefs.read || "en") === "side") sideAlign(sec.parentNode); })
-        .catch(() => { slot.innerHTML = `<p class="note" dir="ltr">The Hebrew didn't load. Connect to the internet and try again.</p>`; }); break; }
+        .catch(() => { slot.innerHTML = heApart(BYID[id]) ? `<p class="note" lang="en" dir="ltr">${HE_APART}</p>` : `<p class="note" dir="ltr">The Hebrew didn't load. Connect to the internet and try again.</p>`; }); break; }
     case "markdone": { if (state.read[id]) { delete state.read[id]; syncGoneRead(id); } else { state.read[id] = Date.now(); logDay(0, id); studied(id); } save.read(); render(); toast(state.read[id] ? "Marked as done" : "Unmarked"); break; }
     case "togglelist": toggleList(b.dataset.list, id); break;
     case "playmode": dialog(`<h3>Playback order</h3>${PLAY_MODES.map(([k, n, d, ic]) => `<button class="opt" data-m="${k}" aria-pressed="${playMode() === k}"><span class="radio ${playMode() === k ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${n}</b><br><span class="note">${d}</span></span></button>`).join("")}
@@ -7254,14 +7346,16 @@ document.addEventListener("click", e => {
     case "mrepeat": { const order = ["repeatAll", "repeat1", "repeatSec"], i = order.indexOf(playMode()); modeToggle(i === order.length - 1 ? "next" : order[i + 1]); break; }
     case "mbook": modeToggle(playMode() === "book" ? "next" : "book"); break;
     case "secpage": { const n = Math.max(1, (window._secOne || 1) + +b.dataset.d); const el = secEl(n); if (el) { const h = $(".chhead"); scrollTo({ top: Math.max(0, (h ? h.getBoundingClientRect().bottom + scrollY : 0) - 20) }); } break; }
-    case "tonowsec": { const t = cur(); if (!t) break; if (location.hash !== `#ch-${t.id}`) readAlong(); else if (secEl(P.part + 1)) goSection(t.id, P.part + 1, true); break; }   // the very sentence being read, whatever Follow along is set to
+    case "tonowsec": { const t = cur(); if (!t) break; if (location.hash !== `#ch-${t.id}`) readAlong(); else if (nowSec(t) && secEl(nowSec(t))) goSection(t.id, nowSec(t), true); break; }   // the very sentence being read, whatever Follow along is set to
     case "readnp": closeNP(); history.replaceState(null, "", location.href); go(`ch-${id}`); break;
     case "speed": { const S = [.75, 1, 1.25, 1.5, 1.75, 2]; state.speed = S[(S.indexOf(state.speed) + 1) % S.length]; audio.playbackRate = state.speed; store.set("speed", state.speed); if (P.ctx) { state.speedBy[P.ctx] = state.speed; store.set("speedBy", state.speedBy); } document.querySelectorAll('[data-act="speed"]').forEach(x => { x.textContent = state.speed + "×"; x.setAttribute("aria-label", `Speed ${state.speed}×`); }); break; }
     case "sleep": sleepDialog(); break;
     case "carmode": carMode(true); break;
     case "carclose": carMode(false); break;
     case "savemoment": saveMoment(); break;
-    case "playmoment": { const sv = state.saved[+b.dataset.i]; if (!sv) break; P.seekTo = { id: sv.ch, part: sv.sec - 1, t: sv.t || 0 }; playQueue([sv.ch], 0, null, sv.sec - 1); break; }
+    case "playmoment": { const sv = state.saved[+b.dataset.i]; if (!sv) break; const mt = BYID[sv.ch], k = sv.ed ? sv.part : sv.sec - 1, to = mt && edPlay(mt, listenLang(mt)), from = sv.ed || to;
+      // the second is a second of that recording: in another edition's, the passage plays from its start
+      P.seekTo = from === to ? { id: sv.ch, part: k, t: sv.t || 0 } : null; playQueue([sv.ch], 0, null, k, from); break; }
   }
 });
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.tab === "home" ? "" : b.dataset.tab); });
@@ -7390,9 +7484,9 @@ if (NATIVE) { setTimeout(() => contentSync(), 8000); window.addEventListener("on
 function restoreQueue() {
   if (!(state.lastQueue && state.lastQueue.ids && state.lastQueue.ids.length && !state.lastQueue.closed)) return;
   P.queue = state.lastQueue.ids.filter(id => BYID[id]); P.idx = Math.min(state.lastQueue.idx || 0, P.queue.length - 1); P.ctx = state.lastQueue.ctx;
-  if (cur()) { const p = state.plays[cur().id] || {}; P.part = !p.done && p.part != null ? Math.min(p.part, nSections(cur()) - 1) : 0;
-    P.wants = false; P.idleFail = false; P.lang = playLang(cur()); audio.src = srcFor(cur(), P.part, P.lang);
-    if (p.pos && !p.done) audio.addEventListener("loadedmetadata", () => { audio.currentTime = p.pos; }, { once: true }); mediaSession(cur()); }
+  if (cur()) { const p = state.plays[cur().id] || {}; P.lang = playLang(cur()); P.ed = edPlay(cur(), P.lang); P.edId = cur().id;
+    P.part = p.done ? 0 : keptPart(cur(), p); P.wants = false; P.idleFail = false; audio.src = srcFor(cur(), P.part, P.lang);
+    if (p.pos && !p.done && p.part === P.part && (!p.ed || p.ed === P.ed)) audio.addEventListener("loadedmetadata", () => { audio.currentTime = p.pos; }, { once: true }); mediaSession(cur()); }
 }
 restoreQueue();
 applyPrefs();

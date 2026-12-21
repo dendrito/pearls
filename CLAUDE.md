@@ -134,7 +134,7 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
     for 18-01, put back afterwards), and back to English. It must end "other languages: 30/30".
   - `python3 test_dateline.py`: Home's date line (season, festival, "day N of M", Rosh Ḥodesh) through every day of a Hebrew year, with a fake clock, in es, pt, fr and he; fails on any English left. It must end "dateline: 78/78".
-  - `python3 test_refresh.py`: the daily refresh (`tools/weekly_refresh.py`) against made-up answers from the site: an emptied, placeholder, error or much shorter section keeps our copy and its old dates (fetched again next run); a real revision is written; Hebrew under an AI translation that only changed its layout (footnotes moved after an `<hr>`, "[2] .") is a note, and only a change of wording is listed. The workflow runs it, `test_hb.py` and `test_app.py` before committing to main. It must end "refresh: 18/18".
+  - `python3 test_refresh.py`: the daily refresh (`tools/weekly_refresh.py`) against made-up answers from the site: an emptied, placeholder, error or much shorter section keeps our copy and its old dates (fetched again next run); a real revision is written; Hebrew under an AI translation that only changed its layout (footnotes moved after an `<hr>`, "[2] .") is a note, and only a change of wording is listed. The workflow runs it, `test_hb.py` and `test_app.py` before committing to main. It must end "refresh: 22/22".
   - `node test_stamps.mjs`: the version stamps in index.html match the files, and the site keeps a stamped file for a
     year only when its stamp matches. It must end "stamps: 9/9".
   - `python3 test_search_sweep.py`: 94 real searches in en, es, pt, fr and he, each with the chapter that must come first (or within the first 2-4 where two chapters are fair answers, e.g. he הדלקת נרות: Shabbat or Ḥanuka candles). Run it after any change to `www/search.js`, the search code in app.js, `www/search-words.js` or `tools/search_concepts.tsv`. Add a search here the moment a reader finds one that goes wrong. It must end "search sweep: 94/94".
@@ -248,9 +248,30 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
 - Chapter page: art band with the chapter number, then title, Listen and the text; language, spelling, tags and
   Meldar links sit in a "More" fold (`prefs.chMore`); sections are chips; Mark as done is at the end.
 
+## Editions: the original and its translations (Curió, 21 Dec 2026)
+
+These rules decide which text, recording or section number is used. Code or a tool that breaks one is a bug.
+1. **The Hebrew is the original.** Every translation, official or AI, is an edition of it with its own sections. No
+   translation, English included, is the base for another.
+2. **What is shown depends on the reader's language only:** Har Bracha's complete translation in that language, else our whole AI
+   translation from the Hebrew, labelled, else the reader is asked. English is never a silent default.
+3. **Official text ships whole**, with Har Bracha's own sections and introduction, never trimmed to another edition's count.
+4. **"Section 5" belongs to one edition.** Never carry a section number from one edition to another: use `secMove(t, sec, from, to)`
+   and `hebSecs()` in app.js. Where two editions can't be matched they are not paired, and the page says so.
+5. **A recording belongs to the edition it reads** (`P.ed`, `nParts`, `nowSec`; Hebrew recordings carry the Hebrew's page
+   numbers, `heNos`). Nobody hears English unasked, Hebrew readers included (`askXlVoice`, `askEnglish`).
+6. **The Hebrew behind every AI translation is watched**, `work/he` and `work/he-en`.
+7. **Labels describe the text on screen** (official or AI, which language), not the book.
+8. **Official and AI text are never mixed inside one chapter.**
+
+Data: `src/editions.json` (by hand, from reading the sections) says which Hebrew sections stand behind each section where
+Har Bracha divides a translation differently (14 chapters); `make_xl_books.py` checks it, names a chapter that needs an entry, and
+writes `www/editions.js` (`PEARLS_ED`), loaded before app.js. `t.sectionTitles` and search count sections as the English
+does; show titles through `secTitle()` / `shownTitles()`. Test: `python3 test_editions.py`, which must end "editions: @@/@@".
+
 ## What is translated
 
-Every chapter is one of three kinds, from `kindOf(t)` in `www/app.js`: **Official English** (Har Bracha's translation,
+For the Books and Search filters, every chapter is one of three kinds in the reading language, from `kindOf(t)` in `www/app.js`: **Official English** (Har Bracha's translation,
 the volumes in `catalog.js`), **AI translation** (a Hebrew-only volume whose chapter has a bundled translation) or
 **Hebrew only** (not translated yet). Books (`#books`, `#books-official|ai|he`), a mixed book's page (`#vol-20-he`) and
 Search filter by it, and track rows and book cards carry a flat tag (`.kindtag`). The Books and Search filters are
@@ -259,7 +280,7 @@ remembered in `prefs.booksKind` / `prefs.searchKind`.
 ## Other languages
 
 Spanish and Brazilian Portuguese are reading languages for chapters that have an AI translation into them (AI, from
-the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 180 Hebrew-only chapters (French: `work/TRANSLATE-fr.md`, live since 27 Nov 2026).
+the Hebrew; the Portuguese used the Spanish as a helper). Since 21 Dec 2026 all three cover every chapter: official where Har Bracha has a complete translation, else AI.
 
 - `work/<lang>/BB-CC.json` holds the translation, in the English shape with `_<lang>` field names. Only chapters that
   pass `python3 -I work/check.py --lang <lang> BB-CC` ship. Never edit `work/`.
@@ -269,8 +290,8 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
 - In `app.js` the language is just another `prefs.read` value (`es`), set by `setLang()` from Settings, the chapter
   page and the mini player's pill (EN → עב → ES → PT → EN). `xlOf(t)` says whether a chapter has the chosen language;
   `renderXlChapter()` shows it under an AI banner that names the Hebrew source, with "AI" on every section,
-  `lang="es"` on the text, Show Hebrew per section and the Rabbi Melamed / Har Bracha credit. A chapter without it is
-  shown in English (or Hebrew, if it has no English either) with a note saying so (`xlMissing()`).
+  `lang="es"` on the text, Show Hebrew per section and the Rabbi Melamed / Har Bracha credit. A chapter without it
+  asks whether to open in English or Hebrew (`xlAsk()`); it is never shown in either unasked.
 - Citation links run on the translation; respelling and Hebrew tints don't.
 - **Listen follows the reading language** (21 Dec 2026): a chapter read in es/pt/fr is read aloud by an AI voice in that
   language (`xlListen()`), even where Har Bracha recorded English. With no voice for it on the device yet, a Listen tap
@@ -281,15 +302,15 @@ the Hebrew; the Portuguese used the Spanish as a helper). All three cover the 18
   `voiceAdvice()`): a man's Natural voice where Natural keeps up, else the first Light one. It comes first, with one line
   saying why. Never show 0.5 MB alone for a Natural voice: without the model its button gives the whole size
   (`naturalMb()`) and downloads both; with it, `natShared()` says the voices share it.
-- **Official translations win.** Har Bracha publishes its own Spanish (Berakhot, Kashrut I and II, Taharat HaMishpaja)
-  and French (Berakhot) at ph.yhb.org.il/es and /fr, CC BY 4.0, with the same `BB-CC-SS` slugs. `fetch_xl_official.py`
-  saves them to `src/<lang>/BB-CC.json`; it must run where that site is reachable (the cloud build machine is blocked).
-  `make_xl_books.py` then ships a chapter as `"translator": "official"` (index `"o": 1`) when every section is there,
+- **Official translations win.** Har Bracha publishes its own Spanish (218 of the 333 chapters Pearls has)
+  and French (170) at ph.yhb.org.il/es and /fr, CC BY 4.0, with the same `BB-CC-SS` slugs. `fetch_xl_official.py`
+  saves them to `src/<lang>/BB-CC.json`; the daily refresh keeps them current.
+  `make_xl_books.py` then ships a chapter as `"translator": "official"` (index `"o": 1`) when it is complete, with Har Bracha's own sections,
   instead of the AI text, and `renderXlOfficial()` shows it labelled "Official translation" with Har Bracha's credit and
   no AI marks. A chapter the site has only partly stays AI. There is no official Portuguese.
 - **A revised Hebrew changes only our AI translations** (Curió, 20 Dec 2026). When Har Bracha changes the wording of a
-  chapter's Hebrew (the daily refresh compares the words with `work/he` and opens the issue "Weekly refresh: something to
-  look at"), update `work/he` and the AI translations of the changed sections; a translation that is Har Bracha's own stays
+  chapter's Hebrew (the daily refresh compares the words with `work/he` or `work/he-en` and opens the issue "Weekly refresh: something to
+  look at"), update that Hebrew and the AI translations of the changed sections; a translation that is Har Bracha's own stays
   as they published it until they revise it. Steps: "When Har Bracha revises the Hebrew" in `work/TRANSLATE.md`.
 - Size: each language adds about 10.5 MB of text (about 3 MB compressed in the APK); the index is 190 KB with two.
 

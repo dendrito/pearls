@@ -17,8 +17,8 @@ language). Curió asked for no mixing of languages on any page (17 Dec 2026).
 - `PEARLS_UI.en(el)` gives the English an element showed before translation; tests use it so they pass in any
   interface language.
 - Titles: Hebrew from `www/titles-he.js` (Har Bracha's own, `tools/make_he_titles.py`); Spanish and French from the
-  language index (`PH_XL`, Har Bracha's own titles where they publish them); Portuguese from `PH_XL`, and for the 153
-  chapters Har Bracha publishes only in English from `www/titles-pt.js` (our AI translation of their Hebrew, English and
+  language index (`PH_XL`, Har Bracha's own titles where they publish them); Portuguese from `PH_XL`
+  (every chapter has a Portuguese translation since 21 Dec 2026); `www/titles-pt.js` (our AI translation of their Hebrew, English and
   Spanish titles, chosen by Curió 17 Dec 2026), which the chapter page marks "AI translation". `uiTitles()` in app.js.
 - Dates follow `uiLoc()`. The Home saying card shows only where official short sayings exist in that language
   (English, Spanish, French); Portuguese and Hebrew get no card rather than an English one.

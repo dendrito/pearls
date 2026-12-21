@@ -1,7 +1,8 @@
 # Translation brief: Peninei Halakha, Hebrew → French (AI translation for Pearls)
 
 Everything in `work/TRANSLATE.md` applies (fidelity, completeness, licence, structure, citations, ambiguity marking with [?],
-abbreviations), with the differences below. Translate **from the Hebrew** in `work/he/BB-CC.json`. The Spanish
+abbreviations), with the differences below. Translate **from the Hebrew** in `work/he/BB-CC.json`
+(`work/he-en/BB-CC.json` for a chapter that has an official English). The Spanish
 (`work/es/BB-CC.json`) and Portuguese (`work/pt/BB-CC.json`) AI translations are helpers: use them to check your reading of
 a hard sentence, an abbreviation or a reference, but the Hebrew is the source. Never translate a helper, and where a helper
 and the Hebrew differ, follow the Hebrew. Do not copy a helper's [?] marks without checking the Hebrew yourself.
@@ -70,7 +71,7 @@ Arabic numerals; **kazaït**, **revi‘it**, **kabeitsa** (Har Bracha's forms) k
 - A person's name follows the French prose rules (Rav Mordekhaï Eliyahou); a book title keeps the house form.
 
 ## Words and expressions, measured against Har Bracha's French (29 Nov 2026)
-Counted in their 18 official chapters (Berakhot) against our AI text; evidence and the places each rule would change are in
+Counted in the 18 official chapters Pearls had then (Berakhot; it has 170 now) against our AI text; evidence and the places each rule would change are in
 `docs/translation-rules-audit.md`. Their Berakhot is one volume, so a form they never had occasion to write is not a rule.
 - **Guémara** (19, never Guemara).
 - ארץ ישראל → **terre d’Israël**, lower-case t (61, never Terre); חז"ל → **nos sages**, lower case mid-sentence.
