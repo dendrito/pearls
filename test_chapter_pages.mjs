@@ -42,7 +42,7 @@ for (const c of chap) {
   // AI translations are labelled; official ones say whose they are
   const ai = /AI translation|Traducción con IA|Tradução feita por IA|Traduction par IA/.test(c.html), off = /Official English translation|Traducción oficial|Traduction française officielle/.test(c.html);
   if (c.lang !== "he" && ai === off) bad.label.push(rel);
-  if (/<img\b|<script src|download|\bprint\b/i.test(c.html.replace(/<div class="text"[^]*?<\/div>/, "").replace(/<style>[^]*?<\/style>/, "").replace(/<script type="application\/ld\+json">[^]*?<\/script>/, ""))) bad.long.push(rel);
+  if (/<img\b|<script src|download|\bprint\b/i.test(c.html.replace(/<div class="text"[^]*?<\/div>/, "").replace(/<style>[^]*?<\/style>/, "").replace(/<script type="application\/ld\+json">[^]*?<\/script>/, "").replace('<img class="logo" src="/logo.svg" alt="Pearls"', ""))) bad.long.push(rel);   // the logo is the one picture
 }
 for (const [k, v] of Object.entries(bad)) check(`every page has its ${k} right${v.length ? ": " + v.slice(0, 3).join(", ") : ""}`, !v.length);
 
@@ -100,6 +100,14 @@ r = run("?read=he&x=1", { skin: "calm", read: "en" });
 check("an existing reader's other settings stay", r.prefs.skin === "calm" && r.prefs.read === "he" && r.url === "/?x=1#ch-01-02");
 r = run("?read=zz", { read: "fr" });
 check("an unknown language changes nothing", r.prefs.read === "fr" && r.url === "/#ch-01-02");
+
+// 7. a section in a page's list opens the app at that section (lazy.js keeps it for app.js, and cleans the address)
+{ const store = new Map(); let u = ""; const w = { PEARLS_EDITION: "main", location: { search: "?read=es&sec=3", pathname: "/", hash: "#ch-01-02" },
+    history: { replaceState(_a, _b, x) { u = x; } }, localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    navigator: { language: "en" }, URLSearchParams, document: { querySelectorAll: () => [], head: { appendChild() {} }, createElement: () => ({}), currentScript: null }, console };
+  w.window = w; try { vm.runInNewContext(fs.readFileSync("www/lazy.js", "utf8"), w); } catch {}
+  const pg = chap.find(c => c.lang === "es");
+  check("section links open the app at their section", w.PEARLS_GO_SEC === 3 && u === "/#ch-01-02" && /href="\/\?read=es&amp;sec=1#ch-\d\d-\d\d"/.test(pg.html) && /PEARLS_GO_SEC\) goSection\(/.test(fs.readFileSync("www/app.js", "utf8"))); }
 
 console.log(`chapter pages: ${ok}/${n}`);
 process.exit(ok === n ? 0 : 1);

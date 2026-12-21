@@ -53,7 +53,9 @@
         p.read = l; p.readSet = true;
         localStorage.setItem("pearls:prefs", JSON.stringify(p));
       }
-      q.delete("read"); var rest = q.toString();
+      var sec = +q.get("sec");   // a section of that page's list: app.js opens the chapter at it (PEARLS_GO_SEC)
+      if (sec >= 1 && sec <= 99 && sec === Math.floor(sec)) window.PEARLS_GO_SEC = sec;
+      q.delete("read"); q.delete("sec"); var rest = q.toString();
       history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
     } catch (e) {}
   })();

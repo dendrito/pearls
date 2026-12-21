@@ -2217,7 +2217,6 @@ const NATIVE = window.PearlsNative || null;
 const PHONEISH = /Android|iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 /* The privacy policy (www/privacy.html). On the website it is the page beside the app; the apps hand the hosted copy to
    the browser, so the reader never leaves the app's own page in its web view. */
-const READ_URL = /(^|\.)(pearls\.pages\.dev|pearlsph\.com)$/.test(location.hostname) ? "/read/" : "https://pearlsph.com/read/";
 const PRIVACY_URL = /(^|\.)(pearls\.pages\.dev|pearlsph\.com)$/.test(location.hostname) ? "privacy.html" : "https://pearlsph.com/privacy.html";
 /* Where the apps look for content updates (contentSync). Set window.PEARLS_SITE first to point them elsewhere. */
 const PEARLS_SITE = window.PEARLS_SITE || "https://pearls.pages.dev";
@@ -3314,8 +3313,7 @@ function aboutFoot() {   // the short credit on Home; the full acknowledgement i
     <span class="credit-orb" aria-hidden="true"></span>
     <span><b><i>Peninei Halakha</i> by Rabbi Eliezer Melamed</b>
     <span lang="he">פניני הלכה · הרב אליעזר מלמד · מכון הר ברכה</span>
-    Text and audio from Yeshivat Har Bracha, CC BY 4.0, used with their permission. Pearls is a free reader, still in beta, made by Leandro Damasceno. <u>Credits, licence and thanks</u></span></a>
-  <p class="note" style="text-align:center"><a href="${READ_URL}${/^(es|pt|fr|he)$/.test(state.prefs.read) ? state.prefs.read : "en"}/" target="_blank" rel="noopener">Browse all chapters</a></p>`;
+    Text and audio from Yeshivat Har Bracha, CC BY 4.0, used with their permission. Pearls is a free reader, still in beta, made by Leandro Damasceno. <u>Credits, licence and thanks</u></span></a>`;
 }
 function vCredits() {
   setTop("Credits"); setTab("");
@@ -7332,6 +7330,8 @@ restoreQueue();
 applyPrefs();
 renderMini();
 render();
+{ const m = location.hash.match(/^#ch-(\d\d-\d\d)$/);   // a chapter page's section link (/?read=es&sec=3#ch-01-02, read by lazy.js)
+  if (m && window.PEARLS_GO_SEC) goSection(m[1], window.PEARLS_GO_SEC); window.PEARLS_GO_SEC = 0; }
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
