@@ -301,11 +301,11 @@ window.PEARLS_UI_WORDS = [
   ["Which voice", "Qué voz", "Qual voz", "Quelle voix", "איזה קול"],
   ["Natural (Kokoro)", "Natural (Kokoro)", "Natural (Kokoro)", "Naturelle (Kokoro)", "טבעי (Kokoro)"],
   ["Light (Piper)", "Ligera (Piper)", "Leve (Piper)", "Légère (Piper)", "קל (Piper)"],
-  ["The most natural voice, and it says the Hebrew guttural ḥ. It runs on {this}, so nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).",
-    "La voz más natural, y pronuncia la ḥ gutural hebrea. Funciona en {this}, así que nada se envía a ninguna parte. Rápida en un Mac, un PC o un iPad reciente; en la mayoría de los teléfonos habrá pausas. Un solo modelo tiene todas sus voces, así que después del modelo cada voz es una descarga pequeña (unos 0,5 MB).",
-    "A voz mais natural, e pronuncia o ḥ gutural hebraico. Roda em {this}, então nada é enviado a lugar nenhum. Rápida num Mac, num PC ou num iPad recente; na maioria dos celulares haverá pausas. Um só modelo tem todas as vozes, então depois do modelo cada voz é um download pequeno (cerca de 0,5 MB).",
-    "La voix la plus naturelle, et elle dit le ‘h guttural hébreu. Elle tourne sur {this}, donc rien n’est envoyé nulle part. Rapide sur un Mac, un PC ou un iPad récent ; sur la plupart des téléphones, attendez-vous à des pauses. Un seul modèle contient toutes ses voix : après le modèle, chaque voix est un petit téléchargement (environ 0,5 Mo).",
-    "הקול הטבעי ביותר, והוא הוגה את ח׳ הגרונית. הוא פועל על {this}, כך ששום דבר לא נשלח לשום מקום. מהיר במק, ב־PC או באייפד חדש; ברוב הטלפונים יהיו הפסקות. מודל אחד מחזיק את כל הקולות, כך שאחרי המודל כל קול הוא הורדה קטנה (כ־0.5 MB)."],
+  ["The most natural voice, and it says the Hebrew guttural ḥ. It runs on {this}, so nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. Its voices share one large model, downloaded once; after that, each voice adds about 0.5 MB.",
+    "La voz más natural, y pronuncia la ḥ gutural hebrea. Funciona en {this}, así que nada se envía a ninguna parte. Rápida en un Mac, un PC o un iPad reciente; en la mayoría de los teléfonos habrá pausas. Sus voces comparten un modelo grande que se descarga una sola vez; después, cada voz añade unos 0,5 MB.",
+    "A voz mais natural, e pronuncia o ḥ gutural hebraico. Roda em {this}, então nada é enviado a lugar nenhum. Rápida num Mac, num PC ou num iPad recente; na maioria dos celulares haverá pausas. As vozes compartilham um modelo grande, baixado uma só vez; depois, cada voz acrescenta cerca de 0,5 MB.",
+    "La voix la plus naturelle, et elle dit le ‘h guttural hébreu. Elle tourne sur {this}, donc rien n’est envoyé nulle part. Rapide sur un Mac, un PC ou un iPad récent ; sur la plupart des téléphones, attendez-vous à des pauses. Ses voix partagent un grand modèle, téléchargé une seule fois ; ensuite, chaque voix ajoute environ 0,5 Mo.",
+    "הקול הטבעי ביותר, והוא הוגה את ח׳ הגרונית. הוא פועל על {this}, כך ששום דבר לא נשלח לשום מקום. מהיר במק, ב־PC או באייפד חדש; ברוב הטלפונים יהיו הפסקות. כל הקולות משתמשים במודל גדול אחד שמורידים פעם אחת; אחר כך כל קול מוסיף כ־0.5 MB."],
   ["It also runs on {this} and is much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are free to use (licences on the Credits page).",
     "También funciona en {this} y es mucho más ligera: va al ritmo en cualquier dispositivo. Más robótica, sin ḥ gutural. Cada voz es un modelo propio (unos 63 MB). Solo voces cuyas grabaciones son de uso libre (licencias en Créditos).",
     "Também roda em {this} e é muito mais leve: acompanha em qualquer aparelho. Mais robótica, sem ḥ gutural. Cada voz é um modelo próprio (cerca de 63 MB). Só vozes cujas gravações são de uso livre (licenças em Créditos).",
@@ -979,15 +979,10 @@ window.PEARLS_UI_WORDS.push(
     m => "שעל " + PEARLS_UI.t("this " + m[1]) + " קורא את ה" + XLN[m[2]][3] + " (קול: " + m[3] + ")."],
   [/^(.+) · (Natural|Light|Device)$/,
     m => m[1] + " · " + ENG[m[2]][0], m => m[1] + " · " + ENG[m[2]][1], m => m[1] + " · " + ENG[m[2]][2], m => m[1] + " · " + ENG[m[2]][3]],
-  [/^Natural voices \((.+)\) come with the Natural model: download it under Listening → Which voice, then one of them \(about 0\.5 MB each\)\.$/,
-    "Las voces naturales ($1) vienen con el modelo Natural: descárgalo en Audio → Qué voz y luego una de ellas (unos 0,5 MB cada una).",
-    "As vozes naturais ($1) vêm com o modelo Natural: baixe-o em Áudio → Qual voz e depois uma delas (cerca de 0,5 MB cada).",
-    "Les voix naturelles ($1) viennent avec le modèle Naturelle : téléchargez-le dans Écoute → Quelle voix, puis l’une d’elles (environ 0,5 Mo chacune).",
-    "הקולות הטבעיים ($1) מגיעים עם המודל הטבעי: מורידים אותו בהאזנה ← איזה קול, ואחר כך אחד מהם (כ־0.5 MB כל אחד)."],
   [/^For chapters you read in (Español|Português|Français)\.$/,
     m => "Para los capítulos que lees en " + XLN[m[1]][0] + ".", m => "Para os capítulos que você lê em " + XLN[m[1]][1] + ".",
     m => "Pour les chapitres que vous lisez en " + XLN[m[1]][2] + ".", m => "לפרקים שאתם קוראים ב" + XLN[m[1]][3] + "."],
-  [/^(The most natural voice, [\s\S]*?\(about 0\.5 MB\)\.) It also has voices for (.+?)\.( Measured here: .+)?$/,
+  [/^(The most natural voice, [\s\S]*?about 0\.5 MB\.) It also has voices for (.+?)\.( Measured here: .+)?$/,
     m => PEARLS_UI.t(m[1]) + " También tiene voces para " + langList(m[2], 0, " y ") + "." + (m[3] ? " " + PEARLS_UI.t(m[3].trim()) : ""),
     m => PEARLS_UI.t(m[1]) + " Também tem vozes para " + langList(m[2], 1, " e ") + "." + (m[3] ? " " + PEARLS_UI.t(m[3].trim()) : ""),
     m => PEARLS_UI.t(m[1]) + " Il a aussi des voix pour " + langList(m[2], 2, " et ") + "." + (m[3] ? " " + PEARLS_UI.t(m[3].trim()) : ""),
@@ -1704,7 +1699,7 @@ function pearlsHebNum(n) {
     ["Change", "Cambiar", "Trocar", "Changer", "החלפה"],
     ["Hear a word", "Escuchar una palabra", "Ouvir uma palavra", "Écouter un mot", "להאזין למילה"],
     ["chosen", "elegida", "escolhida", "choisie", "נבחר"],
-    ["Suits your {dev}", "Va bien con tu {dev}", "Combina com seu {dev}", "Convient à votre {dev}", "מתאים ל{dev} שלכם"],
+    ["Recommended for your {dev}", "Recomendada para tu {dev}", "Recomendada para seu {dev}", "Recommandée pour votre {dev}", "מומלץ ל{dev} שלכם"],
     ["Sounds more natural on {this}: tap it to switch", "Suena más natural en {this}: tócala para cambiar", "Soa mais natural em {this}: toque nela para trocar", "Plus naturelle sur {this} : touchez-la pour changer", "נשמע טבעי יותר על {this}: הקישו עליו כדי לעבור"],
     ["Sounds more natural on {this}: download it to switch", "Suena más natural en {this}: descárgala para cambiar", "Soa mais natural em {this}: baixe-a para trocar", "Plus naturelle sur {this} : téléchargez-la pour changer", "נשמע טבעי יותר על {this}: הורידו אותו כדי לעבור"],
     ["Reads without pauses on {this}: tap it to switch", "Lee sin pausas en {this}: tócala para cambiar", "Lê sem pausas em {this}: toque nela para trocar", "Lit sans pauses sur {this} : touchez-la pour changer", "קורא בלי הפסקות על {this}: הקישו עליו כדי לעבור"],
@@ -1750,6 +1745,16 @@ function pearlsHebNum(n) {
     const d = dv(m[1], i);
     return [`${cap(d)} suele ejecutar la voz Natural sin problemas, y es la que suena más natural.`, `${cap(d)} costuma rodar a voz Natural sem problemas, e é a que soa mais natural.`,
       `${cap(d)} exécute en général la voix Naturelle sans problème, et c’est celle qui sonne le plus naturel.`, `${d} מריץ בדרך כלל את הקול הטבעי בנוחות, והוא הקול שנשמע הכי טבעי.`][i]; });
+  D3(/^Natural voices share one large model \(about (\d+) MB\), already on this ([A-Za-z ]+)\. Each voice adds about 0\.5 MB\.$/, (m, i) => {
+    const d = dv(m[2], i);
+    return [`Las voces naturales comparten un modelo grande (unos ${m[1]} MB) que ya está en ${d}. Cada voz añade unos 0,5 MB.`,
+      `As vozes naturais compartilham um modelo grande (cerca de ${m[1]} MB), que já está em ${d}. Cada voz acrescenta cerca de 0,5 MB.`,
+      `Les voix naturelles partagent un grand modèle (environ ${m[1]} Mo), déjà présent sur ${d}. Chaque voix ajoute environ 0,5 Mo.`,
+      `הקולות הטבעיים משתמשים במודל גדול אחד (כ־${m[1]} MB), שכבר נמצא ${heB(d)}. כל קול מוסיף כ־0.5 MB.`][i]; });
+  D3(/^([^ ]+) is a light voice: it reads without long pauses on this ([A-Za-z ]+)\.$/, (m, i) => {
+    const d = dv(m[2], i);
+    return [`${m[1]} es una voz ligera: lee sin pausas largas en ${d}.`, `${m[1]} é uma voz leve: lê sem pausas longas em ${d}.`,
+      `${m[1]} est une voix légère : elle lit sans longues pauses sur ${d}.`, `${m[1]} הוא קול קל: הוא קורא בלי הפסקות ארוכות ${heB(d)}.`][i]; });
   D3(/^On an? ([A-Za-z ]+), Natural can pause between sentences; Light keeps up\. You can still try Natural: Pearls measures its speed the first time it reads\.$/, (m, i) => {
     const d = dv(m[1], i);
     return [`En ${d}, la voz Natural puede hacer pausas entre frases; la Ligera sigue el ritmo. Aun así puedes probar la Natural: Pearls mide su velocidad la primera vez que lee.`,

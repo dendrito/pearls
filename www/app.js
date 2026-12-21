@@ -1202,7 +1202,7 @@ const KOKORO_Q8_MB = 92;
 /* navigator.gpu only says the browser knows WebGPU, not that there is a graphics chip behind it: ask once for an adapter.
    None, or the browser's software stand-in (isFallbackAdapter), means no chip to run Natural on, so Light is advised. */
 let GPU_ADAPTER = null;   // null: not known yet; true / false once the browser has answered
-if (navigator.gpu && navigator.gpu.requestAdapter) navigator.gpu.requestAdapter().then(ad => { GPU_ADAPTER = !!ad && !ad.isFallbackAdapter; }, () => { GPU_ADAPTER = false; });
+if (navigator.gpu && navigator.gpu.requestAdapter) navigator.gpu.requestAdapter().then(ad => { GPU_ADAPTER = !!ad && !ad.isFallbackAdapter; }, () => { GPU_ADAPTER = false; }).then(() => refreshEngines());   // the lists on screen follow the answer
 const gpuThere = () => !!navigator.gpu && GPU_ADAPTER !== false;
 const gpuComputer = () => gpuThere() && !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)
   && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)) && !localStorage.getItem(KGPU_KEY);
@@ -4681,12 +4681,16 @@ const rmCtl = (id, attr, value, frees, label) => RMASK === id
   ? `<span class="rmask"><button class="btn line" ${attr}="${value}" aria-label="Confirm removing ${esc(label)}">Confirm · frees ${frees}</button> <button class="linkbtn" data-rmcancel>Cancel</button>${rmAlso(id).length ? `<span class="note rmalso">One download holds ${esc(label)}, ${esc(rmAlso(id).join(", "))}: all of them go.</span>` : ""}</span>`
   : `<button class="linkbtn" data-rmask="${id}" aria-label="Remove ${esc(label)}">Remove</button>`;
 const triBtn = (k, label) => `<button class="iconbtn" data-ktry="${k}" aria-label="Hear ${esc(label)}">${I.play}</button>`;
-const dlNote = id => DLP[id] ? `<span class="note">Downloading… ${mb(DLP[id].loaded)}${DLP[id].total ? ` of ${mb(DLP[id].total)}` : ""}</span>` : "";
+let XLWAIT = "";   // the Natural voice whose model is downloading first: its row shows the model's progress
+const dlOf = id => DLP[id] ? id : XLWAIT && id === "k:" + XLWAIT && DLP.natural ? "natural" : "";
+const dlNote = id0 => { const id = dlOf(id0); return id ? `<span class="note">Downloading… ${mb(DLP[id].loaded)}${DLP[id].total ? ` of ${mb(DLP[id].total)}` : ""}</span>` : ""; };
 /* a speaker or voice row: chosen with a tick when it is on this device, otherwise its size and a Download button */
-function voiceRow({ id, attr, name, note, on, have, size, extraRemove, tryKey }) {   // size: what it takes, and frees when removed
-  if (!have) return `<div class="voicerow"><span class="opt pick" style="cursor:default"><span style="flex:1"><b>${esc(name)}</b> <span class="note">${esc(note)}</span></span></span>${
-    DLP[id] ? dlNote(id) : `<button class="btn line" ${attr}dl="${id.slice(2)}">Download · ${size}</button>`}</div>`;
-  return `<div class="voicerow"><button class="opt pick ${on ? "on" : ""}" ${attr}="${id.slice(2)}"><span style="flex:1"><b>${esc(name)}</b> <span class="note">${esc(note)}</span></span>${on ? `<span class="tick" aria-label="chosen">✓</span>` : ""}</button>${triBtn(tryKey, name)}${
+const recBadge = () => `<span class="recbadge">Recommended for your ${DEVICE}</span>`;
+function voiceRow({ id, attr, name, note, on, have, size, extraRemove, tryKey, rec }) {   // size: what it takes, and frees when removed; rec: the one for this device
+  const badge = rec ? " " + recBadge() : "";
+  if (!have) return `<div class="voicerow"><span class="opt pick" style="cursor:default"><span style="flex:1"><b>${esc(name)}</b> <span class="note">${esc(note)}</span>${badge}</span></span>${
+    dlOf(id) ? dlNote(id) : `<button class="btn line" ${attr}dl="${id.slice(2)}">Download · ${size}</button>`}</div>`;
+  return `<div class="voicerow"><button class="opt pick ${on ? "on" : ""}" ${attr}="${id.slice(2)}"><span style="flex:1"><b>${esc(name)}</b> <span class="note">${esc(note)}</span>${badge}</span>${on ? `<span class="tick" aria-label="chosen">✓</span>` : ""}</button>${triBtn(tryKey, name)}${
     extraRemove ? rmCtl(id, attr + "rm", id.slice(2), size, name) : ""}</div>`;
 }
 function kokoroRow(k, n) {
@@ -4701,28 +4705,38 @@ function piperRow(v) {
    Compact (the default, 8-bit, about a quarter of the memory) or Full. Each says whether it is on this device. */
 function kokoroModelRow() {   // the withdrawn compact model, if it is still on this device, and a word where Natural can't keep up
   const old = Q8HAVE ? `<div class="dlvoice"><span class="note">The old compact model is still on this ${DEVICE} (about ${KOKORO_Q8_MB} MB). Pearls no longer uses it: it was too slow in a browser.</span> <button class="linkbtn" data-q8rm>Remove it</button></div>` : "";
-  const slow = gpuComputer() ? "" : `<div class="note">On a website, Natural keeps up only with a graphics chip to run on. On this ${DEVICE} it will pause between sentences, so Light is the better choice here.</div>`;
+  const slow = voiceAdvice().rec === "natural" ? "" : `<div class="note">On a website, Natural keeps up only with a graphics chip to run on. On this ${DEVICE} it will pause between sentences, so Light is the better choice here.</div>`;
   return old + slow;
 }
 /* the other languages' voices: in Listening → Voice, and also right under the language on the Language tab, where a
    reader who picks it looks for them (Curió, 16 Dec 2026: "too complicated" to find them only under Voice) */
 const xlOffered = l => !!VX() && !!(XL.langs && XL.langs[l]) && xlVoices(l).length > 0;
-const xlPiperRows = l => xlVoices(l).map(v => { const x = PIPER_VOICES[v]; return voiceRow({ id: "p:" + v, attr: "data-xlv", name: x.name, note: x.note, on: xlChoice(l) === v, have: piperHas(v), size: `${x.mb} MB`, extraRemove: true, tryKey: l + ":" + v }); }).join("");
-const xlKokoroRows = l => xlKokoro(l).map(v => voiceRow({ id: "k:" + v, attr: "data-xlv", name: KOKORO_XL[v].name, note: "Natural (Kokoro)", on: xlChoice(l) === v, have: kokoroHas(v), size: "0.5 MB", extraRemove: true, tryKey: l + ":" + v })).join("");
-const xlRows = l => xlPiperRows(l)
-  + (!xlKokoro(l).length ? "" : naturalHas()
-    ? xlKokoroRows(l)
-    : (n => XL_NATURAL[l] ? `<span class="note" lang="${l}">${XL_NATURAL[l](n)}</span>` : `<span class="note">Natural voices (${n}) come with the Natural model: download it under Listening → Which voice, then one of them (about 0.5 MB each).</span>`)(xlKokoro(l).map(v => KOKORO_XL[v].name).join(", ")));
+/* the voice to recommend in another language on this device: a man's Natural voice where voiceAdvice() says Natural keeps
+   up (French has none), else the first Light one (Curió, 21 Dec 2026; a suggested voice is always a man's). xlNatRow: that Natural voice offered with its model in one download,
+   where the model isn't on the device yet. */
+const xlRec = l => voiceAdvice().rec === "natural" && xlKokoro(l).find(v => v[1] === "m") || xlVoices(l)[0];
+const xlNatRow = l => voiceRow({ id: "k:" + xlRec(l), attr: "data-xlv", name: KOKORO_XL[xlRec(l)].name, note: "Natural (Kokoro)", have: false, size: `${naturalMb()} MB`, rec: true });
+const xlPiperRows = l => xlVoices(l).map(v => { const x = PIPER_VOICES[v]; return voiceRow({ id: "p:" + v, attr: "data-xlv", name: x.name, note: x.note, on: xlChoice(l) === v, have: piperHas(v), size: `${x.mb} MB`, extraRemove: true, tryKey: l + ":" + v, rec: xlRec(l) === v }); }).join("");
+const xlKokoroRows = l => xlKokoro(l).map(v => voiceRow({ id: "k:" + v, attr: "data-xlv", name: KOKORO_XL[v].name, note: "Natural (Kokoro)", on: xlChoice(l) === v, have: kokoroHas(v), size: "0.5 MB", extraRemove: true, tryKey: l + ":" + v, rec: xlRec(l) === v })).join("");
+/* 0.5 MB alone would mislead: Natural voices only work with the big model (Curió, 21 Dec 2026) */
+const natShared = () => `<p class="note">Natural voices share one large model (about ${naturalMb()} MB), already on this ${DEVICE}. Each voice adds about 0.5 MB.</p>`;
+/* the recommended voice's kind comes first, under a line that says why it suits this device */
+const xlRows = l => {
+  const nat = !!KOKORO_XL[xlRec(l)], more = xlKokoro(l).filter(v => v !== xlRec(l)).map(v => KOKORO_XL[v].name).join(", ");
+  const k = naturalHas() ? natShared() + xlKokoroRows(l) : nat ? xlNatRow(l) : "";
+  const how = naturalHas() || !more ? "" : `<span class="note" lang="${l}">${XL_NATURAL[l](more, naturalMb())}</span>`;
+  return (xlChoice(l) === xlRec(l) ? "" : `<p class="note xlwhy">${esc(nat ? voiceAdvice().why : `${xlName(xlRec(l))} is a light voice: it reads without long pauses on this ${DEVICE}.`)}</p>`) + (nat ? k + xlPiperRows(l) : xlPiperRows(l) + k) + how;
+};
 /* the same sentence in the language it is about, for the welcome screen and the Language tab, naming Settings' tabs as they show in that language */
 const XL_NATURAL = {
-  es: n => `Las voces naturales (${n}) vienen con el modelo Natural: descárgalo en Ajustes → Audio → Qué voz y luego una de ellas (unos 0,5 MB cada una).`,
-  pt: n => `As vozes naturais (${n}) vêm com o modelo Natural: baixe-o em Ajustes → Áudio → Qual voz e depois uma delas (cerca de 0,5 MB cada).`,
-  fr: n => n.includes(",") ? `Les voix naturelles (${n}) viennent avec le modèle Naturelle : téléchargez-le dans Réglages → Écoute → Quelle voix, puis l’une d’elles (environ 0,5 Mo chacune).` : `La voix naturelle (${n}) vient avec le modèle Naturelle : téléchargez-le dans Réglages → Écoute → Quelle voix, puis la voix elle-même (environ 0,5 Mo).`,
+  es: (n, mb) => `Las voces naturales (${n}) necesitan un modelo grande, de unos ${mb} MB, que se descarga una sola vez. Descárgalo en Ajustes → Audio → Qué voz; después, cada voz añade unos 0,5 MB.`,
+  pt: (n, mb) => `As vozes naturais (${n}) precisam de um modelo grande, de cerca de ${mb} MB, baixado uma só vez. Baixe-o em Ajustes → Áudio → Qual voz; depois, cada voz acrescenta cerca de 0,5 MB.`,
+  fr: (n, mb) => `${n.includes(",") ? `Les voix naturelles (${n}) ont` : `La voix naturelle (${n}) a`} besoin d’un grand modèle, d’environ ${mb} Mo, à télécharger une seule fois. Téléchargez-le dans Réglages → Écoute → Quelle voix ; ensuite, chaque voix ajoute environ 0,5 Mo.`,
 };
 const XL_LISTEN = {
-  pt: ["Ouvir em português", "Baixe uma voz de IA (cerca de 63 MB). Ela lê em voz alta os capítulos em português."],
-  es: ["Escuchar en español", "Descarga una voz de IA (de 63 a 77 MB). Lee en voz alta los capítulos en español."],
-  fr: ["Écouter en français", "Téléchargez une voix IA (de 63 à 77 Mo). Elle lit à voix haute les chapitres en français."],
+  pt: ["Ouvir em português", "Baixe uma voz de IA. Ela lê em voz alta os capítulos em português."],
+  es: ["Escuchar en español", "Descarga una voz de IA. Lee en voz alta los capítulos en español."],
+  fr: ["Écouter en français", "Téléchargez une voix IA. Elle lit à voix haute les chapitres en français."],
 };
 const xlLangBody = () => { const l = langPref(); return xlOffered(l) ? `<label lang="${l}">${XL_LISTEN[l][0]}</label><span class="note" lang="${l}">${XL_LISTEN[l][1]}</span>${xlRows(l)}` : ""; };
 function engineList() {
@@ -4730,7 +4744,7 @@ function engineList() {
   const has = engineHas;
   /* an engine's voices show when it is chosen, and also whenever something of it is on this device, so a voice can
      always be removed (or chosen) without first switching engines */
-  const row = (id, title, text, extra, shown) => `<div class="voicerow"><button class="opt ${e === id ? "on" : ""}" data-engine="${id}"><span class="radio ${e === id ? "on" : ""}"></span><span style="flex:1"><b>${title}</b><br><span class="note">${text}</span></span></button></div>${(e === id || shown) && extra ? `<div class="enginesub">${extra}</div>` : ""}`;
+  const row = (id, title, text, extra, shown) => `<div class="voicerow"><button class="opt ${e === id ? "on" : ""}" data-engine="${id}"><span class="radio ${e === id ? "on" : ""}"></span><span style="flex:1"><b>${title}</b>${V && voiceAdvice().rec === id ? " " + recBadge() : ""}<br><span class="note">${text}</span></span></button></div>${(e === id || shown) && extra ? `<div class="enginesub">${extra}</div>` : ""}`;
   const dl = (id, size) => {
     if (DLP[id]) return `<div class="note dlvoice">Downloading… ${mb(DLP[id].loaded)}${DLP[id].total ? ` of ${mb(DLP[id].total)}` : ""}</div>`;
     if (!has(id)) return `<div class="dlvoice"><button class="btn gold" data-vdl="${id}">Download (${size})</button> <span class="note">Until it's downloaded, your ${DEVICE}'s voice reads.</span></div>`;
@@ -4749,7 +4763,7 @@ function engineList() {
   if (V) {
     const rtf = rtfs();
     const sp = id => rtf[id] ? ` Measured here: ${rtf[id].toFixed(1)}× real time${rtf[id] < 1 ? ", too slow to read without pauses" : ""}.` : "";
-    out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. It runs on this ${DEVICE}, so nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. One model holds all its voices, so after the model each voice is a small download (about 0.5 MB).${natXl()}${sp("natural")}`,
+    out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. It runs on this ${DEVICE}, so nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. Its voices share one large model, downloaded once; after that, each voice adds about 0.5 MB.${natXl()}${sp("natural")}`,
       (NK.on() ? "" : kokoroModelRow()) + dl("natural", `about ${naturalMb()} MB`) + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}${xlNat()}` : ""), has("natural"));
     out += row("piper", "Light (Piper)", `It also runs on this ${DEVICE} and is much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are free to use (licences on the Credits page).${sp("piper")}`,
       `<div class="note sublabel">Voice</div>${piperListed().map(piperRow).join("")}${piperListed().some(piperHas) ? "" : `<span class="note">Until a voice is downloaded, your ${DEVICE}'s voice reads.</span>`}${xlLight()}`, piperListed().some(piperHas));
@@ -4796,6 +4810,11 @@ const piperSiblings = v => Object.keys(PIPER_VOICES).filter(w => w.split("#")[0]
 function pickXlVoice(v) { state.prefs.xlVoice = { ...(state.prefs.xlVoice || {}), [xlLangOf(v)]: v }; setListenEn(xlLangOf(v), false); refreshEngines(); setLang(langPref()); reloadVoice(); }
 async function downloadOne(kind, v) {
   const V = VX(), id = kind + ":" + v; if (!V || DLP[id]) return;
+  if (KOKORO_XL[v] && !naturalHas()) {   // a Natural voice of another language, offered with its model: the model first
+    if (DLP.natural) return;
+    XLWAIT = v; await downloadVoice("natural"); XLWAIT = "";
+    if (!naturalHas()) { refreshEngines(); return; }
+  }
   const size = kind === "p" ? PIPER_VOICES[v].mb : 0.5, ok = V.mayDownload(size);
   if (!ok.ok) { toast(ok.why.replace(/ in Aa → Voice downloads/, " below")); return; }
   if (ok.ask && !confirm(`${ok.why} Download it now?`)) return;
@@ -4945,7 +4964,7 @@ function voiceAdvice() {
   if (!V) return { rec: "device", why: `Your ${DEVICE}'s own voice is the one available here.` };
   if (r >= 1) return { rec: "natural", why: `Natural ran at ${nat(r)} on this ${DEVICE}, fast enough to read without pauses.` };
   if (r > 0) return { rec: "piper", why: `Natural ran too slowly on this ${DEVICE} (${nat(r)}), so Light will read without pauses.` };
-  if (NK.on() || (gpuThere() || window.PearlsNative) && ["iPad", "Mac", "Windows PC", "Chromebook", "Linux computer"].includes(DEVICE)) return { rec: "natural", why: `${A_DEVICE[0].toUpperCase() + A_DEVICE.slice(1)} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
+  if (NK.on() || gpuComputer() || window.PearlsNative && ["iPad", "Mac", "Windows PC", "Chromebook", "Linux computer"].includes(DEVICE)) return { rec: "natural", why: `${A_DEVICE[0].toUpperCase() + A_DEVICE.slice(1)} usually runs Natural comfortably, and it is the most natural-sounding voice.` };
   return { rec: "piper", why: `On ${A_DEVICE}, Natural can pause between sentences; Light keeps up. You can still try Natural: Pearls measures its speed the first time it reads.` };
 }
 /* Voice tip: when an AI voice is reading with the plain default and a better voice would suit this device, say so once in a
@@ -5050,7 +5069,7 @@ function quickVoiceBody() {
     if (AV.on()) { const v = AV.list.find(x => x.id === appleChoice()); return [v ? avName(v) : "", !state.prefs.voice]; }
     const v = pickVoice(); return [v ? v.name.replace(/\s*\(.*\)$/, "") : "", !state.prefs.voice];
   };
-  const speakersOf = id => id === "natural" ? Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")
+  const speakersOf = id => id === "natural" ? (naturalHas() ? natShared() : "") + Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")
     : id === "piper" ? piperListed().map(piperRow).join("") : `<div class="voicelist" data-voices>${voiceList()}</div>`;
   const row = id => {
     const have = id === "device" || engineHas(id), on = e === id && (id === "device" || have), isRec = adv.rec === id;
@@ -5060,9 +5079,9 @@ function quickVoiceBody() {
     const [who, dflt] = speakerOf(id), open = QOPEN === id;
     const spk = who ? `<div class="qspeaker"><span class="note">Speaker: <b>${esc(who)}</b>${dflt ? " (default)" : ""}</span><button class="btn line small" data-qch="${id}" aria-expanded="${open}">${open ? "Close" : "Change"}</button></div>` : "";
     const cue = isRec && voiceCueOn() ? `<p class="vtcap ${VCUE_PULSE_ROW ? "pulse" : ""}">${id === "natural" ? "Sounds more natural" : "Reads without pauses"} on this ${DEVICE}: ${engineHas(id) ? "tap it to switch" : "download it to switch"}</p>` : "";
-    return `${cue}<div class="voicerow ${cue ? "vtrow" + (VCUE_PULSE_ROW ? " pulse" : "") : ""}"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? ` <span class="recbadge">Suits your ${DEVICE}</span>` : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>${spk}${open ? `<div class="qspeakers">${speakersOf(id)}</div>` : ""}`;
+    return `${cue}<div class="voicerow ${cue ? "vtrow" + (VCUE_PULSE_ROW ? " pulse" : "") : ""}"><button class="opt ${on ? "on" : ""}" data-qeng="${id}"><span class="radio ${on ? "on" : ""}"></span><span style="flex:1"><b>${info[id][0]}</b>${isRec ? " " + recBadge() : ""}<br><span class="note">${info[id][1]}</span></span></button>${act}</div>${spk}${open ? `<div class="qspeakers">${speakersOf(id)}</div>` : ""}`;
   };
-  const models = V && !NK.on() && ids.includes("natural") && !gpuComputer() ? `<p class="note qmodelnote">On a website, Natural keeps up only with a graphics chip to run on; on this ${DEVICE} Light reads without pauses.</p>` : "";
+  const models = V && !NK.on() && ids.includes("natural") && adv.rec !== "natural" ? `<p class="note qmodelnote">On a website, Natural keeps up only with a graphics chip to run on; on this ${DEVICE} Light reads without pauses.</p>` : "";
   return `<p class="note" style="margin-top:0">Reading now: <b>${esc(currentVoiceLabel())}</b></p>
     <p class="note qadvice">${esc(adv.why)}</p>${ids.map(id => row(id) + (id === "natural" ? models : "")).join("")}
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px"><button class="linkbtn" data-qall>All voices and speakers</button><button class="btn gold" data-x>Done</button></div>`;
