@@ -1,2 +1,3 @@
-used about 0.07M input and 0.06M output tokens, about $0.70 at batch prices
-01-02: OK
+1642 sections in 152 chapters, about 756,833 Hebrew words; about 3.8M input and 2.5M output tokens, roughly $35 at batch prices
+submitted msgbatch_01UciwVrE6XTWpGfLkEcCoJB
+Now wait (usually under an hour, at most 24 hours) and run: python3 tools/make_xl.py fetch
