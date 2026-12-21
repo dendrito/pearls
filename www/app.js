@@ -3315,7 +3315,7 @@ function aboutFoot() {   // the short credit on Home; the full acknowledgement i
     <span><b><i>Peninei Halakha</i> by Rabbi Eliezer Melamed</b>
     <span lang="he">פניני הלכה · הרב אליעזר מלמד · מכון הר ברכה</span>
     Text and audio from Yeshivat Har Bracha, CC BY 4.0, used with their permission. Pearls is a free reader, still in beta, made by Leandro Damasceno. <u>Credits, licence and thanks</u></span></a>
-  <p class="note" style="text-align:center"><a href="${READ_URL}" target="_blank" rel="noopener">Browse all chapters</a></p>`;
+  <p class="note" style="text-align:center"><a href="${READ_URL}${/^(es|pt|fr|he)$/.test(state.prefs.read) ? state.prefs.read : "en"}/" target="_blank" rel="noopener">Browse all chapters</a></p>`;
 }
 function vCredits() {
   setTop("Credits"); setTab("");

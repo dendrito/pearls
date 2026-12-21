@@ -270,7 +270,7 @@ function hubPage(lang) {
   return shell({ lang, title: `${t.hubT} · Pearls`, desc: t.hubD, canon: hub(lang), alts, body, ld });
 }
 function rootPage() {
-  const body = [`<h1>Pearls · Peninei Halakha</h1>`, `<ul class="list">${LANGS.map(l => `<li><a href="${rel(hub(l))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a></li>`).join("")}</ul>`,
+  const body = [`<h1>Pearls · Peninei Halakha</h1>`, `<p>Choose a language to see every chapter.</p>`, `<ul class="list">${LANGS.map(l => `<li><a href="${rel(hub(l))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a></li>`).join("")}</ul>`,
     `<p class="credit">${T.en.credit} <a href="https://ph.yhb.org.il/" rel="noopener">ph.yhb.org.il ↗</a></p>`].join("\n");
   return shell({ lang: "en", title: "Peninei Halakha, every chapter · Pearls", desc: T.en.hubD, canon: SITE + "/read", alts: [], body,
     ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Pearls: every chapter", url: SITE + "/read" }] });
