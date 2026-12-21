@@ -59,7 +59,9 @@ a{color:var(--gold-2)}
 .top .back[hidden]{display:none}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 /* the logo (tools/make_logo.py): white on gold in every skin, light and dark */
-.brand .logo{display:block;height:30px;width:auto;flex:none}
+.brand .logo{display:block;height:48px;width:auto;flex:none}
+@media (min-width:768px){.brand .logo{height:64px}}
+@media (max-width:374px){.brand .logo{height:42px}}
 .brand b{font-family:var(--f-display);font-weight:400;font-size:26px;letter-spacing:.01em;line-height:1}
 .brand small{display:block;white-space:nowrap;font-family:var(--f-label);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .top .title{font-family:var(--f-display);font-size:24px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
@@ -1282,7 +1284,11 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
    Peninei Halakha, so it is never cut short) */
 .brand>div{min-width:0}
 .brand b{white-space:nowrap}
-@media (max-width:600px){.brand small{white-space:normal;line-height:1.3;letter-spacing:.03em}
+/* on a phone the credit sits under the logo, so the logo can be big and the credit is never squeezed */
+@media (max-width:600px){.brand{flex:1 1 auto;flex-direction:column;align-items:flex-start;gap:3px}
+  .brand>div{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:2px}
+  .brand .betatag{margin:0}
+  .brand small{white-space:normal;line-height:1.25;letter-spacing:.03em;font-size:10px}
   .top{gap:6px}}
 /* on the narrowest phones the light/dark button steps aside (it is also in Settings → Look) */
 @media (max-width:374px){.top .brand .betatag{display:none}.top .themebtn{display:none}}
