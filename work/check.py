@@ -15,7 +15,9 @@ RATIO = {"en": (1.05, 2.6), "es": (1.15, 3.0), "pt": (1.1, 2.9), "fr": (1.2, 3.1
 L = "en"
 
 def check(cid):
-    he = json.load(open(os.path.join(HERE, "he", f"{cid}.json")))
+    # work/he: the Hebrew-only volumes; work/he-en: the official-English volumes (tools/make_he_en.py)
+    hp = os.path.join(HERE, "he", f"{cid}.json")
+    he = json.load(open(hp if os.path.exists(hp) else os.path.join(HERE, "he-en", f"{cid}.json")))
     p = os.path.join(HERE, L, f"{cid}.json")
     if not os.path.exists(p): return [f"{cid}: no {L} file"]
     try: en = json.load(open(p))
