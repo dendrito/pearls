@@ -40,6 +40,24 @@
   };
   var url = function (f) { return V[f] ? f + "?v=" + V[f] : f; };
 
+  /* A page for search engines (/read/<language>/<book>/<n>, tools/make_chapter_pages.mjs) opens the app as /?read=es#ch-01-02: the
+     language that page was in becomes the reader's reading language, here, before the first read of the preferences below, so the
+     chapter's words and titles load at startup as for any reader of that language. The address goes back to its plain form. */
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search), l = q.get("read");
+      if (l === null) return;
+      if (["en", "es", "pt", "fr", "he"].indexOf(l) >= 0) {
+        var raw = localStorage.getItem("pearls:prefs"), p = raw ? JSON.parse(raw) : null;
+        if (!p) p = window.PEARLS_EDITION === "study" ? {} : { mode: "auto" };   // what app.js gives a first-time reader
+        p.read = l; p.readSet = true;
+        localStorage.setItem("pearls:prefs", JSON.stringify(p));
+      }
+      q.delete("read"); var rest = q.toString();
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    } catch (e) {}
+  })();
+
   function prefs() { try { return JSON.parse(localStorage.getItem("pearls:prefs") || "null") || {}; } catch (e) { return {}; } }
   /* The groups a reading language needs (app.js uiLang and xlLang): read is prefs.read, pair the language beside the
      Hebrew in Both and Side by side. */

@@ -699,6 +699,7 @@ window.PEARLS_UI_WORDS.push(
   ["The Night & Pearl skin is now the default.", "El aspecto Night & Pearl es ahora el predeterminado.", "O visual Night & Pearl agora é o padrão.", "Le thème Night & Pearl est désormais celui par défaut.", "ערכת העיצוב Night & Pearl היא עכשיו ברירת המחדל."],
   ["A language strip on Home and a section bar that stays with you while reading.", "Una franja de idiomas en el Inicio y una barra de secciones que te acompaña mientras lees.", "Uma faixa de idiomas na tela inicial e uma barra de seções que acompanha você durante a leitura.", "Une bande de langues sur l'accueil et une barre de sections qui vous suit pendant la lecture.", "פס שפות במסך הבית וסרגל סעיפים שנשאר איתכם בזמן הקריאה."],
   ["David Libre is the Hebrew typeface, matching other Sephardic publications.", "David Libre es la tipografía hebrea, como en otras publicaciones sefardíes.", "David Libre é a fonte hebraica, como em outras publicações sefaraditas.", "David Libre est la police hébraïque, comme dans d'autres publications séfarades.", "David Libre הוא הגופן העברי, כמו בפרסומים ספרדיים אחרים."],
+  ["Browse all chapters", "Ver todos los capítulos", "Ver todos os capítulos", "Voir tous les chapitres", "כל הפרקים"],
   ["Credits and licence", "Créditos y licencia", "Créditos e licença", "Crédits et licence", "קרדיטים ורישיון"],
   ["Open-source", "Licencias", "Licenças", "Licences", "רישיונות"],
   ["licences", "de código abierto", "de código aberto", "open source", "קוד פתוח"],
