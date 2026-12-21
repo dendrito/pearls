@@ -38,7 +38,11 @@
    "lang": "pt",
    "n": 1642,
    "at": "2026-12-21 17:03",
-   "done": false
+   "done": true,
+   "usage": {
+    "input": 6898699,
+    "output": 5084226
+   }
   }
  ]
 }
