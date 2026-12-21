@@ -157,6 +157,8 @@ with sync_playwright() as p:
                             scan(lang, f"#{r} · {act} · tab {t}")
                     else:
                         scan(lang, f"#{r} · {act}")
+                # with no voice for this language yet, Listen asks first: choose English, so the player's own dialogs open below
+                if act == "radio": pg.evaluate("(document.querySelector('.scrim [data-en]') || { click() {} }).click()"); pg.wait_for_timeout(300)
                 close_all(); pg.evaluate("h => { if (location.hash !== '#' + h) location.hash = h }", r); pg.wait_for_timeout(150)
         # the quick Voice dialog and the welcome screen's voice offer, with a voice engine on hand (a stand-in for voice.js,
         # as in test_voice.py, when its models can't load here), so both are drawn in full
