@@ -76,7 +76,11 @@ check("Hebrew pages carry no invented body (titles only)", byLang("he").every(c 
 // 5. the sitemap names every page once, with its alternates; the apps do not carry these pages
 const sm = fs.readFileSync(path.join(WWW, "sitemap.xml"), "utf8"), locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 check("sitemap has no repeats", new Set(locs).size === locs.length);
-check("sitemap lists every page", pages.every(f => locs.includes(`${SITE}/read/${path.relative(path.join(WWW, "read"), path.dirname(f)).split(path.sep).join("/")}`.replace(/\/$/, ""))) );
+check("sitemap lists every chapter page", chap.map(c => c.file).every(f => locs.includes(`${SITE}/read/${path.relative(path.join(WWW, "read"), path.dirname(f)).split(path.sep).join("/")}`.replace(/\/$/, ""))) );
+// /read and /read/<lang> send a reader to the app's Books page in that language, and are not in the sitemap (Curió, 21 Dec 2026)
+const goes = ["", "en/", "es/", "pt/", "fr/", "he/"].map(l => [l, fs.readFileSync(path.join(WWW, "read", l, "index.html"), "utf8")]);
+check("/read and /read/<lang> open the app's Books page", goes.every(([l, h]) => { const to = l ? `/?read=${l.slice(0, 2)}#books` : "/#books";
+  return h.includes(`content="0; url=${to}"`) && h.includes(`location.replace("${to}")`) && /noindex/.test(h); }) && !locs.some(u => /\/read(\/[a-z]{2})?$/.test(u)));
 check("sitemap keeps Home and privacy", locs.includes(SITE + "/") && locs.includes(SITE + "/privacy.html"));
 check("sitemap is under the 50,000 limit", locs.length < 50000);
 check("the apps leave these pages out", /read.*sitemap\.xml/.test(fs.readFileSync("android/build_apk.py", "utf8")) && /rm -rf www\/read/.test(fs.readFileSync("apple/sync_www.sh", "utf8")) && /exclude=\.\/read/.test(fs.readFileSync("windows/build_windows.sh", "utf8")));
