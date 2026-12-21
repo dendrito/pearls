@@ -220,7 +220,7 @@ with sync_playwright() as p:
     c2.add_init_script("""localStorage.setItem('pearls:interests','["shabbat"]'); localStorage.setItem('pearls:onb','1'); if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x','1'); localStorage.setItem('pearls:sunLoc','{"lat":51.51,"lon":-0.13}'); }""")
     q = c2.new_page(); q.route("https://**", serve); q.goto(url + "#home"); q.wait_for_timeout(700)
     q.evaluate("PEARLS.settingsDialog()"); q.wait_for_timeout(300); q.click('[data-sgtab="listen"]'); q.wait_for_timeout(200)
-    check("Friday stop shows in Settings → Listening without any test switch", "before sunset" in q.inner_text("body").lower())
+    check("Friday stop is off by default until Har Bracha answer", "before sunset" not in q.inner_text("body").lower())
     check("a location kept by the earlier test version is removed", q.evaluate("localStorage.getItem('pearls:sunLoc') === null && !PEARLS.SUN.loc"))
     b.close()
 print(f"listening: {ok}/{ok + len(fails)}")
