@@ -124,6 +124,21 @@ const T = {
     hubT: "פניני הלכה, כל הפרקים", hubD: "כל הפרקים של פניני הלכה מאת הרב אליעזר מלמד, ישיבת הר ברכה, לקריאה ולהאזנה בחינם ב־Pearls.",
     hubP: "פניני הלכה מאת הרב אליעזר מלמד, ישיבת הר ברכה: עמוד לכל פרק." }
 };
+/* the words the page around the chapter needs (header, lists, tags) */
+const T2 = {
+  en: { skip: "Skip to the main content", homeL: "Pearls, home", openApp: "Open Pearls", crumbL: "Where you are", aiTag: "AI translation", offTag: "Official translation",
+    secHint: "Each section opens in Pearls.", pnL: "More chapters in this book", langL: "Language", books: "Books", chs: "{n} chapters", chs1: "1 chapter", up: "Back to the books" },
+  es: { skip: "Ir al contenido", homeL: "Pearls, inicio", openApp: "Abrir Pearls", crumbL: "Dónde está", aiTag: "Traducción con IA", offTag: "Traducción oficial",
+    secHint: "Cada sección se abre en Pearls.", pnL: "Más capítulos de este libro", langL: "Idioma", books: "Libros", chs: "{n} capítulos", chs1: "1 capítulo", up: "Volver a los libros" },
+  pt: { skip: "Ir para o conteúdo", homeL: "Pearls, início", openApp: "Abrir o Pearls", crumbL: "Onde você está", aiTag: "Tradução por IA", offTag: "Tradução oficial",
+    secHint: "Cada seção abre no Pearls.", pnL: "Mais capítulos deste livro", langL: "Idioma", books: "Livros", chs: "{n} capítulos", chs1: "1 capítulo", up: "Voltar aos livros" },
+  fr: { skip: "Aller au contenu", homeL: "Pearls, accueil", openApp: "Ouvrir Pearls", crumbL: "Vous êtes ici", aiTag: "Traduction par IA", offTag: "Traduction officielle",
+    secHint: "Chaque section s’ouvre dans Pearls.", pnL: "Autres chapitres de ce livre", langL: "Langue", books: "Livres", chs: "{n} chapitres", chs1: "1 chapitre", up: "Retour aux livres" },
+  he: { skip: "דילוג לתוכן", homeL: "Pearls, דף הבית", openApp: "לפתיחת Pearls", crumbL: "ניווט", aiTag: "", offTag: "",
+    secHint: "כל סעיף נפתח ב־Pearls.", pnL: "פרקים נוספים בספר", langL: "שפה", books: "ספרים", chs: "{n} פרקים", chs1: "פרק אחד", up: "חזרה לרשימת הספרים" }
+};
+for (const l of LANGS) Object.assign(T[l], T2[l]);
+const chCount = (lang, n) => n === 1 ? T[lang].chs1 : T[lang].chs.replace("{n}", n);
 const kindLine = (lang, kind) => kind === "official" ? T[lang].official : kind === "ai" ? T[lang].ai : T[lang].he;
 function gematria(n) {
   if (n <= 0) return "";
@@ -175,28 +190,90 @@ function pageTitle(ch, lang) {
   return full.length <= 72 ? full : t.short + tail;
 }
 
-const CSS = `:root{color-scheme:light dark;--bg:#fbf9f4;--fg:#1d1b17;--mut:#5b574e;--ln:#d9d3c4;--ac:#7a5a14;--bt:#a87c33;--bf:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#14161c;--fg:#ece8dd;--mut:#a8a396;--ln:#2c2f38;--ac:#e2b65c;--bt:#a87c33;--bf:#fff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.65 Georgia,"Times New Roman",serif}
-main{max-width:42rem;margin:0 auto;padding:1.25rem 1.1rem 3rem}
-header.top{border-bottom:1px solid var(--ln)}header.top div{max-width:42rem;margin:0 auto;padding:.7rem 1.1rem;font:600 1rem system-ui,sans-serif}
-header.top a{color:var(--fg);text-decoration:none}
-h1{font-size:1.65rem;line-height:1.25;margin:1rem 0 .5rem}h2{font-size:1.15rem;margin:1.8rem 0 .5rem;font-family:system-ui,sans-serif}
-a{color:var(--ac)}.credit,.label,.notes{color:var(--mut);font:.9rem/1.5 system-ui,sans-serif;margin:.3rem 0}
-.btn{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:var(--bt);color:var(--bf);border-radius:.5rem;font:600 1rem system-ui,sans-serif;text-decoration:none}
-ol.secs{padding-inline-start:1.6rem}ol.secs li{margin:.15rem 0}blockquote{margin:1rem 0;padding-inline-start:1rem;border-inline-start:3px solid var(--ln)}
-nav.langs,nav.pn{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font:.95rem system-ui,sans-serif;margin:1rem 0}
-nav.pn{justify-content:space-between}footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--ln)}
-ul.list{list-style:none;padding:0}ul.list li{margin:.25rem 0}details{margin:.6rem 0}summary{cursor:pointer;font:600 1.05rem system-ui,sans-serif}`;
+/* ---------- the look: the app's Classic skin (app.css :root, and modes.css for its daylight version) ---------- */
+// Same tokens and type as the app: Merriweather (wide, 800) for headings, Figtree for the rest, David Libre for Hebrew,
+// the gold block logo, each book's own colours and cover art (covers.js) on its band. Light or dark follows the device,
+// as the app does for a new reader. Flat (no gradient, no blurred shadow) and still (nothing moves), like the app.
+const FONTS = [
+  ["Merriweather", "merriweather-latin-standard-normal.woff2", "300 900", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD", "87% 112%"],
+  ["Merriweather", "merriweather-latin-ext-standard-normal.woff2", "300 900", "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF", "87% 112%"],
+  ["Figtree", "figtree-latin-wght-normal.woff2", "300 900", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"],
+  ["Figtree", "figtree-latin-ext-wght-normal.woff2", "300 900", "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"],
+  ["David Libre", "david-libre-hebrew-400-normal.woff2", "400", "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F"],
+  ["David Libre", "david-libre-hebrew-700-normal.woff2", "700", "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F"]
+].map(([f, file, w, r, st]) => `@font-face{font-family:"${f}";font-weight:${w};${st ? `font-stretch:${st};` : ""}font-display:swap;src:url(/fonts/web/${file}) format("woff2");unicode-range:${r}}`).join("\n");
+const CSS = `${FONTS}
+:root{color-scheme:light dark;--ink:#f6f3ec;--ink-2:#fffdf8;--ink-3:#ece7dc;--line:#dcd5c6;--pearl:#141a2e;--mist:#4a5170;--dim:#5e6585;--gold:#d9a641;--gold-2:#8a5f12;--on-gold:#1a1406;--text:#1d2236;--ai-tag:#5b4fd6;--ai-fg:#fff;
+  --f-display:"Merriweather","Iowan Old Style",Georgia,serif;--f-body:"Figtree","Segoe UI",Roboto,system-ui,sans-serif;--f-heb:"David Libre","Frank Ruhl Libre","Noto Serif Hebrew",David,serif}
+@media(prefers-color-scheme:dark){:root{--ink:#0b0f1a;--ink-2:#121828;--ink-3:#1b2238;--line:#262f4a;--pearl:#f4eee2;--mist:#a9aec4;--dim:#8d93ad;--gold:#e2b65c;--gold-2:#f3d79a;--text:#e8e3d7}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--pearl);font:17px/1.6 var(--f-body)}
+[lang="he"]{font-family:var(--f-heb)}body[dir="rtl"]{font-size:19px}
+a{color:var(--gold-2);text-underline-offset:.18em}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;inset-inline-start:12px;top:8px;transform:translateY(-300%);background:var(--gold);color:var(--on-gold);padding:10px 14px;border-radius:999px;font-weight:700;z-index:2}.skip:focus{transform:none}
+header.top{position:sticky;top:0;z-index:1;background:var(--ink);border-bottom:1px solid var(--line)}
+.bar{max-width:46rem;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:block;height:38px;width:auto}@media(min-width:768px){.logo{height:46px}}@media(max-width:374px){.logo{height:34px}}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;color:var(--pearl);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.pill:hover{border-color:var(--gold)}
+main{max-width:46rem;margin:0 auto;padding:18px 18px 40px}
+h1,h2{font-family:var(--f-display);font-weight:800;font-stretch:112%;letter-spacing:.005em;color:var(--pearl);text-wrap:balance}
+[dir="rtl"] :is(h1,h2){font-family:var(--f-heb);font-weight:700;font-stretch:100%}
+h1{font-size:clamp(28px,6vw,36px);line-height:1.12;margin:6px 0 10px}h2{font-size:21px;line-height:1.25;margin:34px 0 12px}
+.lead{color:var(--text);margin:0 0 6px}.credit,.notes{color:var(--mist);font-size:15px;line-height:1.5;margin:8px 0}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px;font-size:15px;color:var(--mist)}.crumb a{color:var(--mist)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;background:var(--gold);color:var(--on-gold);border-radius:999px;font-weight:800;font-size:16px;text-decoration:none}
+.btn:hover{background:var(--gold-2);color:var(--ink)}.acts{margin:16px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 8px;line-height:1.3;vertical-align:middle}
+.tag.ai{background:var(--ai-tag);color:var(--ai-fg)}.tag.off{border:1px solid var(--line);color:var(--mist)}
+.kind{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.kind p{margin:0;color:var(--mist);font-size:15px;line-height:1.5}
+.band{position:relative;isolation:isolate;overflow:hidden;height:clamp(118px,30vw,170px);border-radius:18px;background:var(--c1);color:#f4eee2;display:flex;align-items:flex-end;justify-content:space-between;padding:12px 14px;margin:0 0 16px}
+.band .cv{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.band .bk{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:8px 12px;border-radius:999px;background:var(--c1);max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .num{font-family:var(--f-display);font-weight:800;font-size:clamp(64px,18vw,110px);line-height:.8;padding:0 4px 2px}
+[dir="rtl"] .band .num{font-family:var(--f-heb)}
+.cv .m1{fill:var(--c1)}.cv .m2{fill:var(--c2)}.cv .m3{fill:var(--c3)}.cv .mk{fill:#f4eee2}.cv .mf{fill:#e2b65c}.cv .hb{fill:var(--c3)}.cv .hbt{fill:#f4eee2;font-size:4.6px;font-weight:700}
+ol.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+ol.rows li{border-bottom:1px solid var(--line)}
+ol.rows a,ol.rows .row{display:flex;gap:14px;align-items:baseline;min-height:48px;padding:12px 4px;color:var(--pearl);text-decoration:none}
+ol.rows a:hover .t{text-decoration:underline;text-underline-offset:.18em}
+.n{flex:none;min-width:2.2em;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums}
+.t{flex:1;min-width:0}.go{flex:none;color:var(--dim)}[dir="rtl"] .go{transform:scaleX(-1)}
+.sheet{background:var(--ink-2);border:1px solid var(--line);border-radius:18px;padding:6px 20px 14px;margin:0 0 12px}
+.sheet .text{font-size:18px;line-height:1.7;color:var(--text)}.sheet blockquote{margin:14px 0;padding-inline-start:14px;border-inline-start:3px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips a,.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;color:var(--pearl);text-decoration:none;font-weight:600}
+.chips [aria-current]{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}.chips a:hover{border-color:var(--gold)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:30px 0 0}
+.pn a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;color:var(--pearl);text-decoration:none;min-height:48px}
+.pn a:hover{border-color:var(--gold)}.pn small{color:var(--mist);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.pn .nx{text-align:end;grid-column:2}
+.books{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.books a{display:flex;gap:12px;align-items:center;min-height:64px;padding:4px 0;color:var(--pearl);text-decoration:none}
+.books .art{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--c1)}.books .art .cv{display:block;width:100%;height:100%}
+.books b{display:block;font-size:16px;line-height:1.3}.books small{display:block;margin-top:2px;color:var(--mist);font-size:14px}
+.books a:hover b{text-decoration:underline;text-underline-offset:.18em}
+section.book{scroll-margin-top:84px}
+.bhead{display:flex;gap:14px;align-items:center;margin:40px 0 10px}.bhead .art{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--c1)}.bhead .art .cv{width:100%;height:100%;display:block}
+.bhead h2{margin:0}.bhead small{display:block;color:var(--mist);font-size:14px;margin-top:2px}
+.up{display:inline-block;margin:10px 0 0;font-size:15px}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:520px){.pn{grid-template-columns:1fr}.pn .nx{grid-column:1}.books{grid-template-columns:1fr;gap:4px}}`;
+const COV = (() => { const w = {}; vm.runInContext(fs.readFileSync(path.join(WWW, "covers.js"), "utf8"), vm.createContext({ window: w })); return w.PEARLS_COVERS; })();
+const art = slug => { try { return COV.svg(slug) || ""; } catch { return ""; } };
+const tint = book => { const m = META[book]; return `--c1:${m.c1};--c2:${m.c2};--c3:${m.c3}`; };
+const ARROW = `<span class="go" aria-hidden="true">›</span>`;
 
-function shell({ lang, title, desc, canon, alts, body, ld }) {
+function shell({ lang, title, desc, canon, alts, body, ld, open }) {
   const alt = alts.map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">`).join("\n");
+  const t = T[lang];
   return `<!doctype html>
-<html lang="${lang}" dir="${T[lang].dir}">
+<html lang="${lang}" dir="${t.dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0f1a">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f1a" media="(prefers-color-scheme: dark)">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canon}">
@@ -210,11 +287,13 @@ ${alt}
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 <link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>${CSS}</style>
 </head>
-<body>
-<header class="top"><div><a href="/">Pearls</a></div></header>
-<main>
+<body dir="${t.dir}">
+<a class="skip" href="#main">${esc(t.skip)}</a>
+<header class="top"><div class="bar"><a href="/" aria-label="${esc(t.homeL)}"><img class="logo" src="/logo.svg" alt="Pearls" width="159" height="46"></a><a class="pill" href="${open}">${esc(t.openApp)}</a></div></header>
+<main id="main">
 ${body}
 </main>
 </body>
@@ -222,6 +301,7 @@ ${body}
 `;
 }
 
+const secUrl = (lang, ch, i) => `/?read=${lang}&amp;sec=${i}#ch-${ch.id}`;
 function chapterPage(ch, lang) {
   const p = ch.per[lang], t = T[lang], tt = chTitle(ch, lang), here = url(lang, ch), secs = p.secs, ph = phUrl(ch, lang);
   const avail = LANGS.filter(l => ch.per[l]);
@@ -232,15 +312,20 @@ function chapterPage(ch, lang) {
   const room = 160 - t.tail.length - 1; let head = clip(tt.full.replace(/[.!?]$/, ""), room - 1) + ".";   // the title, then as many whole section titles as fit
   let list = ""; for (const s of secs.filter(x => x !== p.title)) { const cand = (list ? list + "; " : "") + s; if ((head + " " + cand + ".").length > room) break; list = cand; }
   const desc = (head + (list ? " " + list + "." : "") + " " + t.tail).trim();
+  const num = ch.n === 0 ? "" : lang === "he" ? gematria(ch.n) : String(ch.n);
+  const kl = kindLine(lang, p.kind), tag = p.kind === "ai" ? `<span class="tag ai">${esc(t.aiTag)}</span>` : p.kind === "official" ? `<span class="tag off">${esc(t.offTag)}</span>` : "";
+  const pnTitle = c => esc(c.n === 0 ? c.per[lang].title : `${lang === "he" ? gematria(c.n) : c.n}. ${c.per[lang].title}`);
   const body = [
+    `<nav class="crumb" aria-label="${esc(t.crumbL)}"><a href="${rel(hub(lang))}">${esc(t.all)}</a><span aria-hidden="true">›</span><a href="${rel(hub(lang))}#${ch.slug}">${esc(tt.vol)}</a></nav>`,
+    `<div class="band" style="${tint(ch.book)}" aria-hidden="true">${art(ch.slug)}<span class="bk">${esc(tt.vol)}</span>${num ? `<span class="num">${num}</span>` : ""}</div>`,
     `<h1>${esc(tt.full)}</h1>`,
+    kl ? `<div class="kind">${tag}<p>${esc(kl)}</p></div>` : "",
     `<p class="credit">${t.credit} <a href="${ph}" rel="noopener">${t.onph} ↗</a></p>`,
-    kindLine(lang, p.kind) ? `<p class="label">${esc(kindLine(lang, p.kind))}</p>` : "",
-    `<p><a class="btn" href="${appUrl(lang, ch)}">${t.open}</a></p>`,
-    secs.length ? `<h2>${t.sec}</h2>\n<ol class="secs">${secs.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : "",
-    ex ? `<h2>${t.opening}${firstSec ? ": " + esc(firstSec) : ""}</h2>\n<div class="text" lang="${lang}">${ex}</div>\n<p class="notes">${t.notes}</p>\n<p><a class="btn" href="${appUrl(lang, ch)}">${t.cont}</a></p>` : "",
-    avail.length > 1 ? `<nav class="langs" aria-label="${esc(t.others)}"><b>${esc(t.others)}:</b> ${avail.filter(l => l !== lang).map(l => `<a href="${rel(url(l, ch))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join(" ")}</nav>` : "",
-    `<nav class="pn">${prev ? `<a href="${rel(url(lang, prev))}">← ${esc(t.prev)}</a>` : "<span></span>"}${next ? `<a href="${rel(url(lang, next))}">${esc(t.next)} →</a>` : "<span></span>"}</nav>`,
+    `<p class="acts"><a class="btn" href="${appUrl(lang, ch)}">${t.open}</a></p>`,
+    secs.length ? `<h2>${t.sec}</h2>\n<p class="notes">${esc(t.secHint)}</p>\n<ol class="rows">${secs.map((s, k) => `<li><a href="${secUrl(lang, ch, k + 1)}"><span class="n">${lang === "he" ? gematria(k + 1) : k + 1}</span><span class="t">${esc(s)}</span>${ARROW}</a></li>`).join("")}</ol>` : "",
+    ex ? `<h2>${t.opening}${firstSec ? ": " + esc(firstSec) : ""}</h2>\n<div class="sheet"><div class="text" lang="${lang}">${ex}</div>\n<p class="notes">${t.notes}</p></div>\n<p class="acts"><a class="btn" href="${appUrl(lang, ch)}">${t.cont}</a></p>` : "",
+    avail.length > 1 ? `<h2>${esc(t.others)}</h2>\n<nav class="chips" aria-label="${esc(t.others)}">${avail.map(l => l === lang ? `<span aria-current="page" lang="${l}">${NATIVE[l]}</span>` : `<a href="${rel(url(l, ch))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join("")}</nav>` : "",
+    (prev || next) ? `<nav class="pn" aria-label="${esc(t.pnL)}">${prev ? `<a href="${rel(url(lang, prev))}" rel="prev"><small>${esc(t.prev)}</small>${pnTitle(prev)}</a>` : ""}${next ? `<a class="nx" href="${rel(url(lang, next))}" rel="next"><small>${esc(t.next)}</small>${pnTitle(next)}</a>` : ""}</nav>` : "",
     `<footer><p class="credit">${t.credit} <a href="${ph}" rel="noopener">${t.onph} ↗</a></p><p class="credit"><a href="${rel(hub(lang))}">${t.all}</a> · <a href="/">${t.home}</a></p></footer>`
   ].filter(Boolean).join("\n");
   const ld = [{
@@ -254,25 +339,36 @@ function chapterPage(ch, lang) {
       { "@type": "ListItem", position: 1, name: "Pearls", item: SITE + "/" },
       { "@type": "ListItem", position: 2, name: t.hubT, item: hub(lang) },
       { "@type": "ListItem", position: 3, name: tt.full, item: here }] }];
-  return shell({ lang, title: pageTitle(ch, lang), desc, canon: here, alts, body, ld });
+  return shell({ lang, title: pageTitle(ch, lang), desc, canon: here, alts, body, ld, open: appUrl(lang, ch) });
 }
 
 function hubPage(lang) {
   const t = T[lang], list = chapters.filter(c => c.per[lang]), byVol = new Map();
   for (const c of list) { if (!byVol.has(c.book)) byVol.set(c.book, []); byVol.get(c.book).push(c); }
-  const body = [`<h1>${esc(t.hubT)}</h1>`, `<p>${esc(t.hubP)}</p>`,
-    `<p class="credit">${t.credit}</p>`, `<p><a class="btn" href="/?read=${lang}">${t.open}</a></p>`,
-    ...[...byVol].map(([b, cs]) => `<details open><summary>${esc(chTitle(cs[0], lang).vol)}</summary><ul class="list">${cs.map(c => `<li><a href="${rel(url(lang, c))}">${esc(chTitle(c, lang).full)}</a></li>`).join("")}</ul></details>`),
-    `<nav class="langs">${LANGS.filter(l => l !== lang).map(l => `<a href="${rel(hub(l))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join(" ")}</nav>`,
-    `<footer><p class="credit">${t.credit} <a href="https://ph.yhb.org.il/${lang === "es" || lang === "fr" || lang === "en" ? lang + "/" : ""}" rel="noopener">ph.yhb.org.il ↗</a></p></footer>`].join("\n");
+  const kinds = new Set(list.map(c => c.per[lang].kind));
+  const bookKind = cs => { const k = new Set(cs.map(c => c.per[lang].kind)); return k.size === 1 ? [...k][0] : "mixed"; };
+  const kindTag = k => kinds.size < 2 || k !== "ai" ? "" : ` · ${esc(t.aiTag)}`;   // where a language has both, the AI books say so
+  const only = kinds.size === 1 && kinds.has("ai") ? `<div class="kind"><span class="tag ai">${esc(t.aiTag)}</span><p>${esc(t.ai)}</p></div>` : "";
+  const count = n => chCount(lang, n);
+  const body = [`<h1>${esc(t.hubT)}</h1>`, `<p class="lead">${esc(t.hubP)}</p>`, only,
+    `<p class="credit">${t.credit}</p>`,
+    `<nav class="chips" aria-label="${esc(t.langL)}">${LANGS.map(l => l === lang ? `<span aria-current="page" lang="${l}">${NATIVE[l]}</span>` : `<a href="${rel(hub(l))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join("")}</nav>`,
+    `<h2 id="books">${esc(t.books)}</h2>`,
+    `<ul class="books">${[...byVol].map(([b, cs]) => `<li><a href="#${META[b].slug}" style="${tint(b)}"><span class="art" aria-hidden="true">${art(META[b].slug)}</span><span><b>${esc(chTitle(cs[0], lang).vol)}</b><small>${count(cs.length)}${kindTag(bookKind(cs))}</small></span></a></li>`).join("")}</ul>`,
+    ...[...byVol].map(([b, cs]) => `<section class="book" id="${META[b].slug}" aria-labelledby="h-${META[b].slug}"><div class="bhead"><span class="art" style="${tint(b)}" aria-hidden="true">${art(META[b].slug)}</span><div><h2 id="h-${META[b].slug}">${esc(chTitle(cs[0], lang).vol)}</h2><small>${count(cs.length)}${kindTag(bookKind(cs))}</small></div></div>`
+      + `<ol class="rows">${cs.map(c => `<li><a href="${rel(url(lang, c))}"><span class="n">${c.n === 0 ? "" : lang === "he" ? gematria(c.n) : c.n}</span><span class="t">${esc(c.per[lang].title)}</span>${ARROW}</a></li>`).join("")}</ol>`
+      + `<a class="up" href="#books">${esc(t.up)}</a></section>`),
+    `<footer><p class="credit">${t.credit} <a href="https://ph.yhb.org.il/${lang === "es" || lang === "fr" || lang === "en" ? lang + "/" : ""}" rel="noopener">ph.yhb.org.il ↗</a></p></footer>`].filter(Boolean).join("\n");
   const alts = LANGS.map(l => [l, hub(l)]); alts.push(["x-default", hub("en")]);
   const ld = [{ "@context": "https://schema.org", "@type": "CollectionPage", name: t.hubT, inLanguage: lang, url: hub(lang), isAccessibleForFree: true }];
-  return shell({ lang, title: `${t.hubT} · Pearls`, desc: t.hubD, canon: hub(lang), alts, body, ld });
+  return shell({ lang, title: `${t.hubT} · Pearls`, desc: t.hubD, canon: hub(lang), alts, body, ld, open: `/?read=${lang}` });
 }
 function rootPage() {
-  const body = [`<h1>Pearls · Peninei Halakha</h1>`, `<p>Choose a language to see every chapter.</p>`, `<ul class="list">${LANGS.map(l => `<li><a href="${rel(hub(l))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a></li>`).join("")}</ul>`,
-    `<p class="credit">${T.en.credit} <a href="https://ph.yhb.org.il/" rel="noopener">ph.yhb.org.il ↗</a></p>`].join("\n");
-  return shell({ lang: "en", title: "Peninei Halakha, every chapter · Pearls", desc: T.en.hubD, canon: SITE + "/read", alts: [], body,
+  const n = l => chapters.filter(c => c.per[l]).length;
+  const body = [`<h1>Peninei Halakha, every chapter</h1>`, `<p class="lead">Choose the language you read in.</p>`,
+    `<ol class="rows">${LANGS.map(l => `<li><a href="${rel(hub(l))}" hreflang="${l}"><span class="t" lang="${l}">${NATIVE[l]}</span><span class="notes" lang="${l}">${chCount(l, n(l))}</span>${ARROW}</a></li>`).join("")}</ol>`,
+    `<footer><p class="credit">${T.en.credit} <a href="https://ph.yhb.org.il/" rel="noopener">ph.yhb.org.il ↗</a></p></footer>`].join("\n");
+  return shell({ lang: "en", title: "Peninei Halakha, every chapter · Pearls", desc: T.en.hubD, canon: SITE + "/read", alts: [], body, open: "/",
     ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Pearls: every chapter", url: SITE + "/read" }] });
 }
 
