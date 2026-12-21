@@ -282,5 +282,22 @@ with sync_playwright() as p:
     got = E("[PEARLS.audio.paused, PEARLS.audio.src, PEARLS.P.lang]")
     check("a Portuguese voice that fails stops; it never goes on in English or Hebrew", got[0] and got[1].endswith(":pt") and got[2] == "tts", got)
     cp.close()
+    # each language's list recommends one voice for this device, and says what a Natural voice really takes
+    for k, g, want in (("mac", True, {"pt": "pm_alex", "es": "em_alex", "fr": "fr_FR-mls-medium#1590"}), ("mac", False, {"pt": "pt_BR-faber-medium"}), ("android", True, {"pt": "pt_BR-faber-medium"})):
+        cr = b.new_context(user_agent=UA[k]); cr.add_init_script("Object.defineProperty(navigator, 'gpu', { value: %s, configurable: true })" % ("{}" if g else "undefined"))
+        pg = cr.new_page(); pg.route("https://**", lambda r: r.abort()); E = pg.evaluate; pg.goto(url); pg.wait_for_timeout(500)
+        for l, v in want.items():
+            E("PEARLS.setLang('%s')" % l); pg.wait_for_timeout(700)
+            pg.goto(url + "#ch-02-01"); pg.wait_for_timeout(600); E("window.__have = []"); E(STUB)
+            pg.click('[data-act="playch"]'); pg.wait_for_timeout(500)
+            got = E("[...document.querySelectorAll('[data-xlask] .voicerow')].filter(r => r.querySelector('.recbadge')).map(r => [r.querySelector('[data-xlvdl]').dataset.xlvdl, r === document.querySelector('[data-xlask] .voicerow'), PEARLS_UI.en(r.querySelector('.recbadge')), r.innerText])")
+            check(f"{l} on {k}{'' if g else ' without a graphics chip'}: one voice recommended, first in the list, naming the device", len(got) == 1 and got[0][0] == v and got[0][1] and ("Mac" if k == "mac" else "Android phone") in got[0][2], got)
+            if v == "pm_alex":
+                check("a Natural voice without its model says 370 MB, not 0.5", "370 MB" in got[0][3], got)
+                pg.click('[data-xlvdl="pm_alex"]'); pg.wait_for_timeout(500)
+                t = E("document.querySelector('[data-xlask]').innerText")
+                check("with the model here, the list says the voices share a 370 MB model", "370 MB" in t and "0.5 MB" in t and "Samuel" in t, t)
+            E("document.querySelectorAll('.scrim,.dialog').forEach(x => x.remove())")
+        cr.close()
     b.close()
 print(f"voice: {ok}/{n}")
