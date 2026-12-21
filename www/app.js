@@ -2506,8 +2506,9 @@ const kindTag = k => `<span class="kindtag k-${k === "en" ? "official" : k}">${K
 // a Portuguese title we translated (Har Bracha has no Portuguese) sits beside the kind of the text; say the title is AI
 const aiTitleTag = t => t._aiTitles ? ` <span class="kindtag k-ai">AI title</span>` : "";
 const kindCounts = ts => { const c = { all: ts.length }; for (const t of ts) c[kindShown(t)] = (c[kindShown(t)] || 0) + 1; return c; };
-const kindChips = (on, counts, attr = "kind") => `<div class="chips kindchips" role="group" aria-label="Translation">${[["all", "All"]].concat(KINDS().map(k => [k.id, k.label]))
-  .filter(([id]) => id === "all" || counts[id]).map(([id, l]) => `<button class="chip ${on === id ? "on" : ""}" data-${attr}="${id}" aria-pressed="${on === id}">${l} <small>${counts[id]}</small></button>`).join("")}</div>`;
+const kindChips = (on, counts, attr = "kind") => {   // a filter that holds a single chapter is no filter: it is left out (the chapter stays under All)
+  const cs = [["all", "All"]].concat(KINDS().map(k => [k.id, k.label])).filter(([id]) => id === "all" || counts[id] > 1 || (counts[id] && on === id));
+  return cs.length < 3 && !cs.some(([id]) => id === on && id !== "all") ? "" : `<div class="chips kindchips" role="group" aria-label="Translation">${cs.map(([id, l]) => `<button class="chip ${on === id ? "on" : ""}" data-${attr}="${id}" aria-pressed="${on === id}">${l} <small>${counts[id]}</small></button>`).join("")}</div>`; };
 /* "ch. 3" / "Chapter 3"; a book's foreword or preface (chapter 0) is called what its title calls it, never "ch. 0" */
 const chNo = (t, long) => t.n ? `${long ? "Chapter" : "ch."} ${t.n}` : /^Foreword/i.test((t._en || t).title) ? "Foreword" : "Preface";
 function trackRow(t, o = {}) {
