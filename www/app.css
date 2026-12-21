@@ -59,9 +59,9 @@ a{color:var(--gold-2)}
 .top .back[hidden]{display:none}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 /* the logo (tools/make_logo.py): white on gold in every skin, light and dark */
-.brand .logo{display:block;height:38px;width:auto;flex:none}
-@media (min-width:768px){.brand .logo{height:46px}}
-@media (max-width:374px){.brand .logo{height:34px}}
+.brand .logo{display:block;height:48px;width:auto;flex:none}
+@media (min-width:768px){.brand .logo{height:64px}}
+@media (max-width:374px){.brand .logo{height:42px}}
 .brand b{font-family:var(--f-display);font-weight:400;font-size:26px;letter-spacing:.01em;line-height:1}
 .brand small{display:block;white-space:nowrap;font-family:var(--f-label);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .top .title{font-family:var(--f-display);font-size:24px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
