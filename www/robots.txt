@@ -1,4 +1,4 @@
-# Test site: open to search engines and AI fetchers (Google-Extended, GPTBot, ClaudeBot and others).
+# Open to search engines and AI fetchers (Google-Extended, GPTBot, ClaudeBot and others).
 # Only served when SITE_INDEX is set; the private sites answer /robots.txt with Disallow from functions/_middleware.js.
 User-agent: *
 Allow: /
@@ -11,3 +11,5 @@ Allow: /
 
 User-agent: ClaudeBot
 Allow: /
+
+Sitemap: https://pearlsph.com/sitemap.xml
