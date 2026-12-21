@@ -10,7 +10,7 @@ VER=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' ../android/AndroidMani
 node -e 'const f="package.json",p=require("./"+f);p.version=process.argv[1];require("fs").writeFileSync(f,JSON.stringify(p,null,2)+"\n")' "$VER"
 rm -rf www && mkdir www
 # the web app as the phones get it, minus the Android-only first-launch page
-(cd ../www && tar cf - --exclude=migrate.html .) | (cd www && tar xf -)
+(cd ../www && tar cf - --exclude=migrate.html --exclude=./read --exclude=./sitemap.xml .) | (cd www && tar xf -)
 [ -d node_modules/electron-builder ] || npm ci --no-audit --no-fund
 ARGS=(--win)
 [ "${PEARLS_NO_WINE:-}" = "1" ] && ARGS+=(-c.win.signAndEditExecutable=false)

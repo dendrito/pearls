@@ -21,7 +21,7 @@ def main():
     # 1. resources
     run(aapt2, "compile", "--dir", os.path.join(HERE, "res"), "-o", os.path.join(OUT, "res.zip"))
     # 2. assets live under assets/www
-    assets = os.path.join(OUT, "assets"); shutil.copytree(WWW, os.path.join(assets, "www"), ignore=shutil.ignore_patterns("icon-512.png"))
+    assets = os.path.join(OUT, "assets"); shutil.copytree(WWW, os.path.join(assets, "www"), ignore=lambda d, names: [n for n in names if n == "icon-512.png" or (d == WWW and n in ("read", "sitemap.xml"))])   # read/ is the pages for search engines (tools/make_chapter_pages.mjs), not for the app
     base = os.path.join(OUT, "base.apk")
     run(aapt2, "link", "-I", jar, "--manifest", os.path.join(HERE, "AndroidManifest.xml"),
         "-A", assets, "-o", base, "--auto-add-overlay", "--no-compress-regex", r"\.(png|mp3)$", "--java", os.path.join(OUT, "gen"),

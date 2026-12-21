@@ -1,0 +1,105 @@
+// The search-readable chapter pages (21 Dec 2026, tools/make_chapter_pages.mjs): one per chapter and language, with the
+// credit and link back Har Bracha asks for, hreflang between the languages, the sitemap, and the app opening in the
+// page's language. Run: node test_chapter_pages.mjs. It must end "chapter pages: N/N".
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { execFileSync } from "node:child_process";
+
+let ok = 0, n = 0;
+const check = (name, cond) => { n++; if (cond) ok++; else console.log("FAIL", name); };
+const WWW = path.resolve("www"), SITE = "https://pearlsph.com";
+
+// 1. what is on disk is what the generator writes now (a revised chapter must reach its page: the daily refresh runs it)
+let fresh = true;
+try { execFileSync("node", ["tools/make_chapter_pages.mjs", "--check"], { stdio: "pipe" }); } catch { fresh = false; }
+check("pages and sitemap are up to date (node tools/make_chapter_pages.mjs)", fresh);
+
+const pages = [];   // {file, lang, html}
+const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name === "index.html") pages.push(p); } };
+walk(path.join(WWW, "read"));
+const chap = pages.filter(f => path.relative(path.join(WWW, "read"), f).split(path.sep).length === 4).map(file => ({ file, html: fs.readFileSync(file, "utf8"), lang: path.relative(path.join(WWW, "read"), file).split(path.sep)[0] }));
+const byLang = l => chap.filter(c => c.lang === l);
+check("every chapter has an English page (333)", byLang("en").length === 333);
+for (const l of ["es", "pt", "fr", "he"]) check(`${l}: pages exist`, byLang(l).length > 150);
+
+// 2. each page: its own canonical, a title, a description, no noindex, the credit and the link back on ph.yhb.org.il
+const bad = { canon: [], title: [], desc: [], noindex: [], credit: [], phlink: [], open: [], lang: [], label: [], long: [] };
+for (const c of chap) {
+  const rel = path.relative(path.join(WWW, "read"), path.dirname(c.file)).split(path.sep).join("/");
+  const canon = `${SITE}/read/${rel}`;
+  if (!c.html.includes(`<link rel="canonical" href="${canon}">`)) bad.canon.push(rel);
+  const t = (c.html.match(/<title>([^<]*)<\/title>/) || [])[1];
+  if (!t || !/Pearls$/.test(t) || t.length > 130) bad.title.push(rel);
+  const d = (c.html.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+  const dl = (d || "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").length;
+  if (!d || dl < 60 || dl > 175) bad.desc.push(rel + " " + dl);
+  if (/noindex/i.test(c.html)) bad.noindex.push(rel);
+  if (!/<p class="credit">[^]*Rabbi Eliezer Melamed|<p class="credit">[^]*הרב אליעזר מלמד|<p class="credit">[^]*Rav Eli[eé]zer Melamed|<p class="credit">[^]*Rav Eliezer Melamed/.test(c.html) || !/Yeshivat Har Bracha|ישיבת הר ברכה/.test(c.html)) bad.credit.push(rel);
+  if (!/href="https:\/\/ph\.yhb\.org\.il\/(en\/|es\/|fr\/)?\d\d-\d\d-\d\d\/"/.test(c.html)) bad.phlink.push(rel);
+  if (!new RegExp(`href="/\\?read=${c.lang}#ch-\\d\\d-\\d\\d"`).test(c.html)) bad.open.push(rel);
+  if (!c.html.includes(`<html lang="${c.lang}" dir="${c.lang === "he" ? "rtl" : "ltr"}">`)) bad.lang.push(rel);
+  // AI translations are labelled; official ones say whose they are
+  const ai = /AI translation|Traducción con IA|Tradução feita por IA|Traduction par IA/.test(c.html), off = /Official English translation|Traducción oficial|Traduction française officielle/.test(c.html);
+  if (c.lang !== "he" && ai === off) bad.label.push(rel);
+  if (/<img\b|<script src|download|\bprint\b/i.test(c.html.replace(/<div class="text"[^]*?<\/div>/, "").replace(/<style>[^]*?<\/style>/, "").replace(/<script type="application\/ld\+json">[^]*?<\/script>/, ""))) bad.long.push(rel);
+}
+for (const [k, v] of Object.entries(bad)) check(`every page has its ${k} right${v.length ? ": " + v.slice(0, 3).join(", ") : ""}`, !v.length);
+
+// 3. hreflang: every alternate exists, points back, and the languages named are the ones that have the chapter
+const url2file = u => path.join(WWW, u.replace(SITE, ""), "index.html");
+let hrefBad = 0;
+for (const c of chap) for (const m of c.html.matchAll(/<link rel="alternate" hreflang="([a-z-]+)" href="([^"]+)">/g)) {
+  const f = url2file(m[2]);
+  if (!fs.existsSync(f)) { hrefBad++; continue; }
+  if (m[1] !== "x-default" && !fs.readFileSync(f, "utf8").includes(`<html lang="${m[1]}"`)) hrefBad++;
+  if (!fs.readFileSync(f, "utf8").includes(`hreflang="${c.lang}" href="${SITE}/read/${path.relative(path.join(WWW, "read"), path.dirname(c.file)).split(path.sep).join("/")}"`)) hrefBad++;
+}
+check("hreflang alternates exist and point back", hrefBad === 0);
+
+// 4. the text on a page is the chapter's own: every paragraph of an official excerpt is in Har Bracha's file; an AI one in ours
+const plain = s => s.replace(/<[^>]*>/g, "").replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+function sourceText(c) {
+  const id = (c.html.match(/#ch-(\d\d-\d\d)"/) || [])[1];
+  const f = c.lang === "en" ? (fs.existsSync(`www/en/${id}.js`) ? `www/en/${id}.js` : `www/books/${id}.js`) : `www/xl/${c.lang}/${id}.js`;
+  return plain(fs.readFileSync(f, "utf8").replace(/<sup\b[^>]*>[^]*?<\/sup>/gi, "").replace(/\\n/g, " ").replace(/\\"/g, '"').replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))));
+}
+let textBad = 0, textSeen = 0;
+for (const c of chap.filter((_, i) => i % 7 === 0 && c0(_))) {
+  const src = sourceText(c);
+  for (const m of c.html.matchAll(/<div class="text"[^>]*>([^]*?)<\/div>/g)) for (const p of m[1].matchAll(/<p>([^]*?)<\/p>/g)) { textSeen++; const t = plain(p[1]); if (t && !src.includes(t)) { textBad++; if (textBad < 4) console.log("  not in source:", c.file.slice(-40), t.slice(0, 70)); } }
+}
+function c0(c) { return c.lang !== "he"; }
+check("excerpt paragraphs are the source's own words", textSeen > 100 && textBad === 0);
+check("Hebrew pages carry no invented body (titles only)", byLang("he").every(c => !/<div class="text"/.test(c.html)));
+
+// 5. the sitemap names every page once, with its alternates; the apps do not carry these pages
+const sm = fs.readFileSync(path.join(WWW, "sitemap.xml"), "utf8"), locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+check("sitemap has no repeats", new Set(locs).size === locs.length);
+check("sitemap lists every page", pages.every(f => locs.includes(`${SITE}/read/${path.relative(path.join(WWW, "read"), path.dirname(f)).split(path.sep).join("/")}`.replace(/\/$/, ""))) );
+check("sitemap keeps Home and privacy", locs.includes(SITE + "/") && locs.includes(SITE + "/privacy.html"));
+check("sitemap is under the 50,000 limit", locs.length < 50000);
+check("the apps leave these pages out", /read.*sitemap\.xml/.test(fs.readFileSync("android/build_apk.py", "utf8")) && /rm -rf www\/read/.test(fs.readFileSync("apple/sync_www.sh", "utf8")) && /exclude=\.\/read/.test(fs.readFileSync("windows/build_windows.sh", "utf8")));
+check("the daily refresh rewrites the pages", /make_chapter_pages\.mjs/.test(fs.readFileSync(".github/workflows/weekly-refresh.yml", "utf8")));
+
+// 6. the page's button opens the app in the page's language (lazy.js reads ?read= before anything else)
+function run(search, stored) {
+  const store = new Map(stored ? [["pearls:prefs", JSON.stringify(stored)]] : []);
+  let url = "/" + search + "#ch-01-02";
+  const w = { PEARLS_EDITION: "main", location: { search, pathname: "/", get hash() { return "#ch-01-02"; } },
+    history: { replaceState(_a, _b, u) { url = u; } }, localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, v) },
+    navigator: { language: "en" }, URLSearchParams, document: { querySelectorAll: () => [], head: { appendChild() {} }, createElement: () => ({}), currentScript: null }, console };
+  w.window = w;
+  try { vm.runInNewContext(fs.readFileSync("www/lazy.js", "utf8"), w); } catch {}
+  return { prefs: store.has("pearls:prefs") ? JSON.parse(store.get("pearls:prefs")) : null, url };
+}
+let r = run("?read=es", null);
+check("?read=es sets the language and keeps a new reader's own defaults", r.prefs && r.prefs.read === "es" && r.prefs.readSet === true && r.prefs.mode === "auto");
+check("the address goes back to its plain form", r.url === "/#ch-01-02");
+r = run("?read=he&x=1", { skin: "calm", read: "en" });
+check("an existing reader's other settings stay", r.prefs.skin === "calm" && r.prefs.read === "he" && r.url === "/?x=1#ch-01-02");
+r = run("?read=zz", { read: "fr" });
+check("an unknown language changes nothing", r.prefs.read === "fr" && r.url === "/#ch-01-02");
+
+console.log(`chapter pages: ${ok}/${n}`);
+process.exit(ok === n ? 0 : 1);
