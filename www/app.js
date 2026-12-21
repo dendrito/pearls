@@ -6130,11 +6130,15 @@ const SEARCH_WORDS = window.PEARLS_SEARCH_WORDS || {};   // everyday words for c
 // operators in each reading language; the Latin ones only in capitals, since "o", "e" and "no" are everyday words
 const SEARCH_OR = new Set(["OR", "|", "O", "OU", "או"]), SEARCH_AND = new Set(["AND", "Y", "E", "ET"]), SEARCH_NOT = new Set(["NOT", "NO", "NÃO", "NAO", "SAUF", "לא"]);
 // a chapter's titles in Spanish, Portuguese and French (PH_XL), so a word in any reading language finds it
+// (a translation made from a revised Hebrew can have other sections than the English: its section titles then count with
+// the chapter's title, since its section 3 is not the English section 3)
+const xlSame = (t, v) => (v.s || []).length === t.sectionTitles.length;
 const xlTitles = t => { const c = XL.ch[t.id]; return (c ? Object.values(c).map(v => v.t || "").join(" ") : "") + (t._en && t._en.title !== t.title ? " " + t._en.title : ""); };
+const xlLoose = t => { const c = XL.ch[t.id]; return c ? Object.values(c).filter(v => !xlSame(t, v)).map(v => (v.s || []).join(" ")).join(" ") : ""; };
 const xlTitle = (t, l) => (XL.ch[t.id] && XL.ch[t.id][l] && XL.ch[t.id][l].t) || "";
 // search reads every language's titles; with the interface in another language, the English titles are among them
 const xlSecs = (t, i) => { const c = XL.ch[t.id], en = t._en && t._en.sectionTitles !== t.sectionTitles ? " " + (t._en.sectionTitles[i] || "") : "";
-  return (c ? Object.values(c).map(v => (v.s || [])[i] || "").join(" ") : "") + en; };
+  return (c ? Object.values(c).map(v => xlSame(t, v) ? (v.s || [])[i] || "" : "").join(" ") : "") + en; };
 // a searched word as a regex on folded titles: the word and its usual endings, or (start) any word it begins
 const wordRe = (w, start) => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (start ? "" : "(?:s|es|ing|ings|ed|er|ers|im|ot|h|e|n)?(?![\\p{L}\\p{N}])"), "u");
 const SEARCH_HINT = `<br><span class="note">Tip: put words in quotes to find them together (“fish with milk”). Type OR between two words to find either one (fish OR milk), and a minus to leave one out (fish -bones).</span>`;
@@ -6251,7 +6255,7 @@ function vSearch(q = "") {
     });
     // ---- the text of every chapter (www/search.js): each word, its spellings in every tradition, its translations, a typo
     // fixed. Titles still come first: a word found only in the text ranks below any title or section-title match.
-    const HEADS = new Map(), heads = t => HEADS.get(t) || HEADS.set(t, tfold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")}`)).get(t);
+    const HEADS = new Map(), heads = t => HEADS.get(t) || HEADS.set(t, tfold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${xlLoose(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")}`)).get(t);
     const FZ = window.PEARLS_SEARCH, rl = state.prefs.read, exact = view._exact || (view._exact = new Set());
     const flangs = ["en", ...(["es", "pt", "fr"].includes(rl) ? [rl] : []), ...(/[\u05d0-\u05ea]/.test(q) || rl === "he" || rl === "both" ? ["he"] : [])];
     let loading = false, textOff = false;
@@ -6394,7 +6398,7 @@ function vSearch(q = "") {
     const extra = new Map();   // chapters found only through search-words.js, and the words that found them
     const find = () => TRACKS.map(t => {
         const he = `${t.titleHe || (((window.PH_TITLES_HE || {}).ch || {})[t.id] || {}).t || ""} ${t.vol.heb || ""}`;   // an official English chapter has its Hebrew title in titles-he.js
-        const own = tfold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
+        const own = tfold(`${t.title} ${R(t.title)} ${xlTitles(t)} ${xlLoose(t)} ${t.sectionTitles.join(" ")} ${t.sectionTitles.map((x, i) => R(x) + " " + xlSecs(t, i)).join(" ")} ${t.vol.title} ${t.tags.map(g => TOPIC_LABEL[g]).join(" ")}`);
         const hay = own + " " + fold(SEARCH_WORDS[t.id] || "");
         if (neg.some(w => wre(w, /[\u05d0-\u05ea]/.test(w)).test(/[\u05d0-\u05ea]/.test(w) ? hay + " " + he : hay))) return { t, sc: 0 };
         if (!plan.length) return { t, sc: 1, got: 1 };
