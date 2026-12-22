@@ -36,7 +36,9 @@ for (const c of chap) {
   if (!d || dl < 60 || dl > 175) bad.desc.push(rel + " " + dl);
   if (/noindex/i.test(c.html)) bad.noindex.push(rel);
   if (!/<p class="credit">[^]*Rabbi Eliezer Melamed|<p class="credit">[^]*הרב אליעזר מלמד|<p class="credit">[^]*Rav Eli[eé]zer Melamed|<p class="credit">[^]*Rav Eliezer Melamed/.test(c.html) || !/Yeshivat Har Bracha|ישיבת הר ברכה/.test(c.html)) bad.credit.push(rel);
-  if (!/href="https:\/\/ph\.yhb\.org\.il\/(en\/|es\/|fr\/)?\d\d-\d\d-\d\d\/"/.test(c.html)) bad.phlink.push(rel);
+  // a chapter Har Bracha took off its site has no page there: it links to the site itself, and only it does
+  const gone = /^\w\w\/(nation-and-land|likkutim-1\/[0-3]$)/.test(rel), own = /href="https:\/\/ph\.yhb\.org\.il\/(en\/|es\/|fr\/)?\d\d-\d\d-\d\d\/"/.test(c.html);
+  if (gone ? own || !c.html.includes('href="https://ph.yhb.org.il/"') : !own) bad.phlink.push(rel);
   if (!new RegExp(`href="/\\?read=${c.lang}#ch-\\d\\d-\\d\\d"`).test(c.html)) bad.open.push(rel);
   if (!c.html.includes(`<html lang="${c.lang}" dir="${c.lang === "he" ? "rtl" : "ltr"}">`)) bad.lang.push(rel);
   // AI translations are labelled; official ones say whose they are

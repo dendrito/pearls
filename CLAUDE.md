@@ -72,7 +72,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   Hebrew pages carry titles only, the Hebrew text is fetched live), the credit, the link back to ph.yhb.org.il, and one button into the app
   (`/?read=es#ch-01-02`; `www/lazy.js` makes it the reader's language before anything else loads, then cleans the address). Pages are
   generated, committed, and rewritten by the daily refresh; the apps leave them out (`read/`, `sitemap.xml`). After a change to titles or text
-  run the tool. Test: `node test_chapter_pages.mjs`, which must end "chapter pages: 29/29". A new language: add it to `LANGS` and `T` in the tool.
+  run the tool. Test: `node test_chapter_pages.mjs`, which must end "chapter pages: 31/31". A new language: add it to `LANGS` and `T` in the tool.
 - **No self-credit.** Curió doesn't want the AI model or tool named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
 ## Speed on a slow phone (19 Dec 2026)
@@ -268,7 +268,7 @@ These rules decide which text, recording or section number is used. Code or a to
 Data: `src/editions.json` (by hand, from reading the sections) says which Hebrew sections stand behind each section where
 Har Bracha divides a translation differently (14 chapters); `make_xl_books.py` checks it, names a chapter that needs an entry, and
 writes `www/editions.js` (`PEARLS_ED`), loaded before app.js. `t.sectionTitles` and search count sections as the English
-does; show titles through `secTitle()` / `shownTitles()`. Test: `python3 test_editions.py`, which must end "editions: 37/37".
+does; show titles through `secTitle()` / `shownTitles()`. Test: `python3 test_editions.py`, which must end "editions: 45/45".
 
 ## New and removed books (22 Dec 2026)
 
@@ -282,8 +282,11 @@ Curió: the daily refresh compared only the chapters Pearls already had. It now 
 - **A chapter that is only in Hebrew is never shown or played unasked** to a reader of another language, English included: `askLang(t)` asks
   on the page, `askHebrew()` before the recording plays (once for each book in a visit), and `offered(t)` keeps such chapters out of
   recommendations, Pearls FM and "next".
-- **Taken off their site:** book 06 and Likkutim I 1 to 3 (with 07-00) went into book 22, rewritten. Pearls keeps its copies with a notice that links to the
-  new book (`PH_TAKEN_DOWN` in `www/data.js`, `takenDown(t)`). Never delete a withdrawn chapter without Curió's choice.
+- **Taken off their site, rewritten in book 22:** book 06 and Likkutim I 1 to 3 (with 07-00). Readers can read both (Curió, 22 Dec 2026): the older
+  chapter is what opens, in every language, with the new version highlighted above the text (`takenDown(t)`); the new chapter links back
+  (`olderNote(t)`), lists mark it "New version", and Home says it once until closed (`newVersionCard()`, ends 1 Mar 2027). `PH_TAKEN_DOWN` in `www/data.js`
+  says which new chapters rewrite which old one (empty: none, e.g. 06-07, 06-09, 06-11). Never redirect to the new one, and never delete a withdrawn
+  chapter without Curió's choice. Their Hebrew is not shown: it is no longer on Har Bracha's site.
 
 ## What is translated
 
