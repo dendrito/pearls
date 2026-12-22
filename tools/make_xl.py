@@ -54,8 +54,8 @@ def helper(lang, cid):
     return out
 
 # what the trial showed the briefs leave open (21 Dec 2026): the Portuguese mixed Isaiah, Isaías and Yeshayahu in one chapter;
-# Curió chose the Hebrew names on 22 Dec
-EXTRA = {"pt": """Books of the Bible go by their Hebrew names, spelled like this: Bereshit, Shemot, Vayikra, Bamidbar, Devarim, Yehoshua, Shoftim, I Shmuel, II Shmuel, I Melachim, II Melachim, Yeshayahu, Yirmiyahu, Yechezkel, Hoshea, Yoel, Amos, Ovadia, Yoná, Micha, Nachum, Chavakuk, Tsefania, Chagai, Zecharia, Malachi, Tehilim, Mishlei, Iyov, Shir HaShirim, Rut, Eichá, Kohelet, Ester, Daniel, Ezra, Nechemia, I Divrei HaYamim, II Divrei HaYamim. Never the Portuguese (Gênesis, Salmos, Isaías) or the English (Genesis, Psalms). A prophet has the same name as his book (o profeta Yirmiyahu). Other works keep their house forms, as the brief says.
+# Curió chose the Hebrew names for books on 22 Dec, and the list of names for people the same day
+EXTRA = {"pt": """Books of the Bible go by their Hebrew names, spelled like this: Bereshit, Shemot, Vayikra, Bamidbar, Devarim, Yehoshua, Shoftim, I Shmuel, II Shmuel, I Melachim, II Melachim, Yeshayahu, Yirmiyahu, Yechezkel, Hoshea, Yoel, Amos, Ovadia, Yoná, Micha, Nachum, Chavakuk, Tsefania, Chagai, Zecharia, Malachi, Tehilim, Mishlei, Iyov, Shir HaShirim, Rut, Eichá, Kohelet, Ester, Daniel, Ezra, Nechemia, I Divrei HaYamim, II Divrei HaYamim. Never the Portuguese (Gênesis, Salmos, Isaías) or the English (Genesis, Psalms). A person is not a book: people of the Bible follow the list in the Portuguese brief (o profeta Isaías, o profeta Jeremias, Abraham, Yaacov), while the book stays Hebrew (Yeshayahu 58:13). Other works keep their house forms, as the brief says.
 
 """}
 

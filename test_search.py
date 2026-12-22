@@ -72,7 +72,7 @@ with sync_playwright() as p:
     top = lambda: pg.evaluate("(document.querySelector('#results .trk') || {}).innerText || ''")
     run("sucos fruta"); check("Suco de frutas" in top(), "sucos fruta: juices, now that every chapter is in Portuguese")
     run("sucos cabana"); check("sucá" in top(), "sucos cabana: the sukka")
-    r = run("caxerut"); check(r and "Kashrut" in note(), "caxerut (Pérez x = sh) finds Kashrut")
+    r = run("caxerut"); check(r and "kashrut" in note().lower(), "caxerut (Pérez x = sh) finds Kashrut")
     pg.evaluate("PEARLS.state.prefs.read = 'en'"); pg.evaluate("location.hash='#home'"); pg.wait_for_timeout(200); pg.evaluate("location.hash='#search'"); pg.wait_for_selector("#q")
     # like a music app: suggestions as you type, a word still being typed is not "corrected", a book row, a top result, keys, clear, right-click
     pg.focus("#q"); run("kash"); pg.wait_for_timeout(2500); r = run("kash")

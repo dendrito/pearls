@@ -326,6 +326,8 @@ the Hebrew; the Portuguese used the Spanish as a helper). Since 21 Dec 2026 all 
   asks whether to open in English or Hebrew (`xlAsk()`); it is never shown in either unasked.
 - **Portuguese names the books of the Bible in Hebrew** (Bereshit, Tehilim, Yeshayahu; Curió, 22 Dec 2026): the list is in
   `work/TRANSLATE-pt.md`, and Search finds them by the Portuguese names too (`tools/search_concepts.tsv`).
+  **People follow the Spanish rule** (Curió, the same day): Abraham, Yaacov, Saul, Isaías, Jeremias, Ezequiel, Jonas, Jó, Assuero, Caleb, Débora;
+  the rest keep the Hebrew name (Lavan, Chizkiyahu, Shimshon). Rabbis and works keep theirs (Magen Avraham). List: the same brief.
 - No "[?]" ships: settle it against the Hebrew and Sefaria first (`work/TRANSLATE.md`).
 - Citation links run on the translation; respelling and Hebrew tints don't.
 - **Listen follows the reading language** (21 Dec 2026): a chapter read in es/pt/fr is read aloud by an AI voice in that

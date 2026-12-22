@@ -1144,7 +1144,7 @@ window.PEARLS_UI_WORDS.push(
     "הגהות בית יוסף הוא חיבור אחר מהבית יוסף, ולכן אין קישור אליו."],
   ["Knesset Yechezkel is a book of responsa, not the book of Ezekiel, so this is not linked.",
     "Knéset Yejezkel es un libro de respuestas, no el libro de Ezequiel, por eso no tiene enlace.",
-    "Knesset Yechezkel é um livro de respostas, não o livro de Ezequiel, por isso não tem link.",
+    "Knesset Yechezkel é um livro de respostas, não o livro de Yechezkel, por isso não tem link.",
     "Knesset Ye‘hezkel est un recueil de responsa, pas le livre d’Ézéchiel, il n’a donc pas de lien.",
     "כנסת יחזקאל הוא ספר שו״ת, לא ספר יחזקאל, ולכן אין לו קישור."],
   ["Sefaria carries him per Mishnah tractate. This citation names him without one, and a Mishnah commentator sent to a folio would be reported absent.",

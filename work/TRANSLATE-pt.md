@@ -94,8 +94,15 @@ PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRA
   Vayikra, Bamidbar, Devarim, Yehoshua, Shoftim, I/II Shmuel, I/II Melachim, Yeshayahu, Yirmiyahu, Yechezkel, Hoshea, Yoel, Amos,
   Ovadia, Yoná, Micha, Nachum, Chavakuk, Tsefania, Chagai, Zecharia, Malachi, Tehilim, Mishlei, Iyov, Shir HaShirim, Rut, Eichá,
   Kohelet, Ester, Daniel, Ezra, Nechemia, I/II Divrei HaYamim. Never the Portuguese name (Gênesis, Salmos, Isaías) or the English.
-  The part goes first (II Shmuel 7:12). The person a book is named after has the same name (o profeta Yeshayahu, Rut, a moabita).
+  The part goes first (II Shmuel 7:12).
   A psalm is still "o salmo 25"; "a época dos Juízes" and "o Êxodo do Egito" (the period, the event) stay Portuguese.
+- People of the Bible (Curió, 22 Dec 2026, from a table of every name): the rule is the Spanish one. A name Portuguese readers know by a
+  form close to the Hebrew takes it: **Abraham, Yaacov, Saul, Isaías, Jeremias, Ezequiel, Jonas, Oseias, Habacuque, Sofonias, Jó, Assuero,
+  Caleb, Débora** (and the city **Sodoma**). The others keep the Hebrew name: Yitschak, Moshé, Aharon, Yossef, Yehudá, Binyamin, Shimon, Essav, Yishmael, Noach,
+  Chavá, Rivka, Rachel, Chana, Yehoshua, Shmuel, Shlomo, Eliyahu, Elisha, Pinchas, Mordechai, Nechemia, Lavan, Chizkiyahu, Haman, Shimshon,
+  Korach, Hevel, Achav, Menashé. So the book and the person can differ: "o profeta Isaías", but "(Yeshayahu 58:13)" and "o livro de Yeshayahu".
+  Rabbis and titles of works keep their names: Rav Avraham Shapira, Rabi Eliezer ben Yaakov, Magen Avraham, Shevut Yaakov. A name in Hebrew
+  words written out stays too ("Shel Avraham Avinu"). Every form: `docs/glossary.md`.
 - פוסקים → **posekim**, singular **posek**, not italicised (Curió, 19 Dec 2026; never juristas or decisores); חז"ל → **os nossos sábios**.
 - טרפה → **trefá**, plural **trefot** (never terefá).
 - גוי / נכרי → **não-judeu**, **não-judia**, plural **não-judeus** / **não-judias**, with the hyphen (**Não-judeu** at the start

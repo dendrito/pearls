@@ -14,7 +14,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Nehemiah | נחמיה | ? | **open** | Neḥemia 3, Neḥemya 3, Nehemiah 1 | Neḥemya 12 | ? |
 | ritual slaughter | שחיטה | ? | **open** | sheḥita 103, slaughter 87 | slaughter 46, sheḥita 25 | ? |
 | Aaron | אהרן | Aharon | Har Bracha's form | Aharon 48 | Aharon 65 |  |
-| Abraham | אברהם | Avraham | Har Bracha's form | Avraham 89 | Avraham 245 |  |
+| Abraham | אברהם | Avraham | Har Bracha's form | Avraham 54 | Avraham 238 |  |
 | Benjamin | בנימין | Binyamin | our usual form | Benjamin 1, Binyamin 1 | Binyamin 16 |  |
 | Elijah | אליהו | Eliyahu | Har Bracha's form | Eliyahu 7 | Eliyahu 33 |  |
 | Esau | עשו | Esav | Har Bracha's form | Esav 6 | Esav 26 |  |
@@ -25,23 +25,23 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Isaac | יצחק | Yitzḥak | Har Bracha's form | Yitzḥak 26 | Yitzḥak 61 |  |
 | Isaiah | ישעיהו | Yeshayahu | Har Bracha's form | Yeshayahu 14 | Yeshayahu 20 |  |
 | Ishmael | ישמעאל | Yishmael | Har Bracha's form | Yishmael 13, Ishmael 1 | Yishmael 9 |  |
-| Jacob | יעקב | Yaakov | Har Bracha's form | Yaakov 48, Jacob 3, Ya’akov 3 | Yaakov 126 |  |
+| Jacob | יעקב | Yaakov | Har Bracha's form | Yaakov 48, Jacob 3 | Yaakov 126 |  |
 | Jonah | יונה | Yona | our usual form | Yona 4 | Yona 12 |  |
 | Joseph | יוסף | Yosef | Har Bracha's form | Yosef 12 | Yosef 47 |  |
 | Joshua | יהושע | Yehoshua | Har Bracha's form | Yehoshua 34 | Yehoshua 73 |  |
 | Leah | לאה | Leah | Har Bracha's form | Leah 7 | Leah 3 |  |
 | Mordechai | מרדכי | Mordechai | Har Bracha's form | Mordechai 17 | Mordechai 5 |  |
-| Moses | משה | Moshe | Har Bracha's form | Moshe 172, Moses 4 | Moshe 345 |  |
-| Noah | נח | Noaḥ | Har Bracha's form | Noaḥ 21, Noah 1 | Noaḥ 84 |  |
+| Moses | משה | Moshe | Har Bracha's form | Moshe 172, Moses 4 | Moshe 344 |  |
+| Noah | נח | Noaḥ | Har Bracha's form | Noaḥ 21, Noah 1 | Noaḥ 81 |  |
 | Pharaoh | פרעה | Pharaoh | Har Bracha's form | Pharaoh 12 | Pharaoh 30 |  |
 | Rachel | רחל | Raḥel | Har Bracha's form | Raḥel 7, Rachel 1 | Raḥel 12 |  |
 | Rebecca | רבקה | Rivka | Har Bracha's form | Rivka 5 | Rivka 6 |  |
 | Ruth | רות | Rut | Har Bracha's form | Rut 6, Ruth 2 | Rut 26 |  |
 | Samuel | שמואל | Shmuel | Har Bracha's form | Shmuel 22 | Shmuel 87 |  |
 | Sarah | שרה | Sarah | Har Bracha's form | Sarah 13 | Sarah 26, Sara 1 | Sara 1 |
-| Saul | שאול | Shaul | Har Bracha's form | Shaul 7 | Shaul 77 |  |
+| Saul | שאול | Shaul | Har Bracha's form | Shaul 5 | Shaul 75 |  |
 | Simeon | שמעון | Shimon | our usual form | Shimon 3 | Shimon 26 |  |
-| Solomon | שלמה | Shlomo | Har Bracha's form | Shlomo 11, Solomon 2 | Shlomo 41 |  |
+| Solomon | שלמה | Shlomo | Har Bracha's form | Shlomo 11, Solomon 2 | Shlomo 38 |  |
 | Ashkenazic (custom, rabbis) | אשכנזי | Ashkenazic | Har Bracha's form | Ashkenazic 180, Ashkenazi 35 | Ashkenazic 81, Ashkenazi 3 | Ashkenazi 3 |
 | Divine Presence | שכינה | Shekhina | Har Bracha's form | Shekhina 73 | Shekhina 101 |  |
 | Minha | מנחה | Minḥa | Har Bracha's form | Minḥa 41, Mincha 12 | Minḥa 9 |  |
@@ -68,24 +68,24 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 ## Spanish
 
-59 words settled, 7 open. 153 places in our AI chapters still use another form.
+59 words settled, 7 open. 141 places in our AI chapters still use another form.
 
 | Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |
 |---|---|---|---|---|---|---|
 | Jacob | יעקב | ? | **open** | Yaakov 38, Ya’akov 33, Jacob 2, Yaacov 2 | Yaakov 103 | ? |
 | Joseph | יוסף | ? | **open** | Iosef 9, Yosef 9 | Yosef 42 | ? |
 | Joshua | יהושע | ? | **open** | Iehoshúa 16, Yehoshúa 16, Josué 8 | Yehoshúa 72, Josué 1 | ? |
-| Solomon | שלמה | ? | **open** | Shelomó 10, Shlomó 6, Salomón 2 | Shlomó 48, Salomón 1 | ? |
+| Solomon | שלמה | ? | **open** | Shelomó 10, Shlomó 6, Salomón 2 | Shlomó 46, Salomón 1 | ? |
 | Shavuot | שבועות | ? | **open** | Shavu’ot 78, Shavuot 54 | Shavuot 5 | ? |
 | olive's bulk | כזית | ? | **open** | kazait 112, kezait 88 | kezait 1 | ? |
 | repentance | תשובה | ? | **open** | retorno 162, teshuvá 120, arrepentimiento 71 | teshuvá 94, arrepentimiento 61, retorno 6 | ? |
 | Aaron | אהרן | Aharón | Har Bracha's form | Aharón 52, Aharon 2 | Aharón 63 |  |
-| Abraham | אברהם | Abraham | Har Bracha's form | Abraham 60 | Abraham 245, Avraham 7 | Avraham 7 |
-| Adam | אדם | Adam | Har Bracha's form | Adam 28, Adán 1 | Adam 32 |  |
+| Abraham | אברהם | Abraham | Har Bracha's form | Abraham 59 | Abraham 245 |  |
+| Adam | אדם | Adam | Har Bracha's form | Adam 27, Adán 1 | Adam 32 |  |
 | Benjamin | בנימין | Biniamín | our usual form | Biniamín 3 | Biniamín 16 |  |
 | Elijah | אליהו | Eliahu | Har Bracha's form | Eliahu 24, Elías 2 | Eliahu 33, Eliyahu 1 | Eliyahu 1 |
 | Esau | עשו | Esav | Har Bracha's form | Esav 17 | Esav 19 |  |
-| Esther | אסתר | Esther | Har Bracha's form | Esther 37, Ester 4 | Esther 8, Ester 3 | Ester 3 |
+| Esther | אסתר | Esther | Har Bracha's form | Esther 36, Ester 4 | Esther 5 |  |
 | Eve | חוה | Javá | Har Bracha's form | Javá 12, Eva 2 | Javá 10 |  |
 | Ezekiel | יחזקאל | Ezequiel | Har Bracha's form | Ezequiel 8, Yejezkel 1 | Ezequiel 12 |  |
 | Ezra | עזרא | Ezra | Har Bracha's form | Ezra 55, Esdras 3 | Ezra 42, Esdras 1 | Esdras 1 |
@@ -104,10 +104,10 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Pharaoh | פרעה | Faraón | Har Bracha's form | Faraón 10 | Faraón 29 |  |
 | Rachel | רחל | Rajel | Har Bracha's form | Rajel 6 | Rajel 12 |  |
 | Rebecca | רבקה | Rivká | Har Bracha's form | Rivká 3, Rebeca 2 | Rivká 7 |  |
-| Ruth | רות | Rut | Har Bracha's form | Rut 12 | Rut 27 |  |
+| Ruth | רות | Rut | Har Bracha's form | Rut 10 | Rut 27 |  |
 | Samuel | שמואל | Shmuel | Har Bracha's form | Shmuel 25, Samuel 2 | Shmuel 90, Samuel 2 | Samuel 2 |
 | Sarah | שרה | Sara | Har Bracha's form | Sara 11, Sará 4 | Sara 27 |  |
-| Saul | שאול | Saúl | Har Bracha's form | Saúl 5, Shaul 1, Shaúl 1 | Saúl 79, Shaúl 4 | Shaúl 4 |
+| Saul | שאול | Saúl | Har Bracha's form | Saúl 5, Shaúl 1 | Saúl 79, Shaúl 2 | Shaúl 2 |
 | Simeon | שמעון | Shimón | our usual form | Shimón 4 | Shimón 27 |  |
 | Amen | אמן | Amén | Har Bracha's form | Amén 250, Amen 2 | Amén 27, Amen 1 | Amen 1 |
 | Ashkenaz | אשכנז | Ashkenaz | Har Bracha's form | Ashkenaz 47 | Ashkenaz 55 |  |
@@ -141,14 +141,14 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 ## French
 
-64 words settled, 1 open. 193 places in our AI chapters still use another form.
+64 words settled, 1 open. 183 places in our AI chapters still use another form.
 
 | Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |
 |---|---|---|---|---|---|---|
 | Ezekiel | יחזקאל | ? | too rare to settle | Ézéchiel 1 | none | ? |
 | Ishmael | ישמעאל | ? | **open** | Ismaël 6, Ichmaël 6 | Ismaël 9 | ? |
 | Aaron | אהרן | Aaron | Har Bracha's form | Aaron 48, Aharon 3 | Aaron 70, Aharon 1 | Aharon 1 |
-| Abraham | אברהם | Abraham | Har Bracha's form | Abraham 58, Avraham 37 | Abraham 229, Avraham 11 | Avraham 11 |
+| Abraham | אברהם | Abraham | Har Bracha's form | Abraham 58, Avraham 2 | Abraham 229, Avraham 3 | Avraham 3 |
 | Benjamin | בנימין | Binyamin | our usual form | Benjamin 2 | Binyamin 17 |  |
 | Elijah | אליהו | Elie | Har Bracha's form | Elie 12 | Elie 31, Eliyahou 2 | Eliyahou 2 |
 | Esau | עשו | Esaü | Har Bracha's form | Esaü 7, Ésaü 2 | Esaü 25 |  |
@@ -174,9 +174,9 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Ruth | רות | Ruth | Har Bracha's form | Ruth 14 | Ruth 27 |  |
 | Samuel | שמואל | Samuel | Har Bracha's form | Samuel 19, Chemouel 4 | Samuel 65, Chemouel 18, Chmouel 6, Shmuel 1 | Chemouel 18, Chmouel 6, Shmuel 1 |
 | Sarah | שרה | Sarah | Har Bracha's form | Sarah 15 | Sarah 27 |  |
-| Saul | שאול | Saül | Har Bracha's form | Saül 6 | Saül 79, Shaoul 1 | Shaoul 1 |
+| Saul | שאול | Saül | Har Bracha's form | Saül 6 | Saül 79 |  |
 | Simeon | שמעון | Simon | Har Bracha's form | Simon 3, Chimon 2 | Chimon 20, Simon 7 | Chimon 20 |
-| Solomon | שלמה | Salomon | Har Bracha's form | Salomon 17, Chelomo 1 | Salomon 34, Chelomo 1, Shlomo 1 | Chelomo 1, Shlomo 1 |
+| Solomon | שלמה | Salomon | Har Bracha's form | Salomon 17, Chelomo 1 | Salomon 34, Chelomo 1 | Chelomo 1 |
 | Ashkenaz | אשכנז | Ashkenaz | our usual form | none | Ashkenaz 75 |  |
 | Divine Presence | שכינה | Présence divine | Har Bracha's form | Présence divine 102, Chékhina 6 | Présence divine 110 |  |
 | Kaddish | קדיש | qaddich | Har Bracha's form | qaddich 301 | qaddich 55 |  |
@@ -214,47 +214,58 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 ## Portuguese
 
-64 words settled, 2 open. 39 places in our AI chapters still use another form.
+77 words settled, 1 open. 42 places in our AI chapters still use another form.
 
 | Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |
 |---|---|---|---|---|---|---|
-| Sodom | סדום | ? | **open** | no official Portuguese | Sedom 23, Sodoma 20 | ? |
 | blessing | ברכה | ? | **open** | no official Portuguese | berachá 2208, bênção 2068 | ? |
-| Aaron | אהרן | Aharon | our usual form | no official Portuguese | Aharon 115 |  |
-| Abraham | אברהם | Avraham | our usual form | no official Portuguese | Avraham 333 |  |
+| Aaron | אהרן | Aharon | our usual form | no official Portuguese | Aharon 116 |  |
+| Abel | הבל | Hevel | Curió decided | no official Portuguese | Hevel 7 |  |
+| Abraham | אברהם | Abraham | Curió decided | no official Portuguese | Abraham 288 |  |
 | Adam | אדם | Adam | Curió decided | no official Portuguese | Adam 50 |  |
-| Benjamin | בנימין | Binyamin | Curió decided | no official Portuguese | Binyamin 29 |  |
-| David | דוד | David | our usual form | no official Portuguese | David 222 |  |
-| Elijah | אליהו | Eliyahu | our usual form | no official Portuguese | Eliyahu 63 |  |
+| Ahab | אחאב | Achav | Curió decided | no official Portuguese | Achav 35 |  |
+| Ahasuerus | אחשורוש | Assuero | Curió decided | no official Portuguese | Assuero 13 |  |
+| Benjamin | בנימין | Binyamin | Curió decided | no official Portuguese | Binyamin 28 |  |
+| Caleb | כלב | Caleb | Curió decided | no official Portuguese | Caleb 4 |  |
+| David | דוד | David | our usual form | no official Portuguese | David 219 |  |
+| Deborah | דבורה | Débora | Curió decided | no official Portuguese | Débora 6 |  |
+| Elijah | אליהו | Eliyahu | our usual form | no official Portuguese | Eliyahu 62 |  |
 | Esau | עשו | Essav | our usual form | no official Portuguese | Essav 37 |  |
-| Esther | אסתר | Ester | Curió decided | no official Portuguese | Ester 35, Esther 3 | Esther 3 |
-| Eve | חוה | Chavá | our usual form | no official Portuguese | Chavá 19 |  |
-| Ezekiel | יחזקאל | Yechezkel | Curió decided | no official Portuguese | Yechezkel 21 |  |
-| Ezra | עזרא | Ezra | Curió decided | no official Portuguese | Ezra 105 |  |
-| Hannah | חנה | Chana | our usual form | no official Portuguese | Chana 28, Ana 2 | Ana 2 |
-| Isaac | יצחק | Yitschak | Curió decided | no official Portuguese | Yitschak 105 |  |
-| Isaiah | ישעיהו | Yeshayahu | Curió decided | no official Portuguese | Yeshayahu 31 |  |
-| Ishmael | ישמעאל | Yishmael | Curió decided | no official Portuguese | Yishmael 22 |  |
-| Jacob | יעקב | Yaakov | our usual form | no official Portuguese | Yaakov 179 |  |
-| Jeremiah | ירמיהו | Yirmiyahu | Curió decided | no official Portuguese | Yirmiyahu 34 |  |
-| Jonah | יונה | Yoná | Curió decided | no official Portuguese | Yoná 8 |  |
+| Esther | אסתר | Ester | Curió decided | no official Portuguese | Ester 29 |  |
+| Eve | חוה | Chavá | our usual form | no official Portuguese | Chavá 18 |  |
+| Ezekiel | יחזקאל | Ezequiel | Curió decided | no official Portuguese | Ezequiel 14 |  |
+| Ezra | עזרא | Ezra | Curió decided | no official Portuguese | Ezra 104 |  |
+| Haman | המן | Haman | Curió decided | no official Portuguese | Haman 38 |  |
+| Hannah | חנה | Chana | our usual form | no official Portuguese | Chana 26, Ana 2 | Ana 2 |
+| Hezekiah | חזקיהו | Chizkiyahu | Curió decided | no official Portuguese | Chizkiyahu 63 |  |
+| Isaac | יצחק | Yitschak | Curió decided | no official Portuguese | Yitschak 98 |  |
+| Isaiah | ישעיהו | Isaías | Curió decided | no official Portuguese | Isaías 25, Yeshayahu 2 | Yeshayahu 2 |
+| Ishmael | ישמעאל | Yishmael | Curió decided | no official Portuguese | Yishmael 21 |  |
+| Jacob | יעקב | Yaacov | Curió decided | no official Portuguese | Yaacov 171, Yaakov 4 | Yaakov 4 |
+| Jeremiah | ירמיהו | Jeremias | Curió decided | no official Portuguese | Jeremias 30 |  |
+| Job | איוב | Jó | Curió decided | no official Portuguese | Jó 1 |  |
+| Jonah | יונה | Jonas | Curió decided | no official Portuguese | Jonas 6 |  |
 | Joseph | יוסף | Yossef | our usual form | no official Portuguese | Yossef 55 |  |
-| Joshua | יהושע | Yehoshua | Curió decided | no official Portuguese | Yehoshua 112 |  |
-| Judah | יהודה | Yehudá | Curió decided | no official Portuguese | Yehudá 123 |  |
+| Joshua | יהושע | Yehoshua | Curió decided | no official Portuguese | Yehoshua 109 |  |
+| Judah | יהודה | Yehudá | Curió decided | no official Portuguese | Yehudá 112 |  |
+| Korah | קורח | Korach | Curió decided | no official Portuguese | Korach 10 |  |
+| Laban | לבן | Lavan | Curió decided | no official Portuguese | Lavan 9 |  |
 | Leah | לאה | Lea | our usual form | no official Portuguese | Lea 10 |  |
+| Manasseh | מנשה | Menashé | Curió decided | no official Portuguese | Menashé 21 |  |
 | Mordechai | מרדכי | Mordechai | our usual form | no official Portuguese | Mordechai 25 |  |
-| Moses | משה | Moshé | our usual form | no official Portuguese | Moshé 493, Moshe 3 | Moshe 3 |
-| Nehemiah | נחמיה | Nechemia | Curió decided | no official Portuguese | Nechemia 21 |  |
+| Moses | משה | Moshé | our usual form | no official Portuguese | Moshé 489, Moshe 3 | Moshe 3 |
+| Nehemiah | נחמיה | Nechemia | Curió decided | no official Portuguese | Nechemia 20 |  |
 | Noah | נח | Noach | Curió decided | no official Portuguese | Noach 172 |  |
-| Pharaoh | פרעה | Faraó | our usual form | no official Portuguese | Faraó 48 |  |
-| Rachel | רחל | Rachel | our usual form | no official Portuguese | Rachel 19 |  |
+| Pharaoh | פרעה | Faraó | our usual form | no official Portuguese | Faraó 47 |  |
+| Rachel | רחל | Rachel | our usual form | no official Portuguese | Rachel 18 |  |
 | Rebecca | רבקה | Rivka | our usual form | no official Portuguese | Rivka 12 |  |
-| Ruth | רות | Rut | Curió decided | no official Portuguese | Rut 40 |  |
-| Samuel | שמואל | Shmuel | Curió decided | no official Portuguese | Shmuel 113 |  |
+| Ruth | רות | Rut | Curió decided | no official Portuguese | Rut 37 |  |
+| Samson | שמשון | Shimshon | Curió decided | no official Portuguese | Shimshon 3 |  |
+| Samuel | שמואל | Shmuel | Curió decided | no official Portuguese | Shmuel 110 |  |
 | Sarah | שרה | Sara | our usual form | no official Portuguese | Sara 41 |  |
-| Saul | שאול | Shaul | Curió decided | no official Portuguese | Shaul 87 |  |
+| Saul | שאול | Saul | Curió decided | no official Portuguese | Saul 84 |  |
 | Simeon | שמעון | Shimon | our usual form | no official Portuguese | Shimon 32 |  |
-| Solomon | שלמה | Shlomo | Curió decided | no official Portuguese | Shlomo 54 |  |
+| Solomon | שלמה | Shlomo | Curió decided | no official Portuguese | Shlomo 52 |  |
 | Amen | אמן | amen | our usual form | no official Portuguese | amen 132 |  |
 | Ashkenaz | אשכנז | Ashkenaz | our usual form | no official Portuguese | Ashkenaz 148 |  |
 | Divine Presence | שכינה | Shechiná | our usual form | no official Portuguese | Shechiná 192, Presença Divina 46 |  |
@@ -265,6 +276,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Sanhedrin | סנהדרין | Sanhedrin | our usual form | no official Portuguese | Sanhedrin 70 |  |
 | Seder | סדר | Seder | our usual form | no official Portuguese | Seder 153 |  |
 | Shavuot | שבועות | Shavuot | our usual form | no official Portuguese | Shavuot 141 |  |
+| Sodom | סדום | Sodoma | Curió decided | no official Portuguese | Sodoma 43 |  |
 | Yom Kippur | יום הכיפורים | Yom Kipur | our usual form | no official Portuguese | Yom Kipur 471 |  |
 | after the fact | בדיעבד | bediavad | Curió decided | no official Portuguese | bediavad 364 |  |
 | charity | צדקה | tsedacá | our usual form | no official Portuguese | tsedacá 297 |  |
@@ -289,25 +301,40 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 | Language | Hebrew | Form | Date | Decision |
 |---|---|---|---|---|
-| Portuguese | יהודה | Yehudá | 2026-12-22 | “use hebrew names”: said of the books of the Bible, applied to the other people of the Bible |
-| Portuguese | יצחק | Yitschak | 2026-12-22 | “use hebrew names”: said of the books of the Bible, applied to the other people of the Bible |
-| Portuguese | נח | Noach | 2026-12-22 | “use hebrew names”: said of the books of the Bible, applied to the other people of the Bible |
-| Portuguese | שאול | Shaul | 2026-12-22 | “use hebrew names”: said of the books of the Bible, applied to the other people of the Bible |
-| Portuguese | שלמה | Shlomo | 2026-12-22 | “use hebrew names”: said of the books of the Bible, applied to the other people of the Bible |
-| Portuguese | בנימין | Binyamin | 2026-12-22 | “use hebrew names”: said of the books of the Bible, applied to the other people of the Bible |
-| Portuguese | ישמעאל | Yishmael | 2026-12-22 | “use hebrew names”: said of the books of the Bible, applied to the other people of the Bible |
-| Portuguese | אדם | Adam | 2026-12-22 | “use hebrew names”: said of the books of the Bible, applied to the other people of the Bible |
+| Portuguese | סדום | Sodoma | 2026-12-22 | “Portuguese can follow the spanish rule of translation”: Spanish has Sodoma |
+| Portuguese | אברהם | Abraham | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | יעקב | Yaacov | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | שאול | Saul | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | ישעיהו | Isaías | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | ירמיהו | Jeremias | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | יחזקאל | Ezequiel | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | יונה | Jonas | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | איוב | Jó | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | אחשורוש | Assuero | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | לבן | Lavan | 2026-12-22 | “better yet, Laban is Lavan” |
+| Portuguese | כלב | Caleb | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | דבורה | Débora | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | חזקיהו | Chizkiyahu | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | המן | Haman | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | שמשון | Shimshon | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | קורח | Korach | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | הבל | Hevel | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | אחאב | Achav | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
+| Portuguese | מנשה | Menashé | 2026-12-22 | follows “Portuguese can follow the spanish rule”: Spanish has the Hebrew name |
+| Portuguese | יהודה | Yehudá | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | יצחק | Yitschak | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | נח | Noach | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | שלמה | Shlomo | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | בנימין | Binyamin | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | ישמעאל | Yishmael | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | אדם | Adam | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
 | English | גוי | non-Jew | 2026-12-22 | “yes”, to the list of English corrections: gentile becomes non-Jew |
-| Portuguese | ישעיהו | Yeshayahu | 2026-12-22 | “use hebrew names”: books of the Bible, so also the person a book is named after |
-| Portuguese | ירמיהו | Yirmiyahu | 2026-12-22 | “use hebrew names”: books of the Bible, so also the person a book is named after |
-| Portuguese | יחזקאל | Yechezkel | 2026-12-22 | “use hebrew names”: books of the Bible, so also the person a book is named after |
-| Portuguese | יהושע | Yehoshua | 2026-12-22 | “use hebrew names”: books of the Bible, so also the person a book is named after |
-| Portuguese | שמואל | Shmuel | 2026-12-22 | “use hebrew names”: books of the Bible, so also the person a book is named after |
-| Portuguese | יונה | Yoná | 2026-12-22 | “use hebrew names”: books of the Bible, so also the person a book is named after |
-| Portuguese | עזרא | Ezra | 2026-12-22 | “use hebrew names”: books of the Bible, so also the person a book is named after |
-| Portuguese | נחמיה | Nechemia | 2026-12-22 | “use hebrew names”: books of the Bible, so also the person a book is named after |
-| Portuguese | רות | Rut | 2026-12-22 | “use hebrew names”: books of the Bible, so also the person a book is named after |
-| Portuguese | אסתר | Ester | 2026-12-22 | “use hebrew names”: books of the Bible, so also the person a book is named after |
+| Portuguese | יהושע | Yehoshua | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | שמואל | Shmuel | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | עזרא | Ezra | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | נחמיה | Nechemia | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | רות | Rut | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
+| Portuguese | אסתר | Ester | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
 | Portuguese | פסח | Pessach | 2026-12-19 | Pessach, not Pêssach |
 | Portuguese | פוסקים | posekim | 2026-12-19 | posekim, not juristas or decisores |
 | Portuguese | מצווה | mitsvá | 2026-12-19 | ts, never tz |

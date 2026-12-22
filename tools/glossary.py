@@ -98,7 +98,11 @@ def load_forms(root):
 # ---------------------------------------------------------------- counting the listed forms
 
 TITLE = re.compile(r"(?:Rab[ií]|Rav|HaRav|Rabbi|Rabino?|rab[ií]|rabbi|rabino|R\.|Rebe|ben|bar|bin|Ibn|Rab[eê]i?nu|Rabbénou|Rabbenou|Beit|Magu?én?|Yalkut|"
-                   r"Birkei|Sefer|Ḥatam|Torat|LeDavid|Divrei)\s+(?:\w[\w’‘-]+\s+)?$")
+                   r"Birkei|Sefer|Ḥatam|Torat|LeDavid|Divrei|Abb?a)\s+(?:\w[\w’‘-]+\s+)?$"
+                   # a name inside the title of a work (Eshel Avraham, Shevut Yaakov) or a book of the Bible (o livro de Yeshayahu)
+                   r"|(?:Magu?en|Meguill?at|Elokei|Rabb?enu|Eshel|Nishmat|Mishnat|Maḥ?ch?azeh?|Machazê|Machazé|Maasé|VaYaan|Vayaan|Shema|Lev|Ohale?i?|Shevut|Shvut|Mishkenot|"
+                   r"[ḤC]h?elkat|C?[hḤ]ok|Bikk?urei|Kol|Minch?ḥ?at|She[vl]|Shav|Yeshu’?ot|Tsur|Iyun|Tola’at|Zichron|Ein|Nachalat|She’elat|Chedvat|"
+                   r"Yad|Mishpetê|Gu?ivat|Monte|Kenesset|Knesset|Mar’eh|Mar’ê|Chazon|Benei|Kanfei|[Ss]hel|[Ll]ivro de|haftará de|[Ee]m|parte de|pouco de)\s+$")
 AFTER = re.compile(r"\s+(?:ben|bar|HaLev|Ha-|Isserle|Feinst|Karo|de |Kook|Kuk|Zalman)")
 
 def finder(words, lang):
