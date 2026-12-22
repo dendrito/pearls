@@ -233,8 +233,8 @@ h1,h2,h3{margin:0;font-weight:var(--dw)}
 .mini .mctl .iconbtn.big{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--on-gold)}
 .mini .mctl .iconbtn.big svg{width:26px;height:26px}
 .mini .speedbtn{min-width:48px;height:32px;border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--pearl);font-weight:600;font-size:13px}
-body.has-mini main{padding-bottom:calc(var(--tab-h) + 200px + env(safe-area-inset-bottom,0px))}
-@media (max-width:559px){body.has-mini main{padding-bottom:calc(var(--tab-h) + 248px + env(safe-area-inset-bottom,0px))}}
+body.has-mini main{padding-bottom:calc(var(--tab-h) + 240px + env(safe-area-inset-bottom,0px))}
+@media (max-width:559px){body.has-mini main{padding-bottom:calc(var(--tab-h) + 284px + env(safe-area-inset-bottom,0px))}}
 body.hc .mini .mctl .iconbtn.big{background:#fff;color:#000}
 
 /* tabs */
@@ -550,12 +550,8 @@ body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size
 .mini .mtools{display:none}
 @media (max-width:559px){
   .mini .mwide>*{display:none}
-  .mini .mtools{display:flex;align-items:center;gap:2px;border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
-  .mini .mtools .mreadl{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;margin-right:auto;border-radius:var(--r-pill);border:1px solid var(--gold-2);color:var(--pearl);font-weight:600;font-size:13.5px}
-  .mini .mtools .mreadl svg{width:17px;height:17px;color:var(--gold-2)}
+  .mini .mtools{display:flex;align-items:center;justify-content:space-around;gap:2px;border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
 }
-.mini .mread{width:36px;height:36px;background:none;color:var(--gold-2)}
-.mini .mread svg{width:20px;height:20px}
 .nowbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border-radius:var(--r-pill);
   border:1px solid var(--gold-2);background:var(--ink);color:var(--pearl);font-size:14px;text-align:left}
 .nowbar[hidden]{display:none}
@@ -592,7 +588,10 @@ body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size
 .mini .mact.sec::after{content:"§";position:absolute;right:3px;bottom:2px;font-size:10px;font-weight:700;color:var(--gold-2)}
 @media (max-width:559px){.mini .mtools .mact{width:32px}}
 /* AI voice (2.7): the label in the player, the paragraph being read, the voice list */
-.mini .aipill{max-width:170px;overflow:hidden;text-overflow:ellipsis;height:28px;padding:0 9px;border-radius:6px;border:0;font-family:var(--f-body);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ai-fg);background:var(--ai-tag);white-space:nowrap}
+.mini .mquick{display:flex;gap:8px;margin-top:6px;min-width:0}
+.mini .mchip{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 10px;border-radius:var(--r-pill);border:1px solid color-mix(in srgb,currentColor 38%,transparent);background:transparent;color:inherit;font:600 13.5px/1.2 var(--f-body);cursor:pointer}
+.mini .mchip-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini .mchip svg{width:17px;height:17px;flex:none}
 .reader .spoken,.nptext .spoken{outline:2px solid var(--gold-2);outline-offset:6px;border-radius:4px;background:color-mix(in srgb,var(--gold-2) 14%,transparent);box-shadow:-10px 0 0 var(--gold-2)}   /* paragraph mode: outline, a light tint and a bar at the edge, so it shows in every skin */
 .hc .reader .spoken,.hc .nptext .spoken{background:#ff0;color:#000}
 .langnote{margin:6px 2px 0}
@@ -653,14 +652,14 @@ body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size
 .mini .mplay,.mini .mexp{width:38px;height:38px;background:none;color:var(--pearl)}
 .mini .mplay svg{width:22px;height:22px}.mini .mexp svg{width:18px;height:18px}
 .mini:not(.compact) .mplay{display:none}
-.mini.compact{padding:7px 8px 7px 7px;gap:0;overflow:hidden;max-width:600px}
-.mini.compact :is(.mwide,.mtools,.mseek,.mctl,.langpill,.aipill,.mclose){display:none!important}
+.mini.compact{padding:7px 8px 10px 7px;gap:0;overflow:hidden;max-width:600px}
+.mini.compact :is(.mwide,.mtools,.mseek,.mctl,.langpill,.mclose){display:none!important}
 .mini.compact .mbar{display:block;position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--pearl) 22%,transparent)}
 .mini.compact .mbar i{display:block;height:3px;width:0;background:var(--pearl)}
 .mini.compact .mrow{grid-template-columns:44px minmax(0,1fr) auto auto}
 .mini.compact.tint{background:var(--c1);border-color:var(--c1);color:var(--on-tint-c);--pearl:var(--on-tint-c);--mist:color-mix(in srgb,var(--on-tint-c) 74%,transparent)}
 .mini.compact .mplay{width:40px;height:40px;border-radius:50%;background:var(--pearl);color:var(--c1)}
-body.has-mini:not(.mini-full) main{padding-bottom:calc(var(--tab-h) + 90px + env(safe-area-inset-bottom,0px))}
+body.has-mini:not(.mini-full) main{padding-bottom:calc(var(--tab-h) + 134px + env(safe-area-inset-bottom,0px))}
 
 /* 2.8 chapter page: the book's art band with the chapter number, the text on the first screen */
 .chband{position:relative;isolation:isolate;overflow:hidden;height:clamp(118px,30vw,170px);border-radius:var(--r,14px);background:var(--c1);color:var(--on-tint-c);display:flex;align-items:flex-end;justify-content:space-between;padding:12px 14px;margin-bottom:14px}
@@ -748,7 +747,7 @@ body.has-mini .langfab{bottom:calc(var(--tab-h) + 8px + var(--mini-h,64px) + 10p
 .top .back,.top .act{width:44px;height:44px}
 .volplay{width:44px;height:44px}
 .mini.compact .mplay{width:44px;height:44px}
-.brand small,.eyebrow,.tabs button,.kindtag,.aitag,.aitag.sm,.jb small,.badge>span,.seg button small,.cd i,.ct em,.mini .mseek,.mini .aipill{font-size:12px}
+.brand small,.eyebrow,.tabs button,.kindtag,.aitag,.aitag.sm,.jb small,.badge>span,.seg button small,.cd i,.ct em,.mini .mseek{font-size:12px}
 .mini .mact.sec::after{font-size:12px}
 .sec-h .more,.sec-h a{display:inline-flex;align-items:center;min-height:44px}
 .trk,.opt{min-height:44px}
@@ -1302,10 +1301,8 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 /* the voice cue (Curió, 16 Dec 2026): a button on the playbar while the plain device voice reads, and a caption on the
    suggested voice in the quick Voice dialog. Flat: a ring with no blur. Pulses 4 times and stops; never under reduced
    motion or the Calm skin (stillMotion() also leaves out the class). */
-.mini .aipill.vtcue{position:relative;overflow:visible;box-shadow:0 0 0 2px var(--gold,var(--pearl));cursor:pointer}
+.mini .aipill.vtcue{position:relative;box-shadow:0 0 0 2px var(--gold,var(--pearl));cursor:pointer}
 .vtdot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--gold,var(--pearl))}
-.mini.compact .aipill.vtcue{display:inline-block!important;max-width:96px;overflow:hidden;text-overflow:ellipsis}.mini.compact .vtdot{display:none}
-.mini.compact .mrow:has(.vtcue){grid-template-columns:44px minmax(0,1fr) auto auto auto}
 .vtcap{margin:10px 0 4px;font-size:13px;font-weight:700;color:var(--gold,var(--pearl))}
 .vtline{display:flex;align-items:center;gap:2px;margin:4px 0 0 52px;min-width:0}
 .vtline-go{flex:0 1 auto;min-width:0;border:0;background:none;padding:2px 0;color:inherit;text-decoration:underline;text-decoration-color:var(--gold,var(--pearl));text-decoration-thickness:2px;text-underline-offset:3px;font:700 12px/1.3 var(--f-body);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

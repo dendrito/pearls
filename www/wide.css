@@ -18,7 +18,7 @@
   .tabs button svg{width:24px;height:24px}
 
   .mini{left:calc(var(--rail) + env(safe-area-inset-left,0px) + 24px);right:max(24px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-  body.has-mini main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  body.has-mini main{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
   main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   .toast{left:calc(var(--rail) + 16px)}
 

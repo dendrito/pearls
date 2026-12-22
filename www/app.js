@@ -4891,7 +4891,7 @@ function engineList() {
   if (V && !DESKTOP && (NATIVE || PHONEISH)) { const wo = V.wifiOnly(); out += `<button class="opt" data-vwifi aria-pressed="${wo}"><span style="flex:1"><b>Download voices on Wi-Fi only</b></span><span class="switch ${wo ? "on" : ""}" aria-hidden="true"></span></button>`; }
   return out;
 }
-function refreshEngines() { document.querySelectorAll("[data-henote]").forEach(n => { n.hidden = langPref() !== "he"; }); document.querySelectorAll("[data-voicewrap]").forEach(n => { n.hidden = langPref() === "he"; }); document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-xllang]").forEach(n => { n.innerHTML = xlLangBody(); n.hidden = !xlOffered(langPref()); }); document.querySelectorAll("[data-xlask]").forEach(n => { const l = n.dataset.xlask; n.innerHTML = xlRows(l); const go = $("[data-go]", n.closest(".dialog")); if (go) go.hidden = !xlChoice(l); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); document.querySelectorAll("[data-onbvoice]").forEach(n => { if (!n.dataset.done) n.innerHTML = onbVoiceHTML(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
+function refreshEngines() { document.querySelectorAll("[data-henote]").forEach(n => { n.hidden = langPref() !== "he"; }); document.querySelectorAll("[data-voicewrap]").forEach(n => { n.hidden = langPref() === "he"; }); document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-xllang]").forEach(n => { n.innerHTML = xlLangBody(); n.hidden = !xlOffered(langPref()); }); document.querySelectorAll("[data-xlask]").forEach(n => { const l = n.dataset.xlask; n.innerHTML = xlRows(l); const go = $("[data-go]", n.closest(".dialog")); if (go) go.hidden = !xlChoice(l); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); document.querySelectorAll("[data-vswitch]").forEach(n => keepFocusIn(n, () => { n.innerHTML = voiceSwitchBody(); })); document.querySelectorAll("[data-onbvoice]").forEach(n => { if (!n.dataset.done) n.innerHTML = onbVoiceHTML(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
 function voiceStatus() { const V = VX(); if (V) V.status().then(x => { VSTAT = x; refreshEngines(); }).catch(() => {}); if (V) kokoroFiles(); checkVoices().then(refreshEngines); }
 /* a new voice takes over where the old one was, not at the start of the section: starting over sounded like the
    reading looping, and it happened by itself when the app's voices arrived after the device voice had begun */
@@ -5146,7 +5146,7 @@ let VCUE_SEEN = false;
    suits this device, even if the reader once chose the device voice or dismissed the tip. The voice pill pulses on the
    first play after each opening of Pearls, then stays outlined; never moves under stillMotion(). */
 const voiceCueOn = () => {
-  if (P.lang !== "tts" || !VX()) return null;
+  if (P.lang !== "tts" || !VX() || xlListen(cur())) return null;   // the offer is about the English voices
   const e = engineChoice(); if (e !== "device" && neuralReady()) return null;   // the device voice reads: chosen, or the chosen voice is missing or failed
   const a = Object.assign({}, voiceAdvice()); if (a.rec === "device") return null;
   a.have = engineHas(a.rec);
@@ -5168,7 +5168,40 @@ function voiceCapHTML() {
 }
 function aiPillHTML() {
   const a = voiceCueOn(), lbl = `AI voice: ${currentVoiceLabel()}. ${a ? (a.rec === "natural" ? "The Natural voice suits this " + DEVICE + ". " : "The Light voice suits this " + DEVICE + ". ") : ""}Tap to change`;
-  return `<button class="aipill${a ? " vtcue" + (cuePulse() ? " pulse" : "") : ""}" data-act="${a ? "voicecue" : "voice"}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${esc(shortVoiceLabel())}${a ? '<span class="vtdot" aria-hidden="true"></span>' : ""}</button>`;
+  return `<button class="mchip aipill${a ? " vtcue" + (cuePulse() ? " pulse" : "") : ""}" data-act="${a ? "voicecue" : "voiceswitch"}" aria-haspopup="dialog" title="${esc(lbl)}" aria-label="${esc(lbl)}"><span class="aitag sm" aria-hidden="true">AI</span><span class="mchip-t">${esc(shortVoiceLabel())}</span>${I.down}${a ? '<span class="vtdot" aria-hidden="true"></span>' : ""}</button>`;
+}
+/* Quick voice switch (Curió, 22 Dec 2026): from the player bar, only the voices already on this device that can read what
+   is playing, one tap each. A chapter read in es, pt or fr lists that language's voices; English lists Natural's
+   speakers, Light's and the device's own. Downloading and removing stay in "Get more voices". */
+function voiceSwitchRows() {
+  const xl = cur() ? xlListen(cur()) : "", V = VX(), region = note => note.split(" · ")[0];
+  if (xl) return xlVoices(xl).filter(piperHas).concat(xlKokoro(xl).filter(xlHas)).map(v => ({ attr: "data-xlv", v,
+    name: xlName(v), engine: ENGINE_NAME[KOKORO_XL[v] ? "natural" : "piper"], region: PIPER_VOICES[v] ? region(PIPER_VOICES[v].note) : "", on: xlChoice(xl) === v }));
+  const e = engineChoice(), ready = neuralReady(), rows = [];
+  if (V && naturalHas()) for (const k of Object.keys(KOKORO_VOICES).filter(kokoroHas)) { const [name, at] = KOKORO_VOICES[k].split(" · ");
+    rows.push({ attr: "data-kvoice", v: k, name, engine: ENGINE_NAME.natural, region: at, on: e === "natural" && ready && kokoroChoice() === k }); }
+  if (V) for (const v of piperListed().filter(piperHas)) rows.push({ attr: "data-pvoice", v, name: PIPER_VOICES[v].name, engine: ENGINE_NAME.piper, region: region(PIPER_VOICES[v].note), on: e === "piper" && ready && piperChoice() === v });
+  if (canSpeak() || AV.on()) rows.push({ attr: "data-engine", v: "device", name: `This ${DEVICE}'s voice`, engine: "", region: "", on: e === "device" || !ready });
+  return rows;
+}
+const voiceSwitchBody = () => voiceSwitchRows().map(r => `<div class="voicerow"><button class="opt ${r.on ? "on" : ""}" ${r.attr}="${esc(r.v)}" aria-pressed="${r.on}"><span class="radio ${r.on ? "on" : ""}"></span><span style="flex:1"><b>${esc(r.name)}</b>${r.engine ? `<br><span class="note">${r.engine}</span>${r.region ? `<span class="note"> · </span><span class="note">${esc(r.region)}</span>` : ""}` : ""}</span></button></div>`).join("");
+function voiceSwitch() {
+  dialog(`<h3>Voice</h3><div class="vswitch" data-vswitch>${voiceSwitchBody()}</div>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px"><button class="linkbtn" data-qall>Get more voices</button><button class="btn line" data-x>Close</button></div>`, (s, close) => {
+    voiceStatus();
+    s.addEventListener("click", ev => {
+      const g = x => ev.target.closest(x);
+      if (g("[data-x]")) return close();
+      if (g("[data-qall]")) { const l = cur() ? xlListen(cur()) : ""; close(); if (l) xlVoiceDialog(l); else voiceDialog(); return; }
+      if (g(".vswitch .opt")) { voiceClicks(ev); close(); }   // one tap: it switches, keeps its place, and the list goes away
+    });
+  });
+}
+function xlVoiceDialog(l) {   // every voice of another reading language, to download or remove
+  dialog(`<h3>AI voice</h3><div data-xlask="${l}">${xlRows(l)}</div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn gold" data-x>Done</button></div>`, (s, close) => {
+    voiceStatus(); s.addEventListener("click", ev => { if (ev.target.closest("[data-x]")) return close(); voiceClicks(ev); });
+  });
 }
 async function voiceGet(rec) {   // switch to this engine, downloading it first if it isn't on the device
   if (engineHas(rec)) setEngine(rec);
@@ -5239,6 +5272,7 @@ function quickVoiceBody() {
 let QOPEN = "";   // the engine whose speakers are open in the quick Voice dialog
 let VCUE_PULSE_ROW = false;   // the dialog was opened from the voice cue: its suggested voice pulses (once)
 function quickVoice(fromCue) {
+  if (cur() && xlListen(cur())) return voiceSwitch();   // this sheet is about the English voices
   QOPEN = ""; VCUE_PULSE_ROW = !!fromCue && !stillMotion(); VCUE_SEEN = true;
   dialog(`<h3>Voice</h3><div data-qvoice>${quickVoiceBody()}</div>`, (s, close) => {
     voiceStatus();
@@ -6725,11 +6759,10 @@ function sleepBtn() {   // the sleep timer sits in the mini player's own row, no
     : `<button class="iconbtn msleep" data-act="sleep" aria-pressed="false" aria-label="${lab}" title="${lab}">${I.moon}</button>`;
 }
 function modeToggle(m) { setPlayMode(m); renderMini(); toast(PLAY_MODES.find(x => x[0] === m)[1]); }
-function mTools(t, labelled) {   // the mini player's Read along / Favorite / Playlist / More; on phones a row of its own, on wider screens beside the title
+function mTools(t, labelled) {   // the mini player's Favorite / Playlist / More (and play order); on phones a row of its own, on wider screens beside the title
   const on = state.likes.has(t.id);
   const m = playMode(), rep = { repeatAll: ["repeat", "Repeat: the queue"], repeat1: ["repeat1", "Repeat: this chapter"], repeatSec: ["repeat1", "Repeat: this section"] }[m];
-  return `<button class="${labelled ? "mreadl" : "iconbtn mread"}" data-act="readalong" data-id="${t.id}" aria-label="Where it is reading: section ${P.part + 1}" title="Where it is reading">${I.here}${labelled ? "<span>Where it is reading</span>" : ""}</button>
-      ${labelled ? `<button class="iconbtn mact ${m === "shuffle" ? "on" : ""}" data-act="mshuffle" aria-pressed="${m === "shuffle"}" aria-label="Shuffle" title="Shuffle">${I.shuffle}</button>
+  return `${labelled ? `<button class="iconbtn mact ${m === "shuffle" ? "on" : ""}" data-act="mshuffle" aria-pressed="${m === "shuffle"}" aria-label="Shuffle" title="Shuffle">${I.shuffle}</button>
       <button class="iconbtn mact ${rep ? "on" : ""} ${m === "repeatSec" ? "sec" : ""}" data-act="mrepeat" aria-pressed="${!!rep}" aria-label="${rep ? rep[1] : "Repeat: off"}" title="${rep ? rep[1] : "Repeat: off"}">${I[rep ? rep[0] : "repeat"]}</button>
       <button class="iconbtn mact ${m === "book" ? "on" : ""}" data-act="mbook" aria-pressed="${m === "book"}" aria-label="Continue the book, then the next book" title="Continue the book, then the next book">${PLAY_ICON_BOOK}</button>` : ""}
       <button class="iconbtn mact ${on ? "on" : ""}" data-act="like" data-id="${t.id}" aria-label="Favorite" title="Favorite">${on ? I.heartOn : I.heart}</button>
@@ -6745,10 +6778,11 @@ function renderMini() {
   mini.classList.toggle("compact", !full); mini.classList.add("tint"); mini.setAttribute("style", coverStyle(t.vol));
   mini.innerHTML = `<button type="button" class="mgrip" aria-label="Move the player" title="Drag to move the player. Double-tap to put it back."><i></i></button><div class="mrow">${art(t)}<button class="txtbtn" data-act="np"><span class="sr">Open player</span><div class="t">${titleHTML(t)}</div><div class="m">${esc(R(t.vol.short))} · ch. ${t.n} · section ${P.part + 1} of ${nParts(t)}</div></button>
       <span class="mwide">${mTools(t)}</span>
-      <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="${esc(langShort())}: language ${esc(langPillName())}. Change"><b>${esc(langShort())}</b></button>${P.lang === "tts" ? aiPillHTML() : ""}${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}${sleepBtn()}
+      <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="${esc(langShort())}: language ${esc(langPillName())}. Change"><b>${esc(langShort())}</b></button>${P.lang !== "he" ? followBtn("iconbtn mfollow") : ""}${sleepBtn()}
       <button class="iconbtn mplay" data-act="toggle" aria-label="${audio.paused ? "Play" : "Pause"}">${audio.paused ? I.play : I.pause}</button>
       <button class="iconbtn mexp" data-act="miniexp" aria-label="${full ? "Fewer controls" : "More controls"}" aria-expanded="${full}">${full ? I.down : I.up}</button>
       <button class="iconbtn mclose" data-act="closeplayer" aria-label="Close player">${I.x}</button></div>
+    <div class="mquick"><button class="mchip mtext" data-act="readalong" data-id="${t.id}" aria-label="Open the text at section ${P.part + 1}" title="Open the text at section ${P.part + 1}">${I.read}<span class="mchip-t">Open the text</span></button>${P.lang === "tts" ? aiPillHTML() : ""}</div>
     ${voiceCapHTML()}<div class="mbar" aria-hidden="true"><i id="mBar"></i></div>
     <div class="mtools">${mTools(t, true)}</div>
     <div class="mseek"><span id="mCur">0:00</span><input type="range" id="miniSeek" min="0" step="1" value="0" aria-label="Seek"><span id="mLeft">–</span></div>
@@ -7301,6 +7335,7 @@ document.addEventListener("click", e => {
     case "setpair": setLang(isPaired() ? langPref() : "both", b.dataset.v); break;
     case "langsheet": { const t = BYID[id]; if (t) langSheet(t); break; }
     case "voice": quickVoice(); renderMini(); break;
+    case "voiceswitch": voiceSwitch(); break;
     case "voicecue": { const a = voiceCueOn();
       if (a && a.have && engineChoice() === a.rec) { setEngine(a.rec); renderMini(); toast(`Trying the ${a.rec === "natural" ? "natural" : "light"} voice again`); }
       else { quickVoice(true); renderMini(); } break; }

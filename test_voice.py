@@ -287,6 +287,19 @@ with sync_playwright() as p:
     E("PEARLS.setLang('pt')"); pg.wait_for_timeout(500); E("window.__fail = true"); pg.click('[data-act="playch"]'); pg.wait_for_timeout(1500)
     got = E("[PEARLS.audio.paused, PEARLS.audio.src, PEARLS.P.lang]")
     check("a Portuguese voice that fails stops; it never goes on in English or Hebrew", got[0] and got[1].endswith(":pt") and got[2] == "tts", got)
+    # the quick voice switch on the player bar: only the voices on this device for the language being read, one tap each
+    E("window.__fail = false; PEARLS.VHAVE.set('p:pt_BR-cadu-medium', true); PEARLS.renderMini()"); pg.click(".mini .mplay"); pg.wait_for_timeout(1200)
+    names = lambda: E("[...document.querySelectorAll('[data-vswitch] b')].map(x => x.textContent)")
+    pg.click(".mini .aipill"); pg.wait_for_timeout(300)
+    check("the voice switch lists only the downloaded Portuguese voices", names() == ["Davi", "Miguel"], names())
+    pg.click("[data-vswitch] .opt:has-text('Miguel')"); pg.wait_for_timeout(800)
+    got = E("[PEARLS.xlChoice('pt'), !!document.querySelector('[data-vswitch]'), document.querySelector('.mini .aipill').textContent]")
+    check("one tap switches, closes the list and shows the new voice", got[0] == "pt_BR-cadu-medium" and not got[1] and "Miguel" in got[2], got)
+    pg.click(".mini .aipill"); pg.wait_for_timeout(300); pg.click("[data-vswitch] ~ div [data-qall]"); pg.wait_for_timeout(300)
+    check("Get more voices opens that language's list", E("!!document.querySelector('[data-xlask=pt] [data-xlvdl]')"))
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    E("location.hash = '#home'"); pg.wait_for_timeout(500); pg.click(".mini .mtext"); pg.wait_for_timeout(900)
+    check("Open the text goes straight from the player to the chapter being read", E("location.hash") == "#ch-" + tid, E("location.hash"))
     cp.close()
     # each language's list recommends one voice for this device, and says what a Natural voice really takes
     for k, g, want in (("mac", True, {"pt": "pm_alex", "es": "em_alex", "fr": "fr_FR-mls-medium#1590"}), ("mac", False, {"pt": "pt_BR-faber-medium"}), ("android", True, {"pt": "pt_BR-faber-medium"})):
