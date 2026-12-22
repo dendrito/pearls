@@ -101,12 +101,14 @@ window.PEARLS_PRACTICE = (() => {
   const head = (title, i, n) => `<div class="eyebrow">${esc(title)}${n ? ` · Round ${i + 1} of ${n}` : ""}</div>`;
   const ai = sec => sec.ai ? ` <span class="aitag sm">AI translation</span>` : "";
   const textAttrs = sec => `lang="${sec.lang}" dir="${isHe(sec.lang) ? "rtl" : "ltr"}"`;
-  const where = (ctx, sec) => `<p class="pr-where"><button class="linkbtn" data-pr-go="${sec.n}">Read it in section ${sec.n}</button>${ai(sec)}</p>${ctx.credit(sec.n)}`;
+  const where = (ctx, sec) => `<p class="pr-where"><button class="linkbtn" data-pr-go="${sec.n}">${sec.goLabel ? esc(sec.goLabel) : `Read it in section ${sec.n}`}</button>${ai(sec)}</p>${ctx.credit(sec.n)}`;
 
   function open(kind, ctx) {
     if (!ctx.sections.length) return false;
     if (kind === "challenge") return challenge(ctx);
     if (kind === "cards") return cards(ctx);
+    if (kind === "match") return match(ctx);
+    if (kind === "own") return own(ctx);
     const made = { gap: gapItems, order: orderItems, section: sectionItems }[kind];
     const set = made ? made(ctx).items : null;
     if (made && !set.length) return false;
@@ -465,7 +467,108 @@ window.PEARLS_PRACTICE = (() => {
     });
     return true;
   }
-  const TITLE = { gap: "Fill the gap", order: "Put it in order", section: "Which section?", recall: "Say it back", challenge: "Challenge", cards: "Flashcards" };
+
+  /* Link them up (Curió, 22 Dec 2026: "link words too"): pairs to join. In a chapter, its section titles and one line
+     from each; in a reader's own deck (ctx.pairs), each card's question and answer. Tap one on the left, then the one it
+     goes with. A pair found gets the same number on both sides, so it never rests on colour alone. No clock, nothing kept,
+     and Show me joins them all. */
+  function matchItems(ctx, n = ROUNDS) {
+    if (ctx.pairs) return { items: shuffle(ctx.pairs.slice()).slice(0, n) };
+    const items = [];
+    ctx.sections.forEach(sec => {
+      const ss = shuffle(sentences(sec.body).filter(s => { const k = words(s).length; return k >= 6 && k <= 24; }));
+      if (ss.length) items.push({ sec, l: { text: sec.title, lang: sec.lang }, r: { text: ss[0], lang: sec.lang } });
+    });
+    return { items: shuffle(items).slice(0, n) };
+  }
+  function match(ctx) {
+    let set = matchItems(ctx).items;
+    if (set.length < 3) return false;
+    const say = x => `lang="${x.lang || "en"}" dir="${isHe(x.lang) ? "rtl" : "ltr"}"`;
+    ctx.dialog(`<div class="practice pr-match" aria-live="polite"></div>`, (s, close) => {
+      const box = s.querySelector(".practice");
+      let right = [], found = 0, selL = null, selR = null;
+      const draw = () => {
+        right = shuffle(set.map((x, i) => i)); found = 0; selL = selR = null; T.last = set;
+        box.innerHTML = `<div class="eyebrow">${esc(TITLE.match)}</div><h3>${ctx.pairs ? "Which answer goes with which question?" : "Which line comes from which section?"}</h3>
+          <p class="note">Tap one on the left, then the one it goes with.</p>
+          <div class="pr-cols"><div class="pr-col" aria-label="${ctx.pairs ? "Questions" : "Sections"}">${set.map((x, i) => `<button class="opt" type="button" data-ml="${i}"><span class="pr-n" aria-hidden="true"></span><span ${say(x.l)}>${esc(x.l.text)}</span></button>`).join("")}</div>
+            <div class="pr-col" aria-label="${ctx.pairs ? "Answers" : "Lines"}">${right.map(i => `<button class="opt" type="button" data-mr="${i}"><span class="pr-n" aria-hidden="true"></span><span ${say(set[i].r)}>${esc(set[i].r.text)}</span></button>`).join("")}</div></div>
+          <p class="pr-msg" role="status"></p><div class="row pr-show"><button class="btn line" type="button" data-pr-show>Show me</button><button class="btn line" type="button" data-pr-close>Close</button></div><div class="pr-after"></div>`;
+        const h = box.querySelector("h3"); h.tabIndex = -1; h.focus({ preventScroll: true });
+      };
+      const join = i => {
+        found++;
+        [box.querySelector(`[data-ml="${i}"]`), box.querySelector(`[data-mr="${i}"]`)].forEach(b => { b.disabled = true; b.classList.add("on"); b.classList.remove("pr-sel"); b.querySelector(".pr-n").textContent = String(found); });
+      };
+      const finish = shown => {
+        box.querySelector(".pr-msg").textContent = shown ? "Here they are, joined." : "All joined.";
+        const sh = box.querySelector(".pr-show"); if (sh) sh.remove();
+        box.querySelector(".pr-after").innerHTML = `${ctx.matchFoot ? ctx.matchFoot(set) : ctx.credit(null)}<div class="row"><button class="btn gold" type="button" data-again-match>Another set</button><button class="btn line" type="button" data-pr-close>Close</button></div>`;
+      };
+      const tryPair = () => {
+        if (selL == null || selR == null) return;
+        const msg = box.querySelector(".pr-msg");
+        if (selL === selR) { join(selL); msg.textContent = "They go together."; }
+        else { msg.textContent = "Not those two. Try another."; box.querySelectorAll(".pr-sel").forEach(b => b.classList.remove("pr-sel")); }
+        selL = selR = null;
+        if (found === set.length) finish(false);
+      };
+      box.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.matches("[data-ml]")) { box.querySelectorAll("[data-ml].pr-sel").forEach(x => x.classList.remove("pr-sel")); b.classList.add("pr-sel"); selL = +b.dataset.ml; tryPair(); }
+        else if (b.matches("[data-mr]")) { box.querySelectorAll("[data-mr].pr-sel").forEach(x => x.classList.remove("pr-sel")); b.classList.add("pr-sel"); selR = +b.dataset.mr; tryPair(); }
+        else if (b.matches("[data-pr-show]")) { set.forEach((x, i) => { if (!box.querySelector(`[data-ml="${i}"]`).disabled) join(i); }); finish(true); }
+        else if (b.matches("[data-again-match]")) { set = matchItems(ctx).items; draw(); }
+        else if (b.matches("[data-pr-go]")) { close(); ctx.go(+b.dataset.prGo); }
+        else if (b.matches("[data-pr-close]")) close();
+      });
+      draw();
+    });
+    return true;
+  }
+  /* A reader's own deck as flashcards (Curió, 22 Dec 2026: readers build their own decks from words they select). Each
+     card is the reader's: a question side and an answer side, each words selected in a chapter (with where they come from)
+     or words of the reader's own. app.js draws a side (ctx.side) and owns the deck; here it is only studied: Show the
+     answer, then Again or Got it, as in the chapter's flashcards. Nothing about the session is kept. */
+  function own(ctx) {
+    const deck = (ctx.cards || []).slice();
+    if (!deck.length) return false;
+    ctx.dialog(`<div class="practice pr-cards" aria-live="polite"></div>`, (s, close) => {
+      const box = s.querySelector(".practice");
+      let q = shuffle(deck.slice());
+      const focus = () => { const h = box.querySelector("h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+      const draw = () => {
+        if (!q.length) {
+          box.innerHTML = `<div class="eyebrow">${esc(ctx.title)}</div><h3>That's the deck.</h3>
+            <p class="note">Come back to it whenever you like.</p>
+            <div class="row"><button class="btn gold" type="button" data-again-deck>Go through it again</button><button class="btn line" type="button" data-pr-close>Close</button></div>`;
+          return focus();
+        }
+        T.last = q[0];
+        box.innerHTML = `<div class="eyebrow">${esc(ctx.title)} · ${q.length === 1 ? "Last card" : `${q.length} cards to go`}</div><h3>Question</h3>
+          <div class="pr-card">${ctx.side(q[0].q)}</div>
+          <div class="pr-after"><div class="row"><button class="btn gold" type="button" data-flip>Show the answer</button><button class="btn line" type="button" data-pr-close>Close</button></div></div>`;
+        focus();
+      };
+      const flip = () => {
+        box.querySelector(".pr-after").innerHTML = `<p class="pr-lab">Answer</p><div class="pr-card">${ctx.side(q[0].a)}</div>
+          <div class="row"><button class="btn line" type="button" data-card="again">Again</button><button class="btn gold" type="button" data-card="got">Got it</button></div>
+          <p class="note">Again brings it back later in this deck.</p>`;
+        box.querySelector('[data-card="got"]').focus({ preventScroll: true });
+      };
+      box.addEventListener("click", e => {
+        const b = e.target.closest("button, a"); if (!b) return;
+        if (b.matches("[data-flip]")) flip();
+        else if (b.matches("[data-card]")) { const x = q.shift(); if (b.dataset.card === "again") q.push(x); draw(); }
+        else if (b.matches("[data-again-deck]")) { q = shuffle(deck.slice()); draw(); }
+        else if (b.matches("[data-pr-close]")) close();
+      });
+      draw();
+    });
+    return true;
+  }
+  const TITLE = { gap: "Fill the gap", order: "Put it in order", section: "Which section?", recall: "Say it back", challenge: "Challenge", cards: "Flashcards", match: "Link them up" };
   /* what a chapter can offer: every kind needs text, and "Which section?" needs three sections to choose from */
   function kinds(ctx) {
     const k = [];
@@ -474,9 +577,10 @@ window.PEARLS_PRACTICE = (() => {
     if (ctx.sections.length >= 3 && sectionItems(ctx).items.length) k.push("section");
     if (ctx.sections.length) k.push("recall");
     if (gapItems(ctx).items.length) k.push("cards");
+    if (ctx.sections.length >= 3 && matchItems(ctx).items.length >= 3) k.push("match");
     if (Object.keys(CH).some(c => CH[c].need(ctx))) k.push("challenge");
     return k;
   }
-  const T = { sentences, fold, gapItems, orderItems, sectionItems, last: null, BEST_KEY, ankiFile };   // for test_practice.py
+  const T = { sentences, fold, gapItems, orderItems, sectionItems, matchItems, last: null, BEST_KEY, ankiFile };   // for test_practice.py
   return { open, kinds, TITLE, _test: T };
 })();
