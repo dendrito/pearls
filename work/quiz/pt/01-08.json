@@ -1,0 +1,22 @@
+{
+ "01-08-01": {
+  "version": "55",
+  "question": "As mulheres são obrigadas na Havdalá?",
+  "answers": {
+   "0aea6ee12283c329ba2417893ff2fe97": "As mulheres são obrigadas na Havdalá assim como são obrigadas no Kidush. Costuma-se, lechatchilá, levar em conta a opinião de que as mulheres são isentas, e por isso elas costumam cumprir a obrigação com a Havdalá dos homens.",
+   "bbb0b75d0b525eb89442d80981236feb": "As mulheres são obrigadas na Havdalá assim como são obrigadas no Kidush. Na maioria das casas costuma-se que os homens façam a Havdalá, mas lechatchilá a mulher pode fazer a Havdalá.",
+   "d705722a787d38b982a873ab29cc4dc5": "As mulheres são isentas da Havdalá, porque é um mandamento positivo dependente do tempo. Costuma-se que ouçam a Havdalá dos homens, mas não recitarão as berachot elas mesmas.",
+   "dc5a6cfd67fb79b9c04ccaa47e1a04e2": "As mulheres são isentas da Havdalá, porque é um mandamento positivo dependente do tempo. Quando não há um homem, a mulher pode fazer a Havdalá, mas não é obrigada."
+  }
+ },
+ "01-08-02": {
+  "version": "56",
+  "question": "O que fará quem não tem especiarias aromáticas e/ou vela para a Havdalá?",
+  "answers": {
+   "9042b3048d25cbd2956ef20bf5e74497": "A vela e as especiarias aromáticas são um acréscimo na Havdalá e não são obrigatórias; por isso, lechatchilá é possível fazer a Havdalá sem elas.",
+   "7f5735041775ee9d7866defae69c3764": "Esperará até tê-las. Se não as tiver na saída do Shabat, pode fazer a Havdalá até terça-feira, e depois disso perdeu a mitsvá.",
+   "d35680f60d057b59c5824cbfea998806": "Fará a Havdalá sem recitar a berachá sobre elas e, se lhe aparecerem depois da Havdalá, na saída do Shabat, recitará a berachá sobre elas.",
+   "8cb008758ea9ce8bb4f4a5228d52adb2": "A vela é indispensável para a Havdalá, e as especiarias aromáticas não. Por isso, se não tem vela, esperará até que lhe apareça uma, e pode fazer a Havdalá até terça-feira; e das especiarias aromáticas pode abrir mão."
+  }
+ }
+}

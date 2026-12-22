@@ -1,0 +1,62 @@
+{
+ "01-07-02": {
+  "version": "49",
+  "question": "Quel est le temps du deuxième repas de Chabbat, et quelle est la règle si l’on n’a pas réussi à le prendre à temps ?",
+  "answers": {
+   "d2b698f45697a0fd193bdc453bc698f4": "Son temps est le jour de Chabbat, après Cha’harit et jusqu’au coucher du soleil. Celui qui l’a manqué ne peut le rattraper, car, après le coucher du soleil, on entre dans le doute de savoir si Chabbat est terminé.",
+   "f04848f65cad7a9b982537b88eecf68f": "Son temps est tout le Chabbat, à condition de faire des pauses assez longues entre les repas. Une fois Chabbat sorti, on ne peut plus rattraper le repas.",
+   "e967a63026c79c9219a46b47d73c50e1": "Son temps est le jour de Chabbat, après Cha’harit et jusqu’au midi solaire. Celui qui l’a manqué ne peut le rattraper, car le temps fixé pour les repas est une condition indispensable.",
+   "e73358dd033495c35d1bcc5078832853": "Son temps est le jour de Chabbat, après Cha’harit et jusqu’au midi solaire. Celui qui l’a manqué prendra 2 repas après le midi solaire, car on s’appuie, a posteriori, sur les décisionnaires qui estiment que le temps fixé pour les repas n’est pas une condition indispensable."
+  }
+ },
+ "01-07-03": {
+  "version": "50",
+  "question": "Quelle est la raison de l’obligation de rompre le pain sur deux pains (lé’hem michné) le Chabbat ?",
+  "answers": {
+   "26eb39886717fe03a6a23788c6372e3e": "Un souvenir de la portion double de manne qui descendait pour nos ancêtres dans le désert, le vendredi, à l’approche du Chabbat.",
+   "3218d52b3e3efe982853819f2aac73ba": "Ce n’est pas une obligation, seulement un embellissement de la mitsva (hidour).",
+   "4e25f546c7e783ff103054a3f8945704": "Un souvenir de la sortie d’Égypte, où chacun fit cuire deux pains pour lui-même.",
+   "d094a29517c63c2d3f27def6781716de": "Un souvenir de la sortie d’Égypte, où chacun fit cuire deux matsot pour sa famille."
+  }
+ },
+ "01-07-04": {
+  "version": "51",
+  "question": "Doit-il y avoir une différence entre le repas du jour et celui du soir ?",
+  "answers": {
+   "c86c4195a3feeebc970b658ff45dd6ee": "Oui. Le repas du soir est plus important, et il faut l’agrémenter de meilleurs mets que le repas du jour, car il faut, dès que possible, faire du Chabbat un délice, à l’approche de son entrée.",
+   "3485620484ff2a2e136db740b52bb203": "Cela dépend de la personne. Celui qui préfère le repas du soir y fera davantage du Chabbat un délice, et celui qui préfère le repas du jour y fera davantage du Chabbat un délice.",
+   "8725cc5596d4aaf560b87758778c9238": "Oui. Le repas du jour est plus important ; c’est pourquoi il faut réserver les meilleurs mets au repas du jour.",
+   "1639aa040f0853243fc8488242d2f638": "Non. C’est une mitsva de faire du Chabbat un délice par 3 repas, et aucun repas n’est préférable aux autres."
+  }
+ },
+ "01-07-05": {
+  "version": "52",
+  "question": "De nouveaux mariés ont pris le troisième repas avec un minyan d’hommes, et leur repas se prolonge après le coucher du soleil. Que feront-ils ?",
+  "answers": {
+   "fe3b7cec45fdaca95a56fbd293de0536": "Ils réciteront les sept bénédictions et boiront la coupe avant le Birkat hamazon.",
+   "9b890e09a16af41f396b9410e9e11ce8": "Ils réciteront les sept bénédictions après le Birkat hamazon, et boiront la coupe après la Havdala.",
+   "f1e910353e48d92c6a0a42b19860249a": "Ils réciteront les sept bénédictions et boiront la coupe comme à l’ordinaire : immédiatement après le Birkat hamazon.",
+   "45c94d0733db9cb859017b98c508ae1b": "Ils réciteront les sept bénédictions après la Havdala."
+  }
+ },
+ "01-07-06": {
+  "version": "53",
+  "question": "Celui qui a oublié de dire Retsé et a terminé le Birkat hamazon, au troisième repas, doit-il le répéter ?",
+  "answers": {
+   "8481d22d9bc196f23f991a62a5535b76": "Non, comme lors des deux premiers repas.",
+   "2dd6b293037d3af7e117e882e96219fa": "Oui, de même que lors des deux premiers repas.",
+   "c2455c797de1ab1e20be44a07db233d4": "Non, à la différence des deux premiers repas.",
+   "a2ac7ae5c713e663be56efffc4c227f7": "Oui, à la différence des deux premiers repas."
+  }
+ },
+ "01-07-07": {
+  "version": "54",
+  "question": "Quel est le temps du repas de mélavé malka ?",
+  "answers": {
+   "6b8efd5117caec722a18e6b4dffa5485": "A priori, peu après la sortie de Chabbat, et, a posteriori, toute la nuit ; mais il est préférable de le prendre avant la fin de 4 heures, ou du moins avant le milieu de la nuit.",
+   "24fb80b0faacd52358dbc69c42606dd1": "A priori, vers le milieu de la nuit ; en cas de besoin, on peut avancer ou retarder le repas, à condition qu’il ait lieu la nuit.",
+   "cdb5d545bbbb7aa90582ca9557bb9bd9": "Le temps du repas va jusqu’à la fin de 4 heures depuis le début de la nuit, ou du moins jusqu’au milieu de la nuit. Mais, après le milieu de la nuit, on ne doit pas faire ce repas.",
+   "ded42c08bec18bd9670dae7a83e0e691": "Toute la nuit, et aucun moment particulier de la nuit n’est préférable."
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "01-07-02": {
+  "version": "49",
+  "question": "When is the time for the second Shabbat meal, and what is the law if one did not manage to have it in time?",
+  "answers": {
+   "d2b698f45697a0fd193bdc453bc698f4": "Its time is on Shabbat day, after Shaĥarit and until sunset. One who missed it cannot make it up, because after sunset it becomes uncertain whether Shabbat has ended.",
+   "f04848f65cad7a9b982537b88eecf68f": "Its time is all of Shabbat, provided that one makes long enough breaks between the meals. Once Shabbat has ended, the meal cannot be made up.",
+   "e967a63026c79c9219a46b47d73c50e1": "Its time is on Shabbat day, after Shaĥarit until midday. One who missed it cannot make it up, because the timing of the meals is critical.",
+   "e73358dd033495c35d1bcc5078832853": "Its time is on Shabbat day, after Shaĥarit until midday. One who missed it should eat two meals after midday, because be-di’avad we rely on the poskim who maintain that the timing of the meals is not critical."
+  }
+ },
+ "01-07-03": {
+  "version": "50",
+  "question": "What is the reason for the obligation to use two loaves (leĥem mishneh) on Shabbat?",
+  "answers": {
+   "26eb39886717fe03a6a23788c6372e3e": "To commemorate the double portion of manna that fell for our ancestors in the desert on Friday in preparation for Shabbat.",
+   "3218d52b3e3efe982853819f2aac73ba": "There is no obligation; it is only an enhancement of the mitzva (hidur).",
+   "4e25f546c7e783ff103054a3f8945704": "To commemorate the Exodus from Egypt, when each person baked two loaves of bread for himself.",
+   "d094a29517c63c2d3f27def6781716de": "To commemorate the Exodus from Egypt, when each person baked two matzot for his family."
+  }
+ },
+ "01-07-04": {
+  "version": "51",
+  "question": "Does there need to be a difference between the daytime meal and the nighttime meal?",
+  "answers": {
+   "c86c4195a3feeebc970b658ff45dd6ee": "Yes. The nighttime meal is more important, and one should enhance it with better foods than the daytime meal, because one should make Shabbat a delight as early as possible, close to its onset.",
+   "3485620484ff2a2e136db740b52bb203": "It depends on the person. One who prefers the nighttime meal should make Shabbat more of a delight at that meal, and one who prefers the daytime meal should make Shabbat more of a delight at that meal.",
+   "8725cc5596d4aaf560b87758778c9238": "Yes. The daytime meal is more important, and therefore the better foods should be saved for the daytime meal.",
+   "1639aa040f0853243fc8488242d2f638": "No. There is a mitzva to make Shabbat a delight with three meals, and no meal takes precedence over the others."
+  }
+ },
+ "01-07-05": {
+  "version": "52",
+  "question": "A groom and bride ate se’uda shlishit together with a minyan of men, and their meal continues after sunset. What should they do?",
+  "answers": {
+   "fe3b7cec45fdaca95a56fbd293de0536": "They should recite Sheva Berakhot and drink from the cup before Birkat Ha-mazon.",
+   "9b890e09a16af41f396b9410e9e11ce8": "They should recite Sheva Berakhot after Birkat Ha-mazon, and drink from the cup after havdala.",
+   "f1e910353e48d92c6a0a42b19860249a": "They should recite Sheva Berakhot and drink from the cup as usual – immediately after Birkat Ha-mazon.",
+   "45c94d0733db9cb859017b98c508ae1b": "They should recite Sheva Berakhot after havdala."
+  }
+ },
+ "01-07-06": {
+  "version": "53",
+  "question": "If one forgot to say Retzei and finished Birkat Ha-mazon at se’uda shlishit, must he repeat it?",
+  "answers": {
+   "8481d22d9bc196f23f991a62a5535b76": "No, just as at the first two meals.",
+   "2dd6b293037d3af7e117e882e96219fa": "Yes, similar to the first two meals.",
+   "c2455c797de1ab1e20be44a07db233d4": "No, unlike at the first two meals.",
+   "a2ac7ae5c713e663be56efffc4c227f7": "Yes, unlike at the first two meals."
+  }
+ },
+ "01-07-07": {
+  "version": "54",
+  "question": "When is the time for the melaveh malka meal?",
+  "answers": {
+   "6b8efd5117caec722a18e6b4dffa5485": "Le-khatĥila close to the end of Shabbat, and be-di’avad all night, but preferably by the end of four hours, or at least by midnight.",
+   "24fb80b0faacd52358dbc69c42606dd1": "Le-khatĥila close to midnight, and when necessary one may have the meal earlier or later, provided that it is held at night.",
+   "cdb5d545bbbb7aa90582ca9557bb9bd9": "The time for the meal is until the end of four hours from the beginning of the night, or at least until midnight. But after midnight one should not have the meal.",
+   "ded42c08bec18bd9670dae7a83e0e691": "All night, and no particular time of the night is preferable."
+  }
+ }
+}

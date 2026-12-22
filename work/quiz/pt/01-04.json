@@ -1,0 +1,82 @@
+{
+ "01-04-01": {
+  "version": "22",
+  "question": "Quem tem pouco dinheiro, a que deve dar prioridade: à vela de Shabat, ao vinho para o Kidush ou ao pão?",
+  "answers": {
+   "26e5a6215ecf52c2fa827d5a52bacf1e": "À vela de Shabat, por causa da paz no lar.",
+   "1066cc4de01129b96990921358352183": "Ao vinho, pois a mitsvá do Kidush é da Torá.",
+   "62c63b405a6f2b71f94bd0647fc9d4d2": "À vela de Shabat, pois a honra do Shabat tem preferência sobre o deleite do Shabat.",
+   "f145fa2ebd96e2cd2b672578e53d972e": "Ao pão, para não jejuar no Shabat."
+  }
+ },
+ "01-04-02": {
+  "version": "23",
+  "question": "Quem é obrigado à mitsvá de acender as velas de Shabat?",
+  "answers": {
+   "d8a44c80de275aaf5d3d115ceda842ee": "A dona da casa.",
+   "574d2e2b0b5fad5131a6e431cf6c53ed": "A dona da casa e as demais mulheres da casa, e a dona da casa acende por elas.",
+   "617c0680216c0f1812bd6a960fdedb4f": "Todos os membros da casa, e a dona da casa acende por todos.",
+   "2bb2101c98b06ca0dd78af55faeaf173": "O dono da casa e a dona da casa; a dona da casa acende por ambos."
+  }
+ },
+ "01-04-03": {
+  "version": "24",
+  "question": "Com o que se acendem as velas de Shabat?",
+  "answers": {
+   "53a7783570e386e98dfae980628ca3b8": "Todos os tipos de pavios e óleos são aptos para acender as velas de Shabat.",
+   "e2b3b691a2aade1e58bd7f689669dda4": "Somente os pavios e óleos cuja chama seja estável e arda bem são aptos para acender as velas de Shabat.",
+   "1b88ff8321acf9d19b7c3ccdfeb48ac1": "Todos os tipos de pavios e óleos são aptos para acender a vela de Shabat, desde que fiquem acesos pelo menos um pouco depois que começar a escurecer.",
+   "0460f68ec2faf7c5ae2a56e827fb0ba4": "Somente com azeite de oliva ou com velas de parafina (cera)."
+  }
+ },
+ "01-04-04": {
+  "version": "25",
+  "question": "Quando um homem acende as velas (por exemplo, se é solteiro ou viúvo), deve recitar a berachá antes do acendimento ou depois dele?",
+  "answers": {
+   "7c7cde712c83939119a4ea01870d3cbe": "Deve recitar a berachá antes de acender as velas.",
+   "eeefc8b8fb45681c387e2adc694ac358": "Deve recitar a berachá depois de acender as velas.",
+   "7453c2c2ec6a7d79f4bd28b2dd7e3462": "É uma divergência entre asquenazitas e sefaraditas.",
+   "761f0ff6eef54b4a9c2c62e2cc850f8d": "É proibido ao homem acender velas, seja como for."
+  }
+ },
+ "01-04-05": {
+  "version": "26",
+  "question": "É possível cumprir a mitsvá acendendo uma lâmpada elétrica incandescente?",
+  "answers": {
+   "16f542fab6d693d07e77647bed325e72": "Não é possível, pois na lâmpada elétrica não há pavio nem óleo.",
+   "1ce9f43dafa7f6fe86f927325677ab96": "É permitido lechatchilá, pois a luz elétrica é considerada fogo, e quem a acende no Shabat transgride a proibição da Torá de acender fogo.",
+   "7536f54af094274d92e01aff0363cd8a": "É preferível cumprir a mitsvá acendendo uma vela, mas em caso de necessidade pode-se acender uma lâmpada incandescente, com berachá.",
+   "b0ccc990f39635ac2b75bec1655631c1": "É permitido em caso de necessidade, mas sem berachá, pois há quem sustente que não se cumpre a obrigação com uma lâmpada incandescente."
+  }
+ },
+ "01-04-06": {
+  "version": "27",
+  "question": "Num hotel em que não se pode acender fogo nos quartos por receio de incêndio, qual é a melhor opção para acender as velas de Shabat?",
+  "answers": {
+   "b0673e273d342d68f40fd74c76fd14ac": "Uma mulher acende no refeitório, e as demais mulheres acendem uma lâmpada elétrica no quarto, mesmo que seja uma lâmpada fluorescente e não incandescente.",
+   "2dcfa6691de4acd3c75f9d49a0fe1c36": "Acender velas no refeitório com berachá.",
+   "baaf84db460d4862557a0605a0337e33": "Uma mulher acende no refeitório, e as demais mulheres acendem uma lâmpada incandescente no quarto.",
+   "c453a225952d59773119693429029487": "Acender velas no refeitório sem berachá."
+  }
+ },
+ "01-04-07": {
+  "version": "28",
+  "question": "Qual é a frase correta?",
+  "answers": {
+   "4df97504906c3cef80a7843d3371bc80": "A mitsvá de acender as velas está ligada somente à pessoa, que tem a mitsvá de acender uma vela em honra do Shabat; por isso, mesmo que houvesse uma vela acesa sobre a sua mesa na véspera de Shabat, é preciso apagá-la e acendê-la com berachá em honra do Shabat.",
+   "b2a756b367b66987dbb778af740ee1b9": "A mitsvá de acender as velas está ligada somente ao lugar: que haja luz no local da refeição.",
+   "eb27a5289a7e8aa383e9722b011831b7": "A mitsvá de acender as velas está ligada tanto à pessoa quanto ao lugar, mas somente quando os dois componentes existem se acende com berachá.",
+   "fb57c2d6c6a7c1d037307af39a063d12": "A mitsvá de acender as velas está ligada tanto à pessoa quanto ao lugar, e em toda situação em que um dos componentes existe deve-se acender as velas com berachá."
+  }
+ },
+ "01-04-08": {
+  "version": "29",
+  "question": "O que devem fazer os rapazes que estudam numa yeshivá?",
+  "answers": {
+   "d6cb2858e2e59b968801491a2bf66fef": "Como dependem da mesa dos pais, que cuidam de todas as suas necessidades, estão isentos de acender velas na yeshivá.",
+   "0d0047af742c8c845a748379c20b2c97": "Como dependem da mesa dos pais, que cuidam de todas as suas necessidades, pela letra da lei estão isentos de acender velas na yeshivá, e o costume é acender no refeitório sem berachá.",
+   "7e9b9268c4165e58006c9a653a8d0eba": "Um deles acende no refeitório, com berachá, por todos.",
+   "8c0a9aa259d1eba8c4d5540bc398a617": "Há divergência entre os posekim; na prática, um deles acende no refeitório sem berachá, pois em caso de dúvida quanto a berachot adota-se a posição leniente."
+  }
+ }
+}

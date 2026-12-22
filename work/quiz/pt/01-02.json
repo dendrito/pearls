@@ -1,0 +1,62 @@
+{
+ "01-02-01": {
+  "version": "11",
+  "question": "Nos nossos dias, nas compras para o Shabat, é correto agir como Shamai, que comprava o animal para o Shabat desde o início da semana, ou como Hilel, que confiava em HaShem?",
+  "answers": {
+   "1ef1fa03fad205e79906a2c182343778": "Como Shamai, pois as palavras de Hilel foram ditas apenas para quem tem uma confiança especial em HaShem.",
+   "0ce2936f57046c56a23ebeea99b42ab9": "Nos nossos dias essa lei não tem grande relevância, pois os produtos são encontrados nas lojas e não é preciso recear que depois não sejam encontrados.",
+   "08c3c1b7adec6fa55fdc089a828cbf04": "Como Hilel, que era mais humilde.",
+   "bfd91d3b2e5ccd52d99011dc6b20c484": "Não há divergência entre Hilel e Shamai: ambos concordam que o que pode estragar deve ser comprado perto do Shabat, e as demais coisas, desde o início da semana."
+  }
+ },
+ "01-02-02": {
+  "version": "12",
+  "question": "Por que é bom provar os pratos que se preparam para o Shabat?",
+  "answers": {
+   "71345525c2031c0c51172c1ec0ca395e": "Para entrar no Shabat com alegria.",
+   "51c48f71db9dda9b31c5a914d91a61c8": "Para que possamos deixá-los saborosos da melhor forma.",
+   "d9da4c1fbc4855417cdb85b8726fd1f8": "É uma segulá para recuperar a luz dos olhos.",
+   "01e35e52b0eb6ef92972d6d49596696d": "Para que tenhamos apetite por eles à noite e, com isso, honremos o Shabat."
+  }
+ },
+ "01-02-03": {
+  "version": "13",
+  "question": "Por que quem deleita o Shabat merece muitas bênçãos e é salvo das calamidades?",
+  "answers": {
+   "52b4839ef922f26c8af6aa9190bd41ef": "É medida por medida: assim como deu do seu dinheiro em honra do Shabat sem limite, assim merece uma bênção sem limites.",
+   "11182eb39e2a74e83696c66c060aa6b7": "Porque uma pessoa que se deleita e se sente bem está em um bom estado de espírito, e isso a ajuda a se corrigir para ser uma pessoa mais ética. E, como é uma pessoa mais ética, é mais abençoada.",
+   "fa78da9e2b50ac0e73ef41f803d607a2": "Como quem deleita o Shabat tem a intenção de aumentar a honra de HaShem, em troca HaShem quer aumentar-lhe a bênção, para que tenha o mérito de servi-Lo com honra e conforto.",
+   "5fee0e393155ecd209c9276756870ef1": "Porque a vida e a bênção dependem da ligação entre o mundo espiritual e o mundo material, e no Shabat a santidade se revela na alma e no corpo como um só."
+  }
+ },
+ "01-02-07": {
+  "version": "14",
+  "question": "É permitido fixar uma grande refeição na sexta-feira antes do meio-dia? Se sim, qual refeição?",
+  "answers": {
+   "33397011b715e4644917685fcd8d1428": "É proibido fixar qualquer grande refeição na sexta-feira, mesmo nas horas da manhã.",
+   "fc4fd392a8a5221e6bbe2c6ae4586626": "É permitido fixar somente uma refeição de mitsvá cuja data é fixa.",
+   "35562956d569ff00b59691133b45f305": "Não há restrição a fixar uma refeição antes do meio-dia.",
+   "ac25c1baf8c50b9be7db01f149a08ba4": "É permitido fixar somente uma refeição de mitsvá."
+  }
+ },
+ "01-02-08": {
+  "version": "15",
+  "question": "Qual das seguintes coisas é proibido fazer na véspera de Shabat, a partir da hora de Minchá Ketaná?",
+  "answers": {
+   "e47a805d4041f21b6a7425db3098d391": "Cortar o cabelo.",
+   "22a6c8f3ff40c6db2eeade9a6fbdaad7": "Lavar roupa na máquina.",
+   "64ba92bd52a318f0bb618dcd1b4c5da8": "Dar ao computador uma ordem para executar uma operação sofisticada.",
+   "c8f5c95dbe1c99f75796bbef6450815d": "Costurar uma roupa mediante pagamento."
+  }
+ },
+ "01-02-10": {
+  "version": "16",
+  "question": "É permitido partir num domingo para uma viagem de 12 dias num navio de não-judeus?",
+  "answers": {
+   "0603c307a859c5447c43aaea38a2cf49": "Somente se não houver receio de que cheguem a uma situação de pikúach néfesh que leve um judeu a profanar o Shabat.",
+   "53dd67d81fa4abb54c66ae457dd96c9f": "Sim.",
+   "8c23ea85f72e68dc6deb599fc71dc861": "Somente se a maioria dos passageiros for de não-judeus.",
+   "a66abaf96cea8070289c343368606481": "Somente para fins de mitsvá."
+  }
+ }
+}

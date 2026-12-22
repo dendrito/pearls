@@ -1,0 +1,51 @@
+# Har Bracha's Hebrew quiz questions, a little each day, so they can be translated. Their server limits requests:
+# tools/quiz_collect.py asks once every 45 seconds, waits when told to, stops when refused and never asks twice.
+# Free GitHub Actions minutes, no AI. It commits only src/quiz/.
+name: Collect quiz questions
+on:
+  schedule:
+    - cron: "41 1 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency:
+  group: quiz-collect
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect
+        id: collect
+        run: |
+          set +e
+          python3 -u tools/quiz_collect.py --minutes 120 | tee /tmp/collect.txt
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "Pearls quiz collector"
+          git config user.email "pearls-refresh@users.noreply.github.com"
+          git add -A src/quiz
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -qm "Quiz questions collected from Har Bracha"
+          git pull -q --rebase origin main
+          git push origin HEAD:main
+      - name: Stop and say so when their server refuses
+        if: steps.collect.outputs.code == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow disable quiz-collect.yml
+          gh issue create --title "Quiz questions: their server refused, so collecting stopped" \
+            --body "$(tail -8 /tmp/collect.txt). The daily collection has turned itself off; nothing tries to get round the limit."
+      - name: Fail visibly if the collector broke
+        if: steps.collect.outputs.code != '0' && steps.collect.outputs.code != '2'
+        run: exit 1

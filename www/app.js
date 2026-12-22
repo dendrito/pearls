@@ -5678,22 +5678,52 @@ function langSheet(t) {
 }
 /* Show the chapter in the reader's language: English, Hebrew, both (Hebrew under each English section) or side by side
    (English and Hebrew in two columns, paragraph beside paragraph; on a phone each Hebrew paragraph sits under its English). */
-/* Har Bracha's own question under each section (quiz.js): Hebrew readers only, on the website only (the apps have no
-   server to ask it through), and only where their quiz has one. */
-const quizOn = () => FEATURES.quiz && (state.prefs.read || "en") === "he" && !NATIVE && !!window.PEARLS_PROXY;
+/* Har Bracha's own question under each section (quiz.js), on the website only (the apps have no server to check an
+   answer through), and only where their quiz has one. Hebrew readers get it live from them; en, es, pt and fr readers get
+   our labelled AI translation from quiz-xl/, placed by the Hebrew section each section on screen translates. */
+const QUIZ_XL = ["en", "es", "pt", "fr"];
+const quizEd = t => { const read = state.prefs.read || "en", ed = edShown(t);
+  if (read === "he") return "he";
+  return ed !== "he" && QUIZ_XL.includes(ed) && (ed === read || (ed === "en" && !isXl(read))) ? ed : null; };
+const quizHere = () => FEATURES.quiz && !NATIVE && !!window.PEARLS_PROXY;
+const quizOn = t => quizHere() && !!quizEd(t);
+const quizLang = () => { const read = state.prefs.read || "en"; return quizHere() && (read === "he" || QUIZ_XL.includes(read)); };   // Settings
+const quizFiles = {};
+const quizJSON = path => quizFiles[path] || (quizFiles[path] = fetch(path).then(r => r.ok ? r.json() : null).catch(() => { delete quizFiles[path]; return null; }));
+async function quizData(t, lang) {   // {slug: translated question}, or null when this chapter has none yet
+  const index = await quizJSON("quiz-xl/index.json");
+  return index && (index[lang] || []).includes(t.id) ? quizJSON(`quiz-xl/${lang}/${t.id}.json`) : null;
+}
+function quizSections(t, r, lang, data) {
+  const list = [...r.querySelectorAll(":scope > section[id^='sec-']")], out = new Map();
+  list.forEach(el => {
+    const i = +el.id.slice(4), found = [];
+    const heb = lang === "he" ? [null] : hebSecs(t, i, lang);
+    heb.forEach(k => {
+      const n = k == null ? heNos(t)[i - 1] ?? i : heNos(t)[k - 1] ?? k, slug = `${t.id}-${String(n).padStart(2, "0")}`;
+      if (data && !data[slug]) return;
+      found.push({ el, slug, lang, q: data && data[slug], url: `https://ph.yhb.org.il/${slug}/`, ref: `${t.vol.short} ${t.n}:${n}`, missed: () => reviewMissed(t.id, i) });
+    });
+    if (found.length) out.set(found[0].slug, found[0]);   // one question per section on screen; a shared one goes under the last
+  });
+  return [...out.values()];
+}
+function quizClear(r) { r.querySelectorAll(".phq-slot, .phq-chapter, .phq-end").forEach(x => x.remove()); }
 function quizAttach(t, r) {
-  if (!quizOn()) { r.querySelectorAll(".phq-slot, .phq-chapter").forEach(x => x.remove()); return; }
-  PEARLS_LAZY.need("quiz").then(() => {
-    if (!r.isConnected || !quizOn()) return;
+  if (!quizOn(t)) return quizClear(r);
+  const lang = quizEd(t);
+  if (r.dataset.quiz && r.dataset.quiz !== lang) quizClear(r);
+  r.dataset.quiz = lang;
+  Promise.all([PEARLS_LAZY.need("quiz"), lang === "he" ? null : quizData(t, lang)]).then(([, data]) => {
+    if (!r.isConnected || !quizOn(t) || quizEd(t) !== lang || (lang !== "he" && !data)) return;
+    const sections = quizSections(t, r, lang, data);
+    if (!sections.length) return;
     let end = r.querySelector(":scope > .phq-chapter");
     if (!end) {
-      end = document.createElement("div"); end.className = "phq-chapter"; end.lang = "he"; end.dir = "rtl";
+      end = document.createElement("div"); end.className = "phq-chapter"; end.lang = lang; end.dir = lang === "he" ? "rtl" : "ltr";
       const secs = r.querySelectorAll(":scope > section[id^='sec-']"); if (secs.length) secs[secs.length - 1].after(end);
     }
-    PEARLS_QUIZ.watch([...r.querySelectorAll(":scope > section[id^='sec-']")].map(el => {
-      const i = +el.id.slice(4), n = heNos(t)[i - 1] ?? i, slug = `${t.id}-${String(n).padStart(2, "0")}`;
-      return { el, slug, url: `https://ph.yhb.org.il/${slug}/`, ref: `${t.vol.short} ${t.n}:${n}`, missed: () => reviewMissed(t.id, i) };
-    }), end, state.prefs.quizFirst === true);
+    PEARLS_QUIZ.watch(sections, end, state.prefs.quizFirst === true);
   }).catch(() => {});
 }
 function applyReadLang(t, r) {
@@ -6476,7 +6506,7 @@ function settingsDialog() {
       <div data-pairset ${isPaired() ? "" : "hidden"} style="margin-top:10px"><label>Hebrew with (Both and Side by side)</label><div class="chips">${[["en", "English"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${pairLang() === v ? "on" : ""}" data-pair="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
       <span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span></div>
     <div class="field" data-xllang ${xlOffered(langPref()) ? "" : "hidden"}>${xlLangBody()}</div>
-    <button class="opt" data-quizfirst${quizOn() ? "" : " hidden"} aria-pressed="${state.prefs.quizFirst === true}"><span class="radio ${state.prefs.quizFirst === true ? "on" : ""}"></span><span style="flex:1"><b>Question first</b><br><span class="note">Har Bracha's question for a section shows at its top, so you can try an answer before you read. The check opens when you reach the end of the section.</span></span></button>
+    <button class="opt" data-quizfirst${quizLang() ? "" : " hidden"} aria-pressed="${state.prefs.quizFirst === true}"><span class="radio ${state.prefs.quizFirst === true ? "on" : ""}"></span><span style="flex:1"><b>Question first</b><br><span class="note">Har Bracha's question for a section shows at its top, so you can try an answer before you read. The check opens when you reach the end of the section.</span></span></button>
     <button class="opt" data-terms${window.PEARLS_TERMS && PEARLS_TERMS.has(langPref()) ? "" : " hidden"} aria-pressed="${termsOn()}"><span class="radio ${termsOn() ? "on" : ""}"></span><span style="flex:1"><b>Explain Hebrew terms</b><br><span class="note">In AI translations, Hebrew terms have a dotted line: tap one to see what it means and how to say it. Turn this off if you know them.</span></span></button>
     <div class="field"${HB.spelling ? "" : " hidden"}><label>Spelling of Hebrew words</label>
       ${Object.entries(SCHEMES).map(([k, s]) => `<button class="opt" data-s="${k}"><span class="radio ${k === scheme ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${esc(s.name)}</b><br><span class="note">${esc(s.sub)}</span></span></button>`).join("")}
@@ -6519,7 +6549,7 @@ function settingsDialog() {
     s.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { state.prefs.skin = b.dataset.skin; if (b.dataset.skin === "daf" && !state.prefs.readSet) state.prefs.read = "both"; save.prefs(); applyPrefs(); s.querySelectorAll("[data-skin]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
     s.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.prefs.mode = b.dataset.mode; save.prefs(); applyPrefs(); s.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-hefont]").forEach(b => b.onclick = () => { state.prefs.hefont = b.dataset.hefont; save.prefs(); applyHebFont(); s.querySelectorAll("[data-hefont]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
-    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => setLang(b.dataset.read).then(() => { const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); const tb = $("[data-terms]", s); if (tb) tb.hidden = !(window.PEARLS_TERMS && PEARLS_TERMS.has(langPref())); const qf = $("[data-quizfirst]", s); if (qf) qf.hidden = !quizOn(); refreshEngines(); }));
+    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => setLang(b.dataset.read).then(() => { const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); const tb = $("[data-terms]", s); if (tb) tb.hidden = !(window.PEARLS_TERMS && PEARLS_TERMS.has(langPref())); const qf = $("[data-quizfirst]", s); if (qf) qf.hidden = !quizLang(); refreshEngines(); }));
     s.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => setLang(langPref(), b.dataset.pair));
     wireVoiceField(s);
     wireXlLang($("[data-xllang]", s));

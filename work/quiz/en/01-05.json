@@ -1,0 +1,102 @@
+{
+ "01-05-01": {
+  "version": "30",
+  "question": "On the holy Shabbat, how much time should a person dedicate to Torah study?",
+  "answers": {
+   "a5c7972ea9337e1082a93544ab3302d5": "At least 3 hours.",
+   "baede058324da1415e450f432d8af43a": "12 hours.",
+   "42ef677dee4ec7fc1db03731675ab34a": "At least 6 hours.",
+   "d9989fea8b3c8a674d3d5246f82dfa5a": "9 hours."
+  }
+ },
+ "01-05-02": {
+  "version": "31",
+  "question": "If one teaches his son Torah on Shabbat, does this count for him as time for God?",
+  "answers": {
+   "b1ef4673e1582c6b55affa122c712651": "Yes.",
+   "a9510dc6e897e554551ab835fd297092": "Only if, were it not for this, the son would not study on his own.",
+   "ff9f8d4bce2b0ddaa818d1951d14a85b": "No, because he is obligated to do this regardless.",
+   "3c3fcef9c2224bad925ae65733b0d062": "Only if he himself learns something new."
+  }
+ },
+ "01-05-03": {
+  "version": "32",
+  "question": "Is it permitted to run to the Shabbat drasha?",
+  "answers": {
+   "6f6374fadb4a4ae74a8c0c87a466af1e": "It is always permitted, and is a mitzva.",
+   "db56a052acbcf2c80256e12a0370a35e": "It is forbidden, because it is forbidden to run on Shabbat.",
+   "3215bb0d1805228f5aa8464eb2bf2fdc": "It is permitted to run for the needs of a mitzva, but in practice it is forbidden to run to a drasha because of how it looks to others (mar’it ayin).",
+   "b49999d89fbc9c1fb124bc30aa875280": "It is permitted only for a person who is late, or who wants to teach his children the importance of the matter."
+  }
+ },
+ "01-05-05": {
+  "version": "33",
+  "question": "How much time are women obligated to study on Shabbat nowadays?",
+  "answers": {
+   "823cd24f101ddcae61415f393cca411e": "Women are obligated to study for three hours, since they are exempt from prayer.",
+   "1ee2a3ae1f17d7400bf1ce0da070eb77": "Six hours, but time spent caring for children counts as study time.",
+   "010328bc188a3790709212c35e72e3d3": "They are not obligated to dedicate half the day to Torah, but they should study more as part of oneg Shabbat.",
+   "970b29f32889ee20bbb262fe77183864": "Women are obligated to study for six hours, like men, since “half of it for God” was said to all of Israel."
+  }
+ },
+ "01-05-06": {
+  "version": "34",
+  "question": "Who instituted the Torah reading at Minĥa of Shabbat?",
+  "answers": {
+   "6af50cc3db71f7a9b2aa748d4968b85e": "Moshe.",
+   "593ba214402c7bdbdfe3b203db847109": "Ĥizkiyahu and his circle.",
+   "6b5c826bb94e7aaf46eb16568830ac46": "Yehoshua.",
+   "0f3179dfe4c81dd66a2d43a1d3d212e3": "Ezra."
+  }
+ },
+ "01-05-07": {
+  "version": "35",
+  "question": "What led the Sages to institute the reading of the haftara from the Prophets in the Shabbat prayers?",
+  "answers": {
+   "61bd5178ab543110171c4e655c17c793": "In the Roman period, the Romans wanted to show that the people of Israel has no continuity. To counter this, the Sages instituted reading on Shabbat from the words of the Prophets, which express the eternity of Israel.",
+   "a5f9706d4d862576f9b22d367314829b": "The reading of the Prophets was given to Moshe at Sinai, as an ordinance for the future.",
+   "6bfcd24278e4b554c9d80ad31483f49c": "The Sages saw that the people of Israel had begun to forget and belittle the words of the Prophets, and they instituted reading from the Prophets on Shabbat in order to strengthen them.",
+   "4658ed802e517eb66260b1d0e4113d1d": "Following a decree against Israel that they may not read from the Torah, the Sages instituted reading from the Prophets instead."
+  }
+ },
+ "01-05-09": {
+  "version": "36",
+  "question": "Why did Onkelos translate the Torah into Aramaic?",
+  "answers": {
+   "e209de2db36424eb658008cb7efd0e1e": "Because this was the language understood by all of Israel in his time.",
+   "2291392fa0d41fd0291c8b38454f1700": "Because this was the language he knew best.",
+   "08d4b15cb23378f9210d56e58fb6abdd": "Because in this language it is possible to preserve most of the meanings of the holy tongue of the Torah.",
+   "5e90d0bd2e0225b5d6683be0b1e4e231": "Because this is the language customarily used in the Holy Scriptures."
+  }
+ },
+ "01-05-10": {
+  "version": "37",
+  "question": "May one read the targum first and only afterward the Torah text (mikra)?",
+  "answers": {
+   "8b869d8ecd1f977e77bee7a76ed0f7ec": "It is permitted to read the targum before the second reading of the Torah text, but one should not read it before the first reading of the Torah text.",
+   "23d05a062b029ca8d6192ce5cd43c414": "Le-khatĥila one should not do so, but one who did so has fulfilled his obligation be-di’avad.",
+   "72686b5d751a562d5d707903199ced0d": "It is permitted le-khatĥila; the order of the Torah text and the targum is not important.",
+   "7815d1ad4c85e6ccaacccfe70c88b5bd": "No, and one who does so has not fulfilled his obligation even be-di’avad."
+  }
+ },
+ "01-05-11": {
+  "version": "38",
+  "question": "At Shaĥarit of Shabbat, a person mistakenly recited the Amida of Ma’ariv of Shabbat, and noticed as soon as he finished the prayer. What is the law in his case?",
+  "answers": {
+   "23da3080a56adb8ba2762c71ec6a253e": "He should recite a make-up prayer (tashlumin) at Minĥa.",
+   "72df3b4056e5dae7f583ca375a921ad1": "He should go back and pray from the beginning.",
+   "515c661100eb752ce897bc46c2164e8d": "He has fulfilled his obligation.",
+   "37395e2599d6a255c5f2ed8cde055e7a": "He should go back and pray from “Yismaĥ Moshe.”"
+  }
+ },
+ "01-05-13": {
+  "version": "39",
+  "question": "What is the reason that the Sages instituted the berakha of Me’ein Sheva after the Amida at Ma’ariv of Shabbat?",
+  "answers": {
+   "505e6a82464aa88a4c9da3827963ea75": "To delay the congregation until those who take long over the Amida finish their prayer, so that they do not endanger themselves by returning home alone.",
+   "51619810b32b501d73aa55c6d7b265a1": "To give Ma’ariv of Shabbat a more distinguished status than a regular Ma’ariv.",
+   "6f509970a3e8e93e77e42fe31792afd5": "It is an occasion when everyone comes to the synagogue, and so it is possible to institute then something akin to the ĥazan’s repetition.",
+   "b79a8e2d62bd4879973bea6dd4c89038": "To delay the congregation until those who take long over the Amida finish their prayer, so that the rabbi can then deliver a drasha when everyone is listening."
+  }
+ }
+}

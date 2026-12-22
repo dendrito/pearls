@@ -1,0 +1,62 @@
+{
+ "01-02-01": {
+  "version": "11",
+  "question": "De nos jours, pour les achats de Chabbat, est-il juste de se conduire comme Chamaï, qui achetait la bête pour Chabbat dès le début de la semaine, ou comme Hillel, qui avait confiance en Dieu ?",
+  "answers": {
+   "1ef1fa03fad205e79906a2c182343778": "Comme Chamaï, car les paroles d’Hillel ne s’adressent qu’à ceux qui ont une confiance en Dieu toute particulière.",
+   "0ce2936f57046c56a23ebeea99b42ab9": "De nos jours, cette règle n’a pas grande portée, car les produits se trouvent dans les magasins, et il n’y a pas à craindre de ne pas en trouver plus tard.",
+   "08c3c1b7adec6fa55fdc089a828cbf04": "Comme Hillel, qui était plus humble.",
+   "bfd91d3b2e5ccd52d99011dc6b20c484": "Il n’y a pas de controverse entre Hillel et Chamaï : tous deux conviennent que les denrées qui risquent de s’abîmer doivent être achetées peu avant Chabbat, et le reste dès le début de la semaine."
+  }
+ },
+ "01-02-02": {
+  "version": "12",
+  "question": "Pourquoi est-il bon de goûter les mets que l’on prépare pour le Chabbat ?",
+  "answers": {
+   "71345525c2031c0c51172c1ec0ca395e": "Afin d’entrer dans le Chabbat avec joie.",
+   "51c48f71db9dda9b31c5a914d91a61c8": "Afin de pouvoir les accommoder le mieux possible.",
+   "d9da4c1fbc4855417cdb85b8726fd1f8": "C’est une ségoula pour retrouver la lumière des yeux.",
+   "01e35e52b0eb6ef92972d6d49596696d": "Afin d’avoir de l’appétit pour ces mets le soir, et d’honorer par cela le Chabbat."
+  }
+ },
+ "01-02-03": {
+  "version": "13",
+  "question": "Pourquoi celui qui se délecte du Chabbat mérite-t-il de nombreuses bénédictions et est-il préservé du malheur ?",
+  "answers": {
+   "52b4839ef922f26c8af6aa9190bd41ef": "C’est mesure pour mesure : de même qu’il a donné de son argent en l’honneur du Chabbat sans limite, ainsi mérite-t-il une bénédiction sans limites.",
+   "11182eb39e2a74e83696c66c060aa6b7": "Parce qu’une personne qui se délecte et se sent bien est dans un bon état d’esprit, ce qui l’aide à s’améliorer pour devenir une personne plus morale. Et puisqu’elle est une personne plus morale, elle est davantage bénie.",
+   "fa78da9e2b50ac0e73ef41f803d607a2": "Puisque celui qui se délecte du Chabbat a pour intention d’accroître l’honneur de Dieu, Dieu veut en retour accroître pour lui la bénédiction, afin qu’il ait le mérite de Le servir dans l’honneur et l’aisance.",
+   "5fee0e393155ecd209c9276756870ef1": "Parce que la vie et la bénédiction dépendent du lien qui unit le monde de l’esprit à celui de la matière, et que, le Chabbat, la sainteté se révèle à la fois dans l’âme et dans le corps."
+  }
+ },
+ "01-02-07": {
+  "version": "14",
+  "question": "Est-il permis de faire un grand repas le vendredi avant le milieu du jour ? Si oui, quel repas ?",
+  "answers": {
+   "33397011b715e4644917685fcd8d1428": "Il est interdit de faire quelque grand repas que ce soit le vendredi, même durant les heures de la matinée.",
+   "fc4fd392a8a5221e6bbe2c6ae4586626": "Il n’est permis de faire qu’un repas de mitsva dont le temps est fixe.",
+   "35562956d569ff00b59691133b45f305": "Il n’y a pas de restriction à faire un repas avant le milieu du jour.",
+   "ac25c1baf8c50b9be7db01f149a08ba4": "Il n’est permis de faire qu’un repas de mitsva."
+  }
+ },
+ "01-02-08": {
+  "version": "15",
+  "question": "Laquelle des choses suivantes est-il interdit de faire la veille de Chabbat, à partir de l’heure de Min’ha qétana ?",
+  "answers": {
+   "e47a805d4041f21b6a7425db3098d391": "Se faire couper les cheveux.",
+   "22a6c8f3ff40c6db2eeade9a6fbdaad7": "Faire une lessive en machine.",
+   "64ba92bd52a318f0bb618dcd1b4c5da8": "Donner pour instruction à un ordinateur d’exécuter une opération élaborée.",
+   "c8f5c95dbe1c99f75796bbef6450815d": "Coudre un vêtement contre rémunération."
+  }
+ },
+ "01-02-10": {
+  "version": "16",
+  "question": "Est-il permis de partir un dimanche pour une traversée de 12 jours sur un bateau de non-Juifs ?",
+  "answers": {
+   "0603c307a859c5447c43aaea38a2cf49": "Seulement s’il n’est pas à craindre que l’on se trouve dans une situation de danger de mort, qui conduirait un Juif à profaner le Chabbat.",
+   "53dd67d81fa4abb54c66ae457dd96c9f": "Oui.",
+   "8c23ea85f72e68dc6deb599fc71dc861": "Seulement si la majorité des passagers sont non-Juifs.",
+   "a66abaf96cea8070289c343368606481": "Seulement pour les besoins d’une mitsva."
+  }
+ }
+}
