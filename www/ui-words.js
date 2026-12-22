@@ -2272,7 +2272,7 @@ window.PEARLS_UI_WORDS.push(
 /* Practise this chapter (practice.js) */
 window.PEARLS_UI_WORDS.push(
   ["Practise this chapter", "Practica este capítulo", "Pratique este capítulo", "S’exercer sur ce chapitre", "תרגול הפרק"],
-  ["Made from the chapter's own words, in the language you are reading. No timer, no score, and nothing is kept.", "Hecho con las propias palabras del capítulo, en el idioma en que lees. Sin reloj, sin puntuación y sin guardar nada.", "Feito com as próprias palavras do capítulo, no idioma em que você lê. Sem cronômetro, sem pontuação e nada é guardado.", "Fait avec les propres mots du chapitre, dans la langue où vous lisez. Pas de chrono, pas de score, rien n’est gardé.", "בנוי ממילות הפרק עצמו, בשפה שבה אתם קוראים. בלי שעון, בלי ניקוד, ושום דבר לא נשמר."],
+  ["Made from the chapter's own words, in the language you are reading. The first four have no clock and keep nothing; the challenge is timed, if you want one.", "Hecho con las propias palabras del capítulo, en el idioma en que lees. Las cuatro primeras no tienen reloj ni guardan nada; el desafío es con tiempo, si lo quieres.", "Feito com as próprias palavras do capítulo, no idioma em que você lê. As quatro primeiras não têm cronômetro nem guardam nada; o desafio é cronometrado, se você quiser.", "Fait avec les propres mots du chapitre, dans la langue où vous lisez. Les quatre premiers n’ont pas de chrono et ne gardent rien ; le défi est chronométré, si vous le voulez.", "בנוי ממילות הפרק עצמו, בשפה שבה אתם קוראים. בארבעת הראשונים אין שעון ושום דבר לא נשמר; האתגר הוא נגד השעון, למי שרוצה."],
   ["Fill the gap", "Completa el hueco", "Complete a lacuna", "Complétez le trou", "השלמת המילה"],
   ["Put it in order", "Ordénalo", "Coloque em ordem", "Remettez dans l’ordre", "סידור המשפט"],
   ["Which section?", "¿Qué sección?", "Qual seção?", "Quelle section ?", "מאיזה מדור?"],
@@ -2315,4 +2315,56 @@ window.PEARLS_UI_PATS.push(
   [/^It's from section (\d+)\.$/, "Es de la sección $1.", "É da seção $1.", "C’est de la section $1.", "זה ממדור $1."],
   [/^Yes, section (\d+)\.$/, "Sí, la sección $1.", "Sim, a seção $1.", "Oui, la section $1.", "כן, מדור $1."],
   [/^Not that one\. It's from section (\d+)\.$/, "Esa no. Es de la sección $1.", "Essa não. É da seção $1.", "Pas celle-là. C’est de la section $1.", "לא זה. זה ממדור $1."]
+);
+
+window.PEARLS_UI_WORDS.push(
+  ["Question first", "Primero la pregunta", "Primeiro a pergunta", "La question d’abord", "שאלה לפני הקריאה"],
+  ["Har Bracha's question for a section shows at its top, so you can try an answer before you read. The check opens when you reach the end of the section.", "La pregunta de Har Bracha sobre una sección aparece al principio, para que intentes responder antes de leer. La comprobación se abre al llegar al final de la sección.", "A pergunta de Har Bracha sobre uma seção aparece no início, para você tentar responder antes de ler. A verificação se abre quando você chega ao fim da seção.", "La question de Har Bracha sur une section s’affiche en haut, pour essayer de répondre avant de lire. La vérification s’ouvre quand vous arrivez à la fin de la section.", "השאלה של הר ברכה על מדור מופיעה בראשו, כדי שתוכלו לנסות לענות לפני הקריאה. הבדיקה נפתחת כשמגיעים לסוף המדור."],
+  ["Questions now show before each section", "Ahora las preguntas aparecen antes de cada sección", "Agora as perguntas aparecem antes de cada seção", "Les questions s’affichent maintenant avant chaque section", "השאלות מופיעות עכשיו לפני כל מדור"],
+  ["Questions now show after each section", "Ahora las preguntas aparecen después de cada sección", "Agora as perguntas aparecem depois de cada seção", "Les questions s’affichent maintenant après chaque section", "השאלות מופיעות עכשיו אחרי כל מדור"]
+);
+
+/* Practise: the challenges against the clock (practice.js) */
+window.PEARLS_UI_WORDS.push(
+  ["Challenge, against the clock", "Desafío contra el reloj", "Desafio contra o relógio", "Défi contre la montre", "אתגר נגד השעון"],
+  ["Challenge", "Desafío", "Desafio", "Défi", "אתגר"],
+  ["Pick a challenge", "Elige un desafío", "Escolha um desafio", "Choisissez un défi", "בחרו אתגר"],
+  ["The chapter's own words, against the clock. You can pause at any time. Your best is kept on this device only.", "Las propias palabras del capítulo, contra el reloj. Puedes hacer una pausa cuando quieras. Tu mejor marca se guarda solo en este dispositivo.", "As próprias palavras do capítulo, contra o relógio. Você pode pausar a qualquer momento. Seu melhor resultado fica guardado só neste dispositivo.", "Les propres mots du chapitre, contre la montre. Vous pouvez faire une pause à tout moment. Votre meilleur résultat n’est gardé que sur cet appareil.", "מילות הפרק עצמו, נגד השעון. אפשר לעצור בכל רגע. השיא שלכם נשמר רק במכשיר הזה."],
+  ["Section dash", "Carrera de secciones", "Corrida das seções", "Course aux sections", "מרוץ המדורים"],
+  ["Place as many lines as you can in their section before the time is up.", "Coloca en su sección tantas líneas como puedas antes de que se acabe el tiempo.", "Coloque na sua seção o máximo de linhas que puder antes de o tempo acabar.", "Placez dans leur section autant de lignes que possible avant la fin du temps.", "שבצו כמה שיותר שורות במדור שלהן לפני שהזמן נגמר."],
+  ["Word race", "Carrera de palabras", "Corrida das palavras", "Course aux mots", "מרוץ המילים"],
+  ["Find as many missing words as you can before the time is up.", "Encuentra tantas palabras que faltan como puedas antes de que se acabe el tiempo.", "Encontre o máximo de palavras que faltam antes de o tempo acabar.", "Trouvez autant de mots manquants que possible avant la fin du temps.", "מצאו כמה שיותר מילים חסרות לפני שהזמן נגמר."],
+  ["Sentence sprint", "Sprint de frases", "Sprint das frases", "Sprint des phrases", "ספרינט המשפטים"],
+  ["Put three sentences back in order as fast as you can. A skip adds 10 seconds.", "Vuelve a ordenar tres frases lo más rápido que puedas. Saltar una suma 10 segundos.", "Coloque três frases de volta em ordem o mais rápido que puder. Pular uma soma 10 segundos.", "Remettez trois phrases dans l’ordre le plus vite possible. Passer une phrase ajoute 10 secondes.", "סדרו שלושה משפטים מחדש מהר ככל האפשר. דילוג מוסיף 10 שניות."],
+  ["Time for the section dash and the word race", "Tiempo para la carrera de secciones y la de palabras", "Tempo para a corrida das seções e a das palavras", "Temps pour la course aux sections et la course aux mots", "זמן למרוץ המדורים ולמרוץ המילים"],
+  ["1 minute", "1 minuto", "1 minuto", "1 minute", "דקה"],
+  ["2 minutes", "2 minutos", "2 minutos", "2 minutes", "2 דקות"],
+  ["3 minutes", "3 minutos", "3 minutos", "3 minutes", "3 דקות"],
+  ["Clear my bests here", "Borrar mis mejores marcas aquí", "Apagar meus melhores resultados aqui", "Effacer mes meilleurs résultats ici", "מחיקת השיאים שלי כאן"],
+  ["Pause", "Pausa", "Pausar", "Pause", "עצירה"],
+  ["Go on", "Seguir", "Continuar", "Continuer", "המשך"],
+  ["Paused. The line is hidden until you go on.", "En pausa. La línea queda oculta hasta que sigas.", "Pausado. A linha fica escondida até você continuar.", "En pause. La ligne est cachée jusqu’à ce que vous continuiez.", "בעצירה. השורה מוסתרת עד שתמשיכו."],
+  ["Paused. The sentence is hidden until you go on.", "En pausa. La frase queda oculta hasta que sigas.", "Pausado. A frase fica escondida até você continuar.", "En pause. La phrase est cachée jusqu’à ce que vous continuiez.", "בעצירה. המשפט מוסתר עד שתמשיכו."],
+  ["Paused. The pieces are hidden until you go on.", "En pausa. Las partes quedan ocultas hasta que sigas.", "Pausado. As partes ficam escondidas até você continuar.", "En pause. Les morceaux sont cachés jusqu’à ce que vous continuiez.", "בעצירה. החלקים מוסתרים עד שתמשיכו."],
+  ["Skip", "Saltar", "Pular", "Passer", "דילוג"],
+  ["Skip (10 seconds added)", "Saltar (suma 10 segundos)", "Pular (soma 10 segundos)", "Passer (10 secondes de plus)", "דילוג (מוסיף 10 שניות)"],
+  ["Skipped. 10 seconds added.", "Saltada. Se sumaron 10 segundos.", "Pulada. Foram somados 10 segundos.", "Passée. 10 secondes ajoutées.", "דילגתם. נוספו 10 שניות."],
+  ["Not that one. Try again, or skip it.", "Esa no. Prueba otra vez o sáltala.", "Essa não. Tente de novo ou pule.", "Pas celui-là. Réessayez, ou passez.", "לא זו. נסו שוב, או דלגו."],
+  ["Time is up.", "Se acabó el tiempo.", "O tempo acabou.", "Le temps est écoulé.", "הזמן נגמר."],
+  ["Done!", "¡Listo!", "Pronto!", "Terminé !", "סיימתם!"],
+  ["A new best for this chapter.", "Una nueva mejor marca en este capítulo.", "Um novo melhor resultado neste capítulo.", "Un nouveau meilleur résultat pour ce chapitre.", "שיא חדש בפרק הזה."],
+  ["Your first best in this chapter.", "Tu primera mejor marca en este capítulo.", "Seu primeiro melhor resultado neste capítulo.", "Votre premier meilleur résultat dans ce chapitre.", "השיא הראשון שלכם בפרק הזה."],
+  ["Other challenges", "Otros desafíos", "Outros desafios", "Autres défis", "אתגרים אחרים"],
+  ["1 line in its section", "1 línea en su sección", "1 linha na sua seção", "1 ligne dans sa section", "שורה אחת במדור שלה"],
+  ["1 word found", "1 palabra encontrada", "1 palavra encontrada", "1 mot trouvé", "מילה אחת נמצאה"]
+);
+window.PEARLS_UI_PATS.push(
+  [/^Right\. (\d+) so far\.$/, "Correcto. Llevas $1.", "Certo. Até agora, $1.", "Exact. $1 pour l’instant.", "נכון. עד עכשיו $1."],
+  [/^It was section (\d+)\. (\d+) so far\.$/, "Era la sección $1. Llevas $2.", "Era a seção $1. Até agora, $2.", "C’était la section $1. $2 pour l’instant.", "זה היה מדור $1. עד עכשיו $2."],
+  [/^The word was “(.+)”\.$/, "La palabra era «$1».", "A palavra era “$1”.", "Le mot était « $1 ».", "המילה הייתה „$1”."],
+  [/^Your best in this chapter: (.+)$/, "Tu mejor marca en este capítulo: $1", "Seu melhor resultado neste capítulo: $1", "Votre meilleur résultat dans ce chapitre : $1", "השיא שלכם בפרק הזה: $1"],
+  [/^(\d+) lines in their section$/, "$1 líneas en su sección", "$1 linhas na sua seção", "$1 lignes dans leur section", "$1 שורות במדור שלהן"],
+  [/^(\d+) words found$/, "$1 palabras encontradas", "$1 palavras encontradas", "$1 mots trouvés", "$1 מילים נמצאו"],
+  [/^All three in (\d+:\d\d)$/, "Las tres en $1", "As três em $1", "Les trois en $1", "שלושתם ב-$1"],
+  [/^Sentence (\d) of (\d)$/, "Frase $1 de $2", "Frase $1 de $2", "Phrase $1 sur $2", "משפט $1 מתוך $2"]
 );

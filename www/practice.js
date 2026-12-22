@@ -7,7 +7,8 @@
    - section: one of its lines, and which of the chapter's section titles it comes from (the chapter's shape);
    - recall:  a section hides, the reader writes or says what it said, then compares (free recall). Nothing is kept.
 
-   No timer, no score, nothing counted up, and every step has a way to see the answer. A set is at most 5 rounds;
+   These four have no timer, no score, nothing counted up, and every step has a way to see the answer (the challenges
+   further down are the timed ones, chosen on purpose). A set is at most 5 rounds;
    "round 2 of 5" only says how far the end is. The text is shown exactly as it stands in the chapter: a word is hidden,
    or a sentence cut into pieces, and nothing is ever reworded.
 
@@ -61,7 +62,7 @@ window.PEARLS_PRACTICE = (() => {
   }
 
   /* gap: the rarest long word of the sentence in this chapter is the one hidden */
-  function gapItems(ctx) {
+  function gapItems(ctx, n = ROUNDS) {
     const freq = new Map(), lang = ctx.sections[0] && ctx.sections[0].lang;
     ctx.sections.forEach(sec => sentences(sec.body).forEach(s => words(s).forEach(w => { const f = fold(w); freq.set(f, (freq.get(f) || 0) + 1); })));
     const items = [];
@@ -73,10 +74,10 @@ window.PEARLS_PRACTICE = (() => {
       cands.sort((a, b) => (freq.get(fold(a.w)) - freq.get(fold(b.w))) || (b.core.length - a.core.length));
       items.push({ ...x, ws, hide: cands[0] });
     });
-    return { items: spread(items, ROUNDS), lang };
+    return { items: spread(items, n), lang };
   }
   /* order: 3 to 5 pieces, cut after a comma where there is one near the even cut */
-  function orderItems(ctx) {
+  function orderItems(ctx, n = ROUNDS) {
     const items = pool(ctx, 8, 26).map(x => {
       const ws = words(x.s), k = Math.max(3, Math.min(5, Math.round(ws.length / 5))), cuts = [];
       for (let j = 1; j < k; j++) {
@@ -88,13 +89,13 @@ window.PEARLS_PRACTICE = (() => {
       const parts = []; let from = 0; [...cuts, ws.length].forEach(c => { parts.push(ws.slice(from, c).join(" ")); from = c; });
       return { ...x, parts };
     }).filter(x => x.parts.length >= 3 && new Set(x.parts.map(fold)).size === x.parts.length);
-    return { items: spread(items, ROUNDS) };
+    return { items: spread(items, n) };
   }
   /* section: a line from somewhere in a section, not its first one (the title would give the first away) */
-  function sectionItems(ctx) {
+  function sectionItems(ctx, n = ROUNDS) {
     const items = [];
     ctx.sections.forEach(sec => { const ss = sentences(sec.body).filter(s => { const n = words(s).length; return n >= 8 && n <= 40; }); if (ss.length > 1) ss.slice(1).forEach(s => items.push({ sec, s })); });
-    return { items: spread(items, ROUNDS) };
+    return { items: spread(items, n) };
   }
 
   const head = (title, i, n) => `<div class="eyebrow">${esc(title)}${n ? ` · Round ${i + 1} of ${n}` : ""}</div>`;
@@ -104,6 +105,7 @@ window.PEARLS_PRACTICE = (() => {
 
   function open(kind, ctx) {
     if (!ctx.sections.length) return false;
+    if (kind === "challenge") return challenge(ctx);
     const made = { gap: gapItems, order: orderItems, section: sectionItems }[kind];
     const set = made ? made(ctx).items : null;
     if (made && !set.length) return false;
@@ -129,7 +131,7 @@ window.PEARLS_PRACTICE = (() => {
           box.innerHTML = `${head(TITLE.gap, i, n)}<h3>Which word is missing?</h3>
             <p class="pr-text" ${textAttrs(x.sec)}>${shown}</p>
             <form class="pr-form"><label for="prIn">The missing word</label><input id="prIn" ${textAttrs(x.sec)} autocomplete="off" autocapitalize="off" spellcheck="false">
-              <div class="row"><button class="btn gold" type="submit">Check</button><button class="btn line" type="button" data-pr-hint>First letter</button><button class="btn line" type="button" data-pr-show>Show me</button></div></form>
+              <div class="row"><button class="btn gold" type="submit">Check</button><button class="btn line" type="button" data-pr-hint>First letter</button><button class="btn line" type="button" data-pr-show>Show me</button><button class="btn line" type="button" data-pr-close>Close</button></div></form>
             <p class="pr-msg" role="status"></p><div class="pr-after"></div>`;
           const inp = box.querySelector("#prIn"), msg = box.querySelector(".pr-msg");
           const reveal = right => {
@@ -173,7 +175,7 @@ window.PEARLS_PRACTICE = (() => {
           };
           box.innerHTML = `${head(TITLE.order, i, n)}<h3>Put the sentence back in order</h3>
             <div class="pr-board"><div class="pr-placed" aria-label="Your sentence"></div><div class="pr-left" aria-label="Pieces left"></div></div>
-            <p class="pr-msg" role="status"></p><div class="row pr-show"><button class="btn line" type="button" data-pr-show>Show me</button></div><div class="pr-after"></div>`;
+            <p class="pr-msg" role="status"></p><div class="row pr-show"><button class="btn line" type="button" data-pr-show>Show me</button><button class="btn line" type="button" data-pr-close>Close</button></div><div class="pr-after"></div>`;
           box.querySelector("[data-pr-show]").onclick = () => done(false);
           paint();
         },
@@ -182,7 +184,7 @@ window.PEARLS_PRACTICE = (() => {
           box.innerHTML = `${head(TITLE.section, i, n)}<h3>Which section is this from?</h3>
             <blockquote class="pr-quote" ${textAttrs(x.sec)}>${esc(x.s)}</blockquote>${ai(x.sec)}
             <div class="pr-opts">${opts.map(o => `<button class="opt" type="button" data-pr-opt="${o.n}"><span class="pr-n">${o.n}</span><span ${textAttrs(o)}>${esc(o.title)}</span></button>`).join("")}</div>
-            <p class="pr-msg" role="status"></p><div class="row pr-show"><button class="btn line" type="button" data-pr-show>Show me</button></div><div class="pr-after"></div>`;
+            <p class="pr-msg" role="status"></p><div class="row pr-show"><button class="btn line" type="button" data-pr-show>Show me</button><button class="btn line" type="button" data-pr-close>Close</button></div><div class="pr-after"></div>`;
           const done = picked => {
             box.querySelectorAll("[data-pr-opt]").forEach(b => { b.disabled = true; const k = +b.dataset.prOpt; if (k === x.sec.n) b.classList.add("on"); else if (k === picked) b.classList.add("pr-no"); });
             box.querySelector(".pr-msg").textContent = picked == null ? `It's from section ${x.sec.n}.` : picked === x.sec.n ? `Yes, section ${x.sec.n}.` : `Not that one. It's from section ${x.sec.n}.`;
@@ -230,7 +232,176 @@ window.PEARLS_PRACTICE = (() => {
     });
     return true;
   }
-  const TITLE = { gap: "Fill the gap", order: "Put it in order", section: "Which section?", recall: "Say it back" };
+  /* Challenges (Curió, 22 Dec 2026: "build more with timers and challenges"): the same games against a clock, for whoever
+     wants one. Chosen, never the default. The clock can be paused at any time (the question hides while it is) and its
+     length chosen; nothing flashes or moves, so a reduced-motion or Calm reader sees the same page. A best is kept on this
+     device only, per chapter (localStorage "pearls.practiceBest"), and "Clear my bests here" removes it. Only the chapter's
+     own words, as in the calm games. */
+  const BEST_KEY = "pearls.practiceBest";
+  const bests = () => { try { return JSON.parse(localStorage.getItem(BEST_KEY) || "{}") || {}; } catch { return {}; } };
+  const bestOf = (id, k) => (bests()[id] || {})[k];
+  function setBest(id, k, v, better) {
+    const all = bests(), cur = (all[id] || {})[k];
+    if (cur != null && !better(v, cur)) return false;
+    all[id] = Object.assign(all[id] || {}, { [k]: v });
+    try { localStorage.setItem(BEST_KEY, JSON.stringify(all)); } catch {}
+    return true;
+  }
+  const CH = {
+    dash: { title: "Section dash", what: "Place as many lines as you can in their section before the time is up.", need: c => c.sections.length >= 3 && sectionItems(c, 99).items.length >= 3 },
+    race: { title: "Word race", what: "Find as many missing words as you can before the time is up.", need: c => gapItems(c, 99).items.length >= 3 },
+    sprint: { title: "Sentence sprint", what: "Put three sentences back in order as fast as you can. A skip adds 10 seconds.", need: c => orderItems(c, 3).items.length >= 3 }
+  };
+  const mmss = ms => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+  const showBest = (k, v) => k === "sprint" ? mmss(v) : `${v}`;
+  function challenge(ctx) {
+    const avail = Object.keys(CH).filter(k => CH[k].need(ctx));
+    if (!avail.length) return false;
+    ctx.dialog(`<div class="practice pr-chal" aria-live="polite"></div>`, (s, close) => {
+      const box = s.querySelector(".practice");
+      let clock = null, len = 60;
+      T.running = () => !!clock && clock.iv != null && s.isConnected;
+      const stop = () => { if (clock) { clearInterval(clock.iv); clock = null; } };
+      const focus = () => { const h = box.querySelector("h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+      const menu = () => {
+        stop();
+        const mine = bests()[ctx.id] || {};
+        box.innerHTML = `<div class="eyebrow">Challenge</div><h3>Pick a challenge</h3>
+          <p class="note">The chapter's own words, against the clock. You can pause at any time. Your best is kept on this device only.</p>
+          <div class="pr-opts">${avail.map(k => `<button class="opt" type="button" data-ch="${k}"><span class="pr-chwhat"><b>${CH[k].title}</b><span class="note">${CH[k].what}</span>${mine[k] != null ? `<span class="note">Your best in this chapter: ${showBest(k, mine[k])}</span>` : ""}</span></button>`).join("")}</div>
+          ${avail.some(k => k !== "sprint") ? `<div class="field"><label id="prLenL">Time for the section dash and the word race</label><div class="chips" role="group" aria-labelledby="prLenL">${[[60, "1 minute"], [120, "2 minutes"], [180, "3 minutes"]].map(([v, l]) => `<button class="chip${v === len ? " on" : ""}" type="button" data-len="${v}" aria-pressed="${v === len}">${l}</button>`).join("")}</div></div>` : ""}
+          <div class="row"><button class="btn line" type="button" data-pr-close>Close</button>${Object.keys(mine).length ? `<button class="btn line" type="button" data-clear>Clear my bests here</button>` : ""}</div>`;
+        focus();
+      };
+      /* the clock counts down (dash, race) or up (sprint); Pause stops it and hides the question */
+      const startClock = (down, ms, onEnd) => {
+        stop();
+        const c = clock = { down, left: ms, at: Date.now(), paused: false, onEnd };
+        c.tick = () => {
+          if (clock !== c || c.paused) return;
+          const now = Date.now(), d = now - c.at; c.at = now;
+          c.left += down ? -d : d;
+          const el = box.querySelector(".pr-clock"); if (el) el.textContent = mmss(c.left);
+          if (down && c.left <= 0) { stop(); onEnd(); }
+        };
+        c.iv = setInterval(c.tick, 250); c.tick(); T.clock = c;
+      };
+      const live = () => clock && !clock.paused;
+      const frame = (k, h, hidden) => `<div class="pr-bar"><span class="eyebrow">${CH[k].title}</span><span class="pr-clock" role="timer" aria-live="off">0:00</span><button class="btn line" type="button" data-pause>Pause</button></div>
+        <h3>${h}</h3><div class="pr-play"></div><p class="pr-paused" hidden>Paused. ${hidden} until you go on.</p><p class="pr-msg" role="status"></p>`;
+      const pause = () => {
+        if (!clock) return;
+        clock.tick(); clock.paused = !clock.paused; clock.at = Date.now();
+        box.querySelector(".pr-play").hidden = clock.paused; box.querySelector(".pr-paused").hidden = !clock.paused;
+        const b = box.querySelector("[data-pause]"); b.textContent = clock.paused ? "Go on" : "Pause";
+        if (!clock.paused) { const f = box.querySelector(".pr-play button, .pr-play input"); if (f) f.focus({ preventScroll: true }); }
+      };
+      const finish = (k, v, line) => {
+        stop();
+        const was = bestOf(ctx.id, k), counts = k === "sprint" || v > 0;
+        const isBest = counts && setBest(ctx.id, k, v, k === "sprint" ? (a, b) => a < b : (a, b) => a > b);
+        box.innerHTML = `<div class="eyebrow">${CH[k].title}</div><h3>${k === "sprint" ? "Done!" : "Time is up."}</h3>
+          <p class="pr-big">${line}</p>
+          ${isBest && was != null ? `<p class="pr-msg">A new best for this chapter.</p>` : isBest ? `<p class="note">Your first best in this chapter.</p>` : was != null ? `<p class="note">Your best in this chapter: ${showBest(k, was)}</p>` : ""}
+          <div class="row"><button class="btn gold" type="button" data-ch="${k}">Try again</button><button class="btn line" type="button" data-menu>Other challenges</button><button class="btn line" type="button" data-pr-close>Close</button></div>`;
+        focus();
+      };
+      const feed = make => { let q = []; return () => { if (!q.length) q = make(); return q.shift(); }; };
+      const runDash = () => {
+        let right = 0; const next = feed(() => sectionItems(ctx, 99).items);
+        box.innerHTML = frame("dash", "Which section is this from?", "The line is hidden");
+        const play = box.querySelector(".pr-play"), msg = box.querySelector(".pr-msg");
+        const draw = () => {
+          const x = next(), opts = [x.sec, ...shuffle(ctx.sections.filter(o => o !== x.sec)).slice(0, 3)].sort((a, b) => a.n - b.n);
+          T.last = x;
+          play.innerHTML = `<blockquote class="pr-quote" ${textAttrs(x.sec)}>${esc(x.s)}</blockquote>${ai(x.sec)}
+            <div class="pr-opts">${opts.map(o => `<button class="opt" type="button" data-dash="${o.n}"><span class="pr-n">${o.n}</span><span ${textAttrs(o)}>${esc(o.title)}</span></button>`).join("")}</div>`;
+          play.querySelectorAll("[data-dash]").forEach(b => b.onclick = () => {
+            if (!live()) return;
+            const ok = +b.dataset.dash === x.sec.n; if (ok) right++;
+            msg.textContent = ok ? `Right. ${right} so far.` : `It was section ${x.sec.n}. ${right} so far.`;
+            draw(); const f = play.querySelector("[data-dash]"); if (f) f.focus({ preventScroll: true });
+          });
+        };
+        draw();
+        startClock(true, len * 1000, () => finish("dash", right, right === 1 ? "1 line in its section" : `${right} lines in their section`));
+        focus();
+      };
+      const runRace = () => {
+        let right = 0; const next = feed(() => gapItems(ctx, 99).items);
+        box.innerHTML = frame("race", "Which word is missing?", "The sentence is hidden");
+        const play = box.querySelector(".pr-play"), msg = box.querySelector(".pr-msg");
+        const draw = () => {
+          const x = next(); T.last = x;
+          const shown = x.ws.map((w, j) => j === x.hide.i ? esc(w).replace(esc(x.hide.core), `<span class="pr-blank" aria-label="missing word">${esc(x.hide.core[0])}${"_".repeat(Math.min(9, Math.max(3, x.hide.core.length - 1)))}</span>`) : esc(w)).join(" ");
+          play.innerHTML = `<p class="pr-text" ${textAttrs(x.sec)}>${shown}</p>${ai(x.sec)}
+            <form class="pr-form"><label for="prRace">The missing word</label><input id="prRace" ${textAttrs(x.sec)} autocomplete="off" autocapitalize="off" spellcheck="false">
+            <div class="row"><button class="btn gold" type="submit">Check</button><button class="btn line" type="button" data-skip>Skip</button></div></form>`;
+          const inp = play.querySelector("input");
+          play.querySelector("form").onsubmit = e => {
+            e.preventDefault(); if (!live() || !inp.value.trim()) return;
+            if (fold(inp.value) === fold(x.hide.core)) { right++; msg.textContent = `Right. ${right} so far.`; draw(); }
+            else { msg.textContent = "Not that one. Try again, or skip it."; inp.select(); }
+          };
+          play.querySelector("[data-skip]").onclick = () => { if (!live()) return; msg.textContent = `The word was “${x.hide.core}”.`; draw(); };
+          setTimeout(() => { if (inp.isConnected) inp.focus({ preventScroll: true }); }, 30);
+        };
+        draw();
+        startClock(true, len * 1000, () => finish("race", right, right === 1 ? "1 word found" : `${right} words found`));
+        focus();
+      };
+      const runSprint = () => {
+        const set = orderItems(ctx, 3).items; let i = 0;
+        box.innerHTML = frame("sprint", "Put the sentence back in order", "The pieces are hidden");
+        const play = box.querySelector(".pr-play"), msg = box.querySelector(".pr-msg");
+        const draw = () => {
+          const x = set[i]; T.last = x;
+          let mix = shuffle(x.parts.map((p, k) => k)); if (mix.every((k, j) => k === j)) mix.reverse();
+          const placed = [];
+          play.innerHTML = `<p class="note">Sentence ${i + 1} of ${set.length}</p><div class="pr-board"><div class="pr-placed" aria-label="Your sentence"></div><div class="pr-left" aria-label="Pieces left"></div></div>${ai(x.sec)}
+            <div class="row"><button class="btn line" type="button" data-skip>Skip (10 seconds added)</button></div>`;
+          const paint = () => {
+            const tile = (k, w) => `<button class="pr-tile" type="button" data-pr-${w}="${k}" ${textAttrs(x.sec)}>${esc(x.parts[k])}</button>`;
+            play.querySelector(".pr-placed").innerHTML = placed.length ? placed.map(k => tile(k, "back")).join("") : `<span class="note">Tap the pieces below in order.</span>`;
+            play.querySelector(".pr-left").innerHTML = mix.filter(k => !placed.includes(k)).map(k => tile(k, "put")).join("");
+            play.querySelectorAll("[data-pr-put]").forEach(b => b.onclick = () => { if (!live()) return; placed.push(+b.dataset.prPut); paint(); check(); const f = play.querySelector("[data-pr-put]"); if (f) f.focus(); });
+            play.querySelectorAll("[data-pr-back]").forEach(b => b.onclick = () => { if (!live()) return; placed.splice(placed.indexOf(+b.dataset.prBack), 1); paint(); });
+          };
+          const done = () => {
+            i++;
+            if (i >= set.length) { clock.tick(); const t = clock.left; finish("sprint", t, `All three in ${mmss(t)}`); }
+            else { draw(); const f = play.querySelector("[data-pr-put]"); if (f) f.focus(); }
+          };
+          const check = () => {
+            if (placed.length < x.parts.length) return;
+            const bad = placed.findIndex((k, j) => k !== j);
+            if (bad < 0) { msg.textContent = "That's the sentence."; return done(); }
+            placed.splice(bad); paint(); msg.textContent = "Not quite. The pieces from the first wrong one have gone back.";
+          };
+          play.querySelector("[data-skip]").onclick = () => { if (!live()) return; clock.left += 10000; msg.textContent = "Skipped. 10 seconds added."; done(); };
+          paint();
+        };
+        draw();
+        startClock(false, 0, () => {});
+        focus();
+      };
+      const RUN = { dash: runDash, race: runRace, sprint: runSprint };
+      box.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.matches("[data-ch]")) RUN[b.dataset.ch]();
+        else if (b.matches("[data-len]")) { len = +b.dataset.len; box.querySelectorAll("[data-len]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); }
+        else if (b.matches("[data-pause]")) pause();
+        else if (b.matches("[data-menu]")) menu();
+        else if (b.matches("[data-clear]")) { const all = bests(); delete all[ctx.id]; try { localStorage.setItem(BEST_KEY, JSON.stringify(all)); } catch {} menu(); }
+        else if (b.matches("[data-pr-close]")) { stop(); close(); }
+      });
+      /* a dialog closed any other way (Escape, a tap outside) stops its clock */
+      new MutationObserver((m, o) => { if (!s.isConnected) { stop(); o.disconnect(); } }).observe(document.body, { childList: true });
+      menu();
+    });
+    return true;
+  }
+  const TITLE = { gap: "Fill the gap", order: "Put it in order", section: "Which section?", recall: "Say it back", challenge: "Challenge" };
   /* what a chapter can offer: every kind needs text, and "Which section?" needs three sections to choose from */
   function kinds(ctx) {
     const k = [];
@@ -238,8 +409,9 @@ window.PEARLS_PRACTICE = (() => {
     if (orderItems(ctx).items.length) k.push("order");
     if (ctx.sections.length >= 3 && sectionItems(ctx).items.length) k.push("section");
     if (ctx.sections.length) k.push("recall");
+    if (Object.keys(CH).some(c => CH[c].need(ctx))) k.push("challenge");
     return k;
   }
-  const T = { sentences, fold, gapItems, orderItems, sectionItems, last: null };   // for test_practice.py
+  const T = { sentences, fold, gapItems, orderItems, sectionItems, last: null, BEST_KEY };   // for test_practice.py
   return { open, kinds, TITLE, _test: T };
 })();

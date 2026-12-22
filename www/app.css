@@ -1570,3 +1570,10 @@ body.study:not(.studyplay) .mini{display:none}
 .pr-sectext{max-height:45vh;overflow:auto;padding:4px 2px;line-height:1.7}
 .pr-opts .opt.on{font-weight:700}
 .pr-opts .opt.on::after{content:"✓";margin-inline-start:auto;font-weight:700}
+.pr-chwhat{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.pr-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pr-bar .eyebrow{flex:1;min-width:0}
+.pr-clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.25rem;min-width:3.2em;text-align:end}
+.pr-big{margin:0;font-size:1.35rem;font-weight:800}
+.phq-slot.phq-top{margin:0 0 14px}
+.phq-end:empty{height:1px}

@@ -4010,11 +4010,11 @@ function vHistory() {
 }
 /* Practise this chapter (practice.js): fill the gap, put a sentence in order, which section, say it back. Made from the
    text the reader is reading, in that language, so it waits until the chapter's text is on the page. */
-const PRACTICE_KINDS = [["gap", "Fill the gap"], ["order", "Put it in order"], ["section", "Which section?"], ["recall", "Say it back"]];
+const PRACTICE_KINDS = [["gap", "Fill the gap"], ["order", "Put it in order"], ["section", "Which section?"], ["recall", "Say it back"], ["challenge", "Challenge, against the clock"]];
 function practiceBox(t) {
   if (!FEATURES.practice) return "";
   return `<section class="panel practbox" aria-labelledby="practH"><h2 id="practH">Practise this chapter</h2>
-    <p class="note">Made from the chapter's own words, in the language you are reading. No timer, no score, and nothing is kept.</p>
+    <p class="note">Made from the chapter's own words, in the language you are reading. The first four have no clock and keep nothing; the challenge is timed, if you want one.</p>
     <div class="chips">${PRACTICE_KINDS.filter(([k]) => k !== "section" || nSections(t) >= 3).map(([k, l]) => `<button class="chip" data-act="practice" data-id="${t.id}" data-k="${k}">${l}</button>`).join("")}</div></section>`;
 }
 function practiceCtx(t) {
@@ -4024,11 +4024,11 @@ function practiceCtx(t) {
     const body = he ? [...el.querySelectorAll(":scope > .hebslot, :scope > .heb-orig")].find(b => b.querySelector("p"))
       : el.querySelector(":scope > .en-body, :scope > .ai-sec");
     if (!body || !body.querySelector("p, li")) return;
-    const h = body.querySelector("h3"), hc = h && h.cloneNode(true); if (hc) hc.querySelectorAll(".aitag").forEach(x => x.remove());
-    sections.push({ n, body, title: (hc && hc.textContent.trim()) || secTitle(t, n - 1) || `${n}`,
+    const h = body.querySelector("h3"), hc = h && h.cloneNode(true); if (hc) hc.querySelectorAll(".aitag, .secmin").forEach(x => x.remove());
+    sections.push({ n, body, title: (hc && hc.textContent.trim().replace(/^\d+\.\s+/, "")) || secTitle(t, n - 1) || `${n}`,
       lang: body.getAttribute("lang") || (he ? "he" : "en"), ai: body.matches(".ai-sec") && !body.matches(".off-sec") });
   });
-  return { sections, dialog, credit: n => phCredit(t, n, he ? "he" : undefined), go: n => goSection(t.id, n) };
+  return { id: t.id, sections, dialog, credit: n => phCredit(t, n, he ? "he" : undefined), go: n => goSection(t.id, n) };
 }
 function openPractice(t, kind) {
   PEARLS_LAZY.need("practice").then(() => {
@@ -5542,7 +5542,7 @@ function quizAttach(t, r) {
     PEARLS_QUIZ.watch([...r.querySelectorAll(":scope > section[id^='sec-']")].map(el => {
       const i = +el.id.slice(4), n = heNos(t)[i - 1] ?? i, slug = `${t.id}-${String(n).padStart(2, "0")}`;
       return { el, slug, url: `https://ph.yhb.org.il/${slug}/`, ref: `${t.vol.short} ${t.n}:${n}`, missed: () => reviewMissed(t.id, i) };
-    }), end);
+    }), end, state.prefs.quizFirst === true);
   }).catch(() => {});
 }
 function applyReadLang(t, r) {
@@ -6325,6 +6325,7 @@ function settingsDialog() {
       <div data-pairset ${isPaired() ? "" : "hidden"} style="margin-top:10px"><label>Hebrew with (Both and Side by side)</label><div class="chips">${[["en", "English"]].concat(Object.keys(XL.langs).map(l => [l, XL.langs[l].name])).map(([v, l]) => `<button class="chip ${pairLang() === v ? "on" : ""}" data-pair="${v}" ${isXl(v) ? `lang="${v}"` : ""}>${l}</button>`).join("")}</div></div>
       <span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span></div>
     <div class="field" data-xllang ${xlOffered(langPref()) ? "" : "hidden"}>${xlLangBody()}</div>
+    <button class="opt" data-quizfirst${quizOn() ? "" : " hidden"} aria-pressed="${state.prefs.quizFirst === true}"><span class="radio ${state.prefs.quizFirst === true ? "on" : ""}"></span><span style="flex:1"><b>Question first</b><br><span class="note">Har Bracha's question for a section shows at its top, so you can try an answer before you read. The check opens when you reach the end of the section.</span></span></button>
     <button class="opt" data-terms${window.PEARLS_TERMS && PEARLS_TERMS.has(langPref()) ? "" : " hidden"} aria-pressed="${termsOn()}"><span class="radio ${termsOn() ? "on" : ""}"></span><span style="flex:1"><b>Explain Hebrew terms</b><br><span class="note">In AI translations, Hebrew terms have a dotted line: tap one to see what it means and how to say it. Turn this off if you know them.</span></span></button>
     <div class="field"${HB.spelling ? "" : " hidden"}><label>Spelling of Hebrew words</label>
       ${Object.entries(SCHEMES).map(([k, s]) => `<button class="opt" data-s="${k}"><span class="radio ${k === scheme ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${esc(s.name)}</b><br><span class="note">${esc(s.sub)}</span></span></button>`).join("")}
@@ -6367,7 +6368,7 @@ function settingsDialog() {
     s.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { state.prefs.skin = b.dataset.skin; if (b.dataset.skin === "daf" && !state.prefs.readSet) state.prefs.read = "both"; save.prefs(); applyPrefs(); s.querySelectorAll("[data-skin]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
     s.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.prefs.mode = b.dataset.mode; save.prefs(); applyPrefs(); s.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-hefont]").forEach(b => b.onclick = () => { state.prefs.hefont = b.dataset.hefont; save.prefs(); applyHebFont(); s.querySelectorAll("[data-hefont]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
-    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => setLang(b.dataset.read).then(() => { const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); const tb = $("[data-terms]", s); if (tb) tb.hidden = !(window.PEARLS_TERMS && PEARLS_TERMS.has(langPref())); refreshEngines(); }));
+    s.querySelectorAll("[data-read]").forEach(b => b.onclick = () => setLang(b.dataset.read).then(() => { const ln = $("[data-readnote]", s); if (ln) { ln.outerHTML = `<span class="note" data-readnote ${langNoteAttr()}>${langNote()}</span>`; } s.querySelectorAll("[data-read]").forEach(x => x.classList.toggle("on", x === b)); const tb = $("[data-terms]", s); if (tb) tb.hidden = !(window.PEARLS_TERMS && PEARLS_TERMS.has(langPref())); const qf = $("[data-quizfirst]", s); if (qf) qf.hidden = !quizOn(); refreshEngines(); }));
     s.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => setLang(langPref(), b.dataset.pair));
     wireVoiceField(s);
     wireXlLang($("[data-xllang]", s));
@@ -6380,6 +6381,9 @@ function settingsDialog() {
     $("[data-unplug]", s).onclick = () => { state.prefs.unplugPause = state.prefs.unplugPause === false; save.prefs();
       $("[data-unplug] .radio", s).classList.toggle("on", state.prefs.unplugPause); $("[data-unplug]", s).setAttribute("aria-pressed", state.prefs.unplugPause); toast(state.prefs.unplugPause ? "Pauses when headphones disconnect" : "Keeps playing when headphones disconnect"); };
     wireListenExtras(s);
+    $("[data-quizfirst]", s).onclick = () => { state.prefs.quizFirst = state.prefs.quizFirst !== true; save.prefs();
+      $("[data-quizfirst] .radio", s).classList.toggle("on", state.prefs.quizFirst); $("[data-quizfirst]", s).setAttribute("aria-pressed", state.prefs.quizFirst);
+      toast(state.prefs.quizFirst ? "Questions now show before each section" : "Questions now show after each section"); if (location.hash.startsWith("#ch-")) render(); };
     $("[data-terms]", s).onclick = () => { state.prefs.terms = !termsOn(); save.prefs();
       $("[data-terms] .radio", s).classList.toggle("on", termsOn()); $("[data-terms]", s).setAttribute("aria-pressed", termsOn());
       toast(termsOn() ? "Hebrew terms explained" : "Hebrew terms no longer explained"); if (location.hash.startsWith("#ch-")) render(); };
