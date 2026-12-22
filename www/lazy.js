@@ -8,6 +8,7 @@
    - "cite":   the citation links (Meldar's grammar and Pearls' layer), when a chapter opens;
    - "missing", "licences", "haskamot": the Credits pages that list them;
    - "cities": the offline city list (cities.js, 340 KB), only when the reader opens the city picker for the Friday stop;
+   - "quiz": Har Bracha's questions, when a Hebrew reader opens a chapter;
    - "guides", "print", "study", "content": only on the editions or in the apps that have them.
    boot(group) is called in index.html where the group's scripts used to stand: it writes them into the page there, so a
    reader who needs them at startup gets them in the same order as before. need(group) loads a group later and returns a
@@ -26,7 +27,8 @@
     licences: ["licences.js"],
     haskamot: ["haskamot.js"],
     cities: ["cities.js"],
-    study: ["quiz.js", "interlinear.js"],
+    study: ["interlinear.js"],
+    quiz: ["quiz.js"],
     print: ["print.js"],
     content: ["content.js", "content-apply.js"]
   };
@@ -36,7 +38,7 @@
     he: function () { return !!window.PH_TITLES_HE; }, pt: function () { return !!window.PH_TITLES_PT; },
     guides: function () { return !!window.PEARLS_GUIDES; }, cite: function () { return !!window.PEARLS_CITE; },
     missing: function () { return !!window.PEARLS_MISSING; }, licences: function () { return !!window.PEARLS_LICENCES; }, haskamot: function () { return !!window.PEARLS_HASKAMOT; }, cities: function () { return !!window.PEARLS_CITIES; },
-    study: function () { return !!window.PEARLS_IL; }, print: function () { return !!window.PEARLS_PRINT; },
+    study: function () { return !!window.PEARLS_IL; }, quiz: function () { return !!window.PEARLS_QUIZ; }, print: function () { return !!window.PEARLS_PRINT; },
     content: function () { return !!window.PEARLS_CONTENT; }
   };
   var url = function (f) { return V[f] ? f + "?v=" + V[f] : f; };
@@ -92,7 +94,7 @@
     if (g === "words" || g === "xl" || g === "he" || g === "pt") return bootLangs().indexOf(g) >= 0;
     if (g === "guides") return HB.ownHalakha != null ? !!HB.ownHalakha : ed === "review" || ed === "candidate";
     if (g === "print") return !!HB.print && HB.print !== "off";
-    if (g === "study") return (F.quiz != null ? !!F.quiz : study) || (F.interlinear != null ? !!F.interlinear : study);
+    if (g === "study") return F.interlinear != null ? !!F.interlinear : study;
     if (g === "content") return !!window.PearlsNative;
     // the respelling options (off under Har Bracha's terms) rewrite the text after the links are made, so they need the
     // citation links at once rather than a moment later

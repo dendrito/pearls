@@ -1072,12 +1072,27 @@ body[data-skin="calm"] .installcard .ins-go.pulse{animation:none}
 .saying .row{display:flex;gap:8px;flex-wrap:wrap}
 .saying .row .btn{padding:8px 14px;min-height:40px;font-size:14px}
 .saying .phcredit{margin:0}
-.quiz{display:flex;flex-direction:column;gap:12px}
-.quiz .qopts{display:flex;flex-direction:column}
-.quiz .qopt{padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;min-height:44px}
-.quiz .qopt.on{border-color:var(--gold,currentColor);font-weight:600}
-.quiz .row{display:flex;gap:8px;flex-wrap:wrap}
-.quiz .phcredit{margin:0}
+/* Har Bracha's question under a Hebrew section (quiz.js) */
+details.phq{margin:14px 0 6px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-family:var(--f-ui)}
+details.phq>summary{cursor:pointer;padding:12px 0;min-height:44px;font-weight:600}
+.phq fieldset{border:0;margin:0;padding:0;min-width:0}
+.phq legend{padding:0 0 10px;font-weight:600;line-height:1.6}
+.phq-a{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;min-height:44px;line-height:1.6;cursor:pointer}
+.phq-a input{margin:5px 0 0;flex:none}
+.phq-a input+span{flex:1;min-width:0}
+.phq-a.right{border-width:2px;border-color:var(--gold,currentColor);font-weight:600}
+.phq-a.wrong{border-style:dashed}
+.phq-mark{flex-basis:100%;font-size:14px}
+.phq-mark:empty{display:none}
+.phq-status:empty{display:none}
+.phq-status{font-weight:600}
+.phq-credit{font-size:13px;color:var(--gold-2);margin:10px 0 14px}
+.phq-kept{font-size:14px}
+.phq-chapter{margin:18px 0;font-family:var(--f-ui)}
+.phq-chapter:empty{display:none}
+.phq-of{font-size:14px;color:var(--gold-2)}
+.phq-row{display:flex;gap:8px;flex-wrap:wrap}
+.phq-row [hidden]{display:none}
 
 /* external-link icon inside plain text links: never let it grow to the SVG default */
 .note a>svg{width:1em;height:1em;vertical-align:-.15em;margin-right:.35em;flex:none}

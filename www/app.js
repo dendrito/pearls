@@ -258,12 +258,12 @@ function sefRef(t, sec) {           // sec: 1-based section number or null
 const sefUrl = ref => ref ? "https://www.sefaria.org/" + encodeURIComponent(ref.replace(/ (?=\d)/, ".").replace(/:/g, ".").replace(/ /g, "_")).replace(/%2C/g, ",") : null;
 /* ONE switch for every Meldar link in the app (chapter More fold, section bar, citation sheet, Settings, study log).
    Off for now; to bring them back set meldar:true. */
-/* quiz: off on the main site until Har Bracha agree to it (Curió, 11 Dec 2026); on in the second site, which Curió asked
-   for with the quiz (13 Dec 2026). A test may set window.PEARLS_FEATURES first. */
+/* quiz: Har Bracha's own question under a Hebrew section (quiz.js; on since 22 Dec 2026, they have a quiz of their own).
+   A test may set window.PEARLS_FEATURES first. */
 const STUDY_EDITION = window.PEARLS_EDITION === "study";
 /* sync across devices is off (Curió, 13 Dec 2026) until readers can sync without sharing anything personal; the code
    stays. Turning it on also needs SYNC_ON on the server (functions/_middleware.js). */
-const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: STUDY_EDITION, sync: false,
+const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: true, sync: false,
   /* Off until Har Bracha answer (Curió, 21 Dec 2026): we asked Avishai whether the Friday stop is a problem for them */
   sunStop: false,
   /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
@@ -2774,7 +2774,6 @@ function vHome() {
     read: () => `${jumpBack(readHere, [], recs, [], "read")}
     ${dailyCard()}
     ${shabbatPrintCard()}
-    ${quizCard()}
     ${todayCard()}
     ${books}
     <section><div class="sec-h"><h2>Recommended chapters</h2><button class="more" data-act="playrecs">Play all</button></div>
@@ -2830,10 +2829,9 @@ function studyHome(greet, hero, recs, readHere, resumeList) {
     <section><div class="sec-h"><h2>The books</h2><button class="more" data-go="books">See all</button></div>
       <div class="shelf">${VOLS.map(volCard).join("")}</div></section>
     ${calShelf()}
-    <details class="moremod"${more}><summary><span class="mm-t">More ways to learn</span><span class="mm-s">Pearls FM, a quiz, how-to guides, playlists and chapters picked for you</span></summary>
+    <details class="moremod"${more}><summary><span class="mm-t">More ways to learn</span><span class="mm-s">Pearls FM, how-to guides, playlists and chapters picked for you</span></summary>
       <div class="view mm-in">
         ${radioCard()}
-        ${quizCard()}
         ${todayCard()}
         ${guidesShelf()}
         <section><div class="sec-h"><h2>Made for you</h2><button class="more" data-go="library">All playlists</button></div>
@@ -3250,10 +3248,6 @@ const SPEC = (() => {
   return { wire() { if (!raf) raf = requestAnimationFrame(draw); }, frames, analyse };
 })();
 ["play", "pause", "timeupdate", "loadedmetadata"].forEach(ty => audio.addEventListener(ty, () => SPEC.wire()));
-/* Quiz (quiz.js): questions written for Pearls, answers Peninei Halakha's own sentences word for word, shown with their
-   credit and link. Nothing is scored, counted or kept. A "case" is only a case Peninei Halakha itself describes. */
-const QZ_TYPE = { what: "What", when: "When", howmany: "How many", why: "Why", how: "How", case: "A case from the book" };
-let quizS = null;
 /* The second site says once, on Home, what is whose: Har Bracha's text and translations as published, AI where there is none. */
 function editionCard() {
   if (!FEATURES.interlinear) return "";
@@ -3262,43 +3256,6 @@ function editionCard() {
     ${IL_READY.filter(id => BYID[id]).map(id => { const t = BYID[id]; return `<div class="row" style="margin:12px 0"><button class="btn gold" data-act="ilopen" data-id="${id}">${I.read}Try it: ${esc(t.vol.short || t.vol.title)} ${t.n}</button><span class="note">${esc(R(t.title))}</span></div>`; }).join("")}
     <p class="note" style="margin:0">Ready so far: ${IL_READY.length === 1 ? "this chapter" : IL_READY.length + " chapters"}. In other chapters the Hebrew shows with a note that the word-by-word lines aren't ready yet.</p>
     <p class="note" style="margin:0">What is whose: chapters Har Bracha has translated show their official translation. Where they haven't, Pearls shows an AI translation and says so. The word-by-word layer is always <span class="aitag sm">AI translation</span>, in English for now.</p></section>`;
-}
-function quizCard() {
-  if (!FEATURES.quiz) return "";
-  if (!window.PEARLS_QUIZ || !PEARLS_QUIZ.length) return "";
-  return `<section class="panel fmcard"><div class="eyebrow">Quiz</div>
-    <p class="note" style="margin:0">A few questions on what Peninei Halakha says: what, when, how many, why and how. Each answer is the book's own sentence.</p>
-    <div class="row"><button class="btn line" data-go="quiz">Start a quiz</button></div></section>`;
-}
-function quizNew() {
-  const ids = PEARLS_QUIZ.map((_, i) => i).filter(i => BYID[PEARLS_QUIZ[i][0]]);
-  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  quizS = { ids: ids.slice(0, 8), i: 0, done: false, pick: null };
-}
-function vQuiz() {
-  setTop("Quiz"); setTab("");
-  if (!quizS) quizNew();
-  const S = quizS, n = S.ids.length;
-  if (S.i >= n) {
-    view.innerHTML = `<div class="view"><section class="panel quiz"><div class="eyebrow">Quiz</div><h2 style="margin:0">That's the set.</h2>
-      <p class="note" style="margin:0">Nothing is scored or kept. Every answer above is Peninei Halakha's own text; the chapters are one tap away.</p>
-      <div class="row"><button class="btn gold" data-act="qagain">Another set</button><button class="btn line" data-go="home">Back to Home</button></div></section></div>`; return;
-  }
-  const [ch, sec, ty, q, opts, ans, quote] = PEARLS_QUIZ[S.ids[S.i]], t = BYID[ch];
-  const answered = S.done, right = answered && opts && S.pick === ans;
-  const body = !opts
-    ? (answered ? "" : `<div class="row"><button class="btn gold" data-act="qreveal">Show what the book says</button></div><p class="note" style="margin:0">Think of your own answer first.</p>`)
-    : `<div class="qopts">${opts.map((o, i) => `<button class="opt qopt${answered && i === ans ? " on" : ""}" data-act="qpick" data-i="${i}" ${answered ? "disabled" : ""}><span style="flex:1">${esc(o)}</span></button>`).join("")}</div>`;
-  view.innerHTML = `<div class="view"><section class="panel quiz">
-    <div class="eyebrow">Quiz · Question ${S.i + 1} of ${n} · ${esc(QZ_TYPE[ty] || "")}</div>
-    <h2 style="margin:0" dir="auto">${esc(q)}</h2>${body}
-    ${answered ? `<p class="note" style="margin:0">${!opts ? "Here is the book's answer:" : right ? "That's it. In the book's words:" : "Not quite. Here is what the book says:"}</p>
-      <blockquote class="say-q q-quote" dir="ltr"><p>${esc(quote)}</p></blockquote>
-      <div class="say-src"><span class="say-ref">${esc(R(t.vol.short))} ${t.n}:${sec} · ${esc(R(t.title))}</span></div>
-      ${phCredit(t, sec, "en")}
-      <div class="row"><button class="btn gold" data-act="qnext">${S.i + 1 >= n ? "Finish" : "Next question"}</button><button class="btn line" data-act="resumeread" data-id="${t.id}" data-sec="${sec}">${I.read}Read it</button></div>` : ""}
-    <p class="note" style="margin:0">Questions are written for Pearls. The answers are Peninei Halakha's own words, never a ruling of ours; ask your rav about practice.</p>
-  </section></div>`;
 }
 function vDaily() {
   setTop("The Daily Pearl"); setTab("");
@@ -4066,6 +4023,7 @@ function vChapter(id) {
         <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="Language: ${esc(langPillName())}. Change"><b>${esc(langPillName())}</b></button>
         <button class="chip studychip${studying() ? " on" : ""}" type="button" data-study aria-pressed="${studying()}">Study mode</button>
         ${!HB.spelling || (HB.asPublished && kindOf(t) === "official") ? "" : `<button class="chip chmeta" data-act="spelling">Spelling · ${esc(SCHEMES[scheme].name)}</button>`}${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip chmeta">${esc(topicFor(g, t))}</span>`).join("")}
+        ${(state.lists.review.find(x => x.id === t.id)?.secs || []).map(s => secMove(t, s, "he", edShown(t))).filter(Boolean).map(s => `<button class="chip chcont" data-act="jumpsec" data-sec="${s}">Review section ${s}</button>`).join("")}
         ${whereSec(t) > 1 ? `<button class="chip chcont" data-act="jumpsec" data-sec="${whereSec(t)}">Continue at section ${whereSec(t)}</button>` : ""}
         <span class="chicons"><button class="iconbtn ${liked ? "on" : ""}" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button>
         <button class="iconbtn" data-act="addto" data-id="${t.id}" aria-label="Add to playlist">${I.plus}</button>
@@ -4177,7 +4135,7 @@ function renderHebrewChapter(t, d, r) {
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${d.translated ? "Translated into English by AI (what changed: translated; footnote numbers kept)." : ""}</p>`;
   r.querySelectorAll('.heb-orig').forEach(h => hebDone(h, t));
   foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
-  if (d.translated) applyReadLang(t, r);
+  if (d.translated) applyReadLang(t, r); else quizAttach(t, r);
   nowSecShown = null; paintNowSec();
   hebToggles(t, r);
 }
@@ -5493,7 +5451,7 @@ document.addEventListener("dblclick", () => { clearTimeout(tapSeek); });
 document.addEventListener("click", e => {
   clearTimeout(tapSeek);
   const t = cur(); if (!t || followMode() === "off" || P.lang === "he" || e.detail > 1 || e.button) return;
-  const tg = e.target; if (!tg || !tg.closest || tg.closest("a, button, summary, label, input, textarea, select, sup, .fn, .footnotes, .sectools, .tools, [data-act], .heb-orig, .hebslot, [lang^='he'], .reppill")) return;
+  const tg = e.target; if (!tg || !tg.closest || tg.closest("a, button, summary, label, input, textarea, select, sup, .fn, .footnotes, .sectools, .tools, .phq, [data-act], .heb-orig, .hebslot, [lang^='he'], .reppill")) return;
   const body = tg.closest(".en-body, .ai-sec"); if (!body) return;
   const inNP = !!body.closest("#npText"), sx = body.closest("section[id^='sec-']");
   if (!inNP && !(location.hash === `#ch-${t.id}` && sx && sx.id === `sec-${nowSec(t)}` && nowBody(t))) return;
@@ -5537,7 +5495,26 @@ function langSheet(t) {
 }
 /* Show the chapter in the reader's language: English, Hebrew, both (Hebrew under each English section) or side by side
    (English and Hebrew in two columns, paragraph beside paragraph; on a phone each Hebrew paragraph sits under its English). */
+/* Har Bracha's own question under each section (quiz.js): Hebrew readers only, on the website only (the apps have no
+   server to ask it through), and only where their quiz has one. */
+const quizOn = () => FEATURES.quiz && (state.prefs.read || "en") === "he" && !NATIVE && !!window.PEARLS_PROXY;
+function quizAttach(t, r) {
+  if (!quizOn()) { r.querySelectorAll(".phq-slot, .phq-chapter").forEach(x => x.remove()); return; }
+  PEARLS_LAZY.need("quiz").then(() => {
+    if (!r.isConnected || !quizOn()) return;
+    let end = r.querySelector(":scope > .phq-chapter");
+    if (!end) {
+      end = document.createElement("div"); end.className = "phq-chapter"; end.lang = "he"; end.dir = "rtl";
+      const secs = r.querySelectorAll(":scope > section[id^='sec-']"); if (secs.length) secs[secs.length - 1].after(end);
+    }
+    PEARLS_QUIZ.watch([...r.querySelectorAll(":scope > section[id^='sec-']")].map(el => {
+      const i = +el.id.slice(4), n = heNos(t)[i - 1] ?? i, slug = `${t.id}-${String(n).padStart(2, "0")}`;
+      return { el, slug, url: `https://ph.yhb.org.il/${slug}/`, ref: `${t.vol.short} ${t.n}:${n}`, missed: () => reviewMissed(t.id, i) };
+    }), end);
+  }).catch(() => {});
+}
 function applyReadLang(t, r) {
+  quizAttach(t, r);
   const mode0 = readMode(t), mode = ilOn() && (mode0 === "en" || isXl(mode0)) ? "both" : mode0;   // word by word needs the Hebrew showing
   r.classList.toggle("read-he", mode === "he"); r.classList.toggle("read-both", mode === "both"); r.classList.toggle("read-side", mode === "side");
   r.querySelectorAll("a[data-phsec]").forEach(a => { a.dataset.phen = a.dataset.phen || a.href; a.href = mode0 === "he" ? phPage(t, +a.dataset.phsec, "he", "en") : a.dataset.phen; });   // the page in the language being read
@@ -5641,7 +5618,7 @@ function shareSection(t, sec) {
   if (!from) return toast("The Hebrew needs a connection.");
   const c = from.cloneNode(true); c.hidden = false;
   if (he && (!c.textContent.trim() || c.querySelector(".loading"))) return toast("The Hebrew needs a connection.");
-  c.querySelectorAll(".sectools, .secfoot, .secmin, .secpearl, .aitag, .hebslot, .heb-orig, .foot, .note, .fnfold, .footnotes, button, script, style, .phcredit").forEach(x => x.remove());
+  c.querySelectorAll(".sectools, .secfoot, .secmin, .secpearl, .phq-slot, .aitag, .hebslot, .heb-orig, .foot, .note, .fnfold, .footnotes, button, script, style, .phcredit").forEach(x => x.remove());
   c.querySelectorAll("sup, .fn, .footnote").forEach(x => x.remove());
   const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-9999px;top:0;width:600px"; host.appendChild(c); document.body.appendChild(host);
   const body = c.innerText || c.textContent; host.remove();
@@ -7319,9 +7296,21 @@ function toggleList(k, id) {
     toast(here ? `Study later · saved at section ${P.part + 1}` : "Added to Study later"); }
   save.lists(); paintLists(id); smartSoon();
 }
+/* A missed question (quiz.js): the chapter goes on Review, due in a few days, and remembers which section to go back
+   to. Returns how to undo it, or nothing if that section was already noted. */
+function reviewMissed(id, sec) {
+  let r = state.lists.review.find(x => x.id === id), added = false;
+  if (r && (r.secs || []).includes(sec)) return;
+  if (!r) { state.lists.review.push(r = { id, at: Date.now(), due: Date.now() + REVIEW_STEPS[1] * DAY, step: 1 }); added = true; }
+  r.secs = [...(r.secs || []), sec]; save.lists(); paintLists(id);
+  return () => {
+    if (added) state.lists.review = state.lists.review.filter(x => x !== r); else r.secs = r.secs.filter(x => x !== sec);
+    save.lists(); paintLists(id);
+  };
+}
 function studied(id) {   // a chapter was finished (heard to the end, or ticked): advance its review, clear it from Study later
   const r = state.lists.review.find(x => x.id === id);
-  if (r && r.due <= Date.now() + DAY / 2) { r.step++; if (r.step >= REVIEW_STEPS.length) state.lists.review = state.lists.review.filter(x => x !== r); else r.due = Date.now() + REVIEW_STEPS[r.step] * DAY; }
+  if (r && r.due <= Date.now() + DAY / 2) { delete r.secs; r.step++; if (r.step >= REVIEW_STEPS.length) state.lists.review = state.lists.review.filter(x => x !== r); else r.due = Date.now() + REVIEW_STEPS[r.step] * DAY; }
   state.lists.later = state.lists.later.filter(x => x.id !== id);
   save.lists();
 }
@@ -7461,10 +7450,6 @@ document.addEventListener("click", e => {
     case "radio": radioStart(); break;
     case "spectrum": state.prefs.spectrum = !state.prefs.spectrum; save.prefs(); syncNP(true); paintFM(); SPEC.wire();
       toast(state.prefs.spectrum ? "Spectrum on: the live sound of the voice" : "Spectrum off"); break;
-    case "qagain": quizNew(); vQuiz(); break;
-    case "qnext": quizS.i++; quizS.done = false; quizS.pick = null; vQuiz(); window.scrollTo(0, 0); break;
-    case "qpick": quizS.pick = +b.dataset.i; quizS.done = true; vQuiz(); break;
-    case "qreveal": quizS.done = true; vQuiz(); break;
     case "resumeread": pendingSec = { id, sec: +b.dataset.sec }; go(`ch-${id}`); break;
     case "lightnight": lightNight = +b.dataset.n; lightRedraw(b, true); break;
     case "lightplay": lightRedraw(b, true); break;
@@ -7703,7 +7688,6 @@ function render() {
   else if (h === "daily") vDaily();
   else if (h === "read") vRead();
   else if (h === "history") vHistory();
-  else if (h === "quiz" && FEATURES.quiz) vQuiz();
   else if (h === "light") vLight();
   else if (h === "guides") vGuides();
   else if (h.startsWith("guide-")) vGuide(h.slice(6));

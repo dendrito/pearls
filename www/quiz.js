@@ -1,6 +1,179 @@
-/* Quiz questions for the Home "Quiz" card. Every ANSWER is Peninei Halakha's own sentence, copied word for word from
-   the official English (www/en) and linked to its page; the question around it is written for Pearls. No question asks
-   for a ruling, and a "case" question is only a case Peninei Halakha itself describes. Each entry is
-   [chapter, section, type, question, options|null, index of the right option|null, quote].
-   An entry with no options is "think, then reveal". test_quiz.py checks every quote stands word for word in its section. */
-window.PEARLS_QUIZ = [["01-04",1,"why","Why is there a mitzva to light Shabbat candles?",null,null,"There are three reasons for this: 1) to honor Shabbat, as a banquet without light is of no significance; 2) for oneg Shabbat, because one who cannot see his food does not enjoy it; 3) to bring shalom bayit (peace in the home), because one who cannot see his furniture and belongings trips over them and gets angry and irritable."],["01-04",1,"howmany","How many reasons does Peninei Halakha give for lighting Shabbat candles?",["Two","Three","Four"],1,"There are three reasons for this:"],["01-04",1,"case","Peninei Halakha's example: someone has only a little money. What should he buy first?",["Bread, so he does not fast on Shabbat","A candle","Wine for kiddush"],0,"One who has only a bit of money should first buy bread so he does not fast on Shabbat."],["01-04",2,"what","According to Peninei Halakha, where is the primary mitzva to light the candles?",["Where the meal will be eaten","In the bedroom","At the front door"],0,"However, the primary mitzva is to light the candles where the meal will be eaten, since by eating the meal by their light, they increase the honor and pleasure of Shabbat."],["01-04",2,"when","Until when must the candles remain lit?",["Until the end of the Friday night meal","Until one minute after lighting","Until Shabbat ends"],0,"The candles must remain lit until the end of the Friday night meal."],["01-04",2,"what","Within the family, who takes precedence for the mitzva of lighting?",["The wife","The husband","The oldest child"],0,"However, within the family the wife takes precedence for this mitzva, because she is the ba’alat ha-bayit (mistress of the household) and responsible for running it."],["01-04",2,"why","Why does the wife have the privilege of fulfilling this mitzva?",null,null,"Therefore she has the privilege of fulfilling this mitzva, which is designed to ensure peace in the home."],["01-04",3,"what","Of all the acceptable oils, which does Peninei Halakha say is the best?",["Olive oil","Sesame oil","Paraffin"],0,"The Sages said that of all of the acceptable oils, olive oil is the best because it is easily drawn into the wick and its light is clear and pure (SA 264:6)."],["01-04",3,"howmany","How many candles does the law require?",["One","Two","Seven"],0,"The law requires that only one candle be lit, thus providing light in the home."],["01-04",4,"how","How do women usually light the candles and say the berakha, as the widespread custom?",null,null,"For this reason, the widespread custom in most communities is that women first light the candles and afterward recite the berakha, thereby accepting Shabbat."],["01-04",4,"case","Peninei Halakha's example: a single man or a widower lights candles. When does he make the berakha?",["Before lighting","After lighting"],0,"When a single man or a widower lights candles, he should make the berakha before lighting."],["01-05",2,"why","Why do some poskim advise against studying difficult subjects on Shabbat?",null,null,"Therefore, some poskim advise against studying difficult and complicated subjects, because when one does not understand what he is studying he becomes tense and aggravated."],["01-05",3,"what","Is it proper to sleep on Shabbat in order to work on Saturday night?",["Yes, it is proper","No, it is not proper"],1,"But it is not proper for one to sleep on Shabbat in order to work Saturday night."],["01-05",3,"how","How does Peninei Halakha explain the saying “Sleep on Shabbat is a pleasure”?",null,null,"The saying: “Sleep on Shabbat is a pleasure” means that if one generally sleeps seven hours a night, he should sleep for eight hours on Shabbat, so he will be better rested and refreshed."]];
+/* Har Bracha's own question under a Hebrew section (22 Dec 2026; Curió: "use their own material").
+   The question, the answers and the check come live from the quiz on ph.yhb.org.il (through /api/quiz), and every word
+   the reader sees in the fold is theirs, apart from the credit line. Nothing is bundled, so nothing goes out of date.
+   It is Hebrew only, because their quiz is shown here in Hebrew only; a section without a question shows nothing.
+   A section is asked about when its end comes near the screen, one at a time. Nothing is scored or kept: the only thing
+   saved on the device is the random number their quiz needs (localStorage "pearls.quizId"). */
+window.PEARLS_QUIZ = (() => {
+  const S = {   // their wording, as on ph.yhb.org.il
+    title: "שאלה על ההלכה", send: "שליחה", checking: "בודק את תשובתך…", unavailable: "השאלה אינה זמינה כרגע.",
+    answerError: "אירעה תקלה בבדיקת התשובה.", retry: "נסה שוב", wait: "הגעת למגבלת השימוש. אפשר לנסות שוב כשההמתנה תסתיים.",
+    refresh: "אירעה תקלה, נא לרענן ולנסות שוב.", right: "תשובה נכונה", wrong: "תשובה שגויה",
+    correct: "כל הכבוד! התשובה היא אכן %s.", incorrect: "הפעם לא צדקת. התשובה היא %s.", loading: "השאלה בטעינה…"
+  };
+  const OURS = {   // the few words that are Pearls' own
+    chapter: "שאלות על הפרק", of: "מדור %1 מתוך %2", next: "השאלה הבאה", done: "אלה כל השאלות בפרק.", close: "סגירה",
+    kept: "המדור נשמר ברשימה ״חזרה״.", undo: "ביטול", removed: "בוטל."
+  };
+  const seen = new Map();   // slug -> question, or null when the section has none
+  let actorId = "", waitUntil = 0, queue = Promise.resolve(), io = null, n = 0;
+  const actor = () => {
+    if (actorId) return actorId;
+    try { actorId = localStorage.getItem("pearls.quizId") || ""; } catch {}
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(actorId)) {
+      const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+      actorId = Array.from(b, x => x.toString(16).padStart(2, "0")).join("").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
+      try { localStorage.setItem("pearls.quizId", actorId); } catch {}
+    }
+    return actorId;
+  };
+  async function call(slug, body) {
+    const headers = { "X-PH-Actor": actor() };
+    if (body) headers["Content-Type"] = "application/json";
+    const r = await fetch(`/api/quiz?s=${slug}`, { method: body ? "POST" : "GET", headers, body: body && JSON.stringify(body) });
+    const data = await r.json().catch(() => null);
+    if (r.status === 429 || r.status === 503) waitUntil = Date.now() + 1000 * (+r.headers.get("Retry-After") || 60);
+    if (!r.ok) throw Object.assign(new Error("quiz " + r.status), { status: r.status, code: data && data.code });
+    return data;
+  }
+  const isAnswer = a => a && /^[0-9a-f]{32}$/.test(a.id) && typeof a.text === "string";
+  const isQuestion = q => q && typeof q.version === "string" && typeof q.question === "string" && Array.isArray(q.answers) && q.answers.length > 1 && q.answers.every(isAnswer);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+  function fold(info, q) {
+    const d = el("details", "phq"); d.lang = "he"; d.dir = "rtl";
+    d.append(el("summary", "", S.title));
+    const body = el("div", "phq-body"); d.append(body);
+    draw(info, body, q);
+    return d;
+  }
+  function draw(info, body, q, after) {
+    const form = el("form"), set = el("fieldset"), name = "phq" + (++n);
+    set.append(el("legend", "", q.question));
+    q.answers.forEach(a => {
+      const label = el("label", "phq-a"), radio = el("input"); radio.type = "radio"; radio.name = name; radio.value = a.id;
+      label.append(radio, el("span", "", a.text), el("span", "phq-mark")); set.append(label);
+    });
+    const send = el("button", "btn line", S.send); send.type = "submit"; send.disabled = true;
+    const status = el("p", "phq-status"); status.setAttribute("role", "status"); status.tabIndex = -1;
+    const credit = el("p", "phq-credit", `מתוך פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה · ${info.ref} · `);
+    const a = el("a", "", "למדור באתר פניני הלכה ↗"); a.href = info.url; a.target = "_blank"; a.rel = "noopener"; credit.append(a);
+    form.append(set, send); body.replaceChildren(form, status, credit);
+    form.onchange = () => { send.disabled = false; };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const picked = form.querySelector("input:checked"); if (!picked || set.disabled) return;
+      set.disabled = true; send.disabled = true; status.textContent = S.checking;
+      try {
+        const res = await call(info.slug, { version: q.version, answer_id: picked.value });
+        if (!res || !isAnswer(res.correct)) throw new Error("bad answer");
+        const right = res.correct.id === picked.value;
+        set.querySelectorAll("label").forEach(l => {
+          const v = l.querySelector("input").value, mark = l.querySelector(".phq-mark");
+          if (v === res.correct.id) { l.classList.add("right"); mark.textContent = "✓ " + S.right; }
+          else if (v === picked.value) { l.classList.add("wrong"); mark.textContent = "✗ " + S.wrong; }
+        });
+        send.remove();
+        status.textContent = (right ? S.correct : S.incorrect).replace("%s", () => res.correct.text.replace(/[.!?…]+$/, ""));
+        if (!right && info.missed) keep(info, status);
+        if (after) after();
+
+      } catch (err) {
+        if ([404, 409].includes(err.status)) return again(info, body, S.refresh);   // they changed the question meanwhile
+        status.textContent = err.status === 429 ? S.wait : S.answerError;
+        set.disabled = false; send.disabled = false;
+      }
+      status.focus({ preventScroll: true });
+    };
+  }
+  /* a missed question puts its chapter on Review (app.js says how); said on screen, with a way to take it off again */
+  function keep(info, status) {
+    const undo = info.missed(); if (!undo) return;
+    const p = el("p", "phq-kept", OURS.kept + " "), b = el("button", "linkbtn", OURS.undo); b.type = "button";
+    b.onclick = () => { undo(); p.textContent = OURS.removed; p.tabIndex = -1; p.focus({ preventScroll: true }); };
+    p.append(b); status.after(p);
+  }
+  /* The questions of a whole chapter, one after another: a button at the chapter's end, offered once one of its sections
+     is known to have a question. Each section is asked about only when the reader reaches it, so opening the chapter's
+     questions is one request, not the whole chapter at once (their quiz limits how fast it is asked). Nothing is scored
+     or counted up; "section 3 of 12" only says how far the end is. */
+  function chapterBox(box, sections) {
+    if (box.firstChild) return;
+    const start = el("button", "btn gold", OURS.chapter); start.type = "button";
+    box.append(start);
+    start.onclick = () => { start.disabled = true; step(box, sections, 0, false); };
+  }
+  function closer(box, sections) {
+    const close = el("button", "btn line", OURS.close); close.type = "button";
+    close.onclick = () => { box.replaceChildren(); chapterBox(box, sections); box.firstChild.focus({ preventScroll: true }); };
+    return close;
+  }
+  /* the next section from `from` that has a question; a limit or a failure says so and offers to go on from there */
+  async function step(box, sections, from, moved) {
+    const wait = el("p", "phq-status", S.loading); wait.setAttribute("role", "status"); box.replaceChildren(wait, closer(box, sections));
+    for (let k = from; k < sections.length; k++) {
+      const info = sections[k];
+      let q = seen.get(info.slug), why = "";
+      if (q === undefined) {
+        if (Date.now() < waitUntil) why = S.wait;
+        else try { q = await call(info.slug); if (!isQuestion(q)) q = null; seen.set(info.slug, q); }
+        catch (e) { if (e.status === 404) seen.set(info.slug, q = null); else why = e.status === 429 ? S.wait : S.unavailable; }
+      }
+      if (!wait.isConnected) return;   // closed while it was loading
+      if (why) {
+        const p = el("p", "phq-status", why), again = el("button", "btn gold", S.retry); again.type = "button"; p.tabIndex = -1;
+        again.onclick = () => step(box, sections, k, true);
+        const row = el("div", "phq-row"); row.append(again, closer(box, sections));
+        box.replaceChildren(p, row); p.focus({ preventScroll: true }); return;
+      }
+      if (!q) continue;
+      const head = el("p", "phq-of", OURS.of.replace("%1", k + 1).replace("%2", sections.length)); head.tabIndex = -1;
+      const body = el("div", "phq-body"), next = el("button", "btn gold", OURS.next); next.type = "button"; next.hidden = true;
+      next.onclick = () => step(box, sections, k + 1, true);
+      const row = el("div", "phq-row"); row.append(next, closer(box, sections));
+      box.replaceChildren(head, body, row);
+      draw(info, body, q, () => { next.hidden = false; });
+      if (moved) head.focus({ preventScroll: true });
+      return;
+    }
+    const p = el("p", "phq-status", OURS.done); p.tabIndex = -1;
+    box.replaceChildren(p, closer(box, sections)); p.focus({ preventScroll: true });
+  }
+  function again(info, body, message) {
+    seen.delete(info.slug);
+    const b = el("button", "btn line", S.retry); b.type = "button";
+    const p = el("p", "phq-status", message); p.setAttribute("role", "status"); p.tabIndex = -1;
+    b.onclick = async () => {
+      b.disabled = true;
+      try { const q = await call(info.slug); if (!isQuestion(q)) throw new Error("no question"); seen.set(info.slug, q); draw(info, body, q); body.querySelector("input").focus({ preventScroll: true }); }
+      catch { b.disabled = false; p.textContent = S.unavailable; }
+    };
+    body.replaceChildren(p, b); p.focus({ preventScroll: true });
+  }
+  function load(info, found) {
+    queue = queue.then(async () => {
+      if (!info.mark.isConnected || Date.now() < waitUntil) return;
+      let q = seen.get(info.slug);
+      if (q === undefined) {
+        try { q = await call(info.slug); if (!isQuestion(q)) q = null; }
+        catch (e) { if (e.status !== 404) return; q = null; }   // offline or busy: asked again when it next comes into view
+        seen.set(info.slug, q);
+      }
+      io.unobserve(info.mark);
+      if (q && info.mark.isConnected) { info.mark.replaceChildren(fold(info, q)); found(); }
+    }).catch(() => {});
+  }
+  /* sections: [{el, slug, url, ref, missed}]; end: where the chapter's questions go */
+  function watch(sections, end) {
+    const marks = new WeakMap();
+    if (io) io.disconnect();
+    io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) load(marks.get(e.target), () => end && chapterBox(end, sections)); }), { rootMargin: "0px 0px 400px 0px" });
+    sections.forEach(s => {
+      let mark = s.el.querySelector(":scope > .phq-slot");
+      if (mark && mark.firstChild) return;
+      if (!mark) { mark = el("div", "phq-slot"); s.el.append(mark); }
+      marks.set(mark, { ...s, mark }); io.observe(mark);
+    });
+  }
+  return { watch };
+})();
