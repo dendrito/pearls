@@ -328,6 +328,13 @@ const AUD = [['כמבואר בשולחן ערוך (יו"ד שעב, א; שסט, �
  ['(Tosafot HaRosh (Nidá 20a)', '', ['Tosafot HaRosh on Niddah 20a']],
  ['(Torat Ha-bayit He-arokh 4:1)', '', ['Torat HaBayit HaAroch, The Fourth House, The First Gate']],
  ['(Torat Ha-bayit Ha-katzar 3:7)', '', ['Torat HaBayit HaKatzar, The Third House, The Seventh Gate']],
+ // the Hebrew names the Portuguese translations use (22 Dec 2026), and ranges with a long dash
+ ['(Yoná 1:3; Eichá 3:23; Tsefania 3:9; Zecharia 14:9; Nechemia 8:5; Nachum 1:2)', '', ['Jonah 1:3', 'Lamentations 3:23', 'Zephaniah 3:9', 'Zechariah 14:9', 'Nehemiah 8:5', 'Nahum 1:2']],
+ ['(II Melachim 23:3; I Shmuel 2:3; II Divrei HaYamim 20:3)', '', ['II Kings 23:3', 'I Samuel 2:3', 'II Chronicles 20:3']],
+ ['(Hilchot Melachim 5:1)', '', ['Mishneh Torah, Kings and Wars 5:1']],   // the Rambam's laws, not the book of Kings
+ ['(Benei Yoná 2:3; Rabenu Yoná 3:2)', '', []],                            // authors, not the prophet
+ ['(Devarim 11:31–12:1; Devarim 1:1 – 6:9)', '', ['Deuteronomy 11:31-12:1', 'Deuteronomy 1:1-6:9']],
+ ['(II Divrei HaYamim 20)', '', []],                                       // the grammar's ref has no such title on Sefaria
  ['(Torat Ha-bayit 4:1)', '', []]];   // long or short: not said
 const AUD_WHY = [['(Shmirat Shabat Kehiljatá 42:1)', 'Shmirat Shabat Kehiljatá is not on Sefaria, so this is not linked.'],
  ['(SSK ch. 42)', 'Shemirat Shabbat Ke-Hilkhata is not on Sefaria, so this is not linked.'],

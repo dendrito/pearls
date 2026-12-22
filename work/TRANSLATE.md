@@ -84,6 +84,8 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
     so it can be sent to them. Only a slip of ours (we copied the Hebrew's number wrong) is ours to fix.
 - **Quotations** of Bible, Talmud or liturgy: translate them; put the quoted words in double quotes; keep the source in parentheses. For blessing formulas, give the familiar English sense (e.g. "Blessed are You, Lord our God, King of the universe …").
 - **Ambiguity:** translate the most likely reading and add [?] directly after the uncertain words. Never guess silently.
+  A [?] is for the draft only: before a chapter ships, settle each one against the Hebrew, Sefaria and the other languages, and
+  remove the mark. Where the Hebrew itself breaks off, write "[…]". A slip in the Hebrew goes on `work/corrections/for-har-bracha.md`.
 - Numbers, measures (kezayit, revi'it, kebeitza) — keep the Hebrew term, with the author's own conversions as given.
 - Do not reproduce Hebrew script in the English except where the author is discussing the Hebrew wording itself (then give the Hebrew word, then its transliteration and meaning).
 

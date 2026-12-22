@@ -86,6 +86,12 @@ PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRA
   mandamento positivo / negativo, mandamento positivo dependente do tempo), **os Dez Mandamentos**, and the blessing formula
   ("que nos santificou com Seus mandamentos"). Fixed Hebrew phrases stay as they are: Bar/Bat Mitsvá, se'udat mitsvá, met
   mitsvá, Ner Mitsvá, hidur mitsvá, Sefer Mitsvot Gadol/Katan, and any italic Hebrew phrase (<i>mitsvá min hamuvchar</i>).
+- Books of the Bible → **their Hebrew names** (Curió, 22 Dec 2026), in prose and in citations, always spelled: Bereshit, Shemot,
+  Vayikra, Bamidbar, Devarim, Yehoshua, Shoftim, I/II Shmuel, I/II Melachim, Yeshayahu, Yirmiyahu, Yechezkel, Hoshea, Yoel, Amos,
+  Ovadia, Yoná, Micha, Nachum, Chavakuk, Tsefania, Chagai, Zecharia, Malachi, Tehilim, Mishlei, Iyov, Shir HaShirim, Rut, Eichá,
+  Kohelet, Ester, Daniel, Ezra, Nechemia, I/II Divrei HaYamim. Never the Portuguese name (Gênesis, Salmos, Isaías) or the English.
+  The part goes first (II Shmuel 7:12). The person a book is named after has the same name (o profeta Yeshayahu, Rut, a moabita).
+  A psalm is still "o salmo 25"; "a época dos Juízes" and "o Êxodo do Egito" (the period, the event) stay Portuguese.
 - פוסקים → **posekim**, singular **posek**, not italicised (Curió, 19 Dec 2026; never juristas or decisores); חז"ל → **os nossos sábios**.
 - טרפה → **trefá**, plural **trefot** (never terefá).
 - גוי / נכרי → **não-judeu**, **não-judia**, plural **não-judeus** / **não-judias**, with the hyphen (**Não-judeu** at the start

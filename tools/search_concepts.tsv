@@ -157,3 +157,17 @@ chalav yisrael | cholov yisroel | halav yisrael | chalav akum | halav akum | he:
 hechsher | kosher certification | kosher supervision | hashgacha | hashgaha | mashgiach | he:הכשר | he:השגחה
 lekhathila | lechatchila | lechatchilah | lechatchillah | lekhathilah | he:לכתחילה | pt:lechatchila | fr:lekhathila
 bediavad | bedieved | he:בדיעבד | es:bediavad | pt:bediavad | fr:bediavad
+# Books of the Bible: Portuguese texts use the Hebrew names (Curió, 22 Dec 2026), and readers may type either. Left out are
+# names that are also everyday words (Numbers, Judges, Kings, Job, Rute as a person).
+bereshit | genesis | he:בראשית | es:génesis | es:bereshit | pt:gênesis | pt:bereshit | fr:genèse | fr:beréchit
+shemot | exodus | es:éxodo | es:shemot | pt:êxodo | pt:shemot | fr:exode | fr:chemot
+vayikra | leviticus | he:ויקרא | es:levítico | es:vaikrá | pt:levítico | pt:vayikra | fr:lévitique | fr:vayikra
+devarim | deuteronomy | es:deuteronomio | es:devarim | pt:deuteronômio | pt:devarim | fr:deutéronome | fr:devarim
+tehillim | psalms | psalm | he:תהלים | he:תהילים | es:salmos | es:salmo | es:tehilim | pt:salmos | pt:salmo | pt:tehilim | fr:psaumes | fr:psaume | fr:tehilim
+mishlei | proverbs | he:משלי | es:proverbios | es:mishlei | pt:provérbios | pt:mishlei | fr:proverbes | fr:michlé
+kohelet | ecclesiastes | he:קהלת | es:eclesiastés | es:kohelet | pt:eclesiastes | pt:kohelet | fr:ecclésiaste | fr:kohélet
+eikha | lamentations | he:איכה | es:lamentaciones | es:eijá | pt:lamentações | pt:eichá | fr:lamentations | fr:ekha
+shir hashirim | song of songs | he:שיר השירים | es:cantar de los cantares | pt:cântico dos cânticos | pt:shir hashirim | fr:cantique des cantiques
+yeshayahu | isaiah | he:ישעיהו | es:isaías | es:yeshayahu | pt:isaías | pt:yeshayahu | fr:isaïe | fr:yechayahou
+yirmiyahu | jeremiah | he:ירמיהו | es:jeremías | pt:jeremias | pt:yirmiyahu | fr:jérémie
+yechezkel | ezekiel | he:יחזקאל | es:ezequiel | pt:ezequiel | pt:yechezkel | fr:ézéchiel
