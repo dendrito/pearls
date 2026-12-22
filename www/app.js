@@ -984,9 +984,9 @@ const KOKORO_VOICES = { bm_george: "Reuben · UK", bm_lewis: "Asher · UK", am_m
    Kokoro has them; French has one speaker, a woman (SIWIS corpus, CC BY 4.0, Kokoro's grade B-). Spanish and Portuguese
    are not graded by Kokoro. Model names: em_alex, em_santa, ef_dora; pm_alex, pm_santa, pf_dora; ff_siwis. */
 const KOKORO_XL = {
-  em_alex: { name: "Simón", xl: "es", espeak: "es" }, em_santa: { name: "Rafael", xl: "es", espeak: "es" }, ef_dora: { name: "Rebeca", xl: "es", espeak: "es" },
+  em_alex: { name: "Simón", xl: "es", espeak: "es" }, em_santa: { name: "Rafael", xl: "es", espeak: "es" }, ef_dora: { name: "Gracia", xl: "es", espeak: "es" },
   pm_alex: { name: "Eliezer", xl: "pt", espeak: "pt-br" }, pm_santa: { name: "Samuel", xl: "pt", espeak: "pt-br" }, pf_dora: { name: "Débora", xl: "pt", espeak: "pt-br" },
-  ff_siwis: { name: "Judith", xl: "fr", espeak: "fr-fr" },
+  ff_siwis: { name: "Rivka", xl: "fr", espeak: "fr-fr" },
 };
 const kName = v => KOKORO_VOICES[v] ? KOKORO_VOICES[v].split(" · ")[0] : KOKORO_XL[v] ? KOKORO_XL[v].name : v;
 const KOKORO_CORE = ["bm_george", "bf_emma", "am_michael", "af_heart"], KOKORO_DEFAULT = "bm_george";
@@ -1019,16 +1019,16 @@ const PIPER_VOICES = {   // male first (Curió: default voices are male)
      xl: the reading language a voice reads; it reads chapters shown in that language, never the English.
      Brazilian Portuguese: Faber, Cadu, Jeff, all CC0, Piper 1.5; no Brazilian woman's voice exists yet.
      Jacó is Piper's one voice from Portugal (CC0, Piper 1.5). Its file name is an insult in Brazil, so the app
-     only ever calls it by its display name (Jacó since 22 Dec 2026). Display names: Miguel (faber), Caleb (cadu),
-     Leo (jeff), Jacó (Portugal); Spanish David (davefx), Gabriel (ald), Raquel (sharvard F); French Yehouda (MLS 1590),
+     only ever calls it by its display name (Jacó since 22 Dec 2026). Display names: Miguel (faber), David José (cadu),
+     Leo (jeff), Jacó (Portugal); Spanish Moisés (davefx), Gabriel (ald), Raquel (sharvard F); French Yehouda (MLS 1590),
      Nathan (MLS 753), Sarah (siwis); English Joshua (mike), Benjamin (VCTK p243), Leah (cori). */
   "pt_BR-faber-medium": { name: "Miguel", note: "Brazil · newer model", mb: 63, xl: "pt" },
-  "pt_BR-cadu-medium": { name: "Caleb", note: "Brazil · newer model", mb: 63, xl: "pt" },
+  "pt_BR-cadu-medium": { name: "David José", note: "Brazil · newer model", mb: 63, xl: "pt" },
   "pt_BR-jeff-medium": { name: "Leo", note: "Brazil · newer model", mb: 63, xl: "pt" },
   "pt_PT-tug\u00e3o-medium": { name: "Jacó", note: "Portugal · newer model", mb: 63, xl: "pt" },
-  /* Spanish: David (davefx, CC0) and Aldo (ald, Unlicense) are men; the woman is speaker F of the Sharvard corpus
+  /* Spanish: Moisés (davefx, CC0) and Gabriel (ald, Unlicense) are men; the woman is speaker F of the Sharvard corpus
      (CC BY 3.0), one of the model's two speakers. All Piper 1.5 */
-  "es_ES-davefx-medium": { name: "David", note: "Spain · newer model", mb: 63, xl: "es" },
+  "es_ES-davefx-medium": { name: "Moisés", note: "Spain · newer model", mb: 63, xl: "es" },
   "es_MX-ald-medium": { name: "Gabriel", note: "Mexico · newer model", mb: 63, xl: "es" },
   "es_ES-sharvard-medium#F": { name: "Raquel", note: "Spain · newer model", mb: 77, xl: "es" },
   /* French: Siwis (a woman, CC BY 4.0, newer training). The men are two LibriVox readers of the MLS model (Multilingual
@@ -3433,7 +3433,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Joshua (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Miguel, Caleb and Leo (the faber, cadu and jeff voices), the Portuguese Jacó, and the Spanish David (davefx), CC0; the Spanish Gabriel (the ald voice), the Unlicense (public domain); the French Sarah (the SIWIS corpus, Idiap Research Institute), and the French Yehouda and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Benjamin, Miguel, Jacó, Raquel and Sarah were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Joshua, Caleb, Leo, David and Gabriel from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi; in Spanish Simón, Rafael and Rebeca; in Portuguese Eliezer, Samuel and Débora; in French Judith) are Apache 2.0, like its model; its French voice was trained on the SIWIS corpus (Idiap Research Institute, CC BY 4.0). Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Joshua (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Miguel, David José and Leo (the faber, cadu and jeff voices), the Portuguese Jacó, and the Spanish Moisés (davefx), CC0; the Spanish Gabriel (the ald voice), the Unlicense (public domain); the French Sarah (the SIWIS corpus, Idiap Research Institute), and the French Yehouda and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Benjamin, Miguel, Jacó, Raquel and Sarah were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Joshua, David José, Leo, Moisés and Gabriel from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi; in Spanish Simón, Rafael and Gracia; in Portuguese Eliezer, Samuel and Débora; in French Rivka) are Apache 2.0, like its model; its French voice was trained on the SIWIS corpus (Idiap Research Institute, CC BY 4.0). Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
         ${FEATURES.sunStop ? `<li><b>Your location</b>: <span>Don’t worry: Pearls never asks for your location. The city you pick stays on your device.</span></li>` : ""}
       </ul></section>
 
@@ -4012,12 +4012,14 @@ function vHistory() {
 }
 /* Practise this chapter (practice.js): fill the gap, put a sentence in order, which section, say it back. Made from the
    text the reader is reading, in that language, so it waits until the chapter's text is on the page. */
-const PRACTICE_KINDS = [["gap", "Fill the gap"], ["order", "Put it in order"], ["section", "Which section?"], ["recall", "Say it back"], ["cards", "Flashcards"], ["challenge", "Challenge, against the clock"]];
+const PRACTICE_KINDS = [["gap", "Fill the gap"], ["order", "Put it in order"], ["section", "Which section?"], ["match", "Link them up"], ["recall", "Say it back"], ["cards", "Flashcards"], ["challenge", "Challenge, against the clock"]];
 function practiceBox(t) {
   if (!FEATURES.practice) return "";
-  return `<section class="panel practbox" aria-labelledby="practH"><h2 id="practH">Practise this chapter</h2>
+  /* One fold, closed until the reader opens it (Curió, 22 Dec: Pearls is a reading and listening player first;
+     practice backs it up and shouldn't crowd the chapter's end). Open or closed is remembered (prefs.practOpen). */
+  return `<details class="panel practbox"${state.prefs.practOpen ? " open" : ""}><summary><h2 id="practH">Practise this chapter</h2></summary>
     <p class="note">Made from the chapter's own words, in the language you are reading. Only the challenge has a clock, and only it keeps anything: your best, on this device.</p>
-    <div class="chips">${PRACTICE_KINDS.filter(([k]) => k !== "section" || nSections(t) >= 3).map(([k, l]) => `<button class="chip" data-act="practice" data-id="${t.id}" data-k="${k}">${l}</button>`).join("")}</div></section>`;
+    <div class="chips">${PRACTICE_KINDS.filter(([k]) => (k !== "section" && k !== "match") || nSections(t) >= 3).map(([k, l]) => `<button class="chip" data-act="practice" data-id="${t.id}" data-k="${k}">${l}</button>`).join("")}<a class="chip" href="#mycards">My cards</a></div></details>`;
 }
 function practiceCtx(t) {
   const he = readMode(t) === "he", sections = [];
@@ -4038,6 +4040,141 @@ function openPractice(t, kind) {
     if (!ctx.sections.length) return toast("The chapter's text is still loading. Try again in a moment.");
     if (!PEARLS_PRACTICE.open(kind, ctx)) toast("This chapter has no sentence that works for this. Try another way to practise.");
   }).catch(() => toast("That needs a connection."));
+}
+/* ---------- My cards (Curió, 22 Dec 2026: "allow users to select text, with references and link, as part of a question
+   or answer for flashcards, so they can build their own decks"; "they can use those for the other exercises too").
+   Study site only (FEATURES.practice). Selecting words in a chapter offers "Add to a card": the words become the question
+   or the answer side of a card in a deck the reader names. A side keeps its chapter, section, language, AI label and the
+   link back to ph.yhb.org.il, so a card always says where its words come from; a side can also be the reader's own words
+   (labelled as theirs). Nothing of ours is ever put on a card. Kept on this device only (localStorage "pearls.myCards"),
+   never sent or synced; no export (FEATURES.ankiExport stays off). #mycards lists the decks: study a deck as flashcards,
+   link its questions to its answers, or use its excerpts in Fill the gap and Put it in order. */
+const MYC_KEY = "pearls.myCards";
+const myc = {
+  get() { try { const d = JSON.parse(localStorage.getItem(MYC_KEY) || "null"); if (d && Array.isArray(d.decks)) return d; } catch (e) {} return { v: 1, decks: [] }; },
+  set(d) { try { localStorage.setItem(MYC_KEY, JSON.stringify(d)); return true; } catch (e) { toast("This device has no room left to keep cards."); return false; } }
+};
+const mycId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const mycOpen = deck => { const c = deck && deck.cards[deck.cards.length - 1]; return c && (!c.q || !c.a) ? c : null; };   // the last card, while it still lacks a side
+function mycSrc(x) { const t = BYID[x.ch]; return t ? `${R(t.vol.short)} ${t.n}:${x.sec}` : ""; }
+function mycSide(x, opts) {
+  if (!x) return "";
+  const l = x.lang || "en", text = `<p class="pr-text" lang="${esc(l)}" dir="${l === "he" ? "rtl" : "ltr"}">${esc(x.text)}</p>`;
+  if (x.own) return `${text}<p class="pr-where note">Your words</p>`;
+  const t = BYID[x.ch]; if (!t) return text;
+  return `${text}<p class="pr-where"><a href="#ch-${x.ch}" data-myc-go="${esc(x.ch)}|${x.sec}|${esc(x.ed || "")}">${esc(mycSrc(x))}</a>${opts && opts.short ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a>` : ""}${x.ai ? ` <span class="aitag sm">AI translation</span>` : ""}</p>${opts && opts.short ? "" :
+    `<p class="phcredit">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed, Yeshivat Har Bracha · <a href="${esc(x.url)}" target="_blank" rel="noopener">This section on ph.yhb.org.il ↗</a></p>`}`;
+}
+function mycGo(x) {
+  const t = BYID[x.ch]; if (!t) return;
+  document.querySelectorAll(".scrim").forEach(s => s.remove());
+  goSection(x.ch, (x.ed && secMove(t, x.sec, x.ed, edShown(t))) || x.sec);   // a section number belongs to its edition
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-myc-go]"); if (!a) return;
+  e.preventDefault(); const [ch, sec, ed] = a.dataset.mycGo.split("|"); mycGo({ ch, sec: +sec, ed });
+});
+function mycAdd(r) {
+  const t = BYID[r.id]; if (!t) return;
+  const x = { text: r.text, ch: r.id, sec: r.sec, ed: edShown(t), lang: r.lang, ai: r.ai, url: phPage(t, r.sec, r.he ? "he" : phLangOf(t)) };
+  const d = myc.get(), pick = d.decks.find(k => k.id === state.prefs.mycDeck) || d.decks[0];
+  dialog(`<h3>Add to a card</h3><div class="pr-card">${mycSide(x, { short: true })}</div>
+    <label class="pr-lab" for="mycDeck">Deck</label>
+    <select id="mycDeck">${d.decks.map(k => `<option value="${k.id}"${pick && k.id === pick.id ? " selected" : ""}>${esc(k.name)}</option>`).join("")}<option value=""${pick ? "" : " selected"}>A new deck</option></select>
+    <div class="mycnew"><label class="pr-lab" for="mycName">Name of the new deck</label><input id="mycName" value="${esc(d.decks.length ? "" : "My cards")}" maxlength="60"></div>
+    <p class="note mycwill"></p>
+    <div class="row"><button class="btn gold" data-myc-side="q">Use as the question</button><button class="btn gold" data-myc-side="a">Use as the answer</button><button class="btn line" data-myc-cancel>Cancel</button></div>`, (s, close) => {
+    const sel = s.querySelector("#mycDeck"), nw = s.querySelector(".mycnew"), will = s.querySelector(".mycwill");
+    const paint = () => {
+      const deck = d.decks.find(k => k.id === sel.value), open = mycOpen(deck);
+      nw.hidden = !!deck;
+      will.textContent = !open ? "Each choice starts a new card. You can add its other side later." : open.q ? "Your last card in this deck has a question and no answer yet. “Use as the answer” finishes it." : "Your last card in this deck has an answer and no question yet. “Use as the question” finishes it.";
+    };
+    sel.onchange = paint; paint();
+    s.querySelector("[data-myc-cancel]").onclick = close;
+    s.querySelectorAll("[data-myc-side]").forEach(b => b.onclick = () => {
+      const side = b.dataset.mycSide, other = side === "q" ? "a" : "q";
+      let deck = d.decks.find(k => k.id === sel.value);
+      if (!deck) {
+        const name = s.querySelector("#mycName").value.trim();
+        if (!name) { s.querySelector("#mycName").focus(); toast("Give the new deck a name."); return; }
+        deck = { id: mycId(), name, cards: [] }; d.decks.push(deck);
+      }
+      const open = mycOpen(deck); let done = false;
+      if (open && !open[side] && open[other]) { open[side] = x; done = true; }
+      else deck.cards.push({ id: mycId(), [side]: x, at: Date.now() });
+      if (!myc.set(d)) return;
+      state.prefs.mycDeck = deck.id; save.prefs(); close();
+      window.getSelection().removeAllRanges();
+      toast(done ? `Card ready in “${deck.name}”.` : side === "q" ? "Saved as a question. Select its answer in any chapter, or type it in My cards." : "Saved as an answer. Select its question in any chapter, or type it in My cards.");
+    });
+  });
+}
+/* a deck, for practice.js: its excerpts as "sections" (Fill the gap, Put it in order), its finished cards as cards and pairs */
+function mycCtx(deck) {
+  const ex = []; deck.cards.forEach(c => ["q", "a"].forEach(k => { if (c[k] && c[k].ch && BYID[c[k].ch]) ex.push(c[k]); }));
+  const sections = ex.map((x, i) => {
+    const body = document.createElement("div"), p = document.createElement("p"); p.textContent = x.text; body.appendChild(p);
+    return { n: i + 1, body, title: mycSrc(x), lang: x.lang || "en", ai: !!x.ai, goLabel: "Read it in the book" };
+  });
+  const full = deck.cards.filter(c => c.q && c.a);
+  return { id: "my-" + deck.id, title: deck.name, anki: false, sections, dialog,
+    credit: n => n == null ? "" : mycSide(ex[n - 1]).replace(/^<p class="pr-text"[^]*?<\/p>/, ""),
+    go: n => mycGo(ex[n - 1]),
+    cards: full.map(c => ({ q: c.q, a: c.a })), side: x => mycSide(x),
+    pairs: full.map(c => ({ l: { text: c.q.text, lang: c.q.lang }, r: { text: c.a.text, lang: c.a.lang }, c })),
+    matchFoot: set => `<ul class="mycfoot">${set.map(p => ["q", "a"].map(k => p.c[k]).filter(x => !x.own).map(x => `<li>${mycSide(x)}</li>`).join("")).join("")}</ul>` };
+}
+function mycPractise(deckId, kind) {
+  const deck = myc.get().decks.find(k => k.id === deckId); if (!deck) return;
+  PEARLS_LAZY.need("practice").then(() => {
+    const ctx = mycCtx(deck);
+    if (kind === "own" && !ctx.cards.length) return toast("Finish a card first: it needs a question and an answer.");
+    if (kind === "match" && ctx.pairs.length < 3) return toast("Link them up needs at least three finished cards.");
+    if ((kind === "gap" || kind === "order") && !ctx.sections.length) return toast("This needs words selected in a chapter, not only your own.");
+    if (!PEARLS_PRACTICE.open(kind, ctx)) toast("The words in this deck are too short for this. Try another way to practise.");
+  }).catch(() => toast("That needs a connection."));
+}
+function vMyCards() {
+  setTop("My cards"); setTab("");
+  const d = myc.get();
+  const side = (c, k) => c[k] ? mycSide(c[k], { short: true })
+    : `<form class="mycown" data-card="${c.id}" data-side="${k}"><label class="pr-lab" for="myc-${c.id}-${k}">${k === "q" ? "Type the question, or select it in a chapter" : "Type the answer, or select it in a chapter"}</label>
+        <div class="row"><input id="myc-${c.id}-${k}" maxlength="400"><button class="btn line" type="submit">Save</button></div></form>`;
+  view.innerHTML = `<div class="view mycards">
+    <div><div class="eyebrow">Practise</div><h1 class="hello">My cards</h1>
+      <p class="note">Select words in any chapter and tap “Add to a card” to put them on the question or the answer side of a card. Each card keeps where its words come from. Your cards are kept on this device only and never sent.</p></div>
+    ${d.decks.length ? "" : `<p class="note">No cards yet. Open a chapter and select some words to make your first one.</p>`}
+    ${d.decks.map(deck => `<section class="panel mycdeck" data-deck="${deck.id}"><h2>${esc(deck.name)}</h2>
+      <p class="note">${deck.cards.length === 1 ? "1 card" : `${deck.cards.length} cards`}</p>
+      <div class="chips"><button class="chip" data-myc-do="own">Flashcards</button><button class="chip" data-myc-do="match">Link them up</button><button class="chip" data-myc-do="gap">Fill the gap</button><button class="chip" data-myc-do="order">Put it in order</button></div>
+      <ol class="myclist">${deck.cards.map(c => `<li data-card="${c.id}"><div class="pr-lab">Question</div>${side(c, "q")}<div class="pr-lab">Answer</div>${side(c, "a")}
+        <div class="row"><button class="linkbtn" data-myc-del="${c.id}">Remove this card</button></div></li>`).join("")}</ol>
+      <p class="phcredit">The words on these cards are from Peninei Halakha by Rabbi Eliezer Melamed, Yeshivat Har Bracha (ph.yhb.org.il), CC BY 4.0. Each card links to its section.</p>
+      <div class="row"><button class="btn line" data-myc-rename>Rename</button><button class="btn line" data-myc-drop>Delete this deck</button></div></section>`).join("")}</div>`;
+  const deckOf = el => { const id = el.closest("[data-deck]").dataset.deck; return [d, d.decks.find(k => k.id === id)]; };
+  view.querySelectorAll("[data-myc-do]").forEach(b => b.onclick = () => mycPractise(b.closest("[data-deck]").dataset.deck, b.dataset.mycDo));
+  view.querySelectorAll("form.mycown").forEach(f => f.onsubmit = e => {
+    e.preventDefault(); const v = f.querySelector("input").value.trim(); if (!v) return f.querySelector("input").focus();
+    const [all, deck] = deckOf(f), c = deck.cards.find(x => x.id === f.dataset.card); if (!c) return;
+    c[f.dataset.side] = { text: v, own: true, lang: document.documentElement.lang || "en" };
+    if (myc.set(all)) vMyCards();
+  });
+  view.querySelectorAll("[data-myc-del]").forEach(b => b.onclick = () => {
+    const [all, deck] = deckOf(b); deck.cards = deck.cards.filter(c => c.id !== b.dataset.mycDel); if (myc.set(all)) { vMyCards(); toast("Card removed."); }
+  });
+  view.querySelectorAll("[data-myc-rename]").forEach(b => b.onclick = () => {
+    const [all, deck] = deckOf(b);
+    dialog(`<h3>Rename the deck</h3><label class="pr-lab" for="mycRen">Name</label><input id="mycRen" maxlength="60" value="${esc(deck.name)}">
+      <div class="row"><button class="btn gold" data-ok>Save</button><button class="btn line" data-no>Cancel</button></div>`, (s, close) => {
+      s.querySelector("[data-no]").onclick = close;
+      s.querySelector("[data-ok]").onclick = () => { const v = s.querySelector("#mycRen").value.trim(); if (!v) return; deck.name = v; close(); if (myc.set(all)) vMyCards(); };
+    });
+  });
+  view.querySelectorAll("[data-myc-drop]").forEach(b => b.onclick = () => {   // two taps, so one slip never loses a deck
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Tap again to delete it"; return; }
+    const [all, deck] = deckOf(b); all.decks = all.decks.filter(k => k !== deck); if (myc.set(all)) { vMyCards(); toast("Deck deleted."); }
+  });
 }
 function vChapter(id) {
   const t = BYID[id]; if (!t) return vBooks();
@@ -4117,6 +4254,7 @@ function vChapter(id) {
         const a = view.querySelector(".secask"); if (a) a.remove(); const m = view.querySelector(`.secmode [data-secmode="${secMode()}"]`); if (m) m.focus({ preventScroll: true });
         if (secMode() === "all") { shown = 0; paint(); } });
       view.querySelectorAll(".secmode button").forEach(b => b.onclick = () => { const a = view.querySelector(".secask"); if (a) a.remove(); state.prefs.secView = b.dataset.secmode === "one" ? "one" : "all"; save.prefs(); secApplyMode(); if (secMode() === "one") scrollTo({ top: 0 }); else { shown = 0; paint(); } }); } }
+  const prb = view.querySelector("details.practbox"); if (prb) prb.addEventListener("toggle", () => { if (!!state.prefs.practOpen === prb.open) return; state.prefs.practOpen = prb.open; save.prefs(); });   // an open fold drawn open also fires toggle: no write then
   const cmb = view.querySelector(".chmorebtn"), cmp = view.querySelector(".chmore-in"); if (cmb && cmp) cmb.onclick = () => { const on = cmp.hidden; cmp.hidden = !on; cmb.setAttribute("aria-expanded", String(on)); state.prefs.chMoreOpen = on; save.prefs(); };
   view.querySelectorAll(".toc .seclist button").forEach(b => b.onclick = () => { const s = secEl(b.dataset.sec); if (s) s.scrollIntoView({ behavior: smooth(), block: secMode() === "one" ? "start" : "nearest" }); });
   const xl = xlOf(t);
@@ -7141,7 +7279,7 @@ document.addEventListener("selectionchange", () => {
   const secEl = node && node.closest && node.closest("#reader section[id^='sec-']");
   const m = location.hash.match(/^#ch-(\d\d-\d\d)/);
   let pill = document.querySelector(".reppill");
-  if (!txt || !secEl || !m || txt.length < 2) { if (pill) pill.hidden = true; const sp0 = document.querySelector(".sharepill"); if (sp0) sp0.hidden = true; return; }
+  if (!txt || !secEl || !m || txt.length < 2) { if (pill) pill.hidden = true; document.querySelectorAll(".sharepill, .cardpill").forEach(x => x.hidden = true); return; }
   repSel = { id: m[1], sec: +secEl.id.slice(4), text: txt.slice(0, 1200), he: !!node.closest('[lang^="he"]'), at: Date.now() };
   if (!pill) { pill = document.createElement("button"); pill.className = "reppill"; pill.type = "button"; pill.innerHTML = `${I.flag}<span>Report these words</span>`;
     pill.onpointerdown = e => e.preventDefault();   // keep the selection while tapping
@@ -7153,6 +7291,16 @@ document.addEventListener("selectionchange", () => {
     sp.onclick = () => { sp.hidden = true; const r = repSel; if (r) shareSelection(r); };
     document.body.appendChild(sp); }
   sp.hidden = false; pill.hidden = false;
+  if (FEATURES.practice) {   // the study site: these words can go on a card of the reader's own (My cards)
+    const lc = node.closest("[lang]"); repSel.lang = repSel.he ? "he" : (lc && lc.getAttribute("lang")) || "en";
+    repSel.ai = !!node.closest(".ai-sec:not(.off-sec)");
+    let cp = document.querySelector(".cardpill");
+    if (!cp) { cp = document.createElement("button"); cp.className = "reppill cardpill"; cp.type = "button"; cp.innerHTML = `${I.plus}<span>Add to a card</span>`;
+      cp.onpointerdown = e => e.preventDefault();
+      cp.onclick = () => { document.querySelectorAll(".reppill").forEach(x => x.hidden = true); const r = repSel; if (r) mycAdd(r); };
+      document.body.appendChild(cp); }
+    cp.hidden = false;
+  }
 });
 
 /* ---------- dialogs ---------- */
@@ -7731,6 +7879,7 @@ function render() {
   else if (h === "guides") vGuides();
   else if (h.startsWith("guide-")) vGuide(h.slice(6));
   else if (h === "downloads") vDownloads();
+  else if (h === "mycards" && FEATURES.practice) vMyCards();
   else vHome();
   comfortsRoute(h);
   window.scrollTo(0, 0); refreshPlaying(); tagHebrew(document.body);

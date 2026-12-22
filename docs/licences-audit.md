@@ -25,9 +25,9 @@ Hugging Face model cards are now reachable; each offered Piper voice was read ag
 | Benjamin (en_GB vctk #p243) | VCTK 0.92, CSTR Edinburgh | CC BY 4.0 | hifi_tts_92 (Cori Samuel, CC BY 4.0) |
 | Leah (en_GB cori) | Hi-Fi TTS reader 92, NVIDIA (LibriVox) | CC BY 4.0 | hifi_tts_92 |
 | Miguel (pt_BR faber) | OHF voice-datasets | CC0 | hifi_tts_92 |
-| Caleb, Leo (pt_BR cadu, jeff) | OHF voice-datasets | CC0 | rdh |
+| David José, Leo (pt_BR cadu, jeff) | OHF voice-datasets | CC0 | rdh |
 | Jacó (pt_PT) | OHF voice-datasets | CC0 | hifi_tts_92 |
-| David (es_ES davefx) | OHF voice-datasets | CC0 | rdh |
+| Moisés (es_ES davefx) | OHF voice-datasets | CC0 | rdh |
 | Gabriel (es_MX ald) | Ald Mexican Spanish dataset | Unlicense | rdh |
 | Raquel (es_ES sharvard #F) | Sharvard corpus (Aubanel, García Lecumberri, Cooke) | CC BY 3.0 | hifi_tts_92 |
 | Yehouda, Nathan (fr_FR mls #1590, #753) | Multilingual LibriSpeech, OpenSLR 94 | CC BY 4.0 | from scratch |
