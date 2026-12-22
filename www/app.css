@@ -332,7 +332,7 @@ body[data-skin="calm"] .onb-flags .fp-f{animation:none}
 .linkbtn{color:var(--gold-2);font-size:13px;font-weight:600;margin:2px 0 8px}
 .hebtitle{font-family:var(--f-heb);font-size:20px;color:var(--gold-2)}
 
-.aiflag.xlmissing{margin-bottom:14px}
+.aiflag.xlmissing,.aiflag+.aibanner,.aiflag+.aiflag{margin-bottom:14px}.aiflag+.aibanner{margin-top:14px}
 .xlask p{margin:0 0 12px}.xlask-b{display:flex;flex-wrap:wrap;gap:10px}
 .aiflag.official,.aibanner.official{background:var(--ink-2);border-color:var(--line)}
 .aitag.off{color:var(--ink);background:var(--pearl)}

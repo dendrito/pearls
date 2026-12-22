@@ -136,8 +136,23 @@ with sync_playwright() as p:
     page("01-06", read="en")
     d, a = heard()
     check("English reader: plays at once, no question", not d and any("01-06" in u for u in a))
-    # one kind only: every Portuguese chapter is an AI translation, so there is no filter, and an old one hides nothing
-    pg.evaluate("PEARLS.state.prefs.read='pt'; PEARLS.state.prefs.searchKind='he'; PEARLS.state.prefs.booksKind='he'; location.hash='#books'"); pg.wait_for_timeout(600)
+    # a chapter that is only in Hebrew so far (volume 22): said on the page, and asked before the Hebrew is shown or played
+    for l, word in (("en", "translated into English"), ("es", "español")):
+        page("01-06", read=l); pg.evaluate("location.hash='#ch-22-01'"); pg.wait_for_selector("#reader .xlask", timeout=8000); pg.wait_for_timeout(300)
+        check(f"only in Hebrew, {l} reader: the page says so and shows no Hebrew unasked", word in text("#reader .xlask") and not pg.query_selector("#sec-1"))
+        d, a = heard()
+        check("... Listen asks first", bool(pg.query_selector(".dialog [data-he]")) and not a)
+        pg.click(".dialog [data-he]"); pg.wait_for_timeout(500)
+        check("... and plays the Hebrew recording once chosen", any("22-01-01" in u for u in audio))
+    pg.click("#reader .xlask [data-standin='he'], #reader .xlask button"); pg.wait_for_selector("#sec-1", timeout=8000)
+    check("... and Read in Hebrew opens all 16 sections", secs() == 16)
+    check("a Hebrew-only chapter is never recommended to a reader of another language, and is to a Hebrew reader",
+          pg.evaluate("""() => { const of = l => { PEARLS.state.prefs.read = l; return PEARLS.recommend(400).some(x => (x.t || x).id.startsWith('22-')); }; const r = [of('es'), of('he')]; PEARLS.state.prefs.read = 'es'; return !r[0] && r[1]; }"""))
+    # a chapter Har Bracha took off its site keeps our translation and points at the newer book
+    page("06-03", read="es")
+    check("a chapter taken off Har Bracha's site says so and links to book 22", pg.query_selector("#reader .aiflag a[href='#vol-22']") is not None and "retiró" in text("#reader .aiflag"))
+    # an "only in Hebrew" filter chosen in another language hides nothing once the reader changes to Portuguese
+    pg.evaluate("PEARLS.state.prefs.searchKind='he'; PEARLS.state.prefs.booksKind='he'; PEARLS.setLang('pt').then(() => { location.hash='#books' })"); pg.wait_for_timeout(1500)
     check("Portuguese: Books shows every book, even with an old Hebrew-only filter", pg.evaluate("document.querySelectorAll('.volgrid > *').length") >= 20)
     pg.evaluate("location.hash='#search'"); pg.wait_for_selector("#q"); pg.fill("#q", "velas de shabat"); pg.wait_for_timeout(2500)
     check("Portuguese: Search finds chapters", pg.evaluate("document.querySelectorAll('#results .trk').length") > 0)

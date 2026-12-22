@@ -143,7 +143,7 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
     the English fallback note on an official chapter, Português, Har Bracha's own Spanish labelled official (a stand-in
     for 18-01, put back afterwards), and back to English. It must end "other languages: 30/30".
   - `python3 test_dateline.py`: Home's date line (season, festival, "day N of M", Rosh Ḥodesh) through every day of a Hebrew year, with a fake clock, in es, pt, fr and he; fails on any English left. It must end "dateline: 78/78".
-  - `python3 test_refresh.py`: the daily refresh (`tools/weekly_refresh.py`) against made-up answers from the site: an emptied, placeholder, error or much shorter section keeps our copy and its old dates (fetched again next run); a real revision is written; Hebrew under an AI translation that only changed its layout (footnotes moved after an `<hr>`, "[2] .") is a note, and only a change of wording is listed. The workflow runs it, `test_hb.py` and `test_app.py` before committing to main. It must end "refresh: 22/22".
+  - `python3 test_refresh.py`: the daily refresh (`tools/weekly_refresh.py`) against made-up answers from the site: an emptied, placeholder, error or much shorter section keeps our copy and its old dates (fetched again next run); a real revision is written; Hebrew under an AI translation that only changed its layout (footnotes moved after an `<hr>`, "[2] .") is a note, and only a change of wording is listed. The workflow runs it, `test_hb.py` and `test_app.py` before committing to main. It must end "refresh: 32/32".
   - `node test_stamps.mjs`: the version stamps in index.html match the files, and the site keeps a stamped file for a
     year only when its stamp matches. It must end "stamps: 9/9".
   - `python3 test_search_sweep.py`: 98 real searches in en, es, pt, fr and he, each with the chapter that must come first (or within the first 2-4 where two chapters are fair answers, e.g. he הדלקת נרות: Shabbat or Ḥanuka candles). Run it after any change to `www/search.js`, the search code in app.js, `www/search-words.js` or `tools/search_concepts.tsv`. Add a search here the moment a reader finds one that goes wrong. It must end "search sweep: 98/98".
@@ -279,7 +279,22 @@ These rules decide which text, recording or section number is used. Code or a to
 Data: `src/editions.json` (by hand, from reading the sections) says which Hebrew sections stand behind each section where
 Har Bracha divides a translation differently (14 chapters); `make_xl_books.py` checks it, names a chapter that needs an entry, and
 writes `www/editions.js` (`PEARLS_ED`), loaded before app.js. `t.sectionTitles` and search count sections as the English
-does; show titles through `secTitle()` / `shownTitles()`. Test: `python3 test_editions.py`, which must end "editions: 28/28".
+does; show titles through `secTitle()` / `shownTitles()`. Test: `python3 test_editions.py`, which must end "editions: 37/37".
+
+## New and removed books (22 Dec 2026)
+
+Har Bracha published book 22, *Torah, Am Va-aretz* (foreword and 15 chapters, Hebrew with recordings), in October 2026, and nothing told
+Curió: the daily refresh compared only the chapters Pearls already had. It now reports what is new and what is gone.
+- `python3 tools/site_watch.py` compares every page Har Bracha lists (he, en, es, fr) with what Pearls holds: new and removed books,
+  chapters and sections. Free, no AI. The daily refresh runs it and names them in the issue "Weekly refresh: something to look at",
+  each once (`src/site-reported.json`). `src/site-known.json` lists differences already looked at, each with its reason.
+- `python3 tools/add_book.py NN` brings in a new Hebrew book exactly as published and finds its recordings; `NN --check` compares it with the
+  site word for word; `--build` alone remakes what depends on it. The script says what is left to do by hand (names, cover, tags).
+- **A chapter that is only in Hebrew is never shown or played unasked** to a reader of another language, English included: `askLang(t)` asks
+  on the page, `askHebrew()` before the recording plays (once for each book in a visit), and `offered(t)` keeps such chapters out of
+  recommendations, Pearls FM and "next".
+- **Taken off their site:** book 06 and Likkutim I 1 to 3 (with 07-00) went into book 22, rewritten. Pearls keeps its copies with a notice that links to the
+  new book (`PH_TAKEN_DOWN` in `www/data.js`, `takenDown(t)`). Never delete a withdrawn chapter without Curió's choice.
 
 ## What is translated
 
