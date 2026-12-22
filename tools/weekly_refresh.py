@@ -274,7 +274,8 @@ def catalog_titles(cid_, posts):
     st = ch.get("sectionTitles") or []
     site = [re.sub(r"^\d{1,2}\s*[\.\)–—-]\s*", "", html.unescape(re.sub(r"<[^>]+>", "", (p.get("title") or {}).get("rendered", "")))).strip()
             for p in posts if full(p)]
-    if len(site) == len(st):
+    if not st and site: ch.update(sectionTitles=site, sections=len(site)); changed = True   # its first English
+    elif len(site) == len(st):
         for i, t in enumerate(site):
             # the site's own HTML slips ("[1]" from a note marker, a half-tag "em>") are not titles: keep the clean form
             if t and t != st[i] and not re.search(r"\[\d+\]|^\w+>", t): st[i] = t; changed = True
@@ -451,9 +452,10 @@ def main():
     # 4. recordings (after the rebuild, so a chapter that just became official English is looked for too)
     new_audio = {"he": [], "en": []}
     if not a.no_audio:
-        sections = {c: [f"{c}-{i:02d}" for i in range(1, (cat[c].get("sections") or len(cat[c].get("sectionTitles") or [])) + 1)] for c in cat}
+        sections = {c: [f"{c}-{i:02d}" for i in range(1, (cat[c].get("sections") or len(cat[c].get("sectionTitles") or [])) + 1)]
+                    or [s["slug"] for s in he_source(c).get("sections", [])] for c in cat}
         sections.update({c: he_sections(c) for c in ids_he})
-        english = set(cat) | after_en
+        english = {c for c in cat if os.path.exists(os.path.join(HERE, "src", "en", c + ".json"))} | after_en
         try:
             aud, new_audio = refresh_audio(sections, english, report)
             if any(new_audio.values()): write_audio(aud)

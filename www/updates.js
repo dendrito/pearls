@@ -8,7 +8,8 @@ window.PEARLS_UPDATES = [
     items: [
       "Torah, Am Va-aretz, Peninei Halakha's newest book, is in Books: a foreword and 15 chapters on Torah study, the people of Israel and the land of Israel, with Har Bracha's Hebrew recordings.",
       "It rewrites older chapters on Torah study and the land of Israel. Pearls keeps both: the older chapter opens first and links to its new version.",
-      "It is only in Hebrew for now, and its chapters say so. Pearls asks before it shows or plays the Hebrew to someone reading in another language."
+      "It is only in Hebrew for now, and its chapters say so. Pearls asks before it shows or plays the Hebrew to someone reading in another language.",
+      "Nine more books have their forewords, and Simḥat Ha-bayit has its last chapter, chapter 10. Where Har Bracha has not translated one, Pearls says so and offers the Hebrew."
     ] },
   { date: "2026-12-16", title: "Calmer pages and more voices",
     items: [

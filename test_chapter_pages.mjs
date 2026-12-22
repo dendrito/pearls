@@ -20,7 +20,7 @@ const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) 
 walk(path.join(WWW, "read"));
 const chap = pages.filter(f => path.relative(path.join(WWW, "read"), f).split(path.sep).length === 4).map(file => ({ file, html: fs.readFileSync(file, "utf8"), lang: path.relative(path.join(WWW, "read"), file).split(path.sep)[0] }));
 const byLang = l => chap.filter(c => c.lang === l);
-check("every chapter has an English page (333)", byLang("en").length === 333);
+check("every chapter has an English page (333, and three forewords)", byLang("en").length === 336);
 for (const l of ["es", "pt", "fr", "he"]) check(`${l}: pages exist`, byLang(l).length > 150);
 
 // 2. each page: its own canonical, a title, a description, no noindex, the credit and the link back on ph.yhb.org.il
