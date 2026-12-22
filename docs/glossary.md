@@ -251,7 +251,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Korah | קורח | Korach | Curió decided | no official Portuguese | Korach 10 |  |
 | Laban | לבן | Lavan | Curió decided | no official Portuguese | Lavan 9 |  |
 | Leah | לאה | Lea | our usual form | no official Portuguese | Lea 10 |  |
-| Manasseh | מנשה | Menashé | Curió decided | no official Portuguese | Menashé 21 |  |
+| Manasseh | מנשה | Menashé | our usual form | no official Portuguese | Menashé 21 |  |
 | Mordechai | מרדכי | Mordechai | our usual form | no official Portuguese | Mordechai 25 |  |
 | Moses | משה | Moshé | our usual form | no official Portuguese | Moshé 489, Moshe 3 | Moshe 3 |
 | Nehemiah | נחמיה | Nechemia | Curió decided | no official Portuguese | Nechemia 20 |  |
@@ -276,7 +276,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Sanhedrin | סנהדרין | Sanhedrin | our usual form | no official Portuguese | Sanhedrin 70 |  |
 | Seder | סדר | Seder | our usual form | no official Portuguese | Seder 153 |  |
 | Shavuot | שבועות | Shavuot | our usual form | no official Portuguese | Shavuot 141 |  |
-| Sodom | סדום | Sodoma | Curió decided | no official Portuguese | Sodoma 43 |  |
+| Sodom | סדום | Sodoma | our usual form | no official Portuguese | Sodoma 43 |  |
 | Yom Kippur | יום הכיפורים | Yom Kipur | our usual form | no official Portuguese | Yom Kipur 471 |  |
 | after the fact | בדיעבד | bediavad | Curió decided | no official Portuguese | bediavad 364 |  |
 | charity | צדקה | tsedacá | our usual form | no official Portuguese | tsedacá 297 |  |
@@ -301,7 +301,6 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 | Language | Hebrew | Form | Date | Decision |
 |---|---|---|---|---|
-| Portuguese | סדום | Sodoma | 2026-12-22 | “Portuguese can follow the spanish rule of translation”: Spanish has Sodoma |
 | Portuguese | אברהם | Abraham | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
 | Portuguese | יעקב | Yaacov | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
 | Portuguese | שאול | Saul | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
@@ -320,7 +319,6 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Portuguese | קורח | Korach | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
 | Portuguese | הבל | Hevel | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
 | Portuguese | אחאב | Achav | 2026-12-22 | “Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names |
-| Portuguese | מנשה | Menashé | 2026-12-22 | follows “Portuguese can follow the spanish rule”: Spanish has the Hebrew name |
 | Portuguese | יהודה | Yehudá | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
 | Portuguese | יצחק | Yitschak | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |
 | Portuguese | נח | Noach | 2026-12-22 | “Do all in portuguese new”: the table kept this name as it was |

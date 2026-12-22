@@ -88,7 +88,6 @@
 {"he": "מנשה", "name": "Manasseh", "kind": "person", "pt": ["Menashé", "Manassés"]}
 ],
 "curio": [
-{"lang": "pt", "he": "סדום", "use": "Sodoma", "date": "2026-12-22", "decision": "“Portuguese can follow the spanish rule of translation”: Spanish has Sodoma"},
 {"lang": "pt", "he": "אברהם", "use": "Abraham", "date": "2026-12-22", "decision": "“Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names"},
 {"lang": "pt", "he": "יעקב", "use": "Yaacov", "date": "2026-12-22", "decision": "“Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names"},
 {"lang": "pt", "he": "שאול", "use": "Saul", "date": "2026-12-22", "decision": "“Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names"},
@@ -107,7 +106,6 @@
 {"lang": "pt", "he": "קורח", "use": "Korach", "date": "2026-12-22", "decision": "“Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names"},
 {"lang": "pt", "he": "הבל", "use": "Hevel", "date": "2026-12-22", "decision": "“Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names"},
 {"lang": "pt", "he": "אחאב", "use": "Achav", "date": "2026-12-22", "decision": "“Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names"},
-{"lang": "pt", "he": "מנשה", "use": "Menashé", "date": "2026-12-22", "decision": "follows “Portuguese can follow the spanish rule”: Spanish has the Hebrew name"},
 {"lang": "pt", "he": "יהודה", "use": "Yehudá", "date": "2026-12-22", "decision": "“Do all in portuguese new”: the table kept this name as it was"},
 {"lang": "pt", "he": "יצחק", "use": "Yitschak", "date": "2026-12-22", "decision": "“Do all in portuguese new”: the table kept this name as it was"},
 {"lang": "pt", "he": "נח", "use": "Noach", "date": "2026-12-22", "decision": "“Do all in portuguese new”: the table kept this name as it was"},
