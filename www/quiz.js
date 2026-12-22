@@ -12,7 +12,7 @@ window.PEARLS_QUIZ = (() => {
     correct: "כל הכבוד! התשובה היא אכן %s.", incorrect: "הפעם לא צדקת. התשובה היא %s.", loading: "השאלה בטעינה…"
   };
   const OURS = {   // the few words that are Pearls' own
-    chapter: "שאלות על הפרק", of: "שאלה %1 מתוך %2", next: "השאלה הבאה", done: "אלה כל השאלות בפרק.", close: "סגירה",
+    chapter: "שאלות על הפרק", of: "מדור %1 מתוך %2", next: "השאלה הבאה", done: "אלה כל השאלות בפרק.", close: "סגירה",
     kept: "המדור נשמר ברשימה ״חזרה״.", undo: "ביטול", removed: "בוטל."
   };
   const seen = new Map();   // slug -> question, or null when the section has none
@@ -94,45 +94,50 @@ window.PEARLS_QUIZ = (() => {
     p.append(b); status.after(p);
   }
   /* The questions of a whole chapter, one after another: a button at the chapter's end, offered once one of its sections
-     is known to have a question. Nothing is scored or counted up; "question 2 of 5" only says how far the end is. */
+     is known to have a question. Each section is asked about only when the reader reaches it, so opening the chapter's
+     questions is one request, not the whole chapter at once (their quiz limits how fast it is asked). Nothing is scored
+     or counted up; "section 3 of 12" only says how far the end is. */
   function chapterBox(box, sections) {
     if (box.firstChild) return;
     const start = el("button", "btn gold", OURS.chapter); start.type = "button";
     box.append(start);
-    start.onclick = async () => {
-      start.disabled = true; start.textContent = S.loading;
-      const list = [];
-      for (const s of sections) {
-        let q = seen.get(s.slug);
-        if (q === undefined && Date.now() >= waitUntil) {
-          try { q = await call(s.slug); if (!isQuestion(q)) q = null; seen.set(s.slug, q); }
-          catch (e) { if (e.status === 404) seen.set(s.slug, q = null); }
-        }
-        if (q) list.push([s, q]);
-      }
-      if (!list.length) { start.disabled = false; start.textContent = OURS.chapter; say(box, Date.now() < waitUntil ? S.wait : S.unavailable); return; }
-      step(box, sections, list, 0);
-    };
+    start.onclick = () => { start.disabled = true; step(box, sections, 0, false); };
   }
-  function say(box, text) {
-    let p = box.querySelector(":scope > .phq-status");
-    if (!p) { p = el("p", "phq-status"); p.setAttribute("role", "status"); box.append(p); }
-    p.textContent = text;
-  }
-  function step(box, sections, list, k) {
+  function closer(box, sections) {
     const close = el("button", "btn line", OURS.close); close.type = "button";
     close.onclick = () => { box.replaceChildren(); chapterBox(box, sections); box.firstChild.focus({ preventScroll: true }); };
-    if (k >= list.length) {
-      const p = el("p", "phq-status", OURS.done); p.tabIndex = -1;
-      box.replaceChildren(p, close); p.focus({ preventScroll: true }); return;
+    return close;
+  }
+  /* the next section from `from` that has a question; a limit or a failure says so and offers to go on from there */
+  async function step(box, sections, from, moved) {
+    const wait = el("p", "phq-status", S.loading); wait.setAttribute("role", "status"); box.replaceChildren(wait, closer(box, sections));
+    for (let k = from; k < sections.length; k++) {
+      const info = sections[k];
+      let q = seen.get(info.slug), why = "";
+      if (q === undefined) {
+        if (Date.now() < waitUntil) why = S.wait;
+        else try { q = await call(info.slug); if (!isQuestion(q)) q = null; seen.set(info.slug, q); }
+        catch (e) { if (e.status === 404) seen.set(info.slug, q = null); else why = e.status === 429 ? S.wait : S.unavailable; }
+      }
+      if (!wait.isConnected) return;   // closed while it was loading
+      if (why) {
+        const p = el("p", "phq-status", why), again = el("button", "btn gold", S.retry); again.type = "button"; p.tabIndex = -1;
+        again.onclick = () => step(box, sections, k, true);
+        const row = el("div", "phq-row"); row.append(again, closer(box, sections));
+        box.replaceChildren(p, row); p.focus({ preventScroll: true }); return;
+      }
+      if (!q) continue;
+      const head = el("p", "phq-of", OURS.of.replace("%1", k + 1).replace("%2", sections.length)); head.tabIndex = -1;
+      const body = el("div", "phq-body"), next = el("button", "btn gold", OURS.next); next.type = "button"; next.hidden = true;
+      next.onclick = () => step(box, sections, k + 1, true);
+      const row = el("div", "phq-row"); row.append(next, closer(box, sections));
+      box.replaceChildren(head, body, row);
+      draw(info, body, q, () => { next.hidden = false; });
+      if (moved) head.focus({ preventScroll: true });
+      return;
     }
-    const [info, q] = list[k], head = el("p", "phq-of", OURS.of.replace("%1", k + 1).replace("%2", list.length)); head.tabIndex = -1;
-    const body = el("div", "phq-body"), next = el("button", "btn gold", OURS.next); next.type = "button"; next.hidden = true;
-    next.onclick = () => step(box, sections, list, k + 1);
-    const row = el("div", "phq-row"); row.append(next, close);
-    box.replaceChildren(head, body, row);
-    draw(info, body, q, () => { next.hidden = false; });
-    if (k) head.focus({ preventScroll: true });
+    const p = el("p", "phq-status", OURS.done); p.tabIndex = -1;
+    box.replaceChildren(p, closer(box, sections)); p.focus({ preventScroll: true });
   }
   function again(info, body, message) {
     seen.delete(info.slug);

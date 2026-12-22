@@ -62,7 +62,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   multiple-choice question under thousands of Hebrew sections. `www/quiz.js` shows it, folded, under the section for
   readers in Hebrew on the website (`FEATURES.quiz`, on): their question, answers, feedback words and limits, with the
   credit and link; nothing bundled, scored or kept (only the random number their API needs, `pearls.quizId`). A section
-  with no question shows nothing. The chapter's end has a button for all its questions, one at a time, and a wrong
+  with no question shows nothing. The chapter's end has a button for all its questions, one at a time (each section asked about only when reached, because their quiz limits how fast it is asked), and a wrong
   answer puts the chapter on Review, due in 3 days, noting the section (said on screen, with an undo). `functions/api/quiz.js` asks `ph.yhb.org.il/wp-json/ph-quiz/v1/questions/he/BB-CC-SS`
   (headers `X-PH-Quiz-Mode: live`, `X-PH-Actor`; their CORS stops a browser asking directly). Never harvest or store
   their questions, and never write our own. Their English, Spanish and French addresses had none on 22 Dec 2026; the
@@ -160,7 +160,7 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
   - `python3 test_print.py`: Print for Shabbat. Every layout lays out with no line clipped and no links, a booklet comes
     out in folding order, AI stays marked AI, the credit and the Torah note close every printout, and Print hands
     page-sized sheets to the printer. It must end "print: 32/32".
-  - `python3 test_quiz.py`: Har Bracha's question under a Hebrew section, against stand-ins. It must end "quiz: 27/27".
+  - `python3 test_quiz.py`: Har Bracha's question under a Hebrew section, against stand-ins. It must end "quiz: 30/30".
   - `node test_quiz_api.mjs`: `/api/quiz` passes one question and one answer check to their server and nothing else. It
     must end "quiz api: 12/12".
   - `python3 test_calendar.py`: calendar dates and postponements. It must end "calendar: 14/14".

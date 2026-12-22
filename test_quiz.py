@@ -13,7 +13,7 @@ def check(cond, label):
 A, B = "a" * 32, "b" * 32
 Q = {"version": "886", "question": "שאלה לבדיקה?", "answers": [{"id": A, "text": "תשובה ראשונה."}, {"id": B, "text": "תשובה שנייה."}]}
 asked, posted = [], []
-limit = {"on": False}
+limit = {"on": False, "get": False}
 def serve(route):
     req = route.request; u = urlsplit(req.url)
     if u.path == "/api/quiz":
@@ -25,6 +25,7 @@ def serve(route):
             sel = next(a for a in Q["answers"] if a["id"] == body["answer_id"])
             return route.fulfill(status=200, json={"version": "886", "selected": sel, "correct": right, "is_correct": sel["id"] == B})
         asked.append((s, actor))
+        if limit["get"] and s != "05-12-01": return route.fulfill(status=429, headers={"Retry-After": "1"}, json={"code": "ph_quiz_rate_limited"})
         return route.fulfill(status=200, json=Q) if s == "05-12-01" else route.fulfill(status=404, json={"code": "ph_quiz_unavailable"})
     if u.path == "/proxy":
         slugs = re.search(r"slug=([\d,-]+)", unquote(u.query))
@@ -94,7 +95,7 @@ with sync_playwright() as p:
     check(start is not None and start.inner_text() == "שאלות על הפרק", "a button for the chapter's questions at the end")
     before = len({s for s, _ in asked}); start.click(); pg.wait_for_timeout(2500)
     box = pg.query_selector("#reader > .phq-chapter")
-    check(len({s for s, _ in asked}) >= before and "שאלה 1 מתוך 1" in box.inner_text(), "one question at a time, saying how far the end is")
+    check(len({s for s, _ in asked}) >= before and re.search(r"מדור 1 מתוך \d+", box.inner_text()), "one question at a time, saying how far the end is")
     box.query_selector('input[value="%s"]' % A).check(); box.query_selector('button[type="submit"]').click(); pg.wait_for_timeout(400)
     review = lambda: pg.evaluate("JSON.parse(localStorage.getItem('pearls:lists') || '{}').review || []")
     r = review()
@@ -106,6 +107,15 @@ with sync_playwright() as p:
     check("אלה כל השאלות בפרק." in box.inner_text() and not re.search(r"\d\s*/\s*\d|%", box.inner_text()), "ends plainly, with no score")
     box.query_selector("button").click(); pg.wait_for_timeout(200)
     check(box.inner_text().strip() == "שאלות על הפרק", "closing goes back to the button")
+    limit["get"] = True; pg.reload(); pg.wait_for_timeout(1500)
+    pg.query_selector("#sec-1").evaluate("e => scrollTo(0, scrollY + e.getBoundingClientRect().bottom - 500)"); pg.wait_for_timeout(900)
+    box = pg.query_selector("#reader > .phq-chapter"); n = len(asked); box.query_selector("button").click(); pg.wait_for_timeout(500)
+    check(len(asked) == n, "the chapter's first question is already here: no new request")
+    box.query_selector('input[value="%s"]' % B).check(); box.query_selector('button[type="submit"]').click(); pg.wait_for_timeout(400)
+    box.query_selector("button.btn.gold:has-text('השאלה הבאה')").click(); pg.wait_for_timeout(500)
+    check("מגבלת השימוש" in box.inner_text() and "אלה כל השאלות" not in box.inner_text(), "a limit in the middle says so, not that the chapter is over")
+    limit["get"] = False; pg.wait_for_timeout(1100); box.query_selector("button.btn.gold:has-text('נסה שוב')").click(); pg.wait_for_timeout(600)
+    check("אלה כל השאלות בפרק." in box.inner_text(), "and it goes on from there when tried again")
     pg.context.close()
     check(not errors, f"no page errors {errors[:2]}")
     b.close()
