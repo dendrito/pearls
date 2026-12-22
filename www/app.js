@@ -113,6 +113,9 @@ for (const v of VOLS) {
 /* A chapter of a Hebrew-only book, read from books/ (AI translation, or Hebrew for now). When Har Bracha publishes its own
    English of a chapter in such a book (catalog_he: official), that chapter reads like any official English chapter. */
 const heVol = t => !!t.vol.he && !t.official;
+/* a chapter that is only in Hebrew so far is offered by itself (recommendations, playlists by topic, running on to the next
+   book) only to a Hebrew reader: nobody gets a language they did not choose. In Books and Search everyone finds it, marked. */
+const offered = t => langPref() === "he" || !heVol(t) || t.translated || !!xlOf(t);
 const dur = t => DUR[t.id] || state.measured[t.id] || null;
 const fmt = s => { if (!s && s !== 0) return "–"; s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
@@ -419,7 +422,8 @@ const VOL_XL = {   // book -> {lang: [title, short]}; Hebrew from titles-he.js
   "18": { es: ["Taharat HaMishpajá", "Taharat HaMishpajá"], pt: ["Taharat HaMishpachá", "Taharat HaMishpachá"], fr: ["Taharat hamichpa‘ha", "Taharat hamichpa‘ha"] },
   "19": { es: ["Guiur", "Guiur"], pt: ["Guiur", "Guiur"], fr: ["Guiyour", "Guiyour"] },
   "20": { es: ["La emuná y sus preceptos", "Emuná"], pt: ["A emuná e suas mitsvot", "Emuná"], fr: ["La émouna et ses mitsvot", "Émouna"] },
-  "21": { es: ["Jafetzei Kodesh", "Jafetzei Kodesh"], pt: ["Chafetzei Kodesh", "Chafetzei Kodesh"], fr: ["‘Hafetsé Kodech", "‘Hafetsé Kodech"] }
+  "21": { es: ["Jafetzei Kodesh", "Jafetzei Kodesh"], pt: ["Chafetzei Kodesh", "Chafetzei Kodesh"], fr: ["‘Hafetsé Kodech", "‘Hafetsé Kodech"] },
+  "22": { es: ["Torá, Am VaAretz", "Torá, Am VaAretz"], pt: ["Torá, Am VaArets", "Torá, Am VaArets"], fr: ["Torah, peuple et terre", "Torah, peuple et terre"] }
 };
 function uiTitles(l) {
   const H = l === "he" && window.PH_TITLES_HE, X = (window.PH_XL || {}).ch || {};
@@ -575,7 +579,7 @@ function recommend(limit = 12, opts = {}) {
       if (!nextUp[nxt.id] || nextUp[nxt.id].last < p.last) nextUp[nxt.id] = { from: t, last: p.last || 0 };
     }
   }
-  const scored = TRACKS.filter(t => !opts.exclude || !opts.exclude.has(t.id)).map(t => {
+  const scored = TRACKS.filter(t => offered(t) && (!opts.exclude || !opts.exclude.has(t.id))).map(t => {
     const p = state.plays[t.id] || {}; const reasons = [];
     let s = cosine(w, t.tags) * 1.4;
     if (s > .35) { const top = t.tags.filter(g => w[g] > 0).sort((a, b) => w[b] - w[a])[0]; if (top) reasons.push(["taste", `More ${topicFor(top, t)}`]); }
@@ -598,7 +602,7 @@ function recommend(limit = 12, opts = {}) {
   return out;
 }
 function similar(t, limit = 6) {
-  return TRACKS.filter(x => x.id !== t.id).map(x => {
+  return TRACKS.filter(x => x.id !== t.id && (offered(x) || x.vol === t.vol)).map(x => {
     let s = 0; const shared = x.tags.filter(g => t.tags.includes(g) && !x.vol.tags.includes(g));
     s += shared.length * .5 + (x.vol === t.vol ? .3 : 0) + (x.vol === t.vol && Math.abs(x.n - t.n) === 1 ? .6 : 0);
     if ((state.plays[x.id] || {}).done) s -= .4;
@@ -624,7 +628,7 @@ const bookPls = () => VOLS.map(v => ({ id: `book-${v.book}`, kind: "preset", gro
   blurb: `Every chapter of ${R(v.title)}, in order${v.he ? ". Chapters without an English recording play in the AI voice or in Hebrew" : ""}.`,
   tracks: volTracks(v).map(t => t.id) })).filter(p => p.tracks.length);
 const topicPls = () => Object.keys(TOPIC_LABEL).map(g => {
-  const ts = TRACKS.filter(t => t.tags.includes(g) && !t.vol.tags.includes(g)), books = new Set(ts.map(t => t.vol.book)).size;
+  const ts = TRACKS.filter(t => t.tags.includes(g) && !t.vol.tags.includes(g) && offered(t)), books = new Set(ts.map(t => t.vol.book)).size;
   const hs = new Set(ts.map(hetOf)), name = hs.size === 1 ? topicFor(g, ts[0]) : TOPIC_LABEL[g];   // one spelling among its chapters: theirs
   return { id: `topic-${g}`, kind: "preset", group: "topic", tag: g, name,
     blurb: books > 1 ? `The chapters on ${name.toLowerCase()} from ${books} books, in the order of the books.` : `The chapters on ${name.toLowerCase()}, in order.`,
@@ -632,7 +636,7 @@ const topicPls = () => Object.keys(TOPIC_LABEL).map(g => {
 }).filter(p => p.tracks.length >= 3).sort((a, b) => b.tracks.length - a.tracks.length);
 function madeForYou() {
   const daily = recommend(8).map(r => r.t.id);
-  const seasonIds = TRACKS.filter(t => t.tags.some(g => SEASON.tags.includes(g))).slice(0, 12).map(t => t.id);
+  const seasonIds = TRACKS.filter(t => offered(t) && t.tags.some(g => SEASON.tags.includes(g))).slice(0, 12).map(t => t.id);
   const sess = typicalSession() || 1200;
   const quick = recommend(40, { perVol: 4 }).filter(r => dur(r.t) && dur(r.t) <= Math.min(sess, 1200)).slice(0, 8).map(r => r.t.id);
   const out = [{ id: "daily-mix", kind: "auto", name: "Your Daily Mix", blurb: "Rebuilt every day from what you finish, like and skip.", tracks: daily }];
@@ -777,6 +781,9 @@ function listenLang(t) {
    who turned the AI voice off, is asked first (askEnglish), and the answer is kept for that language (prefs.listenEn). */
 const wantsEnFirst = t => { if (!t || listenLang(t) === "he") return ""; const l = langPref() === "he" ? "he" : xlOf(t);
   return l && !xlWant(t) && !listenEn(l) ? l : ""; };
+/* a chapter that is only in Hebrew: a reader of another language is asked before the Hebrew recording plays, once per book in a visit */
+const heOk = new Set();
+const wantsHeFirst = t => !!t && !offered(t) && listenLang(t) === "he" && !heOk.has(t.vol.book);
 const playable = t => !!t && (hasHe(t) || hasEn(t) || (enText(t) && aiVoiceOn()));
 const LANG_NAME = { en: "English", he: "Hebrew", tts: "English · AI voice" };
 const listenName = t => { const x = xlListen(t) || xlNeedsVoice(t); return x ? `${XL.langs[x].name} · AI voice` : LANG_NAME[listenLang(t)]; };
@@ -1672,9 +1679,9 @@ const PLAY_MODES = [
 const playMode = () => (P.ctx === "radio" && !P.ownMode) ? "book" : state.prefs.playMode || "book";
 function nextInOrder(t) {   // the next chapter with a recording, in book order; after a book's last chapter, the next book
   const ts = TRACKS.filter(x => x.vol === t.vol).sort((a, b) => a.n - b.n);
-  const ok = x => playable(x) && !wantsEnFirst(x);   // running on by itself never drifts into English
+  const ok = x => playable(x) && !wantsEnFirst(x) && !wantsHeFirst(x);   // running on by itself never drifts into English
   for (const x of ts) if (x.n > t.n && ok(x)) return x;
-  for (let i = VOLS.indexOf(t.vol) + 1; i < VOLS.length; i++) { const f = TRACKS.filter(x => x.vol === VOLS[i]).sort((a, b) => a.n - b.n).find(ok); if (f) return f; }
+  for (let i = VOLS.indexOf(t.vol) + 1; i < VOLS.length; i++) { const f = TRACKS.filter(x => x.vol === VOLS[i]).sort((a, b) => a.n - b.n).find(x => ok(x) && (offered(x) || !offered(t))); if (f) return f; }
   return null;
 }
 function shuffleRest() {   // keep what's playing; shuffle what comes after it, remembering the order to go back to
@@ -1720,6 +1727,7 @@ function keepStorage(afterDownload) {
 function playQueue(ids, start = 0, ctx = null, part = null, ed = null) {   // part: a section (from 0) of the edition on screen, or of ed
   unlockSpeech();
   if (xlNeedsVoice(BYID[ids[start]])) { askXlVoice(BYID[ids[start]], () => playQueue(ids, start, ctx, part, ed)); return; }   // no voice for the reading language yet: ask before playing English
+  if (wantsHeFirst(BYID[ids[start]])) { askHebrew(BYID[ids[start]], () => playQueue(ids, start, ctx, part, ed)); return; }
   if (wantsEnFirst(BYID[ids[start]])) { askEnglish(BYID[ids[start]], () => playQueue(ids, start, ctx, part, ed)); return; }
   const first = ids[start]; ids = ids.filter(id => playable(BYID[id]));
   if (!ids.length) { toast("No recording of this yet. The text is here to read."); return; }
@@ -1774,6 +1782,7 @@ function toggle() { if (!cur()) return; audio.paused ? resume() : audio.pause();
 function resume() {
   stopTrial(); unlockSpeech();
   if (!document.hidden && xlNeedsVoice(cur())) { askXlVoice(cur(), resume); return; }   // a place kept from before: the same question as playQueue
+  if (!document.hidden && wantsHeFirst(cur())) { askHebrew(cur(), resume); return; }
   if (!document.hidden && wantsEnFirst(cur())) { askEnglish(cur(), resume); return; }
   if (P.idleFail) { load(true); return; }
   if (betweenMode() !== "off") actxWarm();
@@ -4037,7 +4046,7 @@ function vChapter(id) {
       <button class="chcrumb" data-act="vol" data-id="${t.vol.book}">${esc(R(t.vol.title))}</button><span class="chnum" aria-hidden="true">${t.n}</span></div>
     <div class="chhead" style="${coverStyle(t.vol)}">
       <div class="eyebrow">${t.n ? `Chapter ${t.n}${(n => n >= t.n ? ` of ${n}` : "")(volTracks(t.vol).filter(x => x.n > 0).length)}` : "Before the chapters"}${d ? ` · ${mins(d)}` : ""}${(state.prefs.read || "en") === "he" ? "" : " " + kindTag(xlOf(t) ? (xlOfficial(t) ? "official" : "ai") : kindOf(t))}</div>
-      ${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<h1 lang="${xlOf(t)}">${xlText(XL.ch[t.id][xlOf(t)].t)}</h1>` : `<h1>${esc(R(t.title))}</h1>`}${t.titleHe && (state.prefs.read || "en") !== "he" ? `<div class="hebtitle" lang="he" dir="rtl">${esc(t.titleHe)}</div>` : ""}
+      ${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<h1 lang="${xlOf(t)}">${xlText(XL.ch[t.id][xlOf(t)].t)}</h1>` : `<h1>${esc(R(t.title))}</h1>`}${t.titleHe && t.titleHe !== t.title && (state.prefs.read || "en") !== "he" ? `<div class="hebtitle" lang="he" dir="rtl">${esc(t.titleHe)}</div>` : ""}
       <div class="chacts">
         ${playable(t) ? `<button class="btn gold" data-act="playch" data-id="${t.id}">${I.play}Listen<span class="plang"> · ${listenName(t)}</span></button>` : `<span class="note">No recording of this chapter</span>`}
         <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="Language: ${esc(langPillName())}. Change"><b>${esc(langPillName())}</b></button>
@@ -4103,7 +4112,7 @@ function vChapter(id) {
   const cmb = view.querySelector(".chmorebtn"), cmp = view.querySelector(".chmore-in"); if (cmb && cmp) cmb.onclick = () => { const on = cmp.hidden; cmp.hidden = !on; cmb.setAttribute("aria-expanded", String(on)); state.prefs.chMoreOpen = on; save.prefs(); };
   view.querySelectorAll(".toc .seclist button").forEach(b => b.onclick = () => { const s = secEl(b.dataset.sec); if (s) s.scrollIntoView({ behavior: smooth(), block: secMode() === "one" ? "start" : "nearest" }); });
   const xl = xlOf(t);
-  if (!xl && xlLang() && !xlStandIn[xlLang()]) return xlAsk(t);   // never a stand-in language without the reader choosing it
+  if (!xl && askLang(t) && !xlStandIn[askLang(t)]) return xlAsk(t);   // never a stand-in language without the reader choosing it
   const own = !xl && !heVol(t) && edShown(t) === "he" && !!ED.map[t.id];   // the Hebrew has its own sections here: show those, not the English ones
   (xl ? loadXl(t, xl) : own ? hebrewPosts(t) : fetchSections(t)).then(posts => {
     const r = $("#reader"); if (!r || !document.body.contains(r)) return;
@@ -4142,7 +4151,7 @@ function curlyQuotes(root) {
 function renderHebrewChapter(t, d, r) {
   const secs = d.sections || [];
   if (!secs.length) { r.innerHTML = `<p class="note">This chapter has no text.</p>`; return; }
-  r.innerHTML = xlMissing(t) + (d.translated ? aiBanner() : (state.prefs.read || "en") === "he" ? "" : `<div class="aiflag"><b>Hebrew for now</b> The AI translation of this chapter isn't in this version of the app yet.</div>`) +
+  r.innerHTML = xlMissing(t) + (d.translated ? aiBanner() : "") + takenDown(t) +
     secs.map((s, i) => {
       const heb = `<div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" ${d.translated ? "hidden" : ""}>${s.body_he != null ? `<h3 aria-level="2">${s.title_he}</h3>${s.body_he}${notesHTML((s.notes_he || []).map(n => ({ n: n.n, he: n.he })), "he")}` : ""}</div>`;
       if (!d.translated || !s.body_en) return `<section id="sec-${i + 1}">${heb}<p class="foot"><a href="${esc(s.link)}" target="_blank" rel="noopener">Source: ph.yhb.org.il</a></p></section>`;
@@ -4179,7 +4188,7 @@ function hebToggles(t, r) {
     if (!he.hidden && !he.innerHTML.trim()) {   // lite build: the Hebrew is fetched on demand
       he.innerHTML = `<p class="note">Loading the Hebrew…</p>`;
       hebrewFor(t, +he.dataset.sec).then(h => { he.innerHTML = `<h3 aria-level="2">${h.title.rendered}</h3>${cleanHeb(h.content.rendered)}`; hebDone(he, t); resync(); })
-        .catch(() => { he.innerHTML = heApart(t) ? `<p class="note" lang="en" dir="ltr">${HE_APART}</p>` : `<p class="note">Couldn't load the Hebrew. It needs a connection.</p>`; });
+        .catch(() => { he.innerHTML = heWhy(t) ? `<p class="note" lang="en" dir="ltr">${heWhy(t)}</p>` : `<p class="note">Couldn't load the Hebrew. It needs a connection.</p>`; });
     } };
 }
 /* ---------- other reading languages (Spanish…): AI translations from the Hebrew, bundled in xl/<lang>/ ---------- */
@@ -4189,15 +4198,18 @@ function loadXl(t, l) { const k = `${l}:${t.id}`; return xlCache[k] ? Promise.re
    Hebrew (Curió, 21 Dec 2026), and the choice holds for that language until the app is closed */
 const xlStandIn = {};
 const xlHasEn = t => !(heVol(t) && !t.translated);
+const LANG_OF = l => (XL.langs[l] || { english: "English" }).english;
+// the reader's language when this chapter is not in it: Spanish, Portuguese or French, or English for a chapter only in Hebrew
+const askLang = t => xlLang() || (langPref() !== "he" && !xlHasEn(t) ? "en" : null);
 function xlAsk(t) {
-  const r = $("#reader"); if (!r) return; const l = xlLang(), x = XL.langs[l];
-  r.innerHTML = `<div class="panel xlmissing xlask" role="note"><p><span>This chapter hasn't been translated into ${esc(x.english)} yet.</span></p>
+  const r = $("#reader"); if (!r) return; const l = askLang(t);
+  r.innerHTML = `<div class="panel xlmissing xlask" role="note"><p><span>This chapter hasn't been translated into ${esc(LANG_OF(l))} yet.</span></p>
     <div class="xlask-b">${xlHasEn(t) ? `<button class="btn ghost" data-act="standin" data-v="en">Read in English</button>` : ""}<button class="btn ghost" data-act="standin" data-v="he">Read in Hebrew</button></div></div>`;
 }
 function xlMissing(t) {   // the other language is chosen but this chapter isn't translated into it yet: say what the reader chose instead
-  const l = xlLang(); if (!l || xlOf(t)) return "";
-  const x = XL.langs[l], shown = xlStandIn[l] === "he" || !xlHasEn(t) ? "he" : "en", other = shown === "he" ? "en" : "he";
-  return `<div class="aiflag xlmissing" role="note"><span>This chapter hasn't been translated into ${esc(x.english)} yet.</span> <span>${shown === "he" ? "You're reading it in Hebrew." : "You're reading it in English."}</span>`
+  const l = askLang(t); if (!l || xlOf(t)) return "";
+  const shown = xlStandIn[l] === "he" || !xlHasEn(t) ? "he" : "en", other = shown === "he" ? "en" : "he";
+  return `<div class="aiflag xlmissing" role="note"><span>This chapter hasn't been translated into ${esc(LANG_OF(l))} yet.</span> <span>${shown === "he" ? "You're reading it in Hebrew." : "You're reading it in English."}</span>`
     + (other === "he" || xlHasEn(t) ? ` <button class="linkbtn" data-act="standin" data-v="${other}">${other === "he" ? "Read in Hebrew" : "Read in English"}</button>` : "") + `</div>`
     + (t._aiTitles ? `<div class="aiflag" role="note"><span class="aitag">AI translation</span> <span>The chapter and section titles are an AI translation of Har Bracha's titles.</span></div>` : "");
 }
@@ -4207,7 +4219,7 @@ function renderXlChapter(t, d, r) {
   const l = d.lang, x = XL.langs[l] || { english: l }, secs = d.sections || [];
   if (!secs.length) { r.innerHTML = `<p class="note">This chapter has no text.</p>`; return; }
   if (d.translator === "official") return renderXlOfficial(t, d, r);
-  r.innerHTML = `<div class="aibanner" role="note"><span class="aitag">AI translation</span>
+  r.innerHTML = takenDown(t) + `<div class="aibanner" role="note"><span class="aitag">AI translation</span>
     <span>Translated into ${esc(x.english)} by AI from Rabbi Melamed's Hebrew. Not an official translation and not reviewed by Yeshivat Har Bracha or a rabbi. It can be wrong: check the Hebrew before relying on it in practice. Each section links to its Hebrew source.</span></div>` +
     secs.map((s, i) => {   // citation links run on the translation too; no respelling or Hebrew tints, which are for English and Hebrew
       const box = inertDiv(s.body + notesHTML((s.notes || []).map(n => ({ n: n.n, en: n.t })))); linkCites(box, t);
@@ -4702,6 +4714,16 @@ async function hebrewFor(t, sec, ed) {           // official English books: the 
 }
 const heApart = t => edMap(t, edShown(t)) === 0;   // Har Bracha has rewritten the Hebrew since this translation
 const HE_APART = "Har Bracha rewrote this chapter in Hebrew after this translation was made, so the two no longer match section by section. To read the new Hebrew, choose עברית as your language.";
+/* Chapters Har Bracha has taken off its site (PH_TAKEN_DOWN in data.js): their Hebrew can no longer be read, and the page says
+   where the subject is now. Our translation of the earlier edition stays until Curió decides. */
+const TAKEN = t => (window.PH_TAKEN_DOWN || {})[t.id];
+const HE_TAKEN = "Har Bracha has taken the Hebrew of this chapter off its website, so it can't be shown here.";
+const heWhy = t => TAKEN(t) ? HE_TAKEN : heApart(t) ? HE_APART : "";
+function takenDown(t) {
+  if (!TAKEN(t)) return "";
+  const v = VOLS.find(x => x.book === TAKEN(t)); if (!v) return `<div class="aiflag" role="note"><span>Har Bracha has taken this chapter off its website.</span></div>`;
+  return `<div class="aiflag" role="note"><span>Har Bracha has taken this chapter off its website. Its newer book covers many of the same subjects, in Hebrew only for now:</span> <a class="linkbtn" href="#vol-${v.book}">${esc(R(v.title))}</a></div>`;
+}
 async function hebrewChapter(t) { await hebrewPosts(t); }   // all sections of a chapter in one request
 /* Now Playing shows the text of the section playing, in the reading language: listening and reading on one screen */
 async function fillNPText(t, part) {
@@ -4740,6 +4762,7 @@ function setLang(v, pair) {   // pair: the language to put beside the Hebrew in 
 }
 function setLangNow(v, pair) {
   const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), edWas = t0 && edShown(t0), prev = langPref(), prevXl = xlLang();
+  if (v !== prev) state.prefs.booksKind = state.prefs.searchKind = "all";   // the kinds of chapter differ in each language, so an old filter would hide most of the new one
   state.prefs.read = v; state.prefs.readSet = true;
   if (pair) state.prefs.pair = pair;
   else if ((v === "both" || v === "side") && isXl(prev)) state.prefs.pair = prev;   // the Hebrew goes beside the language being read, not beside English
@@ -5001,6 +5024,14 @@ function askXlVoice(t, play) {
     const done = () => { close(); refreshListen(); if (play) play(); };
     $("[data-en]", s).onclick = () => { unlockSpeech(); setListenEn(l, true); done(); };
     $("[data-go]", s).onclick = () => { unlockSpeech(); setListenEn(l, false); done(); };
+  });
+}
+/* the chapter is only in Hebrew: Har Bracha's Hebrew recording only if the reader says so */
+function askHebrew(t, play) {
+  dialog(`<h3>Listen in Hebrew?</h3><p class="note">This chapter is only in Hebrew for now. Har Bracha has a Hebrew recording of it.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn line" data-x>Not now</button><button class="btn gold" data-he>${I.play}Listen in Hebrew</button></div>`, (s, close) => {
+    $("[data-x]", s).onclick = close;
+    $("[data-he]", s).onclick = () => { heOk.add(t.vol.book); close(); play(); };
   });
 }
 /* no Hebrew recording, or the AI voice is off: English only if the reader says so */
@@ -5472,7 +5503,7 @@ function applyReadLang(t, r) {
   hebrewChapter(t).then(() => empty.forEach(s => {
     const h = hebBehind(t, +s.dataset.sec);
     if (h) { s.innerHTML = `<h3>${h.title.rendered}</h3>${cleanHeb(h.content.rendered)}`; hebDone(s, t); } else { s.innerHTML = ""; s.hidden = true; missing++; }
-  })).then(() => { hebLabels(r); if (missing) hebFail(r, heApart(t) ? HE_APART : `No Hebrew was found for ${missing === empty.length ? "this chapter" : missing + " of its sections"}.`); if ((state.prefs.read || "en") === "side" && document.body.contains(r)) sideAlign(r); }).catch(() => { empty.forEach(s => { s.innerHTML = ""; s.hidden = true; }); hebLabels(r); hebFail(r, "The Hebrew needs a connection."); });
+  })).then(() => { hebLabels(r); if (missing) hebFail(r, heWhy(t) || `No Hebrew was found for ${missing === empty.length ? "this chapter" : missing + " of its sections"}.`); if ((state.prefs.read || "en") === "side" && document.body.contains(r)) sideAlign(r); }).catch(() => { empty.forEach(s => { s.innerHTML = ""; s.hidden = true; }); hebLabels(r); hebFail(r, "The Hebrew needs a connection."); });
 }
 /* each section's Show/Hide Hebrew says what that section really shows: a section whose Hebrew didn't load says Show */
 function hebLabels(r) { r.querySelectorAll("section").forEach(sec => { const b = sec.querySelector("[data-heb]"), h = sec.querySelector(".hebslot, .heb-orig"); if (b && h) b.textContent = h.hidden || !h.innerHTML.trim() ? "Show Hebrew" : "Hide Hebrew"; }); }
@@ -6348,7 +6379,7 @@ function vPlaylist(id) {
 function suggestFor(pl) {
   const have = new Set(pl.tracks), w = {};
   for (const id of pl.tracks) for (const g of BYID[id].tags) w[g] = (w[g] || 0) + 1;
-  return TRACKS.filter(t => !have.has(t.id)).map(t => ({ t, s: cosine(w, t.tags) + (pl.tracks.some(id => BYID[id].vol === t.vol && Math.abs(BYID[id].n - t.n) === 1) ? .4 : 0) }))
+  return TRACKS.filter(t => !have.has(t.id) && offered(t)).map(t => ({ t, s: cosine(w, t.tags) + (pl.tracks.some(id => BYID[id].vol === t.vol && Math.abs(BYID[id].n - t.n) === 1) ? .4 : 0) }))
     .sort((a, b) => b.s - a.s).slice(0, 5).map(r => ({ ...r, why: `Matches “${pl.name}”` }));
 }
 /* Hebrew letters -> a pattern over the folded English spellings: consonants in order, any vowels between, א ע ה ו י optional */
@@ -7399,7 +7430,7 @@ document.addEventListener("click", e => {
       slot.dataset.user = 1; if (!slot.hidden) { slot.hidden = true; if ((state.prefs.read || "en") === "side") sideAlign(sec.parentNode); break; }
       slot.hidden = false; slot.innerHTML = `<div class="loading"><div class="spin"></div>טוען…</div>`;
       hebrewFor(BYID[id], +b.dataset.sec).then(h => { slot.innerHTML = `<h3>${h.title.rendered}</h3>${cleanHeb(h.content.rendered)}<p class="foot"><a href="${esc(h.link)}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a></p>`; hebDone(slot, BYID[id]); if ((state.prefs.read || "en") === "side") sideAlign(sec.parentNode); })
-        .catch(() => { slot.innerHTML = heApart(BYID[id]) ? `<p class="note" lang="en" dir="ltr">${HE_APART}</p>` : `<p class="note" dir="ltr">The Hebrew didn't load. Connect to the internet and try again.</p>`; }); break; }
+        .catch(() => { slot.innerHTML = heWhy(BYID[id]) ? `<p class="note" lang="en" dir="ltr">${heWhy(BYID[id])}</p>` : `<p class="note" dir="ltr">The Hebrew didn't load. Connect to the internet and try again.</p>`; }); break; }
     case "markdone": { if (state.read[id]) { delete state.read[id]; syncGoneRead(id); } else { state.read[id] = Date.now(); logDay(0, id); studied(id); } save.read(); render(); toast(state.read[id] ? "Marked as done" : "Unmarked"); break; }
     case "togglelist": toggleList(b.dataset.list, id); break;
     case "playmode": dialog(`<h3>Playback order</h3>${PLAY_MODES.map(([k, n, d, ic]) => `<button class="opt" data-m="${k}" aria-pressed="${playMode() === k}"><span class="radio ${playMode() === k ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${n}</b><br><span class="note">${d}</span></span></button>`).join("")}
@@ -7444,7 +7475,7 @@ document.addEventListener("click", e => {
     case "npclose": history.back(); break;
     case "readalong": readAlong(); break;
     case "gosec": goSection(b.dataset.id, +b.dataset.sec); break;
-    case "standin": { const l = xlLang(); if (l) { xlStandIn[l] = b.dataset.v; render(); } break; }
+    case "standin": { const t = BYID[(location.hash.match(/^#ch-(\d\d-\d\d)/) || [])[1]], l = t ? askLang(t) : xlLang(); if (l) { xlStandIn[l] = b.dataset.v; render(); } break; }
     case "retryheb": { const r = $("#reader"), tid = (location.hash.match(/ch-(\d\d-\d\d)/) || [])[1], t = BYID[tid]; if (r && t) { r.querySelectorAll(".hebslot, .heb-orig").forEach(x => { if (!x.innerHTML.trim()) x.hidden = false; }); applyReadLang(t, r); } break; }
     case "miniexp": state.prefs.miniFull = !state.prefs.miniFull; save.prefs(); renderMini(); break;
     case "mshuffle": modeToggle(playMode() === "shuffle" ? "next" : "shuffle"); break;

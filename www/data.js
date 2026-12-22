@@ -25,6 +25,7 @@ Object.assign(window.PH_META, {
   "06": { slug: "nation-and-land", short: "Nation & Land", heb: "העם והארץ", glyph: "ע", c1: "#4a3a12", c2: "#e8c86a", c3: "#1f4a3a", tags: ["israel"] },
   "16": { slug: "sheviit", short: "Shevi'it", heb: "שביעית ויובל", glyph: "ו", c1: "#2f4a2a", c2: "#a8d98a", c3: "#4a3a1a", tags: ["israel", "shemitah"] },
   "21": { slug: "hafetzei-kodesh", short: "Ḥafetzei Kodesh", heb: "חפצי קודש", glyph: "ק", c1: "#4a1f2a", c2: "#e2a0b0", c3: "#1f2f4a", tags: ["sacred-objects"] },
+  "22": { slug: "torah-am-vaaretz", short: "Torah, Am Va-aretz", heb: "תורה עם וארץ", glyph: "ת", c1: "#14404a", c2: "#f0c778", c3: "#4a2f1a", tags: ["foundations", "israel"] },
   "07": { slug: "likkutim-1", short: "Likkutim I", heb: "ליקוטים א", glyph: "ל", c1: "#2a3a4a", c2: "#9fb8d0", c3: "#3a2a1a", tags: ["foundations"] },
   "08": { slug: "likkutim-2", short: "Likkutim II", heb: "ליקוטים ב", glyph: "ל", c1: "#3a2a4a", c2: "#c0a8e0", c3: "#1a3a2a", tags: ["foundations"] }
 });
@@ -87,3 +88,9 @@ window.PH_PRESETS = [
   { id: "melakhot-deep-dive", name: "The 39 Melakhot", blurb: "The working principles of Shabbat labor: cooking, sorting, preparing food and more.",
     pick: { book: "01", tag: "melakhot" } }
 ];
+
+/* Chapters Har Bracha has taken off ph.yhb.org.il (checked 22 Dec 2026), and the book that now covers their subjects, by the
+   foreword of volume 22. tools/site_watch.py reports new ones. */
+window.PH_TAKEN_DOWN = Object.fromEntries(["06-00", "06-01", "06-02", "06-03", "06-04", "06-05", "06-06", "06-07", "06-08", "06-09", "06-11",
+  "07-00", "07-01", "07-02", "07-03"].map(id => [id, "22"]));
+for (const id of ["06-07", "06-09", "06-11"]) window.PH_TAKEN_DOWN[id] = "none";   // no chapter of book 22 covers these
