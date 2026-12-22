@@ -226,6 +226,15 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
   `<queries>` for `TTS_SERVICE` is what lets Android 11+ see the speech engine.
 - **Fonts:** the Latin web fonts are bundled (`www/fonts/web/`, made by `fetch_webfonts.py` from Fontsource).
 
+## Comforts for learning (22 Dec 2026)
+
+In `www/app.js` (the block before routing). **Study mode** (a chip on each chapter): menus hidden, line focus on, screen
+kept awake; "Exit study mode" or Escape ends it, as does leaving the chapter. Settings → Comfort also has **Keep the screen
+on** (`prefs.keepOn`, off by default) and **Line spacing** (`prefs.lh`). `#daily` has a **Daily reminder** that makes a
+calendar entry (Sunday to Friday, the .ics skips Yom Tov), on the website only. `#haskamot` (Credits → Rabbinic
+endorsements) shows Har Bracha's own endorsement pages word for word from `www/haskamot.js`; refresh it with
+`python3 tools/fetch_haskamot.py`. They have no Portuguese page, so a Portuguese reader chooses a language.
+
 ## Layout 2.8 (cover art and posters)
 
 - `www/covers.js` (`PEARLS_COVERS.svg(slug)`) draws one flat scene per volume on a 100x100 grid. Shapes carry classes
@@ -313,13 +322,24 @@ from memory or from having read some of it: run the script and quote its numbers
 ## One language on a page (22 Dec 2026)
 
 Curió: "I just don't want any more surprises". No page, message, voice, search answer or citation may be in a language the
-reader didn't choose. Two checks run on every pull request and after each daily refresh (`.github/workflows/language-check.yml`;
+reader didn't choose. These checks run on every pull request and after each daily refresh (`.github/workflows/language-check.yml`;
 after a refresh a failure opens the issue "Language check failed"):
 - `python3 test_language.py [es|pt|fr|he] [--quick]` opens every chapter and page in each language in a browser and must end
   "language: N/N" (all four, about 15 minutes; `--quick` opens a sample).
 - `python3 tools/creep.py` (needs `pip install wordfreq`) reads the translations for words of another language (Spanish in the
   Portuguese, and so on) and must end "other languages inside: none". A word that is right goes in `work/glossary/creep-ok.json`,
   after reading it in its sentence. A Peninei Halakha book has one name in each language (`BOOKS`).
+- `node tools/ui_strings.mjs` (needs `npm install --no-save acorn`) reads every text in the app's code and fails on an English one
+  with no translation. It must end "untranslated: none". Add the row to `ui-words.js`; only a name, or a text of a switched-off
+  feature, goes in `work/ui-exempt.json`, under its reason. **When a switched-off feature comes back on, delete its reason from that
+  file first**: the check then lists what still needs translating.
+- `python3 test_language_states.py [es|pt|fr|he] [web|offline|app]` presses every kind of button as a reader with voices, history and
+  saved passages, and reads what shows, is copied and is shared. It must end "language, every button: 36/36" (3 for one language in
+  one place). A right exception goes in `work/glossary/states-ok.json`, with its reason.
+- `python3 test_listen_language.py` starts the sound in every way there is, as six readers, and must end "listen language, every
+  reader: 288/288". Another language never starts by itself: next, autoplay, headphones and playlists all ask first (`mustAsk()`).
+- `python3 tools/lang_sentences.py` reads whole sentences in every text, official and English too, and must end "sentences in another
+  language: none". Exceptions: `work/glossary/sentences-ok.json`.
 - `www/cite-names.js` (`PEARLS_CITE_NAME`) names cited works in the reader's language on the citation sheet; `HB_PAGES` / `hbPage()`
   in app.js hold Har Bracha's own shop, home, donations and about pages in each language; a link to one they have only in English says so.
 - `make_xl_books.py` keeps our AI chapter when a section of the official translation is Hebrew on Har Bracha's site

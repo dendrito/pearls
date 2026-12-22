@@ -8,7 +8,9 @@ language). Curió asked for no mixing of languages on any page (17 Dec 2026).
 
 - `app.js` writes the interface in English, as before. `www/ui-lang.js` (`PEARLS_UI`) swaps each English phrase for
   its translation as it reaches the page (a MutationObserver over `<body>`): exact phrases (`D`) and patterns with
-  numbers or names in them (`P`). A phrase not listed stays English rather than becoming something wrong.
+  numbers or names in them (`P`). A phrase not listed stays English, so every new text needs a row:
+  `node tools/ui_strings.mjs` fails until it has one. Lines joined with " · " and sentences in a row are looked up piece by piece.
+  A function in a pattern returns null when it can't say the phrase, and the next pattern is tried.
 - `www/ui-words.js` holds most of the phrases (`PEARLS_UI_WORDS`, rows `[en, es, pt, fr, he]`) and more patterns
   (`PEARLS_UI_PATS`). `{this}` / `{dev}` stand for the device ("this Mac", "Mac").
 - Never touched: Har Bracha's text and our AI translations (`.en-body`, `.he-body`, notes, anything in an element whose
@@ -30,7 +32,10 @@ language). Curió asked for no mixing of languages on any page (17 Dec 2026).
 Add a row to `ui-words.js` (or a pattern), in all four languages, following Har Bracha's own forms
 (`work/TRANSLATE-*.md`): Rav Eliezer Melamed (fr Rav Eliézer Melamed), Peninei Halakha as the name, "AI translation" =
 traducción con IA / tradução por IA / traduction par IA / תרגום AI, Hebrew "section" = מדור. Then check the page in
-each language.
+each language, and run `node tools/ui_strings.mjs` (must end "untranslated: none").
+
+Text that never reaches the page (`confirm()`, a shared or copied message, a file name) isn't seen by the observer: wrap it in
+`uiT("…")`. Dates and times take `uiLoc()` / `uiTime()`.
 
 ## The English-leak test
 
@@ -42,3 +47,7 @@ translations, footnotes, citation names, quotations of Har Bracha, an official-E
 hidden elements, and licence legal texts. A licence entry with `legal: true` in `licences.js` is wrapped in `data-noui`
 for that reason. `FULL=1` prints each leak whole. When it fails, add the row or pattern to `ui-words.js`; do not add the
 word to the skip lists. Sentences naming the device go through `PEARLS_UI.dev(name, i)` ("this Mac" in language i).
+
+It opens a new reader's app. `python3 test_language_states.py` is the used one: voices on the device, history, saved passages, no
+connection, the iPad app. It presses one of each kind of button and reads every phrase the page showed (`PEARLS_UI_SEEN`, a hook only
+tests set), plus what is copied, shared or asked in a system message.
