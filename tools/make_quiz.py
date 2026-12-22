@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ["en", "es", "pt", "fr"]
 HEB = re.compile(r"[א-ת]")
 LAT = re.compile(r"[A-Za-zÀ-ɏḀ-ỿ]")
+TITLES = ["Yisma’h Moché"]   # names of prayers as Har Bracha prints them: the glossary form for the person isn't meant here
 
 def load(path):
     with open(path, encoding="utf-8") as f: return json.load(f)
@@ -45,6 +46,7 @@ def problems(lang, he, tr, bad):
     for text in [tr.get("question", "")] + list(tr["answers"].values()):
         if not text.strip(): out.append("an empty text")
         elif len(HEB.findall(text)) > len(LAT.findall(text)): out.append(f"mostly Hebrew: {text[:40]}")
+        for t in TITLES: text = text.replace(t, "")
         for f, use in bad.items():
             if re.search(r"(?<![\w’'-])%s(?![\w-])" % re.escape(f), text): out.append(f"“{f}” should be “{use}”")
     if len(set(tr["answers"].values())) != len(tr["answers"]): out.append("two answers read the same")

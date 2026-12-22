@@ -1,0 +1,92 @@
+{
+ "01-06-01": {
+  "version": "40",
+  "question": "Quem pode fazer quem cumprir a obrigação do Kidush?",
+  "answers": {
+   "922b1a96e20a2a47e84935257ad4be5b": "Um homem, adulto ou menor, pode fazer uma mulher, adulta ou menor, cumprir a obrigação.",
+   "2d55aca00b4b7ea05fa78104f74c0d8e": "Um homem, adulto ou menor, pode fazer uma mulher cumprir a obrigação; uma mulher não pode fazer um homem, adulto ou menor, cumprir a obrigação.",
+   "f17aad66bb1d9b7ea3445c1a7383c438": "Um homem adulto pode fazer uma mulher cumprir a obrigação, e uma mulher adulta pode fazer um homem cumprir a obrigação.",
+   "6495ee63a23735b2cc31686f551864e8": "Um homem pode fazer uma mulher cumprir a obrigação. Uma mulher não pode fazer um homem adulto cumprir a obrigação, mas pode fazer um menor cumpri-la."
+  }
+ },
+ "01-06-02": {
+  "version": "41",
+  "question": "Até quando é possível completar o Kidush da noite?",
+  "answers": {
+   "e8ce4dc3c8178c1ecf2f79afa55b82cd": "Até a refeição de Shabat pela manhã.",
+   "3c344963bf38b7abd5e67192fcf1347e": "Todo o Shabat.",
+   "73162bd683af13445f8db70e5f61c59b": "Até o fim da terça-feira daquela semana.",
+   "a1ace12183b63c4adca6f13f86b77be7": "Até a alvorada."
+  }
+ },
+ "01-06-03": {
+  "version": "42",
+  "question": "Quem não tem vinho pela manhã, sobre o que é preferível que faça o Kidush?",
+  "answers": {
+   "963f694e4861a73d34306aa5e843d15c": "Fará o Kidush sobre o pão.",
+   "1f1e6ddfbd8ffbee6342eaf5d6279d5a": "Fará o Kidush sobre verduras.",
+   "69f0cec41623d7a8d354da1ce10c4e23": "Fará o Kidush sobre cerveja.",
+   "2ed0158204aa5c3c7c8c08f4171239bd": "Não pode cumprir a obrigação do Kidush."
+  }
+ },
+ "01-06-04": {
+  "version": "43",
+  "question": "Um vinho que durante várias horas ficou num copo sem cobertura ou numa garrafa aberta: qual é a sua lei?",
+  "answers": {
+   "3dc8711f3e676f29ca3fffd11cddd10f": "Pode-se fazer sobre ele somente o Kidush do dia, e não o Kidush da noite.",
+   "c52c51e9d424e8077597ac2d1d8fb6b9": "É apto lechatchilá.",
+   "d648049f1c25357be36d4806d62e2a29": "Bediavad, pode-se fazer o Kidush sobre ele.",
+   "5c8126e1e764c9943ad4a1a5e950c325": "Tornou-se inválido para o Kidush."
+  }
+ },
+ "01-06-05": {
+  "version": "44",
+  "question": "Que quantidade de vinho é preciso beber para cumprir a obrigação?",
+  "answers": {
+   "f053789413515ab1e0cbbf5515d59cf7": "Basta que quem faz o Kidush ou um dos ouvintes prove um pouco do vinho.",
+   "05d413afde2b57aac5d160e0914666e9": "Lechatchilá, é possível que todos juntos bebam a quantidade de ‘melô lugmav’ (uma bochecha cheia).",
+   "0500cab9a0b82d6b452f9dc0533194ec": "Quem faz o Kidush (ou um dos ouvintes) beberá sozinho a quantidade de ‘melô lugmav’ (uma bochecha cheia), e não há possibilidade de que todos juntos bebam essa quantidade.",
+   "5163fe8880491fa0561c0be0ddca4949": "Lechatchilá, quem faz o Kidush (ou um dos ouvintes) beberá sozinho a quantidade de ‘melô lugmav’ (uma bochecha cheia), e bediavad é possível que todos juntos bebam a quantidade de ‘melô lugmav’."
+  }
+ },
+ "01-06-06": {
+  "version": "45",
+  "question": "O que é vinho defeituoso (pagum) e qual é a sua lei?",
+  "answers": {
+   "4c14fd8cb636cc4ca5f8f99c25f55cee": "Vinho que não foi diluído com água, na fábrica ou em casa. Pode-se fazer o Kidush sobre ele, mas esse não é o modo mais excelente de cumprir a mitsvá.",
+   "17668690b668932840fdd88a72c894af": "Vinho que se estragou um pouco, a ponto de a maioria das pessoas não costumar bebê-lo. Pode-se fazer o Kidush sobre ele bediavad.",
+   "fe4ceee71a91dd0bb26d817c4896bcc8": "Vinho do qual se bebeu enquanto estava no copo, ou do qual se bebeu diretamente do gargalo da garrafa. Se não for possível corrigi-lo, pode-se bediavad fazer o Kidush sobre ele.",
+   "d02a1585a4a74d3b2388449e537a5c6e": "Vinho que se estragou um pouco, a ponto de a maioria das pessoas não costumar bebê-lo. Não se deve fazer o Kidush sobre ele."
+  }
+ },
+ "01-06-07": {
+  "version": "46",
+  "question": "Qual dos seguintes costumes ao beber o vinho do Kidush não é correto lechatchilá?",
+  "answers": {
+   "771b081e74c4e0994a1ffe6deb054e56": "Despejar o vinho da taça do Kidush nos copos dos membros da família.",
+   "9b754f1e6ce866258454c727122e9bd7": "Servir o vinho nos copos dos membros da família antes do Kidush.",
+   "d104bc00886dbdb08255f9938ec402bf": "Acrescentar vinho à taça do Kidush antes de começar a servir os membros da família.",
+   "1f295690f593afb72450e27875310671": "Passar a taça do Kidush entre os membros da família."
+  }
+ },
+ "01-06-09": {
+  "version": "47",
+  "question": "É permitido beber água antes do Kidush e da Havdalá?",
+  "answers": {
+   "ab1600ba33d683ae1dd1233184f83666": "Antes do Kidush, não; antes da Havdalá, sim, e há quem proíba.",
+   "fb96372d4649ad62afbff4771ffa2ee3": "Antes do Kidush, sim; antes da Havdalá, não.",
+   "ca0bf28f542f3691544c03012ff86404": "Não.",
+   "04f86ce5a1e6627825c65d175a11c0a2": "Sim, e há quem proíba."
+  }
+ },
+ "01-06-10": {
+  "version": "48",
+  "question": "Que quantidade é preciso comer para que o Kidush seja considerado feito no local da refeição e se cumpra a obrigação?",
+  "answers": {
+   "02505a3401baf569fe00df88a64fdb02": "Pão ou mezonot na medida de um kazait e, em caso de necessidade, um reviít de vinho.",
+   "8d3ef1df60780a5dad69c956578bab7a": "Pão ou mezonot na medida de um ovo, ou beber ‘melô lugmav’ (uma bochecha cheia) de vinho.",
+   "9d891cc14a3f2b97e7b3fe6a9c0f5a2a": "Um pouco mais que a medida de um ovo de pão ou mezonot, que é a medida de uma refeição estabelecida.",
+   "fefe24f3bc61f81c7b55e058c68617ce": "Um kazait de pão, ou um pouco mais que a medida de um ovo de mezonot e, em caso de necessidade, um reviít de vinho."
+  }
+ }
+}

@@ -18,5 +18,85 @@
    "ff9f8d4bce2b0ddaa818d1951d14a85b": "No, porque está obligado a ello de todas maneras.",
    "3c3fcef9c2224bad925ae65733b0d062": "Solo si él mismo aprende algo nuevo."
   }
+ },
+ "01-05-03": {
+  "version": "32",
+  "question": "¿Está permitido correr hacia la disertación de Shabat?",
+  "answers": {
+   "6f6374fadb4a4ae74a8c0c87a466af1e": "Siempre está permitido, y es preceptivo.",
+   "db56a052acbcf2c80256e12a0370a35e": "Está prohibido, porque está prohibido correr en Shabat.",
+   "3215bb0d1805228f5aa8464eb2bf2fdc": "Está permitido correr para las necesidades de un precepto, pero en la práctica está prohibido correr hacia la disertación por la apariencia ante los demás («mar’it ain»).",
+   "b49999d89fbc9c1fb124bc30aa875280": "Está permitido solo para una persona que llega tarde o que quiere educar a sus hijos en la importancia del asunto."
+  }
+ },
+ "01-05-05": {
+  "version": "33",
+  "question": "¿Cuánto tiempo están obligadas las mujeres a estudiar en Shabat hoy en día?",
+  "answers": {
+   "823cd24f101ddcae61415f393cca411e": "Las mujeres están obligadas a estudiar tres horas, pues están exentas del rezo.",
+   "1ee2a3ae1f17d7400bf1ce0da070eb77": "Seis horas, pero el tiempo de cuidado de los niños se considera tiempo de estudio.",
+   "010328bc188a3790709212c35e72e3d3": "No tienen el deber de dedicar la mitad del día a la Torá, pero deben aumentar el estudio como parte del deleite del Shabat.",
+   "970b29f32889ee20bbb262fe77183864": "Las mujeres están obligadas a estudiar seis horas como los hombres, pues «la mitad para HaShem» fue dicho a todo Israel."
+  }
+ },
+ "01-05-06": {
+  "version": "34",
+  "question": "¿Quién instituyó la lectura de la Torá en Minjá de Shabat?",
+  "answers": {
+   "6af50cc3db71f7a9b2aa748d4968b85e": "Moshé.",
+   "593ba214402c7bdbdfe3b203db847109": "Jizkiahu y su grupo.",
+   "6b5c826bb94e7aaf46eb16568830ac46": "Iehoshúa.",
+   "0f3179dfe4c81dd66a2d43a1d3d212e3": "Ezra."
+  }
+ },
+ "01-05-07": {
+  "version": "35",
+  "question": "¿A raíz de qué dispusieron los sabios que se lea la Haftará de los profetas en el rezo de Shabat?",
+  "answers": {
+   "61bd5178ab543110171c4e655c17c793": "En la época de Roma, los romanos quisieron mostrar que el Pueblo de Israel no tiene continuidad, y frente a ello se dispuso leer en Shabat las palabras de los profetas, que expresan la eternidad de Israel.",
+   "a5f9706d4d862576f9b22d367314829b": "La lectura de los profetas fue transmitida a Moshé en Sinaí, como una disposición para el futuro.",
+   "6bfcd24278e4b554c9d80ad31483f49c": "Los sabios vieron que el Pueblo de Israel empezaba a olvidar y a menospreciar las palabras de los profetas, y dispusieron reforzarlas mediante la lectura de los profetas en Shabat.",
+   "4658ed802e517eb66260b1d0e4113d1d": "A raíz de un decreto contra Israel de que no leyeran la Torá, los sabios dispusieron leer a los profetas en su lugar."
+  }
+ },
+ "01-05-09": {
+  "version": "36",
+  "question": "¿Por qué Onkelos tradujo la Torá al arameo?",
+  "answers": {
+   "e209de2db36424eb658008cb7efd0e1e": "Porque ese era el idioma que todo Israel comprendía en su época.",
+   "2291392fa0d41fd0291c8b38454f1700": "Porque ese era el idioma que él mejor conocía.",
+   "08d4b15cb23378f9210d56e58fb6abdd": "Porque en ese idioma se puede conservar la mayor parte de los significados de la lengua sagrada de la Torá.",
+   "5e90d0bd2e0225b5d6683be0b1e4e231": "Porque ese es el idioma habitual en las Sagradas Escrituras."
+  }
+ },
+ "01-05-10": {
+  "version": "37",
+  "question": "¿Se puede leer primero la traducción («targum») y solo después el texto en hebreo («mikrá»)?",
+  "answers": {
+   "8b869d8ecd1f977e77bee7a76ed0f7ec": "Está permitido leer la traducción antes de la segunda lectura en hebreo, pero no se la debe anteponer a la primera lectura en hebreo.",
+   "23d05a062b029ca8d6192ce5cd43c414": "A priori no se debe proceder así, pero quien lo hizo cumplió a posteriori.",
+   "72686b5d751a562d5d707903199ced0d": "Está permitido a priori; el orden del texto en hebreo y la traducción no tiene importancia.",
+   "7815d1ad4c85e6ccaacccfe70c88b5bd": "No, y quien procede así no cumplió ni siquiera a posteriori."
+  }
+ },
+ "01-05-11": {
+  "version": "38",
+  "question": "Una persona que en Shajarit de Shabat rezó por error la Amidá de Arvit de Shabat y se dio cuenta apenas terminó el rezo, ¿qué debe hacer?",
+  "answers": {
+   "23da3080a56adb8ba2762c71ec6a253e": "Hará un rezo compensatorio («tashlumín») en Minjá.",
+   "72df3b4056e5dae7f583ca375a921ad1": "Volverá a rezar desde el principio.",
+   "515c661100eb752ce897bc46c2164e8d": "Cumplió con su obligación.",
+   "37395e2599d6a255c5f2ed8cde055e7a": "Volverá a rezar desde «Ismaj Moshé»."
+  }
+ },
+ "01-05-13": {
+  "version": "39",
+  "question": "¿Por qué razón dispusieron los sabios la bendición de «Me’ein Sheva» después de la Amidá en Arvit de Shabat?",
+  "answers": {
+   "505e6a82464aa88a4c9da3827963ea75": "Para retener a la congregación hasta que quienes se extienden en la Amidá terminen su rezo, y no se pongan en peligro al volver solos a casa.",
+   "51619810b32b501d73aa55c6d7b265a1": "Para dar a Arvit de Shabat un rango más honorable que el de un Arvit común.",
+   "6f509970a3e8e93e77e42fe31792afd5": "Es una oportunidad en la que todos llegan a la sinagoga, y entonces se puede instituir una suerte de repetición del oficiante.",
+   "b79a8e2d62bd4879973bea6dd4c89038": "Para retener a la congregación hasta que quienes se extienden en la Amidá terminen su rezo, y así el rabino pueda disertar cuando todos escuchan."
+  }
  }
 }

@@ -1,0 +1,92 @@
+{
+ "01-06-01": {
+  "version": "40",
+  "question": "Qui peut acquitter qui de l’obligation du Qidouch ?",
+  "answers": {
+   "922b1a96e20a2a47e84935257ad4be5b": "Un homme, majeur ou mineur, peut acquitter une femme, majeure ou mineure.",
+   "2d55aca00b4b7ea05fa78104f74c0d8e": "Un homme, majeur ou mineur, peut acquitter une femme ; une femme ne peut acquitter un homme, majeur ou mineur.",
+   "f17aad66bb1d9b7ea3445c1a7383c438": "Un homme majeur peut acquitter une femme, et une femme majeure peut acquitter un homme.",
+   "6495ee63a23735b2cc31686f551864e8": "Un homme peut acquitter une femme. Une femme ne peut acquitter un homme majeur, mais elle peut acquitter un mineur."
+  }
+ },
+ "01-06-02": {
+  "version": "41",
+  "question": "Jusqu’à quand peut-on rattraper le Qidouch du soir ?",
+  "answers": {
+   "e8ce4dc3c8178c1ecf2f79afa55b82cd": "Jusqu’au repas de Chabbat matin.",
+   "3c344963bf38b7abd5e67192fcf1347e": "Pendant tout le Chabbat.",
+   "73162bd683af13445f8db70e5f61c59b": "Jusqu’à la fin du mardi de cette semaine-là.",
+   "a1ace12183b63c4adca6f13f86b77be7": "Jusqu’à l’aube."
+  }
+ },
+ "01-06-03": {
+  "version": "42",
+  "question": "Si l’on n’a pas de vin le matin, sur quoi est-il préférable de faire le Qidouch ?",
+  "answers": {
+   "963f694e4861a73d34306aa5e843d15c": "On fera le Qidouch sur le pain.",
+   "1f1e6ddfbd8ffbee6342eaf5d6279d5a": "On fera le Qidouch sur des légumes.",
+   "69f0cec41623d7a8d354da1ce10c4e23": "On fera le Qidouch sur de la bière.",
+   "2ed0158204aa5c3c7c8c08f4171239bd": "On ne peut s’acquitter de l’obligation du Qidouch."
+  }
+ },
+ "01-06-04": {
+  "version": "43",
+  "question": "Quelle est la règle pour un vin resté plusieurs heures dans un verre non couvert ou dans une bouteille ouverte ?",
+  "answers": {
+   "3dc8711f3e676f29ca3fffd11cddd10f": "On ne peut faire sur lui que le Qidouch du jour, et non le Qidouch du soir.",
+   "c52c51e9d424e8077597ac2d1d8fb6b9": "Il est valable a priori.",
+   "d648049f1c25357be36d4806d62e2a29": "A posteriori, on peut faire le Qidouch sur lui.",
+   "5c8126e1e764c9943ad4a1a5e950c325": "Il est devenu impropre au Qidouch."
+  }
+ },
+ "01-06-05": {
+  "version": "44",
+  "question": "Quelle quantité de vin faut-il boire pour être quitte de son obligation ?",
+  "answers": {
+   "f053789413515ab1e0cbbf5515d59cf7": "Il suffit que celui qui récite le Qidouch, ou l’un des auditeurs, goûte un peu de vin.",
+   "05d413afde2b57aac5d160e0914666e9": "A priori, tous ensemble peuvent boire la quantité de melo lougmav (« une pleine bouchée »).",
+   "0500cab9a0b82d6b452f9dc0533194ec": "Celui qui récite le Qidouch (ou l’un des auditeurs) boira lui-même la quantité de melo lougmav (« une pleine bouchée »), et il n’est pas possible que tous ensemble boivent cette quantité.",
+   "5163fe8880491fa0561c0be0ddca4949": "A priori, celui qui récite le Qidouch (ou l’un des auditeurs) boira lui-même la quantité de melo lougmav (« une pleine bouchée ») ; a posteriori, tous ensemble peuvent boire la quantité de melo lougmav."
+  }
+ },
+ "01-06-06": {
+  "version": "45",
+  "question": "Qu’est-ce qu’un vin « abîmé » (pagoum), et quelle est la règle à son sujet ?",
+  "answers": {
+   "4c14fd8cb636cc4ca5f8f99c25f55cee": "Un vin que l’on n’a pas coupé d’eau, à l’usine ou à la maison. On peut faire le Qidouch sur lui, mais ce n’est pas la meilleure manière d’accomplir la mitsva.",
+   "17668690b668932840fdd88a72c894af": "Un vin qui s’est un peu gâté, au point que la plupart des gens n’ont pas l’habitude d’en boire. On peut faire le Qidouch sur lui a posteriori.",
+   "fe4ceee71a91dd0bb26d817c4896bcc8": "Un vin dont on a bu alors qu’il se trouvait dans la coupe, ou que l’on a bu à la bouteille. Si l’on ne peut pas le réparer, on peut a posteriori faire le Qidouch sur lui.",
+   "d02a1585a4a74d3b2388449e537a5c6e": "Un vin qui s’est un peu gâté, au point que la plupart des gens n’ont pas l’habitude d’en boire. On ne doit pas faire le Qidouch sur lui."
+  }
+ },
+ "01-06-07": {
+  "version": "46",
+  "question": "Lequel des usages suivants, pour boire le vin du Qidouch, n’est pas à suivre a priori ?",
+  "answers": {
+   "771b081e74c4e0994a1ffe6deb054e56": "Verser le vin de la coupe du Qidouch dans les verres des membres de la famille.",
+   "9b754f1e6ce866258454c727122e9bd7": "Verser le vin dans les verres des membres de la famille avant le Qidouch.",
+   "d104bc00886dbdb08255f9938ec402bf": "Ajouter du vin dans la coupe du Qidouch avant de commencer à en verser aux membres de la famille.",
+   "1f295690f593afb72450e27875310671": "Faire passer la coupe du Qidouch entre les membres de la famille."
+  }
+ },
+ "01-06-09": {
+  "version": "47",
+  "question": "Est-il permis de boire de l’eau avant le Qidouch et avant la Havdala ?",
+  "answers": {
+   "ab1600ba33d683ae1dd1233184f83666": "Avant le Qidouch, non ; avant la Havdala, oui, et certains l’interdisent.",
+   "fb96372d4649ad62afbff4771ffa2ee3": "Avant le Qidouch, oui ; avant la Havdala, non.",
+   "ca0bf28f542f3691544c03012ff86404": "Non.",
+   "04f86ce5a1e6627825c65d175a11c0a2": "Oui, et certains l’interdisent."
+  }
+ },
+ "01-06-10": {
+  "version": "48",
+  "question": "Quelle quantité faut-il manger pour que le Qidouch soit considéré comme récité au lieu du repas et que l’on soit quitte de son obligation ?",
+  "answers": {
+   "02505a3401baf569fe00df88a64fdb02": "Du pain ou de la pâtisserie (mézonot), dans la mesure d’un kazaït, et, en cas d’ardente nécessité, un revi’it de vin.",
+   "8d3ef1df60780a5dad69c956578bab7a": "Du pain ou de la pâtisserie (mézonot), dans la mesure d’un œuf, ou bien boire un melo lougmav (« une pleine bouchée ») de vin.",
+   "9d891cc14a3f2b97e7b3fe6a9c0f5a2a": "Un peu plus que le volume d’un œuf de pain ou de pâtisserie (mézonot), ce qui est la mesure d’un repas fixe.",
+   "fefe24f3bc61f81c7b55e058c68617ce": "Un kazaït de pain, ou un peu plus que le volume d’un œuf de pâtisserie (mézonot), et, en cas d’ardente nécessité, un revi’it de vin."
+  }
+ }
+}
