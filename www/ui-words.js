@@ -1055,6 +1055,7 @@ window.PEARLS_UI_PATS.push(
   [/^section (\d+)$/, "sección $1", "seção $1", "section $1", "מדור $1"],
   [/^Resume at section (\d+)$/, "Seguir en la sección $1", "Continuar na seção $1", "Reprendre à la section $1", "להמשיך במדור $1"],
   [/^Continue at section (\d+)$/, "Seguir en la sección $1", "Continuar na seção $1", "Reprendre à la section $1", "להמשיך במדור $1"],
+  [/^Review section (\d+)$/, "Repasar la sección $1", "Revisar a seção $1", "Réviser la section $1", "לחזור על מדור $1"],
   [/^Reading · section (\d+)$/, "Leyendo · sección $1", "Lendo · seção $1", "En lecture · section $1", "בקריאה · מדור $1"],
   [/^(.+) · chapter (\d+) · section (\d+)$/, "$1 · capítulo $2 · sección $3", "$1 · capítulo $2 · seção $3", "$1 · chapitre $2 · section $3", "$1 · פרק $2 · מדור $3"],
   [/^(.+) · ch\. (\d+) · section (\d+) of (\d+): ([\s\S]+)$/,
