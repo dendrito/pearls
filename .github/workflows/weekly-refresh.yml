@@ -86,7 +86,7 @@ jobs:
           PY
           git commit -q -F /tmp/msg
           git push origin HEAD:main
-      - name: Issue when the Hebrew under an AI translation changed
+      - name: Issue when there is something to look at (new or removed pages, revised Hebrew, a kept copy)
         if: github.event_name != 'pull_request' && steps.refresh.outputs.code == '0'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -96,12 +96,17 @@ jobs:
           r = json.load(open("build/refresh-report.json"))
           he, kept, rev = r.get("he_changed_ai") or [], r.get("kept") or [], r.get("he_revised") or {}
           sig = r.get("sign_error") or ""
-          if not (he or kept or sig): raise SystemExit(0)
+          site = r.get("site_changes") or []
+          if not (he or kept or sig or site): raise SystemExit(0)
           # a daily run must not open the same issue again while the last one is still open
           open_ = subprocess.run(["gh", "issue", "list", "--repo", os.environ["GITHUB_REPOSITORY"], "--state", "open",
                                   "--search", 'in:title "Weekly refresh: something to look at"', "--json", "number"],
                                  capture_output=True, text=True).stdout.strip()
           body = []
+          if site:
+              body.append("Har Bracha added or removed pages, and Pearls doesn't match yet. Each one is listed once. To leave one as "
+                          "it is, put it in src/site-known.json with the reason; tools/add_book.py brings in a new Hebrew book or "
+                          "chapter:\n\n" + "\n".join("- " + s for s in site))
           if he:
               body.append("Har Bracha changed the wording of the Hebrew in chapters that Pearls translates with AI (a change of "
                           "formatting only is not listed). Bring our AI translations up to date from the new Hebrew; translations "
