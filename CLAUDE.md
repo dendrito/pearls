@@ -391,6 +391,10 @@ the Hebrew; the Portuguese used the Spanish as a helper). Since 21 Dec 2026 all 
   and Continue the book toggles, which set `prefs.playMode` like the order pill. Continue the book now runs on into the
   next book (`nextInOrder()`, skipping chapters with no recording). Every book card has a play button that starts the
   book at its first unheard chapter.
+- **Player bar chips** (22 Dec 2026): under the title, in both sizes, **Open the text** (`.mtext` → `readAlong()`, the
+  chapter at the section playing) and, while an AI voice reads, the **voice chip** (`.aipill`). It opens `voiceSwitch()`:
+  only the voices already on the device that can read what is playing (es/pt/fr: that language's; English: Natural,
+  Light and the device's own), one tap each; "Get more voices" leads to the download lists. `test_voice.py` covers it.
 - **One language, AI voice** (2.7): `prefs.read` (en, he, both) sets reading and listening together; `setLang()` is
   the one switch (Settings, the chapter page, Now Playing, the mini player's EN/עב pill), and changing it reloads the
   audio. `listenLang(t)` picks the audio: the English recording, else the **AI voice** (`tts`: the device's speech
