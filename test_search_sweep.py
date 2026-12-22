@@ -23,6 +23,8 @@ SWEEP = [
  ("es", "carne y leche", "17-26", 2), ("es", "luto", "11-10", 1), ("es", "tefilín", "21-03", 1), ("es", "lavado de manos", "10-02", 1),
  ("pt", "jejum", "05-07", 2), ("pt", "velas de shabat", "01-04", 1), ("pt", "carne e leite", "17-25", 2), ("pt", "luto", "11-10", 1),
  ("pt", "tefilin", "21-03", 1), ("pt", "cashrut", "17-22", 3),
+ # Bible books: the Portuguese text has the Hebrew names, readers may type the Portuguese ones
+ ("pt", "salmos", "02-23", 1), ("pt", "tehilim", "02-23", 1), ("pt", "lamentações", "05-10", 2), ("pt", "eichá", "05-10", 2),
  ("fr", "allumage des bougies", "01-04", 1), ("fr", "viande et lait", "17-26", 2), ("fr", "deuil", "11-10", 1),
  ("fr", "jeûne", "05-07", 2), ("fr", "téfillines", "21-03", 1),
  ("he", "קידוש", "01-06", 3), ("he", "הבדלה", "01-08", 1), ("he", "תענית", "05-07", 4), ("he", "הדלקת נרות", "01-04", 3),

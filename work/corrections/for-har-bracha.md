@@ -128,3 +128,38 @@ Found by comparing the length of each recording with its page, not by listening.
 - Six chapters seem to be recorded from an earlier Hebrew, with other sections than the page has now, so the player on a
   section's page can read a different section: Prayer 22 and 23, Zemanim 2, 3, 5 and 8.
 - No recording is found for these pages: Likkutim II 8:13, Berakhot 16:10, Simḥat Ha-bayit 4:17.
+
+## Source references in the Hebrew that point to the wrong place (found 22 Dec 2026)
+
+Found while checking the places our Portuguese and Spanish translations had marked as doubtful. Our translations still cite these exactly as the Hebrew does. Unless a line says otherwise, the right place was opened on Sefaria.
+
+- **06-04 §15**: I Samuel 28:28 → **25:28**.
+- **06-11 §2**: Bava Batra 111a → **119a**.
+- **08-07 §4**: Chagigah 27b → **27a**.
+- **08-10 §10**: Berakhot 31a, for the parsah in Tefilat Haderech → **30a**.
+- **11-07 §1**: Leviticus 19:1 → **19:2**.
+- **11-08 §4**: Magen Avraham 31:9 → **331:9**; note 1, Genesis 33:25 → **34:25**.
+- **17-05 §9**: Berakhot 19a → **19b**.
+- **17-05 §10**, note 11: Deuteronomy 21:11-12 → **22:11-12**.
+- **17-31 §2**, note 1: Shulchan Arukh 320:14 → **Yoreh De'ah 120:14**.
+- **18-01 §9**, note 9: Rema, Orach Chayim 124:44 → **128:44**.
+- **18-01 §13**, note 14: Ta'anit 29a → **Megillah 29a**.
+- **19-07 §5**: Ezekiel 47:21-43 → **47:21-23** (the chapter has 23 verses).
+- **20-04 §2**: Tosafot, "Michael", Menachot 110b → **110a**.
+- **20-06 §3**: Deuteronomy 29:3-5 → **30:3-5**.
+- **20-15 §4**: Shulchan Arukh 144:4 → **Yoreh De'ah 141:4**.
+- **20-16 §16**: Jeremiah 23:1-11 → **28:1-11**.
+- **20-19 §10**: Deuteronomy 18:9 → **18:10-11**.
+
+Probable, for the author to confirm:
+
+- **06-11 §3**: Rambam, Melachim, chapter 6, halakha 35 → probably **halakha 5**.
+- **06-11 §10**: I Maccabees 5:62 → probably **5:65** (editions number the verses differently; not confirmed).
+- **16-04 §7**: Tosefta 5:19 and 5:4: chapter 5 of Tosefta Shevi'it on Sefaria has no 5:19.
+- **17-13 §6**, note 7: Divrei Chaim, part 2, Yoreh De'ah ענז → probably **נז** (57). Our translations write 57.
+- **17-18 §2**: Shulchan Arukh 24:15-8 → probably **24:15-18**.
+- **17-28 §11**: "above, chapter 32", but chapter 32 comes later in the book → probably **"below"**.
+
+Sentences that break off in the Hebrew as published (our translations show "[…]"):
+
+- **10-15 §2** (at "a certain appearance"), and **10-08 §11**, note 8 (after "משום").

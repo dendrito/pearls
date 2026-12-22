@@ -982,6 +982,8 @@
     ['Ester', 'Esther'], ['Rut', 'Ruth'], ['Neḥemya', 'Nehemiah'], ['Nechemya', 'Nehemiah'], ['Neḥemia', 'Nehemiah'], ['Yeshaya', 'Isaiah'],
     // other spellings in the translations: Vayikrá, Bemidbar, Dvarim, Ishaiahu, Irmiahu, Yehezkel / Yéhezkel
     ['Vayikra', 'Leviticus'], ['Vaikra', 'Leviticus'], ['Bemidbar', 'Numbers'], ['Dvarim', 'Deuteronomy'], ['Yeshayahu', 'Isaiah'],
+    // the Portuguese translations' Hebrew names (Yoná, Eichá, Chagai, Tehilim and the rest fold to rows above)
+    ['Tsefania', 'Zephaniah'], ['Zecharia', 'Zechariah'], ['Nechemia', 'Nehemiah'], ['Nachum', 'Nahum'],
     ['Ishaiahu', 'Isaiah'], ['Ishaia', 'Isaiah'], ['Irmiahu', 'Jeremiah'], ['Irmiyahu', 'Jeremiah'], ['Yehezkel', 'Ezekiel']
   ].forEach(function (r) { var row = TANAKH_HE.filter(function (x) { return x[1] === r[1]; })[0]; TNK_EN[foldTr(r[0])] = [r[1], row[2]]; });
   [['Shmuel', 'Samuel'], ['Shemuel', 'Samuel'], ['Melakhim', 'Kings'], ['Melachim', 'Kings'], ['Divrei Ha-yamim', 'Chronicles'],
@@ -989,12 +991,12 @@
     var row = TANAKH_HE_PART.filter(function (x) { return x[1] === r[1]; })[0]; TNK_EN_P[foldTr(r[0])] = [r[1], row[2]];
   });
   var TNK_EN_ALT = Object.keys(TNK_EN).concat(Object.keys(TNK_EN_P)).length && [
-    'Bere(?:i)?shit', 'Yehoshua', 'Shoftim', 'Yirm(?:i|e)yahu', 'Yirmiya', 'Ye(?:ḥ|ch)ezkel', 'Hoshea', 'Yoel', 'Ovad(?:y|i)ah?', 'Yona',
-    'Mi(?:kh|ch)a', 'Naḥum', '(?:Ḥ|Ch)avakuk', 'Tzefanya', '(?:Ḥ|Ch)agg?ai', 'Ze(?:kh|ch)arya', 'Mala(?:kh|ch)i', 'Tehilim', 'Iyov',
-    'Shir Ha-?[Ss]hirim', 'Ei(?:kh|ch)ah?', 'Ester', 'Rut', 'Ne(?:ḥ|ch)emi?ya', 'Yeshaya(?:hu)?',
+    'Bere(?:i)?shit', 'Yehoshua', 'Shoftim', 'Yirm(?:i|e)yahu', 'Yirmiya', 'Ye(?:ḥ|ch)ezkel', 'Hoshea', 'Yoel', 'Ovad(?:y|i)ah?', 'Yon[aá]',
+    'Mi(?:kh|ch)a', 'Na(?:ḥ|ch)um', '(?:Ḥ|Ch)avakuk', 'T[zs]efan[iy]a', '(?:Ḥ|Ch)agg?ai', 'Ze(?:kh|ch)ar[iy]a', 'Mala(?:kh|ch)i', 'Tehilim', 'Iyov',
+    'Shir Ha-?[Ss]hirim', 'Ei(?:kh|ch)(?:ah?|á)', 'Ester', 'Rut', 'Ne(?:ḥ|ch)em(?:i?y|i)a', 'Yeshaya(?:hu)?',
     'Va[iy]ikr[aá]', 'Bemidbar', 'Dvarim', 'Ishaia(?:hu)?', 'Irmi(?:y)?ahu', 'Y[eé]h[eé]zkel'].join('|');
   var TNK_EN_P_ALT = 'She?muel|Mela(?:kh|ch|j)im|Divrei Ha-?[Yy]amim';
-  var NOT_TNK_BEFORE = /(?:Beit|Bet|Devar|Benei|Bnei|Ḥazon|Hazon|Chazon|Hilkhot|Hilchot|Laws of|Rabbi|Rav|R\.|Rabbeinu|Midrash|Yalkut|Sifrei|Sifr[eé]|Rabba[h]?|Zohar|Tan[ḥhc]h?uma|Mekhilta|Mejilta)[,\s]*$/;
+  var NOT_TNK_BEFORE = /(?:Beit|Bet|Devar|Benei|Bnei|Ḥazon|Hazon|Chazon|Hilkhot|Hilchot|Laws of|Rabbi|Rav|R\.|Rab(?:b?einu|enu|ênu|i)|Si[’']?ach|Siaḥ|Si[’']aḥ|Midrash|Yalkut|Sifrei|Sifr[eé]|Rabba[h]?|Zohar|Tan[ḥhc]h?uma|Mekhilta|Mejilta)[,\s]*$/;
 
   // the Shulchan Arukh section a citation names in English: "OḤ", "Y.D.", "Yoreh De’ah", "ḤM"...
   var EN_SECRE = '(?:(O[ḤḥHC]|O\\.[CḤ]\\.|Ora[ḥc]h? [ḤḥC]h?ay?y?im|YD|Y\\.D\\.|Yoreh De[\'’]?ah|EH|E\\.H\\.|Even Ha-?[Ee]zer|[ḤH]M|Ḥ\\.M\\.|Choshen Mishpat|Ḥoshen Mishpat)[,\\s]+)?';
@@ -1791,6 +1793,7 @@
   var SK_REF = /^(Mishnah Berurah|Beur Halakha|Magen Avraham|Kaf HaChaim|Turei Zahav on Shulchan Arukh, [A-Za-z' ]+|Siftei Kohen on Shulchan Arukh, [A-Za-z' ]+|Arukh HaShulchan, [A-Za-z' ]+|Shulchan Arukh HaRav, [A-Za-z' ]+|Shulchan Arukh, [A-Za-z' ]+) (\d+):(\d+)$/;
   // a citation by siman and se'if (not a verse, a mishna or a folio): its siman is m[1]
   var SIMAN_REF = new RegExp('^(?!Mishnah (?!Berurah))(?!(?:' + TNK + ') )(?!Peninei)[^\\d]+? (\\d+):\\d+');
+  var TNK_AT = new RegExp('^(' + TNK + ') (\\d+):(\\d+)$');
   function fixHits(hits, text) {
     var prev = null, last = null;
     hits.forEach(function (h) {
@@ -1820,6 +1823,17 @@
           h.end += x0[0].length; h.text = text.slice(h.start, h.end); after = text.slice(h.end);
         }
       }
+      // 1a · a Tanakh range written with a long dash or spaces: "Devarim 11:31–12:1", "Tehilim 90:17–20", "Devarim 1:1 – 6:9"
+      h.ref = h.ref.replace(/(\d)–(\d)/g, '$1-$2');
+      if ((m = TNK_AT.exec(h.ref))) {
+        var tr = /^\s*[–-]\s*(\d{1,3})(?::(\d{1,3}))?(?![\d:])/.exec(after);
+        if (tr && (tr[2] ? +tr[1] > +m[2] : +tr[1] > +m[3])) {
+          h.ref += '-' + tr[1] + (tr[2] ? ':' + tr[2] : '');
+          h.end += tr[0].length; h.text = text.slice(h.start, h.end); after = text.slice(h.end);
+        }
+      }
+      // "II Divrei HaYamim 20": the grammar reads the book without its part, and Sefaria has no such title
+      if (/^Divrei HaYamim \d/.test(h.ref)) { h.resolved = false; h.ref = ''; h.why = 'Sefaria divides Divrei HaYamim into two books, and this citation could not be placed in one of them.'; return; }
       // 1 · short and cross-chapter ranges
       if ((m = /^(.*? )(\d+):(\d+)-(\d+)$/.exec(h.ref))) {
         var x = /^\s*:\s*(\d+)/.exec(after), from = m[3], to = m[4];
@@ -2442,8 +2456,9 @@
       return /^\d+[ab](?:-\d+[ab]?)?$/.test(loc) ? m[1] + ' ' + loc : '';
     }
     // a verse: "Isaiah 40:28" + "29" or "3-5" -> same chapter; + "20:2" -> that chapter
-    if ((m = /^(.+?) (\d+):\d+(?:-\d+)?$/.exec(ref)) && TNK_RE.test(m[1])) {
-      if (/^\d+(?:-\d+)?$/.test(loc)) return m[1] + ' ' + m[2] + ':' + loc;
+    // (after a range across chapters, "29" could belong to either, so only "20:2" is read)
+    if ((m = /^(.+?) (\d+):\d+(-\d+:\d+|-\d+)?$/.exec(ref)) && TNK_RE.test(m[1])) {
+      if (/^\d+(?:-\d+)?$/.test(loc)) return /:/.test(m[3] || '') ? '' : m[1] + ' ' + m[2] + ':' + loc;
       if (/^\d+:\d+(?:-\d+)?$/.test(loc)) return m[1] + ' ' + loc;
       return '';
     }

@@ -52,8 +52,9 @@ def helper(lang, cid):
         if m: out[int(m.group(1))] = plain(x["title"]["rendered"]) + "\n\n" + plain(x["content"]["rendered"])
     return out
 
-# what the trial showed the briefs leave open (21 Dec 2026): the Portuguese mixed Isaiah, Isaías and Yeshayahu in one chapter
-EXTRA = {"pt": """Books of the Bible are named in Portuguese, as the Pearls Portuguese chapters already name them: Gênesis, Êxodo, Levítico, Números, Deuteronômio, Josué, Juízes, I Samuel, II Samuel, I Reis, II Reis, Isaías, Jeremias, Ezequiel, Oseias, Joel, Amós, Obadias, Jonas, Miqueias, Naum, Habacuque, Sofonias, Ageu, Zacarias, Malaquias, Salmos, Provérbios, Jó, Cântico dos Cânticos, Rute, Lamentações, Eclesiastes, Ester, Daniel, Esdras, Neemias, I Crônicas, II Crônicas. Never the English (Isaiah, Psalms) or the Hebrew (Yeshayahu, Shemot, Tehilim), even where the Spanish helper writes them. Other works keep their house forms, as the brief says.
+# what the trial showed the briefs leave open (21 Dec 2026): the Portuguese mixed Isaiah, Isaías and Yeshayahu in one chapter;
+# Curió chose the Hebrew names on 22 Dec
+EXTRA = {"pt": """Books of the Bible go by their Hebrew names, spelled like this: Bereshit, Shemot, Vayikra, Bamidbar, Devarim, Yehoshua, Shoftim, I Shmuel, II Shmuel, I Melachim, II Melachim, Yeshayahu, Yirmiyahu, Yechezkel, Hoshea, Yoel, Amos, Ovadia, Yoná, Micha, Nachum, Chavakuk, Tsefania, Chagai, Zecharia, Malachi, Tehilim, Mishlei, Iyov, Shir HaShirim, Rut, Eichá, Kohelet, Ester, Daniel, Ezra, Nechemia, I Divrei HaYamim, II Divrei HaYamim. Never the Portuguese (Gênesis, Salmos, Isaías) or the English (Genesis, Psalms). A prophet has the same name as his book (o profeta Yirmiyahu). Other works keep their house forms, as the brief says.
 
 """}
 
