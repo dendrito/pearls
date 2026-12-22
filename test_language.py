@@ -130,9 +130,11 @@ with sync_playwright() as p:
     report(f"{len(PAGES) + len(vols)} pages: nothing in another language")
 
     # every chapter
-    # a chapter that exists only in Hebrew so far says so and asks: that is the right page for it, and the only chapters that may
-    bad = []; heonly = [] if L == "he" else pg.evaluate("l => PEARLS.TRACKS.filter(t => t.vol.he && !t.official && !t.translated && !((PH_XL.langs[l] || {}).ch || {})[t.id]).map(t => t.id)", L)
-    print("     only in Hebrew for now:", len(heonly))
+    # a chapter that exists only in Hebrew so far, or a foreword Har Bracha hasn't translated into this language, says so and asks: that is the right page for it, and the only chapters that may
+    bad = []; heonly = [] if L == "he" else pg.evaluate("l => PEARLS.TRACKS.filter(t => (t.n === 0 || (t.vol.he || t.he) && !t.official && !t.translated) && !(PH_XL.ch[t.id] || {})[l]).map(t => t.id)", L)
+    print("     not in this language yet:", len(heonly), heonly)
+    # nothing to hear: no recording at all, and no text a voice could read to this reader
+    silent = pg.evaluate("l => PEARLS.TRACKS.filter(t => !PEARLS.hasHe(t) && !PEARLS.hasEn(t) && !(PH_XL.ch[t.id] || {})[l] && (t.vol.he || t.he) && !t.official && !t.translated).map(t => t.id)", L)
     for i in [i for i in ids if i in heonly]:
         go("ch-" + i, 250); scan(pg, "ch-" + i)
         if not pg.locator("#reader .xlask").count() or pg.locator("#sec-1").count(): bad.append((i, "does not ask"))
@@ -165,11 +167,11 @@ with sync_playwright() as p:
     for have in ([False] if L == "he" else [False, True]):
         if have: pg.evaluate("v => PEARLS.VHAVE.set('p:' + v, true)", VOICE)
         kinds = {}
-        for i, h in pg.evaluate(LISTEN, [ids, L]): kinds.setdefault("asks: only in Hebrew" if h == "asks" and i in heonly else h, []).append(i)
+        for i, h in pg.evaluate(LISTEN, [ids, L]): kinds.setdefault("asks: only in Hebrew" if h == "asks" and i in heonly else "nothing to hear" if h == "no Listen button" and i in silent else h, []).append(i)
         print("     Listen:", {k: len(v) for k, v in kinds.items()})
         fine = {"asks", "he"} if L == "he" else {"voice " + L} if have else {"asks"}
         if L != "he" and set(heonly) & set(ids): fine.add("asks: only in Hebrew")
-        check("Listen on every chapter" + (", a voice on the device: it reads the reader's language" if have else ": the Hebrew recording, or a question first" if L == "he" else ", no voice yet: a question first"), set(kinds) == fine, {k: v[:8] for k, v in kinds.items() if k not in fine})
+        check("Listen on every chapter" + (", a voice on the device: it reads the reader's language" if have else ": the Hebrew recording, or a question first" if L == "he" else ", no voice yet: a question first"), set(kinds) - {"nothing to hear"} == fine, {k: v[:8] for k, v in kinds.items() if k not in fine})
     eng = [u for u in sound if re.search(r"/en/|[-_]en[-_.]", u)]
     check("no English recording was asked for", not eng, eng[:5])
     pg.close(); pg = visit({"secView": "all", "read": L})

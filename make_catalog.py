@@ -1,5 +1,5 @@
 """catalog_en.json (extracted from ph.yhb.org.il/en) -> www/catalog.js"""
-import json, os
+import json, os, re
 here = os.path.dirname(os.path.abspath(__file__))
 cat = json.load(open(os.path.join(here, "catalog_en.json")))
 order = ["01", "02", "03", "04", "05", "12", "13", "14", "15"]
@@ -8,6 +8,14 @@ vols = sorted(cat["volumes"], key=lambda v: order.index(v["book"]) if v["book"] 
 # The app shows ĥ as ḥ only if HB.asPublished is turned off (www/app.js); set AS_PUBLISHED = False to bake that in here.
 AS_PUBLISHED = True
 het = (lambda s: s) if AS_PUBLISHED else (lambda s: s.replace("ĥ", "ḥ").replace("Ĥ", "Ḥ") if isinstance(s, str) else s)
+EDMAP = json.load(open(os.path.join(here, "src", "editions.json")))["map"]
+def has_english(cid, he):
+    """Har Bracha's own English of the chapter is here: every numbered section, or for a foreword (which the English edition
+    may write its own way) or a chapter src/editions.json matches to the Hebrew, any page."""
+    p = os.path.join(here, "src", "en", cid + ".json")
+    n = sum(bool(((q.get("content") or {}).get("rendered") or "").strip()) for q in json.load(open(p))) if os.path.exists(p) else 0
+    return n > 0 and (cid.endswith("-00") or n >= len(he["sections"]) or any("en" in k.split(",") for k in EDMAP.get(cid, {})))
+def he_num(s): return re.sub(r"^\s*[א-ת\"׳״']{1,4}\s*[-–]\s*", "", s or "").strip()
 for v in vols:
     v["title"] = v["title"].split("–")[-1].strip()
     v["title"] = het({"Shabbat": "Laws of Shabbat", "Prayer": "Laws of Prayer", "Zemanim": "Zemanim", "Sukkot": "Laws of Sukkot"}.get(v["title"], v["title"]))
@@ -15,6 +23,12 @@ for v in vols:
         c["title"] = (c.get("title") or "").strip() or None
         c["sectionTitles"] = [s.strip() for s in c.get("sectionTitles") or [] if s and s.strip()]
         c["sections"] = c.get("sections") or len(c["sectionTitles"])
+        # a chapter Har Bracha has not put in English (14-10, most forewords): the app shows its Hebrew, asking first (heVol in app.js)
+        hp = os.path.join(here, "work", "he-en", f'{v["book"]}-{c["n"]:02d}.json')
+        he = json.load(open(hp)) if os.path.exists(hp) else None
+        if he and not has_english(os.path.basename(hp)[:-5], he):
+            c.update(he=True, translated=False, titleHe=he_num(he["chapter_he"]), title="Preface" if c["n"] == 0 else None,
+                     sections=len(he["sections"]), sectionTitles=[he_num(s["title_he"]) for s in he["sections"]])
         c["title"] = het(c["title"]); c["sectionTitles"] = [het(s) for s in c["sectionTitles"]]
 out = "window.PH_CATALOG = " + json.dumps({"volumes": vols}, ensure_ascii=False, separators=(",", ":")) + ";\n"
 open(os.path.join(here, "www", "catalog.js"), "w").write(out)

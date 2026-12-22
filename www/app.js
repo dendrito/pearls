@@ -84,7 +84,7 @@ const TOPIC_LABEL = { shabbat:"Shabbat", prayer:"Prayer", women:"Women", pesach:
 const HET_CH = { "Ḥanuka": "Chanukah", "Pesaḥ": "Pesach", "Ḥametz": "Chametz", "Rosh Ḥodesh": "Rosh Chodesh", "Seliḥot": "Selichot",
   "Simḥat Torah": "Simchat Torah", "Ḥol Ha-mo’ed": "Chol HaMo’ed" };   // the forms those chapters use
 function hetOf(t) {
-  if (!t || !t.official && t.vol.he) return "ḥ";
+  if (!t || !t.official && t.he) return "ḥ";
   const b = t.id.slice(0, 2), n = +t.id.slice(3);
   if (b === "01" || b === "03") return "ĥ";
   if (b === "02") return "ch";
@@ -105,17 +105,18 @@ for (const v of VOLS) {
     const tags = new Set(v.tags), secs = c.sectionTitles || [];
     for (const [re, tag, books, titleOnly] of window.PH_TAGRULES)
       if ((!books || books.includes(v.book)) && (re.test(c.title || "") || (!titleOnly && secs.filter(s => re.test(s)).length >= 2))) tags.add(tag);
-    const t = { id, vol: v, n: c.n, title: c.title || c.titleHe || `Chapter ${c.n}`, translated: c.translated !== false, official: !!c.official, titleHe: c.titleHe || null, sections: c.sections || 0, sectionTitles: c.sectionTitles || [],
+    const t = { id, vol: v, n: c.n, title: c.title || c.titleHe || `Chapter ${c.n}`, translated: c.translated !== false, official: !!c.official, he: !!v.he || !!c.he, titleHe: c.titleHe || null, sections: c.sections || 0, sectionTitles: c.sectionTitles || [],
       tags: [...tags] };
     TRACKS.push(t); BYID[id] = t;
   }
 }
-/* A chapter of a Hebrew-only book, read from books/ (AI translation, or Hebrew for now). When Har Bracha publishes its own
+/* A chapter of a Hebrew-only book, read from books/ (AI translation, or Hebrew for now), or one Har Bracha left out of its
+   English edition of a book (catalog.js: he, e.g. 14-10 and most forewords), read in Hebrew. When Har Bracha publishes its own
    English of a chapter in such a book (catalog_he: official), that chapter reads like any official English chapter. */
-const heVol = t => !!t.vol.he && !t.official;
+const heVol = t => t.he && !t.official;
 /* a chapter that is only in Hebrew so far is offered by itself (recommendations, playlists by topic, running on to the next
    book) only to a Hebrew reader: nobody gets a language they did not choose. In Books and Search everyone finds it, marked. */
-const offered = t => langPref() === "he" || !heVol(t) || t.translated || !!xlOf(t);
+const offered = t => langPref() === "he" || (isXl(langPref()) ? !!xlOf(t) : !heVol(t) || t.translated || !!xlOf(t));   // es, pt, fr: a chapter with no translation is never passed over to in English either
 const dur = t => DUR[t.id] || state.measured[t.id] || null;
 const fmt = s => { if (!s && s !== 0) return "–"; s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
@@ -159,7 +160,7 @@ const shopUrl = () => hbPage("shop");
 /* the strings that are Har Bracha's own: every book's name, and the titles of the chapters and sections they translated */
 const OFFICIAL_TXT = new Set();
 for (const v of VOLS) [v.title, v.short].forEach(x => x && OFFICIAL_TXT.add(x));
-for (const t of TRACKS) if (!t.vol.he || t.official) [t.title, ...(t.sectionTitles || [])].forEach(x => x && OFFICIAL_TXT.add(x));
+for (const t of TRACKS) if (!t.he || t.official) [t.title, ...(t.sectionTitles || [])].forEach(x => x && OFFICIAL_TXT.add(x));
 /* the page on ph.yhb.org.il for a section (sec, 1-based) or a chapter (sec null: its first section), in a language the
    site has (en, es, fr, ru, else the Hebrew original) */
 function phPage(t, sec, lang, from) {   // from: the edition whose numbering sec is in (the one on screen, if not said)
@@ -174,7 +175,8 @@ function phPage(t, sec, lang, from) {   // from: the edition whose numbering sec
 function phLangOf(t) {
   const l = typeof xlOf === "function" && xlOf(t);
   if (l) return XL.ch[t.id][l].o ? l : "he";
-  return (t.vol.he && !t.official) || (state.prefs.read || "en") === "he" ? "he" : "en";
+  if (xlLang() && xlStandIn[xlLang()] !== "en") return "he";   // not in the reader's language, and they haven't asked for the English
+  return (t.he && !t.official) || (state.prefs.read || "en") === "he" ? "he" : "en";
 }
 /* a guide step's source, on Peninei Halakha's own site, beside the in-app link */
 const phSrc = (t, sec) => t ? `<a class="lc-ph" href="${phPage(t, sec, phLangOf(t), "en")}" target="_blank" rel="noopener" aria-label="This section on ph.yhb.org.il">ph ↗</a>` : "";
@@ -782,9 +784,10 @@ function listenLang(t) {
   return hasHe(t) ? "he" : hasEn(t) ? "en" : "tts";
 }
 /* Nobody hears English unasked: a Hebrew reader where there is no Hebrew recording, or a Spanish, Portuguese or French reader
-   who turned the AI voice off, is asked first (askEnglish), and the answer is kept for that language (prefs.listenEn). */
-const wantsEnFirst = t => { if (!t || listenLang(t) === "he") return ""; const l = langPref() === "he" ? "he" : xlOf(t);
-  return l && !xlWant(t) && !listenEn(l) ? l : ""; };
+   who turned the AI voice off or whose language the chapter isn't in, is asked first (askEnglish), and the answer is kept for that language (prefs.listenEn). */
+const wantsEnFirst = t => { if (!t || listenLang(t) === "he") return ""; const l = langPref() === "he" ? "he" : xlLang();
+  return l && !xlWant(t) && !listenEn(l) && !enOk.has(t.id) ? l : ""; };
+const enOk = new Set();   // chapters with no translation in the reader's language that they said yes to in English, in this visit only
 /* The same the other way round (22 Dec 2026): Hebrew never plays for a reader of another language who didn't ask for it. It
    used to where a chapter has no English recording and the AI voice is off or won't start. prefs.listenHe keeps a yes; for a
    book that is only in Hebrew so far, the yes holds for that book in this visit (heOk). */
@@ -794,7 +797,7 @@ const wantsHeFirst = t => !!t && listenLang(t) === "he" && !hebrewOk(t) && !xlNe
 /* A chapter that would play in a language its reader hasn't chosen: nothing starts it before the reader has answered */
 const mustAsk = t => !!(t && (xlNeedsVoice(t) || wantsEnFirst(t) || wantsHeFirst(t)));
 const askListen = (t, play) => xlNeedsVoice(t) ? askXlVoice(t, play) : wantsEnFirst(t) ? askEnglish(t, play) : askHebrew(t, play);
-const playable = t => !!t && (hasHe(t) || hasEn(t) || (enText(t) && aiVoiceOn()));
+const playable = t => !!t && (hasHe(t) || hasEn(t) || ((enText(t) || xlOf(t)) && aiVoiceOn()));
 const LANG_NAME = { en: "English", he: "Hebrew", tts: "English · AI voice" };
 const listenName = t => { const x = xlListen(t) || xlNeedsVoice(t); return x ? `${XL.langs[x].name} · AI voice` : LANG_NAME[listenLang(t)]; };
 /* ---------- AI voice: the device reads the English aloud ----------
@@ -2617,12 +2620,14 @@ const KIND = () => xlLang() ? KIND_XL : KIND_EN;
 const kindOf = t => !heVol(t) ? "official" : t.translated ? "ai" : "he";
 // what the reader is shown: by the reading language when it is Spanish, Portuguese or French
 const kindShown = t => { const l = xlOf(t); return l ? (XL.ch[t.id][l].o ? "official" : "ai") : xlLang() && kindOf(t) === "official" ? "en" : kindOf(t); };
-const volTracks = (v, k) => TRACKS.filter(x => x.vol === v && (!k || kindShown(x) === k));
+// a foreword that is only in Hebrew doesn't split its book in two on the Books page: it is listed with the chapters, with its own tag
+const bookKind = t => { const c = t.n ? [] : TRACKS.filter(x => x.vol === t.vol && x.n > 0); return c.length ? kindShown(c.find(x => kindShown(x) === kindShown(t)) || c[0]) : kindShown(t); };
+const volTracks = (v, k) => TRACKS.filter(x => x.vol === v && (!k || bookKind(x) === k));
 const volKinds = v => KINDS().map(k => k.id).filter(k => volTracks(v, k).length);
 const kindTag = k => `<span class="kindtag k-${k === "en" ? "official" : k}">${KIND()[k].tag}</span>`;
 // a Portuguese title we translated (Har Bracha has no Portuguese) sits beside the kind of the text; say the title is AI
 const aiTitleTag = t => t._aiTitles ? ` <span class="kindtag k-ai">AI title</span>` : "";
-const kindCounts = ts => { const c = { all: ts.length }; for (const t of ts) c[kindShown(t)] = (c[kindShown(t)] || 0) + 1; return c; };
+const kindCounts = (ts, of = kindShown) => { const c = { all: ts.length }; for (const t of ts) c[of(t)] = (c[of(t)] || 0) + 1; return c; };
 // a remembered filter counts only while a chapter is of that kind: once a language has every chapter, "Hebrew only" is empty
 const kindOn = p => KIND()[p] && TRACKS.some(t => kindShown(t) === p) ? p : "all";
 const kindChips = (on, counts, attr = "kind") => {   // a filter that holds a single chapter is no filter: it is left out (the chapter stays under All)
@@ -2651,10 +2656,12 @@ function plArt(pl) {
 }
 const nCh = n => n === 1 ? "1 chapter" : `${n} chapters`;   // "1 chapter", never "1 chapters"
 const plCard = pl => `<button class="plcard" data-act="playlist" data-id="${pl.id}">${plArt(pl)}<span>${nCh(pl.tracks.length)} · ${mins(plDur(pl.tracks)) || "no recordings"}</span></button>`;
+// what "Play the book" can start with: never a foreword nobody can hear, or one that isn't in the reader's language, when a chapter is
+const playFirst = ts => { const c = ts.filter(playable), o = c.filter(offered); return o.length ? o : c; };
 const volCard = (v, k) => { if (!KIND()[k]) k = null;   // also called as .map(volCard), so k may be an index
   const all = volTracks(v), ts = k ? volTracks(v, k) : all, ks = volKinds(v), heard = ts.filter(t => (state.plays[t.id] || {}).done).length;
   const n = ts.length < all.length ? `${ts.length} of ${all.length} chapters` : nCh(all.length);
-  const audible = all.filter(playable), next = audible.find(t => !(state.plays[t.id] || {}).done) || audible[0];
+  const audible = playFirst(all), next = audible.find(t => !(state.plays[t.id] || {}).done) || audible[0];
   return `<div class="volwrap"><button class="volcard" data-act="vol" data-id="${v.book}${k && ks.length > 1 ? `-${k}` : ""}">${cover(v)}<div><b style="font-weight:600;font-size:15px">${esc(R(v.title))}</b><div class="meta"><span class="kinds">${(k ? [k] : ks).map(kindTag).join("")}</span>${n}${heard ? ` · ${heard} heard` : ""}</div></div></button>${next ? `<button class="volplay" data-act="playvol" data-id="${v.book}" data-start="${all.indexOf(next)}" aria-label="${heard ? "Continue" : "Play"} ${esc(R(v.title))}">${I.play}</button>` : ""}</div>`; };
 
 /* ---------- views ---------- */
@@ -3718,7 +3725,7 @@ function vBooks(kind) {
   setTop(null); setTab("books");
   if (kind) { state.prefs.booksKind = kind; save.prefs(); }
   const on = kindOn(state.prefs.booksKind);
-  const total = TRACKS.reduce((a, t) => a + (dur(t) || 0), 0), counts = kindCounts(TRACKS);
+  const total = TRACKS.reduce((a, t) => a + (dur(t) || 0), 0), counts = kindCounts(TRACKS, bookKind);
   const shelf = k => { const vs = VOLS.filter(v => volTracks(v, k).length); return `<section class="kindsec" id="books-${k}">
       <div class="sec-h"><h2>${KIND()[k].h}</h2><span class="more">${vs.length} book${vs.length > 1 ? "s" : ""} · ${nCh(counts[k])}</span></div>
       <p class="note kinddesc">${kindTag(k)} ${KIND()[k].desc}</p>
@@ -3738,7 +3745,7 @@ function vVol(book, kind) {
   setTop(v.short); setTab("books");
   const ts = TRACKS.filter(t => t.vol === v), total = ts.reduce((a, t) => a + (dur(t) || 0), 0);
   const heard = ts.filter(t => (state.plays[t.id] || {}).done).length;
-  const firstUnheard = ts.find(t => !(state.plays[t.id] || {}).done) || ts[0];
+  const can = playFirst(ts), firstUnheard = can.find(t => !(state.plays[t.id] || {}).done) || can[0] || ts[0];
   view.innerHTML = `<div class="view">
     <div class="vhead">${cover(v)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">
       <div class="heb" lang="he" dir="rtl">${esc(v.heb)}</div><h1>${esc(R(v.title))}</h1>
@@ -3748,8 +3755,8 @@ function vVol(book, kind) {
       <button class="btn ghost" data-act="savevol" data-id="${v.book}">${I.plus}Save as playlist</button>${dlManyButton(ts.map(t => t.id))}
       ${HB.print === "full" ? `<button class="btn line" data-act="printvol" data-id="${v.book}">${I.print}Print</button>` : ""}
       <a class="btn line" href="${shopUrl()}" target="_blank" rel="noopener">${I.ext}Buy the printed books${hbNote("shop")}</a></div>
-    ${ks.length > 1 ? kindChips(only, kindCounts(ts), "vkind") : `<p class="note kinddesc" style="margin:0">${kindTag(ks[0])} ${KIND()[ks[0]].desc}</p>`}
-    <div class="list">${ts.filter(t => only === "all" || kindShown(t) === only).map(t => trackRow(t, { inBook: true, mixed: ks.length > 1 && only === "all" })).join("")}</div>
+    ${ks.length > 1 ? kindChips(only, kindCounts(ts, bookKind), "vkind") : `<p class="note kinddesc" style="margin:0">${kindTag(ks[0])} ${KIND()[ks[0]].desc}</p>`}
+    <div class="list">${ts.filter(t => only === "all" || bookKind(t) === only).map(t => trackRow(t, { inBook: true, mixed: ks.length > 1 && only === "all" || kindShown(t) !== bookKind(t) })).join("")}</div>
     ${v.book === "03" ? `<p class="note">Audio for this volume may not be available; the text is.</p>` : ""}
   </div>`;
   const kc = view.querySelector(".kindchips"); if (kc) kc.onclick = e => { const b = e.target.closest("[data-vkind]"); if (!b) return;
@@ -4009,12 +4016,12 @@ function vHistory() {
 function vChapter(id) {
   const t = BYID[id]; if (!t) return vBooks();
   noteOpened(id, whereSec(BYID[id]));
-  setTop(`${t.vol.short} · ${t.n}`); setTab("books");
+  setTop(t.n ? `${t.vol.short} · ${t.n}` : t.vol.short); setTab("books");
   const d = dur(t), liked = state.likes.has(t.id), sim = similar(t, 5);
   const prevT = BYID[`${t.vol.book}-${String(t.n - 1).padStart(2, "0")}`], nextT = BYID[`${t.vol.book}-${String(t.n + 1).padStart(2, "0")}`];
   view.innerHTML = `<div class="view">
     <div class="chband tint" style="${coverStyle(t.vol)}"><div class="chband-art" aria-hidden="true">${coverArt(t.vol, t).replace("xMidYMid slice", "xMidYMid meet")}</div>
-      <button class="chcrumb" data-act="vol" data-id="${t.vol.book}">${esc(R(t.vol.title))}</button><span class="chnum" aria-hidden="true">${t.n}</span></div>
+      <button class="chcrumb" data-act="vol" data-id="${t.vol.book}">${esc(R(t.vol.title))}</button><span class="chnum" aria-hidden="true">${t.n || ""}</span></div>
     <div class="chhead" style="${coverStyle(t.vol)}">
       <div class="eyebrow">${t.n ? `Chapter ${t.n}${(n => n >= t.n ? ` of ${n}` : "")(volTracks(t.vol).filter(x => x.n > 0).length)}` : "Before the chapters"}${d ? ` · ${mins(d)}` : ""}${(state.prefs.read || "en") === "he" ? "" : " " + kindTag(xlOf(t) ? (xlOfficial(t) ? "official" : "ai") : kindOf(t))}</div>
       ${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<h1 lang="${xlOf(t)}">${xlText(XL.ch[t.id][xlOf(t)].t)}</h1>` : `<h1>${esc(R(t.title))}</h1>`}${t.titleHe && t.titleHe !== t.title && (state.prefs.read || "en") !== "he" ? `<div class="hebtitle" lang="he" dir="rtl">${esc(t.titleHe)}</div>` : ""}
@@ -5025,20 +5032,20 @@ function askXlVoice(t, play) {
 /* no Hebrew recording, or the AI voice is off: English only if the reader says so */
 function askEnglish(t, play) {
   const l = wantsEnFirst(t); if (!l) return play && play();
-  const he = l === "he";
-  dialog(`<h3>Listen in English?</h3><p class="note">${he ? "Har Bracha has no Hebrew recording of this chapter." : `The AI voice is off, so this chapter can't be read aloud in ${esc(XL.langs[l].english)}.`} <span>${hasEn(t) ? "There is an English recording." : "An AI voice can read the English."}</span></p>
-    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn line" data-x>Not now</button>${he ? "" : `<button class="btn line" data-on>Turn on the AI voice</button>`}<button class="btn gold" data-en>${I.play}Listen in English</button></div>`, (s, close) => {
+  const he = l === "he", gap = !he && !xlOf(t);   // gap: not translated into the reader's language, so no voice could read it there
+  dialog(`<h3>Listen in English?</h3><p class="note">${gap ? `<span>This chapter hasn't been translated into ${esc(LANG_OF(l))} yet.</span>` : he ? "Har Bracha has no Hebrew recording of this chapter." : `The AI voice is off, so this chapter can't be read aloud in ${esc(XL.langs[l].english)}.`} <span>${hasEn(t) ? "There is an English recording." : "An AI voice can read the English."}</span></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn line" data-x>Not now</button>${he || gap ? "" : `<button class="btn line" data-on>Turn on the AI voice</button>`}<button class="btn gold" data-en>${I.play}Listen in English</button></div>`, (s, close) => {
     const done = () => { close(); refreshListen(); if (play) play(); };
     $("[data-x]", s).onclick = close;
-    if (!he) $("[data-on]", s).onclick = () => { unlockSpeech(); state.prefs.aiVoice = true; save.prefs(); done(); };
-    $("[data-en]", s).onclick = () => { unlockSpeech(); setListenEn(l, true); done(); };
+    if (!he && !gap) $("[data-on]", s).onclick = () => { unlockSpeech(); state.prefs.aiVoice = true; save.prefs(); done(); };
+    $("[data-en]", s).onclick = () => { unlockSpeech(); if (gap) enOk.add(t.id); else setListenEn(l, true); done(); };
   });
 }
 /* no English recording, and no voice to read it: the Hebrew only if the reader says so */
 function askHebrew(t, play) {
   if (!wantsHeFirst(t)) return play && play();
   if (!offered(t)) {   // nothing to read aloud in the reader's language yet
-    dialog(`<h3>Listen in Hebrew?</h3><p class="note">This chapter is only in Hebrew for now. Har Bracha has a Hebrew recording of it.</p>
+    dialog(`<h3>Listen in Hebrew?</h3><p class="note"><span>This chapter hasn't been translated into ${esc(LANG_OF(askLang(t)))} yet.</span> <span>Har Bracha has a Hebrew recording of it.</span></p>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn line" data-x>Not now</button><button class="btn gold" data-he>${I.play}Listen in Hebrew</button></div>`, (s, close) => {
       $("[data-x]", s).onclick = close;
       $("[data-he]", s).onclick = () => { unlockSpeech(); heOk.add(t.vol.book); close(); if (play) play(); };

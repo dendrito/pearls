@@ -43,6 +43,11 @@ for book, name in SEF.items():
         t = strip_ch(re.sub(r"^פרק\s+\S+\s*[–\-]\s*", "", he(node["titles"])), int(m.group(1)))
         out["ch"][cid] = {"t": t, "s": [strip(he(x["titles"])) for x in subs]}
     print(book, name, sum(1 for k in out["ch"] if k.startswith(book + "-")), file=sys.stderr)
+# the forewords of the books with an English edition: Sefaria doesn't list them, so the titles are Har Bracha's own page's
+for f in sorted(os.listdir(os.path.join(HERE, "work", "he-en"))):
+    if f.endswith("-00.json"):
+        d = json.load(open(os.path.join(HERE, "work", "he-en", f), encoding="utf-8"))
+        out["ch"][f[:-5]] = {"t": strip_ch(d["chapter_he"], 0), "s": [strip(s["title_he"]) for s in d["sections"]]}
 # a chapter Sefaria does not have (Prayer 26, Zemanim 17: their titles came from ph.yhb.org.il) keeps the titles we have
 kept = {k: v for k, v in js_obj(os.path.join(HERE, "www", "titles-he.js"), "PH_TITLES_HE")["ch"].items() if k not in out["ch"]}
 out["ch"].update(kept)

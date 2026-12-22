@@ -84,7 +84,7 @@ try:
             bool(pg.query_selector("#reader .aibanner.official")) and bool(pg.query_selector('#reader [lang="es"]')) and not pg.query_selector(".aitag:not(.off)"))
       # an official-English chapter with no Spanish: never English unasked; the reader picks English or Hebrew
       # (Spanish has every chapter now, so one is taken away for the test, in this page only)
-      gap = pg.evaluate("(PEARLS.TRACKS.find(t => !t.vol.he && !(PH_XL.ch[t.id] && PH_XL.ch[t.id].es)) || (delete PH_XL.ch['01-02'].es, PEARLS.BYID['01-02'])).id")
+      gap = pg.evaluate("(PEARLS.TRACKS.find(t => !t.vol.he && !t.he && t.n && !(PH_XL.ch[t.id] && PH_XL.ch[t.id].es)) || (delete PH_XL.ch['01-02'].es, PEARLS.BYID['01-02'])).id")
       pg.goto(url + "#ch-" + gap); pg.wait_for_timeout(600)
       ask = pg.query_selector("#reader .xlask")
       check("untranslated chapter asks before showing another language", bool(ask) and "hasn't been translated into Spanish" in ask.evaluate("e => PEARLS_UI.en(e)")

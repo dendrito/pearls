@@ -6,6 +6,12 @@
    "title": "Peninei Halakha – Shabbat",
    "chapters": [
     {
+     "n": 0,
+     "title": null,
+     "sections": 0,
+     "sectionTitles": []
+    },
+    {
      "n": 1,
      "title": "Introduction",
      "sections": 16,
@@ -595,6 +601,12 @@
    "title": "Peninei Halakha – Prayer",
    "chapters": [
     {
+     "n": 0,
+     "title": null,
+     "sections": 0,
+     "sectionTitles": []
+    },
+    {
      "n": 1,
      "title": "Fundamentals of the Laws of Prayer",
      "sections": 10,
@@ -1019,6 +1031,12 @@
    "title": "Peninei Halakha – Laws of Women's Prayer",
    "chapters": [
     {
+     "n": 0,
+     "title": null,
+     "sections": 0,
+     "sectionTitles": []
+    },
+    {
      "n": 1,
      "title": "Fundamentals of the Laws of Prayer",
      "sections": 8,
@@ -1399,6 +1417,15 @@
    "title": "Peninei Halakha – Laws of Pesah",
    "chapters": [
     {
+     "n": 0,
+     "title": "Introduction & Glossary",
+     "sections": 2,
+     "sectionTitles": [
+      "Introduction",
+      "Glossary"
+     ]
+    },
+    {
      "n": 1,
      "title": "The Meaning of the Holiday",
      "sections": 8,
@@ -1678,6 +1705,12 @@
    "slug": "zemanim",
    "title": "Peninei Halakha – Zemanim",
    "chapters": [
+    {
+     "n": 0,
+     "title": null,
+     "sections": 0,
+     "sectionTitles": []
+    },
     {
      "n": 1,
      "title": "Rosh Ĥodesh",
@@ -2020,6 +2053,12 @@
    "title": "Peninei Halakha – Laws of the Festivals",
    "chapters": [
     {
+     "n": 0,
+     "title": null,
+     "sections": 0,
+     "sectionTitles": []
+    },
+    {
      "n": 1,
      "title": "Introduction",
      "sections": 17,
@@ -2255,6 +2294,14 @@
    "title": "Peninei Halakha – Simḥat Ha-bayit U-virkhato",
    "chapters": [
     {
+     "n": 0,
+     "title": "Preface",
+     "sections": 1,
+     "sectionTitles": [
+      "Preface"
+     ]
+    },
+    {
      "n": 1,
      "title": "The Mitzva of Marital Sexual Relations",
      "sections": 8,
@@ -2435,6 +2482,12 @@
       "A Pregnant Cancer Patient",
       "Multifetal Pregnancies"
      ]
+    },
+    {
+     "n": 10,
+     "title": null,
+     "sections": 0,
+     "sectionTitles": []
     }
    ]
   },
@@ -2443,6 +2496,14 @@
    "slug": "yamim-noraim",
    "title": "Peninei Halakha – Laws of the Days of Awe",
    "chapters": [
+    {
+     "n": 0,
+     "title": "Preface",
+     "sections": 1,
+     "sectionTitles": [
+      "Preface"
+     ]
+    },
     {
      "n": 1,
      "title": "Judgment, Reward, and Punishment",
@@ -2653,6 +2714,12 @@
    "slug": "sukkot",
    "title": "Peninei Halakha – Sukkot",
    "chapters": [
+    {
+     "n": 0,
+     "title": null,
+     "sections": 0,
+     "sectionTitles": []
+    },
     {
      "n": 1,
      "title": "Sukkot",
