@@ -48,7 +48,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
     its own section, then anywhere in the chapter. Run it on the Mac or via the "Word by word" GitHub Action
     (`.github/workflows/word-by-word.yml`, repository secret `ANTHROPIC_API_KEY`; put the command in `work/il/run.txt`).
     `functions/api/gloss.js` fills a missing section on demand when the pearls-study project has `ANTHROPIC_API_KEY`.
-  - Test: `python3 test_interlinear.py`, which must end "interlinear: 16/16".
+  - Test: `python3 test_interlinear.py`, which must end "interlinear: 15/15".
   - **Its own look** (`www/study.css`, `docs/study-design.md`): on the study edition `<html data-edition="study">` is set
     and the **Study** skin (direction G: midnight chrome, one tekhelet accent, each book's colour on the poster and chapter
     head, the text on a paper sheet via `--sheet*`; Newsreader and Inter) is the default, with a light counterpart; every rule is scoped to `html[data-edition="study"]` or the Study skin, so the main
@@ -59,14 +59,19 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
 - **Install from the website (14 Dec 2026).** Until the app stores have Pearls, the site installs as a home-screen web app. `www/install.js` (`PEARLS_INSTALL`) puts a slim, dismissible "Install Pearls" card on Home (both editions) on a phone's browser only: Android keeps the browser's `beforeinstallprompt` for a one-tap install, iPhone/iPad show ⋯ → Share → Add to Home Screen (Safari keeps Share under ⋯ since iOS 26; a tip covers Share in the toolbar), Firefox on Android ⋮ → Add to Home screen. Never in an installed app, the native apps or on a computer; "No thanks" / the x is final (`pearls:installNo`). Its Install button pulses once when the card first shows in a visit (never under reduced motion or Calm). Words in en/es/pt/fr/he by the reading language. `www/sw.js` exists only so browsers treat the site as installable: it **caches nothing** (Har Bracha: text and audio are live reads on the web, only the apps keep anything) and shows a short offline note in place of the browser's error page; registered only on the web hosts. Icons: `apple-touch-icon.png` and `icon-maskable-512.png` come from `android/make_icons.py`. Test: `python3 test_install.py`, which must end "install: 37/37".
 - **The Friday stop is OFF until Har Bracha answer (21 Dec 2026), and needs no location.** Curió asked Avishai whether it is a problem for them (`FEATURES.sunStop`, default `false` in `www/app.js`; set `true` to bring it back; off hides it, the Credits location note with it, and stops `fridayCheck()`). Settings → Listening holds one switch, "On Fridays, stop before sunset", and a one-line summary ("18 minutes before sunset · Jerusalem") that opens `sunSheet()`: 14 (S&P London), 18, 40 or Other (5 to 120), and the city. The reader never shares a location: the city is chosen from `www/cities.js` (9,254 places, made by `tools/make_cities.mjs`, loaded only when the picker opens; names are written with Latin-1 letters only, because `test_fonts.py` reads this file and the typefaces draw little beyond them, so a `CITY_ALIAS` key must be the folded name, e.g. "Petah Tiqwa") with Popular (about 8, Jerusalem and Har Bracha first, then the reading language's cities; the search example follows the language too), Recent and Favorites, kept device-only in `pearls:sunPlace`. Sunset is KosherJava's NOAA calculator (kosher-zmanim) in the city's own time zone, and "Friday" means Friday in that city. The "we never ask" note is on Credits ("Your location") and `www/privacy.html`; keep Settings short (Curió: too much in one place). Test: `test_listening.py` ("listening: 74/74").
 - **The quiz is Har Bracha's own (22 Dec 2026; Curió: "use their own material", and Avishai agreed).** Their site has a
-  multiple-choice question under thousands of Hebrew sections. `www/quiz.js` shows it, folded, under the section for
-  readers in Hebrew on the website (`FEATURES.quiz`, on): their question, answers, feedback words and limits, with the
-  credit and link; nothing bundled, scored or kept (only the random number their API needs, `pearls.quizId`). A section
+  multiple-choice question under thousands of Hebrew sections. `www/quiz.js` shows it, folded, under the section on the website (`FEATURES.quiz`, on): their question, answers, feedback words and limits, with the
+  credit and link; nothing scored or kept for the reader (only the random number their API needs, `pearls.quizId`). A section
   with no question shows nothing. The chapter's end has a button for all its questions, one at a time (each section asked about only when reached, because their quiz limits how fast it is asked), and a wrong
   answer puts the chapter on Review, due in 3 days, noting the section (said on screen, with an undo). `functions/api/quiz.js` asks `ph.yhb.org.il/wp-json/ph-quiz/v1/questions/he/BB-CC-SS`
-  (headers `X-PH-Quiz-Mode: live`, `X-PH-Actor`; their CORS stops a browser asking directly). Never harvest or store
-  their questions, and never write our own. Their English, Spanish and French addresses had none on 22 Dec 2026; the
-  apps have no server for it. It replaced the 14 questions written for Pearls.
+  (headers `X-PH-Quiz-Mode: live`, `X-PH-Actor`; their CORS stops a browser asking directly). Never write our own
+  questions. Hebrew readers get theirs live; the apps have no server for it. It replaced the 14 questions written for Pearls.
+  - **Translated (22 Dec 2026; Curió: "translate the quiz"):** en, es, pt and fr readers see our AI translation, labelled.
+    `tools/quiz_collect.py` (daily Action "Collect quiz questions") saves their Hebrew slowly to `src/quiz/`: one request
+    every 45 s, waits when told to, turns itself off and opens an issue when refused. Never get round their limit, change
+    its visitor number or ask twice. Opus translates new ones into `work/quiz/<lang>/` (`python3 tools/make_quiz.py
+    --todo es` lists them); `python3 tools/make_quiz.py` checks them (their version and answer ids, glossary forms) and
+    writes `www/quiz-xl/`. Only the answer check asks their server, so a question they have changed since is refused there.
+
 - **Sync is off (13 Dec 2026).** Curió removed it until readers can sync without sharing anything personal.
   `FEATURES.sync` (default `false`) in `www/app.js` hides Settings → Sync and makes `SYNC` null, so nothing is sent; the
   server's sync API (`/api/sync|link|claim|devices`) answers 410 unless the Pages variable `SYNC_ON` is set, which also
@@ -160,7 +165,7 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
   - `python3 test_print.py`: Print for Shabbat. Every layout lays out with no line clipped and no links, a booklet comes
     out in folding order, AI stays marked AI, the credit and the Torah note close every printout, and Print hands
     page-sized sheets to the printer. It must end "print: 32/32".
-  - `python3 test_quiz.py`: Har Bracha's question under a Hebrew section, against stand-ins. It must end "quiz: 30/30".
+  - `python3 test_quiz.py`: Har Bracha's question under a section, in Hebrew and translated, against stand-ins. It must end "quiz: 36/36".
   - `node test_quiz_api.mjs`: `/api/quiz` passes one question and one answer check to their server and nothing else. It
     must end "quiz api: 12/12".
   - `python3 test_calendar.py`: calendar dates and postponements. It must end "calendar: 14/14".

@@ -1,5 +1,6 @@
-"""Har Bracha's question under a Hebrew section (www/quiz.js): shown to Hebrew readers on the website only, their words,
-credit and link, one answer checked, nothing scored or kept. The site, their text and /api/quiz are stand-ins served by
+"""Har Bracha's question under a section (www/quiz.js): their words for Hebrew readers, our labelled AI translation for
+English, Spanish, French and Portuguese readers (www/quiz-xl/, a stand-in here), on the website only; credit and link, one
+answer checked, nothing scored or kept. The site, their text and /api/quiz are stand-ins served by
 Playwright, so nothing is sent to Har Bracha. Must end "quiz: N/N"."""
 import os, re, sys, json
 from urllib.parse import urlsplit, parse_qs, unquote
@@ -14,8 +15,12 @@ A, B = "a" * 32, "b" * 32
 Q = {"version": "886", "question": "שאלה לבדיקה?", "answers": [{"id": A, "text": "תשובה ראשונה."}, {"id": B, "text": "תשובה שנייה."}]}
 asked, posted = [], []
 limit = {"on": False, "get": False}
+XL = {l: {"05-12-01": {"version": "886", "question": f"Test question {l}?", "answers": [{"id": A, "text": f"First answer {l}."}, {"id": B, "text": f"Second answer {l}."}]}} for l in ("en", "es")}
 def serve(route):
     req = route.request; u = urlsplit(req.url)
+    if u.path.startswith("/quiz-xl/"):
+        if u.path == "/quiz-xl/index.json": return route.fulfill(status=200, json={l: ["05-12"] for l in XL})
+        l = u.path.split("/")[2]; return route.fulfill(status=200, json=XL[l]) if l in XL else route.fulfill(status=404, body="")
     if u.path == "/api/quiz":
         s = parse_qs(u.query)["s"][0]; actor = req.headers.get("x-ph-actor", "")
         if req.method == "POST":
@@ -52,9 +57,20 @@ def walk(pg):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or ('/opt/pw-browsers/chromium' if os.path.exists('/opt/pw-browsers/chromium') else None))
     pg = page(b, "en"); walk(pg)
-    check(not asked and not pg.query_selector(".phq"), "an English reader is asked nothing and sees nothing")
-    check(pg.evaluate("!window.PEARLS_QUIZ"), "and the quiz code isn't even loaded")
+    for l, title, ai, verdict in (("en", "A question on this section", "AI translation", "Not this time. The answer is Second answer en."),
+                                  ("es", "Una pregunta sobre esta sección", "Traducción con IA", "Esta vez no. La respuesta es Second answer es.")):
+        if l != "en": pg.context.close(); pg = page(b, l); walk(pg)
+        d = pg.query_selector("#sec-1 .phq")
+        check(d is not None and title in d.query_selector("summary").text_content() and ai in d.query_selector("summary").text_content() and d.get_attribute("dir") == "ltr",
+              f"{l}: the translated question, labelled as an AI translation")
+        check(pg.eval_on_selector_all(".phq", "els => els.length") == 1 and not asked, f"{l}: only where there is a translation, and their server isn't asked for it")
+        d.query_selector("summary").click(); pg.wait_for_timeout(200)
+        check(f"Test question {l}?" in d.inner_text() and d.query_selector(".phq-credit a").get_attribute("href") == "https://ph.yhb.org.il/05-12-01/", f"{l}: the question, credit and link back")
+        d.query_selector('input[value="%s"]' % A).check(); d.query_selector('button[type="submit"]').click(); pg.wait_for_timeout(400)
+        check(posted and posted[-1][:2] == ("05-12-01", {"version": "886", "answer_id": A}) and verdict in d.inner_text(), f"{l}: their quiz checks the answer, the verdict is in {l}")
+        if l == "es": pg.screenshot(path="/tmp/quiz-es.png")
     pg.context.close()
+    posted.clear()
     pg = page(b, "he"); walk(pg)
     check(len(asked) >= 2 and len(asked) == len({s for s, _ in asked}), f"each section is asked about once {[s for s, _ in asked]}")
     check(pg.eval_on_selector_all(".phq", "els => els.length") == 1, "only the section with a question gets a fold")

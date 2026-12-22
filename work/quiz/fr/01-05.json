@@ -1,0 +1,22 @@
+{
+ "01-05-01": {
+  "version": "30",
+  "question": "En ce saint jour de Chabbat, combien de temps doit-on consacrer à l’étude de la Torah ?",
+  "answers": {
+   "a5c7972ea9337e1082a93544ab3302d5": "Au moins 3 heures.",
+   "baede058324da1415e450f432d8af43a": "12 heures.",
+   "42ef677dee4ec7fc1db03731675ab34a": "Au moins 6 heures.",
+   "d9989fea8b3c8a674d3d5246f82dfa5a": "9 heures."
+  }
+ },
+ "01-05-02": {
+  "version": "31",
+  "question": "Si un homme enseigne la Torah à son fils le Chabbat, cela lui est-il compté comme du temps consacré à l’Eternel ?",
+  "answers": {
+   "b1ef4673e1582c6b55affa122c712651": "Oui.",
+   "a9510dc6e897e554551ab835fd297092": "Seulement si, sans cela, son fils n’étudierait pas par lui-même.",
+   "ff9f8d4bce2b0ddaa818d1951d14a85b": "Non, car il y est obligé de toute façon.",
+   "3c3fcef9c2224bad925ae65733b0d062": "Seulement s’il apprend lui-même quelque chose de nouveau."
+  }
+ }
+}

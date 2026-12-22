@@ -1,0 +1,22 @@
+{
+ "01-05-01": {
+  "version": "30",
+  "question": "On the holy Shabbat, how much time should a person dedicate to Torah study?",
+  "answers": {
+   "a5c7972ea9337e1082a93544ab3302d5": "At least 3 hours.",
+   "baede058324da1415e450f432d8af43a": "12 hours.",
+   "42ef677dee4ec7fc1db03731675ab34a": "At least 6 hours.",
+   "d9989fea8b3c8a674d3d5246f82dfa5a": "9 hours."
+  }
+ },
+ "01-05-02": {
+  "version": "31",
+  "question": "If one teaches his son Torah on Shabbat, does this count for him as time for God?",
+  "answers": {
+   "b1ef4673e1582c6b55affa122c712651": "Yes.",
+   "a9510dc6e897e554551ab835fd297092": "Only if, were it not for this, the son would not study on his own.",
+   "ff9f8d4bce2b0ddaa818d1951d14a85b": "No, because he is obligated to do this regardless.",
+   "3c3fcef9c2224bad925ae65733b0d062": "Only if he himself learns something new."
+  }
+ }
+}

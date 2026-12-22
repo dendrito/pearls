@@ -5495,22 +5495,50 @@ function langSheet(t) {
 }
 /* Show the chapter in the reader's language: English, Hebrew, both (Hebrew under each English section) or side by side
    (English and Hebrew in two columns, paragraph beside paragraph; on a phone each Hebrew paragraph sits under its English). */
-/* Har Bracha's own question under each section (quiz.js): Hebrew readers only, on the website only (the apps have no
-   server to ask it through), and only where their quiz has one. */
-const quizOn = () => FEATURES.quiz && (state.prefs.read || "en") === "he" && !NATIVE && !!window.PEARLS_PROXY;
+/* Har Bracha's own question under each section (quiz.js), on the website only (the apps have no server to check an
+   answer through), and only where their quiz has one. Hebrew readers get it live from them; en, es, pt and fr readers get
+   our labelled AI translation from quiz-xl/, placed by the Hebrew section each section on screen translates. */
+const QUIZ_XL = ["en", "es", "pt", "fr"];
+const quizEd = t => { const read = state.prefs.read || "en", ed = edShown(t);
+  if (read === "he") return "he";
+  return ed !== "he" && QUIZ_XL.includes(ed) && (ed === read || (ed === "en" && !isXl(read))) ? ed : null; };
+const quizOn = t => FEATURES.quiz && !NATIVE && !!window.PEARLS_PROXY && !!quizEd(t);
+const quizFiles = {};
+const quizJSON = path => quizFiles[path] || (quizFiles[path] = fetch(path).then(r => r.ok ? r.json() : null).catch(() => { delete quizFiles[path]; return null; }));
+async function quizData(t, lang) {   // {slug: translated question}, or null when this chapter has none yet
+  const index = await quizJSON("quiz-xl/index.json");
+  return index && (index[lang] || []).includes(t.id) ? quizJSON(`quiz-xl/${lang}/${t.id}.json`) : null;
+}
+function quizSections(t, r, lang, data) {
+  const list = [...r.querySelectorAll(":scope > section[id^='sec-']")], out = new Map();
+  list.forEach(el => {
+    const i = +el.id.slice(4), found = [];
+    const heb = lang === "he" ? [null] : hebSecs(t, i, lang);
+    heb.forEach(k => {
+      const n = k == null ? heNos(t)[i - 1] ?? i : heNos(t)[k - 1] ?? k, slug = `${t.id}-${String(n).padStart(2, "0")}`;
+      if (data && !data[slug]) return;
+      found.push({ el, slug, lang, q: data && data[slug], url: `https://ph.yhb.org.il/${slug}/`, ref: `${t.vol.short} ${t.n}:${n}`, missed: () => reviewMissed(t.id, i) });
+    });
+    if (found.length) out.set(found[0].slug, found[0]);   // one question per section on screen; a shared one goes under the last
+  });
+  return [...out.values()];
+}
+function quizClear(r) { r.querySelectorAll(".phq-slot, .phq-chapter").forEach(x => x.remove()); }
 function quizAttach(t, r) {
-  if (!quizOn()) { r.querySelectorAll(".phq-slot, .phq-chapter").forEach(x => x.remove()); return; }
-  PEARLS_LAZY.need("quiz").then(() => {
-    if (!r.isConnected || !quizOn()) return;
+  if (!quizOn(t)) return quizClear(r);
+  const lang = quizEd(t);
+  if (r.dataset.quiz && r.dataset.quiz !== lang) quizClear(r);
+  r.dataset.quiz = lang;
+  Promise.all([PEARLS_LAZY.need("quiz"), lang === "he" ? null : quizData(t, lang)]).then(([, data]) => {
+    if (!r.isConnected || !quizOn(t) || quizEd(t) !== lang || (lang !== "he" && !data)) return;
+    const sections = quizSections(t, r, lang, data);
+    if (!sections.length) return;
     let end = r.querySelector(":scope > .phq-chapter");
     if (!end) {
-      end = document.createElement("div"); end.className = "phq-chapter"; end.lang = "he"; end.dir = "rtl";
+      end = document.createElement("div"); end.className = "phq-chapter"; end.lang = lang; end.dir = lang === "he" ? "rtl" : "ltr";
       const secs = r.querySelectorAll(":scope > section[id^='sec-']"); if (secs.length) secs[secs.length - 1].after(end);
     }
-    PEARLS_QUIZ.watch([...r.querySelectorAll(":scope > section[id^='sec-']")].map(el => {
-      const i = +el.id.slice(4), n = heNos(t)[i - 1] ?? i, slug = `${t.id}-${String(n).padStart(2, "0")}`;
-      return { el, slug, url: `https://ph.yhb.org.il/${slug}/`, ref: `${t.vol.short} ${t.n}:${n}`, missed: () => reviewMissed(t.id, i) };
-    }), end);
+    PEARLS_QUIZ.watch(sections, end);
   }).catch(() => {});
 }
 function applyReadLang(t, r) {

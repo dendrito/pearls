@@ -1,0 +1,82 @@
+{
+ "01-04-01": {
+  "version": "22",
+  "question": "Quien tiene poco dinero, ¿a qué debe dar prioridad: a la vela de Shabat, al vino para el Kidush o al pan?",
+  "answers": {
+   "26e5a6215ecf52c2fa827d5a52bacf1e": "A la vela de Shabat, por la armonía del hogar.",
+   "1066cc4de01129b96990921358352183": "Al vino, pues el precepto del Kidush es de la Torá.",
+   "62c63b405a6f2b71f94bd0647fc9d4d2": "A la vela de Shabat, pues honrar el Shabat tiene preferencia sobre deleitarlo.",
+   "f145fa2ebd96e2cd2b672578e53d972e": "Al pan, para no ayunar en Shabat."
+  }
+ },
+ "01-04-02": {
+  "version": "23",
+  "question": "¿Quién está obligado en el precepto del encendido de las velas de Shabat?",
+  "answers": {
+   "d8a44c80de275aaf5d3d115ceda842ee": "La dueña de casa.",
+   "574d2e2b0b5fad5131a6e431cf6c53ed": "La dueña de casa y las demás mujeres del hogar, y la dueña de casa enciende por ellas.",
+   "617c0680216c0f1812bd6a960fdedb4f": "Todos los miembros del hogar, y la dueña de casa enciende por todos.",
+   "2bb2101c98b06ca0dd78af55faeaf173": "El dueño y la dueña de casa; la dueña de casa enciende por ambos."
+  }
+ },
+ "01-04-03": {
+  "version": "24",
+  "question": "¿Con qué se encienden las velas de Shabat?",
+  "answers": {
+   "53a7783570e386e98dfae980628ca3b8": "Todos los tipos de mechas y aceites son aptos para encender las velas de Shabat.",
+   "e2b3b691a2aade1e58bd7f689669dda4": "Solo las mechas y los aceites cuya llama sea estable y arda bien son aptos para encender las velas de Shabat.",
+   "1b88ff8321acf9d19b7c3ccdfeb48ac1": "Todos los tipos de mechas y aceites son aptos para encender la vela de Shabat, a condición de que permanezcan encendidos al menos un poco después de que empiece a oscurecer.",
+   "0460f68ec2faf7c5ae2a56e827fb0ba4": "Únicamente con aceite de oliva o con velas de parafina (cera)."
+  }
+ },
+ "01-04-04": {
+  "version": "25",
+  "question": "Cuando un hombre enciende velas (por ejemplo, si es soltero o viudo), ¿recita la bendición antes del encendido o después?",
+  "answers": {
+   "7c7cde712c83939119a4ea01870d3cbe": "Recita la bendición antes de encender las velas.",
+   "eeefc8b8fb45681c387e2adc694ac358": "Recita la bendición después de encender las velas.",
+   "7453c2c2ec6a7d79f4bd28b2dd7e3462": "Es una discrepancia entre ashkenazíes y sefaradíes.",
+   "761f0ff6eef54b4a9c2c62e2cc850f8d": "Un hombre tiene prohibido encender velas, sea como sea."
+  }
+ },
+ "01-04-05": {
+  "version": "26",
+  "question": "¿Se puede cumplir el precepto encendiendo un foco eléctrico incandescente?",
+  "answers": {
+   "16f542fab6d693d07e77647bed325e72": "No se puede, pues el foco eléctrico no tiene mecha ni aceite.",
+   "1ce9f43dafa7f6fe86f927325677ab96": "Está permitido a priori, pues la luz eléctrica se considera fuego, y quien la enciende en Shabat trasgrede la prohibición de la Torá de encender fuego.",
+   "7536f54af094274d92e01aff0363cd8a": "Es preferible cumplir el precepto encendiendo una vela, pero en caso de necesidad se puede encender un foco incandescente, con bendición.",
+   "b0ccc990f39635ac2b75bec1655631c1": "Está permitido en caso de necesidad, pero sin bendición, ya que hay quienes opinan que no se cumple con un foco incandescente."
+  }
+ },
+ "01-04-06": {
+  "version": "27",
+  "question": "En un hotel donde no se puede encender fuego en las habitaciones por temor a un incendio, ¿cuál es la mejor opción para encender las velas de Shabat?",
+  "answers": {
+   "b0673e273d342d68f40fd74c76fd14ac": "Una mujer encenderá en el salón comedor, y las demás mujeres encenderán un foco eléctrico en la habitación, incluso si es de neón y no incandescente.",
+   "2dcfa6691de4acd3c75f9d49a0fe1c36": "Encender velas en el salón comedor con bendición.",
+   "baaf84db460d4862557a0605a0337e33": "Una mujer encenderá en el salón comedor, y las demás mujeres encenderán un foco incandescente en la habitación.",
+   "c453a225952d59773119693429029487": "Encender velas en el salón comedor sin bendición."
+  }
+ },
+ "01-04-07": {
+  "version": "28",
+  "question": "¿Cuál es la frase correcta?",
+  "answers": {
+   "4df97504906c3cef80a7843d3371bc80": "El precepto del encendido de velas está vinculado solo a la persona, que tiene el precepto de encender una vela en honor al Shabat; por lo tanto, aunque hubiese una vela encendida sobre su mesa en la víspera de Shabat, debe apagarla y volver a encenderla con bendición en honor al Shabat.",
+   "b2a756b367b66987dbb778af740ee1b9": "El precepto del encendido de velas está vinculado solo al lugar: que haya luz en el lugar de la comida.",
+   "eb27a5289a7e8aa383e9722b011831b7": "El precepto del encendido de velas está vinculado tanto a la persona como al lugar, pero solo cuando se dan ambos elementos se enciende con bendición.",
+   "fb57c2d6c6a7c1d037307af39a063d12": "El precepto del encendido de velas está vinculado tanto a la persona como al lugar, y en toda situación en que se da uno de los elementos se deben encender velas con bendición."
+  }
+ },
+ "01-04-08": {
+  "version": "29",
+  "question": "¿Qué deben hacer los jóvenes que estudian en una Yeshivá?",
+  "answers": {
+   "d6cb2858e2e59b968801491a2bf66fef": "Como dependen de la mesa de sus padres, que se ocupan de todas sus necesidades, están exentos de encender velas en la Yeshivá.",
+   "0d0047af742c8c845a748379c20b2c97": "Como dependen de la mesa de sus padres, que se ocupan de todas sus necesidades, en rigor están exentos de encender velas en la Yeshivá, y la costumbre es encender en el comedor sin bendición.",
+   "7e9b9268c4165e58006c9a653a8d0eba": "Uno de ellos encenderá en el comedor con bendición por todos.",
+   "8c0a9aa259d1eba8c4d5540bc398a617": "Los juristas discrepan; en la práctica, uno de ellos encenderá en el comedor sin bendición, pues en caso de duda respecto de una bendición se es flexible."
+  }
+ }
+}

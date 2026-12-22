@@ -1,0 +1,82 @@
+{
+ "01-04-01": {
+  "version": "22",
+  "question": "One who has only a little money: what should he buy first, a Shabbat candle, wine for kiddush, or bread?",
+  "answers": {
+   "26e5a6215ecf52c2fa827d5a52bacf1e": "A Shabbat candle, because of shalom bayit.",
+   "1066cc4de01129b96990921358352183": "Wine, because the mitzva of kiddush is of Torah origin.",
+   "62c63b405a6f2b71f94bd0647fc9d4d2": "A Shabbat candle, because honoring Shabbat takes precedence over enjoying Shabbat.",
+   "f145fa2ebd96e2cd2b672578e53d972e": "Bread, so that he does not fast on Shabbat."
+  }
+ },
+ "01-04-02": {
+  "version": "23",
+  "question": "Who is obligated in the mitzva of lighting Shabbat candles?",
+  "answers": {
+   "d8a44c80de275aaf5d3d115ceda842ee": "The mistress of the household.",
+   "574d2e2b0b5fad5131a6e431cf6c53ed": "The mistress of the household and the other women and girls of the household, and the mistress of the household lights on their behalf.",
+   "617c0680216c0f1812bd6a960fdedb4f": "All the members of the household, and the mistress of the household lights on behalf of everyone.",
+   "2bb2101c98b06ca0dd78af55faeaf173": "The master and the mistress of the household; the mistress of the household lights on behalf of both."
+  }
+ },
+ "01-04-03": {
+  "version": "24",
+  "question": "With what does one light the Shabbat candles?",
+  "answers": {
+   "53a7783570e386e98dfae980628ca3b8": "All types of wicks and oils are fit for lighting Shabbat candles.",
+   "e2b3b691a2aade1e58bd7f689669dda4": "Only wicks and oils whose flame will be steady and burn well are fit for lighting Shabbat candles.",
+   "1b88ff8321acf9d19b7c3ccdfeb48ac1": "All types of wicks and oils are fit for lighting Shabbat candles, provided that they stay lit for at least a little while after it begins to get dark.",
+   "0460f68ec2faf7c5ae2a56e827fb0ba4": "With olive oil or paraffin (wax) candles only."
+  }
+ },
+ "01-04-04": {
+  "version": "25",
+  "question": "When a man lights candles (for example, a bachelor or a widower), does he recite the berakha before lighting or after?",
+  "answers": {
+   "7c7cde712c83939119a4ea01870d3cbe": "He recites the berakha before lighting the candles.",
+   "eeefc8b8fb45681c387e2adc694ac358": "He recites the berakha after lighting the candles.",
+   "7453c2c2ec6a7d79f4bd28b2dd7e3462": "It is a dispute between Ashkenazim and Sephardim.",
+   "761f0ff6eef54b4a9c2c62e2cc850f8d": "A man is forbidden to light candles no matter what."
+  }
+ },
+ "01-04-05": {
+  "version": "26",
+  "question": "Can one fulfill the mitzva by lighting an incandescent electric bulb?",
+  "answers": {
+   "16f542fab6d693d07e77647bed325e72": "One cannot, because an electric bulb has no wick or oil.",
+   "1ce9f43dafa7f6fe86f927325677ab96": "It is permitted le-khatĥila, since electric light is considered fire, and one who turns it on on Shabbat violates the Torah prohibition of lighting a fire.",
+   "7536f54af094274d92e01aff0363cd8a": "It is preferable to fulfill the mitzva by lighting a candle, but when necessary one may light an incandescent bulb, with a berakha.",
+   "b0ccc990f39635ac2b75bec1655631c1": "It is permitted when necessary, but without a berakha, since some maintain that one does not fulfill the obligation with an incandescent bulb."
+  }
+ },
+ "01-04-06": {
+  "version": "27",
+  "question": "In a hotel where fire may not be lit in the rooms because it is a fire hazard, what is the best option for lighting Shabbat candles?",
+  "answers": {
+   "b0673e273d342d68f40fd74c76fd14ac": "One woman should light in the dining room, and the other women should light an electric bulb in their rooms, even if it is a fluorescent bulb and not an incandescent one.",
+   "2dcfa6691de4acd3c75f9d49a0fe1c36": "To light candles in the dining room with a berakha.",
+   "baaf84db460d4862557a0605a0337e33": "One woman should light in the dining room, and the other women should light an incandescent bulb in their rooms.",
+   "c453a225952d59773119693429029487": "To light candles in the dining room without a berakha."
+  }
+ },
+ "01-04-07": {
+  "version": "28",
+  "question": "Which statement is correct?",
+  "answers": {
+   "4df97504906c3cef80a7843d3371bc80": "The mitzva of lighting candles is connected only to the person, who has a mitzva to light a candle in honor of Shabbat; therefore, even if a candle was already burning on his table on Friday, he must extinguish it and light it with a berakha in honor of Shabbat.",
+   "b2a756b367b66987dbb778af740ee1b9": "The mitzva of lighting candles is connected only to the place: that there should be light in the place where the meal is eaten.",
+   "eb27a5289a7e8aa383e9722b011831b7": "The mitzva of lighting candles is connected both to the person and to the place, but one lights with a berakha only when both components are present.",
+   "fb57c2d6c6a7c1d037307af39a063d12": "The mitzva of lighting candles is connected both to the person and to the place, and in any situation where one of the components is present, one should light candles with a berakha."
+  }
+ },
+ "01-04-08": {
+  "version": "29",
+  "question": "What should young men studying in yeshiva do?",
+  "answers": {
+   "d6cb2858e2e59b968801491a2bf66fef": "Since they are dependent on their parents, who take care of all their needs, they are exempt from lighting candles in the yeshiva.",
+   "0d0047af742c8c845a748379c20b2c97": "Since they are dependent on their parents, who take care of all their needs, technically they are exempt from lighting candles in the yeshiva, and the custom is to light in the dining room without a berakha.",
+   "7e9b9268c4165e58006c9a653a8d0eba": "One of them should light in the dining room with a berakha on everyone’s behalf.",
+   "8c0a9aa259d1eba8c4d5540bc398a617": "The poskim disagree; in practice, one of them should light in the dining room without a berakha, since we are lenient when there is uncertainty about a berakha."
+  }
+ }
+}

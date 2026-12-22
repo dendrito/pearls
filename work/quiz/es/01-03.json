@@ -1,0 +1,52 @@
+{
+ "01-03-01": {
+  "version": "17",
+  "question": "El tiempo entre la puesta del sol y la salida de las estrellas, a la entrada del Shabat, es:",
+  "answers": {
+   "3475d242df03971b411a015683846dd5": "Tiempo adicional del Shabat (tosefet Shabat), obligatorio por la Torá.",
+   "cd0706d1e5b544e3c987c0e5b2c58bb9": "Un tiempo de duda, quizás día y quizás noche.",
+   "16a17602f7834230698e566e79ea9132": "Tiempo adicional del Shabat (tosefet Shabat) por disposición de los sabios.",
+   "9878a16bfc5d1f06a0fe49a3eb6ce872": "Un tiempo en que rigen por la Torá las prohibiciones del Shabat, pero que para las demás cuestiones (como el hefsek tahará) se define como viernes."
+  }
+ },
+ "01-03-02": {
+  "version": "18",
+  "question": "Según muchos, no se puede adelantar y recibir el Shabat antes de…",
+  "answers": {
+   "d98ff893895bd7543525106bc4cf1065": "72 minutos antes de la salida de las estrellas.",
+   "8894b32ab3caab7f88fc0238bcb6d9ee": "Cuarenta minutos antes de la puesta del sol.",
+   "9f9e28c4d42b3af95e5d25a1d95fc324": "El mediodía.",
+   "1763b0057c1e2fda82a3e8c6a38473b9": "Una hora y cuarto antes de la puesta del sol."
+  }
+ },
+ "01-03-03": {
+  "version": "19",
+  "question": "¿Se puede recibir el Shabat mediante el pensamiento?",
+  "answers": {
+   "deb473a33c1204ca4e67cdc1b40a2097": "No, el pensamiento no se considera como el habla.",
+   "63e07107a39d3c27a72e8c6544fc97fa": "Hay discrepancia al respecto.",
+   "1bdc37b244bfeb4f28a5fcfb4e4594a7": "Sí, el pensamiento se considera como el habla.",
+   "2cd815466fd288c7082d62825f323e73": "Ninguna de las respuestas es correcta."
+  }
+ },
+ "01-03-04": {
+  "version": "20",
+  "question": "¿Está permitido realizar labores prohibidas por los sabios después de haber recibido el Shabat (por supuesto, antes de la puesta del sol)?",
+  "answers": {
+   "089a9c8b313c6ade1f7cd01d12eeb1f7": "Está prohibido.",
+   "0e39f33dac54fb4c5292703ba54f9357": "Está permitido.",
+   "b2af559603110115c68f10fbc40a7722": "La costumbre es prohibirlo.",
+   "5b64a76e55938a264879d88fe2e7595f": "Hay discrepancia al respecto."
+  }
+ },
+ "01-03-05": {
+  "version": "21",
+  "question": "Una persona sabe que la congregación termina el rezo de Minjá en la víspera de Shabat muy cerca de la puesta del sol. ¿Qué debe hacer?",
+  "answers": {
+   "c6b36c84fb7d2dc93c062f4b8a500542": "Rezará con la congregación solo si sabe que terminarán el Kadish Titkabal antes de Shabat.",
+   "b0a1fe6b763508d6892ebb8d0854f79e": "Recibirá el Shabat antes del rezo.",
+   "3626f55ec698aa5ea224a9a685fd9228": "Si sabe que alcanzará a rezar con la congregación y a recibir el Shabat durante la repetición del oficiante, rezará con la congregación.",
+   "89b69231d34e2202e62138e35200517e": "Estipulará: «Si la congregación no termina su rezo antes de Shabat, recibo el Shabat ahora»."
+  }
+ }
+}
