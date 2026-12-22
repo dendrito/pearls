@@ -33,7 +33,10 @@ def start(pg, read, ch="01-04", feat=True):
 SHOTS = os.environ.get("SHOTS")
 def shot(pg, name):
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, name + ".png"))
+def openbox(pg):   # the box is one fold, closed until the reader opens it
+    if pg.query_selector("details.practbox:not([open])"): pg.click("details.practbox > summary"); pg.wait_for_timeout(150)
 def opendlg(pg, k):
+    openbox(pg)
     pg.click(f'[data-act="practice"][data-k="{k}"]'); pg.wait_for_timeout(250)
     return pg.query_selector(".dialog .practice")
 
@@ -60,8 +63,14 @@ with sync_playwright() as p:
 
     pg.add_init_script("window.PEARLS_FEATURES = Object.assign({ practice: true }, window.PEARLS_FEATURES || {})")
     start(pg, "en")
+    check(pg.query_selector("details.practbox:not([open])") is not None, "the box is one fold, closed at first, so the chapter's end stays quiet")
+    openbox(pg)
+    check(pg.query_selector("details.practbox[open]") is not None and json.loads(pg.evaluate("localStorage.getItem('pearls:prefs')")).get("practOpen") is True, "opening it is remembered")
+    pg.reload(); pg.wait_for_timeout(900)
+    check(pg.query_selector("details.practbox[open]") is not None, "and stays open on the next chapter")
     kinds = pg.eval_on_selector_all('.practbox [data-act="practice"]', "bs => bs.map(b => b.dataset.k)")
-    check(kinds == ["gap", "order", "section", "recall", "cards", "challenge"], f"the box offers the four, flashcards and the challenge ({kinds})")
+    check(kinds == ["gap", "order", "section", "match", "recall", "cards", "challenge"], f"the box offers the four, Link them up, flashcards and the challenge ({kinds})")
+    check(pg.query_selector('.practbox a[href="#mycards"]') is not None, "the box leads to My cards")
     if SHOTS: pg.query_selector(".practbox").scroll_into_view_if_needed(); pg.evaluate("scrollBy(0, 200)"); pg.wait_for_timeout(200); shot(pg, "1-box-en")
     text = norm(chapter_text(pg))
     before = pg.evaluate("() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, k === 'pearls:prefs' ? '' : localStorage.getItem(k)]))")
@@ -228,9 +237,66 @@ with sync_playwright() as p:
     check("01-04" not in best and pg.query_selector(".dialog [data-clear]") is None, "Clear my bests here removes them")
     pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
 
+    # Link them up, in the chapter: its section titles and a line from each; Show me joins them with matching numbers
+    pg.goto(url + "#ch-01-04"); pg.wait_for_timeout(900)
+    d = opendlg(pg, "match")
+    pairs = pg.evaluate("() => PEARLS_PRACTICE._test.last.map(x => [x.l.text, x.r.text, x.sec.title])")
+    check(len(pairs) >= 3 and all(a == c and b in text for a, b, c in pairs), f"link them up: titles and their own lines ({len(pairs)} pairs)")
+    l0 = pg.evaluate("() => PEARLS_PRACTICE._test.last.findIndex(() => true)")
+    pg.click('[data-ml="1"]'); pg.click('[data-mr="0"]'); pg.wait_for_timeout(100)
+    check("Not those two" in pg.inner_text(".dialog .pr-msg") and not pg.query_selector('[data-ml="1"]').is_disabled(), "a wrong pair is said, and nothing is locked")
+    pg.click('[data-ml="0"]'); pg.click('[data-mr="0"]'); pg.wait_for_timeout(100)
+    check(pg.query_selector('[data-ml="0"]').is_disabled() and pg.inner_text('[data-ml="0"] .pr-n') == pg.inner_text('[data-mr="0"] .pr-n') == "1", "a right pair locks, with the same number on both sides")
+    pg.click("[data-pr-show]"); pg.wait_for_timeout(100)
+    check(all(pg.query_selector(f'[data-ml="{i}"]').is_disabled() for i in range(len(pairs))) and "ph.yhb.org.il" in pg.inner_text(".dialog"), "Show me joins the rest, with the credit and link")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
+
+    # My cards: selected words go on a card's question or answer side, keep their source, and make the reader's own decks
+    def selp(sec, i):
+        pg.evaluate(f"""() => {{ const p = document.querySelectorAll('#sec-{sec} .en-body p')[{i}]; const r = document.createRange(); r.selectNodeContents(p); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }}"""); pg.wait_for_timeout(200)
+    selp(1, 0)
+    check(pg.query_selector(".cardpill:not([hidden])") is not None, "selecting words offers Add to a card")
+    pg.click(".cardpill"); pg.wait_for_timeout(200)
+    check(pg.query_selector(".sharepill:not([hidden]), .reppill:not(.cardpill):not([hidden])") is None and "Shabbat 4:1" in pg.inner_text(".dialog"), "the add dialog shows the words and where they are from, the other pills hidden")
+    pg.click('[data-myc-side="q"]'); pg.wait_for_timeout(200)
+    for sec, i, side in [(2, 0, "a"), (2, 1, "q"), (3, 0, "a"), (3, 1, "q"), (1, 1, "a"), (4, 0, "q")]:
+        selp(sec, i); pg.click(".cardpill"); pg.wait_for_timeout(150); pg.click(f'[data-myc-side="{side}"]'); pg.wait_for_timeout(150)
+    mc = json.loads(pg.evaluate("localStorage.getItem('pearls.myCards')"))
+    cs = mc["decks"][0]["cards"]
+    check(len(mc["decks"]) == 1 and [bool(c.get("q")) and bool(c.get("a")) for c in cs] == [True, True, True, False], f"an answer finishes the card waiting for one; a question starts a new card ({len(cs)} cards)")
+    q0 = cs[0]["q"]
+    check(q0["ch"] == "01-04" and q0["sec"] == 1 and q0["url"].startswith("https://ph.yhb.org.il/") and q0["text"] in text, "a side keeps its chapter, section, link and the book's own words")
+    pg.goto(url + "#mycards"); pg.wait_for_timeout(500)
+    body = pg.inner_text(".mycards")
+    check("My cards" in body and "Shabbat 4:1" in body and "ph.yhb.org.il" in body and "Yeshivat Har Bracha" in body, "My cards lists the deck, each side with its source and the credit")
+    pg.fill(f'#myc-{cs[3]["id"]}-a', "Light before Shabbat"); pg.click(f'form.mycown[data-card="{cs[3]["id"]}"] button'); pg.wait_for_timeout(200)
+    check("Your words" in pg.inner_text(".mycards") and json.loads(pg.evaluate("localStorage.getItem('pearls.myCards')"))["decks"][0]["cards"][3]["a"]["own"] is True, "a side can be the reader's own words, labelled as theirs")
+    pg.click('[data-myc-do="own"]'); pg.wait_for_timeout(400)
+    check(pg.query_selector(".dialog .pr-cards") is not None and "Question" in pg.inner_text(".dialog"), "the deck opens as flashcards")
+    pg.click("[data-flip]"); pg.wait_for_timeout(100)
+    check("Answer" in pg.inner_text(".dialog") and pg.query_selector('.dialog [data-card="got"]') is not None, "Show the answer, then Again or Got it")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
+    pg.click('[data-myc-do="match"]'); pg.wait_for_timeout(400)
+    check(pg.query_selector(".dialog .pr-match") is not None and "Which answer goes with which question?" in pg.inner_text(".dialog"), "the deck's questions link to its answers")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
+    pg.click('[data-myc-do="gap"]'); pg.wait_for_timeout(400)
+    x = pg.evaluate("() => PEARLS_PRACTICE._test.last && PEARLS_PRACTICE._test.last.s")
+    check(pg.query_selector(".dialog .practice") is not None and x and x in text, "Fill the gap runs on the deck's own excerpts")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
+    b0 = pg.query_selector("[data-myc-drop]"); b0.click(); pg.wait_for_timeout(100)
+    check(json.loads(pg.evaluate("localStorage.getItem('pearls.myCards')"))["decks"] and "Tap again" in b0.inner_text(), "deleting a deck takes two taps")
+    b0.click(); pg.wait_for_timeout(200)
+    check(not json.loads(pg.evaluate("localStorage.getItem('pearls.myCards')"))["decks"], "the second tap deletes it")
+
     # Spanish (AI translation): the text is Spanish and labelled, the interface Spanish
     start(pg, "es")
     check(pg.query_selector(".practbox") is not None, "es: the box is there")
+    openbox(pg)
+    pg.evaluate("localStorage.setItem('pearls.myCards', JSON.stringify({v:1,decks:[{id:'d1',name:'Mazo',cards:[{id:'c1',q:{text:'x',own:true,lang:'es'}}]}]}))")
+    pg.goto(url + "#mycards"); pg.wait_for_timeout(500)
+    mt = pg.inner_text(".mycards")
+    check(all(w not in mt for w in ["My cards", "Question", "Answer", "Type the answer", "Delete this deck", "Select words"]) and "Mis tarjetas" in mt, f"es: My cards is in Spanish ({norm(mt)[:70]})")
+    pg.goto(url + "#ch-01-04"); pg.wait_for_timeout(900)
     check("Which section?" not in pg.inner_text(".practbox") and "Practise" not in pg.inner_text(".practbox"), f"es: the box is in Spanish ({norm(pg.inner_text('.practbox'))[:60]})")
     d = opendlg(pg, "section")
     check(pg.get_attribute(".dialog .pr-quote", "lang") == "es", "es: the line is the Spanish text")
@@ -254,6 +320,7 @@ with sync_playwright() as p:
 
     # French: the box and a dialog in French
     start(pg, "fr")
+    openbox(pg)
     check("Practise" not in pg.inner_text(".practbox") and "exercer" in pg.inner_text(".practbox"), "fr: the box is in French")
     d = opendlg(pg, "order"); dl = pg.inner_text(".dialog")
     check(not re.search(r"Put the sentence|Show me|Round \d", dl), f"fr: the dialog is in French ({norm(dl)[:60]})")

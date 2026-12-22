@@ -787,6 +787,8 @@ body.has-mini .toast{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + env(
 .reppill[hidden]{display:none}
 .sharepill{bottom:calc(var(--tab-h) + 138px + env(safe-area-inset-bottom,0px))}
 body.has-mini .sharepill{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 74px + env(safe-area-inset-bottom,0px))}
+.cardpill{bottom:calc(var(--tab-h) + 190px + env(safe-area-inset-bottom,0px))}
+body.has-mini .cardpill{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 126px + env(safe-area-inset-bottom,0px))}
 body.has-mini .reppill{bottom:calc(var(--tab-h) + var(--mini-h,64px) + 22px + env(safe-area-inset-bottom,0px))}
 .repkinds{flex-wrap:wrap}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -1544,7 +1546,16 @@ body.study:not(.studyplay) .mini{display:none}
 .hask h2{font-size:18px;margin:0 0 4px}
 .hask .note{margin:0 0 10px}
 /* Practise this chapter (practice.js): calm, large targets, nothing moves */
-.practbox h2{margin:0;font-size:1.15rem}
+.practbox h2{margin:0;font-size:1.15rem;display:inline}
+.pr-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pr-col{display:flex;flex-direction:column;gap:8px}
+.pr-match .opt{text-align:start;align-items:flex-start}.pr-match .opt.pr-sel{outline:3px solid var(--gold,#A87C33);outline-offset:1px}
+.pr-match .pr-n:empty{display:none}
+.mycards .mycdeck{display:flex;flex-direction:column;gap:10px}.mycards h2{margin:0}
+.myclist{margin:0;padding-inline-start:1.2em;display:flex;flex-direction:column;gap:14px}.myclist li{display:flex;flex-direction:column;gap:4px}
+.mycown .row{flex-wrap:nowrap}.mycown input,.dialog #mycName,.dialog #mycRen,.dialog #mycDeck{font:inherit;padding:10px 12px;border:1px solid var(--line,#999);border-radius:10px;background:var(--card,transparent);color:inherit;width:100%;box-sizing:border-box;min-height:44px}
+.mycfoot{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.practbox summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.practbox[open] summary{margin-bottom:8px}
 .practbox .note{margin:0}
 .practice{display:flex;flex-direction:column;gap:12px}
 .practice h3{margin:0}
