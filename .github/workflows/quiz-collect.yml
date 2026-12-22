@@ -29,6 +29,7 @@ jobs:
           python3 -u tools/quiz_collect.py --minutes 120 | tee /tmp/collect.txt
           echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
       - name: Commit
+        if: always()
         run: |
           git config user.name "Pearls quiz collector"
           git config user.email "pearls-refresh@users.noreply.github.com"
@@ -38,10 +39,13 @@ jobs:
           git pull -q --rebase origin main
           git push origin HEAD:main
       - name: Stop and say so when their server refuses
-        if: steps.collect.outputs.code != '0'
+        if: steps.collect.outputs.code == '2'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh workflow disable quiz-collect.yml
           gh issue create --title "Quiz questions: their server refused, so collecting stopped" \
             --body "$(tail -8 /tmp/collect.txt). The daily collection has turned itself off; nothing tries to get round the limit."
+      - name: Fail visibly if the collector broke
+        if: steps.collect.outputs.code != '0' && steps.collect.outputs.code != '2'
+        run: exit 1
