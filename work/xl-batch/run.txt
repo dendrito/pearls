@@ -1,1 +1,1 @@
-review submit --lang es --sample 24
+review fetch

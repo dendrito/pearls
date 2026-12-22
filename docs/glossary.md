@@ -78,75 +78,75 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 ## French
 
-64 words settled, 1 open. 3135 places in our AI chapters still use another form.
+64 words settled, 1 open. 196 places in our AI chapters still use another form.
 
 | Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |
 |---|---|---|---|---|---|---|
 | Ezekiel | יחזקאל | ? | too rare to settle | Ézéchiel 1 | none | ? |
-| Ishmael | ישמעאל | ? | **open** | Ismaël 6, Ichmaël 6 | Ismaël 7, Ichmaël 2 | ? |
-| Aaron | אהרן | Aaron | Har Bracha's form | Aaron 48, Aharon 3 | Aharon 54, Aaron 17 | Aharon 54 |
-| Abraham | אברהם | Abraham | Har Bracha's form | Abraham 58, Avraham 37 | Avraham 140, Abraham 100 | Avraham 140 |
-| Benjamin | בנימין | Binyamin | our usual form | Benjamin 2 | Binyamin 13, Benjamin 4 | Benjamin 4 |
-| Elijah | אליהו | Elie | Har Bracha's form | Elie 12 | Eliyahou 22, Élie 11 | Eliyahou 22, Élie 11 |
-| Esau | עשו | Esaü | Har Bracha's form | Esaü 7, Ésaü 2 | Essav 15, Ésaü 10 | Essav 15, Ésaü 10 |
+| Ishmael | ישמעאל | ? | **open** | Ismaël 6, Ichmaël 6 | Ismaël 9 | ? |
+| Aaron | אהרן | Aaron | Har Bracha's form | Aaron 48, Aharon 3 | Aaron 70, Aharon 1 | Aharon 1 |
+| Abraham | אברהם | Abraham | Har Bracha's form | Abraham 58, Avraham 37 | Abraham 229, Avraham 11 | Avraham 11 |
+| Benjamin | בנימין | Binyamin | our usual form | Benjamin 2 | Binyamin 17 |  |
+| Elijah | אליהו | Elie | Har Bracha's form | Elie 12 | Elie 31, Eliyahou 2 | Eliyahou 2 |
+| Esau | עשו | Esaü | Har Bracha's form | Esaü 7, Ésaü 2 | Esaü 25 |  |
 | Esther | אסתר | Esther | Har Bracha's form | Esther 38 | Esther 12 |  |
-| Eve | חוה | Ève | Har Bracha's form | Ève 4, Eve 2 | Ève 7, ‘Hava 5 | ‘Hava 5 |
+| Eve | חוה | Ève | Har Bracha's form | Ève 4, Eve 2 | Ève 12 |  |
 | Ezra | עזרא | Ezra | Har Bracha's form | Ezra 38 | Ezra 68 |  |
-| Hannah | חנה | Hanna | Har Bracha's form | Hanna 27 | ‘Hanna 1 | ‘Hanna 1 |
-| Isaac | יצחק | Isaac | Har Bracha's form | Isaac 47, Yits’haq 2 | Yits‘haq 43, Isaac 15 | Yits‘haq 43 |
-| Isaiah | ישעיהו | Isaïe | Har Bracha's form | Isaïe 15, Yechayahou 1 | Yeshayahu 11, Isaïe 2 | Yeshayahu 11 |
-| Jacob | יעקב | Jacob | Har Bracha's form | Jacob 51 | Yaakov 92, Jacob 38 | Yaakov 92 |
-| Jeremiah | ירמיהו | Jérémie | Har Bracha's form | Jérémie 5 | Jérémie 2 |  |
+| Hannah | חנה | Hanna | Har Bracha's form | Hanna 27 | Hanna 1 |  |
+| Isaac | יצחק | Isaac | Har Bracha's form | Isaac 47, Yits’haq 2 | Isaac 49, Yits‘haq 8 | Yits‘haq 8 |
+| Isaiah | ישעיהו | Isaïe | Har Bracha's form | Isaïe 15, Yechayahou 1 | Isaïe 10, Yeshayahu 3 | Yeshayahu 3 |
+| Jacob | יעקב | Jacob | Har Bracha's form | Jacob 51 | Jacob 126, Yaakov 4 | Yaakov 4 |
+| Jeremiah | ירמיהו | Jérémie | Har Bracha's form | Jérémie 5 | Jérémie 5 |  |
 | Jonah | יונה | Yona | our usual form | Jonas 2 | Yona 5 |  |
-| Joseph | יוסף | Joseph | Har Bracha's form | Joseph 15, Yossef 4 | Yossef 38, Yosef 2, Joseph 2 | Yossef 38, Yosef 2 |
-| Joshua | יהושע | Josué | Har Bracha's form | Josué 29, Yehochoua 1 | Yehochoua 62, Josué 13, Yehoshoua 4, Yehoshua 3 | Yehochoua 62, Yehoshoua 4, Yehoshua 3 |
-| Judah | יהודה | Juda | Har Bracha's form | Juda 18 | Juda 70, Yehouda 27 | Yehouda 27 |
+| Joseph | יוסף | Joseph | Har Bracha's form | Joseph 15, Yossef 4 | Joseph 34, Yossef 6, Yosef 2 | Yossef 6, Yosef 2 |
+| Joshua | יהושע | Josué | Har Bracha's form | Josué 29, Yehochoua 1 | Josué 82 |  |
+| Judah | יהודה | Juda | Har Bracha's form | Juda 18 | Juda 91, Yehouda 6 | Yehouda 6 |
 | Leah | לאה | Léa | Har Bracha's form | Léa 7 | Léa 3 |  |
 | Mordechai | מרדכי | Mordekhaï | Har Bracha's form | Mordekhaï 19, Mardochée 2 | Mordekhaï 4 |  |
-| Moses | משה | Moïse | Har Bracha's form | Moïse 154, Moché 9 | Moïse 202, Moché 149, Moshe 4 | Moché 149, Moshe 4 |
-| Noah | נח | Noé | Har Bracha's form | Noé 7, Noa’h 1 | Noé 89, Noa‘h 49, Noa’h 5 | Noa‘h 49, Noa’h 5 |
+| Moses | משה | Moïse | Har Bracha's form | Moïse 154, Moché 9 | Moïse 349, Moché 4, Moshe 2 | Moché 4, Moshe 2 |
+| Noah | נח | Noé | Har Bracha's form | Noé 7, Noa’h 1 | Noé 142, Noa’h 1 | Noa’h 1 |
 | Pharaoh | פרעה | Pharaon | Har Bracha's form | Pharaon 16 | Pharaon 41 |  |
-| Rachel | רחל | Rachel | Har Bracha's form | Rachel 8 | Ra‘hel 9, Rachel 3 | Ra‘hel 9 |
-| Rebecca | רבקה | Rébecca | Har Bracha's form | Rébecca 5 | Rivka 6, Rébecca 1 | Rivka 6 |
-| Ruth | רות | Ruth | Har Bracha's form | Ruth 14 | Ruth 26, Routh 1 | Routh 1 |
-| Samuel | שמואל | Samuel | Har Bracha's form | Samuel 19, Chemouel 4 | Chmouel 49, Chemouel 36, Shmuel 4, Samuel 1 | Chmouel 49, Chemouel 36, Shmuel 4 |
-| Sarah | שרה | Sarah | Har Bracha's form | Sarah 15 | Sarah 23, Sara 4 | Sara 4 |
-| Saul | שאול | Saül | Har Bracha's form | Saül 6 | Chaoul 64, Saül 13, Shaoul 3 | Chaoul 64, Shaoul 3 |
-| Simeon | שמעון | Simon | Har Bracha's form | Simon 3, Chimon 2 | Chimon 24, Shimon 3 | Chimon 24, Shimon 3 |
-| Solomon | שלמה | Salomon | Har Bracha's form | Salomon 17, Chelomo 1 | Chelomo 19, Salomon 9, Chlomo 7, Shlomo 1 | Chelomo 19, Chlomo 7, Shlomo 1 |
-| Ashkenaz | אשכנז | Ashkenaz | our usual form | none | Ashkenaz 57, Achkenaz 18 | Achkenaz 18 |
-| Divine Presence | שכינה | Présence divine | Har Bracha's form | Présence divine 102, Chékhina 6 | Présence divine 79, Chekhina 31 | Chekhina 31 |
-| Kaddish | קדיש | qaddich | Har Bracha's form | qaddich 301 | kaddich 38, qaddich 9, kaddish 8 | kaddich 38, kaddish 8 |
-| Minha | מנחה | Min’ha | Har Bracha's form | Min’ha 357 | Min‘ha 13 | Min‘ha 13 |
-| Mishna | משנה | Michna | Har Bracha's form | Michna 82 | Michna 64, Mishna 10 | Mishna 10 |
-| Passover | פסח | Pessa’h | Har Bracha's form | Pessa’h 548, Pessa‘h 5, Pessah 1 | Pessa‘h 52, Pessa’h 4 | Pessa‘h 52 |
-| Sabbath | שבת | Chabbat | Har Bracha's form | Chabbat 3066 | Chabbat 474, sabbat 19, Shabbat 12 | sabbat 19, Shabbat 12 |
+| Rachel | רחל | Rachel | Har Bracha's form | Rachel 8 | Rachel 12 |  |
+| Rebecca | רבקה | Rébecca | Har Bracha's form | Rébecca 5 | Rébecca 7 |  |
+| Ruth | רות | Ruth | Har Bracha's form | Ruth 14 | Ruth 27 |  |
+| Samuel | שמואל | Samuel | Har Bracha's form | Samuel 19, Chemouel 4 | Samuel 65, Chemouel 18, Chmouel 6, Shmuel 1 | Chemouel 18, Chmouel 6, Shmuel 1 |
+| Sarah | שרה | Sarah | Har Bracha's form | Sarah 15 | Sarah 27 |  |
+| Saul | שאול | Saül | Har Bracha's form | Saül 6 | Saül 79, Shaoul 1 | Shaoul 1 |
+| Simeon | שמעון | Simon | Har Bracha's form | Simon 3, Chimon 2 | Chimon 20, Simon 7 | Chimon 20 |
+| Solomon | שלמה | Salomon | Har Bracha's form | Salomon 17, Chelomo 1 | Salomon 34, Chelomo 1, Shlomo 1 | Chelomo 1, Shlomo 1 |
+| Ashkenaz | אשכנז | Ashkenaz | our usual form | none | Ashkenaz 75 |  |
+| Divine Presence | שכינה | Présence divine | Har Bracha's form | Présence divine 102, Chékhina 6 | Présence divine 110 |  |
+| Kaddish | קדיש | qaddich | Har Bracha's form | qaddich 301 | qaddich 55 |  |
+| Minha | מנחה | Min’ha | Har Bracha's form | Min’ha 357 | Min’ha 13 |  |
+| Mishna | משנה | Michna | Har Bracha's form | Michna 82 | Michna 74 |  |
+| Passover | פסח | Pessa’h | Har Bracha's form | Pessa’h 548, Pessa‘h 5, Pessah 1 | Pessa’h 56 |  |
+| Sabbath | שבת | Chabbat | Har Bracha's form | Chabbat 3066 | Chabbat 502, Shabbat 3 | Shabbat 3 |
 | Sanhedrin | סנהדרין | Sanhédrin | Har Bracha's form | Sanhédrin 9 | Sanhédrin 55, Sanhedrin 2 | Sanhedrin 2 |
-| Shavuot | שבועות | Chavou’ot | Har Bracha's form | Chavou’ot 140, Chavou‘ot 1 | Chavouot 11 | Chavouot 11 |
-| Sodom | סדום | Sodome | Har Bracha's form | Sodome 7 | Sodome 24, Sedom 12 | Sedom 12 |
-| Yom Kippur | יום הכיפורים | Yom Kipour | Har Bracha's form | Yom Kipour 65, Yom Kippour 1 | Yom Kippour 30 | Yom Kippour 30 |
+| Shavuot | שבועות | Chavou’ot | Har Bracha's form | Chavou’ot 140, Chavou‘ot 1 | Chavou’ot 11 |  |
+| Sodom | סדום | Sodome | Har Bracha's form | Sodome 7 | Sodome 36 |  |
+| Yom Kippur | יום הכיפורים | Yom Kipour | Har Bracha's form | Yom Kipour 65, Yom Kippour 1 | Yom Kipour 30 |  |
 | after the fact | בדיעבד | a posteriori | Har Bracha's form | a posteriori 252 | a posteriori 123 |  |
 | blessing | ברכה | bénédiction | Har Bracha's form | bénédiction 3315, berakha 185 | bénédiction 963, bérakha 14 | bérakha 14 |
-| charity | צדקה | tsédaqa | Har Bracha's form | tsédaqa 49 | tsedaka 182, tsédaka 39 | tsedaka 182, tsédaka 39 |
-| commandment | מצווה | mitsva | Har Bracha's form | mitsva 2475, commandement 107, précepte 1 | mitsva 2720, commandement 169, précepte 4 | précepte 4 |
-| convert | גר | prosélyte | Har Bracha's form | prosélyte 27, converti 7 | converti 267, guer 172 | guer 172 |
+| charity | צדקה | tsédaqa | Har Bracha's form | tsédaqa 49 | tsédaqa 220, tsedaka 1 | tsedaka 1 |
+| commandment | מצווה | mitsva | Har Bracha's form | mitsva 2475, commandement 107, précepte 1 | mitsva 2724, commandement 169 |  |
+| convert | גר | prosélyte | Har Bracha's form | prosélyte 27, converti 7 | converti 267, prosélyte 119, guer 53 | guer 53 |
 | halakhic authorities | פוסקים | décisionnaires | Har Bracha's form | décisionnaires 908 | décisionnaires 467 |  |
 | in the first place | לכתחילה | a priori | Har Bracha's form | a priori 491 | a priori 266 |  |
-| kashrut | כשרות | cacheroute | Har Bracha's form | cacheroute 19 | cacherout 134, cacheroute 40 | cacherout 134 |
-| mikveh | מקווה | miqvé | Har Bracha's form | miqvé 41 | miqvé 160, mikvé 1 | mikvé 1 |
+| kashrut | כשרות | cacheroute | Har Bracha's form | cacheroute 19 | cacheroute 174 |  |
+| mikveh | מקווה | miqvé | Har Bracha's form | miqvé 41 | miqvé 161 |  |
 | non-Jew | גוי | non-Juif | Har Bracha's form | non-Juif 429, non-juif 12, gentil 1 | non-Juif 629, non-juif 17 | non-juif 17 |
-| olive's bulk | כזית | kazaït | Har Bracha's form | kazaït 245 | kazaït 6, kazayit 1 | kazayit 1 |
-| prayer shawl | טלית | talith | Har Bracha's form | talith 73 | talit 110, talith 6 | talit 110 |
+| olive's bulk | כזית | kazaït | Har Bracha's form | kazaït 245 | kazaït 7 |  |
+| prayer shawl | טלית | talith | Har Bracha's form | talith 73 | talith 116 |  |
 | priest of the Temple line | כהן | cohen | Har Bracha's form | cohen 141, prêtre 8 | cohen 404, prêtre 76 |  |
 | priests | כהנים | cohanim | Har Bracha's form | cohanim 191, prêtres 72 | cohanim 310, prêtres 69 |  |
-| repentance | תשובה | téchouva | Har Bracha's form | téchouva 140, techouva 25 | techouva 88, téchouva 27, teshouva 13 | techouva 88, teshouva 13 |
-| ritual slaughter | שחיטה | abattage | Har Bracha's form | abattage 25, che’hita 1 | che‘hita 113, abattage 47 | che‘hita 113 |
-| tefillin | תפילין | téphilines | Har Bracha's form | téphilines 95 | téfillines 512 | téfillines 512 |
-| teruma | תרומה | terouma | Har Bracha's form | terouma 11, térouma 4 | térouma 98, teruma 7, terouma 5 | térouma 98, teruma 7 |
-| terumot | תרומות | prélèvements | Har Bracha's form | prélèvements 27, téroumot 3, teroumot 2 | téroumot 179, teroumot 132, terumot 15, prélèvements 4 | terumot 15 |
-| the Holy One | הקב"ה | Saint béni soit-Il | Har Bracha's form | Saint béni soit-Il 375 | Saint béni soit-Il 238, Saint, béni soit-Il 30 | Saint, béni soit-Il 30 |
-| the Land of Israel | ארץ ישראל | terre d’Israël | Har Bracha's form | terre d’Israël 205, Erets Israël 23 | terre d’Israël 709, Erets Israël 2 | Erets Israël 2 |
-| tithe | מעשר | dîme | Har Bracha's form | dîme 18 | ma‘asser 194, dîme 166, maasser 150, ma’asser 2 | ma‘asser 194, maasser 150, ma’asser 2 |
+| repentance | תשובה | téchouva | Har Bracha's form | téchouva 140, techouva 25 | téchouva 126, techouva 1, teshouva 1 | techouva 1, teshouva 1 |
+| ritual slaughter | שחיטה | abattage | Har Bracha's form | abattage 25, che’hita 1 | abattage 160 |  |
+| tefillin | תפילין | téphilines | Har Bracha's form | téphilines 95 | téphilines 512 |  |
+| teruma | תרומה | terouma | Har Bracha's form | terouma 11, térouma 4 | terouma 110 |  |
+| terumot | תרומות | prélèvements | Har Bracha's form | prélèvements 27, téroumot 3, teroumot 2 | teroumot 326, prélèvements 4 |  |
+| the Holy One | הקב"ה | Saint béni soit-Il | Har Bracha's form | Saint béni soit-Il 375 | Saint béni soit-Il 268 |  |
+| the Land of Israel | ארץ ישראל | terre d’Israël | Har Bracha's form | terre d’Israël 205, Erets Israël 23 | terre d’Israël 711 |  |
+| tithe | מעשר | dîme | Har Bracha's form | dîme 18 | dîme 517, ma’asser 4, ma‘asser 2 | ma’asser 4, ma‘asser 2 |
 | to be lenient | להקל | indulgent | Har Bracha's form | indulgent 186 | indulgent 170 |  |
 
 ## Portuguese
