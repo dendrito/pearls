@@ -7,7 +7,7 @@ window.PEARLS_LICENCES = {
   groups: [
     { id: "voices", title: "Voices and speech", items: [
       { name: "Kokoro-82M", by: "hexgrad", lic: "Apache-2.0", text: "apache", url: "https://huggingface.co/hexgrad/Kokoro-82M",
-        what: "The Natural AI voice model and its English voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi), and its voices for the other reading languages: Simón, Rafael and Gracia in Spanish, Eliezer, Samuel and Débora in Portuguese, Rivka in French (trained on the SIWIS corpus, Idiap Research Institute, CC BY 4.0). Downloaded to your device when you choose it; made on your device. The ONNX build is by onnx-community (Apache-2.0)." },
+        what: "The Natural AI voice model and its English voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi), and its voices for the other reading languages: Elia, Rafael and Gracia in Spanish, Eliezer, Samuel and Branca in Portuguese, Rivka in French (trained on the SIWIS corpus, Idiap Research Institute, CC BY 4.0). Downloaded to your device when you choose it; made on your device. The ONNX build is by onnx-community (Apache-2.0)." },
       { name: "kokoro-js 1.2.1", by: "hexgrad", lic: "Apache-2.0", text: "apache", url: "https://github.com/hexgrad/kokoro",
         what: "Runs Kokoro in the page." },
       { name: "phonemizer.js 1.2.1", by: "Xenova (Joshua Lochner)", lic: "Apache-2.0", text: "apache", url: "https://github.com/xenova/phonemizer.js",
