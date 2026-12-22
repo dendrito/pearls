@@ -2,7 +2,9 @@
 downloaded, maps their pieces to paragraphs, runs on to the next section, falls back to the device voice when they
 fail, and Settings → Voice offers download, remove and the Kokoro voices. voice.js itself needs its models from
 the network, so the test swaps in a stand-in with the same interface. Must end "voice: N/N"."""
-import os
+import os, threading
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 here = os.path.dirname(os.path.abspath(__file__)); url = "file://" + os.path.join(here, "www", "index.html")
 STUB = """(() => { window.__calls = []; window.__dl = new Set(window.__have || ['natural','piper']);
@@ -11,6 +13,8 @@ STUB = """(() => { window.__calls = []; window.__dl = new Set(window.__have || [
     mayDownload: () => ({ ok: true }), sizeMb: () => 93, SIZE_MB: 370, remove: async id => { window.__dl.delete(id); } });
   const NE = PEARLS.NE;
   NE.load = async (k, o = {}) => { if (o.onBytes) o.onBytes({ url: 'x', loaded: 5e6 }); if (o.net) window.__dl.add(k); return {}; };
+  NE.download = (k, o) => NE.load(k, { ...o, net: true });
+  NE.fetchPiper = async (v, onBytes) => { onBytes({ url: 'x', loaded: 5e6 }); window.__dl.add('piper'); };
   NE.say = async (k, text, voice) => { window.__calls.push({ k, voice, text }); if (window.__fail) throw new Error('no model');
     await new Promise(r => setTimeout(r, 10)); const n = 2400 * (window.__len || 1), b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => { for (let i = 0; i < 4; i++) v.setUint8(o + i, s.charCodeAt(i)); };
     w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
@@ -53,6 +57,8 @@ APPLE = """(() => { window.__av = { says: [] };
     v.setUint32(24, 22050, true); v.setUint32(28, 44100, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
     return new Response(b, { headers: { 'content-type': 'audio/wav', 'X-Gen-Seconds': '0.05' } }); };
 })()"""
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
 ok = 0; n = 0
 def check(name, cond, info=""):
     global ok, n; n += 1; ok += bool(cond); print(("PASS " if cond else "FAIL ") + name, "" if cond else info)
@@ -299,5 +305,25 @@ with sync_playwright() as p:
                 check("with the model here, the list says the voices share a 370 MB model", "370 MB" in t and "0.5 MB" in t and "Samuel" in t, t)
             E("document.querySelectorAll('.scrim,.dialog').forEach(x => x.remove())")
         cr.close()
+    # a Light voice's download runs apart from the engine that reads: it used to stop for good, at "0 MB", when
+    # another voice was loaded or downloaded meanwhile (22 Dec 2026). The real store, over a local web server.
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=os.path.join(here, "www")))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    cd = b.new_context(service_workers="block"); pg = cd.new_page(); E = pg.evaluate
+    cd.add_init_script("""(() => { window.__asked = []; window.__held = []; const real = window.fetch.bind(window);
+      window.fetch = (u, o) => { if (!String(u).startsWith('https://')) return real(u, o); __asked.push(String(u));
+        const answer = () => new Response(new Uint8Array(1000));
+        return String(u).endsWith('.onnx') ? new Promise(res => __held.push(() => res(answer()))) : Promise.resolve(answer()); }; })()""")
+    pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html"); pg.wait_for_timeout(800)
+    E("window.__done = []; const a = 'es_ES-davefx-medium', c = 'es_MX-ald-medium'; for (const v of [a, c]) PEARLS.NE.fetchPiper(v, () => {}).then(() => __done.push(v), e => __done.push(e.message)); 0")
+    for _ in range(50):
+        if E("__held.length") == 2: break
+        pg.wait_for_timeout(100)
+    E("PEARLS.NE.load('piper', { voice: 'fr_FR-siwis-medium' }).catch(() => {}); PEARLS.NE.stop(); __held.forEach(f => f())")
+    pg.wait_for_timeout(1500)
+    check("two Light voices download at once and finish although the reading engine was stopped", sorted(E("__done")) == ["es_ES-davefx-medium", "es_MX-ald-medium"], E("__done"))
+    shared = [u for u in E("__asked") if u.endswith("piper_phonemize.data")]
+    check("a file both voices need is fetched once", len(shared) == 1, shared)
+    cd.close(); srv.shutdown()
     b.close()
 print(f"voice: {ok}/{n}")

@@ -997,14 +997,14 @@ const PIPER_VOICES = {   // male first (Curió: default voices are male)
   /* the other reading languages (Curió, 16 Dec 2026: two men and a woman each, newer training where there is one).
      xl: the reading language a voice reads; it reads chapters shown in that language, never the English.
      Brazilian Portuguese: Faber, Cadu, Jeff, all CC0, Piper 1.5; no Brazilian woman's voice exists yet.
-     Duarte is Piper's one voice from Portugal (CC0, Piper 1.5). Its file name is an insult in Brazil, so the app
-     only ever calls it by its display name (Isaac since 16 Dec 2026). Display names: Davi (faber), Miguel (cadu),
-     Jacó (jeff), Isaac (Portugal); Spanish David (davefx), Gabriel (ald), Raquel (sharvard F); French Yehouda (MLS 1590),
+     Jacó is Piper's one voice from Portugal (CC0, Piper 1.5). Its file name is an insult in Brazil, so the app
+     only ever calls it by its display name (Jacó since 22 Dec 2026). Display names: Miguel (faber), Davi (cadu),
+     Leo (jeff), Jacó (Portugal); Spanish David (davefx), Gabriel (ald), Raquel (sharvard F); French Yehouda (MLS 1590),
      Nathan (MLS 753), Sarah (siwis); English Joshua (mike), Benjamin (VCTK p243), Leah (cori). */
-  "pt_BR-faber-medium": { name: "Davi", note: "Brazil · newer model", mb: 63, xl: "pt" },
-  "pt_BR-cadu-medium": { name: "Miguel", note: "Brazil · newer model", mb: 63, xl: "pt" },
-  "pt_BR-jeff-medium": { name: "Jacó", note: "Brazil · newer model", mb: 63, xl: "pt" },
-  "pt_PT-tug\u00e3o-medium": { name: "Isaac", note: "Portugal · newer model", mb: 63, xl: "pt" },
+  "pt_BR-faber-medium": { name: "Miguel", note: "Brazil · newer model", mb: 63, xl: "pt" },
+  "pt_BR-cadu-medium": { name: "Davi", note: "Brazil · newer model", mb: 63, xl: "pt" },
+  "pt_BR-jeff-medium": { name: "Leo", note: "Brazil · newer model", mb: 63, xl: "pt" },
+  "pt_PT-tug\u00e3o-medium": { name: "Jacó", note: "Portugal · newer model", mb: 63, xl: "pt" },
   /* Spanish: David (davefx, CC0) and Aldo (ald, Unlicense) are men; the woman is speaker F of the Sharvard corpus
      (CC BY 3.0), one of the model's two speakers. All Piper 1.5 */
   "es_ES-davefx-medium": { name: "David", note: "Spain · newer model", mb: 63, xl: "es" },
@@ -1268,7 +1268,7 @@ const naturalMb = () => NK.on() ? NK.SIZE_MB : (VX() ? VX().SIZE_MB : 370);
 const kokoroOnGpu = () => kokoroModel() === "full" && !(window.PearlsNative && PearlsNative.info && (() => { try { return JSON.parse(PearlsNative.info()).kokoro; } catch { return false; } })())
   && !!navigator.gpu && !localStorage.getItem(KGPU_KEY) && !/^wasm/.test(localStorage.getItem(KDEV_KEY) || "");   // measured speed; how Kokoro last ran here
 const rtfs = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {}; } catch { return {}; } };
-const NE = (() => {
+const makeNE = () => {
   let w = null, kind = "", ready = null, pending = null, seq = 0, cb = null, q = Promise.resolve(), how = "", pvoice = "", busy = 0, idleT = 0;
   const wait = new Map();
   function stop() { clearTimeout(idleT); if (w) w.terminate(); w = null; kind = ""; ready = null; how = ""; for (const x of wait.values()) x.rej(new Error("stopped")); wait.clear(); }
@@ -1390,7 +1390,8 @@ const NE = (() => {
     const p = q.then(run, run); q = p.catch(e => { if (e.message !== "cancelled") vlog(k, "could not say it:", e.message); }); return p;
   }
   return { load, say, stop, get kind() { return kind; }, get how() { return how; }, get loaded() { return !!ready; }, get voice() { return pvoice; } };
-})();
+};
+const NE = makeNE();
 const lexCache = {};
 async function voiceLex(name) {   // the same lexicon voice.js uses, so its pieces read the same
   if (lexCache[name]) return lexCache[name];
@@ -3432,7 +3433,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Joshua (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Davi, Miguel and Jacó (the faber, cadu and jeff voices), the Portuguese Isaac, and the Spanish David (davefx), CC0; the Spanish Gabriel (the ald voice), the Unlicense (public domain); the French Sarah (the SIWIS corpus, Idiap Research Institute), and the French Yehouda and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Benjamin, Davi, Isaac, Raquel and Sarah were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Joshua, Miguel, Jacó, David and Gabriel from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi; in Spanish Elías, Rafael and Rebeca; in Portuguese Eliezer, Samuel and Débora; in French Rivka) are Apache 2.0, like its model; its French voice was trained on the SIWIS corpus (Idiap Research Institute, CC BY 4.0). Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Joshua (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Miguel, Davi and Leo (the faber, cadu and jeff voices), the Portuguese Jacó, and the Spanish David (davefx), CC0; the Spanish Gabriel (the ald voice), the Unlicense (public domain); the French Sarah (the SIWIS corpus, Idiap Research Institute), and the French Yehouda and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Benjamin, Miguel, Jacó, Raquel and Sarah were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Joshua, Davi, Leo, David and Gabriel from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi; in Spanish Elías, Rafael and Rebeca; in Portuguese Eliezer, Samuel and Débora; in French Rivka) are Apache 2.0, like its model; its French voice was trained on the SIWIS corpus (Idiap Research Institute, CC BY 4.0). Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
         ${FEATURES.sunStop ? `<li><b>Your location</b>: <span>Don’t worry: Pearls never asks for your location. The city you pick stays on your device.</span></li>` : ""}
       </ul></section>
 
@@ -4898,14 +4899,34 @@ async function downloadVoice(id) {
   if (ok.ask && !confirm(`${ok.why} Download it now?`)) return;
   const files = new Map(); DLP[id] = { loaded: 0, total: size * 1e6 }; refreshEngines();
   try {
-    await NE.load(id, { net: true, onBytes: m => { files.set(m.url, m.loaded); let n = 0; for (const x of files.values()) n += x; DLP[id] = { loaded: n, total: size * 1e6 }; refreshEngines(); } });
+    await NE.download(id, { onBytes: m => { files.set(m.url, m.loaded); let n = 0; for (const x of files.values()) n += x; DLP[id] = { loaded: n, total: size * 1e6 }; refreshEngines(); } });
     VSTAT = await V.status().catch(() => VSTAT); await kokoroFiles();
     if (NK.on()) await NK.status().catch(() => {});
+    if (!NE.kind) await NE.load(id).catch(() => {});   // nothing is loaded: have it ready, and Settings can say where it runs
     delete DLP[id]; keepStorage(true); toast(`${ENGINE_NAME[id]} is on this ${DEVICE}`);
     if (engineChoice() === id) { neuralFailed = false; setLang(langPref()); reloadVoice(); }
   } catch (err) { delete DLP[id]; VSTAT = await V.status().catch(() => VSTAT); toast(`The ${ENGINE_NAME[id]} voice didn't start: ${err.message}`); }
   refreshEngines();
 }
+/* Downloads never go through NE, the engine that reads: it closes its worker to load another voice (a sample's ▶,
+   Listen, a second download), and a download running in that worker stopped for good, with no error, at "0 MB of 63 MB"
+   (22 Dec 2026). A Light voice is only files, so they are fetched straight into the voice store; a file two downloads
+   both need (the runtime) is fetched once. The Natural model gets an engine of its own, closed when it is done. */
+const GETTING = new Map();   // address → the fetch in progress, and who is watching it
+NE.fetchPiper = async (v, onBytes) => {
+  const [store, f] = await voiceFilesModule();
+  for (const url of [...f.PIPER_RUNTIME, ...f.piperVoice(v).slice(0, 2)]) {
+    let g = GETTING.get(url);
+    if (!g) {
+      const on = new Set();
+      g = { on, done: (async () => { if (!(await store.has(url))) await store.save(url, m => on.forEach(fn => fn(m))); })().finally(() => GETTING.delete(url)) };
+      GETTING.set(url, g);
+    }
+    g.on.add(onBytes);
+    await g.done;
+  }
+};
+NE.download = async (k, o) => { const own = makeNE(); try { await own.load(k, { ...o, net: true }); } finally { own.stop(); } };
 /* one Piper voice, or one more Kokoro speaker: downloaded only when asked for, then chosen */
 const piperSiblings = v => Object.keys(PIPER_VOICES).filter(w => w.split("#")[0] === v.split("#")[0]);
 function pickXlVoice(v) { state.prefs.xlVoice = { ...(state.prefs.xlVoice || {}), [xlLangOf(v)]: v }; setListenEn(xlLangOf(v), false); refreshEngines(); setLang(langPref()); reloadVoice(); }
@@ -4922,7 +4943,7 @@ async function downloadOne(kind, v) {
   const files = new Map(); DLP[id] = { loaded: 0, total: size * 1e6 }; refreshEngines();
   const name = kind === "p" ? PIPER_VOICES[v].name : kName(v);
   try {
-    if (kind === "p") await NE.load("piper", { net: true, voice: v, onBytes: m => { files.set(m.url, m.loaded); let n = 0; for (const x of files.values()) n += x; DLP[id] = { loaded: n, total: size * 1e6 }; refreshEngines(); } });
+    if (kind === "p") await NE.fetchPiper(v, m => { files.set(m.url, m.loaded); let n = 0; for (const x of files.values()) n += x; DLP[id] = { loaded: n, total: size * 1e6 }; refreshEngines(); });
     else if (NK.on()) await NK.voice(v, V.wifiOnly());
     else { const [store, f] = await voiceFilesModule(); await store.save(f.kokoroVoice(v), m => { DLP[id] = { loaded: m.loaded, total: m.total || size * 1e6 }; refreshEngines(); }); }
     VHAVE.set(id, true); delete DLP[id];
