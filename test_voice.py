@@ -2,7 +2,7 @@
 downloaded, maps their pieces to paragraphs, runs on to the next section, falls back to the device voice when they
 fail, and Settings → Voice offers download, remove and the Kokoro voices. voice.js itself needs its models from
 the network, so the test swaps in a stand-in with the same interface. Must end "voice: N/N"."""
-import os, threading
+import os, re, threading, unicodedata
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
@@ -287,14 +287,20 @@ with sync_playwright() as p:
     E("PEARLS.setLang('pt')"); pg.wait_for_timeout(500); E("window.__fail = true"); pg.click('[data-act="playch"]'); pg.wait_for_timeout(1500)
     got = E("[PEARLS.audio.paused, PEARLS.audio.src, PEARLS.P.lang]")
     check("a Portuguese voice that fails stops; it never goes on in English or Hebrew", got[0] and got[1].endswith(":pt") and got[2] == "tts", got)
+    # each voice has a name of its own, across every language and engine (Curió, 22 Dec 2026)
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "www", "app.js"), encoding="utf-8").read()
+    part = lambda a: src[src.index("const " + a):].split("};", 1)[0]
+    vn = re.findall(r': "([^"·]+) · U[KS]"', part("KOKORO_VOICES")) + re.findall(r'name: "([^"]+)"', part("KOKORO_XL") + part("PIPER_VOICES"))
+    fold = [unicodedata.normalize("NFD", v).encode("ascii", "ignore").decode().lower() for v in vn]
+    check("no two voices share a name", len(vn) >= 26 and len(set(fold)) == len(fold), sorted(vn))
     # the quick voice switch on the player bar: only the voices on this device for the language being read, one tap each
     E("window.__fail = false; PEARLS.VHAVE.set('p:pt_BR-cadu-medium', true); PEARLS.renderMini()"); pg.click(".mini .mplay"); pg.wait_for_timeout(1200)
     names = lambda: E("[...document.querySelectorAll('[data-vswitch] b')].map(x => x.textContent)")
     pg.click(".mini .aipill"); pg.wait_for_timeout(300)
-    check("the voice switch lists only the downloaded Portuguese voices", names() == ["Miguel", "Davi"], names())
-    pg.click("[data-vswitch] .opt:has-text('Davi')"); pg.wait_for_timeout(800)
+    check("the voice switch lists only the downloaded Portuguese voices", names() == ["Miguel", "Caleb"], names())
+    pg.click("[data-vswitch] .opt:has-text('Caleb')"); pg.wait_for_timeout(800)
     got = E("[PEARLS.xlChoice('pt'), !!document.querySelector('[data-vswitch]'), document.querySelector('.mini .aipill').textContent]")
-    check("one tap switches, closes the list and shows the new voice", got[0] == "pt_BR-cadu-medium" and not got[1] and "Davi" in got[2], got)
+    check("one tap switches, closes the list and shows the new voice", got[0] == "pt_BR-cadu-medium" and not got[1] and "Caleb" in got[2], got)
     pg.click(".mini .aipill"); pg.wait_for_timeout(300); pg.click("[data-vswitch] ~ div [data-qall]"); pg.wait_for_timeout(300)
     check("Get more voices opens that language's list", E("!!document.querySelector('[data-xlask=pt] [data-xlvdl]')"))
     pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
