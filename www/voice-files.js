@@ -16,9 +16,15 @@ export const KOKORO_HE = [`${KH}kokoro.onnx`, `${KH}config.json`, `${KH}voices-h
 export const ORT_HE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/dist/';
 export const KOKORO_HE_RUNTIME = [`${ORT_HE}ort.webgpu.min.mjs`, `${ORT_HE}ort-wasm-simd-threaded.asyncify.mjs`, `${ORT_HE}ort-wasm-simd-threaded.asyncify.wasm`];
 export const HEBREW_PIPER = { 'he_IL-shaul-phonikud': [`${PK}shaul.onnx`, `${PK}model.config.json`, NAKDIMON] };
+// Piper voices published outside rhasspy/piper-voices, each pinned to the revision that was checked, and used as
+// published. Dii (OpenVoiceOS / TigreGotico Lda, Brazilian Portuguese, a woman): CC BY-NC-ND 4.0, so credit
+// TigreGotico Lda, no commercial use, and never modify or fine-tune the model (22 Dec 2026)
+const DII = 'https://huggingface.co/OpenVoiceOS/pipertts_pt-BR_dii/resolve/f44c9fc612d6e27a847b57bb042c1ef67f07cd2e/';
+export const OTHER_PIPER = { 'pt_BR-dii-ovos': [`${DII}dii_pt-BR.onnx`, `${DII}dii_pt-BR.onnx.json`] };
 export function piperVoice(v) {   // en_US-lessac-medium → .../en/en_US/lessac/medium/en_US-lessac-medium.onnx (+ .json)
   v = v.split('#')[0];   // en_GB-vctk-medium#p232: one speaker of a many-speaker model, whose files are the model's
   if (HEBREW_PIPER[v]) return HEBREW_PIPER[v];
+  if (OTHER_PIPER[v]) return OTHER_PIPER[v];
   const [loc, name, ...q] = v.split('-');
   const p = `https://huggingface.co/rhasspy/piper-voices/resolve/main/${loc.split('_')[0]}/${loc}/${name}/${q.join('-')}/${v}.onnx`;
   return [p, p + '.json'];

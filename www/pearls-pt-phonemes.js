@@ -33,11 +33,17 @@ const RULES = {
     [/r/gu, 'ɾ'],                                                    // grande, sobre, por: the tap
     [/ɾə(?=[ˈˌ]?[^\saeiouɐɛɔɪʊə])/gu, 'ɾ'],                          // perfeito: r straight before the consonant
     [/pˈoɾk(?:ɪ|j)(?=[\s,.;:!?]|$)/gu, 'pʊɾkˈɪ'],                    // porque: the stress is on the end
+    [/x/gu, 'xx'],                                                   // the rr of carro, and the ḥ of halachá: said once, Ilana
+                                                                     // and Leo made it a k (Curió heard "kalá"), doubled it is a
+                                                                     // full Brazilian rr in every voice (Curió, 22 Dec 2026)
     ...BOTH],
   pt: [
     [/[ɹr]/gu, 'ɾ'],                                                 // the same r for Portugal
     [/ɾ[əɨ](?=[ˈˌ]?[^\saeiouɐɛɔɪʊəɨ])/gu, 'ɾ'],
     [/ə/gu, 'ɨ'],                                                    // the closed e of Portugal
+    [/θ/gu, 't'],                                                    // Shabath: the "th" that keeps a Brazilian t pure is an
+                                                                     // English th in Portugal's eSpeak, a sound Jacó never learned
+    [/ʁ/gu, 'ʁʁ'],                                                   // the throat r doubled, as for Brazil
     ...BOTH],
 };
 export function modern(ipa, voice) {

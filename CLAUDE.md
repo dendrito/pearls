@@ -89,6 +89,8 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   run the tool. Test: `node test_chapter_pages.mjs`, which must end "chapter pages: 31/31". A new language: add it to `LANGS` and `T` in the tool.
 - **No self-credit.** Curió doesn't want the AI model or tool named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
+- **Practise this chapter (22 Dec 2026).** `www/practice.js` (`PEARLS_PRACTICE`, lazy group "practice") puts four ways to go back over a chapter at its end: Fill the gap, Put it in order, Which section? and Say it back. Each is made only from the text the reader is reading, in that language (AI translation labelled), never a sentence or a wrong answer of ours; no timer, no score, nothing kept, and every step can show its answer. `FEATURES.practice` (on in the study edition only). `practiceCtx()` in app.js hands it the chapter. **Question first** (Settings → Language, `prefs.quizFirst`, readers of Hebrew, English, Spanish, French and Portuguese, on the website): Har Bracha's question for a section shows open at its top and `quiz.js` holds the check until the section's end has been on screen. A fifth chip, **Challenge, against the clock**, offers Section dash and Word race (1, 2 or 3 minutes) and Sentence sprint (a stopwatch, a skip adds 10 s): a Pause that hides the question, nothing that flashes, and a best per chapter kept on the device only (`pearls.practiceBest`, with "Clear my bests here"). **Flashcards**: a cloze deck from the same sentences (Show the answer, Again, Got it; nothing kept). Its "Export for Anki" (a tab-separated Cloze file with Anki's headers, credit and link on every card, `ankiFile()`) is built but off: `FEATURES.ankiExport` (default `false`) until Har Bracha agree, since a file of their text is a download. The box is one fold, closed until opened (`prefs.practOpen`; Curió: Pearls is a reading and listening player first). **Link them up** joins section titles to a line from each. **My cards** (`#mycards`, study edition): selecting words offers "Add to a card" (`.cardpill`, `mycAdd`): they go on a card's question or answer side in a deck the reader names, keeping chapter, section, edition, AI label and the ph.yhb.org.il link; a side can also be the reader's own words, labelled. Device only (`pearls.myCards`), never sent, no export. A deck studies as flashcards, Link them up, Fill the gap and Put it in order (`mycCtx`). Tests: `python3 test_practice.py` ("practice: 87/87"), `python3 test_quiz.py` ("quiz: 43/43").
+
 ## Speed on a slow phone (19 Dec 2026)
 
 Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed-2026-12-18/REPORT.md` in the project files.
@@ -165,7 +167,7 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
   - `python3 test_print.py`: Print for Shabbat. Every layout lays out with no line clipped and no links, a booklet comes
     out in folding order, AI stays marked AI, the credit and the Torah note close every printout, and Print hands
     page-sized sheets to the printer. It must end "print: 32/32".
-  - `python3 test_quiz.py`: Har Bracha's question under a section, in Hebrew and translated, against stand-ins. It must end "quiz: 36/36".
+  - `python3 test_quiz.py`: Har Bracha's question under a section, in Hebrew and translated, against stand-ins. It must end "quiz: 43/43".
   - `node test_quiz_api.mjs`: `/api/quiz` passes one question and one answer check to their server and nothing else. It
     must end "quiz api: 12/12".
   - `python3 test_calendar.py`: calendar dates and postponements. It must end "calendar: 14/14".
@@ -483,7 +485,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). Since 21 Dec 2026 all 
   - **Better voice on the playbar (16 Dec 2026, Curió):** whenever the device's own voice is what actually reads and a better engine suits this device (`voiceCueOn()`: the chosen engine is device, or the chosen Natural/Light is missing, not ready or failed (`!neuralReady()`); `voiceAdvice()` not device; even if the reader once picked the device voice or dismissed the old tip), the voice pill itself (`aiPillHTML()`, also in the compact player) gets a gold ring and dot, paused or playing, and a caption under the row (`voiceCapHTML()`) says "Install a more natural voice for this Mac · free, about 370 MB, once", or, when the engine is on the device but didn't start, "The natural voice is on this Mac but didn't start · try it again" (tapping retries it with `setEngine`). On the first show after Pearls opens (`cuePulse()`) the ring pulses strongly 3 times (4.2 s, under WCAG 2.2.2’s 5 s) and the caption flashes gold once. Both open the quick Voice dialog with the recommended engine outlined and captioned. Nothing moves under `stillMotion()` (reduced motion, Calm); the caption's x hides it for 30 days (`pearls.voiceCap`), the pill keeps its ring.
   - **The first-run offer** ("What would you like to learn?", `onbVoiceHTML()` / `onbVoiceWords()`) names the voice in plain words: the speaker (Reuben, Joshua…), British or American English, Kokoro or Piper, that it is an AI voice for chapters with no recording, downloaded once, running on this device (Natural: on its graphics chip) with nothing sent anywhere. Whether a graphics chip is there is asked once with `navigator.gpu.requestAdapter()` (`GPU_ADAPTER`, `gpuThere()`): no adapter, or the browser's software fallback, means Light is advised. A weak chip still passes; the first reading measures Natural's speed (`rtfs()`), and below real time the advice turns to Light.
   - Test: `python3 test_voice.py` (a stand-in for voice.js, since its models come from the network). It must end
-    "voice: 81/81".
+    "voice: 82/82".
   - **The device's own voices in the Apple app** come from the app (`apple/Pearls/AppleVoice.swift`): WKWebView's
     speechSynthesis lists only compact voices, so the app lists the English ones (`AVSpeechSynthesisVoice`, Premium and
     Enhanced labelled, best and male first) and renders each piece to a WAV (`AVSpeechSynthesizer.write`) at
@@ -501,10 +503,10 @@ the Hebrew; the Portuguese used the Spanish as a helper). Since 21 Dec 2026 all 
     so a final -a or -e and many r's reached them as sounds they never learned ("seja" came out as "seje").
     `www/pearls-pt-phonemes.js` turns the old sounds into the ones they learned and sends them as IPA (`ptIpa()` in `NE`); if it can't,
     the voice reads the text as before. Spanish, French and English don't need it; don't upgrade eSpeak for this.
-    Test: `node test_pt_phonemes.mjs`, which must end "pt sounds: 26/26".
+    Test: `node test_pt_phonemes.mjs`, which must end "pt sounds: 29/29".
   - **Voices are downloads of their own:** each Piper voice (medium quality, which keeps up on an iPad; English offers Joshua (the
     default), Benjamin and Leah) and each extra Kokoro speaker (about 0.5 MB; Reuben is the default) downloads only when chosen, and every
-    download has its own Remove (two taps). Default voices are male. Licences are on the Credits page.
+    download has its own Remove (two taps). Default voices are male. A voice's name belongs to it alone, across every language and engine. Licences are on the Credits page.
 - The Apple app (2.7) has the same bridge: `apple/Pearls/PearlsNative.swift` plus `native-shim.js`, which gives the page
   Android's synchronous interface on top of WKWebView's asynchronous messages (state pushed by the app, requests posted to
   it, `readText` a synchronous read from `pearls://app/native/text/`). The web version has no bridge: it reads the bundled

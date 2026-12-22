@@ -15,7 +15,11 @@ window.PEARLS_QUIZ = (() => {
       correct: "כל הכבוד! התשובה היא אכן %s.", incorrect: "הפעם לא צדקת. התשובה היא %s.", loading: "השאלה בטעינה…",
       chapter: "שאלות על הפרק", of: "מדור %1 מתוך %2", next: "השאלה הבאה", done: "אלה כל השאלות בפרק.", close: "סגירה",
       kept: "המדור נשמר ברשימה ״חזרה״.", undo: "ביטול", removed: "בוטל.",
-      credit: "מתוך פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה", link: "למדור באתר פניני הלכה ↗"
+      credit: "מתוך פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה", link: "למדור באתר פניני הלכה ↗",
+      /* "Question first": the question before the section, checked once the reader has read to its end */
+      before: "בחרו תשובה לפני הקריאה. הבדיקה תיפתח כשתגיעו לסוף המדור.",
+      reached: "הגעתם לסוף המדור. אפשר לבדוק את התשובה.",
+      waiting: "התשובה שבחרתם לשאלה שבראש המדור מחכה לבדיקה.", toCheck: "לבדיקת התשובה"
     },
     en: {
       title: "A question on this section", ai: "AI translation", send: "Check my answer", checking: "Checking your answer…",
@@ -24,7 +28,10 @@ window.PEARLS_QUIZ = (() => {
       right: "Right answer", wrong: "Your answer", correct: "Well done! The answer is %s.", incorrect: "Not this time. The answer is %s.",
       loading: "Loading the question…", chapter: "Questions on this chapter", of: "Section %1 of %2", next: "Next question",
       done: "Those are all the questions for this chapter so far.", close: "Close", kept: "This section is now on your Review list.",
-      undo: "Undo", removed: "Removed.", credit: "From Peninei Halakha, Rabbi Eliezer Melamed, Yeshivat Har Bracha", link: "This section in Hebrew ↗"
+      undo: "Undo", removed: "Removed.", credit: "From Peninei Halakha, Rabbi Eliezer Melamed, Yeshivat Har Bracha", link: "This section in Hebrew ↗",
+      before: "Choose an answer before you read. You can check it when you reach the end of the section.",
+      reached: "You’ve reached the end of the section. You can check your answer now.",
+      waiting: "Your answer to the question at the top of this section is waiting to be checked.", toCheck: "Go to my answer"
     },
     es: {
       title: "Una pregunta sobre esta sección", ai: "Traducción con IA", send: "Comprobar mi respuesta", checking: "Comprobando tu respuesta…",
@@ -33,7 +40,10 @@ window.PEARLS_QUIZ = (() => {
       right: "Respuesta correcta", wrong: "Tu respuesta", correct: "¡Muy bien! La respuesta es %s.", incorrect: "Esta vez no. La respuesta es %s.",
       loading: "Cargando la pregunta…", chapter: "Preguntas sobre este capítulo", of: "Sección %1 de %2", next: "Siguiente pregunta",
       done: "Estas son todas las preguntas de este capítulo por ahora.", close: "Cerrar", kept: "Esta sección está ahora en tu lista Repasar.",
-      undo: "Deshacer", removed: "Quitada.", credit: "De Peninei Halajá, rabino Eliezer Melamed, Yeshivat Har Bracha", link: "Esta sección en hebreo ↗"
+      undo: "Deshacer", removed: "Quitada.", credit: "De Peninei Halajá, rabino Eliezer Melamed, Yeshivat Har Bracha", link: "Esta sección en hebreo ↗",
+      before: "Elige una respuesta antes de leer. Podrás comprobarla cuando llegues al final de la sección.",
+      reached: "Has llegado al final de la sección. Ya puedes comprobar tu respuesta.",
+      waiting: "Tu respuesta a la pregunta del principio de esta sección está pendiente de comprobar.", toCheck: "Ir a mi respuesta"
     },
     pt: {
       title: "Uma pergunta sobre esta seção", ai: "Tradução por IA", send: "Conferir minha resposta", checking: "Conferindo sua resposta…",
@@ -42,7 +52,10 @@ window.PEARLS_QUIZ = (() => {
       right: "Resposta certa", wrong: "Sua resposta", correct: "Muito bem! A resposta é %s.", incorrect: "Desta vez não. A resposta é %s.",
       loading: "Carregando a pergunta…", chapter: "Perguntas sobre este capítulo", of: "Seção %1 de %2", next: "Próxima pergunta",
       done: "Essas são todas as perguntas deste capítulo por enquanto.", close: "Fechar", kept: "Esta seção agora está na sua lista Revisar.",
-      undo: "Desfazer", removed: "Removida.", credit: "De Peninei Halakha, rabino Eliezer Melamed, Yeshivat Har Bracha", link: "Esta seção em hebraico ↗"
+      undo: "Desfazer", removed: "Removida.", credit: "De Peninei Halakha, rabino Eliezer Melamed, Yeshivat Har Bracha", link: "Esta seção em hebraico ↗",
+      before: "Escolha uma resposta antes de ler. Você poderá conferi-la quando chegar ao fim da seção.",
+      reached: "Você chegou ao fim da seção. Já pode conferir sua resposta.",
+      waiting: "Sua resposta à pergunta do início desta seção ainda não foi conferida.", toCheck: "Ir para minha resposta"
     },
     fr: {
       title: "Une question sur cette section", ai: "Traduction par IA", send: "Vérifier ma réponse", checking: "Vérification de votre réponse…",
@@ -51,7 +64,10 @@ window.PEARLS_QUIZ = (() => {
       right: "Bonne réponse", wrong: "Votre réponse", correct: "Bravo ! La réponse est %s.", incorrect: "Pas cette fois. La réponse est %s.",
       loading: "Chargement de la question…", chapter: "Questions sur ce chapitre", of: "Section %1 sur %2", next: "Question suivante",
       done: "Voilà toutes les questions de ce chapitre pour le moment.", close: "Fermer", kept: "Cette section est maintenant dans votre liste Réviser.",
-      undo: "Annuler", removed: "Retirée.", credit: "Extrait de Peniné Halakha, Rav Eliezer Melamed, Yeshivat Har Bracha", link: "Cette section en hébreu ↗"
+      undo: "Annuler", removed: "Retirée.", credit: "Extrait de Peniné Halakha, Rav Eliezer Melamed, Yeshivat Har Bracha", link: "Cette section en hébreu ↗",
+      before: "Choisissez une réponse avant de lire. Vous pourrez la vérifier à la fin de la section.",
+      reached: "Vous êtes à la fin de la section. Vous pouvez maintenant vérifier votre réponse.",
+      waiting: "Votre réponse à la question posée au début de cette section n’a pas encore été vérifiée.", toCheck: "Aller à ma réponse"
     }
   };
   const W = info => WORDS[info.lang || "he"];
@@ -82,14 +98,32 @@ window.PEARLS_QUIZ = (() => {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
   function fold(info, q) {
-    const S = W(info), d = el("details", "phq"); d.lang = info.lang || "he"; d.dir = dirOf(info);
+    const S = W(info), d = el("details", "phq" + (info.first ? " phq-first" : "")); d.lang = info.lang || "he"; d.dir = dirOf(info);
     const sum = el("summary", "", S.title); if (S.ai) sum.append(" ", el("span", "aitag sm", S.ai));
     d.append(sum);
     const body = el("div", "phq-body"); d.append(body);
-    draw(info, body, q);
+    if (info.first) d.open = true;
+    draw(info, body, q, null, info.first ? gate(info, d) : null);
     return d;
   }
-  function draw(info, body, q, after) {
+  /* Question first: trying an answer before reading helps the reader remember that point (the pretesting effect), so the
+     question sits at the top of the section, open, and Send waits until the end of the section has been on the screen.
+     Their check is not asked until then. At the end, a line says an answer is waiting and takes the reader back to it. */
+  function gate(info, d) {
+    const g = { reached: false, picked: false, on: null };
+    const S = W(info), end = el("div", "phq-end"); end.lang = info.lang || "he"; end.dir = dirOf(info); info.el.append(end);
+    const show = () => {
+      if (!g.reached || !g.picked || end.firstChild || !d.isConnected || !d.querySelector("button[type=submit]")) return;
+      const p = el("p", "phq-status", S.waiting + " "), b = el("button", "linkbtn", S.toCheck); b.type = "button";
+      b.onclick = () => { d.open = true; d.scrollIntoView({ block: "start" }); const s = d.querySelector("button[type=submit]"); if (s) s.focus({ preventScroll: true }); end.replaceChildren(); };
+      p.append(b); end.append(p);
+    };
+    const seenEnd = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { g.reached = true; seenEnd.disconnect(); if (g.on) g.on(); show(); } });
+    seenEnd.observe(end);
+    g.chose = () => { g.picked = true; show(); };
+    return g;
+  }
+  function draw(info, body, q, after, g) {
     const S = W(info), form = el("form"), set = el("fieldset"), name = "phq" + (++n);
     set.append(el("legend", "", q.question));
     q.answers.forEach(a => {
@@ -101,7 +135,11 @@ window.PEARLS_QUIZ = (() => {
     const credit = el("p", "phq-credit", `${S.credit} · ${info.ref} · `);
     const a = el("a", "", S.link); a.href = info.url; a.target = "_blank"; a.rel = "noopener"; credit.append(a);
     form.append(set, send); body.replaceChildren(form, status, credit);
-    form.onchange = () => { send.disabled = false; };
+    form.onchange = () => { if (g) g.chose(); send.disabled = !!g && !g.reached; };
+    if (g && !g.reached) {
+      status.textContent = S.before;
+      g.on = () => { status.textContent = S.reached; send.disabled = !form.querySelector("input:checked"); };
+    }
     form.onsubmit = async e => {
       e.preventDefault();
       const picked = form.querySelector("input:checked"); if (!picked || set.disabled) return;
@@ -209,16 +247,22 @@ window.PEARLS_QUIZ = (() => {
       if (q && info.mark.isConnected) { info.mark.replaceChildren(fold(info, q)); found(); }
     }).catch(() => {});
   }
-  /* sections: [{el, slug, url, ref, missed}]; end: where the chapter's questions go */
-  function watch(sections, end) {
+  /* sections: [{el, slug, url, ref, missed}]; end: where the chapter's questions go; first: each question at the top of
+     its section, to try before reading (Settings → Language → Question first) */
+  function watch(sections, end, first) {
     const marks = new WeakMap();
     if (io) io.disconnect();
     io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) load(marks.get(e.target), () => end && chapterBox(end, sections)); }), { rootMargin: "0px 0px 400px 0px" });
     sections.forEach(s => {
       let mark = s.el.querySelector(":scope > .phq-slot");
+      if (mark && !!first !== mark.classList.contains("phq-top")) { mark.remove(); s.el.querySelectorAll(":scope > .phq-end").forEach(x => x.remove()); mark = null; }
       if (mark && mark.firstChild) return;
-      if (!mark) { mark = el("div", "phq-slot"); s.el.append(mark); }
-      marks.set(mark, { ...s, mark }); io.observe(mark);
+      if (!mark) {
+        mark = el("div", "phq-slot" + (first ? " phq-top" : ""));
+        const bar = first && s.el.querySelector(":scope > .sectools");
+        if (!first) s.el.append(mark); else if (bar) bar.after(mark); else s.el.prepend(mark);
+      }
+      marks.set(mark, { ...s, mark, first: !!first }); io.observe(mark);
     });
   }
   return { watch };
