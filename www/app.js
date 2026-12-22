@@ -974,7 +974,8 @@ const vlog = (...a) => { if (window.PEARLS_LOG) try { window.PEARLS_LOG("voice:"
 const engineChoice = () => { if (state.prefs.voiceEngine) return state.prefs.voiceEngine; try { return naturalHas() ? "natural" : "device"; } catch { return "device"; } };
 /* Kokoro's speakers, male first; Reuben (bm_george) is the default (Curió: default voices are male). The first four of KOKORO_CORE
    come with the model; the others are a small file each (about 0.5 MB), downloaded only when the reader asks for one. */
-/* Curió, 16 Dec 2026: every reader has a Jewish name in its own language. Only the names changed; the keys (the model's
+/* Curió, 16 Dec 2026: every reader has a Jewish name in its own language, and
+   (22 Dec 2026) a name no other voice has, in any language or engine. Only the names changed; the keys (the model's
    own speaker ids) stay, so a reader keeps the voice they chose. */
 const KOKORO_VOICES = { bm_george: "Reuben · UK", bm_lewis: "Asher · UK", am_michael: "Ezra · US", am_fenrir: "Gideon · US",
   bf_emma: "Hannah · UK", af_heart: "Miriam · US", af_bella: "Esther · US", af_nicole: "Naomi · US" };
@@ -983,8 +984,8 @@ const KOKORO_VOICES = { bm_george: "Reuben · UK", bm_lewis: "Asher · UK", am_m
    Kokoro has them; French has one speaker, a woman (SIWIS corpus, CC BY 4.0, Kokoro's grade B-). Spanish and Portuguese
    are not graded by Kokoro. Model names: em_alex, em_santa, ef_dora; pm_alex, pm_santa, pf_dora; ff_siwis. */
 const KOKORO_XL = {
-  em_alex: { name: "Elías", xl: "es", espeak: "es" }, em_santa: { name: "Rafael", xl: "es", espeak: "es" }, ef_dora: { name: "Rebeca", xl: "es", espeak: "es" },
-  pm_alex: { name: "Eliezer", xl: "pt", espeak: "pt-br" }, pm_santa: { name: "Samuel", xl: "pt", espeak: "pt-br" }, pf_dora: { name: "Débora", xl: "pt", espeak: "pt-br" },
+  em_alex: { name: "Elia", xl: "es", espeak: "es" }, em_santa: { name: "Rafael", xl: "es", espeak: "es" }, ef_dora: { name: "Gracia", xl: "es", espeak: "es" },
+  pm_alex: { name: "Eliezer", xl: "pt", espeak: "pt-br" }, pm_santa: { name: "Samuel", xl: "pt", espeak: "pt-br" }, pf_dora: { name: "Branca", xl: "pt", espeak: "pt-br" },
   ff_siwis: { name: "Rivka", xl: "fr", espeak: "fr-fr" },
 };
 const kName = v => KOKORO_VOICES[v] ? KOKORO_VOICES[v].split(" · ")[0] : KOKORO_XL[v] ? KOKORO_XL[v].name : v;
@@ -1016,18 +1017,21 @@ const PIPER_VOICES = {   // male first (Curió: default voices are male)
   "en_GB-cori-medium": { name: "Leah", note: "UK · an audiobook reader", mb: 64 },
   /* the other reading languages (Curió, 16 Dec 2026: two men and a woman each, newer training where there is one).
      xl: the reading language a voice reads; it reads chapters shown in that language, never the English.
-     Brazilian Portuguese: Faber, Cadu, Jeff, all CC0, Piper 1.5; no Brazilian woman's voice exists yet.
+     Brazilian Portuguese: Faber, Cadu, Jeff, all CC0, Piper 1.5; the woman is Ilana (Dii, CC BY-NC-ND 4.0, below).
      Jacó is Piper's one voice from Portugal (CC0, Piper 1.5). Its file name is an insult in Brazil, so the app
-     only ever calls it by its display name (Jacó since 22 Dec 2026). Display names: Miguel (faber), Davi (cadu),
-     Leo (jeff), Jacó (Portugal); Spanish David (davefx), Gabriel (ald), Raquel (sharvard F); French Yehouda (MLS 1590),
+     only ever calls it by its display name (Jacó since 22 Dec 2026). Display names: Miguel (faber), David José (cadu),
+     Leo (jeff), Jacó (Portugal); Spanish Moisés (davefx), Gabriel (ald), Raquel (sharvard F); French Yehouda (MLS 1590),
      Nathan (MLS 753), Sarah (siwis); English Joshua (mike), Benjamin (VCTK p243), Leah (cori). */
   "pt_BR-faber-medium": { name: "Miguel", note: "Brazil · newer model", mb: 63, xl: "pt" },
-  "pt_BR-cadu-medium": { name: "Davi", note: "Brazil · newer model", mb: 63, xl: "pt" },
+  "pt_BR-cadu-medium": { name: "David José", note: "Brazil · newer model", mb: 63, xl: "pt" },
   "pt_BR-jeff-medium": { name: "Leo", note: "Brazil · newer model", mb: 63, xl: "pt" },
   "pt_PT-tug\u00e3o-medium": { name: "Jacó", note: "Portugal · newer model", mb: 63, xl: "pt" },
-  /* Spanish: David (davefx, CC0) and Aldo (ald, Unlicense) are men; the woman is speaker F of the Sharvard corpus
+  /* Ilana (Curió, 22 Dec 2026) is Dii, TigreGotico Lda's Brazilian woman (OpenVoiceOS), the first Brazilian woman's
+     Light voice: CC BY-NC-ND 4.0, so she is credited, Pearls stays free, and the file is used as published */
+  "pt_BR-dii-ovos": { name: "Ilana", note: "Brazil", mb: 61, xl: "pt" },
+  /* Spanish: Moisés (davefx, CC0) and Gabriel (ald, Unlicense) are men; the woman is speaker F of the Sharvard corpus
      (CC BY 3.0), one of the model's two speakers. All Piper 1.5 */
-  "es_ES-davefx-medium": { name: "David", note: "Spain · newer model", mb: 63, xl: "es" },
+  "es_ES-davefx-medium": { name: "Moisés", note: "Spain · newer model", mb: 63, xl: "es" },
   "es_MX-ald-medium": { name: "Gabriel", note: "Mexico · newer model", mb: 63, xl: "es" },
   "es_ES-sharvard-medium#F": { name: "Raquel", note: "Spain · newer model", mb: 77, xl: "es" },
   /* French: Siwis (a woman, CC BY 4.0, newer training). The men are two LibriVox readers of the MLS model (Multilingual
@@ -3424,7 +3428,8 @@ function vCredits() {
       <p class="foot">Source: ${ext(hbPage("author"), "About the Author" + hbNote("author"))}, Peninei Halakha website.</p></section>
 
     <section><div class="sec-h"><h2>Made by</h2></div>
-      <p class="reader-p">Pearls is made by Leandro Damasceno. © 2026 Leandro Damasceno. He made the app, not the text: the words and recordings are Rabbi Melamed's and Yeshivat Har Bracha's, shared with their permission.</p></section>
+      <p class="reader-p">Pearls is made by Leandro Damasceno. © 2026 Leandro Damasceno. He made the app, not the text: the words and recordings are Rabbi Melamed's and Yeshivat Har Bracha's, shared with their permission.</p>
+      <p class="reader-p">In memory of Rabbi Israel Elia z"l</p></section>
 
     <section><div class="sec-h"><h2>What Pearls uses</h2></div>
       <ul class="credlist">
@@ -3432,7 +3437,7 @@ function vCredits() {
         <li><b>Hebrew text</b>: the original, loaded from ${ext("https://ph.yhb.org.il/", "ph.yhb.org.il")}.</li>
         <li><b>Audio</b>: the Hebrew and English recordings Yeshivat Har Bracha publishes for each section.</li>
         <li><b>AI translations</b>: for volumes with no official English edition, Pearls includes its own English translation, made by AI from the Hebrew. These are not by Rabbi Melamed or Har Bracha, are not reviewed by them, and are labelled <span class="aitag sm">AI</span> wherever they appear.</li>
-        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Joshua (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Miguel, Davi and Leo (the faber, cadu and jeff voices), the Portuguese Jacó, and the Spanish David (davefx), CC0; the Spanish Gabriel (the ald voice), the Unlicense (public domain); the French Sarah (the SIWIS corpus, Idiap Research Institute), and the French Yehouda and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0. Benjamin, Miguel, Jacó, Raquel and Sarah were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Joshua, Davi, Leo, David and Gabriel from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi; in Spanish Elías, Rafael and Rebeca; in Portuguese Eliezer, Samuel and Débora; in French Rivka) are Apache 2.0, like its model; its French voice was trained on the SIWIS corpus (Idiap Research Institute, CC BY 4.0). Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
+        <li><b>AI voice</b>: where there is no English recording, an AI voice reads the English, labelled "AI voice". It is your ${DEVICE}'s own speech engine, or one of two voices made on your ${DEVICE} that you can download: ${ext("https://huggingface.co/hexgrad/Kokoro-82M", "Kokoro-82M")} (Apache 2.0) through ${ext("https://github.com/hexgrad/kokoro", "kokoro-js")}, and ${ext("https://github.com/rhasspy/piper", "Piper")} (MIT), run with ONNX Runtime Web and eSpeak NG. Each Piper voice carries the licence of the recordings it was trained on (from its ${ext("https://huggingface.co/rhasspy/piper-voices", "model card")}). Pearls gives each voice its own name: Joshua (the mike voice), CC0; Leah (Cori Samuel's Hi-Fi TTS recordings, NVIDIA, from LibriVox) and Benjamin (speaker p243 of VCTK, University of Edinburgh), CC BY 4.0. Other reading languages: the Brazilian Miguel, David José and Leo (the faber, cadu and jeff voices), the Portuguese Jacó, and the Spanish Moisés (davefx), CC0; the Spanish Gabriel (the ald voice), the Unlicense (public domain); the French Sarah (the SIWIS corpus, Idiap Research Institute), and the French Yehouda and Nathan (LibriVox readers 1590 and 753 of Multilingual LibriSpeech, Meta), CC BY 4.0; the Spanish Raquel (speaker F of the Sharvard corpus by Aubanel, García Lecumberri and Cooke), CC BY 3.0; the Brazilian Ilana (the Dii voice by TigreGotico Lda, published by OpenVoiceOS), CC BY-NC-ND 4.0: non-commercial use only, used exactly as published. Benjamin, Miguel, Jacó, Raquel and Sarah were fine-tuned from a voice trained on Cori Samuel's Hi-Fi TTS recordings (CC BY 4.0); Joshua, David José, Leo, Moisés and Gabriel from the rdh voice (one Flemish speaker, CC0). The trained voice files themselves are MIT (rhasspy/piper-voices). Voices offered before and still on a device keep their own licences: Kristin, Norman, John, LJSpeech and Bryce, public domain; Kathleen and Joe, CC0; Alba, Oliver, Emily, Charlotte and Lucy (Alba from CSTR; the others speakers p232, p225, p228 and p229 of VCTK; University of Edinburgh), CC BY 4.0; Jenny (Dioco), her own licence, which asks that she be named so; Sam, Apache 2.0; Ryan, CC BY-NC-SA 4.0 (RyanSpeech); Reza Ibrahim, CC0, but fine-tuned from Lessac (recordings licensed for research use only); Hi-Fi Male and Hi-Fi Female, CC BY-NC-SA 4.0 (Hi-Fi-CAPTAIN, NICT); Northern English Male, CC BY-SA 4.0 (OpenSLR 83). Kokoro's voices (Pearls calls them Reuben, Asher, Ezra, Gideon, Hannah, Miriam, Esther and Naomi; in Spanish Elia, Rafael and Gracia; in Portuguese Eliezer, Samuel and Branca; in French Rivka) are Apache 2.0, like its model; its French voice was trained on the SIWIS corpus (Idiap Research Institute, CC BY 4.0). Pearls is free and non-commercial. The engine comes from Estantes, a sister project. No voice is a recording of a Har Bracha reader, and no reader's voice is copied.</li>
         ${FEATURES.sunStop ? `<li><b>Your location</b>: <span>Don’t worry: Pearls never asks for your location. The city you pick stays on your device.</span></li>` : ""}
       </ul></section>
 
