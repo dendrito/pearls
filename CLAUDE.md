@@ -498,7 +498,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). Since 21 Dec 2026 all 
     so a final -a or -e and many r's reached them as sounds they never learned ("seja" came out as "seje").
     `www/pearls-pt-phonemes.js` turns the old sounds into the ones they learned and sends them as IPA (`ptIpa()` in `NE`); if it can't,
     the voice reads the text as before. Spanish, French and English don't need it; don't upgrade eSpeak for this.
-    Test: `node test_pt_phonemes.mjs`, which must end "pt sounds: 26/26".
+    Test: `node test_pt_phonemes.mjs`, which must end "pt sounds: 29/29".
   - **Voices are downloads of their own:** each Piper voice (medium quality, which keeps up on an iPad; English offers Joshua (the
     default), Benjamin and Leah) and each extra Kokoro speaker (about 0.5 MB; Reuben is the default) downloads only when chosen, and every
     download has its own Remove (two taps). Default voices are male. Licences are on the Credits page.
