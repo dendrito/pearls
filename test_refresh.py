@@ -74,6 +74,29 @@ check("Prayer 22, rewritten since we translated it, is listed when it changes ag
 wr.he_print = lambda site: "3d77fc5e7f951dc2"
 check("... and not every time the site touches it", wr.he_revised("02-22", new) == [])
 
+# books, chapters and sections Har Bracha adds or takes down (tools/site_watch.py)
+import site_watch as sw
+have = {f"{b:02}-{c:02}-{s:02}" for b in (1, 2) for c in range(1, 11) for s in range(1, 6)}
+CH, BK = {s[:5] for s in have}, {"01", "02"}
+def seen(add=(), drop=(), lang="he", ack=()):
+    site = {s: "d" for s in (have | set(add)) - set(drop)} | {"about": "d", "preface-12-00": "d"}
+    return [(f["kind"], f["what"], f["id"], len(f["slugs"])) for f in sw.compare(lang, site, have, CH, BK, ack)]
+check("site watch: nothing new, nothing to say", seen() == [])
+check("site watch: a new book is one line", seen(["22-00-00", "22-01-01", "22-01-02"]) == [("new", "book", "22", 3)])
+check("site watch: a new chapter and a new section", seen(["01-11-01", "01-11-02", "02-03-06"]) == [("new", "chapter", "01-11", 2), ("new", "section", "02-03-06", 1)])
+check("site watch: a removed chapter and a removed section", seen(drop=[f"01-04-0{i}" for i in range(1, 6)] + ["02-02-05"]) == [("gone", "chapter", "01-04", 5), ("gone", "section", "02-02-05", 1)])
+check("site watch: what site-known.json explains is left out", seen(["22-01-01", "01-11-01"], ["02-02-05"], ack={"22": "", "01-11": "", "02-02-05": ""}) == [])
+check("site watch: a broken list is not a removal", [x[:2] for x in seen(drop=[s for s in have if s[:2] == "02"])] == [("listing", "listing")])
+check("site watch: a chapter Pearls has a place for in another language is the refresh's own work", seen(["01-02-06"], lang="es") == [])
+rep = tempfile.mkdtemp(); os.makedirs(os.path.join(rep, "work", "he")); os.makedirs(os.path.join(rep, "src"))
+json.dump({"sections": [{"slug": "01-01-01"}]}, open(os.path.join(rep, "work", "he", "01-01.json"), "w"))
+lines, keys = sw.report({"he": {"01-01-01": "d", "22-01-01": "d"}}, rep, lambda f: ("Torah", ", published 2026-10-01"))
+check("site watch: the line names the book, its size, its date and its page", lines == ["New in Hebrew: book 22, Torah, 1 chapter, 1 section, published 2026-10-01. https://ph.yhb.org.il/22-01-01/"])
+json.dump(keys, open(os.path.join(rep, "src", "site-reported.json"), "w"))
+check("site watch: it is reported once", sw.report({"he": {"01-01-01": "d", "22-01-01": "d"}}, rep)[0] == [])
+check("site watch: and again when it grows", len(sw.report({"he": {"01-01-01": "d", "22-01-01": "d", "22-02-01": "d"}}, rep)[0]) == 1)
+shutil.rmtree(rep)
+
 shutil.rmtree(tmp)
 print(f"refresh: {ok}/{total}")
 sys.exit(ok != total)

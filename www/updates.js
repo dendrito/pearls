@@ -4,6 +4,11 @@
 // Plain words for readers; no names of tools or people who built it. Text from Peninei Halakha stays credited to
 // Rabbi Melamed and Yeshivat Har Bracha. (A weekly content update can append to this file; nothing else needs to change.)
 window.PEARLS_UPDATES = [
+  { date: "2026-12-22", title: "A new book: Torah, Am Va-aretz",
+    items: [
+      "Torah, Am Va-aretz, Peninei Halakha's newest book, is in Books: a foreword and 15 chapters on Torah study, the people of Israel and the land of Israel, with Har Bracha's Hebrew recordings.",
+      "It is only in Hebrew for now, and its chapters say so. Pearls asks before it shows or plays the Hebrew to someone reading in another language."
+    ] },
   { date: "2026-12-16", title: "Calmer pages and more voices",
     items: [
       "Home is laid out like a music app: Read, Listen and Playlists at the top, and \"Jump back in\" to carry on where you stopped.",

@@ -130,8 +130,13 @@ with sync_playwright() as p:
     report(f"{len(PAGES) + len(vols)} pages: nothing in another language")
 
     # every chapter
-    bad = []
-    for i in ids:
+    # a chapter that exists only in Hebrew so far says so and asks: that is the right page for it, and the only chapters that may
+    bad = []; heonly = [] if L == "he" else pg.evaluate("l => PEARLS.TRACKS.filter(t => t.vol.he && !t.official && !t.translated && !((PH_XL.langs[l] || {}).ch || {})[t.id]).map(t => t.id)", L)
+    print("     only in Hebrew for now:", len(heonly))
+    for i in [i for i in ids if i in heonly]:
+        go("ch-" + i, 250); scan(pg, "ch-" + i)
+        if not pg.locator("#reader .xlask").count() or pg.locator("#sec-1").count(): bad.append((i, "does not ask"))
+    for i in [i for i in ids if i not in heonly]:
         pg.evaluate("h=>{location.hash=h}", "ch-" + i)
         try: pg.wait_for_function("i=>location.hash==='#ch-'+i&&document.querySelector('#sec-1')&&!document.querySelector('#reader .loading')", arg=i, timeout=20000)
         except Exception: bad.append((i, "no text")); continue
@@ -151,7 +156,7 @@ with sync_playwright() as p:
         for (let k = 0; k < 40 && !document.querySelector(`[data-act="playch"][data-id="${i}"]`); k++) await wait(25);
         const b = document.querySelector(`[data-act="playch"][data-id="${i}"]`); if (!b) { out.push([i, 'no Listen button']); continue; }
         b.click(); await wait(30);
-        const ask = document.querySelector('[data-xlask]') || [...document.querySelectorAll('dialog,.dialog,.sheet,[role=dialog]')].some(d => d.querySelector('[data-en]')), src = PEARLS.audio.src || '';
+        const ask = document.querySelector('[data-xlask]') || [...document.querySelectorAll('dialog,.dialog,.sheet,[role=dialog]')].some(d => d.querySelector('[data-en],[data-he]')), src = PEARLS.audio.src || '';
         const how = ask ? 'asks' : /^speech:/.test(src) ? 'voice ' + src.split(':')[3] : /\\/he\\/|_he|-he/.test(src) || PEARLS.P.lang === 'he' ? 'he' : PEARLS.P.lang;
         out.push([i, how]); const x = document.querySelector('[data-xlask]') ; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(20);
         document.querySelectorAll('.dlg,.scrim,.overlay').forEach(() => {}); PEARLS.audio.pause && PEARLS.audio.pause(); }
@@ -160,9 +165,10 @@ with sync_playwright() as p:
     for have in ([False] if L == "he" else [False, True]):
         if have: pg.evaluate("v => PEARLS.VHAVE.set('p:' + v, true)", VOICE)
         kinds = {}
-        for i, h in pg.evaluate(LISTEN, [ids, L]): kinds.setdefault(h, []).append(i)
+        for i, h in pg.evaluate(LISTEN, [ids, L]): kinds.setdefault("asks: only in Hebrew" if h == "asks" and i in heonly else h, []).append(i)
         print("     Listen:", {k: len(v) for k, v in kinds.items()})
         fine = {"asks", "he"} if L == "he" else {"voice " + L} if have else {"asks"}
+        if L != "he" and set(heonly) & set(ids): fine.add("asks: only in Hebrew")
         check("Listen on every chapter" + (", a voice on the device: it reads the reader's language" if have else ": the Hebrew recording, or a question first" if L == "he" else ", no voice yet: a question first"), set(kinds) == fine, {k: v[:8] for k, v in kinds.items() if k not in fine})
     eng = [u for u in sound if re.search(r"/en/|[-_]en[-_.]", u)]
     check("no English recording was asked for", not eng, eng[:5])

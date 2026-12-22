@@ -12,6 +12,8 @@ chapters) and adds recordings. Once a day (GitHub Actions, free) this script
   5. rebuilds the app's data (official always replaces AI: make_he_books.py and make_xl_books.py switch a chapter to Har Bracha's
      translation as soon as every section of it is published), writes www/content.js (what the apps compare to pull updates),
      adds a plain-language entry to the What's new page (www/updates.js) and a line to src/refresh-log.md.
+Every run also compares the whole list of pages with what Pearls has (tools/site_watch.py): a book, chapter or section that
+is new on the site, or gone from it, goes in the log and the GitHub issue once, in every language.
 A day with nothing new writes nothing at all: no log line, no new manifest timestamp, no audio or What's new entry, so the
 workflow finds no diff and makes no commit (and Cloudflare Pages does not redeploy).
 The Hebrew of chapters we translated with AI is never changed here (work/ is only edited by hand). When Har Bracha touches
@@ -33,6 +35,7 @@ CDN = "https://cdn1.yhb.org.il/mp3"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; Pearls weekly refresh; +https://github.com/dendrito)", "Accept": "application/json"}
 STATE = os.path.join(HERE, "src", "ph-modified.json")
 EN_TITLES = os.path.join(HERE, "src", "en_titles.json")   # Har Bracha's English chapter titles for the Hebrew-only volumes
+SITE_REPORTED = os.path.join(HERE, "src", "site-reported.json")   # what site_watch.py has already reported
 LOG = os.path.join(HERE, "src", "refresh-log.md")
 REPORT = os.path.join(HERE, "build", "refresh-report.json")
 SIGN_ERROR = ""   # set by sign_manifest when CONTENT_SIGNING_KEY doesn't sign
@@ -380,7 +383,7 @@ def add_update_entry(items):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--no-audio", action="store_true")
     a = ap.parse_args(); dry = a.dry_run
-    report = {"kept": [], "notes": [], "he_changed_ai": [], "he_revised": {}}
+    report = {"kept": [], "notes": [], "he_changed_ai": [], "he_revised": {}, "site_changes": []}
     state = jload(STATE, {}); new_state = dict(state)
     ids_he = he_ids(); HE_BOOKS.update(c[:2] for c in ids_he); cat = en_catalog()
     # Zemanim's English: from Sefaria while fetch_en_text.py skips volume 05 (Curió's choice of 1 Dec), else from ph.yhb.org.il
@@ -390,10 +393,10 @@ def main():
     before_en, before_xl, _ = flags(); before_any = flags.any
     _, _, shown = flags()
     xl_langs = [l for l in PH_LANGS if l in shown]   # Har Bracha's languages that Pearls offers as reading languages
-    written = {}
+    written, listings = {}, {}
     try:
         for lang in ["en"] + xl_langs + ["he"]:
-            listing = list_modified(lang); old = state.get(lang)
+            listing = list_modified(lang); old = state.get(lang); listings[lang] = listing
             if lang == "he":
                 if old is not None:
                     changed = {CID.match(s).group(1) for s, m in listing.items() if CID.match(s) and old.get(s) != m}
@@ -415,6 +418,8 @@ def main():
                 written[lang] = refresh_lang(lang, listing, old, en_ids if lang == "en" else all_ids, report, dry, kept)
                 listing = keep_dates(listing, old, kept)
             new_state[lang] = dict(sorted(listing.items()))
+        import site_watch   # beside this file; books, chapters and sections that are new on the site or gone from it
+        report["site_changes"], site_keys = site_watch.report(listings, HERE, site_watch.describer(get, api))
     except Blocked as e:
         say("The site refused us; nothing is written this week:", e)
         os.makedirs(os.path.dirname(REPORT), exist_ok=True); json.dump({"blocked": str(e)}, open(REPORT, "w"))
@@ -437,6 +442,7 @@ def main():
         say(json.dumps({"written": written, **report}, ensure_ascii=False, indent=1)); return 0
 
     json.dump(new_state, open(STATE, "w"), ensure_ascii=False, indent=0, sort_keys=True)
+    json.dump(site_keys, open(SITE_REPORTED, "w"), ensure_ascii=False, indent=0)
     run(sys.executable, "make_catalog.py"); run(sys.executable, "make_en_books.py")
     run(sys.executable, "make_he_books.py"); run(sys.executable, "make_xl_books.py")
     run(sys.executable, os.path.join("tools", "make_note_counts.py"))
@@ -479,8 +485,9 @@ def main():
            f"translation ({', '.join(r['ai']) or 'none'}) from the new Hebrew; the Hebrew kept in work/ is left as it was"
            + (f"; Har Bracha's own translation ({', '.join(r['official'])}) stays as it is until they revise it" if r["official"] else "")
            for c, r in report["he_revised"].items()] + \
+          [f"- On Har Bracha's site: {c}" for c in report["site_changes"]] + \
           [f"- Kept our copy: {k}" for k in report["kept"]] + [f"- Note: {n}" for n in report["notes"]]
-    if items or report["he_changed_ai"] or report["kept"]:   # a day with nothing for readers writes no log line
+    if items or report["he_changed_ai"] or report["kept"] or report["site_changes"]:   # a day with nothing for readers writes no log line
         old_log = open(LOG).read() if os.path.exists(LOG) else "# Daily refresh of Har Bracha's content\n\nNewest first. Written by tools/weekly_refresh.py.\n\n"
         head, _, rest = old_log.partition("\n## ")
         open(LOG, "w").write(head.rstrip("\n") + "\n\n" + "\n".join(log) + "\n" + ("\n## " + rest if rest else ""))
