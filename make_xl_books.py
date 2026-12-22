@@ -185,7 +185,7 @@ def editions(ch):
       ht:  chapter -> the Hebrew section titles in the Hebrew's own order, where the English is divided differently
       no:  chapter -> language -> the page numbers of that official translation, where they aren't 1 to its number of sections
       map: chapter -> language -> the Hebrew positions behind each section of the edition Pearls shows (0: not matched)"""
-    out, bad = {"he": {}, "ht": {}, "no": {}, "map": {}}, []
+    out, bad = {"he": {}, "ht": {}, "no": {}, "map": {}, "rec": ED["he_rec"]}, []   # rec: Hebrew recordings of the earlier edition
     plain = lambda cid, n: [0] if cid.endswith("-00") else list(range(1, n + 1))   # a foreword is page 00
     ids = sorted({os.path.basename(p)[:-5] for d in ("he", "he-en") for p in glob.glob(os.path.join(WORK, d, "*.json"))})
     for cid in ids:

@@ -259,7 +259,8 @@ These rules decide which text, recording or section number is used. Code or a to
 4. **"Section 5" belongs to one edition.** Never carry a section number from one edition to another: use `secMove(t, sec, from, to)`
    and `hebSecs()` in app.js. Where two editions can't be matched they are not paired, and the page says so.
 5. **A recording belongs to the edition it reads** (`P.ed`, `nParts`, `nowSec`; Hebrew recordings carry the Hebrew's page
-   numbers, `heNos`). Nobody hears English unasked, Hebrew readers included (`askXlVoice`, `askEnglish`).
+   numbers, `heNos`). Six chapters (`he_rec` in src/editions.json: 02-22, 02-23, 05-02, 05-03, 05-05, 05-08) were
+   recorded from the earlier Hebrew that the translations follow, so there the recording counts as the English does (edition `"rec"`). Nobody hears English unasked, Hebrew readers included (`askXlVoice`, `askEnglish`).
 6. **The Hebrew behind every AI translation is watched**, `work/he` and `work/he-en`.
 7. **Labels describe the text on screen** (official or AI, which language), not the book.
 8. **Official and AI text are never mixed inside one chapter.**
@@ -267,7 +268,7 @@ These rules decide which text, recording or section number is used. Code or a to
 Data: `src/editions.json` (by hand, from reading the sections) says which Hebrew sections stand behind each section where
 Har Bracha divides a translation differently (14 chapters); `make_xl_books.py` checks it, names a chapter that needs an entry, and
 writes `www/editions.js` (`PEARLS_ED`), loaded before app.js. `t.sectionTitles` and search count sections as the English
-does; show titles through `secTitle()` / `shownTitles()`. Test: `python3 test_editions.py`, which must end "editions: @@/@@".
+does; show titles through `secTitle()` / `shownTitles()`. Test: `python3 test_editions.py`, which must end "editions: 28/28".
 
 ## What is translated
 

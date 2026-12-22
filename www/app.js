@@ -677,23 +677,25 @@ let audioLang = store.get("audioLang", "auto");   // "auto" = English reading wh
    its own list of sections, and none of them stands in for another. Har Bracha's translations sometimes divide or order a
    chapter differently from the Hebrew, so "section 5" belongs to one edition. editions.js (made by make_xl_books.py from
    src/editions.json) says which Hebrew sections stand behind each section where they differ; a chapter that isn't in it has
-   the same sections in every edition. An edition is "he", "en" or another reading language ("es"…). */
-const ED = window.PEARLS_ED || { he: {}, ht: {}, no: {}, map: {} };
+   the same sections in every edition. An edition is "he", "en" or another reading language ("es"…),
+   or "rec": six chapters' Hebrew recordings read the earlier Hebrew that the translations were made from, so they follow the
+   English edition's sections, not today's Hebrew pages (ED.rec: how many recordings). */
+const ED = window.PEARLS_ED || { he: {}, ht: {}, no: {}, map: {}, rec: {} };
 const heNos = t => ED.he[t.id] || (t.n === 0 ? [0] : Array.from({ length: Math.max(1, t.sections || 1) }, (_, i) => i + 1));   // the numbers of the Hebrew pages (and recordings)
 const edShown = t => xlOf(t) || (readMode(t) === "he" || !xlHasEn(t) ? "he" : "en");   // the edition on screen
-const edPlay = (t, lang) => lang === "he" ? "he" : lang === "en" ? "en" : xlListen(t) || (xlHasEn(t) ? "en" : "he");   // the edition a recording or voice reads
+const edPlay = (t, lang) => lang === "he" ? (ED.rec[t.id] ? "rec" : "he") : lang === "en" ? "en" : xlListen(t) || (xlHasEn(t) ? "en" : "he");   // the edition a recording or voice reads
 const playEd = t => P.edId === t.id && P.ed ? P.ed : edPlay(t, listenLang(t));
-const edLen = (t, ed) => ed === "he" ? heNos(t).length : isXl(ed) && XL.ch[t.id] && XL.ch[t.id][ed] ? XL.ch[t.id][ed].s.length : Math.max(1, t.sections || 1);
+const edLen = (t, ed) => ed === "rec" ? ED.rec[t.id] : ed === "he" ? heNos(t).length : isXl(ed) && XL.ch[t.id] && XL.ch[t.id][ed] ? XL.ch[t.id][ed].s.length : Math.max(1, t.sections || 1);
 const nSections = t => edLen(t, edShown(t));                                       // sections of the chapter on screen
 const nParts = (t, lang) => edLen(t, lang ? edPlay(t, lang) : playEd(t));          // sections of the chapter as it is played
-const edMap = (t, ed) => (ED.map[t.id] || {})[ed];
+const edMap = (t, ed) => (ED.map[t.id] || {})[ed === "rec" ? "en" : ed];
 /* the positions, in the Hebrew's own list, of what a section translates; none when the two editions can't be matched */
 const hebSecs = (t, sec, ed = edShown(t)) => { const m = edMap(t, ed); return m === 0 ? [] : m ? [].concat(m[sec - 1] || []) : [sec]; };
 /* the same passage in another edition: its section number there, or null when that edition has none */
 function secMove(t, sec, from, to) {
   if (!sec || from === to || !ED.map[t.id]) return sec;
   const a = edMap(t, from), b = edMap(t, to);
-  if (from !== "he" && to !== "he" && JSON.stringify(a) === JSON.stringify(b)) return sec;
+  if (from !== "he" && to !== "he" && JSON.stringify(a) === JSON.stringify(b)) return sec <= edLen(t, to) ? sec : null;
   const h = hebSecs(t, sec, from)[0]; if (!h || b === 0) return null;
   if (!b) return h <= edLen(t, to) ? h : null;
   const i = b.findIndex(x => [].concat(x).includes(h)); return i < 0 ? null : i + 1;
@@ -705,7 +707,7 @@ const nowBody = t => { if (!t || location.hash !== `#ch-${t.id}`) return null; c
 const shownTitles = t => { const ed = edShown(t); return isXl(ed) ? XL.ch[t.id][ed].s.map(x => String(x || "").replace(/<\/?i>/g, "")) : ed === "he" && ED.ht[t.id] || t.sectionTitles; };
 const whereSec = t => { const w = state.where; return w && t && w.id === t.id ? secMove(t, w.sec, w.ed || edShown(t), edShown(t)) || 0 : 0; };   // where reading stopped, in the edition on screen
 const partUrl = (t, i, lang) => {
-  const ss = String(lang === "he" ? heNos(t)[i] ?? i + 1 : i + 1).padStart(2, "0");
+  const ss = String(lang === "he" && !ED.rec[t.id] ? heNos(t)[i] ?? i + 1 : i + 1).padStart(2, "0");
   return lang === "en" ? `${AUDIO_BASE}/en/en-${t.id}-${ss}.mp3` : `${AUDIO_BASE}/${t.id}-${ss}.mp3`;
 };
 const AUD = window.PH_AUDIO || {};
@@ -2571,6 +2573,8 @@ const kindTag = k => `<span class="kindtag k-${k === "en" ? "official" : k}">${K
 // a Portuguese title we translated (Har Bracha has no Portuguese) sits beside the kind of the text; say the title is AI
 const aiTitleTag = t => t._aiTitles ? ` <span class="kindtag k-ai">AI title</span>` : "";
 const kindCounts = ts => { const c = { all: ts.length }; for (const t of ts) c[kindShown(t)] = (c[kindShown(t)] || 0) + 1; return c; };
+// a remembered filter counts only while a chapter is of that kind: once a language has every chapter, "Hebrew only" is empty
+const kindOn = p => KIND()[p] && TRACKS.some(t => kindShown(t) === p) ? p : "all";
 const kindChips = (on, counts, attr = "kind") => {   // a filter that holds a single chapter is no filter: it is left out (the chapter stays under All)
   const cs = [["all", "All"]].concat(KINDS().map(k => [k.id, k.label])).filter(([id]) => id === "all" || counts[id] > 1 || (counts[id] && on === id));
   return cs.length < 3 && !cs.some(([id]) => id === on && id !== "all") ? "" : `<div class="chips kindchips" role="group" aria-label="Translation">${cs.map(([id, l]) => `<button class="chip ${on === id ? "on" : ""}" data-${attr}="${id}" aria-pressed="${on === id}">${l} <small>${counts[id]}</small></button>`).join("")}</div>`; };
@@ -3701,7 +3705,7 @@ function vOnboard() {
 function vBooks(kind) {
   setTop(null); setTab("books");
   if (kind) { state.prefs.booksKind = kind; save.prefs(); }
-  const on = KIND()[state.prefs.booksKind] ? state.prefs.booksKind : "all";
+  const on = kindOn(state.prefs.booksKind);
   const total = TRACKS.reduce((a, t) => a + (dur(t) || 0), 0), counts = kindCounts(TRACKS);
   const shelf = k => { const vs = VOLS.filter(v => volTracks(v, k).length); return `<section class="kindsec" id="books-${k}">
       <div class="sec-h"><h2>${KIND()[k].h}</h2><span class="more">${vs.length} book${vs.length > 1 ? "s" : ""} · ${nCh(counts[k])}</span></div>
@@ -3712,7 +3716,7 @@ function vBooks(kind) {
       <p class="note" style="margin-top:10px"><a href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.ext}Buy the printed books from Har Bracha</a></p></div>
     ${kindChips(on, counts)}
     ${(on === "all" ? KINDS().map(k => k.id) : [on]).filter(k => counts[k]).map(shelf).join("")}${aboutFoot()}</div>`;
-  view.querySelector(".kindchips").onclick = e => { const b = e.target.closest("[data-kind]"); if (!b) return;
+  const kc = view.querySelector(".kindchips"); if (kc) kc.onclick = e => { const b = e.target.closest("[data-kind]"); if (!b) return;
     const k = b.dataset.kind; history.replaceState(null, "", k === "all" ? "#books" : `#books-${k}`); vBooks(k); };
 }
 function vVol(book, kind) {
@@ -4704,12 +4708,13 @@ function setLangNow(v, pair) {
   const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), edWas = t0 && edShown(t0), prev = langPref(), prevXl = xlLang();
   state.prefs.read = v; state.prefs.readSet = true;
   if (pair) state.prefs.pair = pair;
-  save.prefs(); applyUiLang();
-  if (t0 && (v !== prev || xlLang() !== prevXl) && $("#reader") && (was || xlOf(t0) || xlLang() !== prevXl || isXl(v) !== isXl(prev) || (ED.map[t0.id] && edShown(t0) !== edWas))) {   // the text itself changes language: redraw it where you were
-    const secs = [...document.querySelectorAll("#reader section[id^='sec-']")], at = secs.find(x => x.getBoundingClientRect().bottom > 80);
-    if (at && scrollY > 200) { const r = at.getBoundingClientRect(); pendingSec = { id: t0.id, sec: secMove(t0, +at.id.slice(4), edWas, edShown(t0)) || 1, frac: r.height > 0 ? Math.max(0, Math.min(1, (80 - r.top) / r.height)) : 0 }; }   // how far through the section, so a long one isn't restarted
-    vChapter(t0.id);
-  }
+  save.prefs();
+  /* the place on screen is taken before anything is redrawn: a new interface language redraws the whole page */
+  const redraw = t0 && (v !== prev || xlLang() !== prevXl) && $("#reader") && (was || xlOf(t0) || xlLang() !== prevXl || isXl(v) !== isXl(prev) || (ED.map[t0.id] && edShown(t0) !== edWas));
+  const at = t0 && $("#reader") && scrollY > 200 && [...document.querySelectorAll("#reader section[id^='sec-']")].find(x => x.getBoundingClientRect().bottom > 80);
+  if (at) { const r = at.getBoundingClientRect(); pendingSec = { id: t0.id, sec: secMove(t0, +at.id.slice(4), edWas, edShown(t0)) || 1, frac: r.height > 0 ? Math.max(0, Math.min(1, (80 - r.top) / r.height)) : 0 }; }   // how far through
+  const ui0 = uiWas; applyUiLang();
+  if (uiWas === ui0) { if (redraw) vChapter(t0.id); else pendingSec = null; }   // the text itself changes language: redraw it where you were
   document.querySelectorAll('[data-act="setread"]').forEach(x => { const on = x.dataset.v === v; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
   document.querySelectorAll("[data-pairrow]").forEach(x => { x.hidden = !isPaired(); });
   document.querySelectorAll('[data-act="setpair"]').forEach(x => { const on = x.dataset.v === pairLang(); x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
@@ -6347,7 +6352,7 @@ function vSearch(q = "") {
   view.innerHTML = `<div class="view">
     <h1 class="hello">Search</h1>
     <div class="sbox"><label class="search">${I.search}<input id="q" type="search" placeholder="Kiddush, shofar, rain, muktze…" value="${esc(q)}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="suggs" aria-expanded="false"><span class="sr">Search chapters</span><button class="sclear" type="button" aria-label="Clear the search"${q ? "" : " hidden"}>${I.x}</button></label><div class="suggs" id="suggs" role="listbox" aria-label="Suggestions" hidden></div></div><p class="sr" id="sstat" role="status" aria-live="polite"></p>
-    ${kindChips(KIND()[state.prefs.searchKind] ? state.prefs.searchKind : "all", kindCounts(TRACKS), "skind")}
+    ${kindChips(kindOn(state.prefs.searchKind), kindCounts(TRACKS), "skind")}
     <div class="chips stopics" id="topics" aria-label="Browse by topic">${Object.keys(TOPIC_LABEL).filter(g => TRACKS.some(t => t.tags.includes(g))).slice(0, 24).map(g => `<button class="chip" data-tag="${g}" aria-pressed="false">${esc(TOPIC_LABEL[g])}</button>`).join("")}</div>
     <div class="list" id="results"></div></div>`;
   const run = () => { if (!view.querySelector("#q") || !view.querySelector("#suggs")) return;
@@ -6361,8 +6366,9 @@ function vSearch(q = "") {
     const tfold = x => { x = String(x); return /\p{L}-\p{L}/u.test(x) ? fold(x) + " " + fold(x.replace(/(\p{L})-(?=\p{L})/gu, "$1 ")) : fold(x); };
     const q = $("#q").value.trim(), s = fold(q), act = view.querySelector("#topics .chip.on");
     // nothing typed: only the box, the topics and your recent searches; the translation filter shows once there are results to filter
-    view.querySelector(".kindchips").hidden = !(s || act); $("#topics").hidden = !!s;
-    const k = KIND()[state.prefs.searchKind] ? state.prefs.searchKind : null, okKind = t => !k || kindShown(t) === k;
+    if (view.querySelector(".kindchips")) view.querySelector(".kindchips").hidden = !(s || act);   // no filter when every chapter is of one kind
+    $("#topics").hidden = !!s;
+    const kp = kindOn(state.prefs.searchKind), k = kp === "all" ? null : kp, okKind = t => !k || kindShown(t) === k;
     let res = [];
     // operators: "an exact phrase", OR (or |) between alternatives, -word or NOT word to leave chapters out; AND is the default.
     // Every word and phrase must be in the chapter (Curió, 16 Dec: "fish meat" finds only chapters with both); commas count as spaces.
@@ -6640,7 +6646,7 @@ function vSearch(q = "") {
     $("#q").value = sg.dataset.sg; clr.hidden = false; view._exact = new Set(); view._alt = new Set(); searchLog(sg.dataset.sg); $("#suggs").hidden = true; $("#q").setAttribute("aria-expanded", "false"); run(); });
   $("#results").addEventListener("click", e => { const b = e.target.closest("[data-exact],[data-alt]"); if (!b) return;
     if (b.dataset.alt) (view._alt || (view._alt = new Set())).add(b.dataset.alt); else (view._exact || (view._exact = new Set())).add(b.dataset.exact); run(); });
-  view.querySelector(".kindchips").onclick = e => { const b = e.target.closest("[data-skind]"); if (!b) return;
+  const kc = view.querySelector(".kindchips"); if (kc) kc.onclick = e => { const b = e.target.closest("[data-skind]"); if (!b) return;
     state.prefs.searchKind = b.dataset.skind; save.prefs();
     view.querySelectorAll(".kindchips .chip").forEach(c => { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", c === b); }); run(); };
   $("#topics").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; const on = b.classList.contains("on"); view.querySelectorAll("#topics .chip").forEach(c => { c.classList.remove("on"); c.setAttribute("aria-pressed", "false"); }); if (!on) { b.classList.add("on"); b.setAttribute("aria-pressed", "true"); } $("#q").value = ""; run(); };

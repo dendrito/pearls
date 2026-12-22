@@ -97,7 +97,7 @@ with sync_playwright() as p:
     if xl:
         r = build([xl], {**base, "style": "classic", "format": "pages", "lang": "es"})
         check(r["ai"] > 0 and "Spanish" in r["text"], f"Español: {xl} prints in Spanish, marked AI")
-    noes = pg.evaluate("PH_CATALOG.volumes.flatMap(v => v.chapters.map(c => v.book + '-' + String(c.n).padStart(2, '0'))).find(id => !(PH_XL.ch[id] && PH_XL.ch[id].es))")
+    noes = pg.evaluate("PH_CATALOG.volumes.flatMap(v => v.chapters.map(c => v.book + '-' + String(c.n).padStart(2, '0'))).find(id => !(PH_XL.ch[id] && PH_XL.ch[id].es)) || (delete PH_XL.ch['01-02'].es, '01-02')")   # Spanish has every chapter now: one is taken away, in this page only
     r = build([noes], {**base, "style": "classic", "format": "pages", "lang": "es"})
     check("available for this chapter yet" in r["notes"], "a chapter without Spanish says so and prints in English")
 
