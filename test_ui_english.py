@@ -11,7 +11,7 @@ Also left alone: a citation's name (Sefaria's own title), a quotation of Har Bra
 official-English chapter that has no translation (it is Har Bracha's English, titles included, under a note that is checked).
 Licence texts on #licences stay English by design (legal texts) and are skipped.
 Offline, like test_app.py. Must end "ui english: N/N"."""
-import json, os, re, sys
+import glob, json, os, re, sys
 from playwright.sync_api import sync_playwright
 here = os.path.dirname(os.path.abspath(__file__))
 url = "file://" + os.path.join(here, "www", "index.html")
@@ -96,7 +96,8 @@ def check(name, cond, detail=""):
     print(("  ok   " if cond else "  FAIL ") + name + ("" if cond else "\n         " + detail.replace("\n", "\n         ")))
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args=["--allow-file-access-from-files"])
+    exe = glob.glob("/opt/pw-browsers/chromium-*/chrome-linux64/chrome")
+    b = p.chromium.launch(**({"executable_path": exe[0]} if exe else {}), args=["--allow-file-access-from-files"])
     pg = b.new_page(viewport={"width": 390, "height": 844})
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())

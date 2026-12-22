@@ -192,7 +192,7 @@ function tr(s) {   // one English phrase -> the interface language, or null
   const r = tr1(s);   // Portuguese contracts "de este" / "em este" (deste Mac, neste Mac)
   return r && lang === "pt" ? r.replace(/\b([Dd])e (est[ea]s?)\b/g, "$1$2").replace(/\b([Ee])m (est[ea]s?)\b/g, (_, e, w) => (e === "E" ? "N" : "n") + w) : r;
 }
-function tr1(s) {
+function tr1(s, whole) {
   const i = IX[lang]; if (i == null) return null;
   const k = s.replace(/\s+/g, " ").trim(); if (!k) return null;
   const d = D[k]; if (d) return d[i];
@@ -201,12 +201,27 @@ function tr1(s) {
     if (e) { const n = DEV[dm[2]]; return e[i].replace("{this}", n[i]).replace("{dev}", n[i + 4]); } }
   for (const p of P) {
     const m = k.match(p[0]); if (!m) continue;
-    const r = p[i + 1]; if (typeof r === "function") return r(m);
+    const r = p[i + 1]; if (typeof r === "function") { const x = r(m); if (x == null) continue; return x; }   // this pattern can't say it: try the next
     /* Hebrew: an English name inside a Hebrew sentence keeps its own direction (first strong isolate … pop) */
     return r.replace(/\$(\d)/g, (_, d) => { let v = m[+d] || ""; if (/[A-Za-z]/.test(v)) v = tr(v) ?? theName(v) ?? heName(v) ?? v;   // a name inside (a festival, a month, a book) is translated too
       return lang === "he" && /[A-Za-z]/.test(v) ? "\u2068" + v + "\u2069" : v; });
   }
-  return null;
+  return whole === true ? null : pieces(k) || sentences(k);
+}
+/* A line put together from pieces ("Shabbat · ch. 5 · ✓ heard"): each is looked up on its own; a name or a number stays as it is */
+function pieces(k) {
+  const a = k.split(" · "); if (a.length < 2) return null;
+  const b = a.map(tr1Of); if (!b.some(x => x != null)) return null;
+  return b.map((x, i) => x ?? (lang === "he" && /[A-Za-z]/.test(a[i]) ? "\u2068" + a[i] + "\u2069" : a[i])).join(" · ");
+}
+const tr1Of = x => tr1(x);
+/* Sentences in a row, each with its own row or sharing one with the next: they change together or not at all */
+function sentences(k) {
+  const a = k.replace(/([.!?…]) (?=[A-Z“])/g, "$1\n").split("\n"), out = []; if (a.length < 2) return null;
+  for (let i = 0, n; i < a.length; i = n) {
+    let t = null; for (n = a.length; n > i && t == null; n--) t = n - i < a.length ? tr1(a.slice(i, n).join(" "), true) : null;
+    if (t == null) return null; out.push(t); n++; }
+  return out.join(" ");
 }
 /* a book's name inside a Hebrew note, in Hebrew (ui-words.js, PEARLS_UI_HE_NAMES) */
 function heName(v) { return lang === "he" && window.pearlsHeName ? window.pearlsHeName(v) : null; }
@@ -223,6 +238,7 @@ function doText(n) {
   const p = n.parentElement; if (skip(p)) return;
   let en = orig.get(n);
   if (en == null || (n.nodeValue !== en && n.nodeValue !== n._ui)) { en = n.nodeValue; orig.set(n, en); }   // new English from app.js
+  if (window.PEARLS_UI_SEEN) PEARLS_UI_SEEN(en, p);   // tests only: every English phrase the page showed (test_language_states.py)
   /* a language picker names each language in itself (English, עברית, Español…), whatever the interface language */
   const t = lang === "en" || (/^\s*English\b/.test(en) && p.closest(PICK_EN)) ? null : tr(en);
   const want = t == null ? en : en.replace(/\S[\s\S]*\S|\S/, t);   // keep the spaces around it
@@ -237,6 +253,7 @@ function doAttrs(el) {
   for (const a of ATTRS) {
     const v = el.getAttribute(a); if (v == null) continue;
     if (o[a] == null || (v !== o[a] && v !== (o["_" + a]))) o[a] = v;
+    if (window.PEARLS_UI_SEEN) PEARLS_UI_SEEN(o[a], el, a);
     const t = lang === "en" ? null : a === "title" && window.PEARLS_CITE_NAME && el.matches("a.pc-cite[data-ref]") ? PEARLS_CITE_NAME(o[a], lang, el.textContent) : tr(o[a]); const want = t == null ? o[a] : t;
     if (v !== want) { o["_" + a] = want; el.setAttribute(a, want); }
   }
