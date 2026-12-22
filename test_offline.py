@@ -94,7 +94,7 @@ with sync_playwright() as p:
     pg.evaluate("PEARLS.DL.prefs.smart = true; PEARLS.DL.prefs.ahead = 3")
     pg.goto(url + "#vol-01"); pg.wait_for_timeout(400)
     check("Download all on the book page", pg.is_visible('[data-act="dlmany"]'), pg.inner_text('[data-act="dlmany"]'))
-    pg.evaluate("(()=>{const ids=PEARLS.TRACKS.filter(t=>t.vol.book==='01').map(t=>t.id); document.querySelector('[data-act=\"playvol\"]').dataset.start=1; })()")
+    pg.evaluate("(()=>{const ids=PEARLS.TRACKS.filter(t=>t.vol.book==='01').map(t=>t.id); document.querySelector('[data-act=\"playvol\"]').dataset.start=ids.indexOf('01-02'); })()")
     pg.click('[data-act="playvol"]'); pg.wait_for_timeout(4000)
     auto = pg.evaluate("Object.entries(PEARLS.DL.idx).filter(([k,v])=>v.auto).map(([k])=>k).sort()")
     check("smart downloads fetched the queue ahead", auto == ["01-02", "01-03", "01-04", "01-05"], auto)

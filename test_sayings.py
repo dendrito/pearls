@@ -48,7 +48,7 @@ with sync_playwright() as p:
     pg.goto(url); pg.wait_for_timeout(300)
     if pg.query_selector("#onbGo"):
         pg.click('#onbChips [data-tag="shabbat"]'); pg.click("#onbGo"); pg.wait_for_timeout(300)
-    first = pg.evaluate("[...document.querySelector('.view').children].find(e => !e.classList.contains('homechips')).className")   # under the filter chips
+    first = pg.evaluate("[...document.querySelector('.view').children].find(e => !e.matches('.homechips, .newver')).className")   # under the filter chips and the "New version" notice, which is there until it is closed
     check("saying" in first, f"the card opens Home ({first})")
     card = lambda: pg.query_selector(".saying")
     check("A pearl for you" in card().inner_text() and "Hey Pearl" not in card().inner_text(), "offers A pearl for you (Hey Pearl! was removed)")
