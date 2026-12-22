@@ -34,9 +34,9 @@ def ranges(rng):
 def needed(problems=None):
     chars, foreign = set(), {n: set() for n in SCRIPTS}
     span = re.compile(r'<span lang=\\?"([a-z]{2,3})\\?"[^>]*>(.*?)</span>')
-    # Estante's voice engine (voice*.js, *-worker.js) and pearls-phonemes.js hold sound tables that are never shown;
+    # Estante's voice engine (voice*.js, *-worker.js) and pearls-phonemes.js, pearls-pt-phonemes.js hold sound tables that are never shown;
     # kosher-zmanim (with Luxon inside) only works out sunset, and its number tables are never shown either
-    files = [f for f in glob.glob(os.path.join(WWW, "*.js")) if not re.match(r"(voice.*|.*-worker|pearls-phonemes|kosher-zmanim.*)\.js$", os.path.basename(f))] + glob.glob(os.path.join(WWW, "en", "**", "*"), recursive=True) \
+    files = [f for f in glob.glob(os.path.join(WWW, "*.js")) if not re.match(r"(voice.*|.*-worker|pearls-phonemes|pearls-pt-phonemes|kosher-zmanim.*)\.js$", os.path.basename(f))] + glob.glob(os.path.join(WWW, "en", "**", "*"), recursive=True) \
         + glob.glob(os.path.join(WWW, "books", "**", "*"), recursive=True) + glob.glob(os.path.join(WWW, "xl", "**", "*"), recursive=True)
     for f in files:
         if not os.path.isfile(f) or not f.endswith((".js", ".json", ".html", ".txt")): continue

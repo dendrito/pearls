@@ -424,7 +424,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). Since 21 Dec 2026 all 
   - **Better voice on the playbar (16 Dec 2026, Curió):** whenever the device's own voice is what actually reads and a better engine suits this device (`voiceCueOn()`: the chosen engine is device, or the chosen Natural/Light is missing, not ready or failed (`!neuralReady()`); `voiceAdvice()` not device; even if the reader once picked the device voice or dismissed the old tip), the voice pill itself (`aiPillHTML()`, also in the compact player) gets a gold ring and dot, paused or playing, and a caption under the row (`voiceCapHTML()`) says "Install a more natural voice for this Mac · free, about 370 MB, once", or, when the engine is on the device but didn't start, "The natural voice is on this Mac but didn't start · try it again" (tapping retries it with `setEngine`). On the first show after Pearls opens (`cuePulse()`) the ring pulses strongly 3 times (4.2 s, under WCAG 2.2.2’s 5 s) and the caption flashes gold once. Both open the quick Voice dialog with the recommended engine outlined and captioned. Nothing moves under `stillMotion()` (reduced motion, Calm); the caption's x hides it for 30 days (`pearls.voiceCap`), the pill keeps its ring.
   - **The first-run offer** ("What would you like to learn?", `onbVoiceHTML()` / `onbVoiceWords()`) names the voice in plain words: the speaker (Reuben, Joshua…), British or American English, Kokoro or Piper, that it is an AI voice for chapters with no recording, downloaded once, running on this device (Natural: on its graphics chip) with nothing sent anywhere. Whether a graphics chip is there is asked once with `navigator.gpu.requestAdapter()` (`GPU_ADAPTER`, `gpuThere()`): no adapter, or the browser's software fallback, means Light is advised. A weak chip still passes; the first reading measures Natural's speed (`rtfs()`), and below real time the advice turns to Light.
   - Test: `python3 test_voice.py` (a stand-in for voice.js, since its models come from the network). It must end
-    "voice: 73/73".
+    "voice: 77/77".
   - **The device's own voices in the Apple app** come from the app (`apple/Pearls/AppleVoice.swift`): WKWebView's
     speechSynthesis lists only compact voices, so the app lists the English ones (`AVSpeechSynthesisVoice`, Premium and
     Enhanced labelled, best and male first) and renders each piece to a WAV (`AVSpeechSynthesizer.write`) at
@@ -438,6 +438,11 @@ the Hebrew; the Portuguese used the Spanish as a helper). Since 21 Dec 2026 all 
     list, which ships unmodified and keeps its words. Kokoro is untouched. Fix a word in the tool's `OVERRIDES` and re-run it.
     Training a voice wouldn't help: the voice says whatever sounds eSpeak gives it. Test: `python3 test_piper_lexicon.py`,
     which must end "piper lexicon: 7/7".
+  - **Portuguese sounds (22 Dec 2026):** the Portuguese Light voices learned from a newer eSpeak than the one Estante's engine uses,
+    so a final -a or -e and many r's reached them as sounds they never learned ("seja" came out as "seje").
+    `www/pearls-pt-phonemes.js` turns the old sounds into the ones they learned and sends them as IPA (`ptIpa()` in `NE`); if it can't,
+    the voice reads the text as before. Spanish, French and English don't need it; don't upgrade eSpeak for this.
+    Test: `node test_pt_phonemes.mjs`, which must end "pt sounds: 26/26".
   - **Voices are downloads of their own:** each Piper voice (medium quality, which keeps up on an iPad; English offers Joshua (the
     default), Benjamin and Leah) and each extra Kokoro speaker (about 0.5 MB; Reuben is the default) downloads only when chosen, and every
     download has its own Remove (two taps). Default voices are male. Licences are on the Credits page.
