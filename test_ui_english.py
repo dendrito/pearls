@@ -111,7 +111,7 @@ with sync_playwright() as p:
             ai = T.find(t => t.vol.he && X[t.id] && X[t.id].es && !X[t.id].es.o);
       return { off: off && off.id, offEs: offEs && offEs.id, ai: ai && ai.id, vol: T[0].vol.book, volHe: (T.find(t => t.vol.he) || {vol:{}}).vol.book }; }""")
     print("chapters used:", ids)
-    routes = ["", "books", "books-official", "books-ai", "books-he", "library", "progress", "search", "credits", "licences", "updates",
+    routes = ["", "books", "books-official", "books-ai", "books-he", "library", "progress", "search", "credits", "licences", "haskamot", "updates",
               "missing", "calendar", "daily", "read", "history", "guides", "guide-shabbat-lights", "guide-shabbat-kiddush", "light", "downloads"]
     for k in ("off", "offEs", "ai"):
         if ids.get(k): routes.append("ch-" + ids[k])

@@ -103,7 +103,7 @@ VOICE_STUB = """have => {
   if (all) for (const v of ['en_US-mike-medium', 'pt_BR-faber-medium', 'es_ES-davefx-medium']) PEARLS.VHAVE.set('p:' + v, true);
 }"""
 VOICE = {"es": "es_ES-davefx-medium", "pt": "pt_BR-faber-medium", "fr": "fr_FR-mls-medium#1590", "he": ""}[L]
-PAGES = ["", "books", "books-official", "books-ai", "books-he", "library", "progress", "search", "credits", "licences", "updates", "missing", "calendar", "daily", "read", "history", "downloads", "spelling", "pl-daily-mix", "pl-later"]
+PAGES = ["", "books", "books-official", "books-ai", "books-he", "library", "progress", "search", "credits", "licences", "haskamot", "updates", "missing", "calendar", "daily", "read", "history", "downloads", "spelling", "pl-daily-mix", "pl-later"]
 
 with sync_playwright() as p:
     exe = glob.glob("/opt/pw-browsers/chromium-*/chrome-linux64/chrome")
