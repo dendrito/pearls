@@ -165,7 +165,9 @@ function excerpt(html) {
 }
 
 /* the page on ph.yhb.org.il, as the app links it (phPage in app.js): Har Bracha's own language where their file is that, else the Hebrew */
+const TAKEN = D.PH_TAKEN_DOWN || {};   // a chapter taken off the site has no page of its own: the site itself
 function phUrl(ch, lang) {
+  if (TAKEN[ch.id]) return "https://ph.yhb.org.il/";
   const l = ["en", "es", "fr"].includes(lang) && ch.per[lang].kind === "official" ? lang + "/" : "";
   return `https://ph.yhb.org.il/${l}${ch.id}-${ch.n === 0 ? "00" : "01"}/`;
 }
@@ -304,13 +306,13 @@ function chapterPage(ch, lang) {
     `<div class="band" style="${tint(ch.book)}" aria-hidden="true">${art(ch.slug)}<span class="bk">${esc(tt.vol)}</span>${num ? `<span class="num">${num}</span>` : ""}</div>`,
     `<h1>${esc(tt.full)}</h1>`,
     kl ? `<div class="kind">${tag}<p>${esc(kl)}</p></div>` : "",
-    `<p class="credit">${t.credit} <a href="${ph}" rel="noopener">${t.onph} ↗</a></p>`,
+    `<p class="credit">${t.credit} <a href="${ph}" rel="noopener">${TAKEN[ch.id] ? "ph.yhb.org.il" : t.onph} ↗</a></p>`,
     `<p class="acts"><a class="btn" href="${appUrl(lang, ch)}">${t.open}</a></p>`,
     secs.length ? `<h2>${t.sec}</h2>\n<p class="notes">${esc(t.secHint)}</p>\n<ol class="rows">${secs.map((s, k) => `<li><a href="${secUrl(lang, ch, k + 1)}"><span class="n">${lang === "he" ? gematria(k + 1) : k + 1}</span><span class="t">${esc(s)}</span>${ARROW}</a></li>`).join("")}</ol>` : "",
     ex ? `<h2>${t.opening}${firstSec ? ": " + esc(firstSec) : ""}</h2>\n<div class="sheet"><div class="text" lang="${lang}">${ex}</div>\n<p class="notes">${t.notes}</p></div>\n<p class="acts"><a class="btn" href="${appUrl(lang, ch)}">${t.cont}</a></p>` : "",
     avail.length > 1 ? `<h2>${esc(t.others)}</h2>\n<nav class="chips" aria-label="${esc(t.others)}">${avail.map(l => l === lang ? `<span aria-current="page" lang="${l}">${NATIVE[l]}</span>` : `<a href="${rel(url(l, ch))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join("")}</nav>` : "",
     (prev || next) ? `<nav class="pn" aria-label="${esc(t.pnL)}">${prev ? `<a href="${rel(url(lang, prev))}" rel="prev"><small>${esc(t.prev)}</small>${pnTitle(prev)}</a>` : ""}${next ? `<a class="nx" href="${rel(url(lang, next))}" rel="next"><small>${esc(t.next)}</small>${pnTitle(next)}</a>` : ""}</nav>` : "",
-    `<footer><p class="credit">${t.credit} <a href="${ph}" rel="noopener">${t.onph} ↗</a></p><p class="credit"><a href="${booksUrl(lang)}">${t.all}</a> · <a href="/">${t.home}</a></p></footer>`
+    `<footer><p class="credit">${t.credit} <a href="${ph}" rel="noopener">${TAKEN[ch.id] ? "ph.yhb.org.il" : t.onph} ↗</a></p><p class="credit"><a href="${booksUrl(lang)}">${t.all}</a> · <a href="/">${t.home}</a></p></footer>`
   ].filter(Boolean).join("\n");
   const ld = [{
     "@context": "https://schema.org", "@type": "Chapter", name: tt.full, inLanguage: lang, ...(ch.n ? { position: ch.n } : {}), url: here,

@@ -163,7 +163,7 @@ for (const t of TRACKS) if (!t.vol.he || t.official) [t.title, ...(t.sectionTitl
 /* the page on ph.yhb.org.il for a section (sec, 1-based) or a chapter (sec null: its first section), in a language the
    site has (en, es, fr, ru, else the Hebrew original) */
 function phPage(t, sec, lang, from) {   // from: the edition whose numbering sec is in (the one on screen, if not said)
-  if (!t) return "https://ph.yhb.org.il/";
+  if (!t || TAKEN(t)) return "https://ph.yhb.org.il/";   // a chapter taken off the site has no page of its own
   const site = ["en", "es", "fr", "ru"].includes(lang), ed = site ? lang : "he";
   const k = secMove(t, sec || 1, from || edShown(t), ed) || 1;
   const n = (ed === "he" ? heNos(t) : (ED.no[t.id] || {})[ed] || (t.n === 0 ? [0] : []))[k - 1];
@@ -181,7 +181,7 @@ const phSrc = (t, sec) => t ? `<a class="lc-ph" href="${phPage(t, sec, phLangOf(
 /* condition 1: the credit and link, on every chapter page (and, shorter, on Now Playing) */
 function phCredit(t, sec, lang) {
   const url = phPage(t, sec, lang || phLangOf(t));
-  return `<p class="phcredit">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed, Yeshivat Har Bracha · <a href="${url}" target="_blank" rel="noopener">${sec ? "This section" : "This chapter"} on ph.yhb.org.il ↗</a></p>`;
+  return `<p class="phcredit">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed, Yeshivat Har Bracha · <a href="${url}" target="_blank" rel="noopener">${TAKEN(t) ? "Peninei Halakha" : sec ? "This section" : "This chapter"} on ph.yhb.org.il ↗</a></p>`;
 }
 
 /* ---------- spelling schemes ----------
@@ -2637,7 +2637,7 @@ function trackRow(t, o = {}) {
     <button class="trk-play" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${art(t)}</button>
     <button class="txt" data-act="${o.openChapter === false ? "play" : "chapter"}" data-id="${t.id}" style="text-align:left">
       ${o.top ? `<div class="eyebrow">Top result</div>` : ""}<div class="t">${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${xlOf(t) && XL.ch[t.id][xlOf(t)].t ? `<span lang="${xlOf(t)}">${xlText(XL.ch[t.id][xlOf(t)].t)}</span>` : esc(R(t.title))}${dlBadge(t)}</div>
-      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindShown(t))}${aiTitleTag(t)} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindShown(t))}${aiTitleTag(t)} ` : ""}${chNo(t, o.inBook)}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}</div>
+      <div class="m">${o.why ? `<span class="why">${esc(o.why)}</span> · ` : ""}${o.inBook ? "" : `${kindTag(kindShown(t))}${aiTitleTag(t)} ${esc(R(t.vol.short))} · `}${o.inBook && o.mixed ? `${kindTag(kindShown(t))}${aiTitleTag(t)} ` : ""}${chNo(t, o.inBook)}${d ? ` · ${mins(d)}` : ""}${p.done ? " · ✓ heard" : ""}${newerOf(t).length ? `<span class="nv-tag sm">New version</span>` : ""}</div>
       ${pct ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
     </button>
     <div class="end">${o.top && playable(t) ? `<button class="topplay" data-act="play" data-id="${t.id}" aria-label="Play ${esc(R(t.title))}">${I.play}</button>` : ""}${o.end || `<button class="iconbtn" style="background:none" data-act="trackmenu" data-id="${t.id}" aria-label="More options">${I.more}</button>`}</div>
@@ -2798,6 +2798,7 @@ function vHome() {
   <div class="view">
     ${homeChipRow(chip)}
     ${back}
+    ${chip === "all" ? newVersionCard() : ""}
     ${chip === "all" ? installCard() : ""}
     ${chip === "all" ? sayingCard() : ""}
     ${editionCard()}
@@ -2819,6 +2820,7 @@ function studyHome(greet, hero, recs, readHere, resumeList) {
     <header class="sh-hello"><h1 class="hello">${greet}</h1>
       <p class="sub">Peninei Halakha by Rabbi Eliezer Melamed, to read, to hear, and word by word.</p></header>
     ${homeLang()}
+    ${newVersionCard()}
     ${installCard()}
     ${offlineCard()}
     ${hist ? jumpBack(readHere, resumeList, recs) + posterCard(greet, hero) : posterCard(greet, hero) + jumpBack(readHere, resumeList, recs)}
@@ -4080,6 +4082,7 @@ function vChapter(id) {
     ${LIGHT_CH.includes(t.id) && window.PEARLS_LIGHT && guidesOn() ? `<details class="lightfold"><summary><span>How to light, night by night</span><span class="more">Open</span></summary>${lightCard()}</details>` : ""}
     <button class="langfab" data-act="langsheet" data-id="${t.id}" aria-label="Language: ${esc(langPillName())}. Change">${I.lang}<b>${langShort()}</b></button>
     <button class="nowbar" id="nowbar" data-act="tonowsec" hidden>${I.here}<span>Playing now · <span data-n></span></span><span class="go">Go there</span></button>
+    ${takenDown(t)}
     ${nSections(t) > 1 && state.prefs.secView == null ? `<div class="panel secask" role="group" aria-label="How would you like to read?"><b>How would you like to read?</b>
       <div class="chips"><button class="chip" data-secask="all">All sections</button><button class="chip" data-secask="one">One at a time</button></div>
       <span class="note">We only ask this once. You can switch later with “All sections” and “One at a time”.</span></div>` : ""}
@@ -4164,12 +4167,12 @@ function curlyQuotes(root) {
 function renderHebrewChapter(t, d, r) {
   const secs = d.sections || [];
   if (!secs.length) { r.innerHTML = `<p class="note">This chapter has no text.</p>`; return; }
-  r.innerHTML = xlMissing(t) + (d.translated ? aiBanner() : "") + takenDown(t) +
+  r.innerHTML = xlMissing(t) + olderNote(t) + (d.translated ? aiBanner() : "") +
     secs.map((s, i) => {
       const heb = `<div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" ${d.translated ? "hidden" : ""}>${s.body_he != null ? `<h3 aria-level="2">${s.title_he}</h3>${s.body_he}${notesHTML((s.notes_he || []).map(n => ({ n: n.n, he: n.he })), "he")}` : ""}</div>`;
       if (!d.translated || !s.body_en) return `<section id="sec-${i + 1}">${heb}<p class="foot"><a href="${esc(s.link)}" target="_blank" rel="noopener">Source: ph.yhb.org.il</a></p></section>`;
       const box = inertDiv(s.body_en + notesHTML(s.notes_en)); curlyQuotes(box); phNameTree(box); linkCites(box, t); respellTree(box);
-      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec"><h3 aria-level="2">${esc(R(s.title_en || ""))} <span class="aitag sm">AI</span></h3>${box.innerHTML}</div>${heb}</section>`;
+      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button>${TAKEN(t) ? "" : `<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>`}` })}<div class="ai-sec"><h3 aria-level="2">${esc(R(s.title_en || ""))} <span class="aitag sm">AI</span></h3>${box.innerHTML}</div>${heb}</section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${d.translated ? "Translated into English by AI (what changed: translated; footnote numbers kept)." : ""}</p>`;
   r.querySelectorAll('.heb-orig').forEach(h => hebDone(h, t));
@@ -4217,7 +4220,7 @@ const askLang = t => xlLang() || (langPref() !== "he" && !xlHasEn(t) ? "en" : nu
 function xlAsk(t) {
   const r = $("#reader"); if (!r) return; const l = askLang(t);
   r.innerHTML = `<div class="panel xlmissing xlask" role="note"><p><span>This chapter hasn't been translated into ${esc(LANG_OF(l))} yet.</span></p>
-    <div class="xlask-b">${xlHasEn(t) ? `<button class="btn ghost" data-act="standin" data-v="en">Read in English</button>` : ""}<button class="btn ghost" data-act="standin" data-v="he">Read in Hebrew</button></div></div>`;
+    <div class="xlask-b">${xlHasEn(t) ? `<button class="btn ghost" data-act="standin" data-v="en">Read in English</button>` : ""}<button class="btn ghost" data-act="standin" data-v="he">Read in Hebrew</button></div></div>` + olderNote(t);
 }
 function xlMissing(t) {   // the other language is chosen but this chapter isn't translated into it yet: say what the reader chose instead
   const l = askLang(t); if (!l || xlOf(t)) return "";
@@ -4232,11 +4235,11 @@ function renderXlChapter(t, d, r) {
   const l = d.lang, x = XL.langs[l] || { english: l }, secs = d.sections || [];
   if (!secs.length) { r.innerHTML = `<p class="note">This chapter has no text.</p>`; return; }
   if (d.translator === "official") return renderXlOfficial(t, d, r);
-  r.innerHTML = takenDown(t) + `<div class="aibanner" role="note"><span class="aitag">AI translation</span>
+  r.innerHTML = olderNote(t) + `<div class="aibanner" role="note"><span class="aitag">AI translation</span>
     <span>Translated into ${esc(x.english)} by AI from Rabbi Melamed's Hebrew. Not an official translation and not reviewed by Yeshivat Har Bracha or a rabbi. It can be wrong: check the Hebrew before relying on it in practice. Each section links to its Hebrew source.</span></div>` +
     secs.map((s, i) => {   // citation links run on the translation too; no respelling or Hebrew tints, which are for English and Hebrew
       const box = inertDiv(s.body + notesHTML((s.notes || []).map(n => ({ n: n.n, en: n.t })))); linkCites(box, t);
-      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button><a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec" lang="${l}"><h3 aria-level="2">${xlText(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
+      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button>${TAKEN(t) ? "" : `<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>`}` })}<div class="ai-sec" lang="${l}"><h3 aria-level="2">${xlText(s.title)} <span class="aitag sm" lang="en">AI</span></h3>${box.innerHTML}</div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. Translated into ${esc(x.english)} by AI from the Hebrew (what changed: translated; footnote numbers kept).</p>`;
   foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
@@ -4280,7 +4283,7 @@ function renderXlOfficial(t, d, r) {   // Har Bracha's own translation (ph.yhb.o
       return `<div class="ai-sec off-sec chintro" lang="${l}">${box.innerHTML}</div>`; })() : "") +
     d.sections.map((s, i) => {
       const box = inertDiv(cleanXlHTML(s.body)); linkCites(box, t);
-      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button>${s.src ? `<a class="linkbtn" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(x.english)} source ↗</a>` : ""}<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>` })}<div class="ai-sec off-sec" lang="${l}"><h3 aria-level="2">${xlText(s.title)}</h3>${box.innerHTML}
+      return `<section id="sec-${i + 1}">${secTools(t, i, { bar: `<button class="linkbtn" data-heb>Show Hebrew</button>${s.src ? `<a class="linkbtn" href="${esc(s.src)}" target="_blank" rel="noopener">${esc(x.english)} source ↗</a>` : ""}${TAKEN(t) ? "" : `<a class="linkbtn" href="${esc(s.link)}" target="_blank" rel="noopener">On the Peninei Halakha site ↗</a>`}` })}<div class="ai-sec off-sec" lang="${l}"><h3 aria-level="2">${xlText(s.title)}</h3>${box.innerHTML}
       </div><div class="heb-orig" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`;
     }).join("") +
     `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה — licensed CC BY 4.0. ${esc(x.english)} translation by Yeshivat Har Bracha, as published on ph.yhb.org.il.</p>`;
@@ -4727,15 +4730,36 @@ async function hebrewFor(t, sec, ed) {           // official English books: the 
 }
 const heApart = t => edMap(t, edShown(t)) === 0;   // Har Bracha has rewritten the Hebrew since this translation
 const HE_APART = "Har Bracha rewrote this chapter in Hebrew after this translation was made, so the two no longer match section by section. To read the new Hebrew, choose עברית as your language.";
-/* Chapters Har Bracha has taken off its site (PH_TAKEN_DOWN in data.js): their Hebrew can no longer be read, and the page says
-   where the subject is now. Our translation of the earlier edition stays until Curió decides. */
+/* Chapters Har Bracha has taken off its site (PH_TAKEN_DOWN in data.js) and rewritten in a newer book. Curió, 22 Dec 2026: readers
+   can read both. The older version is what opens, in every language, with the new one highlighted on it; the new one links back;
+   Home says so once (newVersionCard). The older Hebrew can no longer be read, so a Hebrew reader is only sent forward. */
 const TAKEN = t => (window.PH_TAKEN_DOWN || {})[t.id];
+const newerOf = t => (TAKEN(t) || []).map(id => BYID[id]).filter(Boolean);
+const olderOf = t => langPref() === "he" ? [] : TRACKS.filter(o => (TAKEN(o) || []).includes(t.id) && offered(o));
 const HE_TAKEN = "Har Bracha has taken the Hebrew of this chapter off its website, so it can't be shown here.";
 const heWhy = t => TAKEN(t) ? HE_TAKEN : heApart(t) ? HE_APART : "";
-function takenDown(t) {
+const verLink = t => { const l = xlOf(t), x = l && XL.ch[t.id][l].t;
+  return `<a class="nv-go" href="#ch-${t.id}"><span class="nv-b">${esc(R(t.vol.title))} · <span>${chNo(t, true)}</span></span><b${x ? ` lang="${l}"` : heVol(t) && !t.translated && !t._aiTitles ? ' lang="he" dir="rtl"' : ""}>${x ? xlText(x) : esc(R(t.title))}</b></a>`; };
+function takenDown(t) {   // on the older version: what happened, and the new version
   if (!TAKEN(t)) return "";
-  const v = VOLS.find(x => x.book === TAKEN(t)); if (!v) return `<div class="aiflag" role="note"><span>Har Bracha has taken this chapter off its website.</span></div>`;
-  return `<div class="aiflag" role="note"><span>Har Bracha has taken this chapter off its website. Its newer book covers many of the same subjects, in Hebrew only for now:</span> <a class="linkbtn" href="#vol-${v.book}">${esc(R(v.title))}</a></div>`;
+  const n = newerOf(t);
+  if (!n.length) return `<div class="aiflag" role="note"><span>Har Bracha has taken this chapter off its website. We haven't found a newer version of it there.</span></div>`;
+  return `<section class="newver" role="note"><span class="nv-tag">New version</span>
+    <p>${n.length > 1 ? "Har Bracha has rewritten this chapter as part of a newer book, in more than one chapter. You are reading the older version." : "Har Bracha has rewritten this chapter as part of a newer book. You are reading the older version."}${n.some(offered) ? "" : ` <span>The new version is only in Hebrew for now.</span>`}</p>
+    ${n.map(verLink).join("")}</section>`;
+}
+function olderNote(t) {   // on the new version: the way back to the older one
+  const o = olderOf(t); if (!o.length) return "";
+  return `<section class="newver old" role="note"><p>${offered(t) ? "This is the new version. The older one is still here:" : "An older version of this subject is available in your language:"}</p>${o.map(verLink).join("")}</section>`;
+}
+const NEWVER_UNTIL = "2027-03-01";   // after that Home stops announcing it; the chapters keep their links
+function newVersionCard() {
+  if (store.get("newVerNo", false) || dayKey() > NEWVER_UNTIL || !VOLS.some(v => v.book === "22")) return "";
+  const hebrewOnly = !TRACKS.some(t => t.vol.book === "22" && offered(t));
+  return `<section class="panel newver home" aria-label="New version"><button class="nv-x" data-act="newverno" aria-label="Close">${I.x}</button><span class="nv-tag">New version</span>
+    <b class="nv-h">Torah study and the land of Israel, rewritten</b>
+    <p>${langPref() === "he" ? "Har Bracha has rewritten its chapters on these subjects in a new book." : "Har Bracha has rewritten its chapters on these subjects in a new book. The older chapters are still here, and each one links to its new version."}${hebrewOnly ? ` <span>The new book is only in Hebrew for now.</span>` : ""}</p>
+    <a class="btn line" href="#vol-22">See the new book</a></section>`;
 }
 async function hebrewChapter(t) { await hebrewPosts(t); }   // all sections of a chapter in one request
 /* Now Playing shows the text of the section playing, in the reading language: listening and reading on one screen */
@@ -7512,6 +7536,7 @@ document.addEventListener("click", e => {
     case "npclose": history.back(); break;
     case "readalong": readAlong(); break;
     case "gosec": goSection(b.dataset.id, +b.dataset.sec); break;
+    case "newverno": store.set("newVerNo", true); { const c = b.closest(".newver"); if (c) c.remove(); } const nh = view.querySelector("button, a"); if (nh) nh.focus({ preventScroll: true }); break;
     case "standin": { const t = BYID[(location.hash.match(/^#ch-(\d\d-\d\d)/) || [])[1]], l = t ? askLang(t) : xlLang(); if (l) { xlStandIn[l] = b.dataset.v; render(); } break; }
     case "retryheb": { const r = $("#reader"), tid = (location.hash.match(/ch-(\d\d-\d\d)/) || [])[1], t = BYID[tid]; if (r && t) { r.querySelectorAll(".hebslot, .heb-orig").forEach(x => { if (!x.innerHTML.trim()) x.hidden = false; }); applyReadLang(t, r); } break; }
     case "miniexp": state.prefs.miniFull = !state.prefs.miniFull; save.prefs(); renderMini(); break;
