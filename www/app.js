@@ -4780,12 +4780,13 @@ function audioNote(t) {   // under the language control: what you'll hear
 const natXl = () => { if (naturalHas()) return "";
   const ls = Object.keys(XL.langs || {}).filter(l => xlKokoro(l).length).map(l => `${XL.langs[l].name} (${xlKokoro(l).map(v => KOKORO_XL[v].name).join(", ")})`);
   return ls.length ? ` It also has voices for ${ls.length > 1 ? ls.slice(0, -1).join(", ") + " and " + ls[ls.length - 1] : ls[0]}.` : ""; };
-function voiceField() {
+function voiceField(inDialog) {
   if (!canSpeak() && !AV.on() && !VX()) return `<div class="field"><label>AI voice</label><span class="note">This ${DEVICE} has no speech engine, so chapters without an English recording play in Hebrew.</span></div>`;
   const on = state.prefs.aiVoice !== false;
-  return `<div data-voicefield><div class="field"><label>AI voice</label>
-    <button class="opt" data-aivoice aria-pressed="${on}"><span style="flex:1"><b>Read the English aloud where there's no recording</b><br><span class="note">An AI voice reads the translation, section by section. Labelled "AI voice".</span></span><span class="switch ${on ? "on" : ""}" aria-hidden="true"></span></button></div>
-    <div class="field" data-enginefield ${on ? "" : "hidden"}><label>Which voice</label><div data-engines>${engineList()}</div></div></div>`;
+  const toggle = `<div class="field">${inDialog ? "" : `<label>AI voice</label>`}
+    <button class="opt" data-aivoice aria-pressed="${on}"><span style="flex:1"><b>Read the English aloud where there's no recording</b><br><span class="note">An AI voice reads the translation, section by section. Labelled "AI voice".</span></span><span class="switch ${on ? "on" : ""}" aria-hidden="true"></span></button></div>`;
+  const list = `<div class="field" data-enginefield ${on ? "" : "hidden"}>${inDialog ? "" : `<label>Which voice</label>`}<div data-engines="${inDialog ? "dialog" : ""}">${engineList(inDialog)}</div></div>`;
+  return `<div data-voicefield>${inDialog ? list + toggle : toggle + list}</div>`;   // in the dialog the voices come first
 }
 function mb(n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.round(n / 1e6) + " MB"; }
 let VSTAT = null;
@@ -4819,13 +4820,6 @@ function piperRow(v) {
   const x = PIPER_VOICES[v];
   return voiceRow({ id: "p:" + v, attr: "data-pvoice", name: x.name, note: x.note, on: piperHas(v) && piperChoice() === v, have: piperHas(v), size: `${x.mb} MB`, extraRemove: true, tryKey: "piper:" + v });
 }
-/* Which Kokoro model the website uses, said on the row and switchable right there, before or after downloading:
-   Compact (the default, 8-bit, about a quarter of the memory) or Full. Each says whether it is on this device. */
-function kokoroModelRow() {   // the withdrawn compact model, if it is still on this device, and a word where Natural can't keep up
-  const old = Q8HAVE ? `<div class="dlvoice"><span class="note">The old compact model is still on this ${DEVICE} (about ${KOKORO_Q8_MB} MB). Pearls no longer uses it: it was too slow in a browser.</span> <button class="linkbtn" data-q8rm>Remove it</button></div>` : "";
-  const slow = voiceAdvice().rec === "natural" ? "" : `<div class="note">On a website, Natural keeps up only with a graphics chip to run on. On this ${DEVICE} it will pause between sentences, so Light is the better choice here.</div>`;
-  return old + slow;
-}
 /* the other languages' voices: in Listening → Voice, and also right under the language on the Language tab, where a
    reader who picks it looks for them (Curió, 16 Dec 2026: "too complicated" to find them only under Voice) */
 const xlOffered = l => !!VX() && !!(XL.langs && XL.langs[l]) && xlVoices(l).length > 0;
@@ -4841,10 +4835,14 @@ const natShared = () => `<p class="note">Natural voices share one large model (a
 /* the recommended voice's kind comes first, under a line that says why it suits this device */
 const xlRows = l => {
   const nat = !!KOKORO_XL[xlRec(l)], more = xlKokoro(l).filter(v => v !== xlRec(l)).map(v => KOKORO_XL[v].name).join(", ");
-  const k = naturalHas() ? natShared() + xlKokoroRows(l) : nat ? xlNatRow(l) : "";
+  const k = naturalHas() ? xlKokoroRows(l) : nat ? xlNatRow(l) : "";
   const how = naturalHas() || !more ? "" : `<span class="note" lang="${l}">${XL_NATURAL[l](more, naturalMb())}</span>`;
-  return (xlChoice(l) === xlRec(l) ? "" : `<p class="note xlwhy">${esc(nat ? voiceAdvice().why : `${xlName(xlRec(l))} is a light voice: it reads without long pauses on this ${DEVICE}.`)}</p>`) + (nat ? k + xlPiperRows(l) : xlPiperRows(l) + k) + how;
+  /* the voices first, the explanations after them (Curió, 22 Dec 2026: "i have to scroll too much here") */
+  return (nat ? k + xlPiperRows(l) : xlPiperRows(l) + k) + how + (naturalHas() ? natShared() : "")
+    + (xlChoice(l) === xlRec(l) ? "" : `<p class="note xlwhy">${esc(nat ? voiceAdvice().why : `${xlName(xlRec(l))} is a light voice: it reads without long pauses on this ${DEVICE}.`)}</p>`);
 };
+/* the language this reader listens in, when it isn't English: Settings and the Voice dialog then list only its voices */
+const xlReader = () => { const l = langPref(); return XL_VOICE_LANGS.includes(l) && xlOffered(l) && !listenEn(l) ? l : ""; };
 /* the same sentence in the language it is about, for the welcome screen and the Language tab, naming Settings' tabs as they show in that language */
 const XL_NATURAL = {
   es: (n, mb) => `Las voces naturales (${n}) necesitan un modelo grande, de unos ${mb} MB, que se descarga una sola vez. Descárgalo en Ajustes → Audio → Qué voz; después, cada voz añade unos 0,5 MB.`,
@@ -4857,41 +4855,51 @@ const XL_LISTEN = {
   fr: ["Écouter en français", "Téléchargez une voix IA. Elle lit à voix haute les chapitres en français."],
 };
 const xlLangBody = () => { const l = langPref(); return xlOffered(l) ? `<label lang="${l}">${XL_LISTEN[l][0]}</label><span class="note" lang="${l}">${XL_LISTEN[l][1]}</span>${xlRows(l)}` : ""; };
-function engineList() {
+function engineList(inDialog) {
   const V = VX(), e = engineChoice(), st = VSTAT || {};
   const has = engineHas;
+  const dl = (id, size) => {
+    if (DLP[id]) return `<div class="note dlvoice">Downloading… ${mb(DLP[id].loaded)}${DLP[id].total ? ` of ${mb(DLP[id].total)}` : ""}</div>`;
+    return has(id) ? "" : `<div class="dlvoice"><button class="btn gold" data-vdl="${id}">Download (${size})</button> <span class="note">Until it's downloaded, your ${DEVICE}'s voice reads.</span></div>`;
+  };
+  /* what is taking room, after the voices: removing is housekeeping, not choosing */
+  const storage = () => {
+    let out = "";
+    if (V && has("natural")) {
+      const bytes = NK.on() ? NK.bytes : st.bytes;
+      out += `<div class="dlvoice"><span class="note">The Natural model takes ${bytes ? mb(bytes) : `about ${naturalMb()} MB`}.</span>${NE.kind === "natural" && /Core ML/.test(NE.how) ? ` <span class="note">(Core ML)</span>` : ""} ${rmCtl("natural", "data-vrm", "natural", bytes ? mb(bytes) : `about ${naturalMb()} MB`, ENGINE_NAME.natural || "natural")}</div>`;
+      if (!NK.on() && localStorage.getItem(KGPU_KEY)) out += `<div class="dlvoice"><span class="note">Moved off the graphics chip because it froze this ${DEVICE}.</span> <button class="linkbtn" data-kgpu>Use the graphics chip again</button></div>`;
+    }
+    if (V && Q8HAVE && !NK.on()) out += `<div class="dlvoice"><span class="note">An old voice file takes ${KOKORO_Q8_MB} MB and is no longer used.</span> <button class="linkbtn" data-q8rm>Remove it</button></div>`;
+    return out ? `<div class="vstore">${out}</div>` : "";
+  };
+  const wifi = () => { if (!(V && !DESKTOP && (NATIVE || PHONEISH))) return ""; const wo = V.wifiOnly(); return `<button class="opt" data-vwifi aria-pressed="${wo}"><span style="flex:1"><b>Download voices on Wi-Fi only</b></span><span class="switch ${wo ? "on" : ""}" aria-hidden="true"></span></button>`; };
+  const xr = xlReader();
+  if (xr) return xlRows(xr) + storage() + wifi();
   /* an engine's voices show when it is chosen, and also whenever something of it is on this device, so a voice can
      always be removed (or chosen) without first switching engines */
   const row = (id, title, text, extra, shown) => `<div class="voicerow"><button class="opt ${e === id ? "on" : ""}" data-engine="${id}"><span class="radio ${e === id ? "on" : ""}"></span><span style="flex:1"><b>${title}</b>${V && voiceAdvice().rec === id ? " " + recBadge() : ""}<br><span class="note">${text}</span></span></button></div>${(e === id || shown) && extra ? `<div class="enginesub">${extra}</div>` : ""}`;
-  const dl = (id, size) => {
-    if (DLP[id]) return `<div class="note dlvoice">Downloading… ${mb(DLP[id].loaded)}${DLP[id].total ? ` of ${mb(DLP[id].total)}` : ""}</div>`;
-    if (!has(id)) return `<div class="dlvoice"><button class="btn gold" data-vdl="${id}">Download (${size})</button> <span class="note">Until it's downloaded, your ${DEVICE}'s voice reads.</span></div>`;
-    const how = (NE.kind === id && NE.how ? ` · runs on the ${NE.how}` : "")
-      + (id === "natural" && !NK.on() && localStorage.getItem(KGPU_KEY) ? ` (moved off the graphics chip because it froze this ${DEVICE}) <button class="linkbtn" data-kgpu>Use the graphics chip again</button>` : "");
-    const bytes = id === "natural" ? (NK.on() ? NK.bytes : st.bytes) : 0;
-    return `<div class="dlvoice"><span class="note">On this ${DEVICE}${bytes ? ` · ${mb(bytes)}` : ""}${how}.</span> ${rmCtl(id, "data-vrm", id, bytes ? mb(bytes) : `about ${naturalMb()} MB`, ENGINE_NAME[id] || id)}</div>`;
-  };
-  const tri = (k, label) => `<button class="iconbtn" data-ktry="${k}" aria-label="Hear ${esc(label)}">${I.play}</button>`;
   /* the other languages' voices sit under their own engine, as the English ones do (Curió, 17 Dec 2026: Natural and
-     Light were mixed in one list per language) */
+     Light were mixed in one list per language); the Voice dialog leaves them to Settings */
   const XL_WHY = { pt: "It says the guttural ḥ the Brazilian way, like rr.", es: "It says the guttural ḥ like the Spanish j.", fr: "It says the guttural ḥ like the French r." };
-  const xlLight = () => XL_VOICE_LANGS.filter(xlOffered).map(l => `<div class="note sublabel">${XL_VOICE_NAME[l]}</div><span class="note">For chapters you read in ${XL.langs[l].name}. ${XL_WHY[l]}</span>${xlPiperRows(l)}`).join("");
-  const xlNat = () => XL_VOICE_LANGS.filter(l => XL.langs && XL.langs[l] && xlKokoro(l).length).map(l => `<div class="note sublabel">${XL_VOICE_NAME[l]}</div><span class="note">For chapters you read in ${XL.langs[l].name}.</span>${xlKokoroRows(l)}`).join("");
-  let out = "";
+  const xlLight = () => inDialog ? "" : XL_VOICE_LANGS.filter(xlOffered).map(l => `<div class="note sublabel">${XL_VOICE_NAME[l]}</div><span class="note">For chapters you read in ${XL.langs[l].name}. ${XL_WHY[l]}</span>${xlPiperRows(l)}`).join("");
+  const xlNat = () => inDialog ? "" : XL_VOICE_LANGS.filter(l => XL.langs && XL.langs[l] && xlKokoro(l).length).map(l => `<div class="note sublabel">${XL_VOICE_NAME[l]}</div><span class="note">For chapters you read in ${XL.langs[l].name}.</span>${xlKokoroRows(l)}`).join("");
+  let out = "", about = [];
   if (V) {
-    const rtf = rtfs();
-    const sp = id => rtf[id] ? ` Measured here: ${rtf[id].toFixed(1)}× real time${rtf[id] < 1 ? ", too slow to read without pauses" : ""}.` : "";
-    out += row("natural", "Natural (Kokoro)", `The most natural voice, and it says the Hebrew guttural ḥ. It runs on this ${DEVICE}, so nothing is sent anywhere. Fast on a Mac, a PC or a recent iPad; on most phones expect pauses. Its voices share one large model, downloaded once; after that, each voice adds about 0.5 MB.${natXl()}${sp("natural")}`,
-      (NK.on() ? "" : kokoroModelRow()) + dl("natural", `about ${naturalMb()} MB`) + (has("natural") ? `<div class="note sublabel">Speaker</div>${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}${xlNat()}` : ""), has("natural"));
-    out += row("piper", "Light (Piper)", `It also runs on this ${DEVICE} and is much lighter: keeps up on any device. More robotic, no guttural ḥ. Each voice is a whole model of its own (about 63 MB). Only voices whose recordings are free to use (licences on the Credits page).${sp("piper")}`,
-      `<div class="note sublabel">Voice</div>${piperListed().map(piperRow).join("")}${piperListed().some(piperHas) ? "" : `<span class="note">Until a voice is downloaded, your ${DEVICE}'s voice reads.</span>`}${xlLight()}`, piperListed().some(piperHas));
+    const rtf = rtfs(), slow = voiceAdvice().rec !== "natural" && !NK.on();
+    out += row("natural", "Natural (Kokoro)", "Sounds the most like a person.",
+      dl("natural", `about ${naturalMb()} MB`) + (has("natural") ? `<div class="spkgrid">${Object.entries(KOKORO_VOICES).map(([k, n]) => kokoroRow(k, n)).join("")}</div>${xlNat()}` : ""), has("natural"));
+    out += row("piper", "Light (Piper)", "Lighter, and keeps up on any device.",
+      `${piperListed().map(piperRow).join("")}${piperListed().some(piperHas) ? "" : `<span class="note">Until a voice is downloaded, your ${DEVICE}'s voice reads.</span>`}${xlLight()}`, piperListed().some(piperHas));
+    if (rtf.natural && rtf.natural < 1) about.push(`Natural is too slow on this ${DEVICE} to read without pauses.`);
+    else if (slow) about.push(`On this ${DEVICE}, Natural will pause between sentences. Light is the better choice here.`);
+    about.push(`Natural says the Hebrew guttural ḥ; Light doesn't. Natural voices share one large model; after it, each voice adds about 0.5 MB.`, ...(natXl() ? [natXl().trim()] : []), `Voices run on this ${DEVICE}, so nothing is sent anywhere.`);
   }
-  if (canSpeak() || AV.on()) out += row("device", `This ${DEVICE}'s voice`, "Always there, nothing to download. How it sounds depends on the voices installed.",
+  if (canSpeak() || AV.on()) out += row("device", `This ${DEVICE}'s voice`, "Nothing to download.",
     `<div class="voicelist" data-voices>${voiceList()}</div>${AV.on() ? "" : `<span class="note">More voices: on iPhone and iPad, Settings → Accessibility → Spoken Content → Voices → English (the "Enhanced" and "Premium" ones sound best). On a Mac, System Settings → Accessibility → Spoken Content. On Android, the Text-to-speech settings. On Windows, Settings → Time &amp; language → Speech → Manage voices.</span>`}`);
-  if (V && !DESKTOP && (NATIVE || PHONEISH)) { const wo = V.wifiOnly(); out += `<button class="opt" data-vwifi aria-pressed="${wo}"><span style="flex:1"><b>Download voices on Wi-Fi only</b></span><span class="switch ${wo ? "on" : ""}" aria-hidden="true"></span></button>`; }
-  return out;
+  return out + storage() + about.map(x => `<p class="note vabout">${x}</p>`).join("") + wifi();
 }
-function refreshEngines() { document.querySelectorAll("[data-henote]").forEach(n => { n.hidden = langPref() !== "he"; }); document.querySelectorAll("[data-voicewrap]").forEach(n => { n.hidden = langPref() === "he"; }); document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(); }); document.querySelectorAll("[data-xllang]").forEach(n => { n.innerHTML = xlLangBody(); n.hidden = !xlOffered(langPref()); }); document.querySelectorAll("[data-xlask]").forEach(n => { const l = n.dataset.xlask; n.innerHTML = xlRows(l); const go = $("[data-go]", n.closest(".dialog")); if (go) go.hidden = !xlChoice(l); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); document.querySelectorAll("[data-vswitch]").forEach(n => keepFocusIn(n, () => { n.innerHTML = voiceSwitchBody(); })); document.querySelectorAll("[data-onbvoice]").forEach(n => { if (!n.dataset.done) n.innerHTML = onbVoiceHTML(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
+function refreshEngines() { document.querySelectorAll("[data-henote]").forEach(n => { n.hidden = langPref() !== "he"; }); document.querySelectorAll("[data-voicewrap]").forEach(n => { n.hidden = langPref() === "he"; }); document.querySelectorAll("[data-engines]").forEach(n => { n.innerHTML = engineList(n.dataset.engines === "dialog"); }); document.querySelectorAll("[data-xllang]").forEach(n => { n.innerHTML = xlLangBody(); n.hidden = !xlOffered(langPref()); }); document.querySelectorAll("[data-xlask]").forEach(n => { const l = n.dataset.xlask; n.innerHTML = xlRows(l); const go = $("[data-go]", n.closest(".dialog")); if (go) go.hidden = !xlChoice(l); }); document.querySelectorAll("[data-qvoice]").forEach(n => { n.innerHTML = quickVoiceBody(); }); document.querySelectorAll("[data-vswitch]").forEach(n => keepFocusIn(n, () => { n.innerHTML = voiceSwitchBody(); })); document.querySelectorAll("[data-onbvoice]").forEach(n => { if (!n.dataset.done) n.innerHTML = onbVoiceHTML(); }); if (typeof renderMini === "function" && typeof cur === "function" && cur()) renderMini(); document.querySelectorAll("[data-langnote]").forEach(n => { const x = BYID[n.dataset.langnote]; if (x) n.innerHTML = audioNote(x); }); }
 function voiceStatus() { const V = VX(); if (V) V.status().then(x => { VSTAT = x; refreshEngines(); }).catch(() => {}); if (V) kokoroFiles(); checkVoices().then(refreshEngines); }
 /* a new voice takes over where the old one was, not at the start of the section: starting over sounded like the
    reading looping, and it happened by itself when the app's voices arrived after the device voice had begun */
@@ -5272,7 +5280,7 @@ function quickVoiceBody() {
 let QOPEN = "";   // the engine whose speakers are open in the quick Voice dialog
 let VCUE_PULSE_ROW = false;   // the dialog was opened from the voice cue: its suggested voice pulses (once)
 function quickVoice(fromCue) {
-  if (cur() && xlListen(cur())) return voiceSwitch();   // this sheet is about the English voices
+  if (xlReader()) return cur() && xlListen(cur()) ? voiceSwitch() : voiceDialog();   // this sheet is about the English voices
   QOPEN = ""; VCUE_PULSE_ROW = !!fromCue && !stillMotion(); VCUE_SEEN = true;
   dialog(`<h3>Voice</h3><div data-qvoice>${quickVoiceBody()}</div>`, (s, close) => {
     voiceStatus();
@@ -5290,7 +5298,7 @@ function quickVoice(fromCue) {
   });
 }
 function voiceDialog() {
-  dialog(`<h3>AI voice</h3><p class="note">Chapters with no English recording are read aloud by an AI voice. Pick one; ▶ plays a sample.</p>${voiceField()}
+  dialog(`<h3>AI voice</h3>${voiceField(true)}
     <div style="display:flex;justify-content:flex-end"><button class="btn gold" data-x>Done</button></div>`, (s, close) => { wireVoiceField(s); $("[data-x]", s).onclick = close; });
 }
 /* Follow along (Settings → Follow along; prefs.follow): while the AI voice reads, mark what it is saying, in the
@@ -7594,7 +7602,7 @@ render();
 tagHebrew(document.querySelector("header, .top") || document.body);
 syncStart();
 setTimeout(dailyLook, 5000);
-window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, alignAt, alignWant, alignSec, tokenFrac, ALIGN, webDevice, unlockSpeech, keepStorage, positionState, SPEC, radioCard, quickVoice, reloadVoice, voiceAdvice, shortVoiceLabel, voiceTipHTML, voiceTip, voiceCueOn, onbVoiceWords, engineChoice, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking, renderMini, sleepSet, sleepExtend, sleepStop, stillBar, carMode, saveMoment, stepBack, bedtimeCheck, sunsetToday, SUN, LEVEL, evenVol, skipB, skipF, fridayCheck, betweenCue, sleepLabel };   // handy for debugging
+window.PEARLS = { settingsDialog, exportDoc, importText, applyPrefs, ruler, keepPearl, vRead, pearlSentence,  printGather, printDialog, shabbatSpec, printSpecs, SYNC, syncNow, syncPull, localDoc, applyDoc, playMode, setPlayMode, radioStart, upcoming, toggleList, studied, onList, listPl, recommend, similar, TRACKS, VOLS, PRESETS, state, R, cleanHTML, setScheme, setEnWords, renderHebrewChapter, loadBook, DL, dlState, smartRun, downloadTrack, P, audio, listenLang, BYID, setLang, NE, NK, Neural, contentSync, paintSpokenPara, estimateAt, sentenceRanges, alignAt, alignWant, alignSec, tokenFrac, ALIGN, webDevice, unlockSpeech, keepStorage, positionState, SPEC, radioCard, quickVoice, reloadVoice, haveCompact: v => { Q8HAVE = v; refreshEngines(); }, voiceAdvice, shortVoiceLabel, voiceTipHTML, voiceTip, voiceCueOn, onbVoiceWords, engineChoice, stopTrial, voiceLex, forEngine, srcFor, xlListen, xlChoice, sayPt, sayXl, listenName, VHAVE, trialBusy: () => !!trialMaking, renderMini, sleepSet, sleepExtend, sleepStop, stillBar, carMode, saveMoment, stepBack, bedtimeCheck, sunsetToday, SUN, LEVEL, evenVol, skipB, skipF, fridayCheck, betweenCue, sleepLabel };   // handy for debugging
 })();
 
 /* Rows that scroll sideways (the section chips, a section's tools) show a flat "›" at the right edge while more is hidden

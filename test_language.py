@@ -95,6 +95,13 @@ def report(name):
 
 SEARCHES = {"es": ["velas de shabat", "carne y leche", "bendiciones", "ayuno", "tefilin", "muktze"], "pt": ["velas de shabat", "carne e leite", "bênçãos", "jejum", "tefilin", "muktsê"],
             "fr": ["bougies de chabbat", "viande et lait", "bénédictions", "jeûne", "téphilines", "mouktsé"], "he": ["נרות שבת", "בשר וחלב", "ברכות", "תענית", "תפילין", "מוקצה"]}[L]
+VOICE_STUB = """have => {
+  const dl = new Set(have), all = have.length > 0;
+  window.Voice = Object.assign({}, window.Voice, { needsDownload: id => !dl.has(id), wifiOnly: () => true, setWifiOnly() {},
+    status: async () => ({ bytes: 373e6 }), mayDownload: () => ({ ok: true }), sizeMb: () => 63, remove: async id => { dl.delete(id); } });
+  PEARLS.NE.load = (k, o = {}) => { if (o.onBytes) o.onBytes({ url: 'x', loaded: 5e6 }); return new Promise(() => {}); };   // a download that is still running
+  if (all) for (const v of ['en_US-mike-medium', 'pt_BR-faber-medium', 'es_ES-davefx-medium']) PEARLS.VHAVE.set('p:' + v, true);
+}"""
 VOICE = {"es": "es_ES-davefx-medium", "pt": "pt_BR-faber-medium", "fr": "fr_FR-mls-medium#1590", "he": ""}[L]
 PAGES = ["", "books", "books-official", "books-ai", "books-he", "library", "progress", "search", "credits", "licences", "updates", "missing", "calendar", "daily", "read", "history", "downloads", "spelling", "pl-daily-mix", "pl-later"]
 
@@ -184,6 +191,33 @@ with sync_playwright() as p:
             check(f"“{m}”: the Hebrew beside {L}", pg.evaluate("PEARLS.state.prefs.pair") == L, pg.evaluate("PEARLS.state.prefs.pair"))
         report("Both and Side by side: nothing in another language")
     pg.close()
+
+    # the Voice dialog and Settings → Listening as a real device shows them: nothing downloaded, everything downloaded (with
+    # the old compact model, Natural measured slow or fast), a Remove asked for and a download running. A browser with no voice
+    # on it shows none of these, which is how English stayed there (22 Dec 2026).
+    EN_NAMES = r"\b(?:Reuben|Asher|Ezra|Gideon|Hannah|Miriam|Esther|Naomi|Joshua|Benjamin|Leah)\b"
+    english = set()
+    for state, have, rtf in (("no voice", [], 0), ("all voices, Natural fast", ["natural", "piper"], 1.8), ("all voices, Natural slow", ["natural", "piper"], 0.5)):
+        pg = visit({"secView": "all", "read": L}); pg.evaluate("r => r && localStorage.setItem('pearls.voiceRtf', JSON.stringify({ natural: r }))", rtf)
+        pg.evaluate(VOICE_STUB, have); pg.wait_for_timeout(300)
+        def shown(where):
+            pg.wait_for_timeout(400); scan(pg, where)
+            if pg.locator(".dialog").count() and L in ("es", "pt", "fr"): english.update(re.findall(EN_NAMES, pg.inner_text(".dialog")))
+        def again():   # the states only a tap reaches
+            for sel in ("[data-vrm], [data-rmask='natural']", "[data-vdl], [data-xlvdl]"):
+                e = pg.locator(".dialog").locator(sel).locator("visible=true")
+                if e.count(): e.first.evaluate("e => e.click()"); shown(state + ", after a tap")
+        def close():
+            pg.evaluate("document.querySelectorAll('.scrim').forEach(s => s.remove())")
+        pg.evaluate("PEARLS.quickVoice()"); pg.wait_for_timeout(300)
+        if pg.locator(".dialog [data-qall]").count(): pg.locator(".dialog [data-qall]").evaluate("e => e.click()")
+        pg.wait_for_timeout(700); pg.evaluate("h => PEARLS.haveCompact(h)", bool(have))
+        check(f"the Voice dialog opens ({state})", pg.locator(".dialog").count() == 1, pg.locator(".dialog").count()); shown("Voice dialog, " + state); again(); close()
+        pg.evaluate("PEARLS.settingsDialog()"); pg.wait_for_timeout(500)
+        pg.evaluate("document.querySelector(\"[data-sgtab='listen']\").click()"); shown("Settings, Listening, " + state); close()
+        pg.close()
+    report("the Voice dialog and Settings → Listening in the reader's language")
+    if L in ("es", "pt", "fr"): check("no English voice offered to this reader there", not english, sorted(english))
 
     # a first visit from a browser in this language
     pg = visit(None, {"es": "es-ES", "pt": "pt-BR", "fr": "fr-FR", "he": "he-IL"}[L]); pg.wait_for_timeout(600); scan(pg, "first visit")

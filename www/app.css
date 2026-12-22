@@ -612,6 +612,12 @@ body[data-hefont="david"] .heb-orig,body[data-hefont="david"] .hebslot{font-size
 .switch.on::after { left: 18px; background: var(--on-gold); }
 .enginesub { margin: 0 0 8px 34px; padding-left: 12px; border-left: 2px solid var(--line); }
 .enginesub .dlvoice { margin-left: 0; }
+.spkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); column-gap: 14px; }
+.spkgrid .btn { padding: 6px 12px; font-size: 13px; }
+.spkgrid .note { display: block; }
+.vstore { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
+.vstore .dlvoice { margin-left: 0; }
+.vabout { margin: 8px 0 0; }
 .sublabel { text-transform: uppercase; letter-spacing: .08em; margin: 6px 0 2px; }
 .opt.pick .tick { color: var(--gold); font-weight: 800; margin-left: 8px; }
 
