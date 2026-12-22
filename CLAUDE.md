@@ -395,6 +395,7 @@ the Hebrew; the Portuguese used the Spanish as a helper). Since 21 Dec 2026 all 
   chapter at the section playing) and, while an AI voice reads, the **voice chip** (`.aipill`). It opens `voiceSwitch()`:
   only the voices already on the device that can read what is playing (es/pt/fr: that language's; English: Natural,
   Light and the device's own), one tap each; "Get more voices" leads to the download lists. `test_voice.py` covers it.
+- **The Voice dialog shows voices first** (22 Dec 2026, Curió: "i have to scroll too much here"): `voiceDialog()` has no intro; speakers, then what takes room (remove), then notes, then the on/off switch. A reader who listens in es, pt or fr (`xlReader()`) sees only that language's voices there and in Settings → Listening. `test_language.py` opens both with voices downloaded, so add a state there for anything that only shows on a device that has a voice.
 - **One language, AI voice** (2.7): `prefs.read` (en, he, both) sets reading and listening together; `setLang()` is
   the one switch (Settings, the chapter page, Now Playing, the mini player's EN/עב pill), and changing it reloads the
   audio. `listenLang(t)` picks the audio: the English recording, else the **AI voice** (`tts`: the device's speech
