@@ -1066,6 +1066,12 @@
     ['Tefila', 'Prayer'], ['Berajot', 'Berakhot'], ['Pesaj', 'Pesach'], ['Sucot', 'Sukkot'], ['Iamim Noraim', 'Days of Awe'],
     ['Emuna uMitzvoteiha', 'Emunah Umitzvoteha'], ['Emuna uMitsvoteha', 'Emunah Umitzvoteha'], ['Emuna uMitzvoteha', 'Emunah Umitzvoteha'],
     ['Simchat HaBait UVirchato', "Simchat Habayit U'Virkhato"], ['Simjat HaBait UVirjato', "Simchat Habayit U'Virkhato"],
+    // one name for each book in our translations (tools/creep.py checks them): the French titles, the Hebrew names in Portuguese and Spanish
+    ['Prière', 'Prayer'], ['Prière des femmes', "Women's Prayer"], ['La nation et la terre', 'The Nation and the Land'], ['Famille', 'Family'],
+    ['Fêtes', 'Festivals'], ["Sim'hat Habayit Ouvirkhato", "Simchat Habayit U'Virkhato"], ['Jours redoutables', 'Days of Awe'],
+    ["Chévi'it et Yovel", 'Shemitah and Yovel'], ['Cacheroute', 'Kashrut'], ["Taharat hamichpa'ha", 'Family Purity'], ['Guiyour', 'Giyur'],
+    ['La émouna et ses mitsvot', 'Emunah Umitzvoteha'], ['Pessach', 'Pesach'], ['HaAm VeHaArets', 'The Nation and the Land'],
+    ['Mishpachá', 'Family'], ['Mishpajá', 'Family'], ['Guiur', 'Giyur'],
     ['Taharat Hamishpaja', 'Family Purity'], ['Taharat Hamishpacha', 'Family Purity'], ['Tefilat Hanashim', "Women's Prayer"]].forEach(function (r) { PH_VOL_EN[foldMT(r[0])] = r[1]; });
   var PH_TITLES = {}; Object.keys(PH_VOL_HE).forEach(function (k) { PH_TITLES[PH_VOL_HE[k]] = 1; });
   // the numbered collections, matched apart because folding would make "I" and "II" one word

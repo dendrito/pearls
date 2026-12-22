@@ -1498,3 +1498,6 @@ body.langwait, body.langwait * { cursor: progress; }
 .lx-sunother,.lx-sunplace{margin-top:8px}
 .lx-sunother input{width:7em}
 .lx-sunplace>label{display:block;margin-bottom:2px}
+
+/* the credit for the English translation goes with the English text; the chapter's own credit (.phcredit) always shows */
+.read-he .enfoot{display:none}

@@ -36,7 +36,7 @@ the build.
 | es | Pésaj (one line) and Pesaj (another) | **Pesaj** |
 | es | kezait, reviit, kebeitzá | **kazait** (99), **reviít** (38), **kabeitzá** |
 | es | Ha capitalised: HaMazón, HaMotzí, HaGafen | **Hamazón** (190 against 31), **Hamotzí**, **Haadamá**, **Haetz**, **Hagafen**; HaTov VeHameitiv and HaGomel keep the capital |
-| es | Iom Kipur | **Yom**, **Ya’akov**, **Ytzjak**, **Yehudá**, **Yovel** (initial Y throughout) |
+| es | Iom Kipur | **Yom**, **Ya’akov**, **Itzjak** (corrected 22 Dec 2026: Har Bracha writes Itzjak, see docs/glossary.md), **Yehudá**, **Yovel** (initial Y throughout) |
 | es | Rambam in prose | **Rambám** (231), Rambán, Rashbá, Ramá for the Rema (152) |
 | es, pt | a verse says "el Eterno" / "o Eterno" | **HaShem** in translated verses («alabad a HaShem desde los cielos»); "el Eterno" once inside a quotation. Curió chose HaShem (30 Nov) |
 | en | Shemoneh Esrei | **Amida** (1,059 against 98) |
@@ -45,7 +45,7 @@ the build.
 **Rules that were missing** (now added, with their counts in the briefs): a priori / a posteriori in Spanish (123 and 54;
 our Spanish had lejatjilá, bediavad, en principio, de antemano), le-khatḥila / be-di’avad in English (our English also had
 "ab initio"), tierra de Israel and terre d’Israël in lower case, rishonim in lower case or sabios medievales, revisar for
-בדיקה, ingerir / ingesta, ablución de las manos, Zimún and Zimoun with a capital, cohén, trefá and taref, matarife, Yossef for
+בדיקה, ingerir / ingesta, ablución de las manos, Zimún and Zimoun with a capital, cohen (corrected 22 Dec 2026), trefá and taref, matarife, Yossef for
 people in French, Séfer in French prose, American spelling and curly quotes in English (every official volume, no exceptions).
 
 **Expression and context rules** (Curió asked for "uses of expressions" and "context"). The strongest finding of the audit:
@@ -94,10 +94,10 @@ items change wording and need the Hebrew beside them.
 | ראשונים → los rishonim (lower case) or sabios medievales | 291 | find and replace |
 | זימון → Zimún (capital) | 29 | find and replace |
 | blessing names Ha+lower case: Hamazón, Hamotzí, Haadamá, Haetz, Hamijiá, Hagafen | 22 | find and replace |
-| Hebrew-initial י → Y: Yom, Ya’akov, Ytzjak, Yehudá, Yovel | 536 | find and replace |
+| Hebrew-initial י → Y: Yom, Ya’akov, Yehudá, Yovel | 536 | find and replace |
 | no accent where Har Bracha writes none: Sefer, Zohar, jesed, nefesh, Kneset, Kodesh | 991 | find and replace |
 | Rishonim in prose as Har Bracha: Rambám, Rambán, Rashbá, Ramá (outside parentheses; citations keep Rambam, Rema) | 1,256 | find and replace, outside citations |
-| כהן → cohén / cohanim, not kohen | 149 | find and replace |
+| כהן → cohanim, not kohen (the singular is cohen: corrected 22 Dec 2026) | 149 | find and replace |
 | quotation marks « » (Har Bracha), not " " | 12,477 | one script |
 | apostrophe ’ (D’s, Ya’akov), not straight ' | 5,297 | one script |
 | sentence opening "Y …" (a calque of the Hebrew ו) | 9,418 | re-read each place |

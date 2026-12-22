@@ -7,6 +7,10 @@ abbreviations), with the differences below. Translate **from the Hebrew** in `wo
 a hard sentence, an abbreviation or a reference, but the Hebrew is the source. Never translate a helper, and where a helper
 and the Hebrew differ, follow the Hebrew. Do not copy a helper's [?] marks without checking the Hebrew yourself.
 
+**One form per word: `docs/glossary.md` wins.** Where this brief and the glossary give a word two spellings, use the glossary's: a
+script counts Har Bracha's own published text and picks the form, so no rule here rests on memory. Never add a spelling rule with a
+count typed by hand: list the word in `work/glossary/forms.json` and run `python3 tools/glossary.py measure`.
+
 ## Output
 Write `work/fr/BB-CC.json`, same shape with French field names:
 ```json
@@ -32,8 +36,8 @@ Two apostrophes, as Har Bracha prints them (14,028 ’ and 3,204 ‘ in their 18
   (Yits‘haq, Aqiba, Ya‘aqov, miqvé, Qidouch, ‘iqar, Pisqé, Yalqout, Tsadiq; they write no k for ק), final ה not written.
 - Prefix ה written **Ha** joined, capitalised when it begins a name: Hamotsi, Haguéfen; after Birkat it is lower case, as Har
   Bracha (Birkat hamazon 353, Birkat Hamazon 4; Birkat hagomel).
-- Established forms: Chabbat, Qidouch, Havdala, Pessa‘h, Soukot (Souka), Roch Hachana, Yom Kippour, ‘Hanouka, Pourim, Torah,
-  Guémara, Michna, Séfer, Talmud, Rambam, Rachi, téfillines (always this form), cohen/Cohanim (as Har Bracha), Ḥullin, tsitsit, cacherout, cacher, mitsva/mitsvot,
+- Established forms: Chabbat, Qidouch, Havdala, Pessa‘h, Soukot (Souka), Roch Hachana, Yom Kipour, ‘Hanouka, Pourim, Torah,
+  Guémara, Michna, Séfer, Talmud, Rambam, Rachi, téphilines, cohen/Cohanim (as Har Bracha), Ḥullin, tsitsit, cacheroute, cacher, mitsva/mitsvot,
   halakha/halakhot, berakha/berakhot, mélakha/mélakhot.
 - Translate ordinary words (pain, vin, fruit, bénédiction when generic). Gloss a rare term once in parentheses.
 
@@ -86,7 +90,7 @@ Counted in the 18 official chapters Pearls had then (Berakhot; it has 170 now) a
 ## Har Bracha's own conventions (Curió, 17 Nov 2026: "do it the way PH does it")
 - God: **Dieu** or **l’Éternel** (as Har Bracha's French; not "D.ieu"); prose **Dieu**.
 - A Name in transliteration is hyphenated: **Ado-naï**, **Elo-hénou** (never Adonaï, Elohénou).
-- Spellings: **Chabbat** (tractate citations stay "Shabbat 21a"), **Richonim**, **A‘haronim**, **Rabbénou** (Rabbénou Tam), a person named יצחק is **Yits‘haq**, and the work is **Nimukei Yosef**.
+- Spellings: **Chabbat** (tractate citations stay "Shabbat 21a"), **Richonim**, **A‘haronim**, **Rabbénou** (Rabbénou Tam), a rabbi named יצחק is **Yits‘haq**, and the people of the Bible have their French names, as Har Bracha writes them (Isaac, Moïse, Jacob, Salomon: see the glossary), and the work is **Nimukei Yosef**.
 - **Follow Har Bracha's own published form** (Curió, 8 Dec 2026: "always follow their form"). Wherever Har Bracha has published a translation in the language you are writing, write names, titles, the Divine Name and terms the way it does, even where that is less literal than the Hebrew; measure their text before choosing. Add nothing they don't write. מרן הרב קוק and a bare מרן הרב are **le Rav Kook** (du Rav Kook, au Rav Kook), as Har Bracha's French writes it; « notre maître » only where they use it (Rav Tsvi Yehouda, Rav Avraham Shapira). A bare מרן is **Maran** ; no name in brackets. מר"ן can be מ + ר"ן, "from the Ran" : « וכן עולה מר"ן » beside the Rema 282:1 is **c’est aussi ce qui ressort du Ran**.
 
 ## Terms Har Bracha's French uses (Curió, 22 Nov 2026: "fully, terms too")

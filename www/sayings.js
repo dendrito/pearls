@@ -377,7 +377,7 @@ window.PEARLS_SAYINGS = {"en":[["01-01",1,"With the creation of the seventh day 
 ["19-01",7,"Por medio de ello habrá paz entre todos los pueblos, de modo que el vínculo entre los pueblos, las personas y los talentos sea un vínculo fecundo de potenciación y vida, bendición y alegría.","a"],
 ["19-01",8,"Por medio de ello se crearán más puentes y canales a través de los cuales Israel podrá recibir todo el bien que hay en los pueblos, y a partir de ello podrá infundir más bendición y paz a todos los pueblos.","a"],
 ["19-01",9,"En primer lugar, porque cada persona adicional que mereció la luz de la fe en HaShem multiplicó el bien y la bendición para sí misma y para todo el mundo.","a"],
-["19-01",12,"La redención futura depende de la reunión de todas las almas de los guerim, porque cada alma tiene una virtud especial propia, y mientras su luz especial no se haya revelado, la redención se retrasa.","a"],
+["19-01",12,"La redención futura depende de la reunión de todas las almas de los prosélitos, porque cada alma tiene una virtud especial propia, y mientras su luz especial no se haya revelado, la redención se retrasa.","a"],
 ["20-01",1,"Más allá de esto, por medio de la cualidad de la fe, la persona confía en que su familia desea su bien, y en que sus amigos son realmente sus amigos.","a"],
 ["20-01",1,"Por encima de esto, por medio de la fe la persona cree que su vida tiene sentido, y en virtud de ella planifica su futuro, con la esperanza y la confianza de que logrará mejorar su vida para bien.","a"],
 ["20-01",2,"A partir de esto, quien posee la virtud de la bondad se entrega cuanto puede para añadir bien y bendición al mundo.","a"],

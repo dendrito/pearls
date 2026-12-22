@@ -1,0 +1,57 @@
+# The translation gate: scripts decide whether a change to the AI translations or their rules is sound (docs/translation-gate.md).
+# Three separate checks on a pull request, each with its findings on the run's summary page:
+#   Translations - no worse than main: structure, one spelling per word, nothing newly written a second way;
+#   Rules        - red when a rule was loosened, a decision recorded in Curió's name, or the checking itself changed:
+#                  only Curió can say that is right, by merging;
+#   Gate test    - plants mistakes and fails unless each one is caught.
+name: Translation gate
+on:
+  pull_request:
+    paths: ["work/**", "www/xl/**", "docs/glossary.md", "tools/glossary.py", "tools/review_xl.py", "tools/make_xl.py", "tools/xl_lint.py",
+            "test_glossary.py", ".github/workflows/translation-gate.yml"]
+permissions:
+  contents: read
+jobs:
+  translations:
+    name: Translations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin "+refs/heads/$GITHUB_BASE_REF:refs/remotes/origin/main"
+      - name: Structure of every AI chapter
+        run: |
+          for l in en es fr pt; do
+            python3 -I work/check.py --lang $l all > /tmp/$l.txt || bad=1
+            echo "**Structure, $l:** $(grep -c ': OK' /tmp/$l.txt) chapters sound" >> $GITHUB_STEP_SUMMARY
+            grep -v ': OK' /tmp/$l.txt | tee -a $GITHUB_STEP_SUMMARY || true
+          done
+          exit ${bad:-0}
+      - name: One spelling per word, no worse than main
+        if: always()
+        run: |
+          set -o pipefail
+          # main's own copy of the script judges the change, so a change can't soften its own judge
+          mkdir -p /tmp/gate && (git show origin/main:tools/glossary.py > /tmp/gate/glossary.py 2>/dev/null || cp tools/glossary.py /tmp/gate/glossary.py)
+          PEARLS_ROOT="$PWD" python3 /tmp/gate/glossary.py check | tee -a $GITHUB_STEP_SUMMARY
+  rules:
+    name: Rules (red = needs Curió)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin "+refs/heads/$GITHUB_BASE_REF:refs/remotes/origin/main"
+      - name: Rules, decisions and the gate itself
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/gate && (git show origin/main:tools/glossary.py > /tmp/gate/glossary.py 2>/dev/null || cp tools/glossary.py /tmp/gate/glossary.py)
+          PEARLS_ROOT="$PWD" python3 /tmp/gate/glossary.py rules | tee -a $GITHUB_STEP_SUMMARY
+  test:
+    name: Gate test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -o pipefail
+          python3 test_glossary.py | tee -a $GITHUB_STEP_SUMMARY

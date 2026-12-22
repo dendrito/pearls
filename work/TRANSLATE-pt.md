@@ -7,6 +7,10 @@ translation in `work/es/BB-CC.json` (or Har Bracha's own Spanish in `src/es/`, w
 reference, but the Hebrew is the source. Never translate the Spanish, and where the Spanish and the Hebrew differ, follow
 the Hebrew. Do not copy the Spanish's [?] marks without checking the Hebrew yourself.
 
+**One form per word: `docs/glossary.md` wins.** Where this brief and the glossary give a word two spellings, use the glossary's: a
+script counts Har Bracha's own published text and picks the form, so no rule here rests on memory. Never add a spelling rule with a
+count typed by hand: list the word in `work/glossary/forms.json` and run `python3 tools/glossary.py measure`.
+
 ## Output
 Write `work/pt/BB-CC.json`, same shape with Portuguese field names:
 ```json
@@ -23,7 +27,7 @@ curly forms, as every Har Bracha edition prints them; never straight " or '.
 
 ## Hebrew terms (the usage of Brazilian Jewish communities)
 - ח and כ without dagesh → **ch** (berachá, halachá, Bircat Hamazon, chamets, Shulchan Aruch, pikúach néfesh, melachá/melachot).
-- צ → **ts**, never tz (mitsvá, matsá, tsitsit, tsedaká, Erets, sherets; Curió, 19 Dec 2026). Names and book titles keep their published spelling (Yitzchak, Tzitz Eliezer, Sha’ar Ha-tziyun), ק → k (kidush, kashrut), ש → sh (Shabat), final ה not written.
+- צ → **ts**, never tz (mitsvá, matsá, tsitsit, tsedacá, Erets, sherets; Curió, 19 Dec 2026). Names and book titles keep their published spelling (Yitzchak, Tzitz Eliezer, Sha’ar Ha-tziyun), ק → k (kidush, kashrut), ש → sh (Shabat), final ה not written.
 - Accents by Portuguese rules for the Hebrew stress: Torá, Tefilá, berachá, halachá, mitsvá (only in fixed phrases, see below), Havdalá, Sucá, Pessach.
 - Prefix ה written **Ha** joined. In the names of the blessings it is one word with a lower-case letter after Ha, as Har
   Bracha's Spanish writes them (Birkat Hamazón 190 against HaMazón 31): **Bircat Hamazon**, **Hamotsí**, **Haadamá**, **Haets**,
@@ -90,8 +94,15 @@ PH has no Portuguese, so the Portuguese follows the choices of the Spanish (`TRA
   Vayikra, Bamidbar, Devarim, Yehoshua, Shoftim, I/II Shmuel, I/II Melachim, Yeshayahu, Yirmiyahu, Yechezkel, Hoshea, Yoel, Amos,
   Ovadia, Yoná, Micha, Nachum, Chavakuk, Tsefania, Chagai, Zecharia, Malachi, Tehilim, Mishlei, Iyov, Shir HaShirim, Rut, Eichá,
   Kohelet, Ester, Daniel, Ezra, Nechemia, I/II Divrei HaYamim. Never the Portuguese name (Gênesis, Salmos, Isaías) or the English.
-  The part goes first (II Shmuel 7:12). The person a book is named after has the same name (o profeta Yeshayahu, Rut, a moabita).
+  The part goes first (II Shmuel 7:12).
   A psalm is still "o salmo 25"; "a época dos Juízes" and "o Êxodo do Egito" (the period, the event) stay Portuguese.
+- People of the Bible (Curió, 22 Dec 2026, from a table of names): the rule is the Spanish one. A name Portuguese readers know by a
+  form close to the Hebrew takes it: **Abraham, Yaacov, Saul, Isaías, Jeremias, Ezequiel, Jonas, Oseias, Habacuque, Sofonias, Jó, Assuero,
+  Caleb, Débora**. The others keep the Hebrew name: Yitschak, Moshé, Aharon, Yossef, Yehudá, Binyamin, Shimon, Essav, Yishmael, Noach,
+  Chavá, Rivka, Rachel, Chana, Yehoshua, Shmuel, Shlomo, Eliyahu, Elisha, Pinchas, Mordechai, Nechemia, Lavan, Chizkiyahu, Haman, Shimshon,
+  Korach, Hevel, Achav. Also kept by Curió the same day: Menashé, Sodoma, Abram, Zerubavel, Yoshiyahu, Naomi, Yehonatan. So the book and the person can differ: "o profeta Isaías", but "(Yeshayahu 58:13)" and "o livro de Yeshayahu".
+  Rabbis and titles of works keep their names: Rav Avraham Shapira, Rabi Eliezer ben Yaakov, Magen Avraham, Shevut Yaakov. A name in Hebrew
+  words written out stays too ("Shel Avraham Avinu"). Every form: `docs/glossary.md`.
 - פוסקים → **posekim**, singular **posek**, not italicised (Curió, 19 Dec 2026; never juristas or decisores); חז"ל → **os nossos sábios**.
 - טרפה → **trefá**, plural **trefot** (never terefá).
 - גוי / נכרי → **não-judeu**, **não-judia**, plural **não-judeus** / **não-judias**, with the hyphen (**Não-judeu** at the start

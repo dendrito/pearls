@@ -237,7 +237,7 @@ function doAttrs(el) {
   for (const a of ATTRS) {
     const v = el.getAttribute(a); if (v == null) continue;
     if (o[a] == null || (v !== o[a] && v !== (o["_" + a]))) o[a] = v;
-    const t = lang === "en" ? null : tr(o[a]); const want = t == null ? o[a] : t;
+    const t = lang === "en" ? null : a === "title" && window.PEARLS_CITE_NAME && el.matches("a.pc-cite[data-ref]") ? PEARLS_CITE_NAME(o[a], lang, el.textContent) : tr(o[a]); const want = t == null ? o[a] : t;
     if (v !== want) { o["_" + a] = want; el.setAttribute(a, want); }
   }
 }

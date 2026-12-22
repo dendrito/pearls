@@ -1,0 +1,16 @@
+{
+ "stamp": "51d3bf8e4f5a2c38",
+ "model": "claude-opus-5-6",
+ "batch": "msgbatch_011nhF4xDNnSrWEHxyzeGA7h",
+ "findings": [
+  {
+   "part": "n1",
+   "kind": "wrong_number_or_source",
+   "hebrew": "עיון יעקב, וכ\"כ הרב משה",
+   "translation": "Ein Ya’akov; y así escribió",
+   "problem": "The Hebrew cites the work עיון יעקב (Iyun Ya'akov, the commentary by Rabbi Ya'akov Reischer), but the translation names Ein Ya'akov (עין יעקב), a different book."
+  }
+ ],
+ "thrown_out": [],
+ "unread": []
+}

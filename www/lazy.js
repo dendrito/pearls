@@ -21,7 +21,7 @@
     he: ["titles-he.js"],
     pt: ["titles-pt.js"],
     guides: ["light.js", "guides.js"],
-    cite: ["meldar-cite.js", "ibid-map.js", "zohar-daf.js", "pearls-cite-links.js"],
+    cite: ["meldar-cite.js", "ibid-map.js", "zohar-daf.js", "cite-names.js", "pearls-cite-links.js"],
     missing: ["cite-missing.js"],
     licences: ["licences.js"],
     cities: ["cities.js"],

@@ -88,6 +88,10 @@ def ed_ok(cid, m, n, heb):
     want = set(range(1, len(heb) + 1)); got = {x for e in m for x in (e if isinstance(e, list) else [e])}
     return len(m) == n and got <= want and got | set(ED["only_he"].get(cid, [])) == want
 
+def mostly_hebrew(h):
+    t = re.sub(r"<[^>]+>", " ", h)
+    return len(re.findall("[א-ת]", t)) > len(re.findall("[A-Za-zÀ-ÿ]", t))
+
 def official(lang, cid, he):
     """Har Bracha's own translation of a chapter, whole and in its own order: (sections, introduction), None when there is
     none, or a sentence saying why it can't ship (the AI translation stays whole; the two are never mixed).
@@ -100,6 +104,8 @@ def official(lang, cid, he):
     if len(intro) < len(posts): posts = [q for q in posts if q not in intro]
     else: intro = []
     slugs, m = [q["slug"] for q in posts], ed_map(cid, lang)
+    wrong = [q["slug"] for q in posts if mostly_hebrew(q["content"]["rendered"])]   # a page the site filled with Hebrew by mistake: that section isn't translated
+    if wrong: return f"official translation is not complete ({', '.join(wrong)} is in Hebrew on the site), AI kept"
     if m is None and slugs != heb:
         lack, more = [s for s in heb if s not in slugs], [s for s in slugs if s not in heb]
         if not more: return f"official translation is not complete (no {', '.join(lack)}), AI kept"

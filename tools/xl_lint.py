@@ -7,7 +7,7 @@ it never changes a file.
     python3 tools/xl_lint.py --lang pt all --slugs      # only the flagged section slugs, comma separated, for --redo
 
 What it looks for, per section:
-  - forms the brief forbids (Deus, a priori, tz, Pêssach, English or Hebrew Bible book names before chapter:verse...);
+  - forms the brief forbids (Deus, a priori, tz, Pêssach, English or Portuguese Bible book names before chapter:verse...);
   - [?], the mark the brief asks for where the translator was unsure of the Hebrew: a person or a second try should settle it;
   - a paragraph or a footnote much shorter than its Hebrew (words per Hebrew word below the 1st percentile of the 180
     chapters already published, numbers left out of the count): a sentence may be missing;
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(HERE, "work")
 
 BIBLE_EN = r"Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Isaiah|Jeremiah|Ezekiel|Hosea|Micah|Habakkuk|Zechariah|Malachi|Psalms?|Proverbs|Ecclesiastes|Lamentations|Song of Songs|Nehemiah|Chronicles"
-BIBLE_HE = r"Bereshit|Bereishit|Shemot|Vayikra|Bamidbar|Devarim|Yehoshua|Shoftim|Yeshayahu|Yirmiyahu|Yechezkel|Yeḥezkel|Tehilim|Tehillim|Mishlei|Iyov|Kohelet|Eicha|Divrei Hayamim"
+BIBLE_PT = r"G[êe]nesis|[ÊE]xodo|Lev[íi]tico|N[úu]meros|Deuteron[ôo]mio|Josu[ée]|Ju[íi]zes|I?I Samuel|I?I Reis|Isa[íi]as|Jeremias|Ezequiel|Os[ée]ias|Joel|Am[óo]s|Obadias|Jonas|Miqu[ée]ias|Naum|Habacuque?|Sofonias|Ageu|Zacarias|Malaquias|Salmos?|Prov[ée]rbios|C[âa]nticos?|Rute|Lamentações|Eclesiastes|Neemias|Esdras|Cr[ôo]nicas"
 FORBIDDEN = {
     "pt": [
         (r"\bDeus\b", "Deus (the brief: D’us)"),
@@ -28,7 +28,7 @@ FORBIDDEN = {
         (r"\b[Aa] (?:priori|posteriori)\b", "a priori / a posteriori (the brief: lechatchilá, bediavad)"),
         (r"\b(?:depois do fato)\b", "depois do fato (the brief: bediavad)"),
         # titles keep their spelling (Sefer Ha-mitzvot, Hilkhot Tzitzit, Eretz Tzvi), so only a lower-case word in prose
-        (r"(?<![-\w])(?:mitzv\w*|matz[áo]t?|tzitzit|tzedak\w*)\b(?!\s*\d)", "tz (the brief: ts — mitsvá, matsá, tsitsit, tsedaká)"),
+        (r"(?<![-\w])(?:mitzv\w*|matz[áo]t?|tzitzit|tzedak\w*)\b(?!\s*\d)", "tz (the brief: ts — mitsvá, matsá, tsitsit, tsedacá)"),
         (r"\bPêssach\b", "Pêssach (the brief: Pessach)"),
         (r"\b(?:juristas?|decisores)\b", "juristas/decisores (the brief: posekim)"),
         (r"\bgentios?\b", "gentio (the brief: não-judeu)"),
@@ -37,8 +37,8 @@ FORBIDDEN = {
         (r"\babatedor", "abatedor (the brief: shochet)"),
         (r"\bTossafot\b", "Tossafot (the brief: Tosafot)"),
         (r"\bPeninei Halach", "Peninei Halacha (the series is Peninei Halakha)"),
-        (r"\b(?:%s) \d+:\d" % BIBLE_EN, "a Bible book named in English (the brief: Portuguese names)"),
-        (r"(?<!Devar )(?<!Penei )\b(?:%s) \d+:\d" % BIBLE_HE, "a Bible book named in Hebrew (the brief: Portuguese names)"),
+        (r"\b(?:%s) \d+:\d" % BIBLE_EN, "a Bible book named in English (Curió, 22 Dec 2026: Hebrew names, Bereshit, Tehilim)"),
+        (r"\b(?:%s) \d+:\d" % BIBLE_PT, "a Bible book named in Portuguese (Curió, 22 Dec 2026: Hebrew names, Bereshit, Tehilim)"),
     ],
     # es and fr keep Har Bracha's "a priori" for לכתחילה (TRANSLATE-es.md, TRANSLATE-fr.md)
     "es": [(r"\b[Ll]ejatjil[aá]\b", "lejatjilá (the brief: a priori)"),

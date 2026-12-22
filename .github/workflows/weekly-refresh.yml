@@ -74,7 +74,8 @@ jobs:
         run: |
           git config user.name "Pearls weekly refresh"
           git config user.email "pearls-refresh@users.noreply.github.com"
-          git add -A src catalog_en.json www
+          python3 tools/glossary.py measure || true   # Har Bracha's text changed, so the counts did
+          git add -A src catalog_en.json www docs/glossary.md
           if git diff --cached --quiet; then echo "Nothing changed on Har Bracha's site this week."; exit 0; fi
           python3 - > /tmp/msg <<'PY'
           import json
