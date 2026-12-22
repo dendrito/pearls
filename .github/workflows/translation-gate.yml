@@ -21,7 +21,7 @@ jobs:
       - run: git fetch --depth=1 origin "+refs/heads/$GITHUB_BASE_REF:refs/remotes/origin/main"
       - name: Structure of every AI chapter
         run: |
-          for l in es fr pt; do
+          for l in en es fr pt; do
             python3 -I work/check.py --lang $l all > /tmp/$l.txt || bad=1
             echo "**Structure, $l:** $(grep -c ': OK' /tmp/$l.txt) chapters sound" >> $GITHUB_STEP_SUMMARY
             grep -v ': OK' /tmp/$l.txt | tee -a $GITHUB_STEP_SUMMARY || true

@@ -26,7 +26,7 @@ titles keep their house form, so that links work), and a person's name after a r
 import collections, difflib, functools, glob, html, io, json, os, re, subprocess, sys, tarfile, tempfile, unicodedata
 
 HERE = os.environ.get("PEARLS_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the gate runs main's copy of this script on a change
-LANGS = {"es": "Spanish", "fr": "French", "pt": "Portuguese"}
+LANGS = {"en": "English", "es": "Spanish", "fr": "French", "pt": "Portuguese"}
 MIN, SHARE, OTHER = 5, 0.6, 0.03
 FORMS, DOC = "work/glossary/forms.json", "docs/glossary.md"
 GATE = ["tools/glossary.py", "tools/review_xl.py", "tools/xl_lint.py", "work/check.py", "test_glossary.py",
@@ -59,6 +59,10 @@ class Tree:
                 t = open(f, encoding="utf8").read()
                 d = json.loads(t[t.index("(") + 1:t.rindex(")")])
                 if d.get("translator") == "official": official[d["id"]] = [(s["slug"], s["body"]) for s in d["sections"]]
+            if l == "en":
+                for f in glob.glob(os.path.join(root, "www/en", "[0-9]*.js")):
+                    t = open(f, encoding="utf8").read()
+                    official[os.path.basename(f)[:-3]] = [(s["slug"], s["content"]["rendered"]) for s in json.loads(t[t.index("(") + 1:t.rindex(")")])]
             ours = {}
             for f in glob.glob(os.path.join(root, "work", l, "[0-9]*.json")):
                 cid = os.path.basename(f)[:-5]
@@ -79,7 +83,7 @@ class Tree:
 
 def base_tree(ref):
     """main's copy of the texts and the rules, unpacked in a temporary folder (None if there is no such ref)"""
-    paths = [p for p in ("work", "www/xl", "docs/glossary.md", "tools", "test_glossary.py", ".github/workflows")
+    paths = [p for p in ("work", "www/xl", "www/en", "docs/glossary.md", "tools", "test_glossary.py", ".github/workflows")
              if subprocess.run(["git", "cat-file", "-e", f"{ref}:{p}"], cwd=HERE, capture_output=True).returncode == 0]
     if not paths: return None
     data = subprocess.run(["git", "archive", ref] + paths, cwd=HERE, capture_output=True, check=True).stdout
@@ -164,7 +168,7 @@ def table(tree, forms):
         ai, ev2 = count(tree.units[l]["ai"], words, l)
         for w in words:
             use, why = choose(w, l, hb[w["he"]], ai[w["he"]], forms["curio"])
-            rows.append({"lang": l, "he": w["he"], "en": w["en"], "kind": w["kind"], "forms": w[l], "use": use, "why": why,
+            rows.append({"lang": l, "he": w["he"], "name": w["name"], "kind": w["kind"], "forms": w[l], "use": use, "why": why,
                          "hb": dict(hb[w["he"]]), "ai": dict(ai[w["he"]])})
             for f in w[l]:
                 a, b = ev1.get((w["he"], f), (0, 0)), ev2.get((w["he"], f), (0, 0))
@@ -182,7 +186,8 @@ HW = re.compile(r"[א-ת][א-ת'\"]*")
 WORD = re.compile(r"[^\W\d_]+(?:[’'‘ʿʾ-][^\W\d_]+)*")
 WORD_FR = re.compile("(?:(?<![^\\W\\d_])[’'‘](?=h))?" + WORD.pattern)          # ‘hamets: the mark before the h is het
 HMAP = dict(zip("בגדזחטכךלמםנןסעפףצץקרשתאהוי", "BGDZKTKKLMMNNS PPCCKRST    "))
-LMAP = {"es": [("sh", "S"), ("tz", "C"), ("ts", "C"), ("ch", "S"), ("kh", "K"), ("qu", "K"), ("gu", "G"), ("j", "K"), ("ph", "P")],
+LMAP = {"en": [("sh", "S"), ("tz", "C"), ("ts", "C"), ("ch", "K"), ("kh", "K"), ("qu", "K"), ("ph", "P")],
+        "es": [("sh", "S"), ("tz", "C"), ("ts", "C"), ("ch", "S"), ("kh", "K"), ("qu", "K"), ("gu", "G"), ("j", "K"), ("ph", "P")],
         "pt": [("sh", "S"), ("tz", "C"), ("ts", "C"), ("ch", "K"), ("kh", "K"), ("qu", "K"), ("gu", "G"), ("ph", "P")],
         "fr": [("sh", "S"), ("ch", "S"), ("tz", "C"), ("ts", "C"), ("kh", "K"), ("qu", "K"), ("gu", "G"), ("ph", "P"), ("‘h", "K"), ("’h", "K"), ("'h", "K")]}
 CMAP = dict(b="B", v="B", g="G", d="D", z="Z", t="T", k="K", q="K", c="K", x="K", l="L", m="M", n="N", s="S", p="P", f="P", r="R")
@@ -271,10 +276,10 @@ def write_doc(rows, forms):
         o += [f"## {name}", "",
               f"{sum(1 for r in R if r['use'])} words settled, {sum(1 for r in R if r['why'] == 'open')} open. {left} places in our AI chapters still use another form.", "",
               "| Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |", "|---|---|---|---|---|---|---|"]
-        for r in sorted(R, key=lambda r: (bool(r["use"]), r["kind"], r["en"])):
+        for r in sorted(R, key=lambda r: (bool(r["use"]), r["kind"], r["name"])):
             n = ", ".join(f"{f} {k}" for f, k in sorted(wrong(r).items(), key=lambda x: -x[1])) or ("" if r["use"] else "?")
             hb = "no official Portuguese" if l == "pt" else show(r["hb"])
-            o.append(f"| {r['en']} | {r['he']} | {r['use'] or '?'} | {why[r['why']]} | {hb} | {show(r['ai'])} | {n} |")
+            o.append(f"| {r['name']} | {r['he']} | {r['use'] or '?'} | {why[r['why']]} | {hb} | {show(r['ai'])} | {n} |")
         o.append("")
     o += ["## Curió's decisions", "", "| Language | Hebrew | Form | Date | Decision |", "|---|---|---|---|---|"]
     o += [f"| {LANGS[c['lang']]} | {c['he']} | {c['use']} | {c['date']} | {c['decision']} |" for c in forms["curio"]]
@@ -334,7 +339,7 @@ def rules(root, base_root):
 def prompt(lang, root=HERE):
     """the settled forms, for the translator's instructions"""
     rows, _ = table(Tree(root), load_forms(root))
-    L = [f"- {r['he']} ({r['en']}): {r['use']}" + (f"; never {', '.join(bad)}" if (bad := [f for f in r["forms"] if f in wrong({**r, "ai": dict.fromkeys(r["forms"], 1)})]) else "") for r in rows if r["lang"] == lang and r["use"]]
+    L = [f"- {r['he']} ({r['name']}): {r['use']}" + (f"; never {', '.join(bad)}" if (bad := [f for f in r["forms"] if f in wrong({**r, "ai": dict.fromkeys(r["forms"], 1)})]) else "") for r in rows if r["lang"] == lang and r["use"]]
     return "One form for each of these words in running text (citations, titles of works and rabbis' names keep their house form):\n" + "\n".join(L) + "\n"
 
 def report(title, items, ok):

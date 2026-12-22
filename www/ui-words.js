@@ -621,10 +621,10 @@ window.PEARLS_UI_WORDS.push(
 );
 window.PEARLS_UI_PATS.push(
   [/^: where there is no English recording, an AI voice reads the English, labelled "AI voice"\. It is your (.+?)'s own speech engine, or one of two voices made on your .+? that you can download:$/,
-    m => `: donde no hay grabación en inglés, una voz de IA lee el texto, marcada «Voz IA». Es el motor de voz de ${PEARLS_UI.t("this " + m[1])}, o una de dos voces que se generan en el propio dispositivo y que puedes descargar:`,
-    m => `: onde não há gravação em inglês, uma voz de IA lê o texto, marcada “Voz IA”. É o mecanismo de voz de ${PEARLS_UI.t("this " + m[1])}, ou uma de duas vozes geradas no próprio dispositivo que você pode baixar:`,
-    m => ` : là où il n’y a pas d’enregistrement en anglais, une voix IA lit le texte, signalée « Voix IA ». C’est le moteur vocal de ${PEARLS_UI.t("this " + m[1])}, ou l’une de deux voix produites sur l’appareil même, que vous pouvez télécharger :`,
-    m => `: כשאין הקלטה באנגלית, קול AI קורא את הטקסט, ומסומן ״קול AI״. זה מנוע הדיבור של ${PEARLS_UI.t("this " + m[1])}, או אחד משני קולות שנוצרים במכשיר עצמו וניתן להוריד:`],
+    m => `: no hay grabaciones en español, así que una voz de IA lee el texto, marcada «Voz IA». Es el motor de voz de ${PEARLS_UI.t("this " + m[1])}, o una de dos voces que se generan en el propio dispositivo y que puedes descargar:`,
+    m => `: não há gravações em português, por isso uma voz de IA lê o texto, marcada “Voz IA”. É o mecanismo de voz de ${PEARLS_UI.t("this " + m[1])}, ou uma de duas vozes geradas no próprio dispositivo que você pode baixar:`,
+    m => ` : il n’y a pas d’enregistrement en français, donc une voix IA lit le texte, signalée « Voix IA ». C’est le moteur vocal de ${PEARLS_UI.t("this " + m[1])}, ou l’une de deux voix produites sur l’appareil même, que vous pouvez télécharger :`,
+    m => `: כשבוחרים להאזין באנגלית ואין הקלטה, קול AI קורא את הטקסט, ומסומן ״קול AI״. זה מנוע הדיבור של ${PEARLS_UI.t("this " + m[1])}, או אחד משני קולות שנוצרים במכשיר עצמו וניתן להוריד:`],
   [/^\): Mike, CC0; Cori .*no reader's voice is copied\.$/s,
     "): Mike, CC0; Cori y Thomas, CC BY 4.0. Las voces de los otros idiomas de lectura (Faber, Cadu, Jeff, Duarte, David, Aldo, Siwis, Louis, Henri, Lucía) y las voces que se ofrecieron antes llevan cada una su propia licencia, que figura completa en la página de licencias. Las voces de Kokoro son Apache 2.0, como su modelo. Pearls es gratuito y sin fines comerciales. El motor viene de Estantes, un proyecto hermano. Ninguna voz es la grabación de un lector de Har Bracha, y no se copia la voz de ningún lector.",
     "): Mike, CC0; Cori e Thomas, CC BY 4.0. As vozes dos outros idiomas de leitura (Faber, Cadu, Jeff, Duarte, David, Aldo, Siwis, Louis, Henri, Lucía) e as vozes oferecidas antes têm cada uma sua própria licença, que aparece completa na página de licenças. As vozes do Kokoro são Apache 2.0, como o modelo. O Pearls é gratuito e sem fins comerciais. O mecanismo vem do Estantes, um projeto irmão. Nenhuma voz é a gravação de um leitor da Har Bracha, e a voz de nenhum leitor é copiada.",
@@ -767,6 +767,13 @@ window.PEARLS_UI_PATS.push(
   [/^Same book · ch\. (\d+)$/, "Mismo libro · cap. $1", "Mesmo livro · cap. $1", "Même livre · ch. $1", "אותו ספר · פרק $1"],
   [/^Also spelled (.+)$/, "También escrito $1", "Também grafado $1", "Également écrit $1", "נכתב גם $1"],
   [/^Also about (.+)$/, "También sobre $1", "Também sobre $1", "Aussi sur $1", "גם על $1"]
+);
+/* Left in English until test_language.py looked at every page (22 Dec 2026) */
+window.PEARLS_UI_WORDS.push(
+  ["Pearls: Peninei Halakha to read and listen, free", "Pearls: Peninei Halakha para leer y escuchar, gratis", "Pearls: Peninei Halakha para ler e ouvir, grátis", "Pearls : Peninei Halakha à lire et à écouter, gratuit", "Pearls: פניני הלכה לקריאה ולהאזנה, בחינם"],
+  ["Audio for this volume may not be available; the text is.", "Es posible que este libro no tenga audio; el texto está completo.", "Este livro pode não ter áudio; o texto está completo.", "Il se peut que ce livre n’ait pas d’audio ; le texte, lui, est là.", "ייתכן שאין הקלטות לספר הזה; הטקסט נמצא כאן."],
+  ["(in English)", "(en inglés)", "(em inglês)", "(en anglais)", "(באנגלית)"],
+  ["Shoftim is both a parasha and a book of Nach, so we cannot tell which part of the Yalkut this is.", "Shoftim es una parashá y también un libro de los Profetas, así que no podemos saber a qué parte del Yalkut se refiere.", "Shoftim é uma parashá e também um livro dos Profetas, então não dá para saber a que parte do Yalkut se refere.", "Choftim est à la fois une paracha et un livre des Prophètes : on ne peut pas savoir de quelle partie du Yalkout il s’agit.", "שופטים הוא גם פרשה וגם ספר בנביאים, ולכן אי אפשר לדעת לאיזה חלק של הילקוט הכוונה."]
 );
 window.PEARLS_UI_WORDS.push(["Same book", "Mismo libro", "Mesmo livro", "Même livre", "אותו ספר"]);
 /* a book's foreword or preface stands where a chapter number would ("Kashrut · Foreword · 12 min"): the line is translated

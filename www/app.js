@@ -139,7 +139,20 @@ const HB = window.PEARLS_HB = Object.assign({ asPublished: true, spelling: false
 const PRINT_MAX = 3;
 const PRINT_WEEK = 12;   // Har Bracha's condition 3, Curió 14 Dec: at most this many sections printed per device in any 7 days
 const PRINT_LOG = "pearls.printLog";   // [{at, n}] on this device only: never synced, never sent, no names
-const SHOP_URL = "https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/";
+/* Har Bracha's own pages, in the reader's language where they have one (checked 22 Dec 2026). Where they don't, the English
+   page, and the link says so: hbNote(). Portuguese has none; the Hebrew site has no donations page. */
+const HB_PAGES = {
+  shop: { en: "https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/", es: "https://shop.yhb.org.il/product-category/translated/pninei-halaja-en-espanol/",
+    fr: "https://shop.yhb.org.il/product-category/translated/francais/", he: "https://shop.yhb.org.il/product-category/peninei-halachah/" },
+  home: { en: "https://ph.yhb.org.il/en/", es: "https://ph.yhb.org.il/es/", fr: "https://ph.yhb.org.il/fr/", he: "https://ph.yhb.org.il/" },
+  donate: { en: "https://ph.yhb.org.il/en/donations/", es: "https://ph.yhb.org.il/es/donations/", fr: "https://ph.yhb.org.il/fr/donations/" },
+  series: { en: "https://ph.yhb.org.il/en/about-2/", es: "https://ph.yhb.org.il/es/about-2/", fr: "https://ph.yhb.org.il/fr/about-2/", he: "https://yhb.org.il/peniney-halacha/" },
+  author: { en: "https://ph.yhb.org.il/en/about-the-author/", es: "https://ph.yhb.org.il/es/about-the-author/", fr: "https://ph.yhb.org.il/fr/about-the-author/",
+    he: "https://yhb.org.il/" + encodeURI("ישיבת-הר-ברכה/הרב-אליעזר-מלמד-ראש-הישיבה") + "/" }
+};
+const hbPage = k => HB_PAGES[k][uiLang()] || HB_PAGES[k].en;
+const hbNote = k => HB_PAGES[k][uiLang()] ? "" : ` <span class="inen">(in English)</span>`;   // after the link's words
+const shopUrl = () => hbPage("shop");
 /* the strings that are Har Bracha's own: every book's name, and the titles of the chapters and sections they translated */
 const OFFICIAL_TXT = new Set();
 for (const v of VOLS) [v.title, v.short].forEach(x => x && OFFICIAL_TXT.add(x));
@@ -161,7 +174,7 @@ function phLangOf(t) {
   return (t.vol.he && !t.official) || (state.prefs.read || "en") === "he" ? "he" : "en";
 }
 /* a guide step's source, on Peninei Halakha's own site, beside the in-app link */
-const phSrc = (t, sec) => t ? `<a class="lc-ph" href="${phPage(t, sec, (t.vol.he && !t.official) ? "he" : "en", "en")}" target="_blank" rel="noopener" aria-label="This section on ph.yhb.org.il">ph ↗</a>` : "";
+const phSrc = (t, sec) => t ? `<a class="lc-ph" href="${phPage(t, sec, phLangOf(t), "en")}" target="_blank" rel="noopener" aria-label="This section on ph.yhb.org.il">ph ↗</a>` : "";
 /* condition 1: the credit and link, on every chapter page (and, shorter, on Now Playing) */
 function phCredit(t, sec, lang) {
   const url = phPage(t, sec, lang || phLangOf(t));
@@ -422,12 +435,14 @@ function uiTitles(l) {
 }
 const uiLoc = () => ({ es: "es", pt: "pt-BR", fr: "fr", he: "he" })[uiLang()] || "en-GB";   // dates in the interface language
 let uiWas = "";
+const uiT = s => (window.PEARLS_UI && PEARLS_UI.t(s)) || s;   // a string that never reaches the page (the tab's title, the lock screen)
+const PAGE_TITLE = document.title;
 const applyUiLang = () => { if (!window.PEARLS_UI) return;
   // the words and titles of a language not loaded yet (a language set without setLang: an import): load them first
   const L = window.PEARLS_LAZY, need = L ? L.forLang(state.prefs.read, state.prefs.pair) : [];
   if (need.length && !L.ready(need)) { L.need(need).then(() => need.includes("xl") ? xlIndex() : null).then(applyUiLang, () => {}); return; }
   const l = uiLang(); PEARLS_UI.set(l);
-  if (l !== uiWas) { const first = !uiWas; uiWas = l; uiTitles(l); const v = document.getElementById("view"); if (!first && v && v.innerHTML) try { render(); } catch (_) {} } };
+  if (l !== uiWas) { const first = !uiWas; uiWas = l; uiTitles(l); document.title = uiT(PAGE_TITLE); const v = document.getElementById("view"); if (!first && v && v.innerHTML) try { render(); } catch (_) {} } };
 function applyPrefs() {
   applySkin(); applyHebFont(); applyUiLang();
   document.documentElement.style.setProperty("--read-scale", state.prefs.size);
@@ -729,7 +744,7 @@ const isXl = v => !!(v && XL.langs[v]);
 /* "Both" and "Side by side" put the Hebrew next to one translation: English unless the reader picked Español, Português
    or Français beside it (prefs.pair, set from the small "Hebrew with" row under the language control). */
 const isPaired = () => langPref() === "both" || langPref() === "side";
-const pairLang = () => isXl(state.prefs.pair) ? state.prefs.pair : "en";
+const pairLang = () => isXl(state.prefs.pair) ? state.prefs.pair : "en";   // setLangNow() keeps the language you were reading
 const pairName = l => l === "en" ? "English" : (XL.langs[l] || { name: l }).name;
 /* the small "Hebrew with" row under a language control: always in the page, hidden unless Both or Side by side is on */
 function pairRow(opts) {   // opts: [[lang, name]] the translations to offer beside the Hebrew
@@ -1859,7 +1874,7 @@ window.PEARLS_MEDIA = cmd => {
 function pushMedia() {                         // tell Android what's playing, so earbud buttons come to Pearls
   const N = window.PearlsNative; if (!N || typeof N.mediaState !== "function") return;
   const t = cur();
-  try { N.mediaState(JSON.stringify(t ? { playing: !audio.paused, title: R(t.title), artist: `Peninei Halakha · ${R(t.vol.short)} · Rabbi Eliezer Melamed, Yeshivat Har Bracha`,
+  try { N.mediaState(JSON.stringify(t ? { playing: !audio.paused, title: R(t.title), artist: `Peninei Halakha · ${R(t.vol.short)} · ${uiT("Rabbi Eliezer Melamed, Yeshivat Har Bracha")}`,
     pos: Math.round((audio.currentTime || 0) * 1000), speed: state.speed || 1 } : { playing: false })); } catch {}
 }
 audio.addEventListener("ended", () => {
@@ -2248,7 +2263,7 @@ audio.addEventListener("error", () => {
 function mediaSession(t) {
   if (!("mediaSession" in navigator)) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: R(t.title), artist: "Rabbi Eliezer Melamed · Yeshivat Har Bracha", album: `Peninei Halakha · ${R(t.vol.title)}`,
+    navigator.mediaSession.metadata = new MediaMetadata({ title: R(t.title), artist: uiT("Rabbi Eliezer Melamed, Yeshivat Har Bracha"), album: `Peninei Halakha · ${R(t.vol.title)}`,
       artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
     const ms = navigator.mediaSession;
     ms.setActionHandler("play", resume); ms.setActionHandler("pause", () => audio.pause());
@@ -3402,11 +3417,11 @@ function vCredits() {
 
     <section><div class="sec-h"><h2>The work</h2></div>
       <p class="reader-p"><i>Peninei Halakha</i> is a series of books on Jewish law, now more than twenty volumes. Each subject starts from the spiritual meaning of the mitzvot and runs to the practical law, from its Talmudic sources to questions of modern life, in clear language for beginners and scholars alike. It began as short daily halakha broadcasts on Arutz 7 radio. The series has been translated into English, French, Spanish and Russian, and over 1,200,000 volumes have been sold.</p>
-      <p class="foot">Source: ${ext("https://ph.yhb.org.il/en/about-2/", "About the series")}, Peninei Halakha website.</p></section>
+      <p class="foot">Source: ${ext(hbPage("series"), "About the series" + hbNote("series"))}, Peninei Halakha website.</p></section>
 
     <section><div class="sec-h"><h2>The author</h2></div>
       <p class="reader-p">Rabbi Eliezer Melamed is the Rabbi of the Har Bracha community and Rosh Yeshiva of Yeshivat Har Bracha. Born in 1961, he studied for five years under Rabbi Tzvi Yehuda HaKohen Kook, whom he considers his primary teacher, and also under Rabbi Avraham Shapira. He taught Talmud and emuna for twenty years at the Beit El Yeshiva.</p>
-      <p class="foot">Source: ${ext("https://ph.yhb.org.il/en/about-the-author/", "About the Author")}, Peninei Halakha website.</p></section>
+      <p class="foot">Source: ${ext(hbPage("author"), "About the Author" + hbNote("author"))}, Peninei Halakha website.</p></section>
 
     <section><div class="sec-h"><h2>Made by</h2></div>
       <p class="reader-p">Pearls is made by Leandro Damasceno. © 2026 Leandro Damasceno. He made the app, not the text: the words and recordings are Rabbi Melamed's and Yeshivat Har Bracha's, shared with their permission.</p></section>
@@ -3431,7 +3446,7 @@ function vCredits() {
             : `<li>The optional "Neo-Classic S&amp;P" spelling changes how some Hebrew terms are transliterated; the default, "Original", keeps the published spelling. <a href="#spelling">All spelling schemes</a>.</li>`}
           <li>Hebrew-only volumes are translated into English by AI, as above.</li>
           <li>Chapters are tagged by topic and grouped into playlists and recommendations.</li>
-          ${HB.print !== "full" ? `<li>${HB.print === "off" ? "Pearls does not print." : `Pearls prints a section, or up to ${PRINT_MAX} sections of a chapter, and ${PRINT_WEEK} sections a week on a device, never a whole chapter or book.`} The complete books are ${ext(SHOP_URL, "sold by Har Bracha")}.</li>` : ""}
+          ${HB.print !== "full" ? `<li>${HB.print === "off" ? "Pearls does not print." : `Pearls prints a section, or up to ${PRINT_MAX} sections of a chapter, and ${PRINT_WEEK} sections a week on a device, never a whole chapter or book.`} The complete books are ${ext(shopUrl(), "sold by Har Bracha" + hbNote("shop"))}.</li>` : ""}
           ${HB.downloads !== "full" ? `<li>${HB.downloads === "off" ? "The recordings stream; Pearls does not download them." : "The recordings stream; for a poor connection you can keep one chapter's recordings on your device at a time."}</li>` : ""}
         </ul></div>
       <p class="note">Pearls is free and is not sold. It uses Peninei Halakha's text and recordings with Yeshivat Har Bracha's permission. For questions of practical halakha, rely on the books themselves and on your rabbi.</p></section>
@@ -3439,9 +3454,9 @@ function vCredits() {
     <section><div class="sec-h"><h2>Thank you</h2></div>
       <p class="reader-p">To Rabbi Eliezer Melamed, for a lifetime of teaching halakha with clarity, warmth and love of Torah; to Yeshivat Har Bracha and the Har Bracha Institute, for the translators, editors and readers who made the books and recordings, and for the generosity of sharing them openly so that anyone can learn. May the learning bring blessing to all who take part in it.</p>
       <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn gold" href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.book}Buy the books</a>
-        <a class="btn line" href="https://ph.yhb.org.il/en/donations/" target="_blank" rel="noopener">Support Har Bracha</a>
-        <a class="btn line" href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">${I.ext}Peninei Halakha online</a></div></section>
+        <a class="btn gold" href="${shopUrl()}" target="_blank" rel="noopener">${I.book}Buy the books${hbNote("shop")}</a>
+        <a class="btn line" href="${hbPage("donate")}" target="_blank" rel="noopener">Support Har Bracha${hbNote("donate")}</a>
+        <a class="btn line" href="${hbPage("home")}" target="_blank" rel="noopener">${I.ext}Peninei Halakha online${hbNote("home")}</a></div></section>
 
     <section><div class="sec-h"><h2>Also with thanks</h2></div>
       <ul class="credlist">
@@ -3713,7 +3728,7 @@ function vBooks(kind) {
       <div class="volgrid">${vs.map(v => volCard(v, k)).join("")}</div></section>`; };
   view.innerHTML = `<div class="view">
     <div><h1 class="hello">The books</h1><p class="sub">${VOLS.length} volumes · ${TRACKS.length} chapters · ${Math.round(total / 3600)}+ hours of original Hebrew audio</p>
-      <p class="note" style="margin-top:10px"><a href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.ext}Buy the printed books from Har Bracha</a></p></div>
+      <p class="note" style="margin-top:10px"><a href="${shopUrl()}" target="_blank" rel="noopener">${I.ext}Buy the printed books from Har Bracha${hbNote("shop")}</a></p></div>
     ${kindChips(on, counts)}
     ${(on === "all" ? KINDS().map(k => k.id) : [on]).filter(k => counts[k]).map(shelf).join("")}${aboutFoot()}</div>`;
   const kc = view.querySelector(".kindchips"); if (kc) kc.onclick = e => { const b = e.target.closest("[data-kind]"); if (!b) return;
@@ -3735,7 +3750,7 @@ function vVol(book, kind) {
       <button class="btn gold" data-act="playvol" data-id="${v.book}" data-start="${ts.indexOf(firstUnheard)}">${I.play}${heard ? "Continue" : "Play the book"}</button>
       <button class="btn ghost" data-act="savevol" data-id="${v.book}">${I.plus}Save as playlist</button>${dlManyButton(ts.map(t => t.id))}
       ${HB.print === "full" ? `<button class="btn line" data-act="printvol" data-id="${v.book}">${I.print}Print</button>` : ""}
-      <a class="btn line" href="https://shop.yhb.org.il/en/product-category/translated-books/peninei-halakha-in-english/" target="_blank" rel="noopener">${I.ext}Buy the printed books</a></div>
+      <a class="btn line" href="${shopUrl()}" target="_blank" rel="noopener">${I.ext}Buy the printed books${hbNote("shop")}</a></div>
     ${ks.length > 1 ? kindChips(only, kindCounts(ts), "vkind") : `<p class="note kinddesc" style="margin:0">${kindTag(ks[0])} ${KIND()[ks[0]].desc}</p>`}
     <div class="list">${ts.filter(t => only === "all" || kindShown(t) === only).map(t => trackRow(t, { inBook: true, mixed: ks.length > 1 && only === "all" })).join("")}</div>
     ${v.book === "03" ? `<p class="note">Audio for this volume may not be available; the text is.</p>` : ""}
@@ -4024,7 +4039,7 @@ function vChapter(id) {
     </div>
     ${guideFold(t)}
     ${LIGHT_CH.includes(t.id) && window.PEARLS_LIGHT && guidesOn() ? `<details class="lightfold"><summary><span>How to light, night by night</span><span class="more">Open</span></summary>${lightCard()}</details>` : ""}
-    <button class="langfab" data-act="langsheet" data-id="${t.id}" aria-label="Language: ${READ_LABEL[state.prefs.read || "en"] || "English"}. Change">${I.lang}<b>${langShort()}</b></button>
+    <button class="langfab" data-act="langsheet" data-id="${t.id}" aria-label="Language: ${esc(langPillName())}. Change">${I.lang}<b>${langShort()}</b></button>
     <button class="nowbar" id="nowbar" data-act="tonowsec" hidden>${I.here}<span>Playing now · <span data-n></span></span><span class="go">Go there</span></button>
     ${nSections(t) > 1 && state.prefs.secView == null ? `<div class="panel secask" role="group" aria-label="How would you like to read?"><b>How would you like to read?</b>
       <div class="chips"><button class="chip" data-secask="all">All sections</button><button class="chip" data-secask="one">One at a time</button></div>
@@ -4080,7 +4095,7 @@ function vChapter(id) {
     if (own) return renderHebrewOwn(t, posts, r);
     if (!posts.length) { r.innerHTML = `<p class="note">The English text for this chapter isn't published online yet. <a href="https://ph.yhb.org.il/en/" target="_blank" rel="noopener">Open the site</a></p>`; return; }
     r.innerHTML = xlMissing(t) + posts.map((p, i) => `<section id="sec-${i + 1}">${secTools(t, i, { hebrew: true, ph: /ph\.yhb\.org\.il/.test(p.link || "") ? p.link : phPage(t, i + 1, "en", "en") })}<div class="en-body"><h3 aria-level="2">${Rof(p.title.rendered)}</h3>${cleanHTML(p.content.rendered, t)}</div><div class="hebslot" lang="he" dir="rtl" data-sec="${i + 1}" hidden></div></section>`).join("") +
-      `<p class="foot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד — official English translation by Yeshivat Har Bracha, licensed CC BY 4.0. This chapter on Peninei Halakha's website: <a href="${phPage(t, null, "en")}" target="_blank" rel="noopener">${phPage(t, null, "en").replace("https://", "")}</a>${/sefaria\.org/.test(posts[0].link) ? `. The text shown is Har Bracha's later edit of this volume, as published on <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">Sefaria</a>` : ""}.</p>`;
+      `<p class="foot enfoot">From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed — פניני הלכה, הרב אליעזר מלמד — official English translation by Yeshivat Har Bracha, licensed CC BY 4.0. This chapter on Peninei Halakha's website: <a href="${phPage(t, null, "en")}" target="_blank" rel="noopener">${phPage(t, null, "en").replace("https://", "")}</a>${/sefaria\.org/.test(posts[0].link) ? `. The text shown is Har Bracha's later edit of this volume, as published on <a href="${esc(posts[0].link)}" target="_blank" rel="noopener">Sefaria</a>` : ""}.</p>`;
     numberNotesThrough(r); foldNotes(r); fnClicks(r); citeClicks(r); jumpPending(t);
     applyReadLang(t, r);
     nowSecShown = null; paintNowSec();
@@ -4246,6 +4261,8 @@ function cleanXlHTML(html) {   // the site's HTML, as cleanHTML treats the Engli
    on the page. Links are made before respelling and before Hebrew letter tints, which both rewrite text nodes.
    Chapter HTML is rebuilt as strings, so clicks are handled by delegation (citeClicks), not by per-link listeners. */
 const SEF_BOOK = {}; for (const b in SEF) SEF_BOOK[SEF[b].t] = b;
+window.PEARLS_PH_NAME = v => { const x = VOLS.find(y => y.book === SEF_BOOK[v]); return x ? x.short : ""; };   // for cite-names.js: a book's name in the interface language
+const citeName = (ref, text) => uiLang() !== "en" && window.PEARLS_CITE_NAME ? PEARLS_CITE_NAME(ref, uiLang(), text) : phName(ref);
 /* Citation links. The text shows first and the links come a moment later, a few paragraphs at a time between taps and
    scrolls (19 Dec 2026: on a slow phone linking a chapter at once held the page for half a second). linkCites() marks
    what it was given (data-cl: the language and the chapter) and citeSweep() links what is marked once it is on the page.
@@ -4385,11 +4402,11 @@ function openPHRef(ref, note, link) {   // "Peninei Halakhah, Shabbat 21:8" -> t
 function citeSheet(h) {
   const lic = (v, l) => v ? `<div class="pc-lic"><span data-noui>${esc(v)}</span> · <span>${esc(l && !/^unknown$/i.test(l) ? l : "licence not stated by the source")}</span></div>` : "";
   const LANG_NAME = { fr: "French", es: "Spanish", de: "German", pt: "Portuguese", it: "Italian", ru: "Russian" };
-  const nov = h.noVerse ? `<p class="pc-note">${esc(h.noVerseBy)} has no comment on ${esc(h.noVerse)}, so this opens his comments on the whole chapter.</p>` : "";
+  const nov = h.noVerse ? `<p class="pc-note">${esc(h.noVerseBy)} has no comment on ${esc(citeName(h.noVerse))}, so this opens his comments on the whole chapter.</p>` : "";
   const sec = nov + (h.secBy === "vol" || h.secBy === "chapter"
     ? `<p class="pc-note">The siman is the author's. The section (${esc(h.sec)}) is our reading of this chapter, because the citation doesn't name one.</p>` : "");
   dialog(`<div class="pc-sheet"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
-      <h3>${esc(uiLang() === "he" && /[\u05d0-\u05ea]/.test(h.text || "") ? h.text : h.resolved ? phName(h.ref) : HB.asPublished ? h.text : phName(h.text))}</h3><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
+      <h3>${esc(uiLang() === "he" && /[\u05d0-\u05ea]/.test(h.text || "") ? h.text : h.resolved ? citeName(h.ref, h.text) : HB.asPublished ? h.text : phName(h.text))}</h3><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
     ${h.resolved ? `${sec}<div class="pc-body"><div class="loading"><div class="spin"></div>Loading from Sefaria…</div></div>
       <div class="meldarrow"><a class="tool" href="${PEARLS_CITE.sefariaUrl(h.ref)}" target="_blank" rel="noopener">${I.ext}<span>Open on Sefaria</span></a>
       ${FEATURES.meldar ? `<a class="tool" href="${PEARLS_CITE.meldarUrl(h.ref)}" target="_blank" rel="noopener">${I.ext}<span>Open in Meldar</span></a>` : ""}</div>`
@@ -4407,7 +4424,7 @@ function citeSheet(h) {
       const m = state.prefs.citeMode || (uiLang() === "he" ? "he" : "both");
       btns.forEach(b => { const on = b.dataset.m === m; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
       body.innerHTML = refs.map((r, i) => {
-        const x = got[i], head = refs.length > 1 ? `<h4 class="pc-sub">${esc(phName(r))}</h4>` : "";
+        const x = got[i], head = refs.length > 1 ? `<h4 class="pc-sub">${esc(citeName(r))}</h4>` : "";
         if (!x) return `${head}<div class="loading"><div class="spin"></div>Loading from Sefaria…</div>`;
         if (x.error) return `${head}<p class="note">${esc(x.error)}</p>`;
         const he = x.he ? `<div><p class="pc-he" lang="he" dir="rtl">${esc(x.he)}</p>${lic(x.heVersion, x.heLicence)}</div>` : "";
@@ -4435,7 +4452,7 @@ function secTools(t, i, opts = {}) {
     <button class="tool" data-act="sharesec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Share this section">${I.share}<span>Share</span></button>
     ${printOn() ? `<button class="tool" data-act="printsec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Print this section">${I.print}<span>Print</span></button>` : ""}
     <button class="tool" data-act="reportsec" data-id="${t.id}" data-sec="${i + 1}" aria-label="Report a problem in this section">${I.flag}<span>Report</span></button>
-    ${opts.ph ? `<a class="tool" href="${esc(opts.ph)}" target="_blank" rel="noopener">${I.ext}<span>ph.yhb.org.il</span></a>` : ""}
+    ${opts.ph ? `<a class="tool" href="${esc(opts.ph)}"${opts.hebrew ? ` data-phsec="${i + 1}"` : ""} target="_blank" rel="noopener">${I.ext}<span>ph.yhb.org.il</span></a>` : ""}
     ${opts.hebrew ? `<button class="tool" data-act="hebsec" data-id="${t.id}" data-sec="${i + 1}">${I.heb}<span>Hebrew</span></button>` : ""}
     ${ref ? `<a class="tool" href="${sefUrl(ref)}" target="_blank" rel="noopener">${I.ext}<span>Sefaria</span></a>` : ""}
     ${meldarUrl(ref) ? `<a class="tool" href="${meldarUrl(ref)}" target="_blank" rel="noopener">${I.ext}<span>Meldar</span></a>` : ""}
@@ -4616,7 +4633,7 @@ function printDialog(kind, id, sec, keepKey) {
     s.querySelector(".pp-dlg").innerHTML = `
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3 style="margin:0">Print for Shabbat</h3><p class="note" style="margin:4px 0 0">${esc(spec.title)}</p></div><button class="iconbtn" data-x aria-label="Close">${I.x}</button></div>
       ${specs.length > 1 ? `<div class="pp-k">What</div>${chips("scope", specs.map(x => [x.key, x.label]), spec.key)}` : `<p class="note" style="margin:0">${esc(spec.label)}</p>`}
-      ${printLimited() ? `<p class="note pp-limit" style="margin:0">Pearls prints up to ${printAllowed()} sections at a time and ${PRINT_WEEK} a week, at Yeshivat Har Bracha's request. ${esc(printWeekNote())} For whole chapters and books, <a href="${SHOP_URL}" target="_blank" rel="noopener">buy the books from Har Bracha</a>.</p>` : ""}
+      ${printLimited() ? `<p class="note pp-limit" style="margin:0">Pearls prints up to ${printAllowed()} sections at a time and ${PRINT_WEEK} a week, at Yeshivat Har Bracha's request. ${esc(printWeekNote())} For whole chapters and books, <a href="${shopUrl()}" target="_blank" rel="noopener">buy the books from Har Bracha${hbNote("shop")}</a>.</p>` : ""}
       <div class="pp-k">Layout</div>
       <div class="pp-styles">${P.STYLES.map(x => `<button class="pp-style${x.id === o.style ? " on" : ""}" data-style="${x.id}" aria-pressed="${x.id === o.style}"><span class="pp-sw pp-sw-${x.id}" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(x.name)}</b></button>`).join("")}</div>
       <p class="note" style="margin:0">${esc(st.desc)}${o.style === "trifold" && n > 1 ? " Best for a short text: a longer one makes several leaflets." : ""}${o.style === "table" && n > 2 ? " Best for one or two chapters." : ""}</p>
@@ -4708,6 +4725,7 @@ function setLangNow(v, pair) {
   const m0 = location.hash.match(/^#ch-(\d\d-\d\d)$/), t0 = m0 && BYID[m0[1]], was = t0 && xlOf(t0), edWas = t0 && edShown(t0), prev = langPref(), prevXl = xlLang();
   state.prefs.read = v; state.prefs.readSet = true;
   if (pair) state.prefs.pair = pair;
+  else if ((v === "both" || v === "side") && isXl(prev)) state.prefs.pair = prev;   // the Hebrew goes beside the language being read, not beside English
   save.prefs();
   /* the place on screen is taken before anything is redrawn: a new interface language redraws the whole page */
   const redraw = t0 && (v !== prev || xlLang() !== prevXl) && $("#reader") && (was || xlOf(t0) || xlLang() !== prevXl || isXl(v) !== isXl(prev) || (ED.map[t0.id] && edShown(t0) !== edWas));
@@ -5362,6 +5380,7 @@ function langSheet(t) {
 function applyReadLang(t, r) {
   const mode0 = readMode(t), mode = ilOn() && (mode0 === "en" || isXl(mode0)) ? "both" : mode0;   // word by word needs the Hebrew showing
   r.classList.toggle("read-he", mode === "he"); r.classList.toggle("read-both", mode === "both"); r.classList.toggle("read-side", mode === "side");
+  r.querySelectorAll("a[data-phsec]").forEach(a => { a.dataset.phen = a.dataset.phen || a.href; a.href = mode0 === "he" ? phPage(t, +a.dataset.phsec, "he", "en") : a.dataset.phen; });   // the page in the language being read
   if (mode === "en" || isXl(mode)) { r.querySelectorAll(".hebfail").forEach(x => x.remove()); r.querySelectorAll("[data-heb]").forEach(b => { b.textContent = "Show Hebrew"; }); r.querySelectorAll(".hebslot").forEach(s => { if (!s.dataset.user) s.hidden = true; }); r.querySelectorAll(".heb-orig").forEach(h => { if (!h.dataset.user) h.hidden = true; }); return; }
   const slots = [...r.querySelectorAll(".hebslot, .heb-orig")];
   slots.forEach(s => { s.hidden = false; });
@@ -5582,7 +5601,7 @@ function offlineCard() {
 }
 function vDownloads() {
   setTop("Downloads"); setTab("library");
-  if (!NATIVE) { view.innerHTML = `<div class="view"><h1 class="hello">Downloads</h1><p class="note">The recordings stream from Yeshivat Har Bracha; they aren't downloaded. This is at Har Bracha's request, so that people still buy the books and recordings: <a href="${SHOP_URL}" target="_blank" rel="noopener">Har Bracha's shop</a>.</p></div>`; return; }
+  if (!NATIVE) { view.innerHTML = `<div class="view"><h1 class="hello">Downloads</h1><p class="note">The recordings stream from Yeshivat Har Bracha; they aren't downloaded. This is at Har Bracha's request, so that people still buy the books and recordings: <a href="${shopUrl()}" target="_blank" rel="noopener">Har Bracha's shop${hbNote("shop")}</a>.</p></div>`; return; }
   dlRefresh();
   const p = DL.prefs, have = TRACKS.filter(isDownloaded), busy = TRACKS.filter(t => ["loading", "waiting"].includes(dlState(t).s));
   const heb = hebSaved(), hebMB = heb.reduce((a, f) => a + f.s, 0), enN = TRACKS.filter(t => !heVol(t)).length, aiN = TRACKS.filter(t => heVol(t) && t.translated).length;
@@ -5596,7 +5615,7 @@ function vDownloads() {
       <div class="list">${busy.map(t => trackRow(t, { why: dlLabel(t).text, end: `<button class="iconbtn" style="background:none" data-act="dlrm" data-id="${t.id}" aria-label="Cancel">${I.x}</button>` })).join("")}</div>
       ${p.wifiOnly && !DESKTOP && busy.some(t => dlState(t).s === "waiting") ? `<p class="note">Waiting downloads start on Wi-Fi. Turn off “Wi-Fi only” below to use mobile data.</p>` : ""}</section>` : ""}
     ${HB.downloads !== "full" ? `<section class="panel dlset"><div class="eyebrow">Listening offline</div>
-      <p class="note" style="margin:0">${dlOn() ? `For a poor connection, you can keep one chapter's recordings on this ${DEVICE}: tap <b>Download</b> on a chapter. Downloading another chapter replaces it. Everything else streams.` : "The recordings stream from Yeshivat Har Bracha; they aren't downloaded."} This is at Har Bracha's request, so that people still buy the books and recordings: <a href="${SHOP_URL}" target="_blank" rel="noopener">Har Bracha's shop</a>.</p>
+      <p class="note" style="margin:0">${dlOn() ? `For a poor connection, you can keep one chapter's recordings on this ${DEVICE}: tap <b>Download</b> on a chapter. Downloading another chapter replaces it. Everything else streams.` : "The recordings stream from Yeshivat Har Bracha; they aren't downloaded."} This is at Har Bracha's request, so that people still buy the books and recordings: <a href="${shopUrl()}" target="_blank" rel="noopener">Har Bracha's shop${hbNote("shop")}</a>.</p>
       ${dlOn() && !DESKTOP ? tog("wifiOnly", "Wi-Fi only", "Downloads wait for Wi-Fi instead of using mobile data.") : ""}
     </section>` : `<section class="panel dlset"><div class="eyebrow">Smart downloads</div>
       ${tog("smart", "Download ahead", `Keeps the chapter you're on and the next ones in your queue on the ${DEVICE}, plus chapters you're partway through, so they play without a connection.`)}
@@ -7185,7 +7204,7 @@ document.addEventListener("contextmenu", e => { const r = e.target.closest(".trk
 document.addEventListener("click", e => {
   const ext = e.target.closest('a[href^="http"]');
   if (ext && IN_APP) { e.preventDefault(); location.href = ext.href; return; }   // the shell hands this to the browser
-  if (e.target.closest("[data-shop]")) { if (IN_APP) location.href = SHOP_URL; else window.open(SHOP_URL, "_blank", "noopener"); return; }
+  if (e.target.closest("[data-shop]")) { if (IN_APP) location.href = shopUrl(); else window.open(shopUrl(), "_blank", "noopener"); return; }
   const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const a = b.dataset.act, id = b.dataset.id;

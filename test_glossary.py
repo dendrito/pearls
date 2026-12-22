@@ -14,10 +14,10 @@ def t(name, good):
     print(("  ok  " if good else "FAIL  ") + name)
 
 # --- a small library: 12 chapters by Har Bracha, 12 of ours
-FORMS = {"words": [{"he": "משה", "en": "Moses", "kind": "person", "es": ["Moshé", "Moisés"]},
-                   {"he": "כהן", "en": "priest", "kind": "term", "es": ["cohen", "cohén"]},
-                   {"he": "שבת", "en": "Sabbath", "kind": "term", "es": ["Shabat", "Sábado"]},
-                   {"he": "גר", "en": "convert", "kind": "term", "es": ["guer", "converso"]}],
+FORMS = {"words": [{"he": "משה", "name": "Moses", "kind": "person", "es": ["Moshé", "Moisés"]},
+                   {"he": "כהן", "name": "priest", "kind": "term", "es": ["cohen", "cohén"]},
+                   {"he": "שבת", "name": "Sabbath", "kind": "term", "es": ["Shabat", "Sábado"]},
+                   {"he": "גר", "name": "convert", "kind": "term", "es": ["guer", "converso"]}],
          "curio": [{"lang": "es", "he": "גר", "use": "guer", "date": "2026-01-01", "decision": "guer"}], "different": []}
 HEB = "<p>משה אמר אל הכהן בשבת על הגר</p>"
 def write(root, forms, official, ours):

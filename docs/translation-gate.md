@@ -47,6 +47,11 @@ It runs on GitHub through "Translate chapters", with a command in `work/xl-batch
 
 Its findings are proposals. Each fix still goes through the gate.
 
+## Language check
+
+The gate reads the translations; `test_language.py` and `tools/creep.py` look for the wrong language in the app itself and in the
+text. They run on every pull request and after each daily refresh (`.github/workflows/language-check.yml`; CLAUDE.md, "One language on a page").
+
 ## What it can't do
 
 - It catches mistakes; it can't promise there are none. A finding with true quotes can still be a wrong judgement.

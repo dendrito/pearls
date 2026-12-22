@@ -1,0 +1,62 @@
+# No language on a page but the one the reader chose. Runs on every pull request that touches the app or its texts, and
+# after each daily refresh. Two checks, each with what it found on the run's summary page:
+#   On screen - test_language.py opens every chapter and page in a real browser, in each language, and fails on text in another;
+#   In the text - tools/creep.py fails on a word from another language inside a translation (Spanish in the Portuguese, and
+#                 so on), and on a Peninei Halakha book called by any name but its own in that language.
+name: Language check
+on:
+  pull_request:
+    paths: ["www/**", "work/**", "src/**", "make_*.py", "tools/creep.py", "test_language.py", ".github/workflows/language-check.yml"]
+  workflow_run:
+    workflows: ["Daily refresh from Har Bracha"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: language-check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  screen:
+    name: On screen (${{ matrix.lang }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [es, pt, fr, he]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event_name == 'workflow_run' && 'main' || '' }}" }   # after the refresh: what it just committed
+      - name: Browser
+        run: |
+          pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Every chapter and page
+        run: |
+          set -o pipefail
+          python3 test_language.py ${{ matrix.lang }} | tee -a $GITHUB_STEP_SUMMARY
+  text:
+    name: In the text
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event_name == 'workflow_run' && 'main' || '' }}" }   # after the refresh: what it just committed
+      - name: Words and book names from another language
+        run: |
+          set -o pipefail
+          pip install --quiet wordfreq
+          python3 tools/creep.py | tee -a $GITHUB_STEP_SUMMARY
+  tell:
+    name: Tell Curió
+    needs: [screen, text]
+    if: failure() && github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          WHAT: "found text in another language, or could not finish, after the daily refresh. The refresh itself is already on the site."
+        run: bash tools/job_failed.sh

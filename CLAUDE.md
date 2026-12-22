@@ -292,6 +292,23 @@ from memory or from having read some of it: run the script and quote its numbers
   and a run that misses the mistakes planted in it is void. Command: `review plan|submit|fetch ...` in `work/xl-batch/run.txt`.
 - Test: `python3 test_glossary.py`, which must end "translation gate: 26/26".
 
+## One language on a page (22 Dec 2026)
+
+Curió: "I just don't want any more surprises". No page, message, voice, search answer or citation may be in a language the
+reader didn't choose. Two checks run on every pull request and after each daily refresh (`.github/workflows/language-check.yml`;
+after a refresh a failure opens the issue "Language check failed"):
+- `python3 test_language.py [es|pt|fr|he] [--quick]` opens every chapter and page in each language in a browser and must end
+  "language: N/N" (all four, about 15 minutes; `--quick` opens a sample).
+- `python3 tools/creep.py` (needs `pip install wordfreq`) reads the translations for words of another language (Spanish in the
+  Portuguese, and so on) and must end "other languages inside: none". A word that is right goes in `work/glossary/creep-ok.json`,
+  after reading it in its sentence. A Peninei Halakha book has one name in each language (`BOOKS`).
+- `www/cite-names.js` (`PEARLS_CITE_NAME`) names cited works in the reader's language on the citation sheet; `HB_PAGES` / `hbPage()`
+  in app.js hold Har Bracha's own shop, home, donations and about pages in each language; a link to one they have only in English says so.
+- `make_xl_books.py` keeps our AI chapter when a section of the official translation is Hebrew on Har Bracha's site
+  (`mostly_hebrew`: es 10-12 and fr 13-02 today); the official one comes back by itself once their page is mended.
+- The glossary measures English too (`"en"` in `forms.json`; `"name"` is only the label), so the AI English follows Har Bracha's
+  words the way the other languages do.
+
 ## Other languages
 
 Spanish and Brazilian Portuguese are reading languages for chapters that have an AI translation into them (AI, from

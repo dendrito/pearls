@@ -159,7 +159,13 @@ Probable, for the author to confirm:
 - **17-13 §6**, note 7: Divrei Chaim, part 2, Yoreh De'ah ענז → probably **נז** (57). Our translations write 57.
 - **17-18 §2**: Shulchan Arukh 24:15-8 → probably **24:15-18**.
 - **17-28 §11**: "above, chapter 32", but chapter 32 comes later in the book → probably **"below"**.
+- **19-05 §12**, note 11: Shulchan Arukh OḤ 231:5; siman 231 has one se'if and is about intention → **331:5** (one born circumcised, checked on Sefaria).
+- **20-07 §7**, note 4: Ḥagiga 11a, on teaching Torah to a non-Jew → probably **13a**.
 
 Sentences that break off in the Hebrew as published (our translations show "[…]"):
 
 - **10-15 §2** (at "a certain appearance"), and **10-08 §11**, note 8 (after "משום").
+
+Pages of the translations that show the Hebrew text (seen 22 Dec 2026):
+
+- https://ph.yhb.org.il/es/10-12-11/ (Spanish) and https://ph.yhb.org.il/fr/13-02-11/ (French).
