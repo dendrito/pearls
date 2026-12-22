@@ -8,7 +8,8 @@
    - "cite":   the citation links (Meldar's grammar and Pearls' layer), when a chapter opens;
    - "missing", "licences", "haskamot": the Credits pages that list them;
    - "cities": the offline city list (cities.js, 340 KB), only when the reader opens the city picker for the Friday stop;
-   - "guides", "print", "study", "content": only on the editions or in the apps that have them.
+   - "guides", "print", "study", "content": only on the editions or in the apps that have them;
+   - "practice": the chapter's practice games (practice.js), the first time one is opened.
    boot(group) is called in index.html where the group's scripts used to stand: it writes them into the page there, so a
    reader who needs them at startup gets them in the same order as before. need(group) loads a group later and returns a
    promise. The version stamps (?v=…) come from tools/stamp_assets.py, which writes them into index.html. */
@@ -28,6 +29,7 @@
     cities: ["cities.js"],
     study: ["quiz.js", "interlinear.js"],
     print: ["print.js"],
+    practice: ["practice.js"],
     content: ["content.js", "content-apply.js"]
   };
   // a group already in the page (from the apps' own content updates, or a test) needs nothing more
@@ -37,6 +39,7 @@
     guides: function () { return !!window.PEARLS_GUIDES; }, cite: function () { return !!window.PEARLS_CITE; },
     missing: function () { return !!window.PEARLS_MISSING; }, licences: function () { return !!window.PEARLS_LICENCES; }, haskamot: function () { return !!window.PEARLS_HASKAMOT; }, cities: function () { return !!window.PEARLS_CITIES; },
     study: function () { return !!window.PEARLS_IL; }, print: function () { return !!window.PEARLS_PRINT; },
+    practice: function () { return !!window.PEARLS_PRACTICE; },
     content: function () { return !!window.PEARLS_CONTENT; }
   };
   var url = function (f) { return V[f] ? f + "?v=" + V[f] : f; };

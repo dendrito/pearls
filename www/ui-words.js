@@ -2267,3 +2267,51 @@ window.PEARLS_UI_WORDS.push(
   ["It rewrites older chapters on Torah study and the land of Israel. Pearls keeps both: the older chapter opens first and links to its new version.", "Reescribe capítulos anteriores sobre el estudio de la Torá y la Tierra de Israel. Pearls conserva ambos: se abre primero el capítulo anterior, con un enlace a su versión nueva.", "Ele reescreve capítulos anteriores sobre o estudo da Torá e a Terra de Israel. O Pearls mantém os dois: abre primeiro o capítulo anterior, com um link para a versão nova.", "Il réécrit d’anciens chapitres sur l’étude de la Torah et la terre d’Israël. Pearls garde les deux : l’ancien chapitre s’ouvre d’abord, avec un lien vers sa nouvelle version.", "הוא כותב מחדש פרקים קודמים על תלמוד תורה וארץ ישראל. בפרלס יש קישור מכל פרק קודם לגרסה החדשה שלו."],
   ["Peninei Halakha on ph.yhb.org.il ↗", "Peninei Halakha en ph.yhb.org.il ↗", "Peninei Halakha em ph.yhb.org.il ↗", "Peninei Halakha sur ph.yhb.org.il ↗", "פניני הלכה באתר ph.yhb.org.il ↗"],
   ["Har Bracha has taken the Hebrew of this chapter off its website, so it can't be shown here.", "Har Bracha retiró de su sitio web el hebreo de este capítulo, así que no se puede mostrar aquí.", "Har Bracha retirou do seu site o hebraico deste capítulo, por isso ele não pode ser mostrado aqui.", "Har Bracha a retiré de son site l’hébreu de ce chapitre ; il ne peut donc pas être affiché ici.", "הר ברכה הסירה מהאתר שלה את הטקסט העברי של הפרק הזה, ולכן אי אפשר להציג אותו כאן."]);
+
+/* Practise this chapter (practice.js) */
+window.PEARLS_UI_WORDS.push(
+  ["Practise this chapter", "Practica este capítulo", "Pratique este capítulo", "S’exercer sur ce chapitre", "תרגול הפרק"],
+  ["Made from the chapter's own words, in the language you are reading. No timer, no score, and nothing is kept.", "Hecho con las propias palabras del capítulo, en el idioma en que lees. Sin reloj, sin puntuación y sin guardar nada.", "Feito com as próprias palavras do capítulo, no idioma em que você lê. Sem cronômetro, sem pontuação e nada é guardado.", "Fait avec les propres mots du chapitre, dans la langue où vous lisez. Pas de chrono, pas de score, rien n’est gardé.", "בנוי ממילות הפרק עצמו, בשפה שבה אתם קוראים. בלי שעון, בלי ניקוד, ושום דבר לא נשמר."],
+  ["Fill the gap", "Completa el hueco", "Complete a lacuna", "Complétez le trou", "השלמת המילה"],
+  ["Put it in order", "Ordénalo", "Coloque em ordem", "Remettez dans l’ordre", "סידור המשפט"],
+  ["Which section?", "¿Qué sección?", "Qual seção?", "Quelle section ?", "מאיזה מדור?"],
+  ["Say it back", "Dilo con tus palabras", "Diga com suas palavras", "Redites-le", "לומר בעל פה"],
+  ["Which word is missing?", "¿Qué palabra falta?", "Qual palavra está faltando?", "Quel mot manque ?", "איזו מילה חסרה?"],
+  ["The missing word", "La palabra que falta", "A palavra que falta", "Le mot qui manque", "המילה החסרה"],
+  ["missing word", "palabra que falta", "palavra que falta", "mot qui manque", "מילה חסרה"],
+  ["Check", "Comprobar", "Verificar", "Vérifier", "בדיקה"],
+  ["First letter", "Primera letra", "Primeira letra", "Première lettre", "האות הראשונה"],
+  ["Show me", "Muéstramelo", "Mostre", "Montrez-moi", "הראו לי"],
+  ["Finish", "Terminar", "Concluir", "Terminer", "סיום"],
+  ["Another set", "Otra ronda", "Outra rodada", "Une autre série", "סבב נוסף"],
+  ["That's the word.", "Esa es la palabra.", "Essa é a palavra.", "C’est bien le mot.", "זו המילה."],
+  ["Here is the word.", "Esta es la palabra.", "Esta é a palavra.", "Voici le mot.", "הנה המילה."],
+  ["Not that one. Try again, ask for the first letter, or show it.", "Esa no. Prueba otra vez, pide la primera letra o muéstrala.", "Essa não. Tente de novo, peça a primeira letra ou mostre-a.", "Pas celui-là. Réessayez, demandez la première lettre ou affichez-le.", "לא זו. נסו שוב, בקשו את האות הראשונה, או הציגו אותה."],
+  ["That's the set.", "Esa es la ronda.", "Essa é a rodada.", "La série est terminée.", "הסבב הסתיים."],
+  ["Nothing is scored or kept. Come back to it whenever you like.", "No se puntúa ni se guarda nada. Vuelve cuando quieras.", "Nada é pontuado nem guardado. Volte quando quiser.", "Rien n’est noté ni gardé. Revenez-y quand vous voulez.", "שום דבר לא נספר ולא נשמר. אפשר לחזור לזה מתי שרוצים."],
+  ["Put the sentence back in order", "Vuelve a poner la frase en orden", "Coloque a frase de volta em ordem", "Remettez la phrase dans l’ordre", "סדרו את המשפט מחדש"],
+  ["Tap the pieces below in order.", "Toca las partes de abajo en orden.", "Toque as partes abaixo em ordem.", "Touchez les morceaux ci-dessous dans l’ordre.", "הקישו על החלקים שלמטה לפי הסדר."],
+  ["Your sentence", "Tu frase", "Sua frase", "Votre phrase", "המשפט שלכם"],
+  ["Pieces left", "Partes que quedan", "Partes restantes", "Morceaux restants", "החלקים שנותרו"],
+  ["That's the sentence.", "Esa es la frase.", "Essa é a frase.", "C’est bien la phrase.", "זה המשפט."],
+  ["Here is the sentence.", "Esta es la frase.", "Esta é a frase.", "Voici la phrase.", "הנה המשפט."],
+  ["Not quite. The pieces from the first wrong one have gone back.", "Casi. Las partes desde la primera equivocada han vuelto abajo.", "Quase. As partes a partir da primeira errada voltaram.", "Pas tout à fait. Les morceaux à partir du premier mal placé sont revenus.", "כמעט. החלקים מהראשון שלא במקומו חזרו למטה."],
+  ["Which section is this from?", "¿De qué sección es esto?", "De qual seção é isto?", "De quelle section est-ce ?", "מאיזה מדור זה?"],
+  ["Which section would you like to say back?", "¿Qué sección quieres decir con tus palabras?", "Qual seção você quer dizer com suas palavras?", "Quelle section voulez-vous redire ?", "איזה מדור תרצו לומר בעל פה?"],
+  ["Without looking, write down or say aloud what this section says. Nothing you write is saved or sent.", "Sin mirar, escribe o di en voz alta lo que dice esta sección. Nada de lo que escribas se guarda ni se envía.", "Sem olhar, escreva ou diga em voz alta o que esta seção diz. Nada do que você escrever é guardado nem enviado.", "Sans regarder, écrivez ou dites à voix haute ce que dit cette section. Rien de ce que vous écrivez n’est gardé ni envoyé.", "בלי להסתכל, כתבו או אמרו בקול מה המדור הזה אומר. שום דבר שתכתבו לא נשמר ולא נשלח."],
+  ["What you remember", "Lo que recuerdas", "O que você lembra", "Ce dont vous vous souvenez", "מה שאתם זוכרים"],
+  ["Show the section", "Mostrar la sección", "Mostrar a seção", "Afficher la section", "הצגת המדור"],
+  ["Another section", "Otra sección", "Outra seção", "Une autre section", "מדור אחר"],
+  ["The section", "La sección", "A seção", "La section", "המדור"],
+  ["Compare it with what you wrote. What did you leave out?", "Compáralo con lo que escribiste. ¿Qué dejaste fuera?", "Compare com o que você escreveu. O que ficou de fora?", "Comparez avec ce que vous avez écrit. Qu’avez-vous oublié ?", "השוו למה שכתבתם. מה השמטתם?"],
+  ["The chapter's text is still loading. Try again in a moment.", "El texto del capítulo aún se está cargando. Prueba de nuevo en un momento.", "O texto do capítulo ainda está carregando. Tente de novo em um instante.", "Le texte du chapitre est encore en chargement. Réessayez dans un instant.", "טקסט הפרק עדיין נטען. נסו שוב בעוד רגע."],
+  ["This chapter has no sentence that works for this. Try another way to practise.", "Este capítulo no tiene una frase que sirva para esto. Prueba otra forma de practicar.", "Este capítulo não tem uma frase que sirva para isso. Tente outra forma de praticar.", "Ce chapitre n’a pas de phrase qui convienne. Essayez une autre façon de vous exercer.", "אין בפרק משפט שמתאים לזה. נסו דרך תרגול אחרת."],
+  ["That needs a connection.", "Para esto hace falta conexión.", "Isso precisa de conexão.", "Il faut une connexion pour cela.", "לשם כך צריך חיבור לרשת."]
+);
+window.PEARLS_UI_PATS.push(
+  [/^Round (\d+) of (\d+)$/, "Ronda $1 de $2", "Rodada $1 de $2", "Manche $1 sur $2", "סבב $1 מתוך $2"],
+  [/^Read it in section (\d+)$/, "Léelo en la sección $1", "Leia na seção $1", "Lisez-le dans la section $1", "לקריאה במדור $1"],
+  [/^It's from section (\d+)\.$/, "Es de la sección $1.", "É da seção $1.", "C’est de la section $1.", "זה ממדור $1."],
+  [/^Yes, section (\d+)\.$/, "Sí, la sección $1.", "Sim, a seção $1.", "Oui, la section $1.", "כן, מדור $1."],
+  [/^Not that one\. It's from section (\d+)\.$/, "Esa no. Es de la sección $1.", "Essa não. É da seção $1.", "Pas celle-là. C’est de la section $1.", "לא זה. זה ממדור $1."]
+);

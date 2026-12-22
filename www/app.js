@@ -266,6 +266,8 @@ const STUDY_EDITION = window.PEARLS_EDITION === "study";
 const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: STUDY_EDITION, sync: false,
   /* Off until Har Bracha answer (Curió, 21 Dec 2026): we asked Avishai whether the Friday stop is a problem for them */
   sunStop: false,
+  /* practice.js: four ways to go back over a chapter made from its own text (22 Dec 2026), the study site first */
+  practice: STUDY_EDITION,
   /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
   interlinear: STUDY_EDITION }, window.PEARLS_FEATURES);
 /* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
@@ -4049,6 +4051,35 @@ function vHistory() {
     state.history = []; store.set("history", state.history); vHistory(); toast("History cleared");
   };
 }
+/* Practise this chapter (practice.js): fill the gap, put a sentence in order, which section, say it back. Made from the
+   text the reader is reading, in that language, so it waits until the chapter's text is on the page. */
+const PRACTICE_KINDS = [["gap", "Fill the gap"], ["order", "Put it in order"], ["section", "Which section?"], ["recall", "Say it back"]];
+function practiceBox(t) {
+  if (!FEATURES.practice) return "";
+  return `<section class="panel practbox" aria-labelledby="practH"><h2 id="practH">Practise this chapter</h2>
+    <p class="note">Made from the chapter's own words, in the language you are reading. No timer, no score, and nothing is kept.</p>
+    <div class="chips">${PRACTICE_KINDS.filter(([k]) => k !== "section" || nSections(t) >= 3).map(([k, l]) => `<button class="chip" data-act="practice" data-id="${t.id}" data-k="${k}">${l}</button>`).join("")}</div></section>`;
+}
+function practiceCtx(t) {
+  const he = readMode(t) === "he", sections = [];
+  document.querySelectorAll("#reader > section[id^='sec-']").forEach(el => {
+    const n = +el.id.slice(4);
+    const body = he ? [...el.querySelectorAll(":scope > .hebslot, :scope > .heb-orig")].find(b => b.querySelector("p"))
+      : el.querySelector(":scope > .en-body, :scope > .ai-sec");
+    if (!body || !body.querySelector("p, li")) return;
+    const h = body.querySelector("h3"), hc = h && h.cloneNode(true); if (hc) hc.querySelectorAll(".aitag").forEach(x => x.remove());
+    sections.push({ n, body, title: (hc && hc.textContent.trim()) || secTitle(t, n - 1) || `${n}`,
+      lang: body.getAttribute("lang") || (he ? "he" : "en"), ai: body.matches(".ai-sec") && !body.matches(".off-sec") });
+  });
+  return { sections, dialog, credit: n => phCredit(t, n, he ? "he" : undefined), go: n => goSection(t.id, n) };
+}
+function openPractice(t, kind) {
+  PEARLS_LAZY.need("practice").then(() => {
+    const ctx = practiceCtx(t);
+    if (!ctx.sections.length) return toast("The chapter's text is still loading. Try again in a moment.");
+    if (!PEARLS_PRACTICE.open(kind, ctx)) toast("This chapter has no sentence that works for this. Try another way to practise.");
+  }).catch(() => toast("That needs a connection."));
+}
 function vChapter(id) {
   const t = BYID[id]; if (!t) return vBooks();
   noteOpened(id, whereSec(BYID[id]));
@@ -4089,6 +4120,7 @@ function vChapter(id) {
     ${nSections(t) > 1 ? `<nav class="toc secchips" aria-label="Sections in this chapter"><div class="secwrap"><div class="secmode" role="group" aria-label="How sections show"><button data-secmode="all" aria-pressed="${secMode() === "all"}">All sections</button><button data-secmode="one" aria-pressed="${secMode() === "one"}">One at a time</button></div><div class="seclist">${(xlOf(t) ? XL.ch[t.id][xlOf(t)].s : shownTitles(t)).map((s, i) => `<button data-sec="${i + 1}"><span>${i + 1}</span>${xlOf(t) ? `<span lang="${xlOf(t)}">${xlText(s)}</span>` : `<span>${esc(R(s))}</span>`}</button>`).join("")}</div></div></nav>` : ""}
     <article class="reader" id="reader"><div class="loading"><div class="spin"></div>Loading the English text…</div></article>
     <div class="secpager" hidden><button class="btn line" data-act="secpage" data-d="-1">← Previous section</button><button class="btn line" data-act="secpage" data-d="1">Next section →</button></div>
+    ${practiceBox(t)}
     <div class="chend"><button class="btn ${isDone(t.id) ? "ghost" : "gold"}" data-act="markdone" data-id="${t.id}">${isDone(t.id) ? "✓ Done" : "Mark as done"}</button></div>
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
       ${prevT ? `<button class="btn line" data-act="chapter" data-id="${prevT.id}">← Ch. ${prevT.n}</button>` : "<span></span>"}
@@ -7492,6 +7524,7 @@ document.addEventListener("click", e => {
       slot.hidden = false; slot.innerHTML = `<div class="loading"><div class="spin"></div>טוען…</div>`;
       hebrewFor(BYID[id], +b.dataset.sec).then(h => { slot.innerHTML = `<h3>${h.title.rendered}</h3>${cleanHeb(h.content.rendered)}<p class="foot"><a href="${esc(h.link)}" target="_blank" rel="noopener">ph.yhb.org.il ↗</a></p>`; hebDone(slot, BYID[id]); if ((state.prefs.read || "en") === "side") sideAlign(sec.parentNode); })
         .catch(() => { slot.innerHTML = heWhy(BYID[id]) ? `<p class="note" lang="en" dir="ltr">${heWhy(BYID[id])}</p>` : `<p class="note" dir="ltr">The Hebrew didn't load. Connect to the internet and try again.</p>`; }); break; }
+    case "practice": openPractice(BYID[id], b.dataset.k); break;
     case "markdone": { if (state.read[id]) { delete state.read[id]; syncGoneRead(id); } else { state.read[id] = Date.now(); logDay(0, id); studied(id); } save.read(); render(); toast(state.read[id] ? "Marked as done" : "Unmarked"); break; }
     case "togglelist": toggleList(b.dataset.list, id); break;
     case "playmode": dialog(`<h3>Playback order</h3>${PLAY_MODES.map(([k, n, d, ic]) => `<button class="opt" data-m="${k}" aria-pressed="${playMode() === k}"><span class="radio ${playMode() === k ? "on" : ""}"></span><span style="flex:1;min-width:0"><b>${n}</b><br><span class="note">${d}</span></span></button>`).join("")}
