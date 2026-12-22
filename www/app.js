@@ -1271,7 +1271,7 @@ const rtfs = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {
 const NE = (() => {
   let w = null, kind = "", ready = null, pending = null, seq = 0, cb = null, q = Promise.resolve(), how = "", pvoice = "", busy = 0, idleT = 0;
   const wait = new Map();
-  function stop() { clearTimeout(idleT); if (w) w.terminate(); w = null; kind = ""; ready = null; how = ""; for (const x of wait.values()) x.rej(new Error("stopped")); wait.clear(); }
+  function stop() { clearTimeout(idleT); if (w) w.terminate(); if (ptw) { ptw.terminate(); ptw = null; for (const x of ptWait.values()) x({ error: "stopped" }); ptWait.clear(); } w = null; kind = ""; ready = null; how = ""; for (const x of wait.values()) x.rej(new Error("stopped")); wait.clear(); }
   /* A loaded model holds a lot of memory (Kokoro: the 326 MB model plus what it works in, on the graphics chip or the
      processor), and a Mac shares it with everything else open. Left loaded for good, it pressed the whole machine into
      swap, which froze it and made the sound stutter and repeat. So a web worker that has made nothing for IDLE_MS is
@@ -1292,6 +1292,21 @@ const NE = (() => {
     w.onerror = e => { const p = pending; pending = null; const why = new Error(e.message || "the voice could not start"); if (p) p.rej(why);
       else { vlog(kind, "worker died:", why.message); for (const x of wait.values()) x.rej(why); wait.clear(); if (w) w.terminate(); w = null; ready = null; kind = ""; } };
     return new Promise((res, rej) => { pending = { res, rej }; w.postMessage(msg); });
+  }
+  /* Portuguese for the Light voices goes through pearls-pt-phonemes.js, which writes eSpeak's sounds the way these voices
+     learned them ("seja", not "seje"). If that ever fails, the voice reads the text as before rather than stopping. */
+  let ptw = null; const ptWait = new Map();
+  function ptIpa(text, voice) {
+    if (!ptw) {
+      ptw = new Worker("pearls-pt-phonemes.js", { type: "module" });
+      ptw.onmessage = ({ data: m }) => { const x = ptWait.get(m.id); if (x) { ptWait.delete(m.id); x(m); } };
+      ptw.onerror = e => { for (const x of ptWait.values()) x({ error: e.message || "the worker stopped" }); ptWait.clear(); if (ptw) ptw.terminate(); ptw = null; };
+    }
+    return new Promise(res => {
+      const id = ++seq, t = setTimeout(() => { if (ptWait.delete(id)) res({ error: "no answer in 15 s" }); }, 15000);
+      ptWait.set(id, m => { clearTimeout(t); res(m); });
+      ptw.postMessage({ id, text, voice: /^pt_PT/.test(voice) ? "pt" : "pt-br" });
+    }).then(m => { if (m.error) vlog("Portuguese sounds:", m.error); return m.ipa || ""; });
   }
   const ask = msg => new Promise((res, rej) => { const id = ++seq; wait.set(id, { res, rej }); w.postMessage({ ...msg, id }); });
   const FP16_URL = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_fp16.onnx";
@@ -1380,7 +1395,8 @@ const NE = (() => {
       let a;
       if (native(k)) a = await NK.say(await phonemes(text, true, lang), v, sp);
       else {
-        a = k === "piper" ? await ask({ type: "say", text, rate: sp, ipa: !!ipa }) : await ask({ type: "say", phonemes: await phonemes(text, false, lang), voice: v, speed: sp });
+        const pt = k === "piper" && !ipa && (PIPER_VOICES[pvoice] || {}).xl === "pt" ? await ptIpa(text, pvoice) : "";
+        a = k === "piper" ? await ask({ type: "say", text: pt || text, rate: sp, ipa: !!(ipa || pt) }) : await ask({ type: "say", phonemes: await phonemes(text, false, lang), voice: v, speed: sp });
         a = { blob: wav(a.samples, a.rate), dur: a.samples.length / a.rate, genS: a.genS };
       }
       const r = rtfs(); r[k] = a.dur / Math.max(0.01, a.genS); try { localStorage.setItem(RTF_KEY, JSON.stringify(r)); } catch {}

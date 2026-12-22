@@ -299,5 +299,21 @@ with sync_playwright() as p:
                 check("with the model here, the list says the voices share a 370 MB model", "370 MB" in t and "0.5 MB" in t and "Samuel" in t, t)
             E("document.querySelectorAll('.scrim,.dialog').forEach(x => x.remove())")
         cr.close()
+    # Portuguese reaches the Light voices as the sounds they learned (pearls-pt-phonemes.js), other languages as text;
+    # if the sounds can't be made, the voice reads the text rather than stopping
+    cp = b.new_context(service_workers="block"); pg = cp.new_page(); pg.route("https://**", lambda r: r.abort())
+    pg.add_init_script("""window.__said = []; window.__ptOk = true; const RW = window.Worker;
+      window.Worker = function (u, o) { const pt = String(u).includes('pearls-pt-phonemes'); if (!pt && !String(u).includes('piper-worker')) return new RW(u, o);
+        const w = { terminate() {}, postMessage: m => setTimeout(() => {
+          if (pt) return w.onmessage({ data: __ptOk ? { id: m.id, ipa: '<' + m.voice + ':' + m.text + '>' } : { id: m.id, error: 'no eSpeak' } });
+          if (m.type === 'load') return w.onmessage({ data: { type: 'ready', voice: m.voice, loadS: 0 } });
+          __said.push([m.text, m.ipa]); w.onmessage({ data: { type: 'audio', id: m.id, samples: new Float32Array(100), rate: 22050, genS: 0.1 } }); }, 5) }; return w; };""")
+    pg.goto(url); pg.wait_for_timeout(800)
+    said = lambda t, v: pg.evaluate("([t, v]) => { PEARLS.VHAVE.set('p:' + v, true); return PEARLS.NE.say('piper', t, v, 1).then(() => __said[__said.length - 1], e => String(e)); }", [t, v])
+    got = said("Ou seja", "pt_BR-jeff-medium"); check("a Brazilian voice is given sounds", got == ["<pt-br:Ou seja>", True], got)
+    got = said("Ou seja", "pt_PT-tug\u00e3o-medium"); check("the voice from Portugal gets Portugal's", got == ["<pt:Ou seja>", True], got)
+    got = said("Es decir", "es_ES-davefx-medium"); check("Spanish goes as text", got == ["Es decir", False], got)
+    pg.evaluate("__ptOk = false"); got = said("Ou seja", "pt_BR-jeff-medium"); check("no sounds: the text is read instead", got == ["Ou seja", False], got)
+    cp.close()
     b.close()
 print(f"voice: {ok}/{n}")
