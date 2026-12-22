@@ -278,6 +278,20 @@ the volumes in `catalog.js`), **AI translation** (a Hebrew-only volume whose cha
 Search filter by it, and track rows and book cards carry a flat tag (`.kindtag`). The Books and Search filters are
 remembered in `prefs.booksKind` / `prefs.searchKind`.
 
+## The translation gate (22 Dec 2026)
+
+Curió: "build an architecture that keeps you from hallucinating". Never tell Curió that a translation is consistent or right
+from memory or from having read some of it: run the script and quote its numbers. Guide: `docs/translation-gate.md`.
+- **One form for each word:** `docs/glossary.md`, written by `python3 tools/glossary.py measure` from the texts. The form is
+  Curió's decision, else Har Bracha's, else the one we use most. Forms are listed in `work/glossary/forms.json`; no counts are typed.
+- **Every correction Curió makes is a pattern:** record it in `forms.json` (a new word, or `curio` with his own words and the
+  date), run `measure`, and fix every place it lists, in every language it applies to. Never ask about a word the table settles.
+- **Before a PR that touches `work/`:** `python3 tools/glossary.py check` (no worse than main) and `rules` (what only Curió can approve).
+  The "Translation gate" Action runs both with main's copy of the script. A red **Rules** check means Curió must look, not that it is broken.
+- **Meaning:** `tools/review_xl.py` (GitHub only, costs API credit: ask Curió before `submit`). Its findings need true quotes,
+  and a run that misses the mistakes planted in it is void. Command: `review plan|submit|fetch ...` in `work/xl-batch/run.txt`.
+- Test: `python3 test_glossary.py`, which must end "translation gate: 26/26".
+
 ## Other languages
 
 Spanish and Brazilian Portuguese are reading languages for chapters that have an AI translation into them (AI, from

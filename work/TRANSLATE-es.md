@@ -6,6 +6,10 @@ abbreviations), with the differences below. Translate **from the Hebrew** in `wo
 translation exists in `work/en/BB-CC.json` you may consult it to check your reading of a hard sentence, but the Hebrew is the
 source: never translate the English.
 
+**One form per word: `docs/glossary.md` wins.** Where this brief and the glossary give a word two spellings, use the glossary's: a
+script counts Har Bracha's own published text and picks the form, so no rule here rests on memory. Never add a spelling rule with a
+count typed by hand: list the word in `work/glossary/forms.json` and run `python3 tools/glossary.py measure`.
+
 ## Output
 Write `work/es/BB-CC.json`, same shape as the English with Spanish field names:
 ```json
@@ -34,7 +38,7 @@ quotation inside a quotation. The apostrophe is **’** (D’s, Ya’akov), neve
   Kaf HaJaím, Rosh HaShaná.
 - Established forms: Shabat, Kidush, Havdalá, Pesaj, Sucot, Rosh HaShaná, Yom Kipur, Janucá, Purim, Guemará,
   Mishná, Talmud, Shulján Aruj, Rambám, Rashí, tefilín, tzitzit, kashrut, kasher.
-- An initial י is **Y**, as Har Bracha (Yom, Ya’akov, Ytzjak, Yehudá, Yovel, Yerushalmi); never I (Iom, Iaakov, Itzjak, Iovel).
+- An initial י is **Y**, as Har Bracha in most words (Yom, Yaakov, Yovel, Yerushalmi). Not in all: the patriarch is **Itzjak**, and the glossary has the others.
 - Translate ordinary words (pan, vino, fruta, bendición when generic). Gloss a rare term once in parentheses.
 
 ## The Divine Name
@@ -70,8 +74,8 @@ change are in `docs/translation-rules-audit.md`.
 - אכילה as a halakhic act → Har Bracha's **ingerir / ingesta** (596) beside comer; keep comer in narrative and in verses.
 - נטילת ידיים → **ablución de las manos** / abluir (148); the blessing keeps its name «Al Netilat Iadaim» as they write it.
 - זימון → **Zimún** with a capital (191 against 6).
-- כהן → **cohén** / **cohanim** (198 and 135; never kohen). Sacerdote only in a translated verse, as a gloss (cohanim (sacerdotes)) or for a
-  priest who is not a cohén.
+- כהן → **cohen** / **cohanim** (never cohén or kohen). Sacerdote only in a translated verse, as a gloss (cohanim (sacerdotes)) or for a
+  priest who is not a cohen.
 - טרפה (the defect, an animal with one) → **trefá**; non-kosher food or flavour → **taref**; שוחט → **matarife**; the verb of שחיטה → **faenar** (faenado).
 - Rishonim named in prose as Har Bracha names them: **Rambám** (231), **Rambán**, **Rashbá**, **Ritbá**, **Ramá** for the
   Rema (152), **Rashí**. A citation in parentheses keeps the house form (Rambam, Hilkhot …; Rema), so it links.

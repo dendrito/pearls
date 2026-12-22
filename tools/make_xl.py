@@ -8,7 +8,7 @@ work/he/BB-CC.json. The brief is work/TRANSLATE.md plus work/TRANSLATE-<lang>.md
 translation in the nearest language (src/es for Portuguese and Spanish, src/fr for French) goes along as a helper only.
 Each section is one request; the answers wait in work/xl-batch/<lang>/<slug>.json, and a chapter is written to
 work/<lang>/BB-CC.json once every section is back. Nothing ships until `python3 -I work/check.py --lang <lang> BB-CC`
-passes (make_xl_books.py skips a chapter that fails).
+passes (make_xl_books.py skips a chapter that fails). The glossary's settled forms go along too (tools/glossary.py).
 
     python3 tools/make_xl.py plan --lang pt                 # what it will send, and the rough cost
     python3 tools/make_xl.py submit --lang pt --only 01-02  # a trial: one chapter
@@ -18,7 +18,8 @@ passes (make_xl_books.py skips a chapter that fails).
 
 Runs on GitHub (.github/workflows/translate.yml, command in work/xl-batch/run.txt) with the ANTHROPIC_API_KEY secret.
 """
-import argparse, html, json, os, re, subprocess, sys, time
+import argparse, functools, html, json, os, re, subprocess, sys, time
+import glossary
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(HERE, "work")
@@ -58,6 +59,7 @@ EXTRA = {"pt": """Books of the Bible go by their Hebrew names, spelled like this
 
 """}
 
+@functools.lru_cache(None)
 def system(lang):
     brief = open(os.path.join(WORK, "TRANSLATE.md"), encoding="utf8").read()
     own = open(os.path.join(WORK, f"TRANSLATE-{lang}.md"), encoding="utf8").read()
@@ -67,7 +69,8 @@ How this job differs from what the briefs say about files: you are given ONE sec
 
 Har Bracha's own {HELPER_NAME[HELPER[lang]]} translation of the same section is attached when it exists, as the helper the {NAME[lang]} brief describes: use it to check your reading of a hard sentence, an abbreviation or a reference, and for Har Bracha's own terms and names. The Hebrew is the source. It can belong to an older edition, so where it and the Hebrew differ, follow the Hebrew, and never carry over a sentence the Hebrew does not have.
 
-{EXTRA.get(lang, "")}=== work/TRANSLATE.md ===
+{EXTRA.get(lang, "")}{glossary.prompt(lang)}
+=== work/TRANSLATE.md ===
 {brief}
 
 === work/TRANSLATE-{lang}.md ===
