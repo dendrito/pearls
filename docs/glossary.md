@@ -214,7 +214,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 ## Portuguese
 
-77 words settled, 1 open. 42 places in our AI chapters still use another form.
+82 words settled, 1 open. 42 places in our AI chapters still use another form.
 
 | Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |
 |---|---|---|---|---|---|---|
@@ -222,6 +222,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Aaron | אהרן | Aharon | our usual form | no official Portuguese | Aharon 116 |  |
 | Abel | הבל | Hevel | Curió decided | no official Portuguese | Hevel 7 |  |
 | Abraham | אברהם | Abraham | Curió decided | no official Portuguese | Abraham 288 |  |
+| Abram | אברם | Abram | Curió decided | no official Portuguese | Abram 23 |  |
 | Adam | אדם | Adam | Curió decided | no official Portuguese | Adam 50 |  |
 | Ahab | אחאב | Achav | Curió decided | no official Portuguese | Achav 35 |  |
 | Ahasuerus | אחשורוש | Assuero | Curió decided | no official Portuguese | Assuero 13 |  |
@@ -245,15 +246,18 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Jeremiah | ירמיהו | Jeremias | Curió decided | no official Portuguese | Jeremias 30 |  |
 | Job | איוב | Jó | Curió decided | no official Portuguese | Jó 1 |  |
 | Jonah | יונה | Jonas | Curió decided | no official Portuguese | Jonas 6 |  |
+| Jonathan | יהונתן | Yehonatan | Curió decided | no official Portuguese | Yehonatan 10 |  |
 | Joseph | יוסף | Yossef | our usual form | no official Portuguese | Yossef 55 |  |
 | Joshua | יהושע | Yehoshua | Curió decided | no official Portuguese | Yehoshua 109 |  |
+| Josiah | יאשיהו | Yoshiyahu | Curió decided | no official Portuguese | Yoshiyahu 2 |  |
 | Judah | יהודה | Yehudá | Curió decided | no official Portuguese | Yehudá 112 |  |
 | Korah | קורח | Korach | Curió decided | no official Portuguese | Korach 10 |  |
 | Laban | לבן | Lavan | Curió decided | no official Portuguese | Lavan 9 |  |
 | Leah | לאה | Lea | our usual form | no official Portuguese | Lea 10 |  |
-| Manasseh | מנשה | Menashé | our usual form | no official Portuguese | Menashé 21 |  |
+| Manasseh | מנשה | Menashé | Curió decided | no official Portuguese | Menashé 21 |  |
 | Mordechai | מרדכי | Mordechai | our usual form | no official Portuguese | Mordechai 25 |  |
 | Moses | משה | Moshé | our usual form | no official Portuguese | Moshé 489, Moshe 3 | Moshe 3 |
+| Naomi | נעמי | Naomi | Curió decided | no official Portuguese | Naomi 29 |  |
 | Nehemiah | נחמיה | Nechemia | Curió decided | no official Portuguese | Nechemia 20 |  |
 | Noah | נח | Noach | Curió decided | no official Portuguese | Noach 172 |  |
 | Pharaoh | פרעה | Faraó | our usual form | no official Portuguese | Faraó 47 |  |
@@ -266,6 +270,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Saul | שאול | Saul | Curió decided | no official Portuguese | Saul 84 |  |
 | Simeon | שמעון | Shimon | our usual form | no official Portuguese | Shimon 32 |  |
 | Solomon | שלמה | Shlomo | Curió decided | no official Portuguese | Shlomo 52 |  |
+| Zerubbabel | זרובבל | Zerubavel | Curió decided | no official Portuguese | Zerubavel 6 |  |
 | Amen | אמן | amen | our usual form | no official Portuguese | amen 132 |  |
 | Ashkenaz | אשכנז | Ashkenaz | our usual form | no official Portuguese | Ashkenaz 148 |  |
 | Divine Presence | שכינה | Shechiná | our usual form | no official Portuguese | Shechiná 192, Presença Divina 46 |  |
@@ -276,7 +281,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Sanhedrin | סנהדרין | Sanhedrin | our usual form | no official Portuguese | Sanhedrin 70 |  |
 | Seder | סדר | Seder | our usual form | no official Portuguese | Seder 153 |  |
 | Shavuot | שבועות | Shavuot | our usual form | no official Portuguese | Shavuot 141 |  |
-| Sodom | סדום | Sodoma | our usual form | no official Portuguese | Sodoma 43 |  |
+| Sodom | סדום | Sodoma | Curió decided | no official Portuguese | Sodoma 43 |  |
 | Yom Kippur | יום הכיפורים | Yom Kipur | our usual form | no official Portuguese | Yom Kipur 471 |  |
 | after the fact | בדיעבד | bediavad | Curió decided | no official Portuguese | bediavad 364 |  |
 | charity | צדקה | tsedacá | our usual form | no official Portuguese | tsedacá 297 |  |
@@ -340,3 +345,10 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Portuguese | לכתחילה | lechatchilá | 2026-12-17 | lechatchilá, not a priori or idealmente |
 | Portuguese | בדיעבד | bediavad | 2026-12-17 | bediavad, not a posteriori |
 | Portuguese | שחיטה | shechitá | 2026-12-20 | shechitá throughout |
+| Portuguese | מנשה | Menashé | 2026-12-22 | “keep”, to the table of seven names changed without being shown first |
+| Portuguese | סדום | Sodoma | 2026-12-22 | “keep”, to the table of seven names changed without being shown first |
+| Portuguese | אברם | Abram | 2026-12-22 | “keep”, to the table of seven names changed without being shown first |
+| Portuguese | זרובבל | Zerubavel | 2026-12-22 | “keep”, to the table of seven names changed without being shown first |
+| Portuguese | יאשיהו | Yoshiyahu | 2026-12-22 | “keep”, to the table of seven names changed without being shown first |
+| Portuguese | נעמי | Naomi | 2026-12-22 | “keep”, to the table of seven names changed without being shown first |
+| Portuguese | יהונתן | Yehonatan | 2026-12-22 | “keep”, to the table of seven names changed without being shown first |

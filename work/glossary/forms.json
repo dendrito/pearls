@@ -85,7 +85,12 @@
 {"he": "קורח", "name": "Korah", "kind": "person", "pt": ["Korach", "Côrach", "Corá", "Kórach"], "match": ["קורח", "קרח"]},
 {"he": "הבל", "name": "Abel", "kind": "person", "pt": ["Hevel", "Hével", "Abel"]},
 {"he": "אחאב", "name": "Ahab", "kind": "person", "pt": ["Achav", "Acab", "Acabe"]},
-{"he": "מנשה", "name": "Manasseh", "kind": "person", "pt": ["Menashé", "Manassés"]}
+{"he": "מנשה", "name": "Manasseh", "kind": "person", "pt": ["Menashé", "Manassés"]},
+{"he": "אברם", "name": "Abram", "kind": "person", "pt": ["Abram", "Avram"]},
+{"he": "זרובבל", "name": "Zerubbabel", "kind": "person", "pt": ["Zerubavel", "Zorobabel"]},
+{"he": "יאשיהו", "name": "Josiah", "kind": "person", "pt": ["Yoshiyahu", "Josias"]},
+{"he": "נעמי", "name": "Naomi", "kind": "person", "pt": ["Naomi", "Noemi"]},
+{"he": "יהונתן", "name": "Jonathan", "kind": "person", "pt": ["Yehonatan", "Jônatas"]}
 ],
 "curio": [
 {"lang": "pt", "he": "אברהם", "use": "Abraham", "date": "2026-12-22", "decision": "“Do all in portuguese new, except Yaakov is now Yaacov”, to the table of people's names"},
@@ -126,7 +131,14 @@
 {"lang": "pt", "he": "גוי", "use": "não-judeu", "date": "2026-12-19", "decision": "não-judeu, with the hyphen"},
 {"lang": "pt", "he": "לכתחילה", "use": "lechatchilá", "date": "2026-12-17", "decision": "lechatchilá, not a priori or idealmente"},
 {"lang": "pt", "he": "בדיעבד", "use": "bediavad", "date": "2026-12-17", "decision": "bediavad, not a posteriori"},
-{"lang": "pt", "he": "שחיטה", "use": "shechitá", "date": "2026-12-20", "decision": "shechitá throughout"}
+{"lang": "pt", "he": "שחיטה", "use": "shechitá", "date": "2026-12-20", "decision": "shechitá throughout"},
+{"lang": "pt", "he": "מנשה", "use": "Menashé", "date": "2026-12-22", "decision": "“keep”, to the table of seven names changed without being shown first"},
+{"lang": "pt", "he": "סדום", "use": "Sodoma", "date": "2026-12-22", "decision": "“keep”, to the table of seven names changed without being shown first"},
+{"lang": "pt", "he": "אברם", "use": "Abram", "date": "2026-12-22", "decision": "“keep”, to the table of seven names changed without being shown first"},
+{"lang": "pt", "he": "זרובבל", "use": "Zerubavel", "date": "2026-12-22", "decision": "“keep”, to the table of seven names changed without being shown first"},
+{"lang": "pt", "he": "יאשיהו", "use": "Yoshiyahu", "date": "2026-12-22", "decision": "“keep”, to the table of seven names changed without being shown first"},
+{"lang": "pt", "he": "נעמי", "use": "Naomi", "date": "2026-12-22", "decision": "“keep”, to the table of seven names changed without being shown first"},
+{"lang": "pt", "he": "יהונתן", "use": "Yehonatan", "date": "2026-12-22", "decision": "“keep”, to the table of seven names changed without being shown first"}
 ],
 "different": [
 {"lang": "fr", "he": "ברית", "form": "abrite", "why": "the French verb abriter, to shelter; it only sounds like berit"}
