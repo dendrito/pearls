@@ -1,12 +1,17 @@
 # No language on a page but the one the reader chose. Runs on every pull request that touches the app or its texts, and
-# after each daily refresh. Two checks, each with what it found on the run's summary page:
+# after each daily refresh. Four checks, each with what it found on the run's summary page:
 #   On screen - test_language.py opens every chapter and page in a real browser, in each language, and fails on text in another;
+#   Buttons   - test_language_states.py presses every kind of button as a reader who has used Pearls for a while (voices,
+#               history, saved passages), on the web, offline and in the iPad app; test_ui_english.py opens every dialog;
+#               test_listen_language.py starts the sound in every way there is, for every reader, and hears which language plays;
+#   In the code - tools/ui_strings.mjs fails on a new English text with no Spanish, Portuguese, French and Hebrew row;
 #   In the text - tools/creep.py fails on a word from another language inside a translation (Spanish in the Portuguese, and
-#                 so on), and on a Peninei Halakha book called by any name but its own in that language.
+#                 so on), and on a Peninei Halakha book called by any name but its own in that language; tools/lang_sentences.py
+#                 reads whole sentences, official texts and English included.
 name: Language check
 on:
   pull_request:
-    paths: ["www/**", "work/**", "src/**", "make_*.py", "tools/creep.py", "test_language.py", ".github/workflows/language-check.yml"]
+    paths: ["www/**", "work/**", "src/**", "make_*.py", "tools/creep.py", "tools/lang_sentences.py", "tools/ui_strings.mjs", "test_language*.py", "test_listen_language.py", "test_ui_english.py", ".github/workflows/language-check.yml"]
   workflow_run:
     workflows: ["Daily refresh from Har Bracha"]
     types: [completed]
@@ -37,6 +42,37 @@ jobs:
         run: |
           set -o pipefail
           python3 test_language.py ${{ matrix.lang }} | tee -a $GITHUB_STEP_SUMMARY
+  buttons:
+    name: Buttons (${{ matrix.what }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [test_language_states.py es, test_language_states.py pt, test_language_states.py fr, test_language_states.py he, test_ui_english.py, test_listen_language.py]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event_name == 'workflow_run' && 'main' || '' }}" }
+      - name: Browser
+        run: |
+          pip install --quiet playwright wordfreq
+          python3 -m playwright install --with-deps chromium
+      - name: ${{ matrix.what }}
+        run: |
+          set -o pipefail
+          python3 ${{ matrix.what }} | tee -a $GITHUB_STEP_SUMMARY
+  code:
+    name: In the code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event_name == 'workflow_run' && 'main' || '' }}" }
+      - name: English with no translation
+        run: |
+          set -o pipefail
+          npm install --no-save --silent acorn
+          node tools/ui_strings.mjs | tee -a $GITHUB_STEP_SUMMARY
   text:
     name: In the text
     runs-on: ubuntu-latest
@@ -49,9 +85,14 @@ jobs:
           set -o pipefail
           pip install --quiet wordfreq
           python3 tools/creep.py | tee -a $GITHUB_STEP_SUMMARY
+      - name: Sentences in another language
+        if: always()
+        run: |
+          set -o pipefail
+          python3 tools/lang_sentences.py | tee -a $GITHUB_STEP_SUMMARY
   tell:
     name: Tell Curió
-    needs: [screen, text]
+    needs: [screen, buttons, code, text]
     if: failure() && github.event_name == 'workflow_run'
     runs-on: ubuntu-latest
     steps:

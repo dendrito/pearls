@@ -81,7 +81,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   Hebrew pages carry titles only, the Hebrew text is fetched live), the credit, the link back to ph.yhb.org.il, and one button into the app
   (`/?read=es#ch-01-02`; `www/lazy.js` makes it the reader's language before anything else loads, then cleans the address). Pages are
   generated, committed, and rewritten by the daily refresh; the apps leave them out (`read/`, `sitemap.xml`). After a change to titles or text
-  run the tool. Test: `node test_chapter_pages.mjs`, which must end "chapter pages: 29/29". A new language: add it to `LANGS` and `T` in the tool.
+  run the tool. Test: `node test_chapter_pages.mjs`, which must end "chapter pages: 31/31". A new language: add it to `LANGS` and `T` in the tool.
 - **No self-credit.** Curió doesn't want the AI model or tool named in the app, in print, in commits or in PR text. AI translations are labelled just "AI translation".
 
 ## Speed on a slow phone (19 Dec 2026)
@@ -237,6 +237,15 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
   `<queries>` for `TTS_SERVICE` is what lets Android 11+ see the speech engine.
 - **Fonts:** the Latin web fonts are bundled (`www/fonts/web/`, made by `fetch_webfonts.py` from Fontsource).
 
+## Comforts for learning (22 Dec 2026)
+
+In `www/app.js` (the block before routing). **Study mode** (a chip on each chapter): menus hidden, line focus on, screen
+kept awake; "Exit study mode" or Escape ends it, as does leaving the chapter. Settings → Comfort also has **Keep the screen
+on** (`prefs.keepOn`, off by default) and **Line spacing** (`prefs.lh`). `#daily` has a **Daily reminder** that makes a
+calendar entry (Sunday to Friday, the .ics skips Yom Tov), on the website only. `#haskamot` (Credits → Rabbinic
+endorsements) shows Har Bracha's own endorsement pages word for word from `www/haskamot.js`; refresh it with
+`python3 tools/fetch_haskamot.py`. They have no Portuguese page, so a Portuguese reader chooses a language.
+
 ## Layout 2.8 (cover art and posters)
 
 - `www/covers.js` (`PEARLS_COVERS.svg(slug)`) draws one flat scene per volume on a 100x100 grid. Shapes carry classes
@@ -279,7 +288,7 @@ These rules decide which text, recording or section number is used. Code or a to
 Data: `src/editions.json` (by hand, from reading the sections) says which Hebrew sections stand behind each section where
 Har Bracha divides a translation differently (14 chapters); `make_xl_books.py` checks it, names a chapter that needs an entry, and
 writes `www/editions.js` (`PEARLS_ED`), loaded before app.js. `t.sectionTitles` and search count sections as the English
-does; show titles through `secTitle()` / `shownTitles()`. Test: `python3 test_editions.py`, which must end "editions: 37/37".
+does; show titles through `secTitle()` / `shownTitles()`. Test: `python3 test_editions.py`, which must end "editions: 45/45".
 
 ## New and removed books (22 Dec 2026)
 
@@ -293,8 +302,11 @@ Curió: the daily refresh compared only the chapters Pearls already had. It now 
 - **A chapter that is only in Hebrew is never shown or played unasked** to a reader of another language, English included: `askLang(t)` asks
   on the page, `askHebrew()` before the recording plays (once for each book in a visit), and `offered(t)` keeps such chapters out of
   recommendations, Pearls FM and "next".
-- **Taken off their site:** book 06 and Likkutim I 1 to 3 (with 07-00) went into book 22, rewritten. Pearls keeps its copies with a notice that links to the
-  new book (`PH_TAKEN_DOWN` in `www/data.js`, `takenDown(t)`). Never delete a withdrawn chapter without Curió's choice.
+- **Taken off their site, rewritten in book 22:** book 06 and Likkutim I 1 to 3 (with 07-00). Readers can read both (Curió, 22 Dec 2026): the older
+  chapter is what opens, in every language, with the new version highlighted above the text (`takenDown(t)`); the new chapter links back
+  (`olderNote(t)`), lists mark it "New version", and Home says it once until closed (`newVersionCard()`, ends 1 Mar 2027). `PH_TAKEN_DOWN` in `www/data.js`
+  says which new chapters rewrite which old one (empty: none, e.g. 06-07, 06-09, 06-11). Never redirect to the new one, and never delete a withdrawn
+  chapter without Curió's choice. Their Hebrew is not shown: it is no longer on Har Bracha's site.
 
 ## What is translated
 
@@ -321,13 +333,24 @@ from memory or from having read some of it: run the script and quote its numbers
 ## One language on a page (22 Dec 2026)
 
 Curió: "I just don't want any more surprises". No page, message, voice, search answer or citation may be in a language the
-reader didn't choose. Two checks run on every pull request and after each daily refresh (`.github/workflows/language-check.yml`;
+reader didn't choose. These checks run on every pull request and after each daily refresh (`.github/workflows/language-check.yml`;
 after a refresh a failure opens the issue "Language check failed"):
 - `python3 test_language.py [es|pt|fr|he] [--quick]` opens every chapter and page in each language in a browser and must end
   "language: N/N" (all four, about 15 minutes; `--quick` opens a sample).
 - `python3 tools/creep.py` (needs `pip install wordfreq`) reads the translations for words of another language (Spanish in the
   Portuguese, and so on) and must end "other languages inside: none". A word that is right goes in `work/glossary/creep-ok.json`,
   after reading it in its sentence. A Peninei Halakha book has one name in each language (`BOOKS`).
+- `node tools/ui_strings.mjs` (needs `npm install --no-save acorn`) reads every text in the app's code and fails on an English one
+  with no translation. It must end "untranslated: none". Add the row to `ui-words.js`; only a name, or a text of a switched-off
+  feature, goes in `work/ui-exempt.json`, under its reason. **When a switched-off feature comes back on, delete its reason from that
+  file first**: the check then lists what still needs translating.
+- `python3 test_language_states.py [es|pt|fr|he] [web|offline|app]` presses every kind of button as a reader with voices, history and
+  saved passages, and reads what shows, is copied and is shared. It must end "language, every button: 36/36" (3 for one language in
+  one place). A right exception goes in `work/glossary/states-ok.json`, with its reason.
+- `python3 test_listen_language.py` starts the sound in every way there is, as six readers, and must end "listen language, every
+  reader: 288/288". Another language never starts by itself: next, autoplay, headphones and playlists all ask first (`mustAsk()`).
+- `python3 tools/lang_sentences.py` reads whole sentences in every text, official and English too, and must end "sentences in another
+  language: none". Exceptions: `work/glossary/sentences-ok.json`.
 - `www/cite-names.js` (`PEARLS_CITE_NAME`) names cited works in the reader's language on the citation sheet; `HB_PAGES` / `hbPage()`
   in app.js hold Har Bracha's own shop, home, donations and about pages in each language; a link to one they have only in English says so.
 - `make_xl_books.py` keeps our AI chapter when a section of the official translation is Hebrew on Har Bracha's site

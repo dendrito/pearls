@@ -89,8 +89,11 @@ window.PH_PRESETS = [
     pick: { book: "01", tag: "melakhot" } }
 ];
 
-/* Chapters Har Bracha has taken off ph.yhb.org.il (checked 22 Dec 2026), and the book that now covers their subjects, by the
-   foreword of volume 22. tools/site_watch.py reports new ones. */
-window.PH_TAKEN_DOWN = Object.fromEntries(["06-00", "06-01", "06-02", "06-03", "06-04", "06-05", "06-06", "06-07", "06-08", "06-09", "06-11",
-  "07-00", "07-01", "07-02", "07-03"].map(id => [id, "22"]));
-for (const id of ["06-07", "06-09", "06-11"]) window.PH_TAKEN_DOWN[id] = "none";   // no chapter of book 22 covers these
+/* Chapters Har Bracha has taken off ph.yhb.org.il (checked 22 Dec 2026), and the chapters of its newer book that rewrite them
+   (volume 22's foreword says so; matched by the Hebrew wording the two share, section by section). An empty list: no chapter
+   of the newer book matches. tools/site_watch.py reports chapters taken down later. */
+window.PH_TAKEN_DOWN = {
+  "06-00": ["22-00"], "06-01": ["22-08"], "06-02": ["22-15"], "06-03": ["22-09", "22-10"], "06-04": ["22-11", "22-12"], "06-05": ["22-13"],
+  "06-06": ["22-14"], "06-07": [], "06-08": ["22-13"], "06-09": [], "06-11": [],
+  "07-00": ["22-00"], "07-01": ["22-01", "22-02", "22-03", "22-04"], "07-02": ["22-07"], "07-03": ["22-05", "22-06"]
+};

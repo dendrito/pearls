@@ -6,7 +6,7 @@
    - "xl":     the chapter and section titles of the other reading languages (xl/index.js);
    - "he", "pt": the Hebrew and Portuguese titles (titles-he.js, titles-pt.js);
    - "cite":   the citation links (Meldar's grammar and Pearls' layer), when a chapter opens;
-   - "missing", "licences": the Credits pages that list them;
+   - "missing", "licences", "haskamot": the Credits pages that list them;
    - "cities": the offline city list (cities.js, 340 KB), only when the reader opens the city picker for the Friday stop;
    - "quiz": Har Bracha's questions, when a Hebrew reader opens a chapter;
    - "guides", "print", "study", "content": only on the editions or in the apps that have them.
@@ -25,6 +25,7 @@
     cite: ["meldar-cite.js", "ibid-map.js", "zohar-daf.js", "cite-names.js", "pearls-cite-links.js"],
     missing: ["cite-missing.js"],
     licences: ["licences.js"],
+    haskamot: ["haskamot.js"],
     cities: ["cities.js"],
     study: ["interlinear.js"],
     quiz: ["quiz.js"],
@@ -36,7 +37,7 @@
     words: function () { return !!window.PEARLS_UI_WORDS; }, xl: function () { return !!window.PH_XL; },
     he: function () { return !!window.PH_TITLES_HE; }, pt: function () { return !!window.PH_TITLES_PT; },
     guides: function () { return !!window.PEARLS_GUIDES; }, cite: function () { return !!window.PEARLS_CITE; },
-    missing: function () { return !!window.PEARLS_MISSING; }, licences: function () { return !!window.PEARLS_LICENCES; }, cities: function () { return !!window.PEARLS_CITIES; },
+    missing: function () { return !!window.PEARLS_MISSING; }, licences: function () { return !!window.PEARLS_LICENCES; }, haskamot: function () { return !!window.PEARLS_HASKAMOT; }, cities: function () { return !!window.PEARLS_CITIES; },
     study: function () { return !!window.PEARLS_IL; }, quiz: function () { return !!window.PEARLS_QUIZ; }, print: function () { return !!window.PEARLS_PRINT; },
     content: function () { return !!window.PEARLS_CONTENT; }
   };

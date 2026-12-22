@@ -154,7 +154,7 @@ with sync_playwright() as p:
     go(pg, "#read")
     cites = pg.evaluate("[...document.querySelectorAll('#view .readitem')].map(e => { const c = e.querySelector('.sp-cite'); return c ? [c.innerText, c.querySelector('a').href] : null; })")
     check(len(cites) == 2 and all(c and "Yeshivat Har Bracha" in c[0] and "Melamed" in c[0] for c in cites), "the Read page credits every kept sentence", cites)
-    check(sorted(c[1] for c in cites) == ["https://ph.yhb.org.il/06-01-02/", "https://ph.yhb.org.il/en/01-03-01/"], "each kept sentence links its section on ph.yhb.org.il", cites)
+    check(sorted(c[1] for c in cites) == ["https://ph.yhb.org.il/", "https://ph.yhb.org.il/en/01-03-01/"], "each kept sentence links its section on ph.yhb.org.il (the site itself where Har Bracha took the page down)", cites)
     check(["AI translation" in c[0].replace("AI TRANSLATION", "AI translation") for c in sorted(cites, key=lambda c: c[1])] == [True, False], "a sentence from an AI chapter is labelled AI, an official one is not", cites)
     ex = pg.evaluate("PEARLS.exportDoc()")
     check("Yeshivat Har Bracha" in ex.get("credit", "") and all("Yeshivat Har Bracha" in p.get("from", "") and "ph.yhb.org.il" in p["from"] for p in ex["pearls"].values()), "the export file credits each kept sentence", ex.get("pearls"))

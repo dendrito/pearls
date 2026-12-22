@@ -411,7 +411,28 @@ window.PEARLS_UI_WORDS = [
   ["You can change this at any time, and turning it off keeps nothing on screen.", "Puedes cambiarlo cuando quieras, y al desactivarlo no queda nada en pantalla.", "Você pode mudar isso quando quiser, e ao desligar nada fica na tela.", "Vous pouvez changer cela à tout moment, et le désactiver ne laisse rien à l’écran.", "אפשר לשנות זאת בכל עת, וכיבוי לא משאיר דבר על המסך."],
   ["chapters done", "capítulos terminados", "capítulos concluídos", "chapitres terminés", "פרקים שהושלמו"],
   ["hours listened", "horas escuchadas", "horas ouvidas", "heures d’écoute", "שעות האזנה"],
-  ["passages saved", "pasajes guardados", "trechos salvos", "passages enregistrés", "קטעים שמורים"]
+  ["passages saved", "pasajes guardados", "trechos salvos", "passages enregistrés", "קטעים שמורים"],
+  /* comforts and endorsements */
+  ["Two more endorsements, in English", "Dos bendiciones más, en inglés", "Mais duas bênçãos, em inglês", "Deux autres bénédictions, en anglais", "שתי ברכות נוספות, באנגלית"],
+  ["Rabbinic endorsements", "Bendiciones rabínicas", "Bênçãos rabínicas", "Bénédictions des rabbins", "ברכות הרבנים"],
+  ["Har Bracha publishes these endorsements in Hebrew, English, Spanish and French, but not in Portuguese. Choose one to read.", "Har Bracha publica estas bendiciones en hebreo, inglés, español y francés, pero no en portugués. Elige un idioma.", "A Har Bracha publica essas bênçãos em hebraico, inglês, espanhol e francês, mas não em português. Escolha um idioma para ler.", "Har Bracha publie ces bénédictions en hébreu, anglais, espagnol et français, mais pas en portugais. Choisissez une langue.", "הר ברכה מפרסמת את הברכות בעברית, באנגלית, בספרדית ובצרפתית, אך לא בפורטוגזית. בחרו שפה לקריאה."],
+  ["Study mode", "Modo estudio", "Modo de estudo", "Mode étude", "מצב לימוד"],
+  ["Exit study mode", "Salir del modo estudio", "Sair do modo de estudo", "Quitter le mode étude", "יציאה ממצב לימוד"],
+  ["Study mode: the menus are hidden, line focus is on and the screen stays on.", "Modo estudio: los menús están ocultos, el enfoque de línea está activado y la pantalla queda encendida.", "Modo de estudo: os menus estão ocultos, o foco de linha está ativado e a tela fica ligada.", "Mode étude : les menus sont masqués, le suivi de ligne est activé et l’écran reste allumé.", "מצב לימוד: התפריטים מוסתרים, מיקוד השורה פועל והמסך נשאר דולק."],
+  ["Study mode: the menus are hidden, line focus is on.", "Modo estudio: los menús están ocultos y el enfoque de línea está activado.", "Modo de estudo: os menus estão ocultos e o foco de linha está ativado.", "Mode étude : les menus sont masqués et le suivi de ligne est activé.", "מצב לימוד: התפריטים מוסתרים ומיקוד השורה פועל."],
+  ["Keep the screen on", "Mantener la pantalla encendida", "Manter a tela ligada", "Garder l’écran allumé", "השארת המסך דולק"],
+  ["While a chapter is open, your screen doesn't dim or lock", "Mientras hay un capítulo abierto, la pantalla no se atenúa ni se bloquea", "Enquanto um capítulo está aberto, a tela não escurece nem bloqueia", "Tant qu’un chapitre est ouvert, l’écran ne s’assombrit pas et ne se verrouille pas", "כל עוד פרק פתוח, המסך לא מתעמעם ולא ננעל"],
+  ["Line spacing", "Interlineado", "Espaçamento entre linhas", "Interligne", "מרווח בין שורות"],
+  ["Wider", "Más amplio", "Mais amplo", "Plus large", "רחב יותר"],
+  ["Widest", "Muy amplio", "Muito amplo", "Très large", "רחב מאוד"],
+  ["Daily reminder", "Recordatorio diario", "Lembrete diário", "Rappel quotidien", "תזכורת יומית"],
+  ["Add the Daily Pearl to your own calendar and it will remind you, Sunday to Friday.", "Añade la Perla del Día a tu calendario y te lo recordará, de domingo a viernes.", "Adicione a Pérola do Dia à sua agenda e ela vai lembrar você, de domingo a sexta.", "Ajoutez la Perle du jour à votre agenda : il vous la rappellera, du dimanche au vendredi.", "הוסיפו את הפנינה היומית ליומן שלכם והוא יזכיר לכם, מיום ראשון עד שישי."],
+  ["Time", "Hora", "Horário", "Heure", "שעה"],
+  ["Add to my calendar", "Añadir a mi calendario", "Adicionar à minha agenda", "Ajouter à mon agenda", "הוספה ליומן שלי"],
+  ["Google Calendar", "Google Calendar", "Google Agenda", "Google Agenda", "יומן Google"],
+  ["“Add to my calendar” also skips Yom Tov. The Google Calendar link can't, so it reminds you on Yom Tov too.", "«Añadir a mi calendario» también omite Yom Tov. El enlace de Google Calendar no puede, así que te avisa también en Yom Tov.", "“Adicionar à minha agenda” também pula o Yom Tov. O link do Google Agenda não consegue, então ele avisa você também no Yom Tov.", "« Ajouter à mon agenda » saute aussi Yom Tov. Le lien Google Agenda ne le peut pas : il vous prévient aussi à Yom Tov.", "\"הוספה ליומן שלי\" מדלגת גם על ימים טובים. הקישור ליומן Google לא יכול, ולכן הוא יזכיר לכם גם ביום טוב."],
+  ["Daily Pearl", "La Perla del Día", "A Pérola do Dia", "La Perle du jour", "הפנינה היומית"],
+  ["Today's two halakhot", "Las dos halajot de hoy", "As duas halakhot de hoje", "Les deux halakhot du jour", "שתי ההלכות של היום"],
 ];
 /* Phrases with numbers or names, added to ui-lang.js's own list */
 var SEF_TL = {"French": ["francés", "francês", "français", "צרפתית"], "Spanish": ["español", "espanhol", "espagnol", "ספרדית"], "German": ["alemán", "alemão", "allemand", "גרמנית"], "Portuguese": ["portugués", "português", "portugais", "פורטוגזית"], "Italian": ["italiano", "italiano", "italien", "איטלקית"], "Russian": ["ruso", "russo", "russe", "רוסית"], "another language": ["otro idioma", "outro idioma", "une autre langue", "שפה אחרת"]};   // the languages Sefaria's "English" can really be in (citation sheet)
@@ -1884,14 +1905,366 @@ function pearlsHeName(v) {
   return null;
 }
 window.pearlsHeName = pearlsHeName;
+
+/* Every phrase tools/ui_strings.mjs found with no translation (22 Dec 2026): messages, confirmations, offline and
+   failure states, and the cards only a device that has been used for a while shows. That tool now runs on every pull
+   request, so a new English phrase without a row here fails the check. */
+{
+  const U = () => window.PEARLS_UI;
+  const K = s => U().t(s);
+  const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const dv = (name, i) => U().dev(name, i);
+  const heB = d => "ב" + d.replace(/^ה/, ""), heL = d => "ל" + d.replace(/^ה/, "");
+  const fr = s => s.replace(/(\d)\.(\d)/g, "$1,$2").replace(/MB/g, "Mo").replace(/GB/g, "Go");   // French writes 1,5 Go
+  const he1 = (n, one, many) => +n === 1 ? one : `${n} ${many}`;
+  const X = (re, f) => window.PEARLS_UI_PATS.push([re, m => f(m, 0), m => f(m, 1), m => f(m, 2), m => f(m, 3)]);
+  const XF = (re, f) => window.PEARLS_UI_PATS.unshift([re, m => f(m, 0), m => f(m, 1), m => f(m, 2), m => f(m, 3)]);   // tried before the shorter pattern it starts like
+  const DV = "([A-Za-z ]+?)";
+  const VOICE = { natural: ["la voz natural", "a voz natural", "la voix naturelle", "הקול הטבעי"], light: ["la voz ligera", "a voz leve", "la voix légère", "הקול הקל"], "voice you chose": ["la voz que elegiste", "a voz que você escolheu", "la voix choisie", "הקול שבחרתם"] };
+
+  /* small pieces, joined by " · " */
+  window.PEARLS_UI_PATS.push(
+    [/^(\d+) min$/, "$1 min", "$1 min", "$1 min", "$1 דק׳"],
+    [/^(\d+) h$/, "$1 h", "$1 h", "$1 h", m => he1(m[1], "שעה אחת", "שעות")],
+    [/^(\d+) h (\d+) min$/, "$1 h $2 min", "$1 h $2 min", "$1 h $2 min", m => `${he1(m[1], "שעה", "שעות")} ו־${m[2]} דק׳`],
+    [/^About (\d+) min$/, "Unos $1 min", "Cerca de $1 min", "Environ $1 min", "כ־$1 דק׳"],
+    [/^([\d.]+) (MB|GB)$/, "$1 $2", "$1 $2", m => fr(m[0]), m => m[0]],
+    [/^about (\d+) MB$/, "unos $1 MB", "cerca de $1 MB", "environ $1 Mo", "כ־$1 MB"],
+    [/^(\d+) heard$/, m => `${m[1]} ${+m[1] === 1 ? "escuchado" : "escuchados"}`, m => `${m[1]} ${+m[1] === 1 ? "ouvido" : "ouvidos"}`, m => `${m[1]} écouté${+m[1] > 1 ? "s" : ""}`, m => he1(m[1], "אחד הושמע", "הושמעו")],
+    [/^(\d+)\/(\d+) heard$/, "$1/$2 escuchados", "$1/$2 ouvidos", "$1/$2 écoutés", "$1/$2 הושמעו"],
+    [/^(\d+) read$/, m => `${m[1]} ${+m[1] === 1 ? "leído" : "leídos"}`, m => `${m[1]} ${+m[1] === 1 ? "lido" : "lidos"}`, m => `${m[1]} lu${+m[1] > 1 ? "s" : ""}`, m => he1(m[1], "אחד נקרא", "נקראו")],
+    [/^ch\. (\d+)$/, "cap. $1", "cap. $1", "ch. $1", "פרק $1"],
+    [/^Halakha (\d+)$/, "Halajá $1", "Halachá $1", "Halakha $1", "הלכה $1"],
+    [/^Book (\d+)$/, "Libro $1", "Livro $1", "Livre $1", "ספר $1"],
+    [/^review (\d+) of (\d+)$/, "repaso $1 de $2", "revisão $1 de $2", "révision $1 sur $2", "חזרה $1 מתוך $2"],
+    [/^Due in 2 days$/, "Para repasar en 2 días", "Para daqui a 2 dias", "À revoir dans 2 jours", "לחזרה בעוד יומיים"],
+    [/^Due in (\d+) days$/, "Para repasar en $1 días", "Para daqui a $1 dias", "À revoir dans $1 jours", "לחזרה בעוד $1 ימים"],
+    [/^(\d+) of its sections$/, "$1 de sus secciones", "$1 das suas seções", "$1 de ses sections", "$1 ממדוריו"],
+    [/^Heard (\d.*)$/, "Escuchado: $1", "Ouvido: $1", "Écouté : $1", "הושמע: $1"],
+    [/^Read (\d.*)$/, "Leído: $1", "Lido: $1", "Lu : $1", "נקרא: $1"],
+    [/^Next: (.+)$/, "Después: $1", "Em seguida: $1", "Ensuite : $1", "הבא: $1"],
+    [/^Continue (.+)$/, "Continuar $1", "Continuar $1", "Continuer $1", "להמשיך: $1"],
+    [/^Read Peninei Halakha, (.+)$/, "Leer Peninei Halakha, $1", "Ler Peninei Halakha, $1", "Lire Peninei Halakha, $1", "לקריאה בפניני הלכה, $1"],
+    [/^(.+) \+ Hebrew$/, "$1 + hebreo", "$1 + hebraico", "$1 + hébreu", "$1 + עברית"],
+    [/^Next after “(.+)”$/, "Sigue a «$1»", "Vem depois de “$1”", "À la suite de « $1 »", "ההמשך של „$1”"],
+    [/^Fits your ~(.+) sessions$/, "A la medida de tus sesiones de unos $1", "Cabe nas suas sessões de cerca de $1", "Adapté à vos séances d’environ $1", "מתאים לזמן הלימוד הרגיל שלכם, כ־$1"],
+    [/^Mix from (.+)$/, "Mezcla a partir de $1", "Mix a partir de $1", "Mix à partir de $1", "מיקס לפי $1"],
+    [/^1 day studied$/, "1 día de estudio", "1 dia de estudo", "1 jour d’étude", "יום לימוד אחד"],
+    [/^(\d+) days studied$/, "$1 días de estudio", "$1 dias de estudo", "$1 jours d’étude", "$1 ימי לימוד"],
+    [/^of section (\d+), where you are$/, "de la sección $1, donde estás", "da seção $1, onde você está", "de la section $1, où vous êtes", "של מדור $1, במקום שבו אתם נמצאים"],
+    [/^Remove (.+)$/, "Eliminar $1", "Remover $1", "Supprimer $1", "להסיר: $1"],
+    [/^Peninei Halakha by Rabbi Eliezer Melamed, Yeshivat Har Bracha, (.+) (\d+(?::\d+)?)$/, "Peninei Halakha, del Rav Eliezer Melamed, Yeshivat Har Bracha, $1 $2", "Peninei Halakha, do Rav Eliezer Melamed, Yeshivat Har Bracha, $1 $2",
+      "Peninei Halakha, du Rav Eliézer Melamed, Yeshivat Har Bracha, $1 $2", "פניני הלכה מאת הרב אליעזר מלמד, ישיבת הר ברכה, $1 $2"],
+    /* messages */
+    [/^Offline: playing the 1 downloaded chapter$/, "Sin conexión: suena el capítulo descargado", "Sem conexão: tocando o capítulo baixado", "Hors ligne : lecture du chapitre téléchargé", "אין חיבור: מתנגן הפרק שהורד"],
+    [/^Offline: playing the (\d+) downloaded chapters$/, "Sin conexión: suenan los $1 capítulos descargados", "Sem conexão: tocando os $1 capítulos baixados", "Hors ligne : lecture des $1 chapitres téléchargés", "אין חיבור: מתנגנים $1 הפרקים שהורדו"],
+    [/^Next book: (.+)$/, "Libro siguiente: $1", "Próximo livro: $1", "Livre suivant : $1", "הספר הבא: $1"],
+    [/^Up next: (.+)$/, "A continuación: $1", "A seguir: $1", "À suivre : $1", "הבא בתור: $1"],
+    [/^The Daily Pearl: Peninei Halakha's (\d+) schedule is in$/, "La Perla del Día: ya está el calendario $1 de Peninei Halakha", "A Pérola do Dia: o calendário $1 de Peninei Halakha já chegou", "La Perle du jour : le calendrier $1 de Peninei Halakha est arrivé", m => `הפנינה היומית: לוח הלימוד של פניני הלכה לשנת ${pearlsHebNum(+m[1] % 1000)} כבר כאן`],
+    [/^Note (\d+) isn't in the text of this chapter as shown here\.$/, "La nota $1 no está en el texto de este capítulo tal como se muestra aquí.", "A nota $1 não está no texto deste capítulo como aparece aqui.", "La note $1 ne figure pas dans le texte de ce chapitre tel qu’affiché ici.", "הערה $1 אינה מופיעה בנוסח הפרק המוצג כאן."],
+    [/^No Hebrew was found for 1 of its sections\.$/, "No se encontró el hebreo de una de sus secciones.", "O hebraico de uma das suas seções não foi encontrado.", "L’hébreu d’une de ses sections est introuvable.", "העברית של אחד ממדוריו לא נמצאה."],
+    [/^No Hebrew was found for (\d+) of its sections\.$/, "No se encontró el hebreo de $1 de sus secciones.", "O hebraico de $1 das suas seções não foi encontrado.", "L’hébreu de $1 de ses sections est introuvable.", "העברית של $1 ממדוריו לא נמצאה."],
+    [/^Merged · 1 pearl added$/, "Combinado · 1 perla añadida", "Combinado · 1 pérola adicionada", "Fusionné · 1 perle ajoutée", "אוחד · נוספה פנינה אחת"],
+    [/^Merged · (\d+) pearls added$/, "Combinado · $1 perlas añadidas", "Combinado · $1 pérolas adicionadas", "Fusionné · $1 perles ajoutées", "אוחד · נוספו $1 פנינים"],
+    [/^Sent (\d+) waiting reports\. Thank you!$/, "Se enviaron $1 avisos pendientes. ¡Gracias!", "$1 avisos pendentes enviados. Obrigado!", "$1 signalements en attente envoyés. Merci !", "נשלחו $1 דיווחים שהמתינו. תודה!"],
+    [/^Created “(.+)”$/, "Se creó «$1»", "“$1” criada", "« $1 » créée", "נוצרה „$1”"],
+    [/^Saved a copy of “(.+)”$/, "Se guardó una copia de «$1»", "Cópia de “$1” salva", "Copie de « $1 » enregistrée", "נשמר עותק של „$1”"],
+    [/^Removed “(.+)”$/, "Se quitó «$1»", "“$1” removido", "« $1 » retiré", "„$1” הוסר"],
+    [/^Delete “(.+)”\?$/, "¿Eliminar «$1»?", "Excluir “$1”?", "Supprimer « $1 » ?", "למחוק את „$1”?"],
+    [/^Couldn't play the sample: (.+)$/, "No se pudo reproducir la muestra.", "Não foi possível tocar a amostra.", "Impossible de lire l’extrait.", "לא ניתן לנגן את הדוגמה."],
+    [/^Couldn't make the sample: (.+)$/, "No se pudo crear la muestra.", "Não foi possível criar a amostra.", "Impossible de créer l’extrait.", "לא ניתן ליצור את הדוגמה."],
+    /* voices */
+    [/^Confirm · frees (.+)$/, "Confirmar · libera $1", "Confirmar · libera $1", m => `Confirmer · libère ${fr(m[1])}`, "אישור · מפנה $1"],
+    [/^Download \(([\d.]+ [MG]B)\)$/, "Descargar ($1)", "Baixar ($1)", m => `Télécharger (${fr(m[1])})`, "הורדה ($1)"],
+    [/^An old voice file takes (\d+) MB and is no longer used\.$/, "Un archivo de voz antiguo ocupa $1 MB y ya no se usa.", "Um arquivo de voz antigo ocupa $1 MB e não é mais usado.", "Un ancien fichier de voix occupe $1 Mo et ne sert plus.", "קובץ קול ישן תופס $1 MB ואינו בשימוש עוד."],
+    /* search */
+    [/^Pearls read the (\d+) schedule from Peninei Halakha's bookmark by itself on (.+)\. If a day looks wrong, the PDF is the authority\.$/,
+      "Pearls leyó por sí solo el calendario $1 del marcapáginas de Peninei Halakha el $2. Si un día parece equivocado, vale lo que dice el PDF.",
+      "O Pearls leu sozinho o calendário $1 do marcador de páginas de Peninei Halakha em $2. Se algum dia parecer errado, vale o que está no PDF.",
+      "Pearls a lu lui-même le calendrier $1 du marque-page de Peninei Halakha le $2. Si un jour semble faux, c’est le PDF qui fait foi.",
+      m => `Pearls קרא בעצמו את לוח הלימוד לשנת ${pearlsHebNum(+m[1] % 1000)} מסימניית הלימוד של פניני הלכה, ב־${m[2]}. אם יום כלשהו נראה שגוי, הקובע הוא קובץ ה־PDF.`],
+    /* the study record */
+    [/^Last studied (.+)$/, "Último estudio: $1", "Último estudo: $1", "Dernière étude : $1", "לימוד אחרון: $1"],
+    [/^(\d+) days ago$/, "hace $1 días", "há $1 dias", "il y a $1 jours", m => +m[1] === 2 ? "לפני יומיים" : `לפני ${m[1]} ימים`],
+    [/^and (\d+) earlier links$/, "y $1 anteriores", "e $1 anteriores", "et $1 plus anciens", "ועוד $1 קודמים"],
+    [/^Today is Rosh Ḥodesh (.+), the start of a month\.$/, "Hoy es Rosh Jodesh $1, el comienzo de un mes.", "Hoje é Rosh Chodesh $1, o começo de um mês.", "Aujourd’hui, c’est Roch ‘Hodech $1, le début d’un mois.", "היום ראש חודש $1, תחילתו של חודש."],
+    [/^Shabbat and Yom Tov pause the run, and two weekdays each week are held in reserve\. Today is (.+), so it is paused\.$/,
+      "Shabat y Yom Tov ponen la racha en pausa, y cada semana hay dos días de reserva. Hoy es $1, así que está en pausa.", "Shabat e Yom Tov pausam a sequência, e a cada semana há dois dias de reserva. Hoje é $1, então ela está em pausa.",
+      "Chabbat et Yom Tov mettent la série en pause, et deux jours de la semaine restent en réserve. Aujourd’hui, c’est $1 : elle est donc en pause.", "שבת ויום טוב משהים את הרצף, ובכל שבוע יש שני ימי חול ברזרבה. היום $1, ולכן הוא מושהה."],
+  );
+  X(new RegExp(`^The natural voice was slowing your ${DV}, so it now runs on the processor\\. You can change this in Settings → Listening\\.$`), (m, i) => {
+    const d = dv(m[1], i);
+    return [`La voz natural estaba volviendo lento ${d}, así que ahora funciona en el procesador. Puedes cambiarlo en Ajustes → Audio.`, `A voz natural estava deixando ${d} lento, então agora roda no processador. Você pode mudar isso em Ajustes → Áudio.`,
+      `La voix naturelle ralentissait ${d} ; elle tourne donc maintenant sur le processeur. Vous pouvez changer cela dans Réglages → Écoute.`, `הקול הטבעי האט את ${d}, ולכן הוא פועל עכשיו על המעבד. אפשר לשנות זאת בהגדרות ← האזנה.`][i]; });
+  X(new RegExp(`^The (natural voice|light voice|voice you chose) didn't start(?: \\((.+)\\))?, so your ${DV}'s own voice is reading\\. To try again: Settings → Listening\\.$`), (m, i) => {
+    const v = VOICE[m[1].replace(/^(natural|light) voice$/, "$1")][i], why = m[2] ? ` (${m[2]})` : "", d = dv(m[3], i);
+    return [`${cap(v)} no arrancó${why}, así que lee la propia voz de ${d}. Para volver a intentarlo: Ajustes → Audio.`, `${cap(v)} não iniciou${why}, então quem lê é a própria voz de ${d}. Para tentar de novo: Ajustes → Áudio.`,
+      `${cap(v)} n’a pas démarré${why} ; c’est donc la voix de ${d} qui lit. Pour réessayer : Réglages → Écoute.`, `${v} לא התחיל${why}, ולכן קורא הקול של ${d} עצמו. כדי לנסות שוב: הגדרות ← האזנה.`][i]; });
+  X(new RegExp(`^(.+) is on this ${DV}$`), (m, i) => { const d = dv(m[2], i), v = K(m[1]); return [`${v}: ya está en ${d}`, `${v}: já está em ${d}`, `${v} : installée sur ${d}`, `${v}: כבר ${heB(d)}`][i]; });
+  X(new RegExp(`^(.+) removed from this ${DV}$`), (m, i) => { const d = dv(m[2], i), v = K(m[1]); return [`${v}: eliminada de ${d}`, `${v}: removida de ${d}`.replace("de este", "deste"), `${v} : supprimée de ${d}`, `${v}: הוסר מ${d}`][i]; });
+  X(/^Couldn't remove (.+): (.+)$/, (m, i) => { const v = K(m[1]); return [`No se pudo eliminar ${v}.`, `Não foi possível remover ${v}.`, `Impossible de supprimer ${v}.`, `לא ניתן להסיר את ${v}.`][i]; });
+  X(/^Loading the (natural|light) voice…$/, (m, i) => { const v = VOICE[m[1]][i]; return [`Cargando ${v}…`, `Carregando ${v}…`, `Chargement de ${v}…`, `טוען את ${v}…`][i]; });
+  X(/^Trying the (natural|light) voice again$/, (m, i) => { const v = VOICE[m[1]][i]; return [`Probando de nuevo ${v}`, `Tentando ${v} de novo`, `Nouvel essai avec ${v}`, `מנסים שוב את ${v}`][i]; });
+  X(/^Download (.+) first$/, (m, i) => { const v = K(m[1]); return [`Primero descarga ${v}`, `Primeiro baixe ${v}`, `Téléchargez d’abord ${v}`, `קודם הורידו את ${v}`][i]; });
+  X(/^Confirm removing (.+)$/, (m, i) => { const v = K(m[1]); return [`Confirmar: eliminar ${v}`, `Confirmar: remover ${v}`, `Confirmer la suppression : ${v}`, `אישור הסרה: ${v}`][i]; });
+  X(/^One download holds (.+): all of them go\.$/, (m, i) => { const v = m[1].split(", ").map(K).join(", "); return [`Una sola descarga contiene ${v}: se eliminan todas.`, `Um só download contém ${v}: todas são removidas.`, `Un seul téléchargement contient ${v} : toutes sont supprimées.`, `הורדה אחת כוללת את ${v}: כולם יוסרו.`][i]; });
+  X(new RegExp(`^Until it's downloaded, your ${DV}'s voice reads\\.$`), (m, i) => { const d = dv(m[1], i); return [`Hasta que se descargue, lee la voz de ${d}.`, `Até ela ser baixada, quem lê é a voz de ${d}.`, `En attendant le téléchargement, c’est la voix de ${d} qui lit.`, `עד שיורד, קורא הקול של ${d}.`][i]; });
+  X(/^The Natural model takes (about )?([\d.]+ [MG]B)\.$/, (m, i) => { const a = !!m[1], s = i === 2 ? fr(m[2]) : m[2]; return [`El modelo Natural ocupa ${a ? "unos " : ""}${s}.`, `O modelo Natural ocupa ${a ? "cerca de " : ""}${s}.`, `Le modèle Naturelle occupe ${a ? "environ " : ""}${s}.`, `המודל הטבעי תופס ${a ? "כ־" : ""}${s}.`][i]; });
+  const WHY = { "It says the guttural ḥ the Brazilian way, like rr.": ["Pronuncia la ḥ gutural a la brasileña, como rr.", "Pronuncia o ḥ gutural à brasileira, como rr.", "Elle prononce le ḥ guttural à la brésilienne, comme rr.", "הוא הוגה את הח׳ הגרונית בנוסח ברזיל, כמו rr."],
+    "It says the guttural ḥ like the Spanish j.": ["Pronuncia la ḥ gutural como la j española.", "Pronuncia o ḥ gutural como o j espanhol.", "Elle prononce le ḥ guttural comme le j espagnol.", "הוא הוגה את הח׳ הגרונית כמו j בספרדית."],
+    "It says the guttural ḥ like the French r.": ["Pronuncia la ḥ gutural como la r francesa.", "Pronuncia o ḥ gutural como o r francês.", "Elle prononce le ḥ guttural comme le r français.", "הוא הוגה את הח׳ הגרונית כמו r בצרפתית."] };
+  X(/^For chapters you read in (.+?)\.(?: (It says .+))?$/, (m, i) => { const w = m[2] && WHY[m[2]] ? " " + WHY[m[2]][i] : "", l = m[1]; return [`Para los capítulos que lees en ${l}.`, `Para os capítulos que você lê em ${l}.`, `Pour les chapitres que vous lisez en ${l}.`, `לפרקים שאתם קוראים ב־${l}.`][i] + w; });
+  X(new RegExp(`^No English voice is kept on this ${DV} yet\\.$`), (m, i) => { const d = dv(m[1], i); return [`Todavía no hay ninguna voz en inglés en ${d}.`, `Ainda não há nenhuma voz em inglês em ${d}.`, `Aucune voix anglaise n’est encore installée sur ${d}.`, `עדיין אין קול באנגלית ${heB(d)}.`][i]; });
+  X(new RegExp(`^This ${DV} has no speech engine, so chapters without an English recording play in Hebrew\\.$`), (m, i) => { const d = dv(m[1], i); return [`${cap(d)} no tiene motor de voz, así que los capítulos sin grabación en inglés suenan en hebreo.`, `${cap(d)} não tem mecanismo de voz, então os capítulos sem gravação em inglês tocam em hebraico.`, `${cap(d)} n’a pas de moteur vocal ; les chapitres sans enregistrement anglais sont donc lus en hébreu.`, `ל${d.replace(/^ה/, "")} אין מנוע דיבור, ולכן פרקים בלי הקלטה באנגלית מתנגנים בעברית.`][i]; });
+  X(new RegExp(`^On this ${DV}: Settings → Accessibility → Text-to-speech output \\(or .+$`), (m, i) => { const d = dv(m[1], i); return [
+    `En ${d}: Ajustes → Accesibilidad → Salida de texto a voz (o Sistema → Idiomas → Texto a voz) → los ajustes del motor (el engranaje) → Instalar datos de voz → Inglés, y descarga una voz. Pearls muestra solo las voces guardadas en ${d}, nunca las que envían el texto por internet, y elige la mejor por sí solo si no has elegido otra.`,
+    `Em ${d}: Configurações → Acessibilidade → Conversão de texto em voz (ou Sistema → Idiomas → Conversão de texto em voz) → as configurações do mecanismo (a engrenagem) → Instalar dados de voz → Inglês, e baixe uma voz. O Pearls mostra só as vozes guardadas em ${d}, nunca as que enviam o texto pela internet, e escolhe a melhor sozinho, se você não tiver escolhido outra.`,
+    `Sur ${d} : Paramètres → Accessibilité → Synthèse vocale (ou Système → Langues → Synthèse vocale) → les réglages du moteur (la roue dentée) → Installer les données vocales → Anglais, puis téléchargez une voix. Pearls n’affiche que les voix conservées sur ${d}, jamais celles qui envoient le texte en ligne, et choisit lui-même la meilleure si vous n’en avez pas choisi une autre.`,
+    `${heB(d)}: הגדרות ← נגישות ← המרת טקסט לדיבור (או מערכת ← שפות ← המרת טקסט לדיבור) ← הגדרות המנוע (גלגל השיניים) ← התקנת נתוני קול ← אנגלית, והורידו קול. Pearls מציג רק קולות ששמורים במכשיר, אף פעם לא כאלה ששולחים את הטקסט לאינטרנט, ובוחר בעצמו את הטוב ביותר אם לא בחרתם אחר.`][i]; });
+  X(new RegExp(`^On this ${DV}: Settings → Accessibility → Read & Speak → Voices → English \\(on earlier versions, .+\\), and download a$`), (m, i) => { const d = dv(m[1], i); return [
+    `En ${d}: Ajustes → Accesibilidad → Leer y hablar → Voces → Inglés (en versiones anteriores, Contenido leído → Voces), y descarga una voz`, `Em ${d}: Ajustes → Acessibilidade → Ler e Falar → Vozes → Inglês (em versões anteriores, Conteúdo Falado → Vozes), e baixe uma voz`,
+    `Sur ${d} : Réglages → Accessibilité → Lire et énoncer → Voix → Anglais (sur les versions précédentes, Contenu énoncé → Voix), puis téléchargez une voix`, `${heB(d)}: הגדרות ← נגישות ← קריאה ודיבור ← קולות ← אנגלית (בגרסאות קודמות: תוכן מוקרא ← קולות), והורידו קול`][i]; });
+  X(new RegExp(`^Some of this \\(the voice models and the speech engine\\) is not part of the app files: it is fetched from its publisher only when you choose to download a voice, and runs on your ${DV}\\. Pearls is free and is not sold\\.$`), (m, i) => { const d = dv(m[1], i); return [
+    `Una parte (los modelos de voz y el motor de voz) no viene con la app: se obtiene de quien la publica solo cuando decides descargar una voz, y funciona en ${d}. Pearls es gratis y no se vende.`, `Uma parte (os modelos de voz e o mecanismo de voz) não vem com o app: é obtida de quem a publica só quando você decide baixar uma voz, e roda em ${d}. O Pearls é gratuito e não é vendido.`,
+    `Une partie (les modèles de voix et le moteur vocal) n’est pas dans l’application : elle est récupérée chez son éditeur seulement quand vous choisissez de télécharger une voix, et tourne sur ${d}. Pearls est gratuit et n’est pas vendu.`, `חלק מזה (מודלי הקול ומנוע הדיבור) אינו כלול באפליקציה: הוא מתקבל מהמפרסם שלו רק כשאתם בוחרים להוריד קול, ופועל ${heB(d)}. Pearls חינם ואינו נמכר.`][i]; });
+  X(new RegExp(`^On an? ${DV}, Natural can pause between sentences; Light keeps up\\. You can still try Natural: Pearls measures its speed the first time it reads\\.$`), (m, i) => { const d = dv(m[1], i); return [
+    `En ${d}, la voz Natural puede hacer pausas entre frases; la Ligera sigue el ritmo. Puedes probar la Natural de todos modos: Pearls mide su velocidad la primera vez que lee.`, `Em ${d}, a voz Natural pode fazer pausas entre as frases; a Leve acompanha o ritmo. Você pode experimentar a Natural mesmo assim: o Pearls mede a velocidade dela na primeira leitura.`,
+    `Sur ${d}, la voix Naturelle peut marquer des pauses entre les phrases ; la Légère suit le rythme. Vous pouvez quand même essayer la Naturelle : Pearls mesure sa vitesse à la première lecture.`, `${heB(d)}, הקול הטבעי עלול לעצור בין משפטים; הקול הקל מדביק את הקצב. אפשר בכל זאת לנסות את הטבעי: Pearls מודד את מהירותו בקריאה הראשונה.`][i]; });
+  X(/^It also has voices for (.+)\.$/, (m, i) => { const L = { Spanish: ["español", "espanhol", "l’espagnol", "ספרדית"], Portuguese: ["portugués", "português", "le portugais", "פורטוגזית"], French: ["francés", "francês", "le français", "צרפתית"], Español: ["español", "espanhol", "l’espagnol", "ספרדית"], Português: ["portugués", "português", "le portugais", "פורטוגזית"], Français: ["francés", "francês", "le français", "צרפתית"] };
+    const a = m[1].split(/, (?![^(]*\))| and (?![^(]*\))/).map(x => x.replace(/^[^ (]+/, w => (L[w] || [])[i] || w)), and = [" y ", " e ", " et ", " ו"][i];
+    const v = a.length > 1 ? a.slice(0, -1).join(", ") + and + a[a.length - 1] : a[0];
+    return [`También tiene voces para ${v}.`, `Também tem vozes para ${v}.`, `Elle a aussi des voix pour ${v}.`, `יש לו גם קולות ל${v}.`][i]; });
+  XF(/^Follow along: (.+)\. Tap a sentence to play from there\.$/, (m, i) => { const v = K(m[1]).toLowerCase(); return [`Seguir la lectura: ${v}. Toca una frase para escuchar desde ahí.`, `Acompanhar a leitura: ${v}. Toque em uma frase para ouvir a partir dali.`, `Suivre la lecture : ${v}. Touchez une phrase pour écouter à partir de là.`, `מעקב אחר הקריאה: ${v}. הקישו על משפט כדי להאזין ממנו.`][i]; });
+  X(/^(.+) Download it now\?$/, (m, i) => K(m[1]) + [" ¿Descargarla ahora?", " Baixar agora?", " La télécharger maintenant ?", " להוריד עכשיו?"][i]);
+  X(/^This device does not say whether it is on Wi-Fi\. This download is about (.+)\.$/, (m, i) => [`Este dispositivo no dice si está en una red Wi-Fi. Esta descarga ocupa unos ${m[1]}.`, `Este dispositivo não informa se está no Wi-Fi. Este download tem cerca de ${m[1]}.`, `Cet appareil n’indique pas s’il est en Wi-Fi. Ce téléchargement pèse environ ${fr(m[1])}.`, `המכשיר הזה לא מציין אם הוא מחובר ל־Wi-Fi. גודל ההורדה כ־${m[1]}.`][i]);
+  X(/^Peninei Halakha's daily study runs on a schedule they publish each year\. Pearls has it up to (.+?); the next one isn't in this version yet\.( Pearls looks for it on Peninei Halakha's site once a day and adds it when it's out\.)?$/, (m, i) => [
+    `El estudio diario de Peninei Halakha sigue un calendario que publican cada año. Pearls lo tiene hasta el ${m[1]}; el siguiente aún no está en esta versión.`, `O estudo diário de Peninei Halakha segue um calendário publicado a cada ano. O Pearls o tem até ${m[1]}; o próximo ainda não está nesta versão.`,
+    `L’étude quotidienne de Peninei Halakha suit un calendrier publié chaque année. Pearls l’a jusqu’au ${m[1]} ; le suivant n’est pas encore dans cette version.`, `הלימוד היומי של פניני הלכה מתנהל לפי לוח שמתפרסם מדי שנה. ב־Pearls הוא קיים עד ${m[1]}; הבא עדיין לא בגרסה הזאת.`][i]
+    + (m[2] ? [" Pearls lo busca una vez al día en el sitio de Peninei Halakha y lo añade cuando sale.", " O Pearls procura por ele uma vez por dia no site de Peninei Halakha e o adiciona quando sai.", " Pearls le cherche une fois par jour sur le site de Peninei Halakha et l’ajoute dès sa parution.", " Pearls מחפש אותו פעם ביום באתר פניני הלכה ומוסיף אותו כשהוא יוצא."][i] : ""));
+  X(/^The Daily Pearl is Peninei Halakha's own daily study: two halakhot every day.+ study bookmark for (.*?) \(the Hebrew program\), and opens each halakha in the English or AI translation where Pearls has one\.( When a year's schedule .+)?$/, (m, i) => { const y = i === 3 ? m[1].replace(/\d{4}/g, n => pearlsHebNum(+n % 1000)) : m[1]; return [
+    `La Perla del Día es el estudio diario de la propia Peninei Halakha: dos halajot cada día, unos dos minutos, que Yeshivat Har Bracha envía cada mañana por WhatsApp, correo y Telegram. Recorre los libros en orden y pasa a las leyes de cada festividad en las semanas previas. Pearls sigue el calendario que Peninei Halakha imprime en su marcapáginas de estudio de ${y} (el programa en hebreo) y abre cada halajá en tu idioma de lectura.`,
+    `A Pérola do Dia é o estudo diário da própria Peninei Halakha: duas halachot por dia, cerca de dois minutos, enviadas toda manhã pela Yeshivat Har Bracha por WhatsApp, e-mail e Telegram. Percorre os livros em ordem e passa às leis de cada festa nas semanas anteriores. O Pearls segue o calendário que Peninei Halakha imprime no seu marcador de páginas de ${y} (o programa em hebraico) e abre cada halachá no seu idioma de leitura.`,
+    `La Perle du jour est l’étude quotidienne de Peninei Halakha elle-même : deux halakhot par jour, environ deux minutes, envoyées chaque matin par Yeshivat Har Bracha sur WhatsApp, par e-mail et sur Telegram. Elle suit les livres dans l’ordre et passe aux lois de chaque fête dans les semaines qui la précèdent. Pearls suit le calendrier imprimé sur le marque-page d’étude de Peninei Halakha pour ${y} (le programme en hébreu) et ouvre chaque halakha dans votre langue de lecture.`,
+    `הפנינה היומית היא הלימוד היומי של פניני הלכה: שתי הלכות בכל יום, כשתי דקות, שישיבת הר ברכה שולחת בכל בוקר בוואטסאפ, בדוא״ל ובטלגרם. הלימוד מתקדם בספרים כסדרם, ובשבועות שלפני כל חג עובר להלכות החג. Pearls הולך לפי הלוח שמודפס בסימניית הלימוד של פניני הלכה לשנת ${y}, ופותח כל הלכה בשפת הקריאה שלכם.`][i]
+    + (m[2] ? [" Cuando el calendario de un año está por terminar, Pearls busca el siguiente marcapáginas en el sitio de Peninei Halakha, lo lee y lo usa solo si todos los días y todas las halajot concuerdan.", " Quando o calendário de um ano está perto do fim, o Pearls procura o próximo marcador no site de Peninei Halakha, lê e só o usa se todos os dias e todas as halachot conferirem.",
+      " Quand le calendrier d’une année touche à sa fin, Pearls cherche le marque-page suivant sur le site de Peninei Halakha, le lit et ne l’utilise que si chaque jour et chaque halakha concordent.", " כשלוח השנה מתקרב לסופו, Pearls מחפש את הסימנייה הבאה באתר פניני הלכה, קורא אותה ומשתמש בה רק אם כל יום וכל הלכה בה תקינים."][i] : ""); });
+  const DAYS = { Sunday: ["domingo", "domingo", "dimanche", "יום ראשון"], Monday: ["lunes", "segunda-feira", "lundi", "יום שני"], Tuesday: ["martes", "terça-feira", "mardi", "יום שלישי"], Wednesday: ["miércoles", "quarta-feira", "mercredi", "יום רביעי"], Thursday: ["jueves", "quinta-feira", "jeudi", "יום חמישי"], Friday: ["viernes", "sexta-feira", "vendredi", "יום שישי"], Saturday: ["sábado", "sábado", "samedi", "שבת"] };
+  for (const d in DAYS) window.PEARLS_UI_WORDS.push([d, ...DAYS[d]]);
+
+  for (const r of [
+    ["Last studied yesterday", "Último estudio: ayer", "Último estudo: ontem", "Dernière étude : hier", "לימוד אחרון: אתמול"],
+    ["✓ heard", "✓ escuchado", "✓ ouvido", "✓ écouté", "✓ הושמע"],
+    ["✓ Done", "✓ Hecho", "✓ Concluído", "✓ Terminé", "✓ נגמר"],
+    ["partway", "a medias", "pela metade", "en cours", "באמצע"],
+    ["in season", "de temporada", "da época", "de saison", "בעונה"],
+    ["In season", "De temporada", "Da época", "De saison", "בעונה"],
+    ["a good time to learn it", "buen momento para estudiarlo", "bom momento para estudar", "un bon moment pour l’étudier", "זמן טוב ללמוד"],
+    ["paused", "en pausa", "em pausa", "en pause", "מושהה"],
+    ["On air", "En el aire", "No ar", "À l’antenne", "בשידור"],
+    ["on air", "en el aire", "no ar", "à l’antenne", "בשידור"],
+    ["Premium", "Premium", "Premium", "Premium", "פרימיום"],
+    ["Enhanced", "Mejorada", "Aprimorada", "Améliorée", "משופר"],
+    ["Very high quality", "Calidad muy alta", "Qualidade muito alta", "Très haute qualité", "איכות גבוהה מאוד"],
+    ["High quality", "Alta calidad", "Alta qualidade", "Haute qualité", "איכות גבוהה"],
+    ["male", "hombre", "homem", "homme", "גבר"],
+    ["female", "mujer", "mulher", "femme", "אישה"],
+    ["Hebrew with", "Hebreo con", "Hebraico com", "Hébreu avec", "עברית עם"],
+    ["Hebrew with (Both and Side by side)", "Hebreo con (Ambos y Lado a lado)", "Hebraico com (Ambos e Lado a lado)", "Hébreu avec (Les deux et Côte à côte)", "עברית עם (שתיהן, או זו לצד זו)"],
+    ["The calendar", "El calendario", "O calendário", "Le calendrier", "לוח השנה"],
+    ["All books", "Todos los libros", "Todos os livros", "Tous les livres", "כל הספרים"],
+    ["All books, in order", "Todos los libros, en orden", "Todos os livros, em ordem", "Tous les livres, dans l’ordre", "כל הספרים, לפי הסדר"],
+    ["Boker tov.", "Buenos días.", "Bom dia.", "Bonjour.", "בוקר טוב."],
+    ["Good afternoon.", "Buenas tardes.", "Boa tarde.", "Bon après-midi.", "צהריים טובים."],
+    ["Erev tov.", "Buenas noches.", "Boa noite.", "Bonsoir.", "ערב טוב."],
+    ["Boker tov", "Buenos días", "Bom dia", "Bonjour", "בוקר טוב"],
+    ["Good afternoon", "Buenas tardes", "Boa tarde", "Bon après-midi", "צהריים טובים"],
+    ["Erev tov", "Buenas noches", "Boa noite", "Bonsoir", "ערב טוב"],
+    ["One pearl", "Una perla", "Uma pérola", "Une perle", "פנינה אחת"],
+    ["at a time.", "a la vez.", "por vez.", "à la fois.", "בכל פעם."],
+    ["Not available in this version.", "No disponible en esta versión.", "Não disponível nesta versão.", "Non disponible dans cette version.", "לא זמין בגרסה הזאת."],
+    ["Print for Shabbat", "Imprimir para Shabat", "Imprimir para o Shabat", "Imprimer pour Chabbat", "להדפיס לשבת"],
+    ["Not in Pearls yet", "Aún no está en Pearls", "Ainda não está no Pearls", "Pas encore dans Pearls", "עדיין לא ב־Pearls"],
+    ["Hide the sound", "Ocultar el sonido", "Ocultar o som", "Masquer le son", "להסתיר את הצליל"],
+    ["Tap to hide", "Toca para ocultar", "Toque para ocultar", "Touchez pour masquer", "הקישו כדי להסתיר"],
+    ["Tap to change", "Toca para cambiar", "Toque para mudar", "Touchez pour changer", "הקישו לשינוי"],
+    ["Skip", "Saltar", "Pular", "Passer", "לדלג"],
+    ["Nothing listed yet.", "Todavía no hay nada en la lista.", "Ainda não há nada na lista.", "Rien dans la liste pour l’instant.", "עדיין אין כאן דבר."],
+    ["How to light, night by night", "Cómo encender, noche a noche", "Como acender, noite a noite", "Comment allumer, soir après soir", "איך מדליקים, לילה אחר לילה"],
+    ["Open the site", "Abrir el sitio", "Abrir o site", "Ouvrir le site", "לפתוח את האתר"],
+    ["Hebrew for now", "Por ahora, en hebreo", "Por enquanto, em hebraico", "En hébreu pour l’instant", "בעברית לעת עתה"],
+    ["The AI translation of this chapter isn't in this version of the app yet.", "La traducción con IA de este capítulo todavía no está en esta versión de la app.", "A tradução por IA deste capítulo ainda não está nesta versão do app.", "La traduction par IA de ce chapitre n’est pas encore dans cette version de l’application.", "תרגום ה־AI של הפרק הזה עדיין לא נמצא בגרסה הזאת של האפליקציה."],
+    ["Source: ph.yhb.org.il", "Fuente: ph.yhb.org.il", "Fonte: ph.yhb.org.il", "Source : ph.yhb.org.il", "מקור: ph.yhb.org.il"],
+    ["Open the chapter", "Abrir el capítulo", "Abrir o capítulo", "Ouvrir le chapitre", "לפתוח את הפרק"],
+    ["The Hebrew text needs a connection the first time.", "El texto hebreo necesita conexión la primera vez.", "O texto em hebraico precisa de conexão na primeira vez.", "Le texte hébreu nécessite une connexion la première fois.", "בפעם הראשונה הטקסט העברי דורש חיבור לאינטרנט."],
+    ["The Daily Pearl on Peninei Halakha", "La Perla del Día en Peninei Halakha", "A Pérola do Dia em Peninei Halakha", "La Perle du jour sur Peninei Halakha", "הפנינה היומית באתר פניני הלכה"],
+    ["This section on ph.yhb.org.il", "Esta sección en ph.yhb.org.il", "Esta seção em ph.yhb.org.il", "Cette section sur ph.yhb.org.il", "המדור הזה ב־ph.yhb.org.il"],
+    ["English (AI)", "Inglés (IA)", "Inglês (IA)", "Anglais (IA)", "אנגלית (AI)"],
+    ["More…", "Más…", "Mais…", "Plus…", "עוד…"],
+    ["Email", "Correo", "E-mail", "E-mail", "דוא״ל"],
+    ["Messages (SMS)", "Mensajes (SMS)", "Mensagens (SMS)", "Messages (SMS)", "הודעות (SMS)"],
+    ["Change plan", "Cambiar el plan", "Mudar o plano", "Changer de plan", "לשנות את התוכנית"],
+    ["Stop plan", "Dejar el plan", "Parar o plano", "Arrêter le plan", "לסיים את התוכנית"],
+    ["Book", "Libro", "Livro", "Livre", "ספר"],
+    ["Pace", "Ritmo", "Ritmo", "Rythme", "קצב"],
+    ["Daily plan set", "Plan diario fijado", "Plano diário definido", "Plan quotidien enregistré", "התוכנית היומית נקבעה"],
+    ["You've finished this plan. Choose another book.", "Has terminado este plan. Elige otro libro.", "Você terminou este plano. Escolha outro livro.", "Vous avez terminé ce plan. Choisissez un autre livre.", "סיימתם את התוכנית הזאת. בחרו ספר אחר."],
+    ["Keep it", "Conservarla", "Manter", "La garder", "להשאיר"],
+    ["Note", "Nota", "Nota", "Note", "הערה"],
+    ["Enter", "Intro", "Enter", "Entrée", "Enter"],
+    ["Downloads & offline", "Descargas y sin conexión", "Downloads e uso sem conexão", "Téléchargements et hors ligne", "הורדות ושימוש בלי חיבור"],
+    ["The Hebrew text", "El texto hebreo", "O texto em hebraico", "Le texte hébreu", "הטקסט העברי"],
+    ["The text", "El texto", "O texto", "Le texte", "הטקסט"],
+    ["Hide “last studied”", "Ocultar «último estudio»", "Ocultar “último estudo”", "Masquer « dernière étude »", "להסתיר „לימוד אחרון”"],
+    ["Show “last studied”", "Mostrar «último estudio»", "Mostrar “último estudo”", "Afficher « dernière étude »", "להציג „לימוד אחרון”"],
+    ["Turn the record off", "Desactivar el registro", "Desativar o registro", "Désactiver le relevé", "לכבות את הרישום"],
+    ["Clear searches", "Borrar búsquedas", "Limpar buscas", "Effacer les recherches", "למחוק חיפושים"],
+    /* messages */
+    ["Couldn't copy on this device", "No se pudo copiar en este dispositivo", "Não foi possível copiar neste dispositivo", "Copie impossible sur cet appareil", "לא ניתן להעתיק במכשיר הזה"],
+    ["The full model doesn't fit this graphics chip: fetching the half-size one (about 163 MB, once)…", "El modelo completo no cabe en este chip gráfico: se descarga el de la mitad de tamaño (unos 163 MB, una sola vez)…", "O modelo completo não cabe neste chip gráfico: baixando o de metade do tamanho (cerca de 163 MB, uma só vez)…", "Le modèle complet est trop grand pour cette puce graphique : téléchargement du modèle deux fois plus petit (environ 163 Mo, une seule fois)…", "המודל המלא גדול מדי לשבב הגרפי הזה: מורידים את המודל שגודלו חצי (כ־163 MB, פעם אחת)…"],
+    ["Paused: headphones disconnected", "En pausa: se desconectaron los auriculares", "Em pausa: fones desconectados", "En pause : casque déconnecté", "מושהה: האוזניות נותקו"],
+    ["Offline: skipped to the next downloaded chapter", "Sin conexión: se pasó al siguiente capítulo descargado", "Sem conexão: passou para o próximo capítulo baixado", "Hors ligne : passage au chapitre téléchargé suivant", "אין חיבור: עברנו לפרק הבא שהורד"],
+    ["Offline: downloaded chapters still play", "Sin conexión: los capítulos descargados siguen sonando", "Sem conexão: os capítulos baixados continuam tocando", "Hors ligne : les chapitres téléchargés restent disponibles", "אין חיבור: אפשר להמשיך להאזין לפרקים שהורדו"],
+    ["Removed the old compact model.", "Se eliminó el modelo compacto antiguo.", "O modelo compacto antigo foi removido.", "L’ancien modèle compact a été supprimé.", "המודל המוקטן הישן הוסר."],
+    ["The natural voice will use the graphics chip again", "La voz natural volverá a usar el chip gráfico", "A voz natural voltará a usar o chip gráfico", "La voix naturelle utilisera de nouveau la puce graphique", "הקול הטבעי ישתמש שוב בשבב הגרפי"],
+    ["Could not place that sentence yet", "Aún no se pudo ubicar esa frase en el audio", "Ainda não foi possível localizar essa frase no áudio", "Impossible pour l’instant de situer cette phrase dans l’audio", "עדיין לא ניתן לאתר את המשפט הזה בשמע"],
+    ["No Hebrew was found for this chapter.", "No se encontró el hebreo de este capítulo.", "O hebraico deste capítulo não foi encontrado.", "L’hébreu de ce chapitre est introuvable.", "העברית של הפרק הזה לא נמצאה."],
+    ["Merged", "Combinado", "Combinado", "Fusionné", "אוחד"],
+    ["Already up to date", "Ya está al día", "Já está atualizado", "Déjà à jour", "כבר מעודכן"],
+    ["Pauses when headphones disconnect", "Se pausa al desconectar los auriculares", "Pausa quando os fones se desconectam", "Se met en pause quand le casque se déconnecte", "ההשמעה מושהית כשהאוזניות מתנתקות"],
+    ["Keeps playing when headphones disconnect", "Sigue sonando al desconectar los auriculares", "Continua tocando quando os fones se desconectam", "Continue quand le casque se déconnecte", "ההשמעה נמשכת כשהאוזניות מתנתקות"],
+    ["How-to guides on", "Guías prácticas activadas", "Guias práticos ativados", "Guides pratiques activés", "המדריכים מוצגים"],
+    ["How-to guides hidden", "Guías prácticas ocultas", "Guias práticos ocultos", "Guides pratiques masqués", "המדריכים מוסתרים"],
+    ["Reading in Hebrew", "Lectura en hebreo", "Leitura em hebraico", "Lecture en hébreu", "קריאה בעברית"],
+    ["Reading in English", "Lectura en inglés", "Leitura em inglês", "Lecture en anglais", "קריאה באנגלית"],
+    ["English with the Hebrew under each section", "Inglés con el hebreo debajo de cada sección", "Inglês com o hebraico abaixo de cada seção", "Anglais avec l’hébreu sous chaque section", "אנגלית, והעברית מתחת לכל מדור"],
+    ["English and Hebrew side by side", "Inglés y hebreo, lado a lado", "Inglês e hebraico lado a lado", "Anglais et hébreu côte à côte", "אנגלית ועברית זו לצד זו"],
+    ["Spectrum on: the live sound of the voice", "Espectro activado: el sonido de la voz en vivo", "Espectro ativado: o som da voz ao vivo", "Spectre activé : le son de la voix en direct", "הספקטרום מוצג: צליל הקול בזמן אמת"],
+    ["Spectrum off", "Espectro desactivado", "Espectro desativado", "Spectre désactivé", "הספקטרום כבוי"],
+    ["This device is offline.", "Este dispositivo no tiene conexión.", "Este dispositivo está sem conexão.", "Cet appareil est hors ligne.", "המכשיר הזה לא מחובר לאינטרנט."],
+    ["You are on mobile data, and voices download on Wi-Fi only. Connect to Wi-Fi, or turn off “Download voices on Wi-Fi only” below.", "Usas datos móviles, y las voces se descargan solo por Wi-Fi. Conéctate a una red Wi-Fi o desactiva abajo «Descargar voces solo con Wi-Fi».", "Você está nos dados móveis, e as vozes são baixadas só por Wi-Fi. Conecte-se ao Wi-Fi ou desative abaixo “Baixar vozes só por Wi-Fi”.", "Vous êtes en données mobiles, et les voix se téléchargent uniquement en Wi-Fi. Connectez-vous au Wi-Fi, ou désactivez ci-dessous « Télécharger les voix en Wi-Fi seulement ».", "אתם בחיבור סלולרי, והקולות יורדים רק ב־Wi-Fi. התחברו ל־Wi-Fi, או כבו למטה את „הורדת קולות ב־Wi-Fi בלבד”."],
+    /* longer notes */
+    ["Better voices, free and offline.", "Mejores voces, gratis y sin conexión.", "Vozes melhores, gratuitas e sem conexão.", "De meilleures voix, gratuites et hors ligne.", "קולות טובים יותר, חינם ובלי חיבור."],
+    ["voice (or Enhanced). Pearls picks the best one by itself once it is there, unless you have chosen another.", "(o Mejorada). Pearls elige la mejor por sí solo en cuanto está ahí, salvo que hayas elegido otra.", "(ou Aprimorada). O Pearls escolhe a melhor sozinho assim que ela estiver lá, a menos que você tenha escolhido outra.", "(ou Améliorée). Pearls choisit lui-même la meilleure dès qu’elle est là, sauf si vous en avez choisi une autre.", "(או משופר). Pearls בוחר בעצמו את הטוב ביותר ברגע שהוא שם, אלא אם בחרתם אחר."],
+    ["Har Bracha's server doesn't let a page measure this stream. Download the chapter to see its spectrum.", "El servidor de Har Bracha no permite que una página mida este audio. Descarga el capítulo para ver su espectro.", "O servidor da Har Bracha não permite que uma página meça este áudio. Baixe o capítulo para ver o espectro.", "Le serveur de Har Bracha ne permet pas à une page de mesurer ce flux. Téléchargez le chapitre pour voir son spectre.", "השרת של הר ברכה לא מאפשר לדף למדוד את השמע הזה. הורידו את הפרק כדי לראות את הספקטרום שלו."],
+    ["Har Bracha's server doesn't let a page measure this stream.", "El servidor de Har Bracha no permite que una página mida este audio.", "O servidor da Har Bracha não permite que uma página meça este áudio.", "Le serveur de Har Bracha ne permet pas à une page de mesurer ce flux.", "השרת של הר ברכה לא מאפשר לדף למדוד את השמע הזה."],
+    ["The device voice gives no sound a page can measure. A natural voice (Settings → Voice) or a recording shows it.", "La voz del dispositivo no da un sonido que una página pueda medir. Una voz natural (Ajustes → Audio) o una grabación sí lo muestran.", "A voz do dispositivo não gera um som que uma página possa medir. Uma voz natural (Ajustes → Áudio) ou uma gravação mostram o espectro.", "La voix de l’appareil ne donne pas de son qu’une page puisse mesurer. Une voix naturelle (Réglages → Écoute) ou un enregistrement l’affichent.", "קול המכשיר אינו מפיק צליל שדף יכול למדוד. קול טבעי (הגדרות ← האזנה) או הקלטה כן יציגו אותו."],
+    ["Pearls doesn't have this year's schedule yet.", "Pearls aún no tiene el calendario de este año.", "O Pearls ainda não tem o calendário deste ano.", "Pearls n’a pas encore le calendrier de cette année.", "ב־Pearls עדיין אין לוח הלימוד של השנה הזאת."],
+    ["Pearls shows it exactly as Har Bracha publishes it.", "Pearls lo muestra tal como lo publica Har Bracha.", "O Pearls o mostra exatamente como a Har Bracha publica.", "Pearls l’affiche exactement tel que Har Bracha le publie.", "Pearls מציג אותו בדיוק כפי שהר ברכה מפרסמים אותו."],
+    ["The English below was made by AI from Rabbi Melamed's Hebrew. Har Bracha has not reviewed it, and it can be wrong. Check the Hebrew before you rely on it. Each section links to its Hebrew.", "El inglés que sigue lo hizo una IA a partir del hebreo del Rav Melamed. Har Bracha no lo ha revisado y puede contener errores. Consulta el hebreo antes de basarte en él. Cada sección enlaza con su hebreo.", "O inglês abaixo foi feito por IA a partir do hebraico do Rav Melamed. A Har Bracha não o revisou, e pode haver erros. Confira o hebraico antes de se basar nele. Cada seção tem um link para o seu hebraico.", "L’anglais ci-dessous a été produit par IA à partir de l’hébreu du Rav Melamed. Har Bracha ne l’a pas relu, et il peut contenir des erreurs. Vérifiez l’hébreu avant de vous y fier. Chaque section renvoie à son hébreu.", "האנגלית שלהלן נוצרה ב־AI מהעברית של הרב מלמד. הר ברכה לא בדקו אותה, וייתכנו בה טעויות. בדקו בעברית לפני שתסתמכו עליה. כל מדור מקשר לעברית שלו."],
+    ["Shows the Hebrew under each section of the language you pick below. You listen in that language.", "Muestra el hebreo debajo de cada sección del idioma que elijas abajo. La escucha es en ese idioma.", "Mostra o hebraico abaixo de cada seção do idioma escolhido abaixo. O áudio é nesse idioma.", "Affiche l’hébreu sous chaque section de la langue choisie ci-dessous. L’écoute se fait dans cette langue.", "מציג את העברית מתחת לכל מדור בשפה שתבחרו למטה. ההאזנה היא בשפה הזאת."],
+    ["When your earbuds disconnect or you unplug headphones, playback pauses instead of carrying on through the speaker.", "Cuando se desconectan los auriculares, la reproducción se pausa en lugar de seguir por el altavoz.", "Quando os fones se desconectam, a reprodução pausa em vez de continuar no alto-falante.", "Quand vos écouteurs se déconnectent ou que vous débranchez le casque, la lecture se met en pause au lieu de continuer sur le haut-parleur.", "כשהאוזניות מתנתקות, ההשמעה מושהית במקום להמשיך ברמקול."],
+    ["Your device is set to reduce motion, which Calm already does.", "Tu dispositivo está configurado para reducir el movimiento, y Calma ya lo hace.", "Seu dispositivo está configurado para reduzir movimentos, e o Calmo já faz isso.", "Votre appareil est réglé pour réduire les animations, ce que Calme fait déjà.", "המכשיר שלכם מוגדר להפחתת תנועה, והעיצוב הרגוע כבר עושה זאת."],
+    ["Har Bracha's translation of", "la traducción de Har Bracha de", "a tradução da Har Bracha de", "la traduction de Har Bracha de", "התרגום של הר ברכה של"],
+    ["When this ends, Pearls keeps going with a recommendation.", "Cuando esto termine, Pearls seguirá con una recomendación.", "Quando isto terminar, o Pearls continua com uma recomendação.", "Ensuite, Pearls continue avec une recommandation.", "כשזה ייגמר, Pearls ימשיך בהמלצה."],
+    ["A question, a mistake you noticed, an idea: it reaches the people who look after Pearls.", "Una pregunta, un error que hayas visto, una idea: llega a quienes cuidan de Pearls.", "Uma pergunta, um erro que você notou, uma ideia: chega a quem cuida do Pearls.", "Une question, une erreur repérée, une idée : votre message arrive aux personnes qui s’occupent de Pearls.", "שאלה, טעות ששמתם לב אליה, רעיון: זה מגיע לאנשים שמטפלים ב־Pearls."],
+    ["This is an AI translation, so your eyes help most.", "Es una traducción con IA, así que tu mirada es la que más ayuda.", "É uma tradução por IA, então o seu olhar é o que mais ajuda.", "C’est une traduction par IA : votre regard est ce qui aide le plus.", "זה תרגום AI, ולכן העיניים שלכם עוזרות יותר מכול."],
+    ["The chapters stay in the library; only this list goes.", "Los capítulos siguen en la biblioteca; solo se elimina esta lista.", "Os capítulos continuam na biblioteca; só esta lista é excluída.", "Les chapitres restent dans la bibliothèque ; seule cette liste disparaît.", "הפרקים נשארים בספרייה; רק הרשימה הזאת נמחקת."],
+    ["Read and listen free on Pearls:", "Lee y escucha gratis en Pearls:", "Leia e ouça de graça no Pearls:", "À lire et à écouter gratuitement sur Pearls :", "לקריאה ולהאזנה חינם ב־Pearls:"],
+    ["(AI translation)", "(traducción con IA)", "(tradução por IA)", "(traduction par IA)", "(תרגום AI)"],
+    ["Kept sentences are from Peninei Halakha by Rabbi Eliezer Melamed, Yeshivat Har Bracha (ph.yhb.org.il), CC BY 4.0.", "Las frases guardadas son de Peninei Halakha, del Rav Eliezer Melamed, Yeshivat Har Bracha (ph.yhb.org.il), CC BY 4.0.", "As frases guardadas são de Peninei Halakha, do Rav Eliezer Melamed, Yeshivat Har Bracha (ph.yhb.org.il), CC BY 4.0.", "Les phrases gardées sont tirées de Peninei Halakha, du Rav Eliézer Melamed, Yeshivat Har Bracha (ph.yhb.org.il), CC BY 4.0.", "המשפטים השמורים הם מתוך פניני הלכה מאת הרב אליעזר מלמד, ישיבת הר ברכה (ph.yhb.org.il), CC BY 4.0."],
+    /* the calendar's notes (calendar.js) */
+    ["The month of preparation before Rosh Ha-shana.", "El mes de preparación antes de Rosh HaShaná.", "O mês de preparação antes de Rosh Hashaná.", "Le mois de préparation avant Roch Hachana.", "חודש ההכנה לקראת ראש השנה."],
+    ["Begins with the Fast of Gedalya.", "Empieza con el ayuno de Guedaliá.", "Começa com o jejum de Guedaliá.", "Commence par le jeûne de Guedalia.", "מתחיל בצום גדליה."],
+    ["Related reading: the blessings over fruit, and the laws of fruit trees.", "Lectura relacionada: las bendiciones sobre las frutas y las leyes de los árboles frutales.", "Leitura relacionada: as bênçãos sobre as frutas e as leis das árvores frutíferas.", "À lire aussi : les bénédictions sur les fruits et les lois des arbres fruitiers.", "לקריאה בנושא: ברכות הפירות והלכות אילנות."],
+    ["The blessing on trees in bloom, said once in Nisan (section 11 of this chapter).", "La bendición por los árboles en flor, que se dice una vez en Nisán (sección 11 de este capítulo).", "A bênção pelas árvores em flor, dita uma vez em Nissan (seção 11 deste capítulo).", "La bénédiction sur les arbres en fleurs, dite une fois en Nissan (section 11 de ce chapitre).", "ברכת האילנות הפורחים, הנאמרת פעם אחת בניסן (מדור 11 בפרק הזה)."],
+    ["The Three Weeks lead up to it from the Seventeenth of Tammuz.", "Las Tres Semanas llevan a él desde el diecisiete de Tamuz.", "As Três Semanas levam até ele desde o dezessete de Tamuz.", "Les Trois Semaines y mènent depuis le dix-sept Tamouz.", "שלושת השבועות מי״ז בתמוז מובילים אליו."],
+    ["Erev Pesaḥ falls on Shabbat this year", "Este año la víspera de Pesaj cae en Shabat", "Este ano a véspera de Pessach cai no Shabat", "Cette année, la veille de Pessa’h tombe un Chabbat", "השנה ערב פסח חל בשבת"],
+    ["A Hak'hel year: the Sukkot after the Shemita year", "Año de Hakhel: el Sucot que sigue al año de Shemitá", "Ano de Hakhel: o Sucot que segue o ano de Shemitá", "Année de Haqhel : le Souccot qui suit l’année de Chemita", "שנת הקהל: חג הסוכות שאחרי שנת השמיטה"],
+    /* the study record (meldar-record.js ships unmodified, so its words are translated here) */
+    ["Days in a row", "Días seguidos", "Dias seguidos", "Jours d’affilée", "ימים ברצף"],
+    ["Paused: press play to choose how to listen to this chapter.", "En pausa: pulsa reproducir para elegir cómo escuchar este capítulo.", "Em pausa: toque em reproduzir para escolher como ouvir este capítulo.", "En pause : appuyez sur lecture pour choisir comment écouter ce chapitre.", "מושהה: הקישו על ניגון כדי לבחור איך להאזין לפרק הזה."],
+    ["Listen in Hebrew?", "¿Escuchar en hebreo?", "Ouvir em hebraico?", "Écouter en hébreu ?", "להאזין בעברית?"],
+    ["Listen in Hebrew", "Escuchar en hebreo", "Ouvir em hebraico", "Écouter en hébreu", "האזנה בעברית"],
+    ["Choose a voice", "Elegir una voz", "Escolher uma voz", "Choisir une voix", "בחירת קול"],
+    ["Har Bracha recorded this chapter in Hebrew only.", "Har Bracha grabó este capítulo solo en hebreo.", "A Har Bracha gravou este capítulo só em hebraico.", "Har Bracha a enregistré ce chapitre en hébreu seulement.", "הר ברכה הקליטו את הפרק הזה רק בעברית."],
+    ["The AI voice can read it in your language, but it is turned off.", "La voz de IA puede leerlo en tu idioma, pero está desactivada.", "A voz de IA pode lê-lo no seu idioma, mas está desativada.", "La voix IA peut le lire dans votre langue, mais elle est désactivée.", "קול ה־AI יכול לקרוא אותו בשפה שלכם, אבל הוא כבוי."],
+    ["There is no voice for your language on {this} yet.", "Todavía no hay una voz para tu idioma en {this}.", "Ainda não há uma voz para o seu idioma em {this}.", "Il n’y a pas encore de voix pour votre langue sur {this}.", "עדיין אין קול בשפה שלכם על {this}."],
+    ["Longest run", "Racha más larga", "Maior sequência", "Plus longue série", "הרצף הארוך ביותר"],
+    ["studied", "has estudiado", "você estudou", "étudié", "למדתם"],
+    ["Shows the Hebrew beside the language you pick below. You listen in that language.", "Muestra el hebreo al lado del idioma que elijas abajo. La escucha es en ese idioma.", "Mostra o hebraico ao lado do idioma escolhido abaixo. O áudio é nesse idioma.", "Affiche l’hébreu à côté de la langue choisie ci-dessous. L’écoute se fait dans cette langue.", "מציג את העברית לצד השפה שתבחרו למטה. ההאזנה היא בשפה הזאת."],
+    ["Step-by-step guides to Shabbat and the festivals: on Home, in the chapters and at the Ĥanuka poster. Turn off to hide them all.", "Guías paso a paso de Shabat y las festividades: en Inicio, en los capítulos y en el cartel de Janucá. Desactívalo para ocultarlas todas.", "Guias passo a passo do Shabat e das festas: no Início, nos capítulos e no cartaz de Chanucá. Desative para ocultar todos.", "Guides pas à pas du Chabbat et des fêtes : à l’accueil, dans les chapitres et sur l’affiche de ‘Hanouka. Désactivez pour tous les masquer.", "מדריכים צעד אחר צעד לשבת ולחגים: בדף הבית, בפרקים ובכרזת חנוכה. כבו כדי להסתיר את כולם."],
+    ["Install the Natural voice for {this}", "Instala la voz Natural en {this}", "Instale a voz Natural para {this}", "Installer la voix Naturelle sur {this}", "להתקין את הקול הטבעי על {this}"],
+    ["Install the Light voice for {this}", "Instala la voz Ligera en {this}", "Instale a voz Leve para {this}", "Installer la voix Légère sur {this}", "להתקין את הקול הקל על {this}"],
+    ["The Natural voice suits {this}.", "La voz Natural va bien con {this}.", "A voz Natural combina com {this}.", "La voix Naturelle convient à {this}.", "הקול הטבעי מתאים ל{dev}."],
+    ["The Light voice suits {this}.", "La voz Ligera va bien con {this}.", "A voz Leve combina com {this}.", "La voix Légère convient à {this}.", "הקול הקל מתאים ל{dev}."],
+    ["· try it again", "· volver a intentarlo", "· tentar de novo", "· réessayer", "· לנסות שוב"],
+    ["Chapters you've opened before may still read.", "Quizá aún puedas leer los capítulos que ya abriste.", "Talvez ainda dê para ler os capítulos que você já abriu.", "Les chapitres déjà ouverts peuvent encore s’afficher.", "ייתכן שהפרקים שכבר פתחתם עדיין נפתחים."],
+    ["All English text reads offline.", "Todo el texto en inglés se lee sin conexión.", "Todo o texto em inglês pode ser lido sem conexão.", "Tout le texte anglais se lit hors ligne.", "כל הטקסט באנגלית נקרא גם בלי חיבור."],
+    ["The recordings stream from Yeshivat Har Bracha; they aren't downloaded.", "Las grabaciones se escuchan en línea desde Yeshivat Har Bracha; no se descargan.", "As gravações tocam on-line a partir da Yeshivat Har Bracha; não são baixadas.", "Les enregistrements sont diffusés en ligne par Yeshivat Har Bracha ; ils ne se téléchargent pas.", "ההקלטות מושמעות ישירות מישיבת הר ברכה, ואינן יורדות למכשיר."],
+    ["This is at Har Bracha's request, so that people still buy the books and recordings:", "Es a petición de Har Bracha, para que la gente siga comprando los libros y las grabaciones:", "É a pedido de Har Bracha, para que as pessoas continuem comprando os livros e as gravações:", "C’est à la demande de Har Bracha, afin que l’on continue d’acheter les livres et les enregistrements :", "זאת לבקשת הר ברכה, כדי שימשיכו לקנות את הספרים ואת ההקלטות:"],
+    ["Settings: voice, text size", "Ajustes: voz, tamaño del texto", "Ajustes: voz, tamanho do texto", "Réglages : voix, taille du texte", "הגדרות: קול, גודל הטקסט"],
+    ["Voice · Device", "Voz · Dispositivo", "Voz · Dispositivo", "Voix · Appareil", "קול · המכשיר"],
+    ["Studied today", "Hoy has estudiado", "Você estudou hoje", "Étudié aujourd’hui", "למדתם היום"],
+    ["Today opens a new week.", "Hoy empieza una semana nueva.", "Hoje começa uma nova semana.", "Une nouvelle semaine commence aujourd’hui.", "היום מתחיל שבוע חדש."],
+    ["Whenever you come back, the chain picks up from there.", "Cuando vuelvas, la cadena sigue desde ahí.", "Quando você voltar, a corrente continua dali.", "Quand vous revenez, la chaîne reprend là où elle était.", "בכל פעם שתחזרו, השרשרת תמשיך משם."],
+    ["A new run begins with your next study day.", "Una nueva racha empieza con tu próximo día de estudio.", "Uma nova sequência começa no seu próximo dia de estudo.", "Une nouvelle série commence à votre prochain jour d’étude.", "רצף חדש יתחיל ביום הלימוד הבא שלכם."],
+    ["Shabbat and Yom Tov pause the run, and two weekdays each week are held in reserve.", "Shabat y Yom Tov ponen la racha en pausa, y cada semana hay dos días de reserva.", "Shabat e Yom Tov pausam a sequência, e a cada semana há dois dias de reserva.", "Chabbat et Yom Tov mettent la série en pause, et deux jours de la semaine restent en réserve.", "שבת ויום טוב משהים את הרצף, ובכל שבוע יש שני ימי חול ברזרבה."],
+    ["All forty days Moshe was on high he studied Torah and forgot it, until it was given to him as a gift.", "Los cuarenta días que Moshé estuvo en lo alto estudió Torá y la olvidaba, hasta que le fue dada como regalo.", "Nos quarenta dias em que Moshé esteve no alto, ele estudava Torá e a esquecia, até que ela lhe foi dada de presente.", "Durant les quarante jours où Moché fut en haut, il étudiait la Torah et l’oubliait, jusqu’à ce qu’elle lui fût donnée en cadeau.", "כל ארבעים יום שהיה משה למעלה היה לומד תורה ושוכח, עד שניתנה לו במתנה."],
+    ["Reviewing a hundred and one times is not the same as reviewing a hundred.", "Repasar ciento una veces no es lo mismo que repasar cien.", "Revisar cento e uma vezes não é o mesmo que revisar cem.", "Réviser cent une fois n’est pas la même chose que réviser cent fois.", "אינו דומה השונה פרקו מאה פעמים לשונה פרקו מאה ואחת."],
+    ["Torah set in order in all 248 limbs is secure: learning with the whole body, aloud.", "La Torá ordenada en los 248 miembros queda segura: estudiar con todo el cuerpo, en voz alta.", "A Torá ordenada nos 248 membros fica segura: estudar com o corpo inteiro, em voz alta.", "La Torah ordonnée dans les 248 membres est préservée : étudier avec tout le corps, à voix haute.", "תורה הערוכה ברמ״ח איברים משתמרת: לימוד בכל הגוף ובקול."],
+    ["Rabbi Perida taught one student four hundred times, and did not leave until he had it.", "Rabí Perida enseñó a un alumno cuatrocientas veces, y no lo dejó hasta que lo supo.", "Rabi Perida ensinou um aluno quatrocentas vezes, e não o deixou até que ele aprendesse.", "Rabbi Perida enseigna quatre cents fois à un élève, et ne le quitta pas avant qu’il ait appris.", "רבי פרידא שנה לתלמיד אחד ארבע מאות פעם, ולא עזב אותו עד שלמד."],
+    ["English:", "Inglés:", "Inglês:", "Anglais :", "אנגלית:"],
+    ["Hebrew:", "Hebreo:", "Hebraico:", "Hébreu :", "עברית:"],
+    ["online", "con conexión", "com conexão", "en ligne", "מחובר"],
+    ["offline", "sin conexión", "sem conexão", "hors ligne", "בלי חיבור"],
+    ["Reading and listening language", "Idioma de lectura y escucha", "Idioma de leitura e de áudio", "Langue de lecture et d’écoute", "שפת הקריאה וההאזנה"],
+    ["Play or pause", "Reproducir o pausar", "Tocar ou pausar", "Lecture ou pause", "ניגון או השהיה"],
+    ["already added", "ya está añadido", "já está na lista", "déjà ajouté", "כבר נוסף"],
+    ["Listening offline", "Escuchar sin conexión", "Ouvir sem conexão", "Écouter hors ligne", "האזנה בלי חיבור"],
+    ["Reading offline", "Leer sin conexión", "Ler sem conexão", "Lire hors ligne", "קריאה בלי חיבור"],
+    ["A chapter's Hebrew is saved the first time it loads, and when you download its audio.", "El hebreo de un capítulo se guarda la primera vez que se abre.", "O hebraico de um capítulo é salvo na primeira vez que ele abre.", "L’hébreu d’un chapitre est enregistré la première fois qu’il s’ouvre.", "העברית של פרק נשמרת בפעם הראשונה שהוא נפתח."],
+    ["All the Hebrew is saved.", "Todo el hebreo está guardado.", "Todo o hebraico está salvo.", "Tout l’hébreu est enregistré.", "כל העברית שמורה."],
+    ["Delete saved Hebrew", "Borrar el hebreo guardado", "Apagar o hebraico salvo", "Supprimer l’hébreu enregistré", "למחוק את העברית השמורה"],
+    ["Saved Hebrew deleted", "Hebreo guardado borrado", "Hebraico salvo apagado", "Hébreu enregistré supprimé", "העברית השמורה נמחקה"],
+    ["Hebrew text saved", "Texto hebreo guardado", "Texto hebraico salvo", "Texte hébreu enregistré", "הטקסט העברי נשמר"],
+    ["Stopped: you went offline. Tap again to carry on.", "Se detuvo: te quedaste sin conexión. Toca otra vez para continuar.", "Parou: você ficou sem conexão. Toque de novo para continuar.", "Arrêté : vous êtes hors ligne. Touchez à nouveau pour continuer.", "נעצר: אין חיבור. הקישו שוב כדי להמשיך."],
+    ["Nothing is downloaded: the recordings stream.", "No hay nada descargado: las grabaciones se escuchan en línea.", "Nada foi baixado: as gravações tocam on-line.", "Rien n’est téléchargé : les enregistrements se lisent en ligne.", "שום דבר לא הורד: ההקלטות מושמעות ברשת."],
+  ]) window.PEARLS_UI_WORDS.push(r);
+}
+/* The Downloads page of the apps, and other phrases with a number or a name in them that no check had opened (22 Dec 2026) */
+{
+  const X = (re, f) => window.PEARLS_UI_PATS.push([re, m => f(m, 0), m => f(m, 1), m => f(m, 2), m => f(m, 3)]), dv = (name, i) => window.PEARLS_UI.dev(name, i);
+  const num = (n, one, many) => +n === 1 ? one : many.replace("#", n), size = (s, i) => i === 2 ? s.replace(".", ",").replace("MB", "Mo").replace("GB", "Go") : i < 2 ? s.replace(".", ",") : s;
+  X(/^(\d+) due today$/, (m, i) => [`${m[1]} para repasar hoy`, `${m[1]} para revisar hoje`, `${m[1]} à réviser aujourd’hui`, `${m[1]} לחזרה היום`][i]);
+  X(/^Saved (pearls-[\w.-]+)$/, (m, i) => [`Se guardó ${m[1]}`, `${m[1]} salvo`, `${m[1]} enregistré`, `הקובץ ${m[1]} נשמר`][i]);
+  X(/^([\d.]+ [KMG]B) of audio$/, (m, i) => { const s = size(m[1], i); return [`${s} de audio`, `${s} de áudio`, `${s} d’audio`, `${s} של שמע`][i]; });
+  X(/^([\d.]+ [KMG]B) free$/, (m, i) => { const s = size(m[1], i); return [`${s} libres`, `${s} livres`, `${s} libres`, `${s} פנויים`][i]; });
+  X(/^On this ([A-Za-z ]+)$/, (m, i) => { const d = dv(m[1], i); return [`En ${d}`, `Em ${d}`, `Sur ${d}`, `על ${d}`][i]; });
+  X(/^(\d+) chapters? on this ([A-Za-z ]+)$/, (m, i) => { const d = dv(m[2], i); return [num(m[1], "1 capítulo", "# capítulos") + ` en ${d}`, num(m[1], "1 capítulo", "# capítulos") + ` em ${d}`, num(m[1], "1 chapitre", "# chapitres") + ` sur ${d}`, num(m[1], "פרק אחד", "# פרקים") + ` על ${d}`][i]; });
+  X(/^all (\d+) chapters of the official translation and the (\d+) AI-translated chapters are inside the app, so they read without a connection\.$/, (m, i) => [
+    `los ${m[1]} capítulos de la traducción oficial y los ${m[2]} traducidos con IA están dentro de la app, así que se leen sin conexión.`,
+    `os ${m[1]} capítulos da tradução oficial e os ${m[2]} traduzidos por IA estão dentro do app, então podem ser lidos sem conexão.`,
+    `les ${m[1]} chapitres de la traduction officielle et les ${m[2]} traduits par IA sont dans l’appli et se lisent donc sans connexion.`,
+    `${m[1]} הפרקים של התרגום הרשמי ו־${m[2]} הפרקים בתרגום AI נמצאים בתוך האפליקציה, ולכן אפשר לקרוא אותם בלי חיבור.`][i]);
+  X(/^(\d+) of (\d+) chapters saved on this ([A-Za-z ]+?)( \([^)]+\))?\.$/, (m, i) => { const d = dv(m[3], i), s = size(m[4] || "", i); return [`${m[1]} de ${m[2]} capítulos guardados en ${d}${s}.`, `${m[1]} de ${m[2]} capítulos salvos em ${d}${s}.`, `${m[1]} chapitres sur ${m[2]} enregistrés sur ${d}${s}.`, `${m[1]} מתוך ${m[2]} פרקים שמורים על ${d}${s}.`][i]; });
+  X(/^Save all the Hebrew \(~([^)]+)\)$/, (m, i) => { const s = size(m[1], i); return [`Guardar todo el hebreo (~${s})`, `Salvar todo o hebraico (~${s})`, `Enregistrer tout l’hébreu (~${s})`, `לשמור את כל העברית (~${s})`][i]; });
+  X(/^Saving Hebrew (\d+\/\d+) · stop$/, (m, i) => [`Guardando el hebreo ${m[1]} · detener`, `Salvando o hebraico ${m[1]} · parar`, `Enregistrement de l’hébreu ${m[1]} · arrêter`, `שומר את העברית ${m[1]} · לעצור`][i]);
+  X(/^Download \((?:about )?([^)]+)\)$/, (m, i) => { const s = size(m[1], i), about = / \(about /.test(m[0]); return [`Descargar (${about ? "unos " : ""}${s})`, `Baixar (${about ? "cerca de " : ""}${s})`, `Télécharger (${about ? "environ " : ""}${s})`, `הורדה (${about ? "כ־" : ""}${s})`][i]; });
+  X(/^Hebrew text saved \((\d+) chapters couldn't load\)$/, (m, i) => [`Texto hebreo guardado (${num(m[1], "1 capítulo no se pudo cargar", "# capítulos no se pudieron cargar")})`, `Texto hebraico salvo (${num(m[1], "1 capítulo não carregou", "# capítulos não carregaram")})`, `Texte hébreu enregistré (${num(m[1], "1 chapitre n’a pas pu être chargé", "# chapitres n’ont pas pu être chargés")})`, `הטקסט העברי נשמר (${num(m[1], "פרק אחד לא נטען", "# פרקים לא נטענו")})`][i]);
+}
+window.PEARLS_UI_PATS.push(
+  [/^(.+): night (\d) tonight$/, "$1: esta noche, la noche $2", "$1: hoje, a $2ª noite", "$1 : ce soir, soir n° $2", "$1: הלילה נר $2"],
+  [/^(.+): the last day$/, "$1: el último día", "$1: o último dia", "$1 : le dernier jour", "$1: היום האחרון"],
+  [/^The Hebrew text of section (\d+), where you are$/, "El texto hebreo de la sección $1, donde estás", "O texto em hebraico da seção $1, onde você está", "Le texte hébreu de la section $1, où vous êtes", "הטקסט העברי של מדור $1, היכן שאתם"],
+);
 /* chapters Har Bracha has taken off its site, and the book that covers their subjects now (22 Dec 2026) */
 window.PEARLS_UI_WORDS.push(
   ["A new book: Torah, Am Va-aretz", "Un libro nuevo: Torá, Am VaAretz", "Um livro novo: Torá, Am VaArets", "Un nouveau livre : Torah, peuple et terre", "ספר חדש: תורה עם וארץ"],
   ["Torah, Am Va-aretz, Peninei Halakha's newest book, is in Books: a foreword and 15 chapters on Torah study, the people of Israel and the land of Israel, with Har Bracha's Hebrew recordings.", "Torá, Am VaAretz, el libro más nuevo de Peninei Halakha, está en Libros: un prefacio y 15 capítulos sobre el estudio de la Torá, el pueblo de Israel y la tierra de Israel, con las grabaciones en hebreo de Har Bracha.", "Torá, Am VaArets, o livro mais novo de Peninei Halakha, está em Livros: um prefácio e 15 capítulos sobre o estudo da Torá, o povo de Israel e a terra de Israel, com as gravações em hebraico da Har Bracha.", "Torah, peuple et terre, le livre le plus récent de Peninei Halakha, est dans Livres : un avant-propos et 15 chapitres sur l’étude de la Torah, le peuple d’Israël et la terre d’Israël, avec les enregistrements en hébreu de Har Bracha.", "תורה עם וארץ, הספר החדש ביותר של פניני הלכה, נמצא בספרים: פתח דבר ו-15 פרקים על תלמוד תורה, עם ישראל וארץ ישראל, עם ההקלטות של הר ברכה בעברית."],
   ["It is only in Hebrew for now, and its chapters say so. Pearls asks before it shows or plays the Hebrew to someone reading in another language.", "Por ahora está solo en hebreo, y sus capítulos lo dicen. Pearls pregunta antes de mostrar o reproducir el hebreo a quien lee en otro idioma.", "Por enquanto está só em hebraico, e os capítulos dizem isso. O Pearls pergunta antes de mostrar ou tocar o hebraico para quem lê em outro idioma.", "Il n’existe qu’en hébreu pour le moment, et ses chapitres le disent. Pearls demande avant d’afficher ou de lire l’hébreu à qui lit dans une autre langue.", "בינתיים הוא בעברית בלבד, והפרקים אומרים זאת. Pearls שואלת לפני שהיא מציגה או משמיעה את העברית למי שקורא בשפה אחרת."],
-  ["Har Bracha has taken this chapter off its website.", "Har Bracha retiró este capítulo de su sitio web.", "Har Bracha retirou este capítulo do seu site.", "Har Bracha a retiré ce chapitre de son site.", "הר ברכה הסירה את הפרק הזה מהאתר שלה."],
-  ["Listen in Hebrew?", "¿Escuchar en hebreo?", "Ouvir em hebraico?", "Écouter en hébreu ?", "להאזין בעברית?"],
-  ["Listen in Hebrew", "Escuchar en hebreo", "Ouvir em hebraico", "Écouter en hébreu", "האזנה בעברית"],
   ["This chapter is only in Hebrew for now. Har Bracha has a Hebrew recording of it.", "Por ahora este capítulo está solo en hebreo. Har Bracha tiene una grabación en hebreo.", "Por enquanto este capítulo está só em hebraico. A Har Bracha tem uma gravação em hebraico.", "Ce chapitre n’existe qu’en hébreu pour le moment. Har Bracha en propose un enregistrement en hébreu.", "הפרק הזה בעברית בלבד בינתיים. להר ברכה יש הקלטה שלו בעברית."],
-  ["Har Bracha has taken this chapter off its website. Its newer book covers many of the same subjects, in Hebrew only for now:", "Har Bracha retiró este capítulo de su sitio web. Su libro más nuevo trata buena parte de los mismos temas, por ahora solo en hebreo:", "Har Bracha retirou este capítulo do seu site. O livro mais novo trata de boa parte dos mesmos temas, por enquanto só em hebraico:", "Har Bracha a retiré ce chapitre de son site. Son livre plus récent traite en grande partie des mêmes sujets, en hébreu seulement pour le moment :", "הר ברכה הסירה את הפרק הזה מהאתר שלה. הספר החדש יותר עוסק בחלק גדול מאותם נושאים:"],
+  ["New version", "Versión nueva", "Versão nova", "Nouvelle version", "גרסה חדשה"],
+  ["Har Bracha has taken this chapter off its website. We haven't found a newer version of it there.", "Har Bracha retiró este capítulo de su sitio web. No hemos encontrado allí una versión más nueva.", "Har Bracha retirou este capítulo do seu site. Não encontramos lá uma versão mais nova.", "Har Bracha a retiré ce chapitre de son site. Nous n’y avons pas trouvé de version plus récente.", "הר ברכה הסירה את הפרק הזה מהאתר שלה. לא מצאנו שם גרסה חדשה יותר שלו."],
+  ["Har Bracha has rewritten this chapter as part of a newer book. You are reading the older version.", "Har Bracha reescribió este capítulo en un libro más nuevo. Estás leyendo la versión anterior.", "Har Bracha reescreveu este capítulo em um livro mais novo. Você está lendo a versão anterior.", "Har Bracha a réécrit ce chapitre dans un livre plus récent. Vous lisez l’ancienne version.", "הפרק הזה נכתב מחדש בספר חדש יותר של פניני הלכה. זו הגרסה הקודמת."],
+  ["Har Bracha has rewritten this chapter as part of a newer book, in more than one chapter. You are reading the older version.", "Har Bracha reescribió este capítulo en un libro más nuevo, en más de un capítulo. Estás leyendo la versión anterior.", "Har Bracha reescreveu este capítulo em um livro mais novo, em mais de um capítulo. Você está lendo a versão anterior.", "Har Bracha a réécrit ce chapitre dans un livre plus récent, en plusieurs chapitres. Vous lisez l’ancienne version.", "הפרק הזה נכתב מחדש בספר חדש יותר של פניני הלכה, ביותר מפרק אחד. זו הגרסה הקודמת."],
+  ["The new version is only in Hebrew for now.", "Por ahora, la versión nueva está solo en hebreo.", "Por enquanto, a versão nova está só em hebraico.", "Pour le moment, la nouvelle version n’existe qu’en hébreu.", "הגרסה החדשה זמינה בינתיים רק בעברית."],
+  ["This is the new version. The older one is still here:", "Esta es la versión nueva. La anterior sigue aquí:", "Esta é a versão nova. A anterior continua aqui:", "Voici la nouvelle version. L’ancienne est toujours là :", "זו הגרסה החדשה. הגרסה הקודמת עדיין כאן:"],
+  ["An older version of this subject is available in your language:", "Hay una versión anterior de este tema en tu idioma:", "Há uma versão anterior deste tema no seu idioma:", "Une version plus ancienne de ce sujet existe dans votre langue :", "גרסה קודמת של הנושא הזה זמינה בשפה שלכם:"],
+  ["Torah study and the land of Israel, rewritten", "El estudio de la Torá y la Tierra de Israel, reescritos", "O estudo da Torá e a Terra de Israel, reescritos", "L’étude de la Torah et la terre d’Israël, réécrites", "תלמוד תורה וארץ ישראל: פרקים שנכתבו מחדש"],
+  ["Har Bracha has rewritten its chapters on these subjects in a new book.", "Har Bracha reescribió sus capítulos sobre estos temas en un libro nuevo.", "Har Bracha reescreveu seus capítulos sobre estes temas em um livro novo.", "Har Bracha a réécrit ses chapitres sur ces sujets dans un nouveau livre.", "הפרקים בנושאים האלה נכתבו מחדש בספר חדש של פניני הלכה."],
+  ["Har Bracha has rewritten its chapters on these subjects in a new book. The older chapters are still here, and each one links to its new version.", "Har Bracha reescribió sus capítulos sobre estos temas en un libro nuevo. Los capítulos anteriores siguen aquí, y cada uno tiene un enlace a su versión nueva.", "Har Bracha reescreveu seus capítulos sobre estes temas em um livro novo. Os capítulos anteriores continuam aqui, e cada um tem um link para a versão nova.", "Har Bracha a réécrit ses chapitres sur ces sujets dans un nouveau livre. Les anciens chapitres sont toujours là, chacun avec un lien vers sa nouvelle version.", "הפרקים בנושאים האלה נכתבו מחדש בספר חדש. הפרקים הקודמים עדיין כאן, ובכל אחד יש קישור לגרסה החדשה."],
+  ["The new book is only in Hebrew for now.", "Por ahora, el libro nuevo está solo en hebreo.", "Por enquanto, o livro novo está só em hebraico.", "Pour le moment, le nouveau livre n’existe qu’en hébreu.", "הספר החדש זמין בינתיים רק בעברית."],
+  ["See the new book", "Ver el libro nuevo", "Ver o livro novo", "Voir le nouveau livre", "לספר החדש"],
+  ["It rewrites older chapters on Torah study and the land of Israel. Pearls keeps both: the older chapter opens first and links to its new version.", "Reescribe capítulos anteriores sobre el estudio de la Torá y la Tierra de Israel. Pearls conserva ambos: se abre primero el capítulo anterior, con un enlace a su versión nueva.", "Ele reescreve capítulos anteriores sobre o estudo da Torá e a Terra de Israel. O Pearls mantém os dois: abre primeiro o capítulo anterior, com um link para a versão nova.", "Il réécrit d’anciens chapitres sur l’étude de la Torah et la terre d’Israël. Pearls garde les deux : l’ancien chapitre s’ouvre d’abord, avec un lien vers sa nouvelle version.", "הוא כותב מחדש פרקים קודמים על תלמוד תורה וארץ ישראל. בפרלס יש קישור מכל פרק קודם לגרסה החדשה שלו."],
+  ["Peninei Halakha on ph.yhb.org.il ↗", "Peninei Halakha en ph.yhb.org.il ↗", "Peninei Halakha em ph.yhb.org.il ↗", "Peninei Halakha sur ph.yhb.org.il ↗", "פניני הלכה באתר ph.yhb.org.il ↗"],
   ["Har Bracha has taken the Hebrew of this chapter off its website, so it can't be shown here.", "Har Bracha retiró de su sitio web el hebreo de este capítulo, así que no se puede mostrar aquí.", "Har Bracha retirou do seu site o hebraico deste capítulo, por isso ele não pode ser mostrado aqui.", "Har Bracha a retiré de son site l’hébreu de ce chapitre ; il ne peut donc pas être affiché ici.", "הר ברכה הסירה מהאתר שלה את הטקסט העברי של הפרק הזה, ולכן אי אפשר להציג אותו כאן."]);
