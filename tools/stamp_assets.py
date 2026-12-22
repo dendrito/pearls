@@ -7,7 +7,7 @@ file's SHA-256) a copy can be kept for a year: a new version of a file has a new
 functions/_middleware.js gives the year only when the stamp matches the file it serves, so a stale stamp is never cached.
 
 Har Bracha's text and recordings lists are not stamped and stay "live reads" (asked every time): the catalogue,
-the recordings list, What's new, the language index, the sayings, the quiz, the Daily Pearl schedule and the
+the recordings list, What's new, the language index, the sayings, the Daily Pearl schedule and the
 Hebrew titles. edition.js is not stamped either: each Pages project answers it differently.
 
     python3 tools/stamp_assets.py           # writes the stamps into www/index.html (build.sh runs it)
@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WWW = os.path.join(HERE, "www")
 INDEX = os.path.join(WWW, "index.html")
 LIVE = {"edition.js", "catalog.js", "catalog_he.js", "audio.js", "updates.js", "content.js", "sayings.js",
-        "xl/index.js", "titles-he.js", "quiz.js", "daily-pearl.js"}
+        "xl/index.js", "titles-he.js", "daily-pearl.js"}
 
 def stamp(path):
     with open(os.path.join(WWW, path), "rb") as f:
