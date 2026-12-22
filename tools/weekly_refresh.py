@@ -15,7 +15,7 @@ chapters) and adds recordings. Once a day (GitHub Actions, free) this script
 A day with nothing new writes nothing at all: no log line, no new manifest timestamp, no audio or What's new entry, so the
 workflow finds no diff and makes no commit (and Cloudflare Pages does not redeploy).
 The Hebrew of chapters we translated with AI is never changed here (work/ is only edited by hand). When Har Bracha touches
-the Hebrew of such a chapter, its words are compared with work/he (footnote numbers, spaces and markup aside): a change of
+the Hebrew of such a chapter, its words are compared with the Hebrew it was translated from, work/he or work/he-en (footnote numbers, spaces and markup aside): a change of
 formatting only is a note in the log, and a real change of wording lists the chapter, its sections and its AI translations in
 the log and in a GitHub issue so those translations can be brought up to date. Translations that are Har Bracha's own stay as
 they are until Har Bracha revises them (Curió, 20 Dec 2026): only our AI translations follow a revised Hebrew.
@@ -135,8 +135,12 @@ def he_sections(cid_):
     return [s["slug"] for s in d.get("sections", [])]
 def en_catalog():
     return {f'{v["book"]}-{c["n"]:02d}': c for v in jload(os.path.join(HERE, "catalog_en.json"))["volumes"] for c in v["chapters"]}
+def he_source(cid_):
+    """The Hebrew our AI translations of a chapter were made from: work/he (books Har Bracha has only in Hebrew) or
+    work/he-en (chapters with an official English)."""
+    return jload(os.path.join(HERE, "work", "he", cid_ + ".json")) or jload(os.path.join(HERE, "work", "he-en", cid_ + ".json"), {})
 def ai_translated():
-    """Chapters whose English, Spanish, Portuguese or French is our AI translation from the Hebrew in work/he."""
+    """Chapters whose English, Spanish, Portuguese or French is our AI translation from the Hebrew (he_source)."""
     return {os.path.basename(f)[:-5] for d in ("en", "es", "pt", "fr") for f in glob.glob(os.path.join(HERE, "work", d, "*.json"))}
 
 def he_key(h):
@@ -147,12 +151,18 @@ def he_key(h):
     h = re.sub(r"\[\d+\][\s.]*", "", h)
     return re.sub(r"\s+", "", h)
 def he_revised(cid_, posts):
-    """Sections of chapter cid_ whose Hebrew words differ from work/he (or that were added or removed). [] = formatting only."""
-    d = jload(os.path.join(HERE, "work", "he", cid_ + ".json"), {})
+    """Sections of chapter cid_ whose Hebrew words differ from ours (or that were added or removed). [] = formatting only.
+    A chapter Har Bracha has already rewritten since our translation ("he_now" in src/editions.json) is known: it is listed
+    again only when it changes once more (its "key")."""
+    d = he_source(cid_)
     ours = {s["slug"]: he_key(s.get("body_he", "") + "".join((n.get("he") or "").lstrip(" .") for n in s.get("notes_he") or []))
             for s in d.get("sections", [])}
     site = {p["slug"]: he_key((p.get("content") or {}).get("rendered") or "") for p in posts if full(p)}
+    known = (jload(os.path.join(HERE, "src", "editions.json"), {}).get("he_now_key") or {}).get(cid_)
+    if known and known == he_print(site): return []
     return sorted(s for s in set(ours) | set(site) if ours.get(s) != site.get(s))
+def he_print(site):
+    return hashlib.sha256("\n".join(f"{s} {site[s]}" for s in sorted(site)).encode()).hexdigest()[:16]
 def translations(cid_, off_en, off_xl):
     """(AI, official) languages of a chapter that Pearls has: AI ones follow a revised Hebrew, official ones wait for Har Bracha."""
     ai, off = [], []
@@ -466,7 +476,7 @@ def main():
     day = datetime.date.today().isoformat()
     log = [f"## {day}"] + [f"- {i}" for i in items] + \
           [f"- Hebrew wording revised by Har Bracha in {c} (sections {', '.join(s[-2:] for s in r['sections'])}): update our AI "
-           f"translation ({', '.join(r['ai']) or 'none'}) from the new Hebrew; work/he is left as it was"
+           f"translation ({', '.join(r['ai']) or 'none'}) from the new Hebrew; the Hebrew kept in work/ is left as it was"
            + (f"; Har Bracha's own translation ({', '.join(r['official'])}) stays as it is until they revise it" if r["official"] else "")
            for c, r in report["he_revised"].items()] + \
           [f"- Kept our copy: {k}" for k in report["kept"]] + [f"- Note: {n}" for n in report["notes"]]

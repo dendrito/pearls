@@ -120,3 +120,11 @@ The Hebrew of Zemanim chapter 14 has 13 sections (and notes up to 14); the offic
 
 - **Zemanim 14 (05-14)**, sections 11 to 13 (Amalek who accepts the seven Noahide commandments, the Fast of Esther, the half-shekel charity): about 4,900 characters of text, not only notes. The English, Spanish and French stop at section 10.
 - **Zemanim 10 (05-10)**, sections 22 to 25 (the fifteenth of Av: why it was one of Israel's best days, the third reason, matchmaking and the dancing of the daughters of Jerusalem, and what follows): about 9,500 characters. The English, Spanish and French stop at section 21.
+
+## Hebrew recordings and the Hebrew pages (checked 22 Dec 2026)
+
+Found by comparing the length of each recording with its page, not by listening.
+
+- Six chapters seem to be recorded from an earlier Hebrew, with other sections than the page has now, so the player on a
+  section's page can read a different section: Prayer 22 and 23, Zemanim 2, 3, 5 and 8.
+- No recording is found for these pages: Likkutim II 8:13, Berakhot 16:10, Simḥat Ha-bayit 4:17.

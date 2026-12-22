@@ -64,6 +64,16 @@ check("a section the site dropped is listed", wr.he_revised("17-20", site(HE["se
 check("official translations wait for Har Bracha, AI ones follow the Hebrew",
       wr.translations("17-20", set(), {("es", "17-20")}) == (["en", "pt", "fr"], ["es"]))
 
+# the chapters with an official English are watched too, for the languages we translate ourselves (their Hebrew is in work/he-en)
+HE2 = json.load(open(os.path.join(HERE, "work", "he-en", "01-05.json")))
+check("work/he-en: the Hebrew as we translated it is not a revision", wr.he_revised("01-05", site(HE2["sections"])) == [])
+alt = copy.deepcopy(HE2["sections"]); alt[2]["body_he"] += "<p>ועוד.</p>"
+check("work/he-en: a changed section is found", wr.he_revised("01-05", site(alt)) == [HE2["sections"][2]["slug"]])
+new = [{"slug": "02-22-01", "title": {"rendered": "א"}, "content": {"rendered": "<p>" + "נוסח חדש של ההלכה. " * 20 + "</p>"}}]
+check("Prayer 22, rewritten since we translated it, is listed when it changes again", "02-22-01" in wr.he_revised("02-22", new))
+wr.he_print = lambda site: "3d77fc5e7f951dc2"
+check("... and not every time the site touches it", wr.he_revised("02-22", new) == [])
+
 shutil.rmtree(tmp)
 print(f"refresh: {ok}/{total}")
 sys.exit(ok != total)

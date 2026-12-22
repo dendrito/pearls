@@ -8,8 +8,19 @@ Licence evidence (checked 2026-10-27): https://ph.yhb.org.il/terms/ §2.1 "כל 
 translating, summarising, derivative works and AI training, even commercially, except "direct marketing" (selling a complete
 copy, §1.4/§5). §5.2 lists translation as a permitted derivative. The site-footer "All rights reserved" is generic; the terms page governs.
 
+## What a translation is made from, and when (Curió, 21 Dec 2026)
+- **The Hebrew is the original. Every translation, Har Bracha's or ours, is an edition of it.** Translate from the Hebrew,
+  never from the English or another translation, and never treat the English edition as the base: its sections can be
+  divided, ordered or worded differently from the Hebrew's (`src/editions.json` lists where).
+- **A chapter gets our AI translation in a language when Har Bracha has no complete translation of it in that language**,
+  whatever it has in others. A chapter with an official English still needs an AI Portuguese.
+- **Whole chapters only.** Where Har Bracha has some of a chapter's sections, translate all of it from the Hebrew; official and AI
+  text are never mixed inside one chapter. Har Bracha's version replaces ours when it is complete.
+- **Keep the Hebrew's own sections**, one for one, in its order and numbers.
+
 ## Input
-`work/he/BB-CC.json` (BB = book, CC = chapter). Fields: `chapter_he` (chapter title), `sections[]` with
+`work/he/BB-CC.json` for the books Har Bracha has only in Hebrew, `work/he-en/BB-CC.json` for the chapters that also have an
+official English; same shape (BB = book, CC = chapter). Fields: `chapter_he` (chapter title), `sections[]` with
 `slug`, `title_he`, `body_he` (HTML: `<p>`, `<strong>`, `<br>`, footnote markers as `<sup>n</sup>`), `notes_he[]` (`{n, he}`).
 
 ## Output
@@ -41,7 +52,7 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
   - **ḥ, not ĥ, in an AI chapter.** Har Bracha's own English is split by book (measured 11 Dec 2026 on the site,
     docs/har-bracha-het-spelling.md): ĥ in Shabbat, Women's Prayer and Zemanim 8 and 11–17; ch in Prayer and Zemanim
     1–7, 9 and 10; ḥ in Pesach, Festivals, Sukkot, Simḥat Ha-bayit, Days of Awe and Kashrut I, their newer English.
-    Every AI chapter is a book they have not translated, so it takes that newer form, ḥ. Never ĥ, ch or a bare h for ח
+    Every chapter with an AI English is one they have not translated into English, so it takes that newer form, ḥ. Never ĥ, ch or a bare h for ח
     in an AI chapter. Pearls' own labels beside an official chapter follow that book's spelling (`hetOf()` in
     www/app.js; Curió, 11 Dec 2026), and their text and titles are never respelled.
   - Festivals and prayers, as Har Bracha writes them (official counts): **Ḥanuka** (one k; 239, never Ḥanukka),
@@ -77,15 +88,19 @@ Write `work/en/BB-CC.json` (UTF-8, valid JSON) — exactly this shape:
 - Do not reproduce Hebrew script in the English except where the author is discussing the Hebrew wording itself (then give the Hebrew word, then its transliteration and meaning).
 
 ## When Har Bracha revises the Hebrew
-The daily refresh compares the words of a revised Hebrew chapter with `work/he` and opens the issue "Weekly refresh:
+The daily refresh compares the words of a revised Hebrew chapter with the Hebrew we translated (`work/he`, or `work/he-en` for chapters with an official English) and opens the issue "Weekly refresh:
 something to look at" only when the wording changed (a change of layout or footnote formatting is not listed). Then:
 - **Only our AI translations change** (Curió, 20 Dec 2026). A translation that is Har Bracha's own (official English,
   Spanish or French) stays exactly as they published it until Har Bracha revises it themselves; never retranslate it,
   even where their Hebrew now says something new. The issue lists, per chapter, which languages are AI and which are theirs.
-- Put the new Hebrew of the listed sections into `work/he/BB-CC.json` (as the site sends it), then bring each AI
+- Put the new Hebrew of the listed sections into that same file (as the site sends it), then bring each AI
   translation of those sections in line with it: translate what was added or changed, remove what was taken out, and
   leave the rest as it is. Every rule in this brief and in the language's own brief applies to the new words.
 - Run `python3 -I work/check.py --lang <lang> BB-CC` for each language you touched.
+- If the new Hebrew has other sections than before, the official translations no longer match it one for one: say in
+  `src/editions.json` which Hebrew sections stand behind each of theirs (0 when they can't be matched), then run `make_xl_books.py`.
+- Prayer 22 (02-22) is such a chapter: Har Bracha rewrote its Hebrew (3 sections instead of 9) after every translation of it,
+  ours included, was made. `work/he-en/02-22.json` is the earlier Hebrew that our Portuguese translates.
 
 ## Before you finish each chapter
 Run `python3 -I work/check.py BB-CC` and fix anything it reports (missing sections, missing notes, missing footnote markers, Hebrew left in the English, length outliers). A chapter is done only when it passes.

@@ -1,7 +1,8 @@
 # Translation brief: Peninei Halakha, Hebrew → Spanish (AI translation for Pearls)
 
 Everything in `work/TRANSLATE.md` applies (fidelity, completeness, licence, structure, citations, ambiguity marking with [?],
-abbreviations), with the differences below. Translate **from the Hebrew** in `work/he/BB-CC.json`. If an English
+abbreviations), with the differences below. Translate **from the Hebrew** in `work/he/BB-CC.json`
+(`work/he-en/BB-CC.json` for a chapter that has an official English). If an English
 translation exists in `work/en/BB-CC.json` you may consult it to check your reading of a hard sentence, but the Hebrew is the
 source: never translate the English.
 

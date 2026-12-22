@@ -1,8 +1,9 @@
 # Translation brief: Peninei Halakha, Hebrew → Portuguese (AI translation for Pearls)
 
 Everything in `work/TRANSLATE.md` applies (fidelity, completeness, licence, structure, citations, ambiguity marking with [?],
-abbreviations), with the differences below. Translate **from the Hebrew** in `work/he/BB-CC.json`. The Spanish AI
-translation in `work/es/BB-CC.json` is a helper: use it to check your reading of a hard sentence, an abbreviation or a
+abbreviations), with the differences below. Translate **from the Hebrew** in `work/he/BB-CC.json`
+(`work/he-en/BB-CC.json` for a chapter that has an official English). The Spanish AI
+translation in `work/es/BB-CC.json` (or Har Bracha's own Spanish in `src/es/`, where it has one) is a helper: use it to check your reading of a hard sentence, an abbreviation or a
 reference, but the Hebrew is the source. Never translate the Spanish, and where the Spanish and the Hebrew differ, follow
 the Hebrew. Do not copy the Spanish's [?] marks without checking the Hebrew yourself.
 
