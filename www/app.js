@@ -455,8 +455,11 @@ function applyPrefs() {
   document.body.classList.toggle("tint", !!state.prefs.tint);
   document.body.classList.toggle("wide", !!state.prefs.wide);
   document.body.classList.toggle("rclear", state.prefs.rfont === "clear");
-  document.body.classList.toggle("lfocus", !!state.prefs.focus);
+  document.body.classList.toggle("lfocus", !!(state.prefs.focus || studying()));
+  document.body.classList.toggle("lh1", state.prefs.lh === 1);
+  document.body.classList.toggle("lh2", state.prefs.lh === 2);
   if (state.prefs.focus) ruler.place();
+  wakeSync();
 }
 /* Line focus: a reading ruler. Everything above and below a two-line band is dimmed with a flat veil (no blur), so the
    eye keeps its line. The band follows the mouse; on a phone it stays a third of the way down and the text scrolls
@@ -465,7 +468,7 @@ const ruler = (() => {
   let y = null, el = null;
   const make = () => { if (el) return el; el = document.createElement("div"); el.id = "ruler"; el.setAttribute("aria-hidden", "true"); el.innerHTML = `<i class="rt"></i><i class="rb"></i>`; document.body.appendChild(el); return el; };
   function place(at) {
-    if (!state.prefs.focus) return; make();
+    if (!(state.prefs.focus || studying())) return; make();
     if (at != null) y = at;
     const r = document.querySelector("#reader"), cy = y == null ? innerHeight * .36 : y;
     let top = cy - 24, bot = cy + 24;
@@ -477,10 +480,10 @@ const ruler = (() => {
     }
     el.style.setProperty("--ry-top", Math.max(0, top) + "px"); el.style.setProperty("--ry-bot", Math.min(innerHeight, bot) + "px");
   }
-  addEventListener("pointermove", e => { if (state.prefs.focus && e.pointerType === "mouse" && document.body.classList.contains("onch")) place(e.clientY); }, { passive: true });
-  addEventListener("click", e => { if (state.prefs.focus && e.pointerType !== "mouse" && e.target.closest("#reader p, #reader li") && !e.target.closest("a,button")) place(e.clientY); });
+  addEventListener("pointermove", e => { if ((state.prefs.focus || studying()) && e.pointerType === "mouse" && document.body.classList.contains("onch")) place(e.clientY); }, { passive: true });
+  addEventListener("click", e => { if ((state.prefs.focus || studying()) && e.pointerType !== "mouse" && e.target.closest("#reader p, #reader li") && !e.target.closest("a,button")) place(e.clientY); });
   addEventListener("resize", () => place());
-  let raf = 0; addEventListener("scroll", () => { if (state.prefs.focus && !raf) raf = requestAnimationFrame(() => { raf = 0; place(); }); }, { passive: true });
+  let raf = 0; addEventListener("scroll", () => { if ((state.prefs.focus || studying()) && !raf) raf = requestAnimationFrame(() => { raf = 0; place(); }); }, { passive: true });
   return { place };
 })();
 /* the six letter pairs beginners confuse most; each member gets its own tint when the option is on */
@@ -3314,7 +3317,9 @@ function vDaily() {
         <a class="btn line" href="${DAILY ? DAILY.pageHe : "https://ph.yhb.org.il/pninayomit/"}" target="_blank" rel="noopener">${I.ext}In Hebrew</a>
         ${dpYear ? `<a class="btn line" href="${dpYear.source}" target="_blank" rel="noopener">${I.ext}The ${dpYear.year} schedule (PDF)</a>` : ""}</div>
       ${dpYear && dpYear.found ? `<p class="note" style="margin:0">Pearls read the ${dpYear.year} schedule from Peninei Halakha's bookmark by itself on ${esc(new Date(dpYear.found + "T12:00:00").toLocaleDateString(uiLoc(), { day: "numeric", month: "long", year: "numeric" }))}. If a day looks wrong, the PDF is the authority.</p>` : ""}</section>
+    ${reminderPanel()}
   </div>`;
+  reminderWire();
 }
 /* Next year's schedule: from two months before this one ends, look for Peninei Halakha's new bookmark once a day
    (daily-pearl.js does the reading and checking; pdf-text.js, loaded only then, reads the PDF). Needs the proxy. */
@@ -3449,6 +3454,7 @@ function vCredits() {
 
     <section><div class="sec-h"><h2>The work</h2></div>
       <p class="reader-p"><i>Peninei Halakha</i> is a series of books on Jewish law, now more than twenty volumes. Each subject starts from the spiritual meaning of the mitzvot and runs to the practical law, from its Talmudic sources to questions of modern life, in clear language for beginners and scholars alike. It began as short daily halakha broadcasts on Arutz 7 radio. The series has been translated into English, French, Spanish and Russian, and over 1,200,000 volumes have been sold.</p>
+      <p class="reader-p"><a href="#haskamot">Rabbinic endorsements</a></p>
       <p class="foot">Source: ${ext(hbPage("series"), "About the series" + hbNote("series"))}, Peninei Halakha website.</p></section>
 
     <section><div class="sec-h"><h2>The author</h2></div>
@@ -4056,6 +4062,7 @@ function vChapter(id) {
       <div class="chacts">
         ${playable(t) ? `<button class="btn gold" data-act="playch" data-id="${t.id}">${I.play}Listen<span class="plang"> · ${listenName(t)}</span></button>` : `<span class="note">No recording of this chapter</span>`}
         <button class="langpill" data-act="langsheet" data-id="${t.id}" aria-haspopup="dialog" aria-label="Language: ${esc(langPillName())}. Change"><b>${esc(langPillName())}</b></button>
+        <button class="chip studychip${studying() ? " on" : ""}" type="button" data-study aria-pressed="${studying()}">Study mode</button>
         ${!HB.spelling || (HB.asPublished && kindOf(t) === "official") ? "" : `<button class="chip chmeta" data-act="spelling">Spelling · ${esc(SCHEMES[scheme].name)}</button>`}${t.tags.filter(g => !t.vol.tags.includes(g)).slice(0, 4).map(g => `<span class="chip chmeta">${esc(topicFor(g, t))}</span>`).join("")}
         ${whereSec(t) > 1 ? `<button class="chip chcont" data-act="jumpsec" data-sec="${whereSec(t)}">Continue at section ${whereSec(t)}</button>` : ""}
         <span class="chicons"><button class="iconbtn ${liked ? "on" : ""}" data-act="like" data-id="${t.id}" aria-label="Like">${liked ? I.heartOn : I.heart}</button>
@@ -6267,6 +6274,8 @@ function settingsDialog() {
     ${(state.prefs.skin || DEF_SKIN) === "calm" ? "" : `<button class="opt" data-calm><span class="radio"></span><span style="flex:1"><b>A quieter page</b><br><span class="note">The Calm skin: soft paper, a clear typeface, more space, and nothing on the page moves. Many readers find it easier to settle into.${matchMedia("(prefers-reduced-motion: reduce)").matches ? " Your device is set to reduce motion, which Calm already does." : ""}</span></span></button>`}
     <button class="opt" data-pref="wide" aria-pressed="${!!state.prefs.wide}"><span class="radio ${state.prefs.wide ? "on" : ""}"></span><span style="flex:1"><b>Wide spacing</b><br><span class="note">More room between letters, words and lines, which helps many readers with dyslexia</span></span></button>
     <button class="opt" data-pref="focus" aria-pressed="${!!state.prefs.focus}"><span class="radio ${state.prefs.focus ? "on" : ""}"></span><span style="flex:1"><b>Line focus</b><br><span class="note">Dims the page above and below the lines you're reading, like a ruler on the page. It follows your mouse; on a touch screen, scroll the text through it or tap a line</span></span></button>
+    ${"wakeLock" in navigator ? `<button class="opt" data-pref="keepOn" aria-pressed="${!!state.prefs.keepOn}"><span class="radio ${state.prefs.keepOn ? "on" : ""}"></span><span style="flex:1"><b>Keep the screen on</b><br><span class="note">While a chapter is open, your screen doesn't dim or lock</span></span></button>` : ""}
+    <div class="field"><label>Line spacing</label><div class="chips">${[[0, "Normal"], [1, "Wider"], [2, "Widest"]].map(([v, l]) => `<button class="chip ${(state.prefs.lh || 0) === v ? "on" : ""}" data-lh="${v}" aria-pressed="${(state.prefs.lh || 0) === v}">${l}</button>`).join("")}</div></div>
     <button class="opt" data-pref="hc" aria-pressed="${!!state.prefs.hc}"><span class="radio ${state.prefs.hc ? "on" : ""}"></span><span style="flex:1"><b>High contrast</b><br><span class="note">Pure black and white, no glows</span></span></button>
     <button class="opt" data-pref="tint" aria-pressed="${!!state.prefs.tint}"><span class="radio ${state.prefs.tint ? "on" : ""}"></span><span style="flex:1"><b>Tint look-alike Hebrew letters</b><br><span class="note" lang="he">ב/כ · ד/ר · ה/ח · ו/ז · ג/נ · ס/ם</span></span></button>
     <div class="field"><label>Hebrew typeface</label><div class="hefonts">${HEB_FONTS.map(f => `<button class="hefont ${(state.prefs.hefont || "david") === f.id ? "on" : ""}" data-hefont="${f.id}" aria-pressed="${(state.prefs.hefont || "david") === f.id}"><span class="hs" lang="he" dir="rtl" style="font-family:${f.css.replace(/"/g, "&quot;")}">שְׁמַ֖ע יִשְׂרָאֵ֑ל</span><span><b>${f.name}</b><small>${f.note}</small></span></button>`).join("")}</div></div>
@@ -6333,6 +6342,7 @@ function settingsDialog() {
       s.querySelectorAll("[data-follow]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
       paintSpokenPara(spokenAt.p, spokenAt.f); });
     s.querySelectorAll("[data-rfont]").forEach(b => b.onclick = () => { state.prefs.rfont = b.dataset.rfont; save.prefs(); applyPrefs(); s.querySelectorAll("[data-rfont]").forEach(x => x.classList.toggle("on", x === b)); });
+    s.querySelectorAll("[data-lh]").forEach(b => b.onclick = () => { state.prefs.lh = +b.dataset.lh; save.prefs(); applyPrefs(); s.querySelectorAll("[data-lh]").forEach(x => x.classList.toggle("on", x === b)); });
     s.querySelectorAll("[data-size]").forEach(b => b.onclick = () => { state.prefs.size = +b.dataset.size; save.prefs(); applyPrefs(); s.querySelectorAll("[data-size]").forEach(x => x.classList.toggle("on", x === b)); });
     $("[data-unplug]", s).onclick = () => { state.prefs.unplugPause = state.prefs.unplugPause === false; save.prefs();
       $("[data-unplug] .radio", s).classList.toggle("on", state.prefs.unplugPause); $("[data-unplug]", s).setAttribute("aria-pressed", state.prefs.unplugPause); toast(state.prefs.unplugPause ? "Pauses when headphones disconnect" : "Keeps playing when headphones disconnect"); };
@@ -6836,6 +6846,7 @@ function mTools(t, labelled) {   // the mini player's Favorite / Playlist / More
 }
 function renderMini() {
   paintCar();
+  document.body.classList.toggle("studyplay", !audio.paused);   // Study mode keeps the player only while something plays
   const t = cur(); mini.hidden = !t; if (!t) { document.body.classList.remove("has-mini"); return; }
   const full = !!state.prefs.miniFull;   // 2.8: one row by default, the whole control bar when opened
   document.body.classList.add("has-mini"); document.body.classList.toggle("mini-full", full);
@@ -7117,7 +7128,7 @@ const LAYERS = [];
 /* Option chips (text size, appearance, reading language, voice, topics, Home's filters) show which one is chosen with the class
    "on". A screen reader needs the same fact as aria-pressed (WCAG 4.1.2); this keeps the two together wherever a chip is drawn
    or changed, so no call site can forget it. */
-const PRESS_SEL = '.chip[data-size], .chip[data-rfont], .chip[data-mode], .chips .chip[data-read], .chip[data-pair], .opt[data-engine], #onbChips .chip, #topics .chip, .homechips .chip';
+const PRESS_SEL = '.chip[data-size], .chip[data-rfont], .chip[data-lh], .chip[data-mode], .chips .chip[data-read], .chip[data-pair], .opt[data-engine], #onbChips .chip, #topics .chip, .homechips .chip';
 function pressSync(el) { const v = el.classList.contains("on") ? "true" : "false"; if (el.getAttribute("aria-pressed") !== v) el.setAttribute("aria-pressed", v); }
 new MutationObserver(ms => { for (const m of ms) {
   if (m.type === "attributes") { if (m.target.matches && m.target.matches(PRESS_SEL)) pressSync(m.target); continue; }
@@ -7523,6 +7534,122 @@ document.addEventListener("click", e => {
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.tab === "home" ? "" : b.dataset.tab); });
 backBtn.onclick = () => history.length > 1 ? history.back() : go("");
 
+/* ---------- comforts for learning (22 Dec 2026): Study mode (the menus go, line focus on, the screen stays awake),
+   keeping the screen on while reading, the Daily Pearl reminder as a calendar entry, and Har Bracha's endorsements ---------- */
+/* ---------- the screen stays on ---------- */
+function studying() { return document.body.classList.contains("study"); }
+var screen_ = { lock: null, asking: false };   // var: applyPrefs can get here before this line has run
+function wakeSync() {
+  if (!("wakeLock" in navigator) || !screen_) return;
+  const want = studying() || (!!state.prefs.keepOn && document.body.classList.contains("onch"));
+  if (want && !screen_.lock && !screen_.asking && document.visibilityState === "visible") {
+    screen_.asking = true;
+    navigator.wakeLock.request("screen").then(l => {
+      screen_.asking = false; screen_.lock = l;
+      l.addEventListener("release", () => { if (screen_.lock === l) screen_.lock = null; });
+      wakeSync();   // the reader may have left while the device was answering
+    }, () => { screen_.asking = false; });
+  } else if (!want && screen_.lock) { const l = screen_.lock; screen_.lock = null; l.release().catch(() => {}); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wakeSync(); });
+
+/* ---------- Study mode ---------- */
+function studySet(on) {
+  if (studying() === !!on) return;
+  document.body.classList.toggle("study", !!on);
+  document.body.classList.toggle("lfocus", !!(on || state.prefs.focus));
+  if (on || state.prefs.focus) ruler.place();
+  let x = document.getElementById("studyx");
+  if (on && !x) {
+    x = document.createElement("button"); x.id = "studyx"; x.type = "button"; x.className = "btn line"; x.textContent = "Exit study mode";
+    x.onclick = () => { studySet(false); const b = document.querySelector("[data-study]"); if (b) b.focus(); };
+    document.body.appendChild(x);
+    toast("Study mode: the menus are hidden, line focus is on" + ("wakeLock" in navigator ? " and the screen stays on." : "."));
+  } else if (!on && x) x.remove();
+  document.querySelectorAll("[data-study]").forEach(b => { b.classList.toggle("on", !!on); b.setAttribute("aria-pressed", !!on); });
+  wakeSync();
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && studying() && !LAYERS.length) studySet(false); });
+document.addEventListener("click", e => { if (e.target.closest("[data-study]")) studySet(!studying()); });
+
+/* after every page is drawn (render in app.js) */
+function comfortsRoute(h) { if (!h.startsWith("ch-")) studySet(false); wakeSync(); }
+
+/* ---------- the Daily Pearl reminder: a repeating entry in the reader's own calendar ---------- */
+const DP_LINK = "https://pearlsph.com/#daily";
+const pad2 = n => String(n).padStart(2, "0");
+const calDay = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+/* Yom Tov, when the phone is put away: the second days too, outside Israel */
+function isYomTov(d, israel) {
+  const p = new Intl.DateTimeFormat("en-u-ca-hebrew", { month: "long", day: "numeric" }).formatToParts(d);
+  const m = p.find(x => x.type === "month").value, n = +p.find(x => x.type === "day").value;
+  const days = { Tishri: israel ? [1, 2, 10, 15, 22] : [1, 2, 10, 15, 16, 22, 23], Nisan: israel ? [15, 21] : [15, 16, 21, 22], Sivan: israel ? [6] : [6, 7] };
+  return !!days[m] && days[m].includes(n);
+}
+function reminderStart(time, now = new Date()) {
+  const [h, m] = time.split(":").map(Number), d = new Date(now);
+  d.setHours(h, m, 0, 0);
+  while (d <= now || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return d;
+}
+const stamp = d => `${calDay(d)}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+function reminderICS(time, title, text, israel, now = new Date()) {
+  const start = reminderStart(time, now), end = new Date(start.getTime() + 10 * 60000), skip = [];
+  for (let d = new Date(start), i = 0; i < 1100; i++, d.setDate(d.getDate() + 1))   // three years of festivals
+    if (d.getDay() !== 6 && isYomTov(d, israel)) skip.push(stamp(d));
+  const q = s => String(s).replace(/[\\;,]/g, c => "\\" + c).replace(/\n/g, "\\n");
+  const fold = line => { let out = "", n = 0; for (const ch of line) { const b = new TextEncoder().encode(ch).length; if (n + b > 73) { out += "\r\n "; n = 1; } out += ch; n += b; } return out; };
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pearls//Daily Pearl//EN", "BEGIN:VEVENT", "UID:daily-pearl@pearlsph.com",
+    `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+    "RRULE:FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH,FR", skip.length ? `EXDATE:${skip.join(",")}` : "",
+    `SUMMARY:${q(title)}`, `DESCRIPTION:${q(text + "\n" + DP_LINK)}`, `URL:${DP_LINK}`,
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${q(title)}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].filter(Boolean).map(fold).join("\r\n") + "\r\n";
+}
+function reminderGoogle(time, title, text) {
+  const start = reminderStart(time), end = new Date(start.getTime() + 10 * 60000);
+  return "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: title, details: text + "\n" + DP_LINK,
+    dates: `${stamp(start)}/${stamp(end)}`, recur: "RRULE:FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH,FR" });
+}
+/* the apps keep their own reminders out of it: this is the website's */
+const reminderPanel = () => window.PearlsNative ? "" : `<section class="panel dpremind"><div class="eyebrow">Daily reminder</div>
+  <p class="note" style="margin:0">Add the Daily Pearl to your own calendar and it will remind you, Sunday to Friday.</p>
+  <div class="row"><label for="dpTime">Time</label><input type="time" id="dpTime" value="${esc(state.prefs.dpTime || "08:00")}">
+    <button class="btn gold" type="button" id="dpIcs">${I.plus}Add to my calendar</button>
+    <a class="btn line" id="dpGoogle" target="_blank" rel="noopener" href="#daily">${I.ext}Google Calendar</a></div>
+  <p class="note" style="margin:0">“Add to my calendar” also skips Yom Tov. The Google Calendar link can't, so it reminds you on Yom Tov too.</p></section>`;
+function reminderWire() {
+  const at = document.getElementById("dpTime"); if (!at) return;
+  const time = () => at.value || "08:00", title = () => uiT("Daily Pearl"), text = () => uiT("Today's two halakhot");
+  const g = document.getElementById("dpGoogle"), link = () => { g.href = reminderGoogle(time(), title(), text()); };
+  at.onchange = () => { state.prefs.dpTime = time(); save.prefs(); link(); };
+  g.onclick = link; link();
+  document.getElementById("dpIcs").onclick = () => {
+    const israel = Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Jerusalem";
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([reminderICS(time(), title(), text(), israel)], { type: "text/calendar" }));
+    a.download = "daily-pearl.ics"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  };
+}
+
+/* ---------- #haskamot: the rabbis' endorsements, word for word as Har Bracha publishes them (haskamot.js) ---------- */
+function vHaskamot(want) {
+  setTop("Rabbinic endorsements"); setTab("");
+  if (!lazyPage("haskamot")) { view.innerHTML = `<div class="view"><p class="note">Loading the list…</p></div>`; return; }
+  const H = window.PEARLS_HASKAMOT || {}, l = H[want] ? want : uiLang(), page = H[l];
+  if (!page) {   // Har Bracha has no Portuguese page: the reader chooses, and nothing is shown unasked
+    view.innerHTML = `<div class="view credits"><div><div class="eyebrow">Peninei Halakha</div><h1 class="hello">Rabbinic endorsements</h1>
+      <p class="sub">Har Bracha publishes these endorsements in Hebrew, English, Spanish and French, but not in Portuguese. Choose one to read.</p></div>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">${[["he", "עברית"], ["en", "English"], ["es", "Español"], ["fr", "Français"]].map(([v, n]) => `<a class="btn line" href="#haskamot-${v}" lang="${v}" data-noui>${n}</a>`).join("")}</div></div>`;
+    return;
+  }
+  const dir = l === "he" ? "rtl" : "ltr";
+  view.innerHTML = `<div class="view credits haskamot"><div lang="${l}" dir="${dir}" data-noui>
+      <h1 class="hello">${esc(page.title)}</h1>${page.note ? `<p class="sub">${esc(page.note)}</p>` : ""}</div>
+    <div class="hask" data-noui lang="${l}" dir="${dir}">${page.list.filter(r => !r.lang).map(r => `<section class="panel">
+      <h2>${esc(r.name)}</h2>${r.role ? `<p class="note">${esc(r.role)}</p>` : ""}${r.words.map(w => `<p class="reader-p">${esc(w)}</p>`).join("")}</section>`).join("")}</div>
+    ${page.list.some(r => r.lang) ? `<p class="reader-p"><a href="#haskamot-en">Two more endorsements, in English</a></p>` : ""}
+    <p class="foot">Source: <a href="${page.url}" target="_blank" rel="noopener">Rabbinic endorsements</a>, Peninei Halakha website.</p></div>`;
+}
+
 /* ---------- routing (hash) ---------- */
 function go(h) { if (("#" + h) === location.hash || (!h && !location.hash)) render(); else location.hash = h; }
 function render() {
@@ -7540,6 +7667,8 @@ function render() {
   else if (h === "progress") vProgress();
   else if (h === "search") vSearch();
   else if (h === "credits") vCredits();
+  else if (h === "haskamot") vHaskamot();
+  else if (h.startsWith("haskamot-")) vHaskamot(h.slice(9));
   else if (h === "licences") vLicences();
   else if (h === "updates") vUpdates();
   else if (h === "spelling" && HB.spelling) vSpelling();
@@ -7555,6 +7684,7 @@ function render() {
   else if (h.startsWith("guide-")) vGuide(h.slice(6));
   else if (h === "downloads") vDownloads();
   else vHome();
+  comfortsRoute(h);
   window.scrollTo(0, 0); refreshPlaying(); tagHebrew(document.body);
   if (lastRoute !== null && lastRoute !== h) routeFocus(); lastRoute = h;
 }

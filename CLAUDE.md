@@ -226,6 +226,15 @@ Measured on a budget Android (slow 4G, 4x slower processor): `pearls-audit/speed
   `<queries>` for `TTS_SERVICE` is what lets Android 11+ see the speech engine.
 - **Fonts:** the Latin web fonts are bundled (`www/fonts/web/`, made by `fetch_webfonts.py` from Fontsource).
 
+## Comforts for learning (22 Dec 2026)
+
+In `www/app.js` (the block before routing). **Study mode** (a chip on each chapter): menus hidden, line focus on, screen
+kept awake; "Exit study mode" or Escape ends it, as does leaving the chapter. Settings → Comfort also has **Keep the screen
+on** (`prefs.keepOn`, off by default) and **Line spacing** (`prefs.lh`). `#daily` has a **Daily reminder** that makes a
+calendar entry (Sunday to Friday, the .ics skips Yom Tov), on the website only. `#haskamot` (Credits → Rabbinic
+endorsements) shows Har Bracha's own endorsement pages word for word from `www/haskamot.js`; refresh it with
+`python3 tools/fetch_haskamot.py`. They have no Portuguese page, so a Portuguese reader chooses a language.
+
 ## Layout 2.8 (cover art and posters)
 
 - `www/covers.js` (`PEARLS_COVERS.svg(slug)`) draws one flat scene per volume on a 100x100 grid. Shapes carry classes

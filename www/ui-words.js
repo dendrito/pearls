@@ -411,7 +411,28 @@ window.PEARLS_UI_WORDS = [
   ["You can change this at any time, and turning it off keeps nothing on screen.", "Puedes cambiarlo cuando quieras, y al desactivarlo no queda nada en pantalla.", "Você pode mudar isso quando quiser, e ao desligar nada fica na tela.", "Vous pouvez changer cela à tout moment, et le désactiver ne laisse rien à l’écran.", "אפשר לשנות זאת בכל עת, וכיבוי לא משאיר דבר על המסך."],
   ["chapters done", "capítulos terminados", "capítulos concluídos", "chapitres terminés", "פרקים שהושלמו"],
   ["hours listened", "horas escuchadas", "horas ouvidas", "heures d’écoute", "שעות האזנה"],
-  ["passages saved", "pasajes guardados", "trechos salvos", "passages enregistrés", "קטעים שמורים"]
+  ["passages saved", "pasajes guardados", "trechos salvos", "passages enregistrés", "קטעים שמורים"],
+  /* comforts and endorsements */
+  ["Two more endorsements, in English", "Dos bendiciones más, en inglés", "Mais duas bênçãos, em inglês", "Deux autres bénédictions, en anglais", "שתי ברכות נוספות, באנגלית"],
+  ["Rabbinic endorsements", "Bendiciones rabínicas", "Bênçãos rabínicas", "Bénédictions des rabbins", "ברכות הרבנים"],
+  ["Har Bracha publishes these endorsements in Hebrew, English, Spanish and French, but not in Portuguese. Choose one to read.", "Har Bracha publica estas bendiciones en hebreo, inglés, español y francés, pero no en portugués. Elige un idioma.", "A Har Bracha publica essas bênçãos em hebraico, inglês, espanhol e francês, mas não em português. Escolha um idioma para ler.", "Har Bracha publie ces bénédictions en hébreu, anglais, espagnol et français, mais pas en portugais. Choisissez une langue.", "הר ברכה מפרסמת את הברכות בעברית, באנגלית, בספרדית ובצרפתית, אך לא בפורטוגזית. בחרו שפה לקריאה."],
+  ["Study mode", "Modo estudio", "Modo de estudo", "Mode étude", "מצב לימוד"],
+  ["Exit study mode", "Salir del modo estudio", "Sair do modo de estudo", "Quitter le mode étude", "יציאה ממצב לימוד"],
+  ["Study mode: the menus are hidden, line focus is on and the screen stays on.", "Modo estudio: los menús están ocultos, el enfoque de línea está activado y la pantalla queda encendida.", "Modo de estudo: os menus estão ocultos, o foco de linha está ativado e a tela fica ligada.", "Mode étude : les menus sont masqués, le suivi de ligne est activé et l’écran reste allumé.", "מצב לימוד: התפריטים מוסתרים, מיקוד השורה פועל והמסך נשאר דולק."],
+  ["Study mode: the menus are hidden, line focus is on.", "Modo estudio: los menús están ocultos y el enfoque de línea está activado.", "Modo de estudo: os menus estão ocultos e o foco de linha está ativado.", "Mode étude : les menus sont masqués et le suivi de ligne est activé.", "מצב לימוד: התפריטים מוסתרים ומיקוד השורה פועל."],
+  ["Keep the screen on", "Mantener la pantalla encendida", "Manter a tela ligada", "Garder l’écran allumé", "השארת המסך דולק"],
+  ["While a chapter is open, your screen doesn't dim or lock", "Mientras hay un capítulo abierto, la pantalla no se atenúa ni se bloquea", "Enquanto um capítulo está aberto, a tela não escurece nem bloqueia", "Tant qu’un chapitre est ouvert, l’écran ne s’assombrit pas et ne se verrouille pas", "כל עוד פרק פתוח, המסך לא מתעמעם ולא ננעל"],
+  ["Line spacing", "Interlineado", "Espaçamento entre linhas", "Interligne", "מרווח בין שורות"],
+  ["Wider", "Más amplio", "Mais amplo", "Plus large", "רחב יותר"],
+  ["Widest", "Muy amplio", "Muito amplo", "Très large", "רחב מאוד"],
+  ["Daily reminder", "Recordatorio diario", "Lembrete diário", "Rappel quotidien", "תזכורת יומית"],
+  ["Add the Daily Pearl to your own calendar and it will remind you, Sunday to Friday.", "Añade la Perla del Día a tu calendario y te lo recordará, de domingo a viernes.", "Adicione a Pérola do Dia à sua agenda e ela vai lembrar você, de domingo a sexta.", "Ajoutez la Perle du jour à votre agenda : il vous la rappellera, du dimanche au vendredi.", "הוסיפו את הפנינה היומית ליומן שלכם והוא יזכיר לכם, מיום ראשון עד שישי."],
+  ["Time", "Hora", "Horário", "Heure", "שעה"],
+  ["Add to my calendar", "Añadir a mi calendario", "Adicionar à minha agenda", "Ajouter à mon agenda", "הוספה ליומן שלי"],
+  ["Google Calendar", "Google Calendar", "Google Agenda", "Google Agenda", "יומן Google"],
+  ["“Add to my calendar” also skips Yom Tov. The Google Calendar link can't, so it reminds you on Yom Tov too.", "«Añadir a mi calendario» también omite Yom Tov. El enlace de Google Calendar no puede, así que te avisa también en Yom Tov.", "“Adicionar à minha agenda” também pula o Yom Tov. O link do Google Agenda não consegue, então ele avisa você também no Yom Tov.", "« Ajouter à mon agenda » saute aussi Yom Tov. Le lien Google Agenda ne le peut pas : il vous prévient aussi à Yom Tov.", "\"הוספה ליומן שלי\" מדלגת גם על ימים טובים. הקישור ליומן Google לא יכול, ולכן הוא יזכיר לכם גם ביום טוב."],
+  ["Daily Pearl", "La Perla del Día", "A Pérola do Dia", "La Perle du jour", "הפנינה היומית"],
+  ["Today's two halakhot", "Las dos halajot de hoy", "As duas halakhot de hoje", "Les deux halakhot du jour", "שתי ההלכות של היום"],
 ];
 /* Phrases with numbers or names, added to ui-lang.js's own list */
 var SEF_TL = {"French": ["francés", "francês", "français", "צרפתית"], "Spanish": ["español", "espanhol", "espagnol", "ספרדית"], "German": ["alemán", "alemão", "allemand", "גרמנית"], "Portuguese": ["portugués", "português", "portugais", "פורטוגזית"], "Italian": ["italiano", "italiano", "italien", "איטלקית"], "Russian": ["ruso", "russo", "russe", "רוסית"], "another language": ["otro idioma", "outro idioma", "une autre langue", "שפה אחרת"]};   // the languages Sefaria's "English" can really be in (citation sheet)

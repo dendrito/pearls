@@ -1504,3 +1504,18 @@ body.langwait, body.langwait * { cursor: progress; }
 
 /* the credit for the English translation goes with the English text; the chapter's own credit (.phcredit) always shows */
 .read-he .enfoot{display:none}
+
+/* Line spacing (Settings → Comfort) */
+body.lh1 .reader :is(.en-body,.ai-sec,.he-body){line-height:2}
+body.lh2 .reader :is(.en-body,.ai-sec,.he-body){line-height:2.4}
+/* Study mode (comforts.js): only the text; the player stays while something plays */
+body.study .top,body.study .tabs,body.study .sectools,body.study .toc.secchips,body.study>.langfab{display:none}
+body.study:not(.studyplay) .mini{display:none}
+#studyx{position:fixed;z-index:31;inset-inline-end:12px;top:calc(env(safe-area-inset-top,0px) + 8px);background:var(--ink-2)}
+.studychip.on{background:var(--gold);color:var(--ink)}
+/* the Daily Pearl reminder, and the endorsements */
+.dpremind .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dpremind input{font:inherit;color:var(--text);background:var(--ink-3);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.hask{display:flex;flex-direction:column;gap:12px}
+.hask h2{font-size:18px;margin:0 0 4px}
+.hask .note{margin:0 0 10px}
