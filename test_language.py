@@ -55,8 +55,8 @@ SCAN = r"""([F, NAMES, LANG]) => {
   const S = {}; for (const k in F) S[k] = new Set(F[k]);
   const out = [], nm = new RegExp("\\b(?:" + NAMES + ")\\b", "g");
   const judge = (s, where, lg) => {
-    s = s.replace(/\s+/g, " ").replace(nm, " ").replace(/\bIs(?=\.? \d)/g, " ").trim();   // "Is 1, 2": Isaiah in French
-    if (!/[A-Za-z]{2}/.test(s) || /Project Authors/.test(s)) return;   // (copyright lines stay as their authors wrote them)
+    s = s.replace(/\s+/g, " ").replace(nm, " ").replace(/\bIs(?=\.? \d)/g, " ").replace(/\([^()]*Project Authors[^()]*\)/g, " ").trim();   // "Is 1, 2": Isaiah in French
+    if (!/[A-Za-z]{2}/.test(s) || /^Copyright .*Project Authors/.test(s)) return;   // (names of authors and copyright lines stay as their authors wrote them)
     const ws = (s.match(/(?<![\p{L}’'‘´-])[\p{L}]+(?:[’'‘´][\p{L}]+)*(?![\p{L}´-])/gu) || []).map(x => x.toLowerCase());
     for (const k in S) { const h = ws.filter(x => S[k].has(x));
       if (k === "en" ? h.length >= 2 || (h.length && ws.length < 9) : h.length >= 3 && h.length / ws.length > .12 && new Set(h).size > 1) out.push([k + " words", where, s.slice(0, 170), h.slice(0, 6).join(" ")]); } };

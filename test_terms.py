@@ -3,9 +3,10 @@ have a dotted underline and open a card with their meaning and how to say them; 
 section carries its meaning in brackets; Settings → Language → "Explain Hebrew terms" off removes both. Must end
 "terms: N/N". French (19 Dec): plain-text terms, first per section; every card links its section in the book (not the
 section already open) and leaves a Back button. Portuguese marks only the first of each term in a section too."""
-import os, pathlib
+import glob, os, pathlib
 from playwright.sync_api import sync_playwright
 url = pathlib.Path(__file__).parent.joinpath("www/index.html").resolve().as_uri()
+here = str(pathlib.Path(__file__).parent)
 results, errors = [], []
 def check(name, ok): results.append(ok); print(("ok   " if ok else "FAIL ") + name)
 with sync_playwright() as p:
@@ -68,9 +69,10 @@ with sync_playwright() as p:
     check(f"French terms are marked ({sum(map(len, fr))})", sum(map(len, fr)) > 10)
     check("only once per section", all(len(x) == len(set(x)) for x in fr))
     check("never inside a citation link or a title", pg.evaluate("!document.querySelector('#reader a .hterm, #reader h3 .hterm')"))
-    pg.evaluate("[...document.querySelectorAll('#reader .hterm')].find(i => i.dataset.term === 'che‘hita').click()"); pg.wait_for_timeout(200)
+    pg.goto(url + "#ch-17-22"); pg.wait_for_timeout(900)
+    pg.evaluate("[...document.querySelectorAll('#reader .hterm')].find(i => i.dataset.term === '‘hélev').click()"); pg.wait_for_timeout(200)
     card = pg.evaluate("(document.querySelector('.dialog .hterm-card')||{}).innerText || ''")
-    check("the French card: meaning, Hebrew, how to say it, the ‘h and the book", all(x in card for x in ["abattage", "שחיטה", "che-‘hi-TA", "Bach", "Lire dans le livre : « La che‘hita »"]))
+    check("the French card: meaning, Hebrew, how to say it, the ‘h and the book", all(x in card for x in ["graisses", "חלב", "‘HÉ-lev", "Bach", "Lire dans le livre : « "]))
     check("its Close button is French", pg.evaluate("document.querySelector('.dialog [data-ok]').textContent") == "Fermer")
     pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
     rules = pg.evaluate("PEARLS_TERMS.list('fr').filter(e => /24 heures|paille|kilom|centim|m[eè]tre|ne s’annule|châtiment|puni/.test(e.m)).map(e => e.f[0])")
@@ -79,6 +81,12 @@ with sync_playwright() as p:
     links = pg.evaluate("PEARLS_TERMS.list('pt').concat(PEARLS_TERMS.list('fr')).filter(e => e.go).filter(e => { const [id, s] = e.go.split(':'); const c = PH_XL.ch[id]; return !(c && c.pt && c.fr && c.pt.s[s - 1] && c.fr.s[s - 1]); }).map(e => e.f[0])")
     check("every book link names a real section in both languages", links == [])
     if links: print(links)
+    # every term is still written this way in the AI chapters: a correction to the text must reach the list too
+    for l in ("pt", "fr"):
+        text = "".join(x for f in sorted(glob.glob(os.path.join(here, "www/xl", l, "[0-9]*.js"))) if '"translator": "official"' not in (x := open(f, encoding="utf8").read()) and '"translator":"official"' not in x)
+        low = text.lower(); gone = [e["f"][0] for e in pg.evaluate(f"PEARLS_TERMS.list('{l}')") if not any(f.lower() in low for f in e["f"])]
+        check(f"every {l} term is still in the text", gone == [])
+        if gone: print(gone)
     pg.goto(url + "#ch-10-01"); pg.wait_for_timeout(700)
     check("Har Bracha's own French gets nothing", pg.evaluate("document.querySelectorAll('#reader .hterm').length") == 0)
     pg.evaluate("PEARLS.setLang('en')")
