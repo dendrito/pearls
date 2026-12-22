@@ -13,7 +13,11 @@ window.PEARLS_QUIZ = (() => {
   };
   const OURS = {   // the few words that are Pearls' own
     chapter: "שאלות על הפרק", of: "מדור %1 מתוך %2", next: "השאלה הבאה", done: "אלה כל השאלות בפרק.", close: "סגירה",
-    kept: "המדור נשמר ברשימה ״חזרה״.", undo: "ביטול", removed: "בוטל."
+    kept: "המדור נשמר ברשימה ״חזרה״.", undo: "ביטול", removed: "בוטל.",
+    /* "Question first": the question before the section, checked once the reader has read to its end */
+    before: "בחרו תשובה לפני הקריאה. הבדיקה תיפתח כשתגיעו לסוף המדור.",
+    reached: "הגעתם לסוף המדור. אפשר לבדוק את התשובה.",
+    waiting: "התשובה שבחרתם לשאלה שבראש המדור מחכה לבדיקה.", toCheck: "לבדיקת התשובה"
   };
   const seen = new Map();   // slug -> question, or null when the section has none
   let actorId = "", waitUntil = 0, queue = Promise.resolve(), io = null, n = 0;
@@ -41,13 +45,31 @@ window.PEARLS_QUIZ = (() => {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
   function fold(info, q) {
-    const d = el("details", "phq"); d.lang = "he"; d.dir = "rtl";
+    const d = el("details", "phq" + (info.first ? " phq-first" : "")); d.lang = "he"; d.dir = "rtl";
     d.append(el("summary", "", S.title));
     const body = el("div", "phq-body"); d.append(body);
-    draw(info, body, q);
+    if (info.first) d.open = true;
+    draw(info, body, q, null, info.first ? gate(info, d) : null);
     return d;
   }
-  function draw(info, body, q, after) {
+  /* Question first: trying an answer before reading helps the reader remember that point (the pretesting effect), so the
+     question sits at the top of the section, open, and Send waits until the end of the section has been on the screen.
+     Their check is not asked until then. At the end, a line says an answer is waiting and takes the reader back to it. */
+  function gate(info, d) {
+    const g = { reached: false, picked: false, on: null };
+    const end = el("div", "phq-end"); end.lang = "he"; end.dir = "rtl"; info.el.append(end);
+    const show = () => {
+      if (!g.reached || !g.picked || end.firstChild || !d.isConnected || !d.querySelector("button[type=submit]")) return;
+      const p = el("p", "phq-status", OURS.waiting + " "), b = el("button", "linkbtn", OURS.toCheck); b.type = "button";
+      b.onclick = () => { d.open = true; d.scrollIntoView({ block: "start" }); const s = d.querySelector("button[type=submit]"); if (s) s.focus({ preventScroll: true }); end.replaceChildren(); };
+      p.append(b); end.append(p);
+    };
+    const seenEnd = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { g.reached = true; seenEnd.disconnect(); if (g.on) g.on(); show(); } });
+    seenEnd.observe(end);
+    g.chose = () => { g.picked = true; show(); };
+    return g;
+  }
+  function draw(info, body, q, after, g) {
     const form = el("form"), set = el("fieldset"), name = "phq" + (++n);
     set.append(el("legend", "", q.question));
     q.answers.forEach(a => {
@@ -59,7 +81,11 @@ window.PEARLS_QUIZ = (() => {
     const credit = el("p", "phq-credit", `מתוך פניני הלכה, הרב אליעזר מלמד, מכון הר ברכה · ${info.ref} · `);
     const a = el("a", "", "למדור באתר פניני הלכה ↗"); a.href = info.url; a.target = "_blank"; a.rel = "noopener"; credit.append(a);
     form.append(set, send); body.replaceChildren(form, status, credit);
-    form.onchange = () => { send.disabled = false; };
+    form.onchange = () => { if (g) g.chose(); send.disabled = !!g && !g.reached; };
+    if (g && !g.reached) {
+      status.textContent = OURS.before;
+      g.on = () => { status.textContent = OURS.reached; send.disabled = !form.querySelector("input:checked"); };
+    }
     form.onsubmit = async e => {
       e.preventDefault();
       const picked = form.querySelector("input:checked"); if (!picked || set.disabled) return;
@@ -163,16 +189,22 @@ window.PEARLS_QUIZ = (() => {
       if (q && info.mark.isConnected) { info.mark.replaceChildren(fold(info, q)); found(); }
     }).catch(() => {});
   }
-  /* sections: [{el, slug, url, ref, missed}]; end: where the chapter's questions go */
-  function watch(sections, end) {
+  /* sections: [{el, slug, url, ref, missed}]; end: where the chapter's questions go; first: each question at the top of
+     its section, to try before reading (Settings → Language → Question first) */
+  function watch(sections, end, first) {
     const marks = new WeakMap();
     if (io) io.disconnect();
     io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) load(marks.get(e.target), () => end && chapterBox(end, sections)); }), { rootMargin: "0px 0px 400px 0px" });
     sections.forEach(s => {
       let mark = s.el.querySelector(":scope > .phq-slot");
+      if (mark && !!first !== mark.classList.contains("phq-top")) { mark.remove(); s.el.querySelectorAll(":scope > .phq-end").forEach(x => x.remove()); mark = null; }
       if (mark && mark.firstChild) return;
-      if (!mark) { mark = el("div", "phq-slot"); s.el.append(mark); }
-      marks.set(mark, { ...s, mark }); io.observe(mark);
+      if (!mark) {
+        mark = el("div", "phq-slot" + (first ? " phq-top" : ""));
+        const bar = first && s.el.querySelector(":scope > .sectools");
+        if (!first) s.el.append(mark); else if (bar) bar.after(mark); else s.el.prepend(mark);
+      }
+      marks.set(mark, { ...s, mark, first: !!first }); io.observe(mark);
     });
   }
   return { watch };
