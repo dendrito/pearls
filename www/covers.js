@@ -40,6 +40,10 @@ const M = {
   sheviit: () => m2(range(5, i => `<rect x="${10 + i * 17}" y="40" width="10" height="50" rx="5"/>`)) + ink('<circle cx="50" cy="22" r="9"/>') + m3('<rect x="0" y="88" width="100" height="12"/>'),
   "hafetzei-kodesh": () => m2('<rect x="38" y="14" width="24" height="74" rx="4"/>') + m1('<rect x="44" y="22" width="12" height="24" rx="2"/>') +
     ink('<path d="M46 26h8v3h-3v12h-2V29h-3z"/><rect x="44" y="56" width="12" height="2"/><rect x="44" y="62" width="12" height="2"/><rect x="44" y="68" width="12" height="2"/>'),
+  // a scroll standing open over hills and fields: Torah, people and land
+  "torah-am-vaaretz": () => m3('<path d="M0 72C22 58 40 60 58 70S86 66 100 60V100H0z"/>') + m2('<path d="M0 88C28 76 60 80 100 76V100H0z"/>') +
+    ink('<rect x="22" y="14" width="6" height="58" rx="3"/><rect x="72" y="14" width="6" height="58" rx="3"/>') + m1('<rect x="28" y="20" width="44" height="44"/>') +
+    ink('<rect x="34" y="28" width="14" height="2"/><rect x="34" y="34" width="14" height="2"/><rect x="34" y="40" width="14" height="2"/><rect x="34" y="46" width="14" height="2"/><rect x="34" y="52" width="9" height="2"/><rect x="52" y="28" width="14" height="2"/><rect x="52" y="34" width="14" height="2"/><rect x="52" y="40" width="14" height="2"/><rect x="52" y="46" width="9" height="2"/>'),
   "likkutim-1": () => ink('<rect x="20" y="58" width="60" height="9"/><rect x="24" y="46" width="54" height="9"/><rect x="18" y="70" width="66" height="9"/>') + m2('<rect x="28" y="34" width="46" height="9"/><rect x="16" y="82" width="70" height="8"/>'),
   "likkutim-2": () => m2('<rect x="20" y="58" width="60" height="9"/><rect x="24" y="46" width="54" height="9"/><rect x="18" y="70" width="66" height="9"/>') + ink('<rect x="28" y="34" width="46" height="9"/><rect x="16" y="82" width="70" height="8"/>'),
 };

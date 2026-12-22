@@ -1,0 +1,33 @@
+{
+ "he": {
+  "01-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "02-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "03-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "04-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "05-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "12-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "13-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "14-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "15-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "06": "Replaced by book 22; Pearls keeps our AI translation of the earlier edition until Curió decides",
+  "07-00": "Replaced by book 22; Pearls keeps our AI translation of the earlier edition until Curió decides",
+  "07-01": "Replaced by book 22; Pearls keeps our AI translation of the earlier edition until Curió decides",
+  "07-02": "Replaced by book 22; Pearls keeps our AI translation of the earlier edition until Curió decides",
+  "07-03": "Replaced by book 22; Pearls keeps our AI translation of the earlier edition until Curió decides",
+  "02-22": "Har Bracha rewrote this chapter in 3 sections; the translations follow the earlier 9 (src/editions.json)"
+ },
+ "en": {
+  "04-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "14-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "15-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now"
+ },
+ "es": {
+  "04-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "12-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "13-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now",
+  "14-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now"
+ },
+ "fr": {
+  "04-00": "Foreword or introduction of a book that Pearls opens at chapter 1; left out for now"
+ }
+}

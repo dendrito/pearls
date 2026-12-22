@@ -476,7 +476,10 @@
   "What would you like to learn?",
   "Yamim Noraim",
   "Your language",
-  "Zemanim"
+  "Zemanim",
+  "Torá, Am VaAretz",
+  "Torá, Am VaArets",
+  "Torah, peuple et terre"
  ],
  "Never shown: said by the English voice, or an error for the code": [
   "Couldn't load {f}",
@@ -731,7 +734,8 @@
   "Nation & Land",
   "Rosh Chodesh {x.m}",
   "Simḥat Ha-bayit",
-  "Women's Prayer"
+  "Women's Prayer",
+  "Torah, Am Va-aretz"
  ],
  "Shown only as part of a longer text that has its own row, or a source reference": [
   "Chagigah 9b",

@@ -17,9 +17,10 @@ VOLUMES = {  # English names used in the app
     "06": "The Nation and the Land", "07": "Likkutim I", "08": "Likkutim II", "10": "Berakhot",
     "11": "Family", "16": "Shevi'it and Yovel", "17": "Kashrut", "18": "Family Purity",
     "19": "Giyur", "20": "Emuna and Its Mitzvot", "21": "Ḥafetzei Kodesh",
+    "22": "Torah, Am Va-aretz",
 }
 LITE = os.environ.get("PEARLS_FULL") != "1"   # set PEARLS_FULL=1 to bundle the Hebrew too (bigger, works offline)
-ORDER = ["10", "17", "18", "11", "19", "20", "06", "16", "21", "07", "08"]
+ORDER = ["10", "17", "18", "11", "19", "20", "06", "16", "21", "22", "07", "08"]
 
 def valid(cid):
     r = subprocess.run([sys.executable, "-I", os.path.join(WORK, "check.py"), cid], capture_output=True, text=True)
