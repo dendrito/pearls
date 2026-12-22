@@ -2272,7 +2272,7 @@ window.PEARLS_UI_WORDS.push(
 /* Practise this chapter (practice.js) */
 window.PEARLS_UI_WORDS.push(
   ["Practise this chapter", "Practica este capítulo", "Pratique este capítulo", "S’exercer sur ce chapitre", "תרגול הפרק"],
-  ["Made from the chapter's own words, in the language you are reading. The first four have no clock and keep nothing; the challenge is timed, if you want one.", "Hecho con las propias palabras del capítulo, en el idioma en que lees. Las cuatro primeras no tienen reloj ni guardan nada; el desafío es con tiempo, si lo quieres.", "Feito com as próprias palavras do capítulo, no idioma em que você lê. As quatro primeiras não têm cronômetro nem guardam nada; o desafio é cronometrado, se você quiser.", "Fait avec les propres mots du chapitre, dans la langue où vous lisez. Les quatre premiers n’ont pas de chrono et ne gardent rien ; le défi est chronométré, si vous le voulez.", "בנוי ממילות הפרק עצמו, בשפה שבה אתם קוראים. בארבעת הראשונים אין שעון ושום דבר לא נשמר; האתגר הוא נגד השעון, למי שרוצה."],
+  ["Made from the chapter's own words, in the language you are reading. Only the challenge has a clock, and only it keeps anything: your best, on this device.", "Hecho con las propias palabras del capítulo, en el idioma en que lees. Solo el desafío tiene reloj, y solo él guarda algo: tu mejor marca, en este dispositivo.", "Feito com as próprias palavras do capítulo, no idioma em que você lê. Só o desafio tem cronômetro, e só ele guarda algo: seu melhor resultado, neste dispositivo.", "Fait avec les propres mots du chapitre, dans la langue où vous lisez. Seul le défi a un chrono, et lui seul garde quelque chose : votre meilleur résultat, sur cet appareil.", "בנוי ממילות הפרק עצמו, בשפה שבה אתם קוראים. רק לאתגר יש שעון, ורק הוא שומר משהו: השיא שלכם, במכשיר הזה."],
   ["Fill the gap", "Completa el hueco", "Complete a lacuna", "Complétez le trou", "השלמת המילה"],
   ["Put it in order", "Ordénalo", "Coloque em ordem", "Remettez dans l’ordre", "סידור המשפט"],
   ["Which section?", "¿Qué sección?", "Qual seção?", "Quelle section ?", "מאיזה מדור?"],
@@ -2367,4 +2367,22 @@ window.PEARLS_UI_PATS.push(
   [/^(\d+) words found$/, "$1 palabras encontradas", "$1 palavras encontradas", "$1 mots trouvés", "$1 מילים נמצאו"],
   [/^All three in (\d+:\d\d)$/, "Las tres en $1", "As três em $1", "Les trois en $1", "שלושתם ב-$1"],
   [/^Sentence (\d) of (\d)$/, "Frase $1 de $2", "Frase $1 de $2", "Phrase $1 sur $2", "משפט $1 מתוך $2"]
+);
+
+/* Practise: flashcards (practice.js) */
+window.PEARLS_UI_WORDS.push(
+  ["Flashcards", "Tarjetas", "Cartões", "Cartes mémoire", "כרטיסיות"],
+  ["Flashcards · Last card", "Tarjetas · Última tarjeta", "Cartões · Último cartão", "Cartes mémoire · Dernière carte", "כרטיסיות · כרטיסייה אחרונה"],
+  ["What is the missing word?", "¿Cuál es la palabra que falta?", "Qual é a palavra que falta?", "Quel est le mot qui manque ?", "מהי המילה החסרה?"],
+  ["Show the answer", "Mostrar la respuesta", "Mostrar a resposta", "Afficher la réponse", "הצגת התשובה"],
+  ["Again", "Otra vez", "De novo", "Encore", "שוב"],
+  ["Got it", "Ya la sé", "Já sei", "Je l’ai", "ידעתי"],
+  ["Again brings it back later in this deck.", "Otra vez la trae de nuevo más adelante en este mazo.", "De novo traz o cartão de volta mais adiante neste baralho.", "Encore la remet plus loin dans ce paquet.", "„שוב” מחזיר את הכרטיסייה בהמשך החפיסה."],
+  ["That's the deck.", "Ese es el mazo.", "Esse é o baralho.", "Le paquet est terminé.", "החפיסה הסתיימה."],
+  ["Nothing is kept. Come back to it whenever you like.", "No se guarda nada. Vuelve cuando quieras.", "Nada é guardado. Volte quando quiser.", "Rien n’est gardé. Revenez-y quand vous voulez.", "שום דבר לא נשמר. אפשר לחזור לזה מתי שרוצים."],
+  ["Another deck", "Otro mazo", "Outro baralho", "Un autre paquet", "חפיסה נוספת"],
+  ["Export for Anki", "Exportar para Anki", "Exportar para o Anki", "Exporter pour Anki", "ייצוא ל-Anki"]
+);
+window.PEARLS_UI_PATS.push(
+  [/^Flashcards · (\d+) cards to go$/, "Tarjetas · Quedan $1", "Cartões · Faltam $1", "Cartes mémoire · Encore $1", "כרטיסיות · נותרו $1"]
 );

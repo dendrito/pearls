@@ -268,6 +268,7 @@ const FEATURES = window.PEARLS_FEATURES = Object.assign({ meldar: false, quiz: t
   sunStop: false,
   /* practice.js: four ways to go back over a chapter made from its own text (22 Dec 2026), the study site first */
   practice: STUDY_EDITION,
+  ankiExport: false,   // Flashcards → "Export for Anki": a file of Har Bracha's text, so off until they agree (no downloads, 15 Dec 2026)
   /* the second site (edition.js, PEARLS_EDITION "study"): word-by-word transliteration and translation under the Hebrew */
   interlinear: STUDY_EDITION }, window.PEARLS_FEATURES);
 /* Word by word (interlinear.js): the reader turns on the transliteration, the meaning, or both, under every Hebrew word.
@@ -4010,11 +4011,11 @@ function vHistory() {
 }
 /* Practise this chapter (practice.js): fill the gap, put a sentence in order, which section, say it back. Made from the
    text the reader is reading, in that language, so it waits until the chapter's text is on the page. */
-const PRACTICE_KINDS = [["gap", "Fill the gap"], ["order", "Put it in order"], ["section", "Which section?"], ["recall", "Say it back"], ["challenge", "Challenge, against the clock"]];
+const PRACTICE_KINDS = [["gap", "Fill the gap"], ["order", "Put it in order"], ["section", "Which section?"], ["recall", "Say it back"], ["cards", "Flashcards"], ["challenge", "Challenge, against the clock"]];
 function practiceBox(t) {
   if (!FEATURES.practice) return "";
   return `<section class="panel practbox" aria-labelledby="practH"><h2 id="practH">Practise this chapter</h2>
-    <p class="note">Made from the chapter's own words, in the language you are reading. The first four have no clock and keep nothing; the challenge is timed, if you want one.</p>
+    <p class="note">Made from the chapter's own words, in the language you are reading. Only the challenge has a clock, and only it keeps anything: your best, on this device.</p>
     <div class="chips">${PRACTICE_KINDS.filter(([k]) => k !== "section" || nSections(t) >= 3).map(([k, l]) => `<button class="chip" data-act="practice" data-id="${t.id}" data-k="${k}">${l}</button>`).join("")}</div></section>`;
 }
 function practiceCtx(t) {
@@ -4028,7 +4029,7 @@ function practiceCtx(t) {
     sections.push({ n, body, title: (hc && hc.textContent.trim().replace(/^\d+\.\s+/, "")) || secTitle(t, n - 1) || `${n}`,
       lang: body.getAttribute("lang") || (he ? "he" : "en"), ai: body.matches(".ai-sec") && !body.matches(".off-sec") });
   });
-  return { id: t.id, sections, dialog, credit: n => phCredit(t, n, he ? "he" : undefined), go: n => goSection(t.id, n) };
+  return { id: t.id, title: ((document.querySelector("#main h1") || {}).textContent || R(t.title)).trim(), anki: FEATURES.ankiExport === true, page: n => phPage(t, n, he ? "he" : phLangOf(t)), sections, dialog, credit: n => phCredit(t, n, he ? "he" : undefined), go: n => goSection(t.id, n) };
 }
 function openPractice(t, kind) {
   PEARLS_LAZY.need("practice").then(() => {

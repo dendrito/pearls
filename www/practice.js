@@ -106,6 +106,7 @@ window.PEARLS_PRACTICE = (() => {
   function open(kind, ctx) {
     if (!ctx.sections.length) return false;
     if (kind === "challenge") return challenge(ctx);
+    if (kind === "cards") return cards(ctx);
     const made = { gap: gapItems, order: orderItems, section: sectionItems }[kind];
     const set = made ? made(ctx).items : null;
     if (made && !set.length) return false;
@@ -401,7 +402,70 @@ window.PEARLS_PRACTICE = (() => {
     });
     return true;
   }
-  const TITLE = { gap: "Fill the gap", order: "Put it in order", section: "Which section?", recall: "Say it back", challenge: "Challenge" };
+  /* Flashcards (Curió, 22 Dec 2026): a deck from the chapter's own sentences, each with one word to recall (a cloze card,
+     as in Anki). Show the answer, then "Again" (it comes back later in this deck) or "Got it" (it leaves the deck).
+     Nothing is kept. The Anki export is written and tested but off (ctx.anki false) until Har Bracha agree: a file of
+     their text is a download, and they said no downloads (15 Dec 2026). It holds Anki's own headers (tab separated,
+     HTML, the Cloze note type, a deck per chapter), and every card carries the section, the credit and the link back. */
+  const DECK = 12;
+  function ankiFile(ctx, items) {
+    const cell = s => String(s).replace(/[\t\r\n]+/g, " ");
+    const lines = ["#separator:tab", "#html:true", "#notetype:Cloze", `#deck:Pearls::${cell(ctx.title).replace(/::/g, ":")}`, "#columns:Text\tExtra\tTags"];
+    items.forEach(x => {
+      const text = x.ws.map((w, j) => j === x.hide.i ? esc(w).replace(esc(x.hide.core), `{{c1::${esc(x.hide.core)}}}`) : esc(w)).join(" ");
+      const extra = `${esc(x.sec.title)}${x.sec.ai ? " (AI translation)" : ""}<br>From <i>Peninei Halakha</i> by Rabbi Eliezer Melamed, Yeshivat Har Bracha · CC BY 4.0 · <a href="${esc(ctx.page(x.sec.n))}">${esc(ctx.page(x.sec.n))}</a>`;
+      lines.push([text, extra, "Pearls"].map(cell).join("\t"));
+    });
+    return lines.join("\n") + "\n";
+  }
+  function cards(ctx) {
+    const deck = gapItems(ctx, DECK).items;
+    if (!deck.length) return false;
+    ctx.dialog(`<div class="practice pr-cards" aria-live="polite"></div>`, (s, close) => {
+      const box = s.querySelector(".practice");
+      let q = deck.slice();
+      const focus = () => { const h = box.querySelector("h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+      const exportRow = () => ctx.anki ? `<button class="btn line" type="button" data-anki>Export for Anki</button>` : "";
+      const end = () => {
+        box.innerHTML = `<div class="eyebrow">Flashcards</div><h3>That's the deck.</h3>
+          <p class="note">Nothing is kept. Come back to it whenever you like.</p>
+          <div class="row"><button class="btn gold" type="button" data-again-deck>Another deck</button>${exportRow()}<button class="btn line" type="button" data-pr-close>Close</button></div>`;
+        focus();
+      };
+      const draw = () => {
+        if (!q.length) return end();
+        const x = q[0]; T.last = x;
+        const shown = x.ws.map((w, j) => j === x.hide.i ? esc(w).replace(esc(x.hide.core), `<span class="pr-blank" aria-label="missing word">${"_".repeat(Math.min(10, Math.max(4, x.hide.core.length)))}</span>`) : esc(w)).join(" ");
+        box.innerHTML = `<div class="eyebrow">Flashcards · ${q.length === 1 ? "Last card" : `${q.length} cards to go`}</div><h3>What is the missing word?</h3>
+          <div class="pr-card"><p class="pr-text" ${textAttrs(x.sec)}>${shown}</p>${ai(x.sec)}</div>
+          <div class="pr-after"><div class="row"><button class="btn gold" type="button" data-flip>Show the answer</button><button class="btn line" type="button" data-pr-close>Close</button></div></div>`;
+        focus();
+      };
+      const flip = () => {
+        const x = q[0];
+        box.querySelector(".pr-card .pr-blank").outerHTML = `<b class="pr-fill">${esc(x.hide.core)}</b>`;
+        box.querySelector(".pr-after").innerHTML = `${where(ctx, x.sec)}<div class="row"><button class="btn line" type="button" data-card="again">Again</button><button class="btn gold" type="button" data-card="got">Got it</button></div>
+          <p class="note">Again brings it back later in this deck.</p>`;
+        box.querySelector('[data-card="got"]').focus({ preventScroll: true });
+      };
+      box.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.matches("[data-flip]")) flip();
+        else if (b.matches("[data-card]")) { const x = q.shift(); if (b.dataset.card === "again") q.push(x); draw(); }
+        else if (b.matches("[data-again-deck]")) { const fresh = gapItems(ctx, DECK).items; deck.splice(0, deck.length, ...fresh); q = deck.slice(); draw(); }
+        else if (b.matches("[data-anki]")) {
+          const blob = new Blob([ankiFile(ctx, deck)], { type: "text/plain;charset=utf-8" }), a = document.createElement("a");
+          a.href = URL.createObjectURL(blob); a.download = `Pearls ${ctx.title.replace(/[\\/:*?"<>|]+/g, " ")}.txt`; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        }
+        else if (b.matches("[data-pr-go]")) { close(); ctx.go(+b.dataset.prGo); }
+        else if (b.matches("[data-pr-close]")) close();
+      });
+      draw();
+    });
+    return true;
+  }
+  const TITLE = { gap: "Fill the gap", order: "Put it in order", section: "Which section?", recall: "Say it back", challenge: "Challenge", cards: "Flashcards" };
   /* what a chapter can offer: every kind needs text, and "Which section?" needs three sections to choose from */
   function kinds(ctx) {
     const k = [];
@@ -409,9 +473,10 @@ window.PEARLS_PRACTICE = (() => {
     if (orderItems(ctx).items.length) k.push("order");
     if (ctx.sections.length >= 3 && sectionItems(ctx).items.length) k.push("section");
     if (ctx.sections.length) k.push("recall");
+    if (gapItems(ctx).items.length) k.push("cards");
     if (Object.keys(CH).some(c => CH[c].need(ctx))) k.push("challenge");
     return k;
   }
-  const T = { sentences, fold, gapItems, orderItems, sectionItems, last: null, BEST_KEY };   // for test_practice.py
+  const T = { sentences, fold, gapItems, orderItems, sectionItems, last: null, BEST_KEY, ankiFile };   // for test_practice.py
   return { open, kinds, TITLE, _test: T };
 })();

@@ -61,7 +61,7 @@ with sync_playwright() as p:
     pg.add_init_script("window.PEARLS_FEATURES = Object.assign({ practice: true }, window.PEARLS_FEATURES || {})")
     start(pg, "en")
     kinds = pg.eval_on_selector_all('.practbox [data-act="practice"]', "bs => bs.map(b => b.dataset.k)")
-    check(kinds == ["gap", "order", "section", "recall", "challenge"], f"the box offers all four and the challenge ({kinds})")
+    check(kinds == ["gap", "order", "section", "recall", "cards", "challenge"], f"the box offers the four, flashcards and the challenge ({kinds})")
     if SHOTS: pg.query_selector(".practbox").scroll_into_view_if_needed(); pg.evaluate("scrollBy(0, 200)"); pg.wait_for_timeout(200); shot(pg, "1-box-en")
     text = norm(chapter_text(pg))
     before = pg.evaluate("() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, k === 'pearls:prefs' ? '' : localStorage.getItem(k)]))")
@@ -144,6 +144,33 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
     after = pg.evaluate("() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, k === 'pearls:prefs' ? '' : localStorage.getItem(k)]))")
     check("the candles honour" not in after, "nothing written is kept on the device")
+
+
+    # Flashcards: a cloze deck from the chapter's own sentences; Again puts a card back, Got it takes it out; no export while it is off
+    d = opendlg(pg, "cards")
+    eb = pg.inner_text(".dialog .eyebrow")
+    check(re.search(r"Flashcards · \d+ cards to go", eb, re.I), f"cards: a deck, with how many are left ({eb})")
+    n0 = int(re.search(r"(\d+) cards", eb, re.I).group(1))
+    check(norm(pg.evaluate("() => PEARLS_PRACTICE._test.last.s")) in text, "cards: the card is the chapter's own sentence")
+    pg.click(".dialog [data-flip]"); pg.wait_for_timeout(60)
+    core = pg.evaluate("() => PEARLS_PRACTICE._test.last.hide.core")
+    check(pg.inner_text(".dialog .pr-fill") == core and pg.query_selector(".dialog .phcredit") is not None, "cards: Show the answer gives the word, the section link and the credit")
+    shot(pg, "14-card-en")
+    pg.click('.dialog [data-card="again"]'); pg.wait_for_timeout(60)
+    check(str(n0) in pg.inner_text(".dialog .eyebrow"), "cards: Again keeps the card in the deck")
+    pg.click(".dialog [data-flip]"); pg.click('.dialog [data-card="got"]'); pg.wait_for_timeout(60)
+    check(str(n0 - 1) in pg.inner_text(".dialog .eyebrow") or "last card" in pg.inner_text(".dialog .eyebrow").lower(), "cards: Got it takes it out")
+    for _ in range(n0 + 2):
+        if not pg.query_selector(".dialog [data-flip]"): break
+        pg.click(".dialog [data-flip]"); pg.click('.dialog [data-card="got"]'); pg.wait_for_timeout(30)
+    check("That's the deck." in pg.inner_text(".dialog") and pg.query_selector(".dialog [data-anki]") is None, "cards: the deck ends, and there is no Anki export while it is switched off")
+    f = pg.evaluate("""() => { const c = { title: 'Test chapter', page: n => 'https://ph.yhb.org.il/01-04-0' + n + '/' };
+      return PEARLS_PRACTICE._test.ankiFile(c, [PEARLS_PRACTICE._test.last]); }""")
+    lines = f.strip().split("\n")
+    check(lines[:3] == ["#separator:tab", "#html:true", "#notetype:Cloze"] and lines[3] == "#deck:Pearls::Test chapter", f"Anki file: Anki's own headers ({lines[:4]})")
+    row = lines[-1].split("\t")
+    check(len(row) == 3 and "{{c1::" in row[0] and "Rabbi Eliezer Melamed" in row[1] and "ph.yhb.org.il" in row[1], "Anki file: a cloze card with the credit and the link back")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
 
     # Challenges against the clock: chosen on purpose, pausable, a best kept on this device only
     T = "PEARLS_PRACTICE._test"
