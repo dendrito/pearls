@@ -113,6 +113,15 @@ for (const l of ["en", "es", "pt", "fr", "he"]) {
   check(`${l}: every chapter page links the app page`, byLang(l).every(c => c.html.includes(`href="/read/${l}/peninei-halakha-app"`)));
 }
 
+// 5c. what Google reads on Home (Curió, 23 Dec 2026): the site's name, its icon, and the page for each language
+const home = fs.readFileSync(path.join(WWW, "index.html"), "utf8"), linksOf = h => [...h.matchAll(/<link rel="alternate" hreflang="([a-z-]+)" href="([^"]+)">/g)].map(m => m[1] + " " + m[2]).join("\n");
+const site = [...home.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)].map(m => JSON.parse(m[1])).find(x => x["@type"] === "WebSite");
+check("Home tells Google the site's name is Pearls", site && site.name === "Pearls" && site.url === SITE + "/");
+check("Home names a page for each language, and each names the same list", /^en https:\/\/pearlsph\.com\/$/m.test(linksOf(home)) && ["es", "pt", "fr", "he"].every(l =>
+  linksOf(home).includes(`${l} ${SITE}/read/${l}/peninei-halakha-app`) && linksOf(fs.readFileSync(path.join(WWW, "read", l, "peninei-halakha-app/index.html"), "utf8")) === linksOf(home)));
+const png = fs.readFileSync(path.join(WWW, "icon-192.png")), ico = fs.readFileSync(path.join(WWW, "favicon.ico"));
+check("the icon is a square PNG of 48 px or more, and /favicon.ico is a real icon", home.includes('href="icon-192.png"') && png.readUInt32BE(16) === png.readUInt32BE(20) && png.readUInt32BE(16) >= 48 && ico.readUInt32LE(0) === 0x00010000);
+
 // 6. the page's button opens the app in the page's language (lazy.js reads ?read= before anything else)
 function run(search, stored) {
   const store = new Map(stored ? [["pearls:prefs", JSON.stringify(stored)]] : []);

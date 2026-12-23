@@ -279,7 +279,7 @@ ${alt}
 <meta property="og:image" content="${SITE}/icon-512.png">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
-<link rel="icon" href="/icon-192.png">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>${CSS}</style>
 </head>
@@ -359,6 +359,10 @@ function goPage(lang) {
 
 /* ---------- the page for people who search for a Peninei Halakha app ---------- */
 const appPageUrl = lang => `${SITE}/read/${lang}/${APP_SLUG}`;
+/* Google shows a searcher the address in their language: Home is the English one (www/index.html names the same list), the app
+   page stands for it in the other languages. The English app page is a page of its own, with no counterpart. */
+const HOME_ALTS = [["en", `${SITE}/`], ...LANGS.filter(l => l !== "en").map(l => [l, appPageUrl(l)]), ["x-default", `${SITE}/`]];
+const appAlts = lang => lang === "en" ? [] : HOME_ALTS;
 function appPage(lang) {
   const w = APP[lang], t = T[lang], here = appPageUrl(lang), home = `/?read=${lang}`, mine = chapters.filter(c => c.per[lang] && !(lang === "he" && TAKEN[c.id]));   // the Hebrew of a chapter taken off Har Bracha's site is not in Pearls
   const of = k => mine.filter(c => c.per[lang].kind === k).length, rec = D.PH_AUDIO;   // PH_AUDIO: [Hebrew, English] recording, 0 or 1
@@ -385,7 +389,7 @@ function appPage(lang) {
     applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, author: { "@type": "Person", name: "Leandro Damasceno" },
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     isBasedOn: { "@type": "BookSeries", name: t.series, url: ph, author: { "@type": "Person", name: lang === "he" ? "הרב אליעזר מלמד" : "Rabbi Eliezer Melamed" } } };
-  return shell({ lang, title: w.title, desc: w.desc, canon: here, alts: [...LANGS.map(l => [l, appPageUrl(l)]), ["x-default", appPageUrl("en")]], body, ld, open: home, type: "website" });
+  return shell({ lang, title: w.title, desc: w.desc, canon: here, alts: appAlts(lang), body, ld, open: home, type: "website" });
 }
 
 /* ---------- write ---------- */
@@ -395,9 +399,10 @@ for (const l of LANGS) { files.set(`read/${l}/index.html`, goPage(l)); files.set
 for (const ch of chapters) for (const l of LANGS) if (ch.per[l]) files.set(`read/${l}/${ch.slug}/${ch.n}/index.html`, chapterPage(ch, l));
 
 const sm = [`<?xml version="1.0" encoding="UTF-8"?>`, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`,
-  `  <url><loc>${SITE}/</loc></url>`, `  <url><loc>${SITE}/privacy.html</loc></url>`];
+  `  <url><loc>${SITE}/privacy.html</loc></url>`];
 const entry = (loc, alts) => `  <url><loc>${loc}</loc>${alts.map(([l, u]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${u}"/>`).join("")}</url>`;
-for (const l of LANGS) sm.push(entry(appPageUrl(l), LANGS.map(x => [x, appPageUrl(x)])));
+sm.push(entry(`${SITE}/`, HOME_ALTS));
+for (const l of LANGS) sm.push(entry(appPageUrl(l), appAlts(l)));
 for (const ch of chapters) {
   const avail = LANGS.filter(l => ch.per[l]), alts = avail.map(l => [l, url(l, ch)]);
   for (const l of avail) sm.push(entry(url(l, ch), alts));
