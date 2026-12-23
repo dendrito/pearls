@@ -88,6 +88,17 @@ check("sitemap is under the 50,000 limit", locs.length < 50000);
 check("the apps leave these pages out", /read.*sitemap\.xml/.test(fs.readFileSync("android/build_apk.py", "utf8")) && /rm -rf www\/read/.test(fs.readFileSync("apple/sync_www.sh", "utf8")) && /exclude=\.\/read/.test(fs.readFileSync("windows/build_windows.sh", "utf8")));
 check("the daily refresh rewrites the pages", /make_chapter_pages\.mjs/.test(fs.readFileSync(".github/workflows/weekly-refresh.yml", "utf8")));
 
+// 5b. the page for people who search for a Peninei Halakha app, one per language (tools/app_page_words.mjs)
+for (const l of ["en", "es", "pt", "fr", "he"]) {
+  const u = `${SITE}/read/${l}/peninei-halakha-app`, f = path.join(WWW, "read", l, "peninei-halakha-app/index.html"), h = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
+  const title = (h.match(/<title>([^<]*)/) || [])[1] || "", d = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+  check(`${l}: app page has its address, title and description, and is in the sitemap`, h.includes(`<link rel="canonical" href="${u}">`) && /^Pearls/.test(title) && title.length <= 65 && d.length >= 60 && d.length <= 160 && locs.includes(u));
+  check(`${l}: app page says it is not the official app, and links it`, /not their official app|No es su app oficial|Não é o app oficial|pas leur app officielle|אינה האפליקציה הרשמית/.test(h) && h.includes("apps.apple.com/app/id6761426723") && h.includes("id=com.maataim.pniney"));
+  check(`${l}: app page credits and links Har Bracha`, /<footer><p class="credit">/.test(h) && /href="https:\/\/ph\.yhb\.org\.il\//.test(h) && !/undefined|NaN/.test(h));
+  check(`${l}: app page's own links all lead somewhere`, [...h.matchAll(/href="(\/read\/[^"]+)"/g)].length > 20 && [...h.matchAll(/href="(\/read\/[^"]+)"/g)].every(m => fs.existsSync(path.join(WWW, m[1], "index.html"))));
+  check(`${l}: every chapter page links the app page`, byLang(l).every(c => c.html.includes(`href="/read/${l}/peninei-halakha-app"`)));
+}
+
 // 6. the page's button opens the app in the page's language (lazy.js reads ?read= before anything else)
 function run(search, stored) {
   const store = new Map(stored ? [["pearls:prefs", JSON.stringify(stored)]] : []);

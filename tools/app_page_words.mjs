@@ -1,0 +1,120 @@
+// The words of the page for people who search for a Peninei Halakha app (/read/<lang>/peninei-halakha-app, 23 Dec 2026),
+// used by tools/make_chapter_pages.mjs. The numbers come from the catalogue each time the pages are written:
+// c.all chapters in this language, c.off of them Har Bracha's own translation, c.ai our AI translation, c.rec with
+// Har Bracha's recording in it. The page must always say that Pearls is not Har Bracha's official app, and link that app.
+const IOS = "https://apps.apple.com/app/id6761426723", ANDROID = "https://play.google.com/store/apps/details?id=com.maataim.pniney";
+const a = (u, t) => `<a href="${u}" rel="noopener">${t} ↗</a>`;
+export const APP_SLUG = "peninei-halakha-app";
+/* the names of books that the interface leaves in English: the one name each has in our translations (BOOKS in tools/creep.py) */
+export const BOOK_NAMES = {
+  es: { "03": "Tefilat Nashim", "06": "HaAm VeHaAretz", "07": "Likutim I", "08": "Likutim II", "10": "Berajot", "14": "Simjat HaBait UVirjató", "16": "Sheviit VeYovel", "18": "Taharat HaMishpajá", "21": "Jafetzei Kodesh" },
+  pt: { "03": "Tefilat Nashim", "06": "HaAm VeHaArets", "07": "Likutim I", "08": "Likutim II", "10": "Berachot", "14": "Simchat HaBait UVircható", "16": "Sheviit VeYovel", "18": "Taharat HaMishpachá", "21": "Chafetzei Kodesh" },
+  fr: { "03": "Prière des femmes", "06": "La nation et la terre", "07": "Likoutim I", "08": "Likoutim II", "14": "Sim’hat Habayit Ouvirkhato", "16": "Chévi’it et Yovel", "18": "Taharat hamichpa’ha" }
+};
+export const APP = {
+  pt: {
+    title: "Pearls: app para ler e ouvir Peninei Halakha em português",
+    desc: "App gratuito para ler e ouvir Peninei Halakha, do Rav Eliezer Melamed, em português. Abre no navegador do celular ou do computador, sem criar conta.",
+    h1: "Um app para ler e ouvir Peninei Halakha em português",
+    link: "App para Peninei Halakha", open: "Abrir o Pearls em português",
+    lead: c => `O Pearls é um app gratuito para estudar <i>Peninei Halakha</i>, os livros de halachá do Rav Eliezer Melamed. São ${c.all} capítulos em português. Ele abre no navegador do celular, do tablet ou do computador, e você não precisa criar conta.`,
+    not: "O Pearls é um app independente, feito com a permissão da Yeshivat Har Bracha. Não é o app oficial deles.",
+    doH: "O que você pode fazer",
+    does: c => [["Ler", "Leia em português e, se quiser, com o hebraico junto."],
+      ["Ouvir", "Uma voz de IA lê os capítulos em português. Você baixa a voz uma vez, e ela funciona no seu aparelho. As gravações em hebraico são da própria Har Bracha."],
+      ["Buscar", "Procure em todos os capítulos por uma palavra em português ou por um termo hebraico."],
+      ["Ver as fontes", "Toque em uma citação para ler a fonte, quando ela existe no Sefaria."],
+      ["Continuar", "O Pearls lembra onde você parou. Essa informação fica só no seu aparelho."]],
+    trH: "Sobre a tradução", tr: c => "A tradução para o português é feita por IA a partir do hebraico, e cada capítulo avisa isso. A tradução própria da Har Bracha tomará o seu lugar quando surgir.",
+    inH: "Como colocar o Pearls no celular", inP: "O Pearls ainda não está na App Store nem no Google Play. Você pode colocá-lo na tela inicial e abri-lo como qualquer outro app. Ele precisa de internet.",
+    ins: [["iPhone e iPad", "No Safari, toque em ⋯, depois em Compartilhar, e escolha Adicionar à Tela de Início."], ["Android", "No Chrome, toque no menu ⋮ e escolha Adicionar à tela inicial."]],
+    bkH: "Os livros em português", bkP: "Cada livro abre no primeiro capítulo.",
+    whoH: "Quem faz o Pearls", who: `O Pearls é feito por Leandro Damasceno e ainda está em beta. O texto e as gravações são do Rav Eliezer Melamed e da Yeshivat Har Bracha, usados com a permissão deles.`,
+    offi: `O app oficial da Har Bracha se chama “Peninei Halakha - Rav Melamed”: ${a(IOS, "App Store")} · ${a(ANDROID, "Google Play")}`,
+    site: "O site Peninei Halakha", others: "Esta página em outros idiomas"
+  },
+  en: {
+    title: "Pearls: a free Peninei Halakha app to read and listen",
+    desc: "A free app to read and listen to Peninei Halakha by Rabbi Eliezer Melamed in English. It opens in your browser, on a phone or computer, with no account.",
+    h1: "A free app to read and listen to Peninei Halakha",
+    link: "An app for Peninei Halakha", open: "Open Pearls in English",
+    lead: c => `Pearls is a free app for studying <i>Peninei Halakha</i>, Rabbi Eliezer Melamed’s books of halakha. It has ${c.all} chapters in English. It opens in the browser on a phone, tablet or computer, and you don’t need an account.`,
+    not: "Pearls is an independent app, made with Yeshivat Har Bracha’s permission. It is not their official app.",
+    doH: "What you can do",
+    does: c => [["Read", "Read in English, with the Hebrew alongside if you like."],
+      ["Listen", `${c.rec} chapters have Har Bracha’s own English recordings. An AI voice reads the others. The Hebrew recordings are Har Bracha’s too.`],
+      ["Search", "Look through every chapter for an English word or a Hebrew term."],
+      ["See the sources", "Tap a citation to read the source, when Sefaria has it."],
+      ["Pick up where you stopped", "Pearls remembers your place. That stays on your device only."]],
+    trH: "About the translation", tr: c => `${c.off} chapters are Har Bracha’s official English translation, exactly as published. The other ${c.ai} are AI translations from the Hebrew, and each one says so. Har Bracha’s own translation takes their place as it appears.`,
+    inH: "How to put Pearls on your phone", inP: "Pearls isn’t in the App Store or on Google Play yet. You can add it to your home screen and open it like any other app. It needs an internet connection.",
+    ins: [["iPhone and iPad", "In Safari, tap ⋯, then Share, and choose Add to Home Screen."], ["Android", "In Chrome, tap the ⋮ menu and choose Add to Home screen."]],
+    bkH: "The books in English", bkP: "Each book opens at its first chapter.",
+    whoH: "Who makes Pearls", who: `Pearls is made by Leandro Damasceno and is still in beta. The text and recordings are Rabbi Eliezer Melamed’s and Yeshivat Har Bracha’s, used with their permission.`,
+    offi: `Har Bracha’s official app is called “Peninei Halakha - Rav Melamed”: ${a(IOS, "App Store")} · ${a(ANDROID, "Google Play")}`,
+    site: "The Peninei Halakha website", others: "This page in other languages"
+  },
+  es: {
+    title: "Pearls: app para leer y escuchar Peninei Halakha en español",
+    desc: "App gratuita para leer y escuchar Peninei Halakha, del Rav Eliezer Melamed, en español. Se abre en el navegador del móvil o del ordenador, sin crear cuenta.",
+    h1: "Una app para leer y escuchar Peninei Halakha en español",
+    link: "App para Peninei Halakha", open: "Abrir Pearls en español",
+    lead: c => `Pearls es una app gratuita para estudiar <i>Peninei Halakha</i>, los libros de halajá del Rav Eliezer Melamed. Tiene ${c.all} capítulos en español. Se abre en el navegador del móvil, de la tableta o del ordenador, y no hace falta crear una cuenta.`,
+    not: "Pearls es una app independiente, hecha con permiso de Yeshivat Har Bracha. No es su app oficial.",
+    doH: "Qué puedes hacer",
+    does: c => [["Leer", "Lee en español y, si quieres, con el hebreo junto al texto."],
+      ["Escuchar", "Una voz de IA lee los capítulos en español. La voz se descarga una vez y funciona en tu dispositivo. Las grabaciones en hebreo son de Har Bracha."],
+      ["Buscar", "Busca en todos los capítulos una palabra en español o un término hebreo."],
+      ["Ver las fuentes", "Toca una cita para leer la fuente, cuando está en Sefaria."],
+      ["Continuar", "Pearls recuerda dónde te quedaste. Ese dato se guarda solo en tu dispositivo."]],
+    trH: "Sobre la traducción", tr: c => `${c.off} capítulos son la traducción oficial de Har Bracha, tal como la publica. Los otros ${c.ai} son traducción con IA a partir del hebreo, y cada uno lo indica. La traducción propia de Har Bracha ocupará su lugar cuando aparezca.`,
+    inH: "Cómo poner Pearls en el móvil", inP: "Pearls todavía no está en la App Store ni en Google Play. Puedes añadirla a la pantalla de inicio y abrirla como cualquier otra app. Necesita conexión a internet.",
+    ins: [["iPhone y iPad", "En Safari, toca ⋯, luego Compartir, y elige Añadir a pantalla de inicio."], ["Android", "En Chrome, toca el menú ⋮ y elige Añadir a la pantalla de inicio."]],
+    bkH: "Los libros en español", bkP: "Cada libro se abre en su primer capítulo.",
+    whoH: "Quién hace Pearls", who: `Pearls es obra de Leandro Damasceno y todavía está en beta. El texto y las grabaciones son del Rav Eliezer Melamed y de Yeshivat Har Bracha, usados con su permiso.`,
+    offi: `La app oficial de Har Bracha se llama «Peninei Halakha - Rav Melamed»: ${a(IOS, "App Store")} · ${a(ANDROID, "Google Play")}`,
+    site: "El sitio de Peninei Halakha", others: "Esta página en otros idiomas"
+  },
+  fr: {
+    title: "Pearls : app pour lire et écouter Peninei Halakha en français",
+    desc: "App gratuite pour lire et écouter Peninei Halakha, du Rav Eliézer Melamed, en français. Dans le navigateur, sur téléphone ou ordinateur, sans compte.",
+    h1: "Une app pour lire et écouter Peninei Halakha en français",
+    link: "App pour Peninei Halakha", open: "Ouvrir Pearls en français",
+    lead: c => `Pearls est une app gratuite pour étudier <i>Peninei Halakha</i>, les livres de halakha du Rav Eliézer Melamed. Elle contient ${c.all} chapitres en français. Elle s’ouvre dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur, sans créer de compte.`,
+    not: "Pearls est une app indépendante, faite avec la permission de Yeshivat Har Bracha. Ce n’est pas leur app officielle.",
+    doH: "Ce que vous pouvez faire",
+    does: c => [["Lire", "Lisez en français, avec l’hébreu à côté si vous le souhaitez."],
+      ["Écouter", "Une voix IA lit les chapitres en français. La voix se télécharge une seule fois et fonctionne sur votre appareil. Les enregistrements en hébreu sont ceux de Har Bracha."],
+      ["Rechercher", "Cherchez dans tous les chapitres un mot français ou un terme hébreu."],
+      ["Voir les sources", "Touchez une citation pour lire la source, quand elle se trouve sur Sefaria."],
+      ["Reprendre", "Pearls se souvient de l’endroit où vous vous êtes arrêté. Cette information reste sur votre appareil."]],
+    trH: "À propos de la traduction", tr: c => `${c.off} chapitres sont la traduction officielle de Har Bracha, telle qu’elle est publiée. Les ${c.ai} autres sont traduits par IA à partir de l’hébreu, et chacun l’indique. La traduction de Har Bracha les remplacera dès qu’elle paraîtra.`,
+    inH: "Comment mettre Pearls sur votre téléphone", inP: "Pearls n’est pas encore sur l’App Store ni sur Google Play. Vous pouvez l’ajouter à l’écran d’accueil et l’ouvrir comme n’importe quelle app. Une connexion internet est nécessaire.",
+    ins: [["iPhone et iPad", "Dans Safari, touchez ⋯, puis Partager, et choisissez Sur l’écran d’accueil."], ["Android", "Dans Chrome, touchez le menu ⋮ et choisissez Ajouter à l’écran d’accueil."]],
+    bkH: "Les livres en français", bkP: "Chaque livre s’ouvre à son premier chapitre.",
+    whoH: "Qui fait Pearls", who: `Pearls est l’œuvre de Leandro Damasceno, encore en bêta. Le texte et les enregistrements sont du Rav Eliézer Melamed et de Yeshivat Har Bracha, utilisés avec leur permission.`,
+    offi: `L’app officielle de Har Bracha s’appelle « Peninei Halakha - Rav Melamed » : ${a(IOS, "App Store")} · ${a(ANDROID, "Google Play")}`,
+    site: "Le site Peninei Halakha", others: "Cette page dans d’autres langues"
+  },
+  he: {
+    title: "Pearls: אפליקציה חינמית לקריאה ולהאזנה לפניני הלכה",
+    desc: "אפליקציה חינמית לקריאה ולהאזנה לספרי פניני הלכה מאת הרב אליעזר מלמד. נפתחת בדפדפן, בטלפון או במחשב, בלי לפתוח חשבון.",
+    h1: "אפליקציה חינמית לקריאה ולהאזנה לפניני הלכה",
+    link: "אפליקציה לפניני הלכה", open: "לפתיחת Pearls בעברית",
+    lead: c => `Pearls היא אפליקציה חינמית ללימוד <i>פניני הלכה</i>, ספרי ההלכה של הרב אליעזר מלמד. יש בה ${c.all} פרקים בעברית. היא נפתחת בדפדפן, בטלפון, בטאבלט או במחשב, ואין צורך לפתוח חשבון.`,
+    not: "Pearls היא אפליקציה עצמאית, שנעשתה ברשות ישיבת הר ברכה. היא אינה האפליקציה הרשמית שלהם.",
+    doH: "מה אפשר לעשות",
+    does: c => [["לקרוא", "הטקסט המקורי בעברית, כפי שהוא מתפרסם באתר פניני הלכה."],
+      ["להאזין", `ל־${c.rec} פרקים יש הקלטות בעברית של הר ברכה.`],
+      ["לחפש", "חיפוש מילה בכל הפרקים."],
+      ["לראות את המקורות", "לוחצים על מראה מקום וקוראים את המקור, כשהוא נמצא בספריא."],
+      ["להמשיך מאותו מקום", "Pearls זוכרת היכן עצרתם. המידע נשמר רק במכשיר שלכם."]],
+    trH: "שפות נוספות", tr: c => "אפשר לקרוא גם באנגלית, בספרדית, בפורטוגזית ובצרפתית. תרגום של הר ברכה מסומן כתרגום רשמי, ותרגום AI מסומן ככזה.",
+    inH: "איך מוסיפים את Pearls לטלפון", inP: "Pearls עדיין לא נמצאת ב־App Store או ב־Google Play. אפשר להוסיף אותה למסך הבית ולפתוח אותה כמו כל אפליקציה. נדרש חיבור לאינטרנט.",
+    ins: [["iPhone ו־iPad", "ב־Safari לוחצים על ⋯, אחר כך על ״שיתוף״, ובוחרים ״הוספה למסך הבית״."], ["Android", "ב־Chrome לוחצים על התפריט ⋮ ובוחרים ״הוספה למסך הבית״."]],
+    bkH: "הספרים", bkP: "כל ספר נפתח בפרק הראשון שלו.",
+    whoH: "מי עושה את Pearls", who: `Pearls נעשית בידי לאנדרו דמאסנו ועדיין בגרסת בטא. הטקסט וההקלטות הם של הרב אליעזר מלמד וישיבת הר ברכה, בשימוש ברשותם.`,
+    offi: `האפליקציה הרשמית של הר ברכה: ${a(IOS, "App Store")} · ${a(ANDROID, "Google Play")}`,
+    site: "אתר פניני הלכה", others: "הדף הזה בשפות אחרות"
+  }
+};

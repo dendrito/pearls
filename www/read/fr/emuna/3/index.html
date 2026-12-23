@@ -46,7 +46,7 @@ header.top{position:sticky;top:0;z-index:1;background:var(--ink);border-bottom:1
 .pill:hover{border-color:var(--gold)}
 main{max-width:46rem;margin:0 auto;padding:18px 18px 40px}
 h1,h2{font-family:var(--f-display);font-weight:800;font-stretch:112%;letter-spacing:.005em;color:var(--pearl);text-wrap:balance}
-[dir="rtl"] :is(h1,h2){font-family:var(--f-heb);font-weight:700;font-stretch:100%}
+[dir="rtl"] :is(h1,h2){font-family:"Merriweather",var(--f-heb);font-weight:700;font-stretch:100%}
 h1{font-size:clamp(28px,6vw,36px);line-height:1.12;margin:6px 0 10px}h2{font-size:21px;line-height:1.25;margin:34px 0 12px}
 .lead{color:var(--text);margin:0 0 6px}.credit,.notes{color:var(--mist);font-size:15px;line-height:1.5;margin:8px 0}
 .crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px;font-size:15px;color:var(--mist)}.crumb a{color:var(--mist)}
@@ -75,6 +75,7 @@ ol.rows a:hover .t{text-decoration:underline;text-underline-offset:.18em}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:30px 0 0}
 .pn a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;color:var(--pearl);text-decoration:none;min-height:48px}
 .pn a:hover{border-color:var(--gold)}.pn small{color:var(--mist);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.pn .nx{text-align:end;grid-column:2}
+[dir="rtl"] .lead a{unicode-bidi:isolate}.facts{margin:0}.facts dt{font-weight:700;margin-top:14px}.facts dd{margin:2px 0 0;color:var(--text)}
 footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line)}
 @media(max-width:520px){.pn{grid-template-columns:1fr}.pn .nx{grid-column:1}}</style>
 </head>
@@ -100,7 +101,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line)}
 <h2>Ce chapitre dans d’autres langues</h2>
 <nav class="chips" aria-label="Ce chapitre dans d’autres langues"><a href="/read/en/emuna/3" hreflang="en" lang="en">English</a><a href="/read/es/emuna/3" hreflang="es" lang="es">Español</a><a href="/read/pt/emuna/3" hreflang="pt" lang="pt">Português</a><span aria-current="page" lang="fr">Français</span><a href="/read/he/emuna/3" hreflang="he" lang="he">עברית</a></nav>
 <nav class="pn" aria-label="Autres chapitres de ce livre"><a href="/read/fr/emuna/2" rel="prev"><small>Chapitre précédent</small>2. Foi et idolâtrie</a><a class="nx" href="/read/fr/emuna/4" rel="next"><small>Chapitre suivant</small>4. Le sacrifice de soi</a></nav>
-<footer><p class="credit">Tiré de <i>Peninei Halakha</i> du Rav Eliézer Melamed, Yeshivat Har Bracha. <a href="https://ph.yhb.org.il/20-03-01/" rel="noopener">Ce chapitre sur ph.yhb.org.il ↗</a></p><p class="credit"><a href="/?read=fr#books">Tous les chapitres</a> · <a href="/">Pearls</a></p></footer>
+<footer><p class="credit">Tiré de <i>Peninei Halakha</i> du Rav Eliézer Melamed, Yeshivat Har Bracha. <a href="https://ph.yhb.org.il/20-03-01/" rel="noopener">Ce chapitre sur ph.yhb.org.il ↗</a></p><p class="credit"><a href="/?read=fr#books">Tous les chapitres</a> · <a href="/read/fr/peninei-halakha-app">App pour Peninei Halakha</a> · <a href="/">Pearls</a></p></footer>
 </main>
 </body>
 </html>

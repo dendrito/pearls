@@ -7,6 +7,8 @@
 // copy of the book: a page carries the chapter's title, its section titles, the opening of its first section (the text
 // exactly as published, or our AI translation labelled as one), the credit and a link to the chapter on ph.yhb.org.il,
 // and one button that opens the app at that chapter in that language (/?read=es#ch-01-02, read by app.js).
+// It also writes one page per language for people who search for a Peninei Halakha app, /read/<lang>/peninei-halakha-app
+// (23 Dec 2026; words in tools/app_page_words.mjs): what Pearls does, that it is not Har Bracha's official app, the books.
 //
 //   node tools/make_chapter_pages.mjs           # writes www/read/** and www/sitemap.xml
 //   node tools/make_chapter_pages.mjs --check   # exits 1 if the files on disk differ from what this would write
@@ -18,6 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { APP, APP_SLUG, BOOK_NAMES } from "./app_page_words.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const WWW = path.join(ROOT, "www");
@@ -33,7 +36,7 @@ function ctx(files) {
   for (const f of files) vm.runInContext(fs.readFileSync(path.join(WWW, f), "utf8"), c, { filename: f });
   return Object.assign(w, c);
 }
-const D = ctx(["catalog.js", "catalog_he.js", "data.js", "titles-he.js", "xl/index.js", "ui-words.js"]);
+const D = ctx(["catalog.js", "catalog_he.js", "data.js", "titles-he.js", "xl/index.js", "ui-words.js", "audio.js"]);
 const CAT = D.PH_CATALOG.volumes, CATHE = D.PH_CATALOG_HE.volumes, META = D.PH_META, TH = D.PH_TITLES_HE, XL = D.PH_XL;
 function bookFile(p) {   // a "PH_BOOK_LOAD(…)" file: the object it hands over
   let out; const c = vm.createContext({ window: {}, PH_BOOK_LOAD(x) { out = x; } });
@@ -214,7 +217,7 @@ header.top{position:sticky;top:0;z-index:1;background:var(--ink);border-bottom:1
 .pill:hover{border-color:var(--gold)}
 main{max-width:46rem;margin:0 auto;padding:18px 18px 40px}
 h1,h2{font-family:var(--f-display);font-weight:800;font-stretch:112%;letter-spacing:.005em;color:var(--pearl);text-wrap:balance}
-[dir="rtl"] :is(h1,h2){font-family:var(--f-heb);font-weight:700;font-stretch:100%}
+[dir="rtl"] :is(h1,h2){font-family:"Merriweather",var(--f-heb);font-weight:700;font-stretch:100%}
 h1{font-size:clamp(28px,6vw,36px);line-height:1.12;margin:6px 0 10px}h2{font-size:21px;line-height:1.25;margin:34px 0 12px}
 .lead{color:var(--text);margin:0 0 6px}.credit,.notes{color:var(--mist);font-size:15px;line-height:1.5;margin:8px 0}
 .crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px;font-size:15px;color:var(--mist)}.crumb a{color:var(--mist)}
@@ -243,6 +246,7 @@ ol.rows a:hover .t{text-decoration:underline;text-underline-offset:.18em}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:30px 0 0}
 .pn a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;color:var(--pearl);text-decoration:none;min-height:48px}
 .pn a:hover{border-color:var(--gold)}.pn small{color:var(--mist);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.pn .nx{text-align:end;grid-column:2}
+[dir="rtl"] .lead a{unicode-bidi:isolate}.facts{margin:0}.facts dt{font-weight:700;margin-top:14px}.facts dd{margin:2px 0 0;color:var(--text)}
 footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line)}
 @media(max-width:520px){.pn{grid-template-columns:1fr}.pn .nx{grid-column:1}}`;
 const COV = (() => { const w = {}; vm.runInContext(fs.readFileSync(path.join(WWW, "covers.js"), "utf8"), vm.createContext({ window: w })); return w.PEARLS_COVERS; })();
@@ -250,7 +254,7 @@ const art = slug => { try { return COV.svg(slug) || ""; } catch { return ""; } }
 const tint = book => { const m = META[book]; return `--c1:${m.c1};--c2:${m.c2};--c3:${m.c3}`; };
 const ARROW = `<span class="go" aria-hidden="true">›</span>`;
 
-function shell({ lang, title, desc, canon, alts, body, ld, open }) {
+function shell({ lang, title, desc, canon, alts, body, ld, open, type = "article" }) {
   const alt = alts.map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">`).join("\n");
   const t = T[lang];
   return `<!doctype html>
@@ -264,7 +268,7 @@ function shell({ lang, title, desc, canon, alts, body, ld, open }) {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canon}">
 ${alt}
-<meta property="og:type" content="article">
+<meta property="og:type" content="${type}">
 <meta property="og:site_name" content="Pearls">
 <meta property="og:url" content="${canon}">
 <meta property="og:title" content="${esc(title)}">
@@ -312,7 +316,7 @@ function chapterPage(ch, lang) {
     ex ? `<h2>${t.opening}${firstSec ? ": " + esc(firstSec) : ""}</h2>\n<div class="sheet"><div class="text" lang="${lang}">${ex}</div>\n<p class="notes">${t.notes}</p></div>\n<p class="acts"><a class="btn" href="${appUrl(lang, ch)}">${t.cont}</a></p>` : "",
     avail.length > 1 ? `<h2>${esc(t.others)}</h2>\n<nav class="chips" aria-label="${esc(t.others)}">${avail.map(l => l === lang ? `<span aria-current="page" lang="${l}">${NATIVE[l]}</span>` : `<a href="${rel(url(l, ch))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join("")}</nav>` : "",
     (prev || next) ? `<nav class="pn" aria-label="${esc(t.pnL)}">${prev ? `<a href="${rel(url(lang, prev))}" rel="prev"><small>${esc(t.prev)}</small>${pnTitle(prev)}</a>` : ""}${next ? `<a class="nx" href="${rel(url(lang, next))}" rel="next"><small>${esc(t.next)}</small>${pnTitle(next)}</a>` : ""}</nav>` : "",
-    `<footer><p class="credit">${t.credit} <a href="${ph}" rel="noopener">${TAKEN[ch.id] ? "ph.yhb.org.il" : t.onph} ↗</a></p><p class="credit"><a href="${booksUrl(lang)}">${t.all}</a> · <a href="/">${t.home}</a></p></footer>`
+    `<footer><p class="credit">${t.credit} <a href="${ph}" rel="noopener">${TAKEN[ch.id] ? "ph.yhb.org.il" : t.onph} ↗</a></p><p class="credit"><a href="${booksUrl(lang)}">${t.all}</a> · <a href="${rel(appPageUrl(lang))}">${esc(APP[lang].link)}</a> · <a href="/">${t.home}</a></p></footer>`
   ].filter(Boolean).join("\n");
   const ld = [{
     "@context": "https://schema.org", "@type": "Chapter", name: tt.full, inLanguage: lang, ...(ch.n ? { position: ch.n } : {}), url: here,
@@ -350,15 +354,47 @@ function goPage(lang) {
 `;
 }
 
+/* ---------- the page for people who search for a Peninei Halakha app ---------- */
+const appPageUrl = lang => `${SITE}/read/${lang}/${APP_SLUG}`;
+function appPage(lang) {
+  const w = APP[lang], t = T[lang], here = appPageUrl(lang), home = `/?read=${lang}`, mine = chapters.filter(c => c.per[lang] && !(lang === "he" && TAKEN[c.id]));   // the Hebrew of a chapter taken off Har Bracha's site is not in Pearls
+  const of = k => mine.filter(c => c.per[lang].kind === k).length, rec = D.PH_AUDIO;   // PH_AUDIO: [Hebrew, English] recording, 0 or 1
+  const c = { all: mine.length, off: of("official"), ai: of("ai"), rec: mine.filter(x => (rec[x.id] || [])[lang === "he" ? 0 : 1]).length };
+  const books = vols.map(v => mine.find(x => x.vol === v && x.n > 0)).filter(Boolean);
+  const name = x => (BOOK_NAMES[lang] || {})[x.book] || (lang === "he" ? TH.vols[x.book] : volName(META[x.book].short, lang));
+  const ph = "https://ph.yhb.org.il/" + (["en", "es", "fr"].includes(lang) ? lang + "/" : "");
+  const facts = rows => `<dl class="facts">${rows.map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join("")}</dl>`;
+  const credit = `<p class="credit">${t.credit} <a href="${ph}" rel="noopener">${esc(w.site)} ↗</a></p>`;
+  const body = [
+    `<h1>${esc(w.h1)}</h1>`,
+    `<p class="lead">${w.lead(c)}</p>`,
+    `<p class="credit">${esc(w.not)}</p>`,
+    `<p class="acts"><a class="btn" href="${home}">${esc(w.open)}</a></p>`,
+    `<h2>${esc(w.doH)}</h2>\n${facts(w.does(c))}`,
+    `<h2>${esc(w.trH)}</h2>\n<p class="lead">${esc(w.tr(c))}</p>`,
+    `<h2>${esc(w.inH)}</h2>\n<p class="lead">${esc(w.inP)}</p>\n${facts(w.ins)}`,
+    `<h2>${esc(w.bkH)}</h2>\n<p class="notes">${esc(w.bkP)}</p>\n<ol class="rows">${books.map(x => `<li><a href="${rel(url(lang, x))}"><span class="t">${esc(name(x))}</span>${ARROW}</a></li>`).join("")}</ol>`,
+    `<h2>${esc(w.whoH)}</h2>\n<p class="lead">${esc(w.who)}</p>\n<p class="lead">${w.offi}</p>`,
+    `<h2>${esc(w.others)}</h2>\n<nav class="chips" aria-label="${esc(w.others)}">${LANGS.map(l => l === lang ? `<span aria-current="page" lang="${l}">${NATIVE[l]}</span>` : `<a href="${rel(appPageUrl(l))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join("")}</nav>`,
+    `<footer>${credit}<p class="credit"><a href="${booksUrl(lang)}">${t.all}</a> · <a href="/">${t.home}</a></p></footer>`
+  ].join("\n");
+  const ld = { "@context": "https://schema.org", "@type": "WebApplication", name: "Pearls", url: SITE + "/", description: w.desc, inLanguage: lang,
+    applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, author: { "@type": "Person", name: "Leandro Damasceno" },
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    isBasedOn: { "@type": "BookSeries", name: t.series, url: ph, author: { "@type": "Person", name: lang === "he" ? "הרב אליעזר מלמד" : "Rabbi Eliezer Melamed" } } };
+  return shell({ lang, title: w.title, desc: w.desc, canon: here, alts: [...LANGS.map(l => [l, appPageUrl(l)]), ["x-default", appPageUrl("en")]], body, ld, open: home, type: "website" });
+}
+
 /* ---------- write ---------- */
 const files = new Map();   // path under www -> text
 files.set("read/index.html", goPage(""));
-for (const l of LANGS) files.set(`read/${l}/index.html`, goPage(l));
+for (const l of LANGS) { files.set(`read/${l}/index.html`, goPage(l)); files.set(`read/${l}/${APP_SLUG}/index.html`, appPage(l)); }
 for (const ch of chapters) for (const l of LANGS) if (ch.per[l]) files.set(`read/${l}/${ch.slug}/${ch.n}/index.html`, chapterPage(ch, l));
 
 const sm = [`<?xml version="1.0" encoding="UTF-8"?>`, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`,
   `  <url><loc>${SITE}/</loc></url>`, `  <url><loc>${SITE}/privacy.html</loc></url>`];
 const entry = (loc, alts) => `  <url><loc>${loc}</loc>${alts.map(([l, u]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${u}"/>`).join("")}</url>`;
+for (const l of LANGS) sm.push(entry(appPageUrl(l), LANGS.map(x => [x, appPageUrl(x)])));
 for (const ch of chapters) {
   const avail = LANGS.filter(l => ch.per[l]), alts = avail.map(l => [l, url(l, ch)]);
   for (const l of avail) sm.push(entry(url(l, ch), alts));
