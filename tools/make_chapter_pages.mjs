@@ -378,6 +378,7 @@ function appPage(lang) {
     `<p class="lead">${w.lead(c)}</p>`,
     `<p class="credit">${esc(w.not)}</p>`,
     `<p class="acts"><a class="btn" href="${home}">${esc(w.open)}</a></p>`,
+    `<h2>${esc(w.newH)}</h2>\n<p class="lead">${esc(w.newP)}</p>`,
     `<h2>${esc(w.doH)}</h2>\n${facts(w.does(c))}`,
     `<h2>${esc(w.trH)}</h2>\n<p class="lead">${esc(w.tr(c))}</p>`,
     `<h2>${esc(w.inH)}</h2>\n<p class="lead">${esc(w.inP)}</p>\n${facts(w.ins)}`,
