@@ -88,6 +88,20 @@ check("sitemap is under the 50,000 limit", locs.length < 50000);
 check("the apps leave these pages out", /read.*sitemap\.xml/.test(fs.readFileSync("android/build_apk.py", "utf8")) && /rm -rf www\/read/.test(fs.readFileSync("apple/sync_www.sh", "utf8")) && /exclude=\.\/read/.test(fs.readFileSync("windows/build_windows.sh", "utf8")));
 check("the daily refresh rewrites the pages", /make_chapter_pages\.mjs/.test(fs.readFileSync(".github/workflows/weekly-refresh.yml", "utf8")));
 
+// 5a. every book by its name in the page's own language, the app's (Curió, 23 Dec 2026: "Women's Prayer" stood on Spanish pages)
+const dctx = { window: {} }; for (const f of ["data.js", "titles-he.js", "catalog.js", "catalog_he.js"]) vm.runInNewContext(fs.readFileSync(path.join(WWW, f), "utf8"), dctx);
+const { PH_META, PH_VOL_XL, PH_TITLES_HE, PH_CATALOG, PH_CATALOG_HE } = dctx.window, books = [...PH_CATALOG.volumes, ...PH_CATALOG_HE.volumes].map(v => v.book);
+const ownName = (b, l) => l === "he" ? PH_TITLES_HE.vols[b] : ((PH_VOL_XL[b] || {})[l] || [])[1];
+const unesc = s => s.replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+for (const l of ["es", "pt", "fr", "he"]) {
+  const none = books.filter(b => !ownName(b, l)); check(`${l}: every book has a name in the language${none.length ? ": " + none : ""}`, !none.length);
+  const wrong = byLang(l).filter(c => { const b = (c.html.match(/#ch-(\d\d)-\d\d"/) || [])[1], n = ownName(b, l), h = unesc(c.html); return !(n && h.includes(`<title>${n}`) && h.includes(`<span class="bk">${n}</span>`)); });
+  check(`${l}: every chapter page calls its book by that name${wrong.length ? ": " + wrong.length + ", " + wrong[0].file : ""}`, !wrong.length);
+  const foreign = books.map(b => PH_META[b].short).filter(s => / /.test(s) && !books.some(b => ownName(b, l) === s));
+  const seen = [...byLang(l), { file: "app page", html: fs.readFileSync(path.join(WWW, "read", l, "peninei-halakha-app/index.html"), "utf8") }].filter(c => foreign.some(s => unesc(c.html).includes(s)));
+  check(`${l}: no English book name anywhere on a page${seen.length ? ": " + seen.length + ", " + seen[0].file : ""}`, !seen.length);
+}
+
 // 5b. the page for people who search for a Peninei Halakha app, one per language (tools/app_page_words.mjs)
 for (const l of ["en", "es", "pt", "fr", "he"]) {
   const u = `${SITE}/read/${l}/peninei-halakha-app`, f = path.join(WWW, "read", l, "peninei-halakha-app/index.html"), h = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";

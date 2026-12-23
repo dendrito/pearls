@@ -86,7 +86,7 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
   Hebrew pages carry titles only, the Hebrew text is fetched live), the credit, the link back to ph.yhb.org.il, and one button into the app
   (`/?read=es#ch-01-02`; `www/lazy.js` makes it the reader's language before anything else loads, then cleans the address). Pages are
   generated, committed, and rewritten by the daily refresh; the apps leave them out (`read/`, `sitemap.xml`). After a change to titles or text
-  run the tool. Test: `node test_chapter_pages.mjs`, which must end "chapter pages: 56/56".
+  run the tool. Test: `node test_chapter_pages.mjs`, which must end "chapter pages: 68/68".
   **For "peninei halakha app" searches (23 Dec 2026):** the same tool writes `/read/<lang>/peninei-halakha-app`, one page per language about Pearls itself, linked from every
   chapter page's foot. Its words are in `tools/app_page_words.mjs`; its counts come from the catalogue on each run. It says Pearls is independent, made with Har Bracha's
   permission, and links their official app; keep that. A new language: add it to `LANGS` and `T` in the tool.
@@ -350,7 +350,9 @@ Curió: "I just don't want any more surprises". No page, message, voice, search 
 reader didn't choose. These checks run on every pull request and after each daily refresh (`.github/workflows/language-check.yml`;
 after a refresh a failure opens the issue "Language check failed"):
 - `python3 test_language.py [es|pt|fr|he] [--quick]` opens every chapter and page in each language in a browser and must end
-  "language: N/N" (all four, about 15 minutes; `--quick` opens a sample).
+  "language: N/N" (all four, about 15 minutes; `--quick` opens a sample). It also opens every page in `www/read`, which the app never does.
+- A book has one name in each language: `PH_VOL_XL` in `www/data.js` (Hebrew: `titles-he.js`), read by the app and by
+  `tools/make_chapter_pages.mjs`, which stops when a name is missing. Never keep a second list or fall back to English.
 - `python3 tools/creep.py` (needs `pip install wordfreq`) reads the translations for words of another language (Spanish in the
   Portuguese, and so on) and must end "other languages inside: none". A word that is right goes in `work/glossary/creep-ok.json`,
   after reading it in its sentence. A Peninei Halakha book has one name in each language (`BOOKS`).
