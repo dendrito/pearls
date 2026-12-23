@@ -406,30 +406,8 @@ const uiLang = () => { const r = state.prefs.read || "en", l = r === "both" || r
    (www/titles-he.js, via ph.yhb.org.il and Sefaria's Peninei Halakha index). Español and Français: Har Bracha's own
    translations where they publish one, else ours (labelled AI on the chapter page), from the language index
    (www/xl/index.js). Português: ours for the Hebrew-only books; Har Bracha has no Portuguese, so a chapter only in
-   English keeps its English title until it has one. Book names: VOL_XL below. Any other interface: English. */
-const VOL_XL = {   // book -> {lang: [title, short]}; Hebrew from titles-he.js
-  "01": { es: ["Leyes de Shabat", "Shabat"], pt: ["Leis do Shabat", "Shabat"], fr: ["Lois du Chabbat", "Chabbat"] },
-  "02": { es: ["Leyes de la oración", "Oración"], pt: ["Leis da oração", "Oração"], fr: ["Lois de la prière", "Prière"] },
-  "03": { es: ["Leyes de la oración de la mujer", "Oración de la mujer"], pt: ["Leis da oração da mulher", "Oração da mulher"], fr: ["Lois de la prière des femmes", "Prière des femmes"] },
-  "04": { es: ["Leyes de Pesaj", "Pesaj"], pt: ["Leis de Pessach", "Pessach"], fr: ["Lois de Pessa‘h", "Pessa‘h"] },
-  "05": { es: ["Zemanim", "Zemanim"], pt: ["Zemanim", "Zemanim"], fr: ["Zemanim", "Zemanim"] },
-  "06": { es: ["La nación y la tierra", "Nación y tierra"], pt: ["A nação e a terra", "Nação e terra"], fr: ["La nation et la terre", "Nation et terre"] },
-  "07": { es: ["Likutim I", "Likutim I"], pt: ["Likutim I", "Likutim I"], fr: ["Likoutim I", "Likoutim I"] },
-  "08": { es: ["Likutim II", "Likutim II"], pt: ["Likutim II", "Likutim II"], fr: ["Likoutim II", "Likoutim II"] },
-  "10": { es: ["Berajot", "Berajot"], pt: ["Berachot", "Berachot"], fr: ["Berakhot", "Berakhot"] },
-  "11": { es: ["Familia", "Familia"], pt: ["Família", "Família"], fr: ["Famille", "Famille"] },
-  "12": { es: ["Leyes de las festividades", "Festividades"], pt: ["Leis das festas", "Festas"], fr: ["Lois des fêtes", "Fêtes"] },
-  "13": { es: ["Leyes de Sucot", "Sucot"], pt: ["Leis de Sucot", "Sucot"], fr: ["Lois de Souccot", "Souccot"] },
-  "14": { es: ["Simjat HaBait UVirjató", "Simjat HaBait"], pt: ["Simchat HaBait UVircható", "Simchat HaBait"], fr: ["Sim‘hat Habayit Ouvirkhato", "Sim‘hat Habayit"] },
-  "15": { es: ["Leyes de Yamim Noraim", "Yamim Noraim"], pt: ["Leis de Yamim Noraim", "Yamim Noraim"], fr: ["Lois des Jours redoutables", "Jours redoutables"] },
-  "16": { es: ["Sheviit y Yovel", "Sheviit"], pt: ["Sheviit e Yovel", "Sheviit"], fr: ["Chévi‘it et Yovel", "Chévi‘it"] },
-  "17": { es: ["Kashrut", "Kashrut"], pt: ["Kashrut", "Kashrut"], fr: ["Cacheroute", "Cacheroute"] },
-  "18": { es: ["Taharat HaMishpajá", "Taharat HaMishpajá"], pt: ["Taharat HaMishpachá", "Taharat HaMishpachá"], fr: ["Taharat hamichpa‘ha", "Taharat hamichpa‘ha"] },
-  "19": { es: ["Guiur", "Guiur"], pt: ["Guiur", "Guiur"], fr: ["Guiyour", "Guiyour"] },
-  "20": { es: ["La emuná y sus preceptos", "Emuná"], pt: ["A emuná e suas mitsvot", "Emuná"], fr: ["La émouna et ses mitsvot", "Émouna"] },
-  "21": { es: ["Jafetzei Kodesh", "Jafetzei Kodesh"], pt: ["Chafetzei Kodesh", "Chafetzei Kodesh"], fr: ["‘Hafetsé Kodech", "‘Hafetsé Kodech"] },
-  "22": { es: ["Torá, Am VaAretz", "Torá, Am VaAretz"], pt: ["Torá, Am VaArets", "Torá, Am VaArets"], fr: ["Torah, peuple et terre", "Torah, peuple et terre"] }
-};
+   English keeps its English title until it has one. Book names: PH_VOL_XL in www/data.js. Any other interface: English. */
+const VOL_XL = window.PH_VOL_XL;   // www/data.js
 function uiTitles(l) {
   const H = l === "he" && window.PH_TITLES_HE, X = (window.PH_XL || {}).ch || {};
   for (const v of VOLS) { if (!v._en) v._en = { title: v.title, short: v.short };

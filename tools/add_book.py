@@ -8,7 +8,7 @@
 Each section's words are compared with the site's after the conversion (the test the daily refresh uses), and nothing is
 written unless all of them match. It also records in www/audio.js which chapters have every section recorded in Hebrew.
 A new BOOK then needs its name and looks by hand: make_he_books.py (VOLUMES, ORDER), www/data.js (PH_META), www/covers.js,
-VOL_XL in www/app.js. Then: python3 tools/add_book.py --build"""
+PH_VOL_XL in www/data.js. Then: python3 tools/add_book.py --build"""
 import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [HERE, os.path.join(HERE, "tools")]
 import make_he_en as conv, weekly_refresh as wr

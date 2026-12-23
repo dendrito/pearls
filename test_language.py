@@ -10,6 +10,7 @@ really on the screen, block by block, not only the interface words (test_ui_engl
   links    a link to Har Bracha's English pages only where the words beside it say it is in English;
   sound    Listen on every chapter: a voice in the reader's language, the Hebrew recording for a Hebrew reader, or a
            question first. No English recording is ever asked for;
+  Google   the pages a search engine finds (www/read), which the app itself never opens;
   search   the results of real searches; citations: the name on every link, and the sheets; Both and Side by side; a first
            visit from a browser in that language.
 
@@ -51,12 +52,15 @@ FOREIGN = {k: sorted(v - own) for k, v in words.items() if k != L}
 # Names that hold such a word and are right in every language
 NAMES = r"Desde El|El Al|LA|Bet El|Beit El|Beth El|El Shad|Kel|Los Angeles"
 
-SCAN = r"""([F, NAMES, LANG]) => {
+# The English names of our books are never right on another language's page, and hold none of the small words above ("Family Purity")
+BOOKS_EN = ["Women['’]s Prayer", "Family Purity", "Nation & Land", "The Nation and the Land", "Days of Awe", "Likkutim I", "Laws of [A-Z]"]
+SCAN = r"""([F, NAMES, LANG, BOOKS]) => {
   const S = {}; for (const k in F) S[k] = new Set(F[k]);
-  const out = [], nm = new RegExp("\\b(?:" + NAMES + ")\\b", "g");
+  const out = [], nm = new RegExp("\\b(?:" + NAMES + ")\\b", "g"), bk = new RegExp("\\b(?:" + BOOKS.join("|") + ")");
   const judge = (s, where, lg) => {
     s = s.replace(/\s+/g, " ").replace(nm, " ").replace(/\bIs(?=\.? \d)/g, " ").replace(/\([^()]*Project Authors[^()]*\)/g, " ").trim();   // "Is 1, 2": Isaiah in French
     if (!/[A-Za-z]{2}/.test(s) || /^Copyright .*Project Authors/.test(s)) return;   // (names of authors and copyright lines stay as their authors wrote them)
+    if (bk.test(s)) out.push(["english book name", where, s.slice(0, 170), s.match(bk)[0]]);
     const ws = (s.match(/(?<![\p{L}’'‘´-])[\p{L}]+(?:[’'‘´][\p{L}]+)*(?![\p{L}´-])/gu) || []).map(x => x.toLowerCase());
     for (const k in S) { const h = ws.filter(x => S[k].has(x));
       if (k === "en" ? h.length >= 2 || (h.length && ws.length < 9) : h.length >= 3 && h.length / ws.length > .12 && new Set(h).size > 1) out.push([k + " words", where, s.slice(0, 170), h.slice(0, 6).join(" ")]); } };
@@ -88,7 +92,7 @@ def check(name, cond, detail=""):
     tot += 1; ok += bool(cond); print(("ok   " if cond else "FAIL ") + name + ("" if cond else f"\n     {detail}"), flush=True)
 found = {}
 def scan(pg, where):
-    for r in pg.evaluate(SCAN, [FOREIGN, NAMES, L]): found.setdefault(tuple(r[:2]) + (re.sub(r"\d+", "#", r[2]), r[3]), []).append(where)
+    for r in pg.evaluate(SCAN, [FOREIGN, NAMES, L, BOOKS_EN]): found.setdefault(tuple(r[:2]) + (re.sub(r"\d+", "#", r[2]), r[3]), []).append(where)
 def report(name):
     rows = sorted(found.items(), key=lambda x: -len(x[1]))
     check(name, not rows, f"{len(rows)} different:\n     " + "\n     ".join(f"{len(v)}x from {v[0]}: {' | '.join(k)}" for k, v in rows[:40])); found.clear()
@@ -226,6 +230,14 @@ with sync_playwright() as p:
         pg.close()
     report("the Voice dialog and Settings → Listening in the reader's language")
     if L in ("es", "pt", "fr"): check("no English voice offered to this reader there", not english, sorted(english))
+
+    # the pages Google finds (www/read, tools/make_chapter_pages.mjs). They are not part of the app, so nothing above opens them:
+    # that is how English book names stayed on them until 23 Dec 2026.
+    c = b.new_context(viewport={"width": 390, "height": 844}); c.route("**/*", lambda r: r.continue_() if r.request.url.endswith(".html") else r.abort())
+    pg = c.new_page(); files = sorted(glob.glob(f"{here}/www/read/{L}/*/*/index.html"))
+    for f in (files[::12] if QUICK else files) + [f"{here}/www/read/{L}/peninei-halakha-app/index.html"]:
+        pg.goto("file://" + f, wait_until="domcontentloaded"); scan(pg, f[len(here) + 5:-11])
+    check("the pages Google finds are there", len(files) > 300, len(files)); report(f"{len(files) + 1} pages Google finds: nothing in another language"); pg.close()
 
     # a first visit from a browser in this language
     pg = visit(None, {"es": "es-ES", "pt": "pt-BR", "fr": "fr-FR", "he": "he-IL"}[L]); pg.wait_for_timeout(600); scan(pg, "first visit")

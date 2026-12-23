@@ -5,12 +5,6 @@
 const IOS = "https://apps.apple.com/app/id6761426723", ANDROID = "https://play.google.com/store/apps/details?id=com.maataim.pniney";
 const a = (u, t) => `<a href="${u}" rel="noopener">${t} ↗</a>`;
 export const APP_SLUG = "peninei-halakha-app";
-/* the names of books that the interface leaves in English: the one name each has in our translations (BOOKS in tools/creep.py) */
-export const BOOK_NAMES = {
-  es: { "03": "Tefilat Nashim", "06": "HaAm VeHaAretz", "07": "Likutim I", "08": "Likutim II", "10": "Berajot", "14": "Simjat HaBait UVirjató", "16": "Sheviit VeYovel", "18": "Taharat HaMishpajá", "21": "Jafetzei Kodesh" },
-  pt: { "03": "Tefilat Nashim", "06": "HaAm VeHaArets", "07": "Likutim I", "08": "Likutim II", "10": "Berachot", "14": "Simchat HaBait UVircható", "16": "Sheviit VeYovel", "18": "Taharat HaMishpachá", "21": "Chafetzei Kodesh" },
-  fr: { "03": "Prière des femmes", "06": "La nation et la terre", "07": "Likoutim I", "08": "Likoutim II", "14": "Sim’hat Habayit Ouvirkhato", "16": "Chévi’it et Yovel", "18": "Taharat hamichpa’ha" }
-};
 export const APP = {
   pt: {
     title: "Pearls: app para ler e ouvir Peninei Halakha em português",

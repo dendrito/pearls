@@ -20,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
-import { APP, APP_SLUG, BOOK_NAMES } from "./app_page_words.mjs";
+import { APP, APP_SLUG } from "./app_page_words.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const WWW = path.join(ROOT, "www");
@@ -36,7 +36,7 @@ function ctx(files) {
   for (const f of files) vm.runInContext(fs.readFileSync(path.join(WWW, f), "utf8"), c, { filename: f });
   return Object.assign(w, c);
 }
-const D = ctx(["catalog.js", "catalog_he.js", "data.js", "titles-he.js", "xl/index.js", "ui-words.js", "audio.js"]);
+const D = ctx(["catalog.js", "catalog_he.js", "data.js", "titles-he.js", "xl/index.js", "audio.js"]);
 const CAT = D.PH_CATALOG.volumes, CATHE = D.PH_CATALOG_HE.volumes, META = D.PH_META, TH = D.PH_TITLES_HE, XL = D.PH_XL;
 function bookFile(p) {   // a "PH_BOOK_LOAD(…)" file: the object it hands over
   let out; const c = vm.createContext({ window: {}, PH_BOOK_LOAD(x) { out = x; } });
@@ -45,10 +45,13 @@ function bookFile(p) {   // a "PH_BOOK_LOAD(…)" file: the object it hands over
 }
 const exists = p => fs.existsSync(path.join(WWW, p));
 const pad = n => String(n).padStart(2, "0");
-const UI = new Map(D.PEARLS_UI_WORDS.map(r => [r[0], r]));
-/* a book's name in each language: the app's own word where it has one, else the transliterated name as it is everywhere
-   in the app (book titles are not translated there either) */
-const volName = (short, lang) => { const r = UI.get(short); return r && lang !== "en" ? r[{ es: 1, pt: 2, fr: 3, he: 4 }[lang]] : short; };
+/* a book's name in each language, from the app's own list (PH_VOL_XL in www/data.js). A name that is missing stops the tool:
+   it must never fall back to English, as it did until 23 Dec 2026. */
+const volName = (book, lang) => {
+  const n = lang === "he" ? TH.vols[book] : ((D.PH_VOL_XL[book] || {})[lang] || [])[1];
+  if (!n) throw new Error(`no ${lang} name for book ${book}: add it to ${lang === "he" ? "www/titles-he.js" : "PH_VOL_XL in www/data.js"}`);
+  return n;
+};
 
 /* ---------- every chapter, and what it has in each language ---------- */
 const vols = [];
@@ -178,7 +181,7 @@ const rel = u => u.replace(SITE, "");   // links inside a page stay on whatever 
 const appUrl = (lang, ch) => `/?read=${lang}#ch-${ch.id}`;
 
 function chTitle(ch, lang) {
-  const p = ch.per[lang], v = lang === "he" ? TH.vols[ch.book] : lang === "en" ? ch.vol.enTitle : volName(META[ch.book].short, lang);
+  const p = ch.per[lang], v = lang === "en" ? ch.vol.enTitle : volName(ch.book, lang);
   if (ch.n === 0) return { vol: v, short: `${v}: ${p.title}`, full: `${v}: ${p.title}` };
   const num = lang === "he" ? `${v}, ${T.he.ch} ${gematria(ch.n)}` : `${v} ${ch.n}`;
   return { vol: v, short: num, full: `${num}: ${p.title}` };
@@ -361,7 +364,7 @@ function appPage(lang) {
   const of = k => mine.filter(c => c.per[lang].kind === k).length, rec = D.PH_AUDIO;   // PH_AUDIO: [Hebrew, English] recording, 0 or 1
   const c = { all: mine.length, off: of("official"), ai: of("ai"), rec: mine.filter(x => (rec[x.id] || [])[lang === "he" ? 0 : 1]).length };
   const books = vols.map(v => mine.find(x => x.vol === v && x.n > 0)).filter(Boolean);
-  const name = x => (BOOK_NAMES[lang] || {})[x.book] || (lang === "he" ? TH.vols[x.book] : volName(META[x.book].short, lang));
+  const name = x => lang === "en" ? META[x.book].short : volName(x.book, lang);
   const ph = "https://ph.yhb.org.il/" + (["en", "es", "fr"].includes(lang) ? lang + "/" : "");
   const facts = rows => `<dl class="facts">${rows.map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join("")}</dl>`;
   const credit = `<p class="credit">${t.credit} <a href="${ph}" rel="noopener">${esc(w.site)} ↗</a></p>`;
