@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Pearls: Peninei Halakha",
   "short_name": "Pearls",
-  "description": "A free app to read and listen to Peninei Halakha.",
+  "description": "A free, independent app to learn Peninei Halakha, listen to it and review it.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
