@@ -90,6 +90,8 @@ def main():
     # web app (favicon, manifest, lock-screen artwork)
     www = os.path.join(ROOT, "www")
     for px in (192, 512): icon(px).save(os.path.join(www, f"icon-{px}.png"))
+    # browsers and search engines also ask for /favicon.ico, whatever the page names
+    icon(256).save(os.path.join(www, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48), (96, 96)])
     # installing the web app on a home screen: the OS applies its own mask, so these are full-bleed squares
     icon(180, "square").convert("RGB").save(os.path.join(www, "apple-touch-icon.png"))
     icon(512, "square").save(os.path.join(www, "icon-maskable-512.png"))
