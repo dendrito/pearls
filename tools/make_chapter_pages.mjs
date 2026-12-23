@@ -80,7 +80,8 @@ for (const v of vols) {
     chapters.push({ id, book: v.book, slug: m.slug, vol: v, n: c.n, per });
   }
 }
-const url = (lang, ch) => `${SITE}/read/${lang}/${ch.slug}/${ch.n}`;
+// The address ends in a slash: Cloudflare serves the folder there and redirects the one without, and Google must be given the final one.
+const url = (lang, ch) => `${SITE}/read/${lang}/${ch.slug}/${ch.n}/`;
 
 /* ---------- words, per language ---------- */
 const T = {
@@ -358,7 +359,7 @@ function goPage(lang) {
 }
 
 /* ---------- the page for people who search for a Peninei Halakha app ---------- */
-const appPageUrl = lang => `${SITE}/read/${lang}/${APP_SLUG}`;
+const appPageUrl = lang => `${SITE}/read/${lang}/${APP_SLUG}/`;
 /* Google shows a searcher the address in their language: Home is the English one (www/index.html names the same list), the app
    page stands for it in the other languages. The English app page is a page of its own, with no counterpart. */
 const HOME_ALTS = [["en", `${SITE}/`], ...LANGS.filter(l => l !== "en").map(l => [l, appPageUrl(l)]), ["x-default", `${SITE}/`]];

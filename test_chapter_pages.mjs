@@ -27,7 +27,7 @@ for (const l of ["es", "pt", "fr", "he"]) check(`${l}: pages exist`, byLang(l).l
 const bad = { canon: [], title: [], desc: [], noindex: [], credit: [], phlink: [], open: [], lang: [], label: [], long: [] };
 for (const c of chap) {
   const rel = path.relative(path.join(WWW, "read"), path.dirname(c.file)).split(path.sep).join("/");
-  const canon = `${SITE}/read/${rel}`;
+  const canon = `${SITE}/read/${rel}/`;
   if (!c.html.includes(`<link rel="canonical" href="${canon}">`)) bad.canon.push(rel);
   const t = (c.html.match(/<title>([^<]*)<\/title>/) || [])[1];
   if (!t || !/Pearls$/.test(t) || t.length > 130) bad.title.push(rel);
@@ -55,7 +55,7 @@ for (const c of chap) for (const m of c.html.matchAll(/<link rel="alternate" hre
   const f = url2file(m[2]);
   if (!fs.existsSync(f)) { hrefBad++; continue; }
   if (m[1] !== "x-default" && !fs.readFileSync(f, "utf8").includes(`<html lang="${m[1]}"`)) hrefBad++;
-  if (!fs.readFileSync(f, "utf8").includes(`hreflang="${c.lang}" href="${SITE}/read/${path.relative(path.join(WWW, "read"), path.dirname(c.file)).split(path.sep).join("/")}"`)) hrefBad++;
+  if (!fs.readFileSync(f, "utf8").includes(`hreflang="${c.lang}" href="${SITE}/read/${path.relative(path.join(WWW, "read"), path.dirname(c.file)).split(path.sep).join("/")}/"`)) hrefBad++;
 }
 check("hreflang alternates exist and point back", hrefBad === 0);
 
@@ -78,7 +78,7 @@ check("Hebrew pages carry no invented body (titles only)", byLang("he").every(c 
 // 5. the sitemap names every page once, with its alternates; the apps do not carry these pages
 const sm = fs.readFileSync(path.join(WWW, "sitemap.xml"), "utf8"), locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 check("sitemap has no repeats", new Set(locs).size === locs.length);
-check("sitemap lists every chapter page", chap.map(c => c.file).every(f => locs.includes(`${SITE}/read/${path.relative(path.join(WWW, "read"), path.dirname(f)).split(path.sep).join("/")}`.replace(/\/$/, ""))) );
+check("sitemap lists every chapter page", chap.map(c => c.file).every(f => locs.includes(`${SITE}/read/${path.relative(path.join(WWW, "read"), path.dirname(f)).split(path.sep).join("/")}/`)) );
 // /read and /read/<lang> send a reader to the app's Books page in that language, and are not in the sitemap (Curió, 21 Dec 2026)
 const goes = ["", "en/", "es/", "pt/", "fr/", "he/"].map(l => [l, fs.readFileSync(path.join(WWW, "read", l, "index.html"), "utf8")]);
 check("/read and /read/<lang> open the app's Books page", goes.every(([l, h]) => { const to = l ? `/?read=${l.slice(0, 2)}#books` : "/#books";
@@ -104,13 +104,13 @@ for (const l of ["es", "pt", "fr", "he"]) {
 
 // 5b. the page for people who search for a Peninei Halakha app, one per language (tools/app_page_words.mjs)
 for (const l of ["en", "es", "pt", "fr", "he"]) {
-  const u = `${SITE}/read/${l}/peninei-halakha-app`, f = path.join(WWW, "read", l, "peninei-halakha-app/index.html"), h = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
+  const u = `${SITE}/read/${l}/peninei-halakha-app/`, f = path.join(WWW, "read", l, "peninei-halakha-app/index.html"), h = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
   const title = (h.match(/<title>([^<]*)/) || [])[1] || "", d = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
   check(`${l}: app page has its address, title and description, and is in the sitemap`, h.includes(`<link rel="canonical" href="${u}">`) && /^Pearls/.test(title) && title.length <= 65 && d.length >= 60 && d.length <= 160 && locs.includes(u));
   check(`${l}: app page says it is not the official app, and links it`, /not their official app|No es su app oficial|Não é o app oficial|pas leur app officielle|אינה האפליקציה הרשמית/.test(h) && h.includes("apps.apple.com/app/id6761426723") && h.includes("id=com.maataim.pniney"));
   check(`${l}: app page credits and links Har Bracha`, /<footer><p class="credit">/.test(h) && /href="https:\/\/ph\.yhb\.org\.il\//.test(h) && !/undefined|NaN/.test(h));
   check(`${l}: app page's own links all lead somewhere`, [...h.matchAll(/href="(\/read\/[^"]+)"/g)].length > 20 && [...h.matchAll(/href="(\/read\/[^"]+)"/g)].every(m => fs.existsSync(path.join(WWW, m[1], "index.html"))));
-  check(`${l}: every chapter page links the app page`, byLang(l).every(c => c.html.includes(`href="/read/${l}/peninei-halakha-app"`)));
+  check(`${l}: every chapter page links the app page`, byLang(l).every(c => c.html.includes(`href="/read/${l}/peninei-halakha-app/"`)));
 }
 
 // 5c. what Google reads on Home (Curió, 23 Dec 2026): the site's name, its icon, and the page for each language
@@ -118,7 +118,7 @@ const home = fs.readFileSync(path.join(WWW, "index.html"), "utf8"), linksOf = h 
 const site = [...home.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)].map(m => JSON.parse(m[1])).find(x => x["@type"] === "WebSite");
 check("Home tells Google the site's name is Pearls", site && site.name === "Pearls" && site.url === SITE + "/");
 check("Home names a page for each language, and each names the same list", /^en https:\/\/pearlsph\.com\/$/m.test(linksOf(home)) && ["es", "pt", "fr", "he"].every(l =>
-  linksOf(home).includes(`${l} ${SITE}/read/${l}/peninei-halakha-app`) && linksOf(fs.readFileSync(path.join(WWW, "read", l, "peninei-halakha-app/index.html"), "utf8")) === linksOf(home)));
+  linksOf(home).includes(`${l} ${SITE}/read/${l}/peninei-halakha-app/`) && linksOf(fs.readFileSync(path.join(WWW, "read", l, "peninei-halakha-app/index.html"), "utf8")) === linksOf(home)));
 const png = fs.readFileSync(path.join(WWW, "icon-192.png")), ico = fs.readFileSync(path.join(WWW, "favicon.ico"));
 check("the icon is a square PNG of 48 px or more, and /favicon.ico is a real icon", home.includes('href="icon-192.png"') && png.readUInt32BE(16) === png.readUInt32BE(20) && png.readUInt32BE(16) >= 48 && ico.readUInt32LE(0) === 0x00010000);
 
