@@ -28,7 +28,7 @@ import collections, difflib, functools, glob, html, io, json, os, re, subprocess
 HERE = os.environ.get("PEARLS_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the gate runs main's copy of this script on a change
 LANGS = {"en": "English", "es": "Spanish", "fr": "French", "pt": "Portuguese"}
 MIN, SHARE, OTHER = 5, 0.6, 0.03
-FORMS, DOC = "work/glossary/forms.json", "docs/glossary.md"
+FORMS, DOC, NAMES = "work/glossary/forms.json", "docs/glossary.md", "work/glossary/names.json"
 GATE = ["tools/glossary.py", "tools/review_xl.py", "tools/xl_lint.py", "work/check.py", "test_glossary.py",
         ".github/workflows/translation-gate.yml"]
 
@@ -48,7 +48,8 @@ class Tree:
     """The texts of one copy of the repository: paragraphs beside their Hebrew, per language, ours and Har Bracha's."""
     def __init__(self, root):
         self.root = root
-        self.he = {}
+        self.names = load_names(root)
+        self.he, self.raw = {}, {}
         for d in ("he-en", "he"):
             for f in sorted(glob.glob(os.path.join(root, "work", d, "*.json"))):
                 for s in json.load(open(f, encoding="utf8"))["sections"]: self.he[s["slug"]] = s
@@ -68,7 +69,9 @@ class Tree:
                 cid = os.path.basename(f)[:-5]
                 if cid not in official:
                     ours[cid] = [(s["slug"], s.get(f"body_{l}", "")) for s in json.load(open(f, encoding="utf8"))["sections"]]
-            self.units[l] = {"hb": self.pair(official), "ai": self.pair(ours)}
+            ai = self.pair(ours)
+            self.raw[l] = ai
+            self.units[l] = {"hb": self.pair(official), "ai": [(g, h, mask(t, self.names, l)) for g, h, t in ai]}
 
     def pair(self, chapters):
         out = []
@@ -90,6 +93,55 @@ def base_tree(ref):
     tmp = tempfile.TemporaryDirectory()
     with tarfile.open(fileobj=io.BytesIO(data)) as t: t.extractall(tmp.name, filter="data")
     return tmp
+
+def load_names(root):
+    """the names of people, places and works our text writes (work/glossary/names.json): not counted as words, but each
+    written one way only"""
+    p = os.path.join(root, NAMES)
+    return json.load(open(p, encoding="utf8"))["names"] if os.path.exists(p) else []
+
+@functools.lru_cache(None)
+def name_rx(names, l):
+    fs = sorted({n for g, n in names if g == l}, key=len, reverse=True)
+    return re.compile(r"(?<![\wʿʾ-])(?:%s)(?![\w-]|[’‘']\w)" % "|".join(map(re.escape, fs))) if fs else None
+
+def mask(t, names, l):
+    """the text with every listed name blanked out, so its words are not read as ordinary words"""
+    rx = name_rx(tuple((n["lang"], n["name"]) for n in names), l)
+    return rx.sub(lambda m: " " * len(m.group()), t) if rx else t
+
+def name_variants(units, names, l):
+    """{(name, other spelling): times}: a listed name written another way (Yonadav Zer for Yonadav Zar). Only the same
+    number of words, each with the same consonants, and close in letters"""
+    mine = [n["name"] for n in names if n["lang"] == l]
+    if not mine: return collections.Counter()
+    listed = set(mine)
+    rx = name_rx(tuple((x["lang"], x["name"]) for x in names), l)
+    toks, spans, held = [], [], []
+    for _, _, t in units:
+        ms = list(WORD.finditer(t))
+        toks.append([m.group() for m in ms]); spans.append([m.span() for m in ms])
+        held.append([m.span() for m in rx.finditer(t)])
+    where = collections.defaultdict(list)
+    for i, ws in enumerate(toks):
+        for j, w in enumerate(ws):
+            if w[:1].isupper(): where[bones(w, l)].append((i, j))
+    inside = lambda i, a, b: any(x <= a and b <= y for x, y in held[i])      # part of a name that is itself listed
+    out = collections.Counter()
+    for n in mine:
+        nw = [m.group() for m in WORD.finditer(n)]
+        if not nw: continue
+        k = max(range(len(nw)), key=lambda x: len(nw[x]))
+        nb = [bones(w, l) for w in nw]
+        if len(nb[k]) < 2: continue
+        for i, j in where.get(nb[k], ()):
+            ws = toks[i][j - k:j - k + len(nw)]
+            if j < k or len(ws) < len(nw) or [bones(w, l) for w in ws] != nb: continue
+            x = " ".join(ws)
+            if inside(i, spans[i][j - k][0], spans[i][j - k + len(nw) - 1][1]): continue
+            if x == " ".join(nw) or x in listed or x.lower() == " ".join(nw).lower(): continue
+            if difflib.SequenceMatcher(None, letters(x), letters(" ".join(nw))).ratio() >= .75: out[(n, x)] += 1
+    return out
 
 def load_forms(root):
     p = os.path.join(root, FORMS)
@@ -170,6 +222,7 @@ def table(tree, forms):
         words = [w for w in forms["words"] if w.get(l)]
         hb, ev1 = count(tree.units[l]["hb"], words, l)
         ai, ev2 = count(tree.units[l]["ai"], words, l)
+        if tree.names: ev2 = count(tree.raw[l], words, l)[1]     # a listed name still shows whether the form goes with its Hebrew word
         for w in words:
             use, why = choose(w, l, hb[w["he"]], ai[w["he"]], forms["curio"])
             rows.append({"lang": l, "he": w["he"], "name": w["name"], "kind": w["kind"], "forms": w[l], "use": use, "why": why,
@@ -215,6 +268,7 @@ def same_word(a, b):
     p, q = letters(a), letters(b)
     if difflib.SequenceMatcher(None, p, q).ratio() < 0.6: return False
     if p.rstrip("s") == q.rstrip("s") and p != q: return False
+    if p == q + "es" or q == p + "es": return False
     if p[:-1] == q[:-1] and {p[-1], q[-1]} == {"a", "o"}: return False
     if any(q == x + p or p == x + q for x in ("ha", "ve", "u", "be", "le")): return False
     return not ({p[-2:], q[-2:]} & {"ot", "im"} and p[-2:] != q[-2:])
@@ -268,7 +322,7 @@ def near(x, usual, l):
 
 # ---------------------------------------------------------------- the readable table
 
-def write_doc(rows, forms):
+def write_doc(rows, forms, names=()):
     why = {"curio": "Curió decided", "har-bracha": "Har Bracha's form", "ours": "our usual form", "open": "**open**", "rare": "too rare to settle"}
     show = lambda n: ", ".join(f"{f} {k}" for f, k in sorted(n.items(), key=lambda x: -x[1])) or "none"
     o = ["# Glossary: one form for each word", "",
@@ -287,6 +341,11 @@ def write_doc(rows, forms):
         o.append("")
     o += ["## Curió's decisions", "", "| Language | Hebrew | Form | Date | Decision |", "|---|---|---|---|---|"]
     o += [f"| {LANGS[c['lang']]} | {c['he']} | {c['use']} | {c['date']} | {c['decision']} |" for c in forms["curio"]]
+    if names:
+        o += ["", "## Names", "", f"People, places and works, from `{NAMES}`. Their words are not counted as ordinary words, but each name",
+              "is written one way only: the check fails on another spelling of it.", "",
+              "| Language | Name | Kind | Source |", "|---|---|---|---|"]
+        o += [f"| {LANGS[n['lang']]} | {n['name']} | {n.get('kind', '')} | {n.get('source', '')} |" for n in sorted(names, key=lambda n: (n["lang"], n["name"]))]
     return "\n".join(o) + "\n"
 
 # ---------------------------------------------------------------- the two gates
@@ -296,7 +355,7 @@ def check(tree, base):
     forms = load_forms(tree.root)
     rows, bad = table(tree, forms)
     p = os.path.join(tree.root, DOC)
-    if not os.path.exists(p) or open(p, encoding="utf8").read() != write_doc(rows, forms):
+    if not os.path.exists(p) or open(p, encoding="utf8").read() != write_doc(rows, forms, tree.names):
         bad.append(f"{DOC} is not what the texts say: run `python3 tools/glossary.py measure`")
     if not base: return rows, bad
     different = {(d["lang"], d["he"], d["form"].lower()) for d in forms["different"]}
@@ -307,6 +366,9 @@ def check(tree, base):
             for f, k in wrong(r).items():
                 if k > was[r["he"]][f]:
                     bad.append(f"{l}: {r['he']} is “{r['use']}”, but “{f}” went from {was[r['he']][f]} to {k}")
+        was_n = name_variants(base.raw[l], tree.names, l)
+        for (n, x), k in sorted(name_variants(tree.raw[l], tree.names, l).items()):
+            if k > was_n[(n, x)]: bad.append(f"{l}: the name “{n}” is also written “{x}” ({k})")
         if tree.units[l]["ai"] == base.units[l]["ai"]: continue
         now, after, _ = two_ways(tree, l)
         _, before, usual = two_ways(base, l)
@@ -335,6 +397,12 @@ def rules(root, base_root):
             out.append(f"recorded as Curió's decision, {x[0]} {x[1]}: {say(N.get(x))}; before: {say(O.get(x))}")
     for d in new["different"]:
         if d not in old["different"]: out.append(f"excused as a different word: {d['lang']} “{d['form']}” for {d['he']} ({d.get('why', 'no reason given')})")
+    nn, on = load_names(root), load_names(base_root)
+    key = lambda n: (n["lang"], n["name"])
+    ok = {key(n) for n in on}
+    out += [f"listed as a name, written one way only: {n['lang']} “{n['name']}” ({n.get('kind', '?')})" for n in nn if key(n) not in ok]
+    now = {key(n) for n in nn}
+    out += [f"no longer listed as a name: {n['lang']} “{n['name']}”" for n in on if key(n) not in now]
     read = lambda r, p: open(os.path.join(r, p), "rb").read() if os.path.exists(os.path.join(r, p)) else None
     out += [f"the checking itself changed: {p}" for p in GATE if read(root, p) != read(base_root, p)]
     return out
@@ -344,7 +412,9 @@ def prompt(lang, root=HERE):
     """the settled forms, for the translator's instructions"""
     rows, _ = table(Tree(root), load_forms(root))
     L = [f"- {r['he']} ({r['name']}): {r['use']}" + (f"; never {', '.join(bad)}" if (bad := [f for f in r["forms"] if f in wrong({**r, "ai": dict.fromkeys(r["forms"], 1)})]) else "") for r in rows if r["lang"] == lang and r["use"]]
-    return "One form for each of these words in running text (citations, titles of works and rabbis' names keep their house form):\n" + "\n".join(L) + "\n"
+    N = [f"- {n['name']}" for n in load_names(root) if n["lang"] == lang]
+    return ("One form for each of these words in running text (citations, titles of works and rabbis' names keep their house form):\n" + "\n".join(L) + "\n"
+            + ("Names of people, places and works, written exactly so wherever they appear:\n" + "\n".join(N) + "\n" if N else ""))
 
 def report(title, items, ok):
     print(f"{title}: " + (ok if not items else f"{len(items)} to look at"))
@@ -353,9 +423,9 @@ def report(title, items, ok):
 if __name__ == "__main__":
     a = sys.argv[1:] or ["check"]
     if a[0] == "measure":
-        forms = load_forms(HERE)
-        rows, bad = table(Tree(HERE), forms)
-        open(os.path.join(HERE, DOC), "w", encoding="utf8").write(write_doc(rows, forms))
+        forms, tree = load_forms(HERE), Tree(HERE)
+        rows, bad = table(tree, forms)
+        open(os.path.join(HERE, DOC), "w", encoding="utf8").write(write_doc(rows, forms, tree.names))
         report("Glossary", bad, f"{len(rows)} entries counted, {DOC} written")
         sys.exit(bool(bad))
     if a[0] == "prompt": print(prompt(a[1])); sys.exit(0)

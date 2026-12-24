@@ -5,7 +5,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 ## English
 
-52 words settled, 3 open. 222 places in our AI chapters still use another form.
+52 words settled, 3 open. 176 places in our AI chapters still use another form.
 
 | Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |
 |---|---|---|---|---|---|---|
@@ -51,8 +51,8 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Sephardic (custom, rabbis) | ספרדי | Sephardic | Har Bracha's form | Sephardic 158, Sephardi 1 | Sephardic 97 |  |
 | Shavuot | שבועות | Shavu’ot | Har Bracha's form | Shavu’ot 160, Shavuot 3 | Shavu’ot 10 |  |
 | Sodom | סדום | Sodom | Har Bracha's form | Sodom 6 | Sodom 36 |  |
-| blessing | ברכה | berakha | Har Bracha's form | berakha 824, blessing 449, bracha 6 | berakha 1938, blessing 532, bracha 42 | bracha 42 |
-| charity | צדקה | charity | Har Bracha's form | charity 63, tzedaka 24 | tzedaka 140, charity 82 |  |
+| blessing | ברכה | berakha | Har Bracha's form | berakha 824, blessing 449, bracha 6 | berakha 1938, blessing 532 |  |
+| charity | צדקה | charity | Har Bracha's form | charity 63, tzedaka 24 | tzedaka 139, charity 82 |  |
 | commandment | מצווה | mitzva | Har Bracha's form | mitzva 2356, mitzvah 248, commandment 180 | mitzva 2446, commandment 63 |  |
 | convert | גר | convert | Har Bracha's form | convert 20, proselyte 1 | convert 578 |  |
 | halakhic authorities | פוסקים | poskim | Har Bracha's form | poskim 639 | poskim 484 |  |
@@ -60,7 +60,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | non-Jew | גוי | non-Jew | Curió decided | non-Jew 398, gentile 93 | non-Jew 500, gentile 4 | gentile 4 |
 | olive's bulk | כזית | kezayit | Har Bracha's form | kezayit 125 | kezayit 107 |  |
 | prayer shawl | טלית | talit | Har Bracha's form | talit 44, tallit 19 | talit 73 |  |
-| priest of the Temple line | כהן | kohen | Har Bracha's form | kohen 385, priest 10, cohen 5 | kohen 242, priest 65, cohen 6 | priest 65, cohen 6 |
+| priest of the Temple line | כהן | kohen | Har Bracha's form | kohen 385, priest 10, cohen 5 | kohen 241, priest 65, cohen 2 | priest 65, cohen 2 |
 | priests | כהנים | kohanim | Har Bracha's form | kohanim 421, priests 7 | kohanim 190, priests 55 | priests 55 |
 | repentance | תשובה | repentance | Har Bracha's form | repentance 190, teshuva 5 | repentance 120, teshuva 15 | teshuva 15 |
 | tefillin | תפילין | tefillin | Har Bracha's form | tefillin 70, tefilin 45 | tefillin 517 |  |
@@ -68,7 +68,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 ## Spanish
 
-59 words settled, 7 open. 154 places in our AI chapters still use another form.
+59 words settled, 7 open. 113 places in our AI chapters still use another form.
 
 | Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |
 |---|---|---|---|---|---|---|
@@ -120,7 +120,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Sodom | סדום | Sodoma | our usual form | Sodoma 3 | Sodoma 35 |  |
 | Yom Kippur | יום הכיפורים | Yom Kipur | Har Bracha's form | Yom Kipur 280, Iom Kipur 8 | Yom Kipur 37 |  |
 | after the fact | בדיעבד | a posteriori | Har Bracha's form | a posteriori 294 | a posteriori 72 |  |
-| blessing | ברכה | bendición | Har Bracha's form | bendición 2592, berajá 25, brajá 1 | bendición 799, brajá 41, berajá 1 | brajá 41, berajá 1 |
+| blessing | ברכה | bendición | Har Bracha's form | bendición 2592, berajá 25, brajá 1 | bendición 799, berajá 1 | berajá 1 |
 | charity | צדקה | tzedaká | Har Bracha's form | tzedaká 66 | tzedaká 202 |  |
 | commandment | מצווה | precepto | Har Bracha's form | precepto 2235, mitzvá 128 | precepto 2251, mitzvá 43 |  |
 | convert | גר | prosélito | Har Bracha's form | prosélito 12, converso 7 | prosélito 289, guer 71, converso 39 | guer 71 |
@@ -141,7 +141,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 ## French
 
-64 words settled, 1 open. 206 places in our AI chapters still use another form.
+64 words settled, 1 open. 189 places in our AI chapters still use another form.
 
 | Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |
 |---|---|---|---|---|---|---|
@@ -158,21 +158,21 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Hannah | חנה | Hanna | Har Bracha's form | Hanna 27 | Hanna 1 |  |
 | Isaac | יצחק | Isaac | Har Bracha's form | Isaac 47, Yits’haq 2 | Isaac 49, Yits‘haq 8 | Yits‘haq 8 |
 | Isaiah | ישעיהו | Isaïe | Har Bracha's form | Isaïe 15, Yechayahou 1 | Isaïe 10, Yeshayahu 3 | Yeshayahu 3 |
-| Jacob | יעקב | Jacob | Har Bracha's form | Jacob 53 | Jacob 130, Yaakov 4, Ya‘aqov 3 | Yaakov 4, Ya‘aqov 3 |
+| Jacob | יעקב | Jacob | Har Bracha's form | Jacob 53 | Jacob 130, Yaakov 4 | Yaakov 4 |
 | Jeremiah | ירמיהו | Jérémie | Har Bracha's form | Jérémie 5 | Jérémie 5 |  |
 | Jonah | יונה | Yona | our usual form | Jonas 2 | Yona 5 |  |
-| Joseph | יוסף | Joseph | Har Bracha's form | Joseph 15, Yossef 4 | Joseph 34, Yossef 6, Yosef 3 | Yossef 6, Yosef 3 |
+| Joseph | יוסף | Joseph | Har Bracha's form | Joseph 15, Yossef 4 | Joseph 34, Yossef 6, Yosef 2 | Yossef 6, Yosef 2 |
 | Joshua | יהושע | Josué | Har Bracha's form | Josué 29, Yehochoua 1 | Josué 82 |  |
 | Judah | יהודה | Juda | Har Bracha's form | Juda 18 | Juda 91, Yehouda 6 | Yehouda 6 |
 | Leah | לאה | Léa | Har Bracha's form | Léa 7 | Léa 3 |  |
 | Mordechai | מרדכי | Mordekhaï | Har Bracha's form | Mordekhaï 19, Mardochée 2 | Mordekhaï 7 |  |
-| Moses | משה | Moïse | Har Bracha's form | Moïse 155, Moché 9 | Moïse 350, Moché 6, Moshe 2 | Moché 6, Moshe 2 |
+| Moses | משה | Moïse | Har Bracha's form | Moïse 155, Moché 9 | Moïse 350, Moché 3, Moshe 2 | Moché 3, Moshe 2 |
 | Noah | נח | Noé | Har Bracha's form | Noé 7, Noa’h 1 | Noé 142, Noa’h 1 | Noa’h 1 |
 | Pharaoh | פרעה | Pharaon | Har Bracha's form | Pharaon 16 | Pharaon 41 |  |
 | Rachel | רחל | Rachel | Har Bracha's form | Rachel 8 | Rachel 12 |  |
 | Rebecca | רבקה | Rébecca | Har Bracha's form | Rébecca 5 | Rébecca 7 |  |
 | Ruth | רות | Ruth | Har Bracha's form | Ruth 14 | Ruth 27 |  |
-| Samuel | שמואל | Samuel | Har Bracha's form | Samuel 19, Chemouel 4 | Samuel 65, Chemouel 18, Chmouel 8, Shmuel 1 | Chemouel 18, Chmouel 8, Shmuel 1 |
+| Samuel | שמואל | Samuel | Har Bracha's form | Samuel 19, Chemouel 4 | Samuel 65, Chemouel 18, Chmouel 4, Shmuel 1 | Chemouel 18, Chmouel 4, Shmuel 1 |
 | Sarah | שרה | Sarah | Har Bracha's form | Sarah 15 | Sarah 27 |  |
 | Saul | שאול | Saül | Har Bracha's form | Saül 6 | Saül 79 |  |
 | Simeon | שמעון | Simon | Har Bracha's form | Simon 3, Chimon 2 | Chimon 20, Simon 7 | Chimon 20 |
@@ -183,7 +183,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Minha | מנחה | Min’ha | Har Bracha's form | Min’ha 357 | Min’ha 14 |  |
 | Mishna | משנה | Michna | Har Bracha's form | Michna 83 | Michna 74 |  |
 | Passover | פסח | Pessa’h | Har Bracha's form | Pessa’h 548, Pessa‘h 5, Pessah 1 | Pessa’h 60 |  |
-| Sabbath | שבת | Chabbat | Har Bracha's form | Chabbat 3066 | Chabbat 550, Shabbat 6 | Shabbat 6 |
+| Sabbath | שבת | Chabbat | Har Bracha's form | Chabbat 3066 | Chabbat 550 |  |
 | Sanhedrin | סנהדרין | Sanhédrin | Har Bracha's form | Sanhédrin 9 | Sanhédrin 55, Sanhedrin 2 | Sanhedrin 2 |
 | Shavuot | שבועות | Chavou’ot | Har Bracha's form | Chavou’ot 140, Chavou‘ot 1 | Chavou’ot 15 |  |
 | Sodom | סדום | Sodome | Har Bracha's form | Sodome 7 | Sodome 36 |  |
@@ -214,7 +214,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 ## Portuguese
 
-82 words settled, 1 open. 44 places in our AI chapters still use another form.
+82 words settled, 1 open. 42 places in our AI chapters still use another form.
 
 | Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |
 |---|---|---|---|---|---|---|
@@ -234,7 +234,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Esau | עשו | Essav | our usual form | no official Portuguese | Essav 37 |  |
 | Esther | אסתר | Ester | Curió decided | no official Portuguese | Ester 29 |  |
 | Eve | חוה | Chavá | our usual form | no official Portuguese | Chavá 20 |  |
-| Ezekiel | יחזקאל | Ezequiel | Curió decided | no official Portuguese | Ezequiel 14, Yechezkel 1 | Yechezkel 1 |
+| Ezekiel | יחזקאל | Ezequiel | Curió decided | no official Portuguese | Ezequiel 14 |  |
 | Ezra | עזרא | Ezra | Curió decided | no official Portuguese | Ezra 104 |  |
 | Haman | המן | Haman | Curió decided | no official Portuguese | Haman 38 |  |
 | Hannah | חנה | Chana | our usual form | no official Portuguese | Chana 26, Ana 2 | Ana 2 |
@@ -247,7 +247,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Job | איוב | Jó | Curió decided | no official Portuguese | Jó 1 |  |
 | Jonah | יונה | Jonas | Curió decided | no official Portuguese | Jonas 6 |  |
 | Jonathan | יהונתן | Yehonatan | Curió decided | no official Portuguese | Yehonatan 10 |  |
-| Joseph | יוסף | Yossef | our usual form | no official Portuguese | Yossef 55, Yosef 1 | Yosef 1 |
+| Joseph | יוסף | Yossef | our usual form | no official Portuguese | Yossef 55 |  |
 | Joshua | יהושע | Yehoshua | Curió decided | no official Portuguese | Yehoshua 109 |  |
 | Josiah | יאשיהו | Yoshiyahu | Curió decided | no official Portuguese | Yoshiyahu 2 |  |
 | Judah | יהודה | Yehudá | Curió decided | no official Portuguese | Yehudá 112 |  |
@@ -352,3 +352,74 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Portuguese | יאשיהו | Yoshiyahu | 2026-12-22 | “keep”, to the table of seven names changed without being shown first |
 | Portuguese | נעמי | Naomi | 2026-12-22 | “keep”, to the table of seven names changed without being shown first |
 | Portuguese | יהונתן | Yehonatan | 2026-12-22 | “keep”, to the table of seven names changed without being shown first |
+
+## Names
+
+People, places and works, from `work/glossary/names.json`. Their words are not counted as ordinary words, but each name
+is written one way only: the check fails on another spelling of it.
+
+| Language | Name | Kind | Source |
+|---|---|---|---|
+| English | Alon Baal Tzedaka | person | our translation (Har Bracha has no form for it) |
+| English | Birur Halakha | work | Har Bracha's own text |
+| English | Ha-zmanim Ba-halakha | work | our translation (Har Bracha has no form for it) |
+| English | Halikhot Bat Yisrael | work | Har Bracha's own text |
+| English | Halikhot Beitah | work | Har Bracha's own text |
+| English | Har Bracha | place | Har Bracha's own text |
+| English | Menuḥat Ahava | work | our translation (Har Bracha has no form for it) |
+| English | Simḥat Beit Ha-sho’eva | festival | Har Bracha's own text |
+| English | Yisrael Sa’adya | person | our translation (Har Bracha has no form for it) |
+| English | Yogev Cohen | person | Har Bracha's own text |
+| English | Yoni Ha-Yisraeli | person | our translation (Har Bracha has no form for it) |
+| English | Ḥaggai Cohen | person | our translation (Har Bracha has no form for it) |
+| Spanish | Birur Halajá | work | our translation (Har Bracha has no form for it) |
+| Spanish | David Saada | person | Har Bracha's own text |
+| Spanish | Har Brajá | place | our translation (Har Bracha has no form for it) |
+| Spanish | Hazmanim Bahalajá | work | Har Bracha's own text |
+| Spanish | Jafetzei Kodesh | work | our translation (the book's name in Spanish, as on the Books page) |
+| Spanish | Shabtai Shmueli | person | our translation (Har Bracha has no form for it) |
+| Spanish | Shemirat Shabat Kehiljatá | work | Har Bracha's own text |
+| Spanish | Yojanán Lisha | person | our translation (Har Bracha has no form for it) |
+| French | Beit Hachoéva | festival | Har Bracha's own text |
+| French | Beit Yosef | work | our translation (the house form used for citation links) |
+| French | Berour Halakha | work | our translation (Har Bracha has no form for it) |
+| French | Chabtaï Chmouéli | person | our translation (Har Bracha has no form for it) |
+| French | Chmouel Ariel | person | our translation (Har Bracha has no form for it) |
+| French | Chmouel Avital | person | our translation (Har Bracha has no form for it) |
+| French | Etz Yosef | work | our translation (Har Bracha has no form for it) |
+| French | Eyal Moché | person | our translation (Har Bracha has no form for it) |
+| French | Halikhot Bat Yisrael | work | our translation (Har Bracha has no form for it) |
+| French | Halikhot Beitah | work | Har Bracha's own text |
+| French | Halikhot Ḥag Be-ḥag | work | our translation (Har Bracha has no form for it) |
+| French | Har Brakha | place | Har Bracha's own text |
+| French | Ishei Yisrael | work | our translation (Har Bracha has no form for it) |
+| French | Jezréel | place | Har Bracha's own text |
+| French | Lo-Ammi | name | our translation (Har Bracha has no form for it) |
+| French | Menuḥat Ahava | work | our translation (Har Bracha has no form for it) |
+| French | Miqraé Qodech | work | Har Bracha's own text |
+| French | Moché Bigel | person | our translation (Har Bracha has no form for it) |
+| French | Moché Harari | person | our translation (Har Bracha has no form for it) |
+| French | Moché Mordekhaï Karp | person | our translation (Har Bracha has no form for it) |
+| French | Moché Odes | person | Har Bracha's own text |
+| French | Orḥot Shabbat | work | our translation (Har Bracha has no form for it) |
+| French | Qiryat Moché | place | our translation (Har Bracha has no form for it) |
+| French | Shabbat Ha-Arets | work | our translation (Har Bracha has no form for it) |
+| French | Shemirat Shabbat Ke-hilkhata | work | our translation (Har Bracha has no form for it) |
+| French | Vé-hachev et ha‘avoda | work | our translation (Har Bracha has no form for it) |
+| French | Yalkut Yosef | work | our translation (Har Bracha has no form for it) |
+| French | Ya‘aqov Katz | person | our translation (Har Bracha has no form for it) |
+| French | Ya‘aqov Tanenbaum | person | our translation (Har Bracha has no form for it) |
+| French | Ya‘aqov Weinberger | person | our translation (Har Bracha has no form for it) |
+| French | Yoni Hayisraéli | person | our translation (Har Bracha has no form for it) |
+| French | Yo‘hanan Licha | person | our translation (Har Bracha has no form for it) |
+| Portuguese | Berur Halachá | work | our translation (Har Bracha has no form for it) |
+| Portuguese | Etz Yosef | work | our translation (Har Bracha has no form for it) |
+| Portuguese | HaZmanim BaHalachá | work | our translation (Har Bracha has no form for it) |
+| Portuguese | Itamar Ben Gal | person | our translation (Har Bracha has no form for it) |
+| Portuguese | Itamar Lavertov | person | our translation (Har Bracha has no form for it) |
+| Portuguese | Oren Matsa | person | our translation (Har Bracha has no form for it) |
+| Portuguese | Shabtai Shmueli | person | our translation (Har Bracha has no form for it) |
+| Portuguese | Yalkut Yosef | work | our translation (Har Bracha has no form for it) |
+| Portuguese | Yechezkel Amber | person | our translation (Har Bracha has no form for it) |
+| Portuguese | Yochanan Lisha | person | our translation (Har Bracha has no form for it) |
+| Portuguese | Yoni HaIsraeli | person | our translation (Har Bracha has no form for it) |

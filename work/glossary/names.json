@@ -1,0 +1,383 @@
+{
+ "about": "Names of people, places, works and festivals. The spelling check does not read their words as ordinary words, but each name must be written one way only. Har Bracha's own spelling comes first; adding a name needs Curió's look (the Rules check).",
+ "names": [
+  {
+   "lang": "en",
+   "name": "Alon Baal Tzedaka",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "en",
+   "name": "Birur Halakha",
+   "kind": "work",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "en",
+   "name": "Ha-zmanim Ba-halakha",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "en",
+   "name": "Halikhot Bat Yisrael",
+   "kind": "work",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "en",
+   "name": "Halikhot Beitah",
+   "kind": "work",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "en",
+   "name": "Har Bracha",
+   "kind": "place",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "en",
+   "name": "Menuḥat Ahava",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "en",
+   "name": "Simḥat Beit Ha-sho’eva",
+   "kind": "festival",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "en",
+   "name": "Yisrael Sa’adya",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "en",
+   "name": "Yogev Cohen",
+   "kind": "person",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "en",
+   "name": "Yoni Ha-Yisraeli",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "en",
+   "name": "Ḥaggai Cohen",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "es",
+   "name": "Birur Halajá",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "es",
+   "name": "David Saada",
+   "kind": "person",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "es",
+   "name": "Har Brajá",
+   "kind": "place",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "es",
+   "name": "Hazmanim Bahalajá",
+   "kind": "work",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "es",
+   "name": "Jafetzei Kodesh",
+   "kind": "work",
+   "source": "our translation (the book's name in Spanish, as on the Books page)"
+  },
+  {
+   "lang": "es",
+   "name": "Shabtai Shmueli",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "es",
+   "name": "Shemirat Shabat Kehiljatá",
+   "kind": "work",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "es",
+   "name": "Yojanán Lisha",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Beit Hachoéva",
+   "kind": "festival",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "fr",
+   "name": "Beit Yosef",
+   "kind": "work",
+   "source": "our translation (the house form used for citation links)"
+  },
+  {
+   "lang": "fr",
+   "name": "Berour Halakha",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Chabtaï Chmouéli",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Chmouel Ariel",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Chmouel Avital",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Etz Yosef",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Eyal Moché",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Halikhot Bat Yisrael",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Halikhot Beitah",
+   "kind": "work",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "fr",
+   "name": "Halikhot Ḥag Be-ḥag",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Har Brakha",
+   "kind": "place",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "fr",
+   "name": "Ishei Yisrael",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Jezréel",
+   "kind": "place",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "fr",
+   "name": "Lo-Ammi",
+   "kind": "name",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Menuḥat Ahava",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Miqraé Qodech",
+   "kind": "work",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "fr",
+   "name": "Moché Bigel",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Moché Harari",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Moché Mordekhaï Karp",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Moché Odes",
+   "kind": "person",
+   "source": "Har Bracha's own text"
+  },
+  {
+   "lang": "fr",
+   "name": "Orḥot Shabbat",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Qiryat Moché",
+   "kind": "place",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Shabbat Ha-Arets",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Shemirat Shabbat Ke-hilkhata",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Vé-hachev et ha‘avoda",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Yalkut Yosef",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Ya‘aqov Katz",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Ya‘aqov Tanenbaum",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Ya‘aqov Weinberger",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Yoni Hayisraéli",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "fr",
+   "name": "Yo‘hanan Licha",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "Berur Halachá",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "Etz Yosef",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "HaZmanim BaHalachá",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "Itamar Ben Gal",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "Itamar Lavertov",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "Oren Matsa",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "Shabtai Shmueli",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "Yalkut Yosef",
+   "kind": "work",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "Yechezkel Amber",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "Yochanan Lisha",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  },
+  {
+   "lang": "pt",
+   "name": "Yoni HaIsraeli",
+   "kind": "person",
+   "source": "our translation (Har Bracha has no form for it)"
+  }
+ ]
+}

@@ -345,7 +345,11 @@ from memory or from having read some of it: run the script and quote its numbers
   The "Translation gate" Action runs both with main's copy of the script. A red **Rules** check means Curió must look, not that it is broken.
 - **Meaning:** `tools/review_xl.py` (GitHub only, costs API credit: ask Curió before `submit`). Its findings need true quotes,
   and a run that misses the mistakes planted in it is void. Command: `review plan|submit|fetch ...` in `work/xl-batch/run.txt`.
-- Test: `python3 test_glossary.py`, which must end "translation gate: 26/26".
+- **Names (24 Dec 2026, Curió: "i don't want this to happen again"):** people, places, works and festivals are listed in
+  `work/glossary/names.json` (Har Bracha's own spelling first). Their words are not counted as ordinary words (Har Bracha is not
+  a spelling of berakha), but each name has one spelling: another spelling of it fails the check ("Yonadav Zer" for Yonadav Zar).
+  A name added to the list turns Rules red, so Curió looks at every one. Add the names of a new chapter's thank-you list there.
+- Test: `python3 test_glossary.py`, which must end "translation gate: 31/31".
 
 ## One language on a page (22 Dec 2026)
 
