@@ -793,7 +793,7 @@ window.PEARLS_UI_PATS.push(
 );
 /* Left in English until test_language.py looked at every page (22 Dec 2026) */
 window.PEARLS_UI_WORDS.push(
-  ["Pearls: a free app to read and listen to Peninei Halakha", "Pearls: app gratuita para leer y escuchar Peninei Halakha", "Pearls: app gratuito para ler e ouvir Peninei Halakha", "Pearls : app gratuite pour lire et écouter Peninei Halakha", "Pearls: אפליקציה חינמית לקריאה ולהאזנה לפניני הלכה"],
+  ["Pearls: an immersive Peninei Halakha web app", "Pearls: una app inmersiva de Peninei Halakha", "Pearls: um app imersivo de Peninei Halakha", "Pearls : une app Peninei Halakha immersive", "Pearls: אפליקציה לפניני הלכה, חוויית לימוד סוחפת"],
   ["Audio for this volume may not be available; the text is.", "Es posible que este libro no tenga audio; el texto está completo.", "Este livro pode não ter áudio; o texto está completo.", "Il se peut que ce livre n’ait pas d’audio ; le texte, lui, est là.", "ייתכן שאין הקלטות לספר הזה; הטקסט נמצא כאן."],
   ["(in English)", "(en inglés)", "(em inglês)", "(en anglais)", "(באנגלית)"],
   ["Shoftim is both a parasha and a book of Nach, so we cannot tell which part of the Yalkut this is.", "Shoftim es una parashá y también un libro de los Profetas, así que no podemos saber a qué parte del Yalkut se refiere.", "Shoftim é uma parashá e também um livro dos Profetas, então não dá para saber a que parte do Yalkut se refere.", "Choftim est à la fois une paracha et un livre des Prophètes : on ne peut pas savoir de quelle partie du Yalkout il s’agit.", "שופטים הוא גם פרשה וגם ספר בנביאים, ולכן אי אפשר לדעת לאיזה חלק של הילקוט הכוונה."]
