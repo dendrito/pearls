@@ -11,7 +11,7 @@
 name: Language check
 on:
   pull_request:
-    paths: ["www/**", "work/**", "src/**", "make_*.py", "tools/creep.py", "tools/lang_sentences.py", "tools/ui_strings.mjs", "tools/make_chapter_pages.mjs", "tools/app_page_words.mjs", "test_chapter_pages.mjs", "test_language*.py", "test_listen_language.py", "test_ui_english.py", ".github/workflows/language-check.yml"]
+    paths: ["www/**", "work/**", "src/**", "make_*.py", "tools/creep.py", "tools/lang_sentences.py", "tools/ui_strings.mjs", "tools/make_chapter_pages.mjs", "tools/app_page_words.mjs", "test_chapter_pages.mjs", "test_updates_words.mjs", "tools/weekly_refresh.py", "test_language*.py", "test_listen_language.py", "test_ui_english.py", ".github/workflows/language-check.yml"]
   workflow_run:
     workflows: ["Daily refresh from Har Bracha"]
     types: [completed]
@@ -73,6 +73,11 @@ jobs:
           set -o pipefail
           npm install --no-save --silent acorn
           node tools/ui_strings.mjs | tee -a $GITHUB_STEP_SUMMARY
+      - name: What's new sentences the refresh writes
+        if: always()
+        run: |
+          set -o pipefail
+          node test_updates_words.mjs | tee -a $GITHUB_STEP_SUMMARY
       - name: Pages Google finds
         if: always()
         run: |
