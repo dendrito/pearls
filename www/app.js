@@ -2795,6 +2795,7 @@ function vHome() {
     ${editionCard()}
     ${chip === "all" ? offlineCard() : ""}
     ${(body[chip] || body.all)()}
+    ${chip === "all" ? appsSoon() : ""}
     ${chip === "all" ? betaCard() : ""}
     ${aboutFoot()}
   </div>`;
@@ -2836,6 +2837,7 @@ function studyHome(greet, hero, recs, readHere, resumeList) {
           <div class="shelf">${rankedPresets(topicPls()).map(plCard).join("")}</div></section>
       </div></details>
     ${betaCard()}
+    ${appsSoon()}
     ${aboutFoot()}
   </div>`;
   const d = view.querySelector(".moremod"); if (d) d.addEventListener("toggle", () => { state.prefs.homeMore = d.open; save.prefs(); });
@@ -5926,6 +5928,7 @@ async function downloadAllHebrew() {
   toast(stopped ? "Stopped: you went offline. Tap again to carry on." : `Hebrew text saved${HEALL.failed ? ` (${HEALL.failed} chapters couldn't load)` : ""}`);
 }
 /* "Install Pearls": a slim, dismissible offer on a phone's browser only (install.js says when). The reading language picks the words. */
+function appsSoon() { const l = langPref(); return window.PEARLS_INSTALL ? PEARLS_INSTALL.soon(l) : ""; }   // the iPhone and Android apps are coming soon (install.js)
 function installCard() { const l = langPref(); return window.PEARLS_INSTALL ? PEARLS_INSTALL.html(l === "both" || l === "side" ? "en" : l) : ""; }
 window.addEventListener("pearls:install", () => { const h = location.hash.slice(1); if ((!h || h === "home") && window.scrollY < 80) vHome(); });
 function offlineCard() {
