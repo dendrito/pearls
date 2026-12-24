@@ -15,6 +15,14 @@ def has_english(cid, he):
     p = os.path.join(here, "src", "en", cid + ".json")
     n = sum(bool(((q.get("content") or {}).get("rendered") or "").strip()) for q in json.load(open(p))) if os.path.exists(p) else 0
     return n > 0 and (cid.endswith("-00") or n >= len(he["sections"]) or any("en" in k.split(",") for k in EDMAP.get(cid, {})))
+def ai_en(cid):
+    """our AI English of a chapter Har Bracha left out of its English edition (work/en, made by tools/make_xl.py --lang en),
+    if it passes work/check.py; make_he_books.py writes it to www/books/ and the app labels it as an AI translation"""
+    import subprocess, sys
+    p = os.path.join(here, "work", "en", cid + ".json")
+    if not os.path.exists(p): return None
+    r = subprocess.run([sys.executable, "-I", os.path.join(here, "work", "check.py"), cid], capture_output=True, text=True)
+    return json.load(open(p)) if r.returncode == 0 else None
 def he_num(s): return re.sub(r"^\s*[א-ת\"׳״']{1,4}\s*[-–]\s*", "", s or "").strip()
 for v in vols:
     v["title"] = v["title"].split("–")[-1].strip()
@@ -29,6 +37,10 @@ for v in vols:
         if he and not has_english(os.path.basename(hp)[:-5], he):
             c.update(he=True, translated=False, titleHe=he_num(he["chapter_he"]), title="Preface" if c["n"] == 0 else None,
                      sections=len(he["sections"]), sectionTitles=[he_num(s["title_he"]) for s in he["sections"]])
+            en = ai_en(os.path.basename(hp)[:-5])
+            if en:   # all of it in our AI English: it reads like a chapter of a Hebrew-only book (heVol in app.js)
+                c.update(translated=True, title="Preface" if c["n"] == 0 else en["chapter_en"],
+                         sectionTitles=["Preface"] if c["n"] == 0 else [re.sub(r"^\s*\d{1,2}\s*\.\s+", "", x["title_en"]).strip() for x in en["sections"]])
         c["title"] = het(c["title"]); c["sectionTitles"] = [het(s) for s in c["sectionTitles"]]
 out = "window.PH_CATALOG = " + json.dumps({"volumes": vols}, ensure_ascii=False, separators=(",", ":")) + ";\n"
 open(os.path.join(here, "www", "catalog.js"), "w").write(out)
