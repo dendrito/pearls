@@ -367,6 +367,9 @@ after a refresh a failure opens the issue "Language check failed"):
   with no translation. It must end "untranslated: none". Add the row to `ui-words.js`; only a name, or a text of a switched-off
   feature, goes in `work/ui-exempt.json`, under its reason. **When a switched-off feature comes back on, delete its reason from that
   file first**: the check then lists what still needs translating.
+- `node test_updates_words.mjs` puts every sentence the daily refresh can write on What's new, for every book, through the
+  patterns in `ui-words.js`, and must end "what's new words: N/N". A new sentence in `weekly_refresh.py` or a new book needs
+  its pattern or name there.
 - `python3 test_language_states.py [es|pt|fr|he] [web|offline|app]` presses every kind of button as a reader with voices, history and
   saved passages, and reads what shows, is copied and is shared. It must end "language, every button: 36/36" (3 for one language in
   one place). A right exception goes in `work/glossary/states-ok.json`, with its reason.

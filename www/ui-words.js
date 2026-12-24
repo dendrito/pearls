@@ -614,6 +614,57 @@ window.PEARLS_UI_PATS.push(
     m => `La Perle du jour est l’étude quotidienne de Peninei Halakha : deux halakhot par jour, environ deux minutes, envoyées chaque matin par Yeshivat Har Bracha sur WhatsApp, par e-mail et sur Telegram. Elle parcourt les livres dans l’ordre et passe aux lois de chaque fête dans les semaines qui la précèdent. Pearls suit le programme que Peninei Halakha imprime sur son marque-page d’étude pour ${m[1]} (le programme hébreu) et ouvre chaque halakha dans la traduction dont Pearls dispose.${m[2] ? " Quand le programme d’une année touche à sa fin, Pearls cherche le marque-page suivant sur le site de Peninei Halakha, le lit et ne l’utilise que si chaque jour et chaque halakha concordent." : ""}`,
     m => `הפנינה היומית היא הלימוד היומי של פניני הלכה: שתי הלכות בכל יום, כשתי דקות, שישיבת הר ברכה שולחת בכל בוקר בוואטסאפ, באימייל ובטלגרם. היא עוברת על הספרים לפי הסדר ופונה להלכות כל מועד בשבועות שלפניו. Pearls הולך לפי הלוח שפניני הלכה מדפיסים בסימניית הלימוד ל־${m[1]} (התוכנית בעברית) ופותח כל הלכה בתרגום שיש ל־Pearls.${m[2] ? " כשהלוח של שנה מתקרב לסופו, Pearls מחפש את הסימנייה הבאה באתר פניני הלכה, קורא אותה ומשתמש בה רק אם כל יום וכל הלכה בה נבדקו ונמצאו תקינים." : ""}`]
 );
+/* What's new: the sentences the daily refresh writes (tools/weekly_refresh.py). Their book lists change every time, so they
+   are patterns. BOOK holds the names readable() writes there; test_updates_words.mjs fails when a sentence or a book is missing. */
+{ const BOOK = {"Shabbat":"01","Prayer":"02","Laws of Women's Prayer":"03","Laws of Pesah":"04","Zemanim":"05","The Nation and the Land":"06",
+    "Likkutim I":"07","Likkutim II":"08","Berakhot":"10","Family":"11","Laws of the Festivals":"12","Sukkot":"13","Simḥat Ha-bayit U-virkhato":"14",
+    "Laws of the Days of Awe":"15","Shevi'it and Yovel":"16","Kashrut":"17","Family Purity":"18","Giyur":"19","Emuna and Its Mitzvot":"20",
+    "Ḥafetzei Kodesh":"21","Torah, Am Va-aretz":"22"};
+  const L = ["es", "pt", "fr", "he"];
+  const AND = [" y ", " e ", " et ", " ו־"];
+  const ITS = [" y el prólogo", " e o prefácio", " et l’avant-propos", " ופתח דבר"];
+  const FORE = [" (prólogo)", " (prefácio)", " (avant-propos)", " (פתח דבר)"];
+  const name = (en, i) => { const id = BOOK[en]; if (!id) return null;
+    return i === 3 ? String(((window.PH_TITLES_HE || {}).vols || {})[id] || "").replace(/ א - .*$/, "") || null : (((window.PH_VOL_XL || {})[id] || {})[L[i]] || [])[1] || null; };
+  const list = (s, i) => {   // "Shabbat 21; Kashrut 1–3 and its preface" -> in that language, or null
+    const parts = s.split("; ").map(part => {
+      let m = part.match(/^the preface to (.+)$/);
+      if (m) { const n = name(m[1], i); return n && n + FORE[i]; }
+      m = part.match(/^(.+?) (\d+(?:–\d+)?(?:, \d+(?:–\d+)?)*(?: and \d+(?:–\d+)?)?)( and its preface)?$/);
+      const n = m && name(m[1], i);
+      return n ? n + " " + m[2].replace(" and ", AND[i]) + (m[3] ? ITS[i] : "") : null;
+    });
+    return parts.every(Boolean) ? parts.join(i === 2 ? " ; " : "; ") : null;
+  };
+  const say = (rx, ...f) => window.PEARLS_UI_PATS.push([rx, ...f.map((fn, i) => m => { const l = list(m[m.length - 1], i); return l && fn(l, m[1]); })]);
+  const OF = {Spanish: ["español", "espanhol", "espagnol", "ספרדית"], French: ["francés", "francês", "français", "צרפתית"]};
+  say(/^New English recordings from Har Bracha: (.+)\.$/,
+    l => `Nuevas grabaciones en inglés de Har Bracha: ${l}.`, l => `Novas gravações em inglês da Har Bracha: ${l}.`,
+    l => `Nouveaux enregistrements en anglais de Har Bracha : ${l}.`, l => `הקלטות חדשות באנגלית מהר ברכה: ${l}.`);
+  say(/^New Hebrew recordings from Har Bracha: (.+)\.$/,
+    l => `Nuevas grabaciones en hebreo de Har Bracha: ${l}.`, l => `Novas gravações em hebraico da Har Bracha: ${l}.`,
+    l => `Nouveaux enregistrements en hébreu de Har Bracha : ${l}.`, l => `הקלטות חדשות בעברית מהר ברכה: ${l}.`);
+  say(/^Har Bracha's own English translation now replaces the AI translation in (.+)\.$/,
+    l => `La traducción inglesa propia de Har Bracha ahora reemplaza la traducción con IA en ${l}.`,
+    l => `A tradução inglesa da própria Har Bracha agora substitui a tradução por IA em ${l}.`,
+    l => `La traduction anglaise de Har Bracha remplace désormais la traduction par IA dans ${l}.`,
+    l => `התרגום לאנגלית של הר ברכה עצמה מחליף עכשיו את תרגום ה־AI ב${l}.`);
+  say(/^Har Bracha's own (Spanish|French) translation now replaces the AI translation in (.+)\.$/,
+    (l, x) => `La traducción de Har Bracha al ${OF[x][0]} ahora reemplaza la traducción con IA en ${l}.`,
+    (l, x) => `A tradução em ${OF[x][1]} da própria Har Bracha agora substitui a tradução por IA em ${l}.`,
+    (l, x) => `La traduction ${x === "Spanish" ? "espagnole" : "française"} de Har Bracha remplace désormais la traduction par IA dans ${l}.`,
+    (l, x) => `התרגום ל${OF[x][3]} של הר ברכה עצמה מחליף עכשיו את תרגום ה־AI ב${l}.`);
+  say(/^New in (Spanish|French), in Har Bracha's own translation: (.+)\.$/,
+    (l, x) => `Nuevo en ${OF[x][0]}, en la traducción propia de Har Bracha: ${l}.`,
+    (l, x) => `Novo em ${OF[x][1]}, na tradução da própria Har Bracha: ${l}.`,
+    (l, x) => `Nouveau en ${OF[x][2]}, dans la traduction de Har Bracha : ${l}.`,
+    (l, x) => `חדש ב${OF[x][3]}, בתרגום של הר ברכה עצמה: ${l}.`);
+  say(/^Har Bracha's latest corrections to the (English|Spanish|French) of (.+)\.$/,
+    (l, x) => `Últimas correcciones de Har Bracha al texto en ${x === "English" ? "inglés" : OF[x][0]}: ${l}.`,
+    (l, x) => `Últimas correções da Har Bracha no texto em ${x === "English" ? "inglês" : OF[x][1]}: ${l}.`,
+    (l, x) => `Dernières corrections de Har Bracha au texte ${{English: "anglais", Spanish: "espagnol", French: "français"}[x]} : ${l}.`,
+    (l, x) => `התיקונים האחרונים של הר ברכה בתרגום ל${x === "English" ? "אנגלית" : OF[x][3]}: ${l}.`);
+}
 /* Credits: the AI voice paragraph (split by its links) and the licence list */
 window.PEARLS_UI_WORDS.push(
   ["(Apache 2.0) through", "(Apache 2.0) mediante", "(Apache 2.0) por meio do", "(Apache 2.0) via", "(Apache 2.0) באמצעות"],
