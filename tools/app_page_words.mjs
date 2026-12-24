@@ -7,9 +7,9 @@ const a = (u, t) => `<a href="${u}" rel="noopener">${t} ↗</a>`;
 export const APP_SLUG = "peninei-halakha-app";
 export const APP = {
   pt: {
-    title: "Pearls: um app imersivo de Peninei Halakha",
-    desc: "Um jeito inovador e divertido de aprender judaísmo e halachá (lei judaica): playlists, rádio, texto que acompanha a voz e quizzes. App gratuito e independente.",
-    h1: "Um jeito imersivo de aprender Peninei Halakha em português",
+    title: "Estude Peninei Halakha num app imersivo em português | Pearls",
+    desc: "Um jeito inovador e divertido de aprender judaísmo e halachá (lei judaica): playlists, rádio, texto que acompanha a voz e quizzes. Totalmente gratuito.",
+    h1: "Estude Peninei Halakha num app imersivo em português",
     link: "App para Peninei Halakha", open: "Abrir o Pearls em português",
     lead: c => `O Pearls é um app gratuito para estudar <i>Peninei Halakha</i>, os livros de halachá do Rav Eliezer Melamed. São ${c.all} capítulos em português. Ele abre no navegador do celular, do tablet ou do computador, e você não precisa criar conta.`,
     not: "O Pearls é um app independente, feito com a permissão da Yeshivat Har Bracha. Não é o app oficial deles.",
@@ -34,9 +34,9 @@ export const APP = {
     site: "O site Peninei Halakha", others: "Esta página em outros idiomas"
   },
   en: {
-    title: "Pearls: an immersive Peninei Halakha app in English",
-    desc: "An innovative, entertaining way into Jewish learning and halakha (Jewish law): playlists, radio, text that follows the voice, and quizzes. Free and independent.",
-    h1: "An immersive way to learn Peninei Halakha",
+    title: "Study Peninei Halakha in an immersive app in English | Pearls",
+    desc: "An innovative, entertaining way into Jewish learning and halakha (Jewish law): playlists, radio, text that follows the voice, and quizzes. Completely free.",
+    h1: "Study Peninei Halakha in an immersive app in English",
     link: "An app for Peninei Halakha", open: "Open Pearls in English",
     lead: c => `Pearls is a free app for studying <i>Peninei Halakha</i>, Rabbi Eliezer Melamed’s books of halakha. It has ${c.all} chapters in English. It opens in the browser on a phone, tablet or computer, and you don’t need an account.`,
     not: "Pearls is an independent app, made with Yeshivat Har Bracha’s permission. It is not their official app.",
@@ -61,9 +61,9 @@ export const APP = {
     site: "The Peninei Halakha website", others: "This page in other languages"
   },
   es: {
-    title: "Pearls: una app inmersiva de Peninei Halakha",
-    desc: "Una forma innovadora y entretenida de aprender judaísmo y halajá (ley judía): playlists, radio, texto que sigue la voz y preguntas. App gratis e independiente.",
-    h1: "Una forma inmersiva de aprender Peninei Halakha en español",
+    title: "Estudia Peninei Halakha con una app inmersiva en español | Pearls",
+    desc: "Una forma innovadora y entretenida de aprender judaísmo y halajá (ley judía): playlists, radio, texto que sigue la voz y preguntas. Totalmente gratis.",
+    h1: "Estudia Peninei Halakha con una app inmersiva en español",
     link: "App para Peninei Halakha", open: "Abrir Pearls en español",
     lead: c => `Pearls es una app gratuita para estudiar <i>Peninei Halakha</i>, los libros de halajá del Rav Eliezer Melamed. Tiene ${c.all} capítulos en español. Se abre en el navegador del móvil, de la tableta o del ordenador, y no hace falta crear una cuenta.`,
     not: "Pearls es una app independiente, hecha con permiso de Yeshivat Har Bracha. No es su app oficial.",
@@ -88,9 +88,9 @@ export const APP = {
     site: "El sitio de Peninei Halakha", others: "Esta página en otros idiomas"
   },
   fr: {
-    title: "Pearls : une app Peninei Halakha immersive",
-    desc: "Découvrez le judaïsme et la halakha (loi juive) de façon innovante et ludique : playlists, radio, texte qui suit la voix et quiz. App gratuite et indépendante.",
-    h1: "Une façon immersive d’apprendre Peninei Halakha en français",
+    title: "Étudiez Peninei Halakha avec une app immersive en français | Pearls",
+    desc: "Découvrez le judaïsme et la halakha (loi juive) de façon innovante et ludique : playlists, radio, texte qui suit la voix et quiz. Entièrement gratuit.",
+    h1: "Étudiez Peninei Halakha avec une app immersive en français",
     link: "App pour Peninei Halakha", open: "Ouvrir Pearls en français",
     lead: c => `Pearls est une app gratuite pour étudier <i>Peninei Halakha</i>, les livres de halakha du Rav Eliézer Melamed. Elle contient ${c.all} chapitres en français. Elle s’ouvre dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur, sans créer de compte.`,
     not: "Pearls est une app indépendante, faite avec la permission de Yeshivat Har Bracha. Ce n’est pas leur app officielle.",
@@ -115,9 +115,9 @@ export const APP = {
     site: "Le site Peninei Halakha", others: "Cette page dans d’autres langues"
   },
   he: {
-    title: "Pearls: אפליקציה לפניני הלכה, חוויית לימוד סוחפת",
-    desc: "דרך חדשנית ומהנה ללמוד הלכה ויהדות: רשימות השמעה, רדיו, הקלטות של הר ברכה ושאלות לבדיקה עצמית. אפליקציה חינמית ועצמאית.",
-    h1: "פניני הלכה: חוויית לימוד סוחפת",
+    title: "לומדים פניני הלכה באפליקציה סוחפת בעברית | Pearls",
+    desc: "דרך חדשנית ומהנה ללמוד הלכה ויהדות: רשימות השמעה, רדיו, הקלטות של הר ברכה ושאלות לבדיקה עצמית. לגמרי בחינם.",
+    h1: "לומדים פניני הלכה באפליקציה סוחפת בעברית",
     link: "אפליקציה לפניני הלכה", open: "לפתיחת Pearls בעברית",
     lead: c => `Pearls היא אפליקציה חינמית ללימוד <i>פניני הלכה</i>, ספרי ההלכה של הרב אליעזר מלמד. יש בה ${c.all} פרקים בעברית. היא נפתחת בדפדפן, בטלפון, בטאבלט או במחשב, ואין צורך לפתוח חשבון.`,
     not: "Pearls היא אפליקציה עצמאית, שנעשתה ברשות ישיבת הר ברכה. היא אינה האפליקציה הרשמית שלהם.",

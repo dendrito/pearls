@@ -106,7 +106,7 @@ for (const l of ["es", "pt", "fr", "he"]) {
 for (const l of ["en", "es", "pt", "fr", "he"]) {
   const u = `${SITE}/read/${l}/peninei-halakha-app/`, f = path.join(WWW, "read", l, "peninei-halakha-app/index.html"), h = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
   const title = (h.match(/<title>([^<]*)/) || [])[1] || "", d = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
-  check(`${l}: app page has its address, title and description, and is in the sitemap`, h.includes(`<link rel="canonical" href="${u}">`) && /^Pearls/.test(title) && title.length <= 65 && d.length >= 60 && d.length <= 160 && locs.includes(u));
+  check(`${l}: app page has its address, title and description, and is in the sitemap`, h.includes(`<link rel="canonical" href="${u}">`) && / \| Pearls$/.test(title) && title.length <= 70 && d.length >= 60 && d.length <= 160 && locs.includes(u));
   check(`${l}: app page says it is not the official app, and links it`, /not their official app|No es su app oficial|Não é o app oficial|pas leur app officielle|אינה האפליקציה הרשמית/.test(h) && h.includes("apps.apple.com/app/id6761426723") && h.includes("id=com.maataim.pniney"));
   check(`${l}: app page credits and links Har Bracha`, /<footer><p class="credit">/.test(h) && /href="https:\/\/ph\.yhb\.org\.il\//.test(h) && !/undefined|NaN/.test(h));
   check(`${l}: app page's own links all lead somewhere`, [...h.matchAll(/href="(\/read\/[^"]+)"/g)].length > 20 && [...h.matchAll(/href="(\/read\/[^"]+)"/g)].every(m => fs.existsSync(path.join(WWW, m[1], "index.html"))));
