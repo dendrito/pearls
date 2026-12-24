@@ -1,0 +1,112 @@
+{
+ "01-19-01": {
+  "version": "181",
+  "question": "Celui qui débarrasse un champ de ses pierres, quel travail enfreint-il ?",
+  "answers": {
+   "4e2a79c68b82678d29e38cc62ebc5164": "Un dérivé du travail de semer (zoréa’).",
+   "7bdc85aa96e813ea7916458554c007e6": "Un dérivé du travail de labourer (‘horech).",
+   "86d1278c0ef6bc7701a6f1e4a485052d": "Un dérivé du travail de tanner (me’abed).",
+   "a1bb2a7e41bf7202f5fac37f19e585ef": "Un dérivé du travail de racler (mémahéq)."
+  }
+ },
+ "01-19-02": {
+  "version": "182",
+  "question": "À quelle condition est-il permis à une personne qui n’a aucun intérêt à creuser un sillon ni à retourner la terre de traîner une table sur le sol ?",
+  "answers": {
+   "abfb2f677bba4782e816d4755b937b40": "Quand il n’est pas certain qu’un sillon se formera.",
+   "ff01ae84fdfb7d4d7b5961e38f03115e": "Cela lui est permis dans tous les cas.",
+   "b0e0874d9402277439b48d1e2b6c0b31": "Seulement sur une terre où l’on ne cultive rien.",
+   "d54eea503e92d86a5fdcd60c1d6b5ed9": "Seulement dans un endroit où il y a un érouv."
+  }
+ },
+ "01-19-03": {
+  "version": "183",
+  "question": "Laquelle des choses suivantes est-il permis de faire ?",
+  "answers": {
+   "a90d8b138f92a4c381d90442c03ed8b0": "Traîner un banc sur le sol, quand il n’est pas certain qu’un sillon se formera.",
+   "78afbf9e7965ace6d8d39365009a9fe7": "Jeter des graines à un endroit où les gens marchent et où il est vraisemblable qu’elles ne pousseront pas.",
+   "fdd2d88c48e207d9207ba01c720b0a08": "Toutes les réponses sont justes.",
+   "74a2e0b726a8b699a6319bc250525597": "Ouvrir des arroseurs la veille de Chabbat, de sorte que l’opération se poursuive pendant Chabbat."
+  }
+ },
+ "01-19-04": {
+  "version": "184",
+  "question": "Une personne a ouvert l’arrosage avant Chabbat et, une fois Chabbat entré, elle veut le fermer. Cela lui est-il permis ?",
+  "answers": {
+   "c4994a142e842a557d42cd5cb8b618ab": "Non, c’est un dérivé du travail de semer (zoréa’).",
+   "99a45a233568eb1962f13945021838dd": "Non, c’est un dérivé du travail de labourer (‘horech).",
+   "cc4ebd19b5158c6c2aa74636523498d4": "Oui, à condition que les plantes aient bu tout leur besoin.",
+   "ec29e4ca568b7203225834a8d6f8ed42": "Oui, il n’y a pas là de mélakha."
+  }
+ },
+ "01-19-05": {
+  "version": "185",
+  "question": "Est-il permis d’utiliser un évier dont l’eau s’écoule vers des plantes qui ont déjà bu tout leur besoin ?",
+  "answers": {
+   "d27452a4061aeb0be5166d273921443b": "C’est interdit.",
+   "26fdec75fee36d33d73397e9b9241a8f": "Ce n’est permis que si l’évier ne nous appartient pas.",
+   "ce77ead77f38bb23797292db2f715496": "Ce n’est permis que si les plantes ne nous appartiennent pas.",
+   "03b59a3b4756054ffb6432ca989eb800": "C’est permis."
+  }
+ },
+ "01-19-06": {
+  "version": "186",
+  "question": "Est-il permis, le Chabbat, de détacher un rameau de myrte d’une branche coupée ?",
+  "answers": {
+   "bd59f348e650a83e095256bbbf43afa4": "Ce n’est permis que s’il y a là une autre personne qui rappellera de ne pas mettre le rameau dans l’eau.",
+   "45a800c93686d2cdaa52fc3660dee8c1": "Ce n’est permis qu’avant la Havdala.",
+   "e284c205b5ddf2b98d044130908d9bc5": "C’est interdit.",
+   "72002e757c7a9e41a2b715345e9de550": "C’est permis."
+  }
+ },
+ "01-19-07": {
+  "version": "187",
+  "question": "Sur quelle balançoire est-il interdit de se balancer, le Chabbat ?",
+  "answers": {
+   "26c54a5c46453434656ae9072cd100a0": "Une balançoire suspendue à une branche d’arbre.",
+   "e14a7b06ca25b79ba8f5f82fe1d320a3": "Une balançoire faite en bois.",
+   "19315dcb1337ebc570bcafc5e2745166": "Une balançoire suspendue à une barre fichée dans un tronc d’arbre.",
+   "b1e52f48b067ffbcf38daf40951f9025": "Une balançoire qui se trouve sous un arbre portant des fruits."
+  }
+ },
+ "01-19-08": {
+  "version": "188",
+  "question": "Est-il permis, le Chabbat, de sentir une fleur sur un arbre dont les branches sont dures ?",
+  "answers": {
+   "87b1c7c02da1ebf23e27657add599753": "Il est permis de la sentir, et il est également permis de déplacer la branche.",
+   "9b3f58c1bf04380a620a007c278e919b": "Il est permis de la sentir, mais il ne faut pas déplacer la branche.",
+   "5f87bdc6d6662f2821fbe7616aa61b72": "Ce n’est permis que si l’on met les mains dans ses poches, ou à un endroit où l’on n’en viendra pas à cueillir par erreur.",
+   "119705abe8fb067034fb0e7b3e96853a": "Ce n’est permis que s’il y a là un ami qui rappellera de ne pas cueillir ; dans tous les cas, il est interdit de déplacer la branche."
+  }
+ },
+ "01-19-09": {
+  "version": "189",
+  "question": "Est-il permis de mettre un rameau de myrte dans l’eau, le Chabbat ?",
+  "answers": {
+   "849657c275e89ba43e26d5f36ded770c": "C’est permis.",
+   "eabe4ff76d02f5d751066bcac7a2402a": "C’est interdit.",
+   "a01cc3f75f5c7f5eb5e101eedaa4a679": "Ce n’est permis que s’il ne porte pas de fleurs.",
+   "6683ac4a853b5eac75b1d4979c509348": "Ce n’est permis que s’il était dans l’eau avant Chabbat."
+  }
+ },
+ "01-19-10": {
+  "version": "190",
+  "question": "Est-il permis d’arracher une feuille d’une plante en pot, le Chabbat ?",
+  "answers": {
+   "9a08791cae10d321a9fc9a29a5cf86fb": "Il n’est permis d’arracher qu’une feuille de la bonne plante, mais non une mauvaise herbe.",
+   "989450daa09ea904d71c65d90d14ad9c": "C’est permis.",
+   "9dddf9100e23198505c788315c8a6d04": "C’est interdit.",
+   "4cdaf11807fee238e7b25c3129955154": "Ce n’est permis que si c’est un pot non percé."
+  }
+ },
+ "01-19-11": {
+  "version": "191",
+  "question": "En quoi consiste le travail de mettre en gerbe (mé’amer) ?",
+  "answers": {
+   "25f55349b3f277392c74ce8ecafd30ee": "Rassembler des choses qui ont poussé de la terre.",
+   "0e9ba84ed9f8778c05af909f6f5828ff": "Rassembler des choses qui ont poussé de la terre, dans un but commercial.",
+   "61e523cd778ee2315c9e1576a176596a": "Rassembler des choses qui ont poussé de la terre, à l’endroit où elles ont poussé, dans un but commercial.",
+   "ef16bb2178156af6d4c078466baed778": "Rassembler des choses qui ont poussé de la terre, à l’endroit où elles ont poussé."
+  }
+ }
+}

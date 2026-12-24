@@ -1,0 +1,82 @@
+{
+ "02-01-02": {
+  "version": "320",
+  "question": "¿Por qué Shmuel le nació a Jana solo después de que ella rezara tanto en el tabernáculo?",
+  "answers": {
+   "75e8415c3d22b54b52143c659754b98a": "Para hacer descender un alma grande como la de Shmuel hace falta mucho rezo.",
+   "6a9c15994ef2888e11ab2904144b11fc": "Para enseñarnos que el tabernáculo es el lugar más selecto para el rezo.",
+   "bf1d9052f3aa72496d7d08d37495198b": "Para enseñarnos las leyes del rezo, por ejemplo, que hay que pronunciar las palabras del rezo con los labios, pero no es necesario decirlas en voz alta.",
+   "ede8dca4c8ec3575fda0250e6d0376a1": "Para que Elí el cohen viera cuánto rezaba y comprendiera que decía la verdad y que no estaba ebria."
+  }
+ },
+ "02-01-04": {
+  "version": "321",
+  "question": "¿Cuándo tiene la persona, según todas las opiniones, un precepto de la Torá de rezar?",
+  "answers": {
+   "10c68cc88afc9be6f3c737d6c7b3a4e3": "Cuando se encuentra en un aprieto.",
+   "dbe72c117af57a699421efe6dd3b2206": "Cuando le ocurrió algo bueno.",
+   "ab47df600aba2beb209542e2df7b29c1": "Cuando le ocurrió un milagro.",
+   "6eecdab57b20b63d8b2072688be31d44": "Cuando se arrepiente de un pecado."
+  }
+ },
+ "02-01-05": {
+  "version": "322",
+  "question": "¿Qué ventaja tienen los rezos sobre los sacrificios?",
+  "answers": {
+   "018c6effc90d9769cd53bbed65159d9c": "Con los sacrificios, la persona puede pensar que después de haber ofrecido el sacrificio sus pecados fueron perdonados y puede volver a pecar, mientras que a quien reza el rezo lo lleva a acercarse a HaShem.",
+   "f13d637ae494842178c148f5a73374e9": "Los sacrificios los ofrecen solo los cohanim, y los rezos los puede rezar cualquiera.",
+   "2c93f4f686fd2d46f5c6e40392745baf": "En el rezo hay lugar para incluir pedidos personales.",
+   "e9233548626f3e6b661c34dfc91b5e4a": "Los rezos pueden realizarse con «Minián», y los sacrificios no."
+  }
+ },
+ "02-01-06": {
+  "version": "323",
+  "question": "¿Por qué decidieron los miembros de la Gran Asamblea fijar un orden uniforme para los rezos?",
+  "answers": {
+   "ef104b5fc08b830edb1e81f229f7df01": "Para unir al pueblo.",
+   "e93d3796cf9b0d2e27e9b3253b240c97": "Para que se pudiera formar un «Minián».",
+   "744c0715d54cd87a702726a5313c473f": "Para asegurarse de que todos rezaran un rezo serio.",
+   "519f0ba2658a64bf392008a10f8beb42": "Para que los romanos vieran que todos rezan y no promulgaran decretos contra el rezo."
+  }
+ },
+ "02-01-07": {
+  "version": "324",
+  "question": "¿Qué rezo instituyó cada uno de los patriarcas, y en correspondencia con qué sacrificio instituyeron ese rezo los miembros de la Gran Asamblea?",
+  "answers": {
+   "ce5264c1ebec7bfd0cfa506b19591586": "Arvit: Abraham, pues en el judaísmo el día comienza desde la noche, y los sabios lo instituyeron en correspondencia con los sacrificios voluntarios, y por eso el rezo es optativo. Shajarit: Itzjak, y los sabios lo instituyeron en correspondencia con el sacrificio diario de la mañana. Minjá: Yaakov, y los sabios lo instituyeron en correspondencia con el sacrificio diario de la tarde.",
+   "12a32d2180606e721ab4409c237220f9": "Shajarit: Abraham, y los sabios lo instituyeron en correspondencia con el sacrificio diario de la mañana. Minjá: Itzjak, y los sabios lo instituyeron en correspondencia con el sacrificio diario de la tarde. Arvit: Yaakov, y los sabios lo instituyeron en correspondencia con la subida de los miembros de los sacrificios al altar.",
+   "b5c7225b3f610af34cc3c75246f56be8": "Shajarit: Yaakov, y los sabios lo instituyeron en correspondencia con el sacrificio festivo («jaguigá»). Minjá: Abraham, y los sabios lo instituyeron en correspondencia con el sacrificio de paz («shelamim»). Arvit: Itzjak, y no fue instituido en correspondencia con ningún sacrificio, y por eso el rezo es optativo.",
+   "48ec45db97d627d1052a1ffaaa6381e7": "Shajarit: Abraham, y los sabios lo instituyeron en correspondencia con el sacrificio diario de la mañana. Minjá: Itzjak, y los sabios lo instituyeron en correspondencia con el sacrificio diario de la tarde. Arvit: Yaakov, y los sabios lo instituyeron en correspondencia con los sacrificios voluntarios, y por eso el rezo de Arvit es optativo."
+  }
+ },
+ "02-01-08": {
+  "version": "325",
+  "question": "Según la halajá, ¿qué es lo mínimo en lo que hay que tener intención?",
+  "answers": {
+   "2e54495620051534906df6dea0cd8495": "La bendición de los patriarcas («Avot»).",
+   "9221aee2cf77db63d955d3d638f72d69": "El primer versículo del Shemá y la bendición de los patriarcas («Avot»).",
+   "de9d9d38bb7050e081614f91ec2e57af": "Las dieciocho bendiciones completas.",
+   "d21e47be0e40baf592d5a20119d29c73": "El primer versículo del Shemá y la bendición de «Shemá Kolenu»."
+  }
+ },
+ "02-01-09": {
+  "version": "326",
+  "question": "¿Cuál es la halajá respecto del rezo de la Amidá?",
+  "answers": {
+   "913d70447ad755fcc7a9947b05010eb3": "Todos los juristas coinciden en que la Amidá se dirá en voz alta para despertar la intención. Además, hay que saltar en el lugar y aplaudir para aumentar la propia intención a costa de la intención del vecino.",
+   "77fb3049fd5fa0784e734626d7531c5e": "La Amidá, por su gran interioridad, debe ser pensada únicamente en el corazón.",
+   "a50506962f6f42e34cdf64787464b0f1": "Según la mayoría de los juristas hay que decirla de modo que quien reza la oiga con sus oídos, pero en voz baja, para que sus vecinos no la oigan. Y según la mayoría de los cabalistas ni siquiera la hará oír a sus propios oídos, pero aun así debe articularla con los labios.",
+   "f48e75ea11bceb6866f43d47807f3de4": "Según la mayoría de los juristas hay que articularla con los labios sin emitir sonido. Y según la mayoría de los cabalistas hay que hacerla oír a los propios oídos, pero que sus vecinos no la oigan."
+  }
+ },
+ "02-01-10": {
+  "version": "327",
+  "question": "¿Cuál es la ley del rezo para quien no entiende hebreo?",
+  "answers": {
+   "2e489c20e39bba831ed0f845dbca6a78": "Puede elegir en qué idioma rezar, a condición de que siga rezando en ese mismo idioma toda la vida.",
+   "393f2267313959cc26dd7954b59df46d": "Por la base de la ley puede elegir en qué idioma rezar la Amidá, en su idioma o en hebreo, pero nosotros no conocemos la traducción exacta de ciertas palabras, y por eso no se debe rezar en traducción.",
+   "bacbd8d2f13408fb303279997b2f5809": "Puede elegir en qué idioma rezar, en un idioma que conoce o en hebreo, a condición de que entienda al menos el significado del primer versículo del Shemá y de la bendición de los patriarcas («Avot»).",
+   "659b10baaaa57eb3b7e5ad48f8f018ce": "Puede elegir en qué idioma rezar, en un idioma que conoce o en hebreo, aunque no lo entienda en absoluto, porque es la lengua sagrada y tiene un valor en sí misma."
+  }
+ }
+}

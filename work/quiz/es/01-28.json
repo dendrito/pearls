@@ -1,0 +1,142 @@
+{
+ "01-28-01": {
+  "version": "288",
+  "question": "¿Qué es un enfermo común?",
+  "answers": {
+   "1ed258676d857be08d72c6132a81a61f": "Todo aquel de quien un médico dice que tiene que tomar un medicamento.",
+   "01aa1297023709cadf192793c9c21e44": "Todo aquel que tiene algún malestar.",
+   "ced82a8e4065b7881841df08c6f8ad5f": "Un enfermo que cayó en cama y cuya vida no corre peligro.",
+   "f3c1e7c0807c012a73112632744ca36c": "Quien padece una enfermedad por la que no cancelaría unas vacaciones."
+  }
+ },
+ "01-28-02": {
+  "version": "289",
+  "question": "¿Cuál es la mejor manera de tratar a un enfermo de todo el cuerpo cuya vida no corre peligro?",
+  "answers": {
+   "98e0a9dd3ffd3f551b65fa311dff9fc5": "De un modo diferente al habitual.",
+   "6126a559288df6ef8f0ec4ba0cb61ad5": "De la manera habitual, como en los días hábiles.",
+   "d7fc0a70d308b6ac228f59c09c3f7a7d": "Las prohibiciones rabínicas, de un modo diferente al habitual.",
+   "085fdfb36e71f55f5cd360170b49a8fb": "Por medio de un médico gentil."
+  }
+ },
+ "01-28-03": {
+  "version": "290",
+  "question": "¿En qué caso le permitiremos a un enfermo de una parte del cuerpo transgredir prohibiciones de los sabios de un modo diferente al habitual?",
+  "answers": {
+   "f5d4ac7dbd5fdc4d33119f522055e9c7": "Cuando tiene calor y afirma que no puede soportarlo.",
+   "39bb094824155d4cd9cbca730a6ce895": "Cuando tiene mucho frío, hasta el punto de que su cuerpo tiembla.",
+   "48bfd4b0a73ff9097e0ee92d5f39720c": "Cuando quiera, porque está enfermo.",
+   "8179ffbdd54d071672aa77e95766600c": "Cuando tiene un sufrimiento y no solo una molestia."
+  }
+ },
+ "01-28-04": {
+  "version": "291",
+  "question": "¿Cuándo le está permitido a un enfermo leve hacer cosas que lo curan?",
+  "answers": {
+   "ffd2af112d347f3f62984deb2d70c739": "Todo medicamento que cura está prohibido, pero los calmantes para el dolor están permitidos.",
+   "119025469c23e0d19193179f62db4b9b": "Solo están permitidos los medicamentos que no fueron hechos por un especialista, como los «remedios de la abuela».",
+   "6da0dca502cf5d8938b25590cc9b4438": "Está prohibido usar un medicamento para cuyo uso hay que realizar una labor.",
+   "7ad8dcf247d1198713dd67a5474939db": "Está permitido comer y beber cosas que también las personas sanas comen y beben, aunque curen o calmen el dolor."
+  }
+ },
+ "01-28-05": {
+  "version": "292",
+  "question": "¿Cuándo se considera que un enfermo de una parte del cuerpo está sufriendo?",
+  "answers": {
+   "094d96369244ebe6a96671420db8eb81": "Si no es capaz de comer a causa de su dolor.",
+   "6856094d190c0696eace4ccb1a2665db": "Si renunciaría a unas vacaciones a causa de la enfermedad.",
+   "f0773d6655c2ee0cca464b3ab97b43a2": "Si no logra dormir a causa de su dolor.",
+   "3ebab97223d33c380cc71092d4224fba": "Si estaría dispuesto a caminar un kilómetro en un día hábil para tomar el medicamento."
+  }
+ },
+ "01-28-06": {
+  "version": "293",
+  "question": "Una persona que comenzó a tomar medicamentos el miércoles a causa de una gripe, ¿tiene permitido seguir tomándolos en Shabat, y por qué?",
+  "answers": {
+   "bbe88006dd476b2041d3d9eac5ecbf6d": "Sí, porque es para cumplir el precepto del deleite del Shabat.",
+   "256b3e2f8cf666add35672147f59fa4a": "Sí, porque comenzó a tomarlos antes del Shabat.",
+   "47c2e1de269fb89c31634a3204be93b6": "No, porque no es un enfermo en peligro.",
+   "93d97b1611924330b7dcdae58c1efb39": "No, está prohibido tomar medicamentos en Shabat."
+  }
+ },
+ "01-28-07": {
+  "version": "294",
+  "question": "¿Qué hará en Shabat una mujer que sufre de congestión de leche?",
+  "answers": {
+   "4f81ca2ac4ef7dc47cdb1bcfbc8f9836": "Se extraerá la leche a un recipiente que contenga leche de vaca, para que se anule en la mayoría y no se distinga por sí misma.",
+   "f4fffbe8eeb0ffcc5c632bf85617645d": "Se extraerá la leche para que se pierda, por ejemplo en la pileta, pues en caso de sufrimiento los sabios permitieron una prohibición rabínica.",
+   "9d039a02fa114a1b8358ba9c93a6119d": "Se extraerá la leche a un recipiente, a condición de que en ese mismo Shabat alimente al bebé con esa leche.",
+   "b28873e3f4bb2dddcb5cb174730bf5d4": "No hay manera de permitirle que se extraiga la leche, porque no se trata de un peligro de vida («pikuaj nefesh»)."
+  }
+ },
+ "01-28-08": {
+  "version": "295",
+  "question": "¿En cuál de los siguientes casos no se transgrede la prohibición de untar («memareaj»)?",
+  "answers": {
+   "97ba9e3f39be1421d27fd6dab502356e": "Cuando se unta por placer.",
+   "9ba561fa5162df1a6bbe0d73521b8f3b": "Cuando se unta por medio de un utensilio y no con las manos.",
+   "1be6730579ae7185b70b5c1aaabd2162": "Cuando se unta una pomada que se quiere que se absorba por completo en la piel.",
+   "b79ea3e673c02265178548c2a5f7e13c": "Cuando se unta con un fin médico."
+  }
+ },
+ "01-28-09": {
+  "version": "296",
+  "question": "¿Cuál es el fundamento del permiso para poner una curita por un simple malestar?",
+  "answers": {
+   "e7b06352b82dd4ea772b5ec21ee74a17": "No hay ninguna sustancia que pase de la curita al cuerpo, y por eso no es una curación.",
+   "a86d9e051475aef67e16712679e49962": "La curita es una curación pequeña, que se permitió también por un simple malestar.",
+   "81515904bdab0caea99e3264d8df1de5": "Las curitas de hoy son pequeñas, y por eso no se consideran una curación.",
+   "9280fdb702f86f88b9688001cd42705f": "La curita no cura, sino que solo protege."
+  }
+ },
+ "01-28-10": {
+  "version": "297",
+  "question": "En los casos en los que está permitido usar un medicamento, ¿está permitido romper su envase?",
+  "answers": {
+   "a91ba2ea283253b2f861628057c56acc": "No.",
+   "016973e1e4521e68275a3792eaad323f": "Solo por medio de un gentil.",
+   "7dbb53de9f4e9b3d77f92a4bfecfcaf2": "De un modo diferente al habitual.",
+   "9349d3ad46dbd4c4df979f09b069363a": "Sí, y hay quienes son estrictos y rompen el envoltorio de tal manera que ya no se lo pueda usar."
+  }
+ },
+ "01-28-11": {
+  "version": "298",
+  "question": "¿Por qué está prohibido tomar la temperatura sin motivo en Shabat con un termómetro de mercurio?",
+  "answers": {
+   "6f08b1233350f782b0b7845c7d1005d5": "Por ser una actividad propia de los días hábiles («uvdin dejol»).",
+   "31c28064288cfc386983db47938a4bc7": "Porque es «muktzé» por ser repulsivo («mejamat mius»).",
+   "944d45329bfc70ae770d287afea0ccc4": "Porque es «muktzé» por sí mismo («mejamat gufó»).",
+   "f1178bd621963addc7e18e1a7d272bdc": "Porque, al dilatarse el mercurio, transgrede la labor de desprender («mefarek»)."
+  }
+ },
+ "01-28-12": {
+  "version": "299",
+  "question": "¿Cuál de las siguientes cosas está permitido hacer en Shabat?",
+  "answers": {
+   "7436432eee62d90c5e1fb00456455209": "A quien sufre de hongos le está permitido poner talco medicinal en los zapatos.",
+   "3ffadc7d5eee18793ddac77110d46c73": "Untarse crema para manos para tener las manos suaves.",
+   "b94d117f45eefc90de9fa7b7a4ad25d5": "Ponerse algodón en los oídos.",
+   "4bb2390ffba0e6b8338568473614dec5": "Todas las respuestas son correctas."
+  }
+ },
+ "01-28-13": {
+  "version": "300",
+  "question": "¿Puede un masajista profesional darles en Shabat a sus familiares o amigos un masaje destinado a que se sientan bien, y por qué?",
+  "answers": {
+   "278a560a483680c7884e52113bbc90fb": "No; él es profesional, y por eso en su caso se considera una actividad propia de los días hábiles («uvdin dejol»).",
+   "2bb26c78c942e030fb3f16937df2b477": "Sí, porque está acostumbrado a hacerlo todo el tiempo y no es algo especial para él.",
+   "e77491d7eef4f23ac214684f533024b1": "Sí, porque ellos no tienen malestares y él no se lo hace en el marco de un tratamiento.",
+   "beb38878a7db24fd0d50231dd5b4f0cc": "No; el masaje está prohibido en Shabat por ser una curación."
+  }
+ },
+ "01-28-14": {
+  "version": "301",
+  "question": "¿A qué médico conviene ir en Shabat?",
+  "answers": {
+   "4d3c2d85737944ae64f117dedbf9e364": "A un médico religioso, porque no transgredirá prohibiciones por el enfermo.",
+   "ddbe9d687bc5f2c2afe34757eeb9fcd7": "A un médico gentil, que no transgrede ninguna prohibición.",
+   "2f287d7fe3958f79ca82e46ced376482": "No hay diferencia.",
+   "523bb0fc984b2d375bac9d6290b41fe2": "A un médico secular, porque de todos modos profana el Shabat."
+  }
+ }
+}

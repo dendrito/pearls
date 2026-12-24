@@ -1,0 +1,202 @@
+{
+ "01-10-02": {
+  "version": "75",
+  "question": "¿Cuál es la definición de la labor de cocinar?",
+  "answers": {
+   "3edbe94f74969fa3d031c2add8864b2a": "Hacer aptos los alimentos o mejorarlos por medio del calor.",
+   "f27209b950cfed206c209fb6906615aa": "Hacer aptos los alimentos o mejorarlos endureciéndolos con calor.",
+   "bd8981c482a9267289c03ffc122fabe1": "Hacer aptos los alimentos o mejorarlos directamente sobre el fuego (también la electricidad se considera fuego).",
+   "7ddf9e7b1e721f69e900b92d94b59637": "Hacer aptos los alimentos o mejorarlos ablandándolos con calor."
+  }
+ },
+ "01-10-03": {
+  "version": "76",
+  "question": "Según la halajá, ¿cuándo se considera cocinado un alimento, de modo que se le aplique la regla «no hay cocción después de la cocción» y se lo pueda calentar en Shabat?",
+  "answers": {
+   "6981f0627fb0635654e245ce5f052e08": "Todo el que fue cocinado, aunque sea un poco.",
+   "6b02b9428f5185e7328cc3650a7e5e97": "Cuando se completó la mayor parte de su cocción.",
+   "e7119e11fe0ed5298c85102f390863e6": "Cuando se cocinó en la medida del alimento de Ben Drosai.",
+   "86ae8fa75215b17694a6fd45364a90e6": "Cuando terminó su cocción."
+  }
+ },
+ "01-10-04": {
+  "version": "77",
+  "question": "¿Cuál es la temperatura que según todas las opiniones no es un calor intolerable para la mano («iad soledet bó»)?",
+  "answers": {
+   "21a0cc8fff47cef9874dc375b44b0327": "Inferior a 90 grados.",
+   "003f88675aa8c623179dca8ec6fdce9a": "Inferior a 71 grados.",
+   "6520413adf4704f79631511445231a55": "Inferior a 37,3 grados (la temperatura corporal de una persona sana).",
+   "34147aba6586a4f3d2e8dc3b9dfff46f": "Inferior a 45 grados."
+  }
+ },
+ "01-10-05": {
+  "version": "78",
+  "question": "Según la halajá, ¿está permitido colocar sobre la «plata» eléctrica una salsa solidificada que al calentarse se volverá líquida?",
+  "answers": {
+   "8a82c3bdfafd25b39426f39d0b7fab02": "Los sefaradíes lo permiten; los ashkenazíes escribieron que se acostumbra ser estricto.",
+   "bd070888da5f07da5367a072bfb1cab5": "Los sefaradíes lo prohíben, y los ashkenazíes escribieron que se acostumbra ser flexible.",
+   "d4288a402be3e5af1e2bb6cd1ae6f63a": "No.",
+   "f4ee3155df0d6b5c595583fce338bc4f": "Sí."
+  }
+ },
+ "01-10-06": {
+  "version": "79",
+  "question": "¿Le está permitido a un ashkenazí o a un sefaradí disfrutar de una sopa que un yemenita calentó sobre la «plata» en Shabat?",
+  "answers": {
+   "f34c650e98839bde67bc84f5c947d3b1": "Solo si el yemenita calentó la sopa para sí mismo.",
+   "a23094f5ac7211e0717ce3a0aad5a84d": "Está permitido, e incluso puede pedirle al yemenita que le caliente la sopa, siempre que no se haga de modo regular.",
+   "c3b72b51d940e94596e10973ee07ff50": "Está prohibido, pues aquí no se trata de diferencias de costumbres sino de una discusión halájica.",
+   "d20a75709ef5549efad9409d4b42f25e": "Está permitido, e incluso puede pedirle al yemenita, por medio de una insinuación, que lo haga."
+  }
+ },
+ "01-10-07": {
+  "version": "80",
+  "question": "¿Está permitido preparar en Shabat un plato instantáneo caliente de sopa o arroz?",
+  "answers": {
+   "fad7cea289e03bd4660b47700163ce9f": "Está permitido en un segundo recipiente.",
+   "8e0eeedf4f05376a753662df331f8154": "Está permitido vertiendo desde un primer recipiente.",
+   "00bdc0c691faea51b3c9e1e2470a40dc": "Está permitido solo en un tercer recipiente.",
+   "d720bbde230ccf9d2c1cd22e0e2b94ca": "Está permitido vertiendo desde un segundo recipiente."
+  }
+ },
+ "01-10-08": {
+  "version": "81",
+  "question": "¿Por qué hay que cuidar de introducir un sobrecito de té solo en un tercer recipiente?",
+  "answers": {
+   "258bd881972cfe4735d6d7636f041a85": "No sea que atice las brasas.",
+   "05b91ec3440a0b65bbe8147240fa6d06": "Porque muchos juristas temen que el té sea de los alimentos de fácil cocción, y también porque según la opinión del Maguén Abraham parece como si se cocinara.",
+   "31b688489a8054e70dd26cbe51a5b56d": "Porque el té es de los alimentos de fácil cocción (libera sabor y color incluso en agua tibia).",
+   "00cdc7053e97ddb113bc02b7602d9788": "¡Es un error! Se puede introducir un sobrecito de té también en un segundo recipiente."
+  }
+ },
+ "01-10-10": {
+  "version": "82",
+  "question": "¿Un bloque de alimento («gush») cocina también en un tercer recipiente?",
+  "answers": {
+   "86bb11fb5d487a83eec4b63d39f4b688": "Es una discusión, y según la halajá se será estricto con un bloque húmedo y flexible con un bloque seco.",
+   "059bef74b89e0dd61e1058ccb80dee89": "Es una discusión, y según la halajá se puede ser flexible (porque es una duda sobre una prohibición rabínica).",
+   "d34408f8202d60d221b253d38aace430": "Es una discusión, y según la halajá se será estricto con un bloque seco y flexible con un bloque líquido.",
+   "0d03eba71c6268faa4ff2c2cbedaf11a": "Es una discusión, y según la halajá corresponde ser estricto con un bloque muy caliente (porque es una duda sobre una prohibición de la Torá)."
+  }
+ },
+ "01-10-11": {
+  "version": "83",
+  "question": "¿Está permitido mojar una galleta en té hirviente preparado en un tercer recipiente?",
+  "answers": {
+   "3a7d516184c9e1370497b189872eee4c": "A priori está permitido, y a posteriori está prohibido comer la galleta.",
+   "1fa26484e6496cb2f244d5fd4a81fcf1": "Está prohibido.",
+   "bdff97c18e32a933ad65ba6126a87e9a": "Está permitido.",
+   "39c92350477a97f79dbf75e0dd6507a0": "A priori está prohibido, y a posteriori está permitido comer la galleta."
+  }
+ },
+ "01-10-12": {
+  "version": "84",
+  "question": "Un guisado hirviente fue retirado de la «plata» antes de que terminara su cocción. ¿Está permitido revolverlo con una cuchara?",
+  "answers": {
+   "8af75ca867b09cc02633e055f25c88a3": "Sí.",
+   "49e79ed959ae6c78e4099a155d29290e": "Sí, pero hay ashkenazíes que son estrictos en esto.",
+   "01dfee984d7c89fc3d0c0a9e632e3020": "Solo si quien revuelve no tiene la intención de mejorar el guisado.",
+   "ccc496fa910b454d9a29c8213073c5c7": "No."
+  }
+ },
+ "01-10-13": {
+  "version": "85",
+  "question": "Según la opinión de la mayoría de los juristas, ¿está permitido agregar agua caliente de una caldera que está sobre la «plata» a un guisado que está sobre la «plata» y a punto de quemarse? Si es así, ¿cómo?",
+  "answers": {
+   "01fa83535e23a2d0014e575755026f95": "Está prohibido en cualquier situación, porque tanto en un segundo recipiente como al verter desde la caldera misma el agua descendió del grado de primer recipiente, y está prohibido elevarla nuevamente a ese grado, porque eso es cocinar.",
+   "f2e112195ad221bfaf8529536fe959aa": "Está permitido, y si es necesario se puede agregar agua de un segundo recipiente siempre que el agua esté a una temperatura intolerable para la mano («iad soledet bó»), pero está prohibido retirar la olla de la «plata».",
+   "66fbb9e0b3e0acebafd0d7241cea7fa5": "Está permitido retirando la olla de la «plata» y vertiendo el agua en ella directamente desde la caldera, y si es difícil verter desde la caldera directamente a la olla, se puede agregar agua de un segundo recipiente siempre que el agua esté a una temperatura intolerable para la mano («iad soledet bó»).",
+   "099cf5c2fc5a4936e83dde71c4e874be": "Está permitido, y si es necesario se puede agregar agua retirando la olla de la «plata» y vertiendo el agua en ella directamente desde la caldera, pero verter desde un segundo recipiente está prohibido, porque entonces se eleva el grado del agua al de primer recipiente, y eso es cocinar."
+  }
+ },
+ "01-10-14": {
+  "version": "86",
+  "question": "¿Cuándo estará permitido dejar un guisado desde el viernes sobre un fuego descubierto?",
+  "answers": {
+   "eea6a04a0bf7af7b6bb1b30bccb32940": "Está permitido si no tiene motivo para avivar el fuego porque el guisado ya está listo para comer, o si el guisado no está listo pero cubre el fuego para recordarse a sí mismo no atizar las brasas.",
+   "49b7955c301ee52bca40d1efab34d41a": "Está prohibido en cualquier situación, porque parece como si cocinara en Shabat.",
+   "d92a818b6fe75994ffda35013239d597": "Está permitido solo si el guisado está listo y cubrió el fuego para recordar no ocuparse de él.",
+   "54f1081239b2b1562e8d1548600f19ea": "Si es un guisado seco al que no se le agregará agua en Shabat y cubrió el fuego que está debajo de la olla."
+  }
+ },
+ "01-10-16": {
+  "version": "87",
+  "question": "¿Está permitido dejar un guisado sobre un fuego cubierto?",
+  "answers": {
+   "57abed8d2e4ef7a12878235d654cd83d": "Está permitido.",
+   "b4d66a277394b6c66e3a145ac5448c57": "Está permitido solo si el guisado ya está cocinado por completo.",
+   "e58eb2344674fab2068dfff49e82ad2b": "Está prohibido.",
+   "76bfa88bc9fd41ac1c50fddbe5edbd4f": "Sí. Y en las hornallas de gas es bueno, a priori, cubrir también las perillas."
+  }
+ },
+ "01-10-17": {
+  "version": "88",
+  "question": "¿Está permitido dejar un guisado dentro de un horno eléctrico?",
+  "answers": {
+   "ed5630b212bf0355e7ed74845f896596": "La ley del horno eléctrico es como la del fuego cubierto, y está permitido.",
+   "4ebb648676af4ffe074920b37370e90c": "La ley del horno eléctrico es como la del fuego descubierto, y está prohibido.",
+   "19016493ebc5076ab05d7c04a732398d": "La ley del horno eléctrico es como la del fuego descubierto, pero si se realiza una acción equivalente a cubrir de ceniza las brasas del horno (como colocar papel de aluminio grueso o cubrir las perillas), el horno se considerará como un fuego cubierto.",
+   "33b1a5ebfb8f33df93ec1fc9381c2243": "No."
+  }
+ },
+ "01-10-19": {
+  "version": "89",
+  "question": "A priori, quien va a devolver a la «plata» un guisado que se cocinó por completo (no hay temor de que se aumente el fuego), debe cuidar de:",
+  "answers": {
+   "eadc8b9c0d7f806974a2c6eaaba4697f": "Según los flexibles: no hay problema en devolverlo; según los que prohíben: no apoyarlo en el suelo, no apartar de él su atención y seguir sosteniendo la olla.",
+   "e4c1d2256ebe422896b50a07b8df92d4": "Según los flexibles: no apoyarlo en el suelo, no apartar de él su atención y seguir sosteniendo la olla; según los que prohíben: además, colocar una separación entre la «plata» y el guisado.",
+   "09a78c244887373a947e1283bdc864a5": "Según los flexibles: no apoyarlo en el suelo, no apartar de él su atención y seguir sosteniendo la olla; según los que prohíben: no se debe devolver.",
+   "cbe82950980696c15bf6733bfcb229ba": "Según los flexibles: no hay problema en devolverlo; según los que prohíben: no apoyarlo en el suelo, no apartar de él su atención, seguir sosteniendo la olla y colocar una separación entre la «plata» y la olla."
+  }
+ },
+ "01-10-20": {
+  "version": "90",
+  "question": "¿Está permitido trasladar en Shabat una olla de una «plata» a otra?",
+  "answers": {
+   "67f3e93c82d16edff2ecfbe2ec5fd29c": "Sí.",
+   "cc6f6c91497adeba7b6540c72b04eb4f": "Está permitido solo si el guisado ya está cocinado por completo.",
+   "8af36bb0914be4dbf415b8e3daa475fc": "Está permitido solo en el caso de un guisado seco cocinado por completo.",
+   "d842118c217348d8a3e436ce33560423": "No."
+  }
+ },
+ "01-10-22": {
+  "version": "91",
+  "question": "¿Está permitido introducir agua caliente en un termo en Shabat?",
+  "answers": {
+   "8d6e3e6a20739d13f4ee2baf5c019050": "Está prohibido (es la prohibición de envolver alimentos para conservar su calor, «hatmaná»).",
+   "bcc95d26805edb23df75c13e892c5524": "Está permitido solo con agua que no esté a una temperatura intolerable para la mano («iad soledet bó»).",
+   "dec8d48baa596af18313e94f3e954f38": "Ninguna respuesta es correcta.",
+   "2005ac3e9b5fdeee01bb70d348a05fe5": "Está permitido."
+  }
+ },
+ "01-10-23": {
+  "version": "92",
+  "question": "La razón de quienes prohíben usar una olla de cocción lenta («crock-pot») para un guisado cuya cocción ya terminó es la prohibición de:",
+  "answers": {
+   "edee685e0e19423d873945285c7f416d": "Dejar el guisado sobre el fuego («shehiá»).",
+   "ce0cc748396bb91aba4dd5bf52751f25": "Cocinar.",
+   "9b48de561d03321a1f92f338fbd0a3f5": "Revolver («meguis»).",
+   "1b0152240cf8f3e31581eed842073c69": "Envolver para conservar el calor («hatmaná»)."
+  }
+ },
+ "01-10-24": {
+  "version": "93",
+  "question": "En la casa de la familia Maimón encendieron el calentador eléctrico de agua antes de Shabat. ¿Está permitido abrir el grifo de agua caliente en Shabat cuando se sabe con certeza que el agua del calentador está ahora a una temperatura intolerable para la mano («iad soledet bó»)?",
+  "answers": {
+   "3a8212a0f08cc1412da4e0466cb5db95": "Está permitido solo si tienen la posibilidad de calentar el agua también por medio del sol (en días calurosos).",
+   "ab26a6bc6c1afa143ae869dc7b086999": "Está permitido.",
+   "2fa010f58998bf7057504566659c329e": "Está prohibido.",
+   "75736f68a39b058a74460c393d503a07": "Está permitido solo si abre también el grifo de agua fría, para que el agua que salga del grifo no esté a una temperatura intolerable para la mano."
+  }
+ },
+ "01-10-25": {
+  "version": "94",
+  "question": "Quienes permiten usar un calentador solar en Shabat consideran que el agua que se calienta en él:",
+  "answers": {
+   "e378418a1b5fd90a325df8ad79febd98": "Se cocina con algo calentado por el fuego («toladot haur»).",
+   "48d7a7c90fe1601d1b887d8d1c60221f": "No se cocina en absoluto.",
+   "fa5a01f0d7316c5d9cb402218778f968": "Se cocina con algo calentado por el sol («toladot jamá»).",
+   "84eb7706c29d0144fecebf045715ba87": "Se cocina con el sol mismo."
+  }
+ }
+}

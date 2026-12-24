@@ -1,0 +1,122 @@
+{
+ "01-09-01": {
+  "version": "63",
+  "question": "¿Qué labores originales («avot melajá») fueron mencionadas explícitamente en la Torá?",
+  "answers": {
+   "ff47fe40c4ed0ccf0c5d38d5a6178f48": "Encender fuego.",
+   "d552c6d070b4a565a92979caf29cd05e": "Arar, cosechar, encender fuego y transportar.",
+   "2627967e7ef274b593a9cae5aa97b01b": "Todas las labores de la elaboración del pan.",
+   "e58a95c449ad088440661f56a5d19aa5": "Encender fuego y transportar."
+  }
+ },
+ "01-09-02": {
+  "version": "64",
+  "question": "¿Cuál es la diferencia halájica entre una labor original («av melajá») y una labor derivada («toladá»)?",
+  "answers": {
+   "846e1f79f231270f76c87623437d7f0f": "Las labores derivadas están prohibidas solo por la Torá.",
+   "c46465d1f6137064265a2079f371ae0d": "No hay diferencia halájica entre ellas.",
+   "21984fa022a9e89610ad2d2a8f152688": "Está permitido realizar labores derivadas de un modo diferente al habitual («shinui») y de modo indirecto («grama»).",
+   "07a4fab581bd6f88fd7f311828e154ff": "Las labores derivadas están prohibidas solo por los sabios."
+  }
+ },
+ "01-09-03": {
+  "version": "65",
+  "question": "Dos personas introdujeron juntas una carga del dominio público al dominio privado. Una puede cargarla sola y la otra no puede. ¿Cuál es su situación?",
+  "answers": {
+   "575b4239a52123a50e159ead5b2a2363": "Ambas transgredieron una prohibición rabínica.",
+   "d69547e32f09d01e9d7b11ae2d5c5231": "La primera transgredió una prohibición de la Torá, y la segunda, la prohibición rabínica de «quien ayuda» («mesaiea»).",
+   "62ad1edc6c0e30e6bb5ee1d6b1d9ae3d": "La primera transgredió la prohibición de la Torá de profanar el Shabat, y la segunda, la prohibición de la Torá de «quien ayuda» («mesaiea»).",
+   "26355b0de2a0ab4cf245ba72d3233a58": "Ambas transgredieron la prohibición de la Torá de profanar el Shabat."
+  }
+ },
+ "01-09-04": {
+  "version": "66",
+  "question": "¿Por qué está prohibido montar un animal en Shabat?",
+  "answers": {
+   "33b5493da717b69d04b444f4810cdd69": "Por ser una actividad propia de los días hábiles («uvdin dejol»).",
+   "65643f96e6bc472ce3514ba0b7143014": "Es un decreto de los sabios, no sea que salga fuera del área sabática («tjum»).",
+   "c966bb705374085e521ae84a46212e31": "Es un decreto de los sabios, no sea que llegue a arrancar una rama.",
+   "f90fe58aae51416e56105f8985416fe0": "Es una prohibición de la Torá: «Para que descansen tu buey y tu asno como tú»."
+  }
+ },
+ "01-09-05": {
+  "version": "67",
+  "question": "¿Cuál es la ley de un acto sin intención («davar sheeinó mitkavén») y de una consecuencia ineludible («psik reisha»)?",
+  "answers": {
+   "67851a6d67689135ae1aceda99c6cb63": "Ambos están permitidos.",
+   "f5bfee7b054d6c1f4a1497bef7a528ae": "Un acto sin intención está permitido, y una consecuencia ineludible está prohibida.",
+   "aa9851ca799cb89ea3dc08a81f57b44e": "Ambos están prohibidos por los sabios.",
+   "90d2958fa73c0f32426e62d7ddbc927d": "Un acto sin intención está prohibido por los sabios, y una consecuencia ineludible está prohibida por la Torá."
+  }
+ },
+ "01-09-06": {
+  "version": "68",
+  "question": "Quien cava un pozo que no necesita, sino que solo necesita la tierra que sale de él. Este caso es un ejemplo de:",
+  "answers": {
+   "ea41c1394c5c27068eb15507b69e97a4": "Un modo diferente al habitual («shinui»).",
+   "d79efc7db8506ee773abcb35ea4839da": "Quien estropea («mekalkel»).",
+   "a8239738ebb205eccaacc7951b5803f0": "Una labor que no es necesaria en sí misma («melajá sheeiná tzrijá legufá»).",
+   "f3e5e4287ab5495db778f4e8de5c47c9": "Una acción indirecta («grama»)."
+  }
+ },
+ "01-09-07": {
+  "version": "69",
+  "question": "¿Cuál es la ley de quien demuele sin la finalidad de construir?",
+  "answers": {
+   "a6dc3eee1ee8b7ee4d64fe87634d0628": "Es una discusión entre Rabí Iehudá y Rabí Shimón.",
+   "acbd3b125011d149e5430d12103c268d": "Está prohibido por los sabios.",
+   "0eded091427498152aec57d068ab05fd": "Está prohibido por la Torá.",
+   "713285337f813fa74dd0aefcb0a54b30": "Está prohibido por los sabios, pero esta prohibición se considera más grave que las demás prohibiciones rabínicas."
+  }
+ },
+ "01-09-08": {
+  "version": "70",
+  "question": "Dani ató un nudo duradero («shel kaiamá»). ¿Qué prohibición transgredió?",
+  "answers": {
+   "e8331bc1e41dac01263760b78424348b": "Una prohibición de la Torá.",
+   "c44178e1091f3bea719bd6b641438a28": "Una prohibición rabínica.",
+   "3ab49899ee13c25d78bc3f62e940bd33": "Transgredió una costumbre.",
+   "62e26d2b8411eb1d34dfba9664349140": "Una actividad propia de los días hábiles («uvdin dejol»)."
+  }
+ },
+ "01-09-09": {
+  "version": "71",
+  "question": "¿Está permitido aventar trigo al viento, de modo que la separación misma del trigo la realice el viento, mientras que quien lo avienta solo la causa?",
+  "answers": {
+   "dc09c88c6c45e1bdb1a4adfcf79e00ff": "Está prohibido por la Torá.",
+   "31f52ec821ed1ad1dab02522b62360bb": "Está permitido, porque es una acción indirecta («grama»).",
+   "404f9e91714818435edb9ca5867b25c1": "Está prohibido, porque es una acción indirecta («grama»).",
+   "0641e97b8448017f1592926c9a554189": "Está prohibido por los sabios."
+  }
+ },
+ "01-09-10": {
+  "version": "72",
+  "question": "¿Está permitido a los padres realizar una labor por medio de sus hijos pequeños?",
+  "answers": {
+   "bbea4c1d7ce75dee748ba0503db79ed9": "Está prohibido por la Torá.",
+   "010c4389694102ac265e5d06ed9b272c": "Es una discusión, y se dictaminó como los estrictos.",
+   "cfe5e8baf24bb279ebb4d4edab53a081": "Está prohibido por los sabios.",
+   "67306dcef17edff2f49d79321e05d6c4": "Es una discusión, y se dictaminó como los flexibles."
+  }
+ },
+ "01-09-11": {
+  "version": "73",
+  "question": "¿Qué prohibición está permitido transgredir para cumplir un precepto?",
+  "answers": {
+   "1dade7080861665a24ee711108349cd6": "Una doble prohibición rabínica («shvut deshvut»).",
+   "dc3497176c43dbb7df72e8e57e2c45b6": "Está prohibido transgredir prohibición alguna para cumplir un precepto.",
+   "c23c230aef7b9efe4c9e159966db9d03": "Se discute si está permitida una prohibición rabínica («shvut») o solo una doble prohibición rabínica («shvut deshvut»), y se dictaminó que está permitido transgredir solo una doble prohibición rabínica.",
+   "181d4fc4dd8108f20e077c9758e49e74": "Una prohibición rabínica («shvut»)."
+  }
+ },
+ "01-09-12": {
+  "version": "74",
+  "question": "¿Qué le está permitido a un judío a quien se le presentó la posibilidad de comprarle una casa a un gentil en la tierra de Israel?",
+  "answers": {
+   "e595c28756554b356a3014a622b1cd75": "No hay permiso para realizar una labor cuya base sea de la Torá, sino solo para mover «muktzé».",
+   "b4ee7db3806ebbbbc58caeb5778a97ac": "Escribirá el documento con dos atenuantes rabínicos («trei derabanán»), por ejemplo, pidiéndole al gentil que escriba el documento de un modo diferente al habitual.",
+   "853bfd4aa71332b2fb99f92111b2bd2f": "Le pedirá al gentil que escriba el documento.",
+   "4702592dfbcd131905a06e2400e8aef5": "Escribirá él mismo el documento de un modo diferente al habitual."
+  }
+ }
+}

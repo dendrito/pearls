@@ -1,0 +1,112 @@
+{
+ "01-19-01": {
+  "version": "181",
+  "question": "Quien quita piedras del campo, ¿qué labor transgrede?",
+  "answers": {
+   "4e2a79c68b82678d29e38cc62ebc5164": "Una derivación («toladá») de «sembrar».",
+   "7bdc85aa96e813ea7916458554c007e6": "Una derivación («toladá») de «arar».",
+   "86d1278c0ef6bc7701a6f1e4a485052d": "Una derivación («toladá») de «curtir».",
+   "a1bb2a7e41bf7202f5fac37f19e585ef": "Una derivación («toladá») de «alisar»."
+  }
+ },
+ "01-19-02": {
+  "version": "182",
+  "question": "Una persona que no desea hacer surcos ni remover la tierra, ¿bajo qué condición tiene permitido arrastrar una mesa sobre la tierra?",
+  "answers": {
+   "abfb2f677bba4782e816d4755b937b40": "Cuando no es seguro que haga un surco.",
+   "ff01ae84fdfb7d4d7b5961e38f03115e": "Le está permitido en cualquier situación.",
+   "b0e0874d9402277439b48d1e2b6c0b31": "Solo en una tierra en la que no se cultiva nada.",
+   "d54eea503e92d86a5fdcd60c1d6b5ed9": "Solo en un lugar que tiene Eruv."
+  }
+ },
+ "01-19-03": {
+  "version": "183",
+  "question": "¿Qué de lo siguiente está permitido hacer?",
+  "answers": {
+   "a90d8b138f92a4c381d90442c03ed8b0": "Arrastrar un banco sobre el suelo, cuando no es seguro que haga un surco.",
+   "78afbf9e7965ace6d8d39365009a9fe7": "Tirar semillas en un lugar por donde caminan personas y donde lo probable es que no crezcan.",
+   "fdd2d88c48e207d9207ba01c720b0a08": "Todas las respuestas son correctas.",
+   "74a2e0b726a8b699a6319bc250525597": "Abrir aspersores en la víspera de Shabat, de modo que la acción continúe en Shabat."
+  }
+ },
+ "01-19-04": {
+  "version": "184",
+  "question": "Una persona que abrió el riego antes de Shabat y después de que entró el Shabat quiere cerrarlo, ¿le está permitido?",
+  "answers": {
+   "c4994a142e842a557d42cd5cb8b618ab": "No, es una derivación («toladá») de «sembrar».",
+   "99a45a233568eb1962f13945021838dd": "No, es una derivación («toladá») de «arar».",
+   "cc4ebd19b5158c6c2aa74636523498d4": "Sí, a condición de que las plantas hayan bebido todo lo que necesitan.",
+   "ec29e4ca568b7203225834a8d6f8ed42": "Sí, no hay en ello una labor."
+  }
+ },
+ "01-19-05": {
+  "version": "185",
+  "question": "¿Está permitido usar una pileta cuya agua se vierte sobre plantas que ya bebieron todo lo que necesitan?",
+  "answers": {
+   "d27452a4061aeb0be5166d273921443b": "Está prohibido.",
+   "26fdec75fee36d33d73397e9b9241a8f": "Está permitido solo si la pileta no es suya.",
+   "ce77ead77f38bb23797292db2f715496": "Está permitido solo si las plantas no son suyas.",
+   "03b59a3b4756054ffb6432ca989eb800": "Está permitido."
+  }
+ },
+ "01-19-06": {
+  "version": "186",
+  "question": "¿Está permitido arrancar en Shabat una ramita de mirto («hadás») de una rama cortada?",
+  "answers": {
+   "bd59f348e650a83e095256bbbf43afa4": "Está permitido solo si hay allí otra persona que le recuerde no poner la rama en agua.",
+   "45a800c93686d2cdaa52fc3660dee8c1": "Está permitido solo antes de la Havdalá.",
+   "e284c205b5ddf2b98d044130908d9bc5": "Está prohibido.",
+   "72002e757c7a9e41a2b715345e9de550": "Está permitido."
+  }
+ },
+ "01-19-07": {
+  "version": "187",
+  "question": "¿En qué columpio está prohibido columpiarse en Shabat?",
+  "answers": {
+   "26c54a5c46453434656ae9072cd100a0": "Un columpio que cuelga de la rama de un árbol.",
+   "e14a7b06ca25b79ba8f5f82fe1d320a3": "Un columpio hecho de madera.",
+   "19315dcb1337ebc570bcafc5e2745166": "Un columpio que cuelga de una vara clavada en el tronco de un árbol.",
+   "b1e52f48b067ffbcf38daf40951f9025": "Un columpio que está debajo de un árbol con frutas."
+  }
+ },
+ "01-19-08": {
+  "version": "188",
+  "question": "¿Está permitido oler en Shabat la flor de un árbol cuyas ramas son duras?",
+  "answers": {
+   "87b1c7c02da1ebf23e27657add599753": "Está permitido olerla y está permitido también mover la rama.",
+   "9b3f58c1bf04380a620a007c278e919b": "Está permitido olerla, pero no se debe mover la rama.",
+   "5f87bdc6d6662f2821fbe7616aa61b72": "Está permitido solo si uno pone las manos en los bolsillos o en un lugar donde no llegue a arrancarla por error.",
+   "119705abe8fb067034fb0e7b3e96853a": "Está permitido solo si hay allí un compañero que le recuerde no arrancarla, y en todo caso está prohibido mover la rama."
+  }
+ },
+ "01-19-09": {
+  "version": "189",
+  "question": "¿Está permitido poner una rama de mirto («hadás») en agua en Shabat?",
+  "answers": {
+   "849657c275e89ba43e26d5f36ded770c": "Está permitido.",
+   "eabe4ff76d02f5d751066bcac7a2402a": "Está prohibido.",
+   "a01cc3f75f5c7f5eb5e101eedaa4a679": "Está permitido solo si no tiene flores.",
+   "6683ac4a853b5eac75b1d4979c509348": "Está permitido solo si estaba en agua antes de Shabat."
+  }
+ },
+ "01-19-10": {
+  "version": "190",
+  "question": "¿Está permitido arrancar una hoja de una maceta en Shabat?",
+  "answers": {
+   "9a08791cae10d321a9fc9a29a5cf86fb": "Está permitido arrancar solo una hoja de la planta buena y no una mala hierba.",
+   "989450daa09ea904d71c65d90d14ad9c": "Está permitido.",
+   "9dddf9100e23198505c788315c8a6d04": "Está prohibido.",
+   "4cdaf11807fee238e7b25c3129955154": "Está permitido solo si es una maceta que no está perforada."
+  }
+ },
+ "01-19-11": {
+  "version": "191",
+  "question": "¿Qué es la labor de «apilar» («meamer»)?",
+  "answers": {
+   "25f55349b3f277392c74ce8ecafd30ee": "La recolección de cosas que crecieron de la tierra.",
+   "0e9ba84ed9f8778c05af909f6f5828ff": "La recolección de cosas que crecieron de la tierra, con un fin comercial.",
+   "61e523cd778ee2315c9e1576a176596a": "La recolección de cosas que crecieron de la tierra, en el lugar donde crecieron, con un fin comercial.",
+   "ef16bb2178156af6d4c078466baed778": "La recolección de cosas que crecieron de la tierra, en el lugar donde crecieron."
+  }
+ }
+}

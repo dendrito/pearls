@@ -1,0 +1,71 @@
+{
+ "01-29-01": {
+  "version": "302",
+  "question": "Quais são os dois componentes necessários para um eruv?",
+  "answers": {
+   "6a1a31cf27094cd21ac7de897ec7e57d": "Alugar toda a área a um não-judeu; saber o lugar do eruv.",
+   "94e7756d9443ad2fc9afb3d425653edf": "Rodear a área com uma cerca para transformá-la em domínio privado; criar uma sociedade (colocando um alimento em nome da sociedade) entre todas as pessoas que se encontram na área do eruv.",
+   "ae436b6e3b160fdc47cb406a7732fd53": "Vender toda a área a um não-judeu para que seja um único domínio; colocar comida que crie uma sociedade de fato."
+  }
+ },
+ "01-29-02": {
+  "version": "303",
+  "question": "Na prática, qual é o comprimento da abertura do eruv?",
+  "answers": {
+   "f355cec5d08b69614f4dbc0308b2a72d": "Até mil côvados.",
+   "414ac75b37b4f55a8d0d8f80b72e5a5f": "Até dez côvados.",
+   "d0873133186156bcd4a59db1d5ddce14": "Até dois mil côvados.",
+   "23d8335f36862563676101c518975b1c": "Não há limite."
+  }
+ },
+ "01-29-03": {
+  "version": "304",
+  "question": "Por que não é possível usar os postes de eletricidade como tsurat hapetach (forma de portal) para um eruv?",
+  "answers": {
+   "e2a4cb069993a73441d2c95d5e770582": "Porque é preciso que o estender do fio seja feito especialmente em nome do eruv.",
+   "36cff93fcdd00c380b62c63d0eeafef8": "Porque muitas vezes eles têm mais de 20 côvados de altura.",
+   "8a48ef7cd6867da6380b04806272a2d9": "Porque em geral o espaço entre eles é maior do que 10 côvados.",
+   "e310e4c3bf661571b9892d95f9e2189d": "Porque os fios passam ao lado do poste, e não sobre ele."
+  }
+ },
+ "01-29-05": {
+  "version": "305",
+  "question": "Nos nossos dias, é permitido a uma pessoa cuja doença não afeta todo o corpo tomar remédios produzidos numa fábrica?",
+  "answers": {
+   "148f067848e7eb9a6408e9118787a0f0": "Há divergência, e, quando a indisposição causa sofrimento – é permitido tomá-los.",
+   "7b36be384034f7d2326425f01d27ba81": "Sim, pois hoje não se costuma moer ingredientes em casa.",
+   "242ce0c333f1a990b114e993a23e94f4": "Não: ‘anulada a razão, não foi anulada a instituição’.",
+   "3a0240eebedf16577571aa149817b316": "Não, pois também hoje as fábricas moem ingredientes."
+  }
+ },
+ "01-29-06": {
+  "version": "306",
+  "question": "Por que se costuma colocar matsot para o eruv?",
+  "answers": {
+   "296d6cb9fd70b6443f83d59559a3fab1": "Em lembrança das matsot que o povo de Israel comeu ao sair do Egito.",
+   "8181d896b76cad80fdb5da986559174d": "Porque as matsot são baratas.",
+   "e6f6377fb20d08a10b032f6bc2067b72": "É preciso que o eruv seja próprio para comer, e as matsot se conservam por muito tempo.",
+   "1afa379cad0a83f369fc342bf362dc30": "Segundo o santo Arizal, há nisso um segredo."
+  }
+ },
+ "01-29-07": {
+  "version": "307",
+  "question": "Com que se deve ter cuidado no eruv de uma cidade em que há também profanadores do Shabat?",
+  "answers": {
+   "8621f002a371950d544f80a662da165d": "Dizer explicitamente que se dá parte no eruv também a eles.",
+   "13639811755783d31027f8faf559b6a5": "Dizer explicitamente que não se dá parte no eruv aos profanadores do Shabat.",
+   "54668a80ae242ab78099cfc040e18821": "Alugar as casas dos profanadores do Shabat.",
+   "b43c48ddc8cbffb288d93c306b334e21": "Que o eruv não inclua as estradas entre cidades em que se viaja no Shabat."
+  }
+ },
+ "01-29-08": {
+  "version": "308",
+  "question": "O que farão quando o eruv se rompeu e não há possibilidade de consertá-lo?",
+  "answers": {
+   "799bd19009bb1e796b8209b972330c21": "Avisarão somente as pessoas que têm em casa crianças pequenas, porque estas poderão transportar para elas de modo permitido.",
+   "35347e2644c17b5bcd8acdbbac6946ed": "Em cada comunidade é preciso consultar um rabino, porque cada caso é um caso.",
+   "ce56c2d542aa20137409cf3706cd34c9": "Avisarão somente pessoas das quais se sabe que não tropeçarão nisso, mas não todo o público.",
+   "9d2ef089291cfce193f0274a6c4cfeb0": "Avisarão o público, para que as pessoas não venham a tropeçar e transgredir uma proibição da Torá."
+  }
+ }
+}

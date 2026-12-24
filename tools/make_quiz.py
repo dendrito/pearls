@@ -16,7 +16,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ["en", "es", "pt", "fr"]
 HEB = re.compile(r"[א-ת]")
 LAT = re.compile(r"[A-Za-zÀ-ɏḀ-ỿ]")
-TITLES = ["Yisma’h Moché"]   # names of prayers as Har Bracha prints them: the glossary form for the person isn't meant here
+TITLES = ["Yisma’h Moché", "Magen Avraham", "Maguen Avraham", "Rabbi Yehouda", "Rabbi Chimon"]   # names of prayers, books and sages as Har Bracha prints them: the glossary form for the biblical person isn't meant here
+MODERN = {"01-25-02": ["Yehouda"], "01-26-07": ["Moché"], "01-27-15": ["Moché"]}   # people in a question's story, not the biblical ones
 
 def load(path):
     with open(path, encoding="utf-8") as f: return json.load(f)
@@ -39,14 +40,14 @@ def wrong_forms(lang):
             if f in bad: out[f] = r["use"]
     return out
 
-def problems(lang, he, tr, bad):
+def problems(lang, he, tr, bad, skip=()):
     if tr.get("version") != he["version"]: return ["translated from another version"]
     if set(tr.get("answers", {})) != {a["id"] for a in he["answers"]}: return ["the answers don't match theirs"]
     out = []
     for text in [tr.get("question", "")] + list(tr["answers"].values()):
         if not text.strip(): out.append("an empty text")
         elif len(HEB.findall(text)) > len(LAT.findall(text)): out.append(f"mostly Hebrew: {text[:40]}")
-        for t in TITLES: text = text.replace(t, "")
+        for t in [*TITLES, *skip]: text = text.replace(t, "")
         for f, use in bad.items():
             if re.search(r"(?<![\w’'-])%s(?![\w-])" % re.escape(f), text): out.append(f"“{f}” should be “{use}”")
     if len(set(tr["answers"].values())) != len(tr["answers"]): out.append("two answers read the same")
@@ -65,7 +66,7 @@ def main(argv):
         for ch, qs in he.items():
             tr, ok = done(lang, ch), {}
             for slug, t in tr.items():
-                why = problems(lang, qs[slug], t, bad) if slug in qs else ["no such question"]
+                why = problems(lang, qs[slug], t, bad, MODERN.get(slug, ())) if slug in qs else ["no such question"]
                 if why:
                     bad_total += 1
                     print(f"{lang} {slug}: {'; '.join(why)}")

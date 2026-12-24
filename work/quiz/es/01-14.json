@@ -1,0 +1,92 @@
+{
+ "01-14-01": {
+  "version": "137",
+  "question": "¿Qué es la labor de «esquilar» («gozez»)?",
+  "answers": {
+   "e2906208549b58637fc2723b88ea3b7e": "Separar cosas que crecen sobre un cuerpo.",
+   "15c5915c168ca0b61590676e154e4967": "Separar cosas que crecen sobre un cuerpo, cuando arrancarlas es de provecho para el cuerpo.",
+   "637076c4c5c7893cef0b737cb746e9ca": "Separar cosas que crecen sobre un cuerpo, cuando el cuerpo está vivo.",
+   "823b666c44a3d5dacd462dc31eef0d4d": "Separar cosas que crecen sobre un cuerpo, cuando ello no es de provecho para el cuerpo."
+  }
+ },
+ "01-14-02": {
+  "version": "138",
+  "question": "¿Qué prohibición transgrede una persona que se corta las uñas con la boca?",
+  "answers": {
+   "22746e7951cd758e39f5ccb46e74d4be": "Si las cortó con las muelas no hay problema, pero si las cortó con los dientes delanteros transgrede una prohibición rabínica.",
+   "e5e486fb56d22d150f7beeb3c2c6488c": "Una prohibición rabínica.",
+   "6f8c13da2c6fc5aa94e012d65651775b": "Una prohibición de la Torá.",
+   "9a60e52480a5ae5d27ad7b9ccce9ae87": "No hay en ello prohibición."
+  }
+ },
+ "01-14-03": {
+  "version": "139",
+  "question": "¿Está permitido peinarse en Shabat?",
+  "answers": {
+   "dcece37c9ba8c5a78615896e0d995956": "Está prohibido.",
+   "4982bb0972811ed42b0afc3e3bb22129": "Está permitido solo si uno cuida de peinarse únicamente en Shabat.",
+   "9b68e3ec5e9d1f17c28386f3c3dc70e7": "Está permitido de un modo diferente al habitual.",
+   "5ac0ae00c2b6884c54e248f101d8918e": "Está permitido solo si no hubo posibilidad de peinarse antes de Shabat."
+  }
+ },
+ "01-14-04": {
+  "version": "140",
+  "question": "¿Está permitido ponerse en los labios un lápiz labial transparente en Shabat?",
+  "answers": {
+   "a564b0e2c7fed2a79b51d936d9b90bcf": "Está prohibido.",
+   "dd7bd789e3492899b201c887ea9c3368": "Está permitido solo si ella no tuvo posibilidad de ponérselo antes de Shabat.",
+   "792ceea095f9758bd4c725e619954938": "Está permitido si se quita por sí solo ese mismo día.",
+   "dc8a14ad48f5d9fd351467c4fd2188bd": "Está permitido."
+  }
+ },
+ "01-14-05": {
+  "version": "141",
+  "question": "¿Está permitido usar crema de manos en Shabat?",
+  "answers": {
+   "9f0bd4546e8103f633746bd5b3ff7da1": "Está permitido solo si, sin untar la crema, sangraría en Shabat.",
+   "d772fd10266e5183267d7977a1dae2df": "Está permitido solo si es transparente.",
+   "c14448743e69d6698c9806121c3522fc": "Está permitido.",
+   "c034c5fd1f8cc851fe6b601fe1369b57": "Está prohibido."
+  }
+ },
+ "01-14-06": {
+  "version": "142",
+  "question": "¿Está permitido usar una toallita húmeda en Shabat?",
+  "answers": {
+   "0d14b5a30fcf9cb89a54ca72f12c8de3": "Está permitido, porque el temor de que se transgreda la prohibición de escurrir es lejano, y la persona no tiene en absoluto esa intención sino que solo busca la humedad.",
+   "42b67358baa9c67921be66e1351addc6": "Está permitido solo en caso de gran necesidad.",
+   "59a2488f789e697dc9816004b7a999f5": "Está prohibido, porque se transgredirá la prohibición de escurrir.",
+   "86b9aa98d05b6ab73839434703a5b347": "Está permitido solo para bebés."
+  }
+ },
+ "01-14-07": {
+  "version": "143",
+  "question": "¿Cuál es la ley del uso de pasta dentífrica en Shabat?",
+  "answers": {
+   "3037148ae50d51c656bd7f7946ab333c": "Está prohibido.",
+   "7f2ee975b1c36e7bc8f03f0f8fb9435b": "Está permitido siempre.",
+   "456267c1fb2ee74a8a85813c88f9f9c8": "Es correcto no usarla, así como no se usa jabón, y en caso de necesidad se puede ser flexible.",
+   "bf0f957fb534166978f8bf8be00708e4": "Está permitido solo para un enfermo."
+  }
+ },
+ "01-14-08": {
+  "version": "144",
+  "question": "¿A quién le está permitido ducharse con agua caliente en Shabat? (Cuando no hay temor de cocinar)",
+  "answers": {
+   "759ca89d9a5c92bb0b161226d3ba9957": "A quien sufre mucho sin ello.",
+   "bc9e32d1e64e09095d394e40b1b425a9": "A quien acostumbra ducharse todos los días con agua caliente.",
+   "86febb2d3d0b4bdaa01a25c812383a53": "A quien no tuvo posibilidad de ducharse antes de Shabat.",
+   "9ac58930dfe760ac5b6b4e7e2f7a93b1": "A nadie."
+  }
+ },
+ "01-14-09": {
+  "version": "145",
+  "question": "¿Está permitido realizar en Shabat, en agua caliente, una inmersión preceptiva («tevilat mitzvá»)?",
+  "answers": {
+   "2c4612f03991a348fe1c36891afef03b": "Es una discusión de los juristas, y se acostumbra ser flexible.",
+   "0f489839b5456f54875895f5f4802f0c": "Solo una inmersión que es un deber absoluto, pero no una inmersión que es para adicionar santidad.",
+   "cb0d8e943050442c3bb1a7e6cd3564e7": "Está prohibido según todas las opiniones.",
+   "2d0ad86bab0367585063cbd68469bb4d": "Está permitido según todas las opiniones."
+  }
+ }
+}

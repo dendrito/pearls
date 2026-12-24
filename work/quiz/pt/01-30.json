@@ -1,0 +1,112 @@
+{
+ "01-30-01": {
+  "version": "309",
+  "question": "Uma pessoa passa o Shabat no campo. Qual é o seu techum Shabat?",
+  "answers": {
+   "5abe98b4cd235ac0d66ca331ea2f7f1e": "2.000 côvados em todas as direções, a partir do lugar da cidade mais próxima.",
+   "4623c09b423aac17c8d31a73ab93a454": "Somente os quatro côvados ao seu redor.",
+   "8683f90304afc254e6d9e91e05efbe12": "2.000 côvados na direção da cidade mais próxima, a partir do lugar da pessoa.",
+   "ec2499cadeba6082ce86d75c61470d26": "2.000 côvados em todas as direções, a partir do lugar da pessoa."
+  }
+ },
+ "01-30-02": {
+  "version": "310",
+  "question": "Como se medem os 2.000 côvados do techum Shabat a partir de uma cidade de forma triangular?",
+  "answers": {
+   "f801a7595eba6df653dcb48c00a06ee8": "Inscreve-se a cidade num quadrado, medem-se 2.000 côvados a partir de cada lado do quadrado e inscreve-se o resultado em mais um quadrado.",
+   "46a447999840e7eb9f0647d30b623874": "Inscreve-se o triângulo num círculo, mede-se um raio de 2.000 côvados a partir do círculo e inscreve-se o resultado num quadrado.",
+   "6f0a78d79d0a7ea885b2b046bd6c85fc": "Medem-se 2.000 côvados a partir de cada lado do triângulo.",
+   "dfcdbab349371e81ca224a4eaae62d6a": "Medem-se 2.000 côvados a partir de cada lado do triângulo e inscreve-se o resultado num quadrado."
+  }
+ },
+ "01-30-03": {
+  "version": "311",
+  "question": "Uma pessoa pode emprestar no Shabat o seu talit ao seu amigo, para que ele vá com o talit para fora do techum Shabat do dono?",
+  "answers": {
+   "c2b000964c8e5ab3b3934be077d3d213": "É permitido somente se tiveram essa intenção desde a véspera de Shabat.",
+   "ffd97f822ba74d96ebbe5638da8a7311": "É permitido somente para a necessidade do Shabat.",
+   "9b3538ccc63c35a7480b6e0bed106cde": "Não.",
+   "8f8641f479ed18659dc3c63af774ccc7": "Sim."
+  }
+ },
+ "01-30-04": {
+  "version": "312",
+  "question": "Uma pessoa passa o Shabat a uma distância de 1.000 côvados de uma cidade que tem 5.000 côvados de largura. Até onde chega o seu techum Shabat do lado da cidade?",
+  "answers": {
+   "db80fe28620d0d28379b2828fb10c98a": "Somente até o limite da cidade.",
+   "76850c4d851e99c0240ff2b2ffad1f7c": "Até 1.000 côvados depois da cidade, mas é-lhe proibido entrar na cidade.",
+   "9409eb4a6e7087269dd203aa4dfd774f": "Até exatamente 2.000 côvados a partir do lugar da pessoa, no meio da cidade.",
+   "eba91b3473c817cb588bfae7f659f153": "Até 1.000 côvados menos 4 côvados depois da cidade; a cidade inteira é considerada como 4 côvados."
+  }
+ },
+ "01-30-05": {
+  "version": "313",
+  "question": "Uma cidade a partir da qual se mediu o techum Shabat duas vezes, com resultados diferentes: que resultado se segue?",
+  "answers": {
+   "a6b508b1d546fa07069f7f67f158a48a": "Cada um pode escolher.",
+   "68aa2649dc1a1458e3580e0f856a3abd": "O resultado mais rigoroso, mas em situação de aperto é possível apoiar-se no mais leniente.",
+   "fb42e27dc6c24378b7f4708a8d82ec57": "O resultado mais rigoroso.",
+   "e92c442112213d87e648d0e52dd4bbda": "O resultado mais leniente."
+  }
+ },
+ "01-30-06": {
+  "version": "314",
+  "question": "Uma pessoa passa o Shabat no campo e tem um quadrado de techum Shabat. Como se sabe de que modo o quadrado está orientado, isto é, onde estão os lados e onde estão os cantos?",
+  "answers": {
+   "1c1e285569a995a0d864c0a302115bf8": "O quadrado é orientado segundo os pontos cardeais, isto é, há lados ao norte, ao sul, a leste e a oeste.",
+   "ce135735229b9c8fd0f6dfdc10b84560": "É uma lei da Torá, e por isso é preciso ser rigoroso e andar em cada direção como se houvesse ali um lado.",
+   "03f3173a3d4e10df9737ebc6de4e75b6": "O quadrado é orientado de modo que haja um lado diante do rosto da pessoa na entrada do Shabat.",
+   "a30112551d65ab1640f89133b4e26862": "O quadrado é orientado como a pessoa quiser."
+  }
+ },
+ "01-30-07": {
+  "version": "315",
+  "question": "Uma cidade tem a forma da letra hebraica resh (ר). O seu techum Shabat será um quadrado ou terá a forma da cidade?",
+  "answers": {
+   "d7b9f2d7a77921e69c97ffc5e9d84bad": "Se não há 4.000 côvados entre as extremidades, terá a forma da cidade; se há, será um quadrado.",
+   "b3ba77f7744cf417fc3f4b15840c910e": "Se há 4.000 côvados entre as extremidades, terá a forma da cidade; se não há, será um quadrado.",
+   "eada05dc0171dbc25ede81b9a40e5006": "Se há 4.000 côvados até a cidade mais próxima, terá a forma da cidade; se não há, será um quadrado.",
+   "4a715c24ee3506f76661f0c3c81180ad": "Se não há 4.000 côvados até a cidade mais próxima, terá a forma da cidade; se há, será um quadrado."
+  }
+ },
+ "01-30-08": {
+  "version": "316",
+  "question": "Qual é a distância máxima entre casas diferentes para que sejam consideradas uma cidade e criem um único grande techum Shabat?",
+  "answers": {
+   "a84f72c4fac1f0250e027f27b8907c8b": "Cerca de 38 metros.",
+   "3fb1c6e2e0707f64cbab8f738a7abf69": "Cerca de 40 metros.",
+   "f9bacf9ca9bcbbfc8ee0c44ff466a4ee": "Cerca de 32 metros.",
+   "3fb237746958035b5a6f7626f642d3e9": "Cerca de 52 metros."
+  }
+ },
+ "01-30-10": {
+  "version": "317",
+  "question": "Uma estrada passa ao longo de toda a cidade. Qual é a sua largura mínima para que divida a cidade em duas cidades no que diz respeito ao techum Shabat?",
+  "answers": {
+   "d9369d1e9eccb5699df4be84b0c4a546": "Cerca de 32 metros.",
+   "e4ecee6d6b47a71cc36202043e77e17d": "Cerca de 64 metros.",
+   "3d88f4d21acdbf8bc98234c3d8fd431f": "Cerca de 44 metros.",
+   "43cb05142f07518b8ed8ee709357f82e": "Cerca de 52 metros."
+  }
+ },
+ "01-30-11": {
+  "version": "318",
+  "question": "Uma pessoa saiu para fora do techum Shabat. Em qual dos seguintes casos lhe é proibido sair dos seus 4 côvados?",
+  "answers": {
+   "d01af95bd04a87cce61169c71ef025f2": "Quando saiu intencionalmente e chegou a um lugar rodeado de divisórias.",
+   "1ee2cec429453fb3e9d6404faaa9403e": "Quando viajou de avião para algo de mitsvá e pousou depois da entrada do Shabat.",
+   "e70410062b82c427b67f2e2c80404146": "Quando saiu para salvar vidas e chegou a um lugar não cercado.",
+   "fb10a476356bee1615cb700b7c91fe4f": "Quando voltou por engano para dentro do techum."
+  }
+ },
+ "01-30-12": {
+  "version": "319",
+  "question": "Uma pessoa colocou um eruv techumin. Qual é o seu novo techum?",
+  "answers": {
+   "81be025b67e7a0cf57d86d465ed09549": "Ela tem 2.000 côvados a partir do seu lugar na entrada do Shabat.",
+   "85224b20e3ca35d9dd5236efb373799f": "Ela tem somente 2.000 côvados a partir do lugar do eruv techumin.",
+   "63f4fb6f9490c9551c7121963b347085": "Ela tem 2.000 côvados a partir de qualquer lugar a que chegar no Shabat.",
+   "1acb1987837c4af98f5dd5d796392bfc": "Ela tem 2.000 côvados a partir do seu lugar na entrada do Shabat e também 2.000 côvados a partir do lugar do eruv techumin."
+  }
+ }
+}

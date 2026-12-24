@@ -1,0 +1,71 @@
+{
+ "01-29-01": {
+  "version": "302",
+  "question": "¿Cuáles son los dos componentes necesarios para un Eruv?",
+  "answers": {
+   "6a1a31cf27094cd21ac7de897ec7e57d": "Alquilar toda el área a un gentil y saber dónde está el Eruv.",
+   "94e7756d9443ad2fc9afb3d425653edf": "Rodear el área con un cerco para convertirla en un dominio privado y crear una sociedad (colocando un alimento con ese fin) entre todas las personas que se encuentran en el área del Eruv.",
+   "ae436b6e3b160fdc47cb406a7732fd53": "Vender toda el área a un gentil para que sea un solo dominio y colocar comida que cree una sociedad de hecho."
+  }
+ },
+ "01-29-02": {
+  "version": "303",
+  "question": "En la práctica, ¿qué ancho puede tener una abertura del Eruv?",
+  "answers": {
+   "f355cec5d08b69614f4dbc0308b2a72d": "Hasta mil codos.",
+   "414ac75b37b4f55a8d0d8f80b72e5a5f": "Hasta diez codos.",
+   "d0873133186156bcd4a59db1d5ddce14": "Hasta dos mil codos.",
+   "23d8335f36862563676101c518975b1c": "No hay límite."
+  }
+ },
+ "01-29-03": {
+  "version": "304",
+  "question": "¿Por qué no se pueden usar los postes de electricidad como «forma de portón» («tzurat hapetaj») para el Eruv?",
+  "answers": {
+   "e2a4cb069993a73441d2c95d5e770582": "Porque el cable tiene que ser tendido especialmente para el Eruv.",
+   "36cff93fcdd00c380b62c63d0eeafef8": "Porque muchas veces tienen más de 20 codos de altura.",
+   "8a48ef7cd6867da6380b04806272a2d9": "Porque por lo general el espacio entre ellos es mayor de 10 codos.",
+   "e310e4c3bf661571b9892d95f9e2189d": "Porque los cables pasan por el costado del poste y no por encima de él."
+  }
+ },
+ "01-29-05": {
+  "version": "305",
+  "question": "En nuestros días, ¿le está permitido a una persona que no está enferma de todo el cuerpo tomar medicamentos producidos en una fábrica?",
+  "answers": {
+   "148f067848e7eb9a6408e9118787a0f0": "Es una discusión, y cuando el malestar causa sufrimiento, está permitido tomarlos.",
+   "7b36be384034f7d2326425f01d27ba81": "Sí, pues hoy no se acostumbra moler ingredientes medicinales en la casa.",
+   "242ce0c333f1a990b114e993a23e94f4": "No: «Se anuló el motivo, no se anuló la disposición».",
+   "3a0240eebedf16577571aa149817b316": "No, pues también hoy en las fábricas se muelen ingredientes medicinales."
+  }
+ },
+ "01-29-06": {
+  "version": "306",
+  "question": "¿Por qué se acostumbra colocar matzot para el Eruv?",
+  "answers": {
+   "296d6cb9fd70b6443f83d59559a3fab1": "En recuerdo de las matzot que comió el pueblo de Israel al salir de Egipto.",
+   "8181d896b76cad80fdb5da986559174d": "Porque las matzot son baratas.",
+   "e6f6377fb20d08a10b032f6bc2067b72": "El Eruv tiene que ser apto para comer, y las matzot se conservan por mucho tiempo.",
+   "1afa379cad0a83f369fc342bf362dc30": "Según el santo Arí, hay en ello un secreto."
+  }
+ },
+ "01-29-07": {
+  "version": "307",
+  "question": "¿De qué hay que cuidar en el Eruv de una ciudad en la que hay también personas que profanan el Shabat?",
+  "answers": {
+   "8621f002a371950d544f80a662da165d": "De decir expresamente que se adquiere el Eruv también en favor de ellas.",
+   "13639811755783d31027f8faf559b6a5": "De decir expresamente que no se adquiere el Eruv en favor de quienes profanan el Shabat.",
+   "54668a80ae242ab78099cfc040e18821": "De alquilar las casas de quienes profanan el Shabat.",
+   "b43c48ddc8cbffb288d93c306b334e21": "De que el Eruv no incluya las carreteras interurbanas por las que se viaja en Shabat."
+  }
+ },
+ "01-29-08": {
+  "version": "308",
+  "question": "¿Qué se hace cuando se rompió el Eruv y no hay posibilidad de repararlo?",
+  "answers": {
+   "799bd19009bb1e796b8209b972330c21": "Se avisa solo a las personas que tienen niños pequeños en su casa, porque ellos podrán transportar cosas para ellas de manera permitida.",
+   "35347e2644c17b5bcd8acdbbac6946ed": "En cada comunidad hay que consultar a un rabino, porque cada caso es diferente.",
+   "ce56c2d542aa20137409cf3706cd34c9": "Se avisa solo a las personas de quienes se sabe que no incurrirán en una falta, pero no a todo el público.",
+   "9d2ef089291cfce193f0274a6c4cfeb0": "Se avisa al público, no sea que incurran en una falta y transgredan una prohibición de la Torá."
+  }
+ }
+}

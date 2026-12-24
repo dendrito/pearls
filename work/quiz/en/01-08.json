@@ -18,5 +18,65 @@
    "d35680f60d057b59c5824cbfea998806": "He should make havdala without reciting the berakhot over them, and if they become available to him after havdala, on Saturday night, he should recite the berakhot over them.",
    "8cb008758ea9ce8bb4f4a5228d52adb2": "The candle is indispensable to havdala and the fragrance is not. Therefore, if he has no candle, he should wait until one becomes available, and he may make havdala until Tuesday; but he may forgo the fragrance."
   }
+ },
+ "01-08-03": {
+  "version": "57",
+  "question": "Is it permitted to talk during havdala?",
+  "answers": {
+   "8a6af9188dfd77ecbff77598ee0480ae": "It is forbidden. One must be silent until the person making havdala finishes drinking a “melo lugmav” of the wine. Be-di’avad, one who talked has fulfilled his obligation.",
+   "7d6a7b39189fd9092fabdcf6d3013cdf": "It is forbidden. One must be silent until the person making havdala finishes drinking a “melo lugmav” of the wine, and one who talked must make havdala again.",
+   "634d9641c1739aa871c70512544a5dc4": "It is permitted to talk as long as one does not divert his attention from the havdala.",
+   "212bb251301782193710792da7c0d082": "It is permitted to talk after the first berakha, over the wine, which is the essence of havdala."
+  }
+ },
+ "01-08-04": {
+  "version": "58",
+  "question": "In practice, can one make havdala be-di’avad over beverages that are not distinguished?",
+  "answers": {
+   "65a271d39484a96a93ed388db6fec463": "No.",
+   "9941a41e1a577ee0365eeb6098bd2dd0": "Be-di’avad one may rely on the opinion of Behag that one can make havdala over any beverage that is not water.",
+   "5a7700f01024cb054b548202aad34123": "No, and even over distinguished beverages that are not intoxicating it is forbidden to make havdala, even be-di’avad.",
+   "7f92f586fd4d01d76b98ad6126141160": "Yes, for according to the letter of the law havdala was instituted “over the cup,” and not specifically over a particular beverage."
+  }
+ },
+ "01-08-05": {
+  "version": "59",
+  "question": "What berakha should an Ashkenazic Jew recite over lemon verbena at havdala?",
+  "answers": {
+   "b7e8e81b17271daaf4477c581e2a11ab": "Borei minei vesamim.",
+   "ffb9fca567329be6436c7a258721ad5f": "Ha-noten rei’aĥ tov ba-peirot.",
+   "4849585cde564a23a23c9d8a5f42ea69": "Borei atzei vesamim.",
+   "46fd77d5c7652a1240ad4cd26b114ae5": "Borei isvei vesamim."
+  }
+ },
+ "01-08-06": {
+  "version": "60",
+  "question": "Over what kind of candle does one make havdala?",
+  "answers": {
+   "fc4a89b22bec1b985f1ecba3e751854e": "Most poskim were lenient and allowed making havdala over an electric bulb, but it is proper to be stringent and make havdala over a candle with a wick.",
+   "2bf43c1ab716d297ba7ea329f7ce81b7": "Havdala is fulfilled only with a torch, because the Sages instituted making havdala over a fire that resembles the fire that Adam had, and one does not fulfill the obligation with a candle that has one wick.",
+   "9511e07bac672e8ee62f64dc129f0d6f": "Any candle, even one with only one wick. And one who is stringent and recites the berakha over a candle that gives a great light, may blessing come upon him.",
+   "feb14b5ab4d75c2fdc8180ac8433a4ed": "Le-khatĥila one makes havdala over a candle that has at least 2 wicks. If there is no such candle, one can use two matches. And be-di’avad he may recite the berakha over a candle with one wick."
+  }
+ },
+ "01-08-07": {
+  "version": "61",
+  "question": "Until when can one make havdala if he did not make havdala on Saturday night?",
+  "answers": {
+   "badae88610319afee5a266efee8bf50b": "If he forgot by mistake: until the end of Tuesday. If he did so intentionally: he has lost the berakha.",
+   "1cbb6c7b540e8e7a93ee99d2161617f3": "Until the end of Tuesday.",
+   "b8a8ed09c55247247b93ebbb91a3ae8f": "If he forgot by mistake: until the end of Tuesday. If he did so intentionally: until the end of Sunday.",
+   "abea37f01c737815fc5695f5e383ffcb": "If he forgot by mistake: until the end of Sunday. If he did so intentionally: he has lost the berakha."
+  }
+ },
+ "01-08-08": {
+  "version": "62",
+  "question": "Is it permitted to eat after Shabbat has ended and before havdala?",
+  "answers": {
+   "468aeb4dd72583e4fce87141f52fee22": "It is permitted to eat after Shabbat has ended, provided that he made havdala verbally: in prayer, with “Ata Ĥonantanu,” or by saying “Barukh ha-mavdil bein kodesh le-ĥol.”",
+   "3b4973a23cb5d44568457e0a231a683c": "Yes. The Torah permitted eating immediately after Shabbat ends.",
+   "08962454c194013bb723a502da234727": "It is permitted to eat, but one should not sit down to a meal, because the Sages were concerned that a person who sits down to a meal will forget to make havdala over a cup.",
+   "d81e98cc91a5fdd0aa85c80d13b73c2d": "No. The Sages prohibited eating from sunset until havdala over a cup. However, it is permitted to drink water, and some prohibited even water."
+  }
  }
 }

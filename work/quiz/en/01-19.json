@@ -1,0 +1,112 @@
+{
+ "01-19-01": {
+  "version": "181",
+  "question": "One who clears stones out of a field: which melakha does he violate?",
+  "answers": {
+   "4e2a79c68b82678d29e38cc62ebc5164": "A tolada of Zore’a.",
+   "7bdc85aa96e813ea7916458554c007e6": "A tolada of Ĥoresh.",
+   "86d1278c0ef6bc7701a6f1e4a485052d": "A tolada of Me’abed.",
+   "a1bb2a7e41bf7202f5fac37f19e585ef": "A tolada of Memaĥek."
+  }
+ },
+ "01-19-02": {
+  "version": "182",
+  "question": "A person has no interest in making a furrow and turning over the earth. On what condition is he permitted to drag a table over the earth?",
+  "answers": {
+   "abfb2f677bba4782e816d4755b937b40": "When it is not certain that it will make a furrow.",
+   "ff01ae84fdfb7d4d7b5961e38f03115e": "He is permitted in every case.",
+   "b0e0874d9402277439b48d1e2b6c0b31": "Only on earth where nothing is grown.",
+   "d54eea503e92d86a5fdcd60c1d6b5ed9": "Only in a place where there is an eruv."
+  }
+ },
+ "01-19-03": {
+  "version": "183",
+  "question": "Which of the following is it permitted to do?",
+  "answers": {
+   "a90d8b138f92a4c381d90442c03ed8b0": "To drag a bench over the ground when it is not certain that it will make a furrow.",
+   "78afbf9e7965ace6d8d39365009a9fe7": "To throw seeds in a place where people walk and where they will probably not grow.",
+   "fdd2d88c48e207d9207ba01c720b0a08": "All the answers are correct.",
+   "74a2e0b726a8b699a6319bc250525597": "To turn on sprinklers on Friday so that they will continue to operate on Shabbat."
+  }
+ },
+ "01-19-04": {
+  "version": "184",
+  "question": "A person turned on the irrigation before Shabbat, and after Shabbat began he wants to turn it off. Is he permitted to do so?",
+  "answers": {
+   "c4994a142e842a557d42cd5cb8b618ab": "No, this is a tolada of Zore’a.",
+   "99a45a233568eb1962f13945021838dd": "No, this is a tolada of Ĥoresh.",
+   "cc4ebd19b5158c6c2aa74636523498d4": "Yes, provided that the plants have had all the water they need.",
+   "ec29e4ca568b7203225834a8d6f8ed42": "Yes, there is no melakha in this."
+  }
+ },
+ "01-19-05": {
+  "version": "185",
+  "question": "Is it permitted to use a sink whose water drains to plants that have already had all the water they need?",
+  "answers": {
+   "d27452a4061aeb0be5166d273921443b": "It is forbidden.",
+   "26fdec75fee36d33d73397e9b9241a8f": "It is permitted only if the sink is not his.",
+   "ce77ead77f38bb23797292db2f715496": "It is permitted only if the plants are not his.",
+   "03b59a3b4756054ffb6432ca989eb800": "It is permitted."
+  }
+ },
+ "01-19-06": {
+  "version": "186",
+  "question": "Is it permitted on Shabbat to pull a sprig of myrtle off a branch that has been cut?",
+  "answers": {
+   "bd59f348e650a83e095256bbbf43afa4": "It is permitted only if there is another person there who will remind him not to put the branch in water.",
+   "45a800c93686d2cdaa52fc3660dee8c1": "It is permitted only before havdala.",
+   "e284c205b5ddf2b98d044130908d9bc5": "It is forbidden.",
+   "72002e757c7a9e41a2b715345e9de550": "It is permitted."
+  }
+ },
+ "01-19-07": {
+  "version": "187",
+  "question": "On which swing is it forbidden to swing on Shabbat?",
+  "answers": {
+   "26c54a5c46453434656ae9072cd100a0": "A swing hung on a tree branch.",
+   "e14a7b06ca25b79ba8f5f82fe1d320a3": "A swing made of wood.",
+   "19315dcb1337ebc570bcafc5e2745166": "A swing hung on a pole that is stuck into a tree trunk.",
+   "b1e52f48b067ffbcf38daf40951f9025": "A swing that is under a tree with fruit."
+  }
+ },
+ "01-19-08": {
+  "version": "188",
+  "question": "Is it permitted on Shabbat to smell a flower on a tree whose branches are hard?",
+  "answers": {
+   "87b1c7c02da1ebf23e27657add599753": "It is permitted to smell it, and it is also permitted to move the branch.",
+   "9b3f58c1bf04380a620a007c278e919b": "It is permitted to smell it, but one may not move the branch.",
+   "5f87bdc6d6662f2821fbe7616aa61b72": "It is permitted only if he puts his hands in his pockets or in a place where he will not come to pick it by mistake.",
+   "119705abe8fb067034fb0e7b3e96853a": "It is permitted only if there is a friend there who will remind him not to pick it, and in any case it is forbidden to move the branch."
+  }
+ },
+ "01-19-09": {
+  "version": "189",
+  "question": "Is it permitted to put a sprig of myrtle in water on Shabbat?",
+  "answers": {
+   "849657c275e89ba43e26d5f36ded770c": "It is permitted.",
+   "eabe4ff76d02f5d751066bcac7a2402a": "It is forbidden.",
+   "a01cc3f75f5c7f5eb5e101eedaa4a679": "It is permitted only if there are no flowers on it.",
+   "6683ac4a853b5eac75b1d4979c509348": "It is permitted only if it was in water before Shabbat."
+  }
+ },
+ "01-19-10": {
+  "version": "190",
+  "question": "Is it permitted to pick a leaf from a flowerpot on Shabbat?",
+  "answers": {
+   "9a08791cae10d321a9fc9a29a5cf86fb": "It is permitted to pick only a leaf of the good plant, and not a weed.",
+   "989450daa09ea904d71c65d90d14ad9c": "It is permitted.",
+   "9dddf9100e23198505c788315c8a6d04": "It is forbidden.",
+   "4cdaf11807fee238e7b25c3129955154": "It is permitted only if it is a flowerpot without a hole."
+  }
+ },
+ "01-19-11": {
+  "version": "191",
+  "question": "What is the melakha of Me’amer?",
+  "answers": {
+   "25f55349b3f277392c74ce8ecafd30ee": "Gathering things that grew from the ground.",
+   "0e9ba84ed9f8778c05af909f6f5828ff": "Gathering things that grew from the ground, for a commercial purpose.",
+   "61e523cd778ee2315c9e1576a176596a": "Gathering things that grew from the ground, in the place where they grew, for a commercial purpose.",
+   "ef16bb2178156af6d4c078466baed778": "Gathering things that grew from the ground, in the place where they grew."
+  }
+ }
+}

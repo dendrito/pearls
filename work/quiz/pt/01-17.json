@@ -1,0 +1,82 @@
+{
+ "01-17-01": {
+  "version": "167",
+  "question": "É permitido ligar no Shabat uma máquina de amassar por meio de um controle remoto?",
+  "answers": {
+   "1c1f33da821f67d2341c67c8645b04e2": "É uma proibição da Torá.",
+   "0bdd79cca006b521eef0677d5142c6d6": "É uma proibição rabínica.",
+   "2719066863df6cc91818e382c24ea099": "É permitido para fins de mitsvá, porque isso é grama (causação indireta).",
+   "8900aef0e07fe016df70b6556395cb55": "É permitido, e não somente por meio de um controle remoto."
+  }
+ },
+ "01-17-02": {
+  "version": "168",
+  "question": "Há diferença entre a proibição de ligar um aparelho elétrico que tem um filamento incandescente e a de um aparelho elétrico que não tem um filamento incandescente?",
+  "answers": {
+   "ac315c9ecf87b3bf254c284aee717a95": "Não, as duas são proibições da Torá.",
+   "bf3d9a4cc9a50048245cb205777b60f7": "Não, as duas são proibições rabínicas.",
+   "8f017e2f667896a05638ed72979a482b": "Sim: ligar um aparelho elétrico que tem um filamento incandescente é proibido pela Torá, e ligar um aparelho elétrico que não tem um filamento incandescente é proibido por determinação rabínica.",
+   "d50a05b1e795fd6dabcb6a7cee5bff5b": "Sim: um aparelho elétrico que tem um filamento incandescente é proibido pela Torá, e sobre um aparelho elétrico que não tem um filamento incandescente há divergência."
+  }
+ },
+ "01-17-04": {
+  "version": "169",
+  "question": "Em conclusão, é permitido usar um elevador de Shabat?",
+  "answers": {
+   "3e3109c113d41bea8ecd74dc436599de": "É permitido.",
+   "fe9c43db4eee6ccd0b1209426523ca24": "Há divergência.",
+   "d1f97ca984a3052e24e3ab4467eff1a6": "É permitido, e quem for rigoroso, que a bênção venha sobre ele.",
+   "05be997512c4bebbbda45f1a9746644f": "É proibido, por ser perda de tempo."
+  }
+ },
+ "01-17-08": {
+  "version": "170",
+  "question": "É permitido abrir a geladeira no Shabat?",
+  "answers": {
+   "1c67610ff766c97946c3ed5bec40ce70": "É permitido somente quando o motor não está funcionando.",
+   "6080c010a47e69d2dbbe55055adae371": "É proibido, porque, ao abrir a porta, entra ar quente, que apressa o acionamento do motor de refrigeração da geladeira.",
+   "205219e0bd24de62854d8cafb2b4fe7f": "É permitido somente enquanto o motor está funcionando.",
+   "5aa1e06f44621386eb0a824f65a2113c": "É permitido, mesmo que o motor não esteja funcionando."
+  }
+ },
+ "01-17-09": {
+  "version": "171",
+  "question": "Uma pessoa está em dúvida se desligou a lâmpada da geladeira. É-lhe permitido abrir a geladeira no Shabat?",
+  "answers": {
+   "daef5f63f7fa3ca7178fbcf31e0e704e": "É proibido, mas é permitido recorrer a um menor.",
+   "92b04f21dc5c682b1d4a983e0aa2e20a": "É permitido somente por meio de um não-judeu.",
+   "ee795d07ef49b44eed98e8908c8474ba": "Há dúvida de proibição da Torá, e por isso é proibido.",
+   "34a24d6a3979fe102cdbbadb5703285f": "É permitido, porque é uma dúvida de pessik reisha."
+  }
+ },
+ "01-17-10": {
+  "version": "172",
+  "question": "É permitido usar uma lava-louças comum por meio de um relógio de Shabat (timer)?",
+  "answers": {
+   "951a956d7b0ef13e9a9bb3397785cfd4": "É permitido somente se as pessoas estão cansadas, para o óneg Shabat (o deleite do Shabat).",
+   "f6af6e82ba03a87654a63636c454e522": "É permitido lechatchilá por meio de uma criança pequena.",
+   "cf44fd465e7291cdd67a28088f07ce86": "É permitido somente se a pessoa precisa daquela mesma louça para a próxima refeição.",
+   "843dcd016886bd8b57cc91e31067391f": "É proibido, porque, sem que se feche a porta da lava-louças – a máquina não começará a funcionar."
+  }
+ },
+ "01-17-16": {
+  "version": "173",
+  "question": "Na noite de Shabat, disparou o alarme de um carro, num lugar em que incomoda as pessoas e lhes causa grande aflição. É permitido desligá-lo no Shabat?",
+  "answers": {
+   "1e6705681fa05a248665605d8c4f998d": "É permitido somente dizendo a um não-judeu que o desligue com alteração.",
+   "399a284470c5688d18f2be9801096c01": "É permitido desligá-lo com alteração.",
+   "4b0c33232cb172dfa6c53eed133020a0": "É proibido, porque, no momento em que se desliga o alarme, acendem-se as lâmpadas do carro.",
+   "18c756c007dd68e6cc2b773798b9e926": "É permitido somente dizendo-o a um não-judeu."
+  }
+ },
+ "01-17-17": {
+  "version": "174",
+  "question": "É permitido deixar ligado o álbum digital de fotos?",
+  "answers": {
+   "363075eb3435a89d7a25db944d1a19da": "É permitido, porque todos sabem que ele funciona sempre.",
+   "5aa14f392a8321f96ee8a944b1062da1": "É proibido, para que não venha a apertar os botões.",
+   "053941143e293fb4feace7ae6548fda6": "É proibido por ser ‘uvdin dechol’ (atividade de dia comum).",
+   "d50657491b606571967e4e0d4d5915cd": "É proibido, para que não desvie a atenção do Shabat."
+  }
+ }
+}

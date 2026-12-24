@@ -1,0 +1,102 @@
+{
+ "01-24-01": {
+  "version": "244",
+  "question": "A partir de que idade se educa o menor no cumprimento dos mandamentos positivos?",
+  "answers": {
+   "d7ba4c88383af5aafdbd34e5a622c547": "Perto da idade das mitsvot.",
+   "c4b6a59b8d089dc1b3b060e2f784d9f7": "A idade da educação, que é mais ou menos aos seis ou sete anos.",
+   "7aaded851266712bd474f88e68da6b98": "Cada mitsvá, a partir do momento em que ele possa compreender as regras da mitsvá e cumpri-la conforme a halachá.",
+   "1db9e2a9649e7d1e90644526d713c699": "A idade da educação, que é aos três anos."
+  }
+ },
+ "01-24-02": {
+  "version": "245",
+  "question": "Uma criança com menos de três anos:",
+  "answers": {
+   "758357f66ecf04be1b346222cf2ad303": "É permitido lechatchilá dar-lhe de comer coisas proibidas, pois ela não é capaz de compreender e ainda não é de modo algum obrigada nas mitsvot.",
+   "fd70d22ca38062063ca73e2ec26dbbd3": "Não é preciso afastá-la das proibições, mas é proibido a um adulto levá-la ativamente a transgredir proibições.",
+   "422527a58ea2ce0a76b44e1367c69f72": "Em caso de necessidade, é permitido levar menores a transgredir proibições, por exemplo, dando-lhes comidas que não são casher, mas lechatchilá deve-se evitar isso.",
+   "c4e89362ae08644b4e0795558c3cce7d": "Um adulto precisa afastá-la das proibições, e nem é preciso dizer que é proibido levá-la ativamente a transgredi-las."
+  }
+ },
+ "01-24-03": {
+  "version": "246",
+  "question": "Sobre quem recai a obrigação de educar os filhos?",
+  "answers": {
+   "9eaa2fe3f97a0cc97054e96463222f12": "Todos os posekim concordam que a obrigação de educar recai igualmente sobre os dois pais.",
+   "280072b22cd203985a4d3d09c2a5e3b1": "O tribunal ou os representantes do público são os responsáveis pela educação dos filhos, e os pais servem como enviados deles.",
+   "15d5505eadb0705b2d6cedac8d0c80db": "Há quem diga que somente sobre o pai recai a obrigação de educar os seus filhos nas mitsvot; porém, segundo a maioria dos posekim, a obrigação de educar recai igualmente sobre o pai e sobre a mãe.",
+   "50f39f7bfbb7663bdb52f476d42ee3d4": "Há quem diga que a obrigação de educar recai igualmente sobre o pai e sobre a mãe; porém, segundo a maioria dos posekim, somente sobre o pai recai a obrigação de educar os seus filhos nas mitsvot."
+  }
+ },
+ "01-24-04": {
+  "version": "247",
+  "question": "O menor viu que a luz da casa se apagou e entendeu que agradaria aos seus pais que ele lhes acendesse a luz. Qual é a lei?",
+  "answers": {
+   "ee7e453cd9c80a6874a1b0ebe8c8511e": "Se chegou à idade da educação – deve-se impedi-lo. E, se não – é permitido insinuar-lhe que acenda.",
+   "4e231a4abb5fd906c723c71b8ec13567": "Se chegou à idade da educação – deve-se impedi-lo. E, se não – não é preciso impedi-lo, mas deve-se ter o cuidado de não o incentivar.",
+   "1a9955454d63aee82a17550c377f5b6f": "É obrigatório impedi-lo de acender a luz, pois a pessoa é ordenada quanto ao descanso do seu filho e da sua filha, mesmo os pequenos.",
+   "1e91d5509a830bdd50a2dca3af4e1666": "O pai ou a mãe pode fazer de conta que não vê."
+  }
+ },
+ "01-24-05": {
+  "version": "248",
+  "question": "Se acenderam por engano a luz no quarto do menor, e ele tem dificuldade para dormir assim:",
+  "answers": {
+   "92e31f39a01829c20eac6b29c03830ad": "Em situação de aperto, as pessoas se apoiam nos que permitem dizer ao menor que faça, para a sua própria necessidade, uma melachá proibida pelas palavras dos sábios. E, se chegou aos seis anos, é preferível que a faça com alteração.",
+   "739575588a98397d4fd65aa971b8f161": "Sempre é permitido dizer ao menor que faça, para a sua própria necessidade, uma melachá proibida pelas palavras dos sábios.",
+   "5d15e179c6ed28ca02e5ac7e3da78d3f": "Em situação de aperto, as pessoas se apoiam nos que permitem dizer a um menor de menos de seis anos que faça com alteração, para a sua própria necessidade, uma melachá proibida pelas palavras dos sábios.",
+   "1c8ec62cb0c3d7a99f374d0e2ea0c994": "Em situação de aperto, as pessoas se apoiam nos que permitem dizer ao menor que faça com alteração, para a sua própria necessidade, uma melachá proibida pelas palavras dos sábios."
+  }
+ },
+ "01-24-06": {
+  "version": "249",
+  "question": "Quando há um menor que precisa muito de algo, a sua lei é como a de um doente, e permitiram em seu benefício:",
+  "answers": {
+   "20cb7dc22f5384c75de38f4a6e10793a": "Que o seu pai faça para ele uma melachá proibida pela Torá, por exemplo, que cozinhe para ele.",
+   "f3a0ba6caa24a73df133697723e85ac4": "Que se faça uma melachá proibida pela Torá por meio de um não-judeu, por exemplo, que cozinhe para ele.",
+   "c378046c1a016fe6aff8bd4ae21a71ec": "Que o seu pai faça para ele uma melachá proibida por determinação rabínica, mas não uma melachá proibida pela Torá.",
+   "c629ac4199aa10d7e6d68e9dddd64478": "Que se faça uma melachá proibida por determinação rabínica por meio de um não-judeu, mas não uma melachá proibida pela Torá."
+  }
+ },
+ "01-24-07": {
+  "version": "250",
+  "question": "É permitido montar, no dia de Shabat, um quebra-cabeça que contém palavras?",
+  "answers": {
+   "a904e0aea04b10c9b89ae80f73506c7e": "Não há nisso proibição alguma, uma vez que todas as letras e as figuras já existiam, e a pessoa apenas as aproximou umas das outras de forma temporária.",
+   "8cdcf4d4d02c069b720d3d79e13530db": "Isso é proibido por causa da melachá de escrever.",
+   "e251bbad4599eed0c7e92b980eb249b9": "Pela lei básica, é permitido ser leniente como os que dizem que não há nisso a melachá de escrever, mas é bom ser rigoroso nisso.",
+   "f66384106decf1353c528a6e84d327bb": "Aos adultos é proibido, pois precisam levar em conta as opiniões de que há nisso a melachá de escrever, e os menores podem apoiar-se na opinião dos lenientes."
+  }
+ },
+ "01-24-08": {
+  "version": "251",
+  "question": "Onde é permitido às crianças jogar bolinhas de gude no Shabat?",
+  "answers": {
+   "90127a01bce1538fa89ef968f2d7ab44": "É permitido dentro de casa, porque não há receio de que, por causa disso, a criança venha a brincar fora, num lugar que não é pavimentado, e venha a nivelar buracos.",
+   "4f8ebeef57bf0b4cafe963d6b2feb947": "É permitido em qualquer lugar, e não é preciso recear que a criança venha a nivelar buracos.",
+   "255445fc57855bfa93ea9b69760c45f8": "É proibido em qualquer lugar, por receio de que a criança brinque num chão que não é pavimentado e venha a nivelar buracos.",
+   "1e8ed0333bedc0181973d09dfe27d0ac": "É permitido em qualquer chão pavimentado, porque ali não há receio de que a criança venha a nivelar buracos."
+  }
+ },
+ "01-24-09": {
+  "version": "252",
+  "question": "É proibido às crianças jogar no Shabat:",
+  "answers": {
+   "fba2ff8cd6ef4c57658536271b36994a": "Tênis, porque é um jogo de adultos que se faz com grande empenho, mas é permitido jogar tênis de mesa amador, uma vez que se costuma jogá-lo em casa.",
+   "136f4c1172ab979d92df920d1c09040b": "Tênis de mesa amador, porque é um jogo de adultos que se faz com grande empenho.",
+   "5e07dd4a1f1d6bcaa898a439fdad1545": "Tênis, quando jogado com grande empenho, mas de forma amadora é permitido.",
+   "62513df0736460c16fd78ee7a44797ed": "Tênis, porque a bola quica muito, mas tênis de mesa é permitido, porque a bola quica menos e por isso não é muktsé."
+  }
+ },
+ "01-24-10": {
+  "version": "253",
+  "question": "É permitido às crianças andar, no Shabat, de:",
+  "answers": {
+   "90c9a2174f0fad513103c2ba66ef7038": "Bicicleta com rodinhas de apoio, porque é própria justamente para crianças.",
+   "c44fdcbed5d418d4de9c8ef3e7613919": "Bicicleta, porque os menores podem apoiar-se na opinião dos lenientes.",
+   "c30319c6e35d6a1d70e6292bb6dce7db": "Triciclo, pois ele é visivelmente diferente de uma bicicleta e é próprio justamente para crianças.",
+   "84690a81222c38ab7067252e65d1d903": "É proibido andar em qualquer tipo de bicicleta, por ser uvdin dechol (atividade de dia comum)."
+  }
+ }
+}

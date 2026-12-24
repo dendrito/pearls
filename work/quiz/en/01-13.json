@@ -1,0 +1,142 @@
+{
+ "01-13-01": {
+  "version": "123",
+  "question": "What is the root of the melakhot of clothing in the Mishkan?",
+  "answers": {
+   "4a020b8a2b493b6c5edcf86259463a6f": "The clothes that people wore when they built the Mishkan.",
+   "e685f6893b267050386697aedaaef3bb": "The screens and curtains that were the walls and ceiling of the Mishkan.",
+   "bfb36cf53530d6a1245546e9ea792439": "They do not exactly have a root; these are melakhot separate from the 39 avot melakha.",
+   "316be4e16467531b29cb8ff2d0469480": "These are indeed among the 39 avot melakha, so it is clear that they have a root in the Mishkan, but it is not clear to us what exactly the root is."
+  }
+ },
+ "01-13-02": {
+  "version": "124",
+  "question": "Which of the following is not the name of one of the melakhot of clothing?",
+  "answers": {
+   "74df40ac9f21b66a5f60dee8896313e7": "Winding two threads.",
+   "bcae38a0edbe4b6445329764eb82a600": "Making two loops (oseh shtei batei nirin).",
+   "20d3b648eef558708f87b0a372650510": "Weaving two threads (oreg shnei ĥutin).",
+   "9162ab8707d6bd2affdae01d8abf47dd": "Separating two threads (potze’a shnei ĥutin)."
+  }
+ },
+ "01-13-03": {
+  "version": "125",
+  "question": "Is there a prohibition on Shabbat of hanging a shirt that got wet on a hanger?",
+  "answers": {
+   "019846b69c60bd15d2772eb7dfae6f2a": "There is no prohibition at all of hanging laundry, because the drying happens by itself.",
+   "2e705f6786e26c8a3efa6a0e364a016e": "Yes.",
+   "11e2fada67e9890701318192bcda6d87": "No, because people do not usually dry clothes on a hanger.",
+   "1802dc07a79416cf6d15e39e4bc42dba": "No, because nowadays most people already use a clothes dryer."
+  }
+ },
+ "01-13-04": {
+  "version": "126",
+  "question": "Does the prohibition of soaking a garment in water apply even to a garment that has no stains?",
+  "answers": {
+   "153b0eed5160cd2d3f4e7076163e45ca": "Yes, because it is not completely clean.",
+   "940cd00a747cf9ccba98e6e01fed58ce": "It is a dispute. And since the prohibition of soaking is of rabbinic origin, many Aĥaronim ruled that one may be lenient in a time of need.",
+   "b06bfe50fff5a1354cb67457959bc5d4": "It is a dispute among Rishonim, and since the dispute concerns a Torah prohibition, many Aĥaronim ruled in accordance with the stringent opinion.",
+   "4f9f41ee95d02cf353b14ce64eca976b": "It is a dispute: some maintain that it is a Torah prohibition, and some maintain that it is a rabbinic prohibition. But in any case it is forbidden."
+  }
+ },
+ "01-13-05": {
+  "version": "127",
+  "question": "Why is it forbidden to use a towel to wipe up a large amount of water that spilled on the table?",
+  "answers": {
+   "09f9c167c6bad5142de7823c9a280170": "Because soaking the garment in water is like laundering it.",
+   "6f0b2acd629e7fd6a0da5a5114b5319b": "Lest one come to soak also in cases that are not “a way of soiling” (derekh likhlukh).",
+   "d3c8fcd4f4af30229e1920e1fa0cf507": "Lest one come to wring out the towel.",
+   "daead5339ed0e6d2ac28a5028b8dfb77": "Lest one come to soak the towel in a substance that will dye it."
+  }
+ },
+ "01-13-06": {
+  "version": "128",
+  "question": "Is it permitted to remove mud from a shoe on Shabbat?",
+  "answers": {
+   "7c9b3a7c083d1266071e749634f2f744": "Only if it is not clear that the lump of mud will crumble.",
+   "88a3f319164c2d788a71acc6daf05a8e": "No, for one violates the prohibition of “Melaben.”",
+   "c241fac739528cab2818397d24e01621": "Yes, for the prohibition of Toĥen applies only to things that grow from the ground.",
+   "7dbe27915c07fec938a5e1b73ccdd981": "Only if it is clear that the lump of mud will not crumble."
+  }
+ },
+ "01-13-07": {
+  "version": "129",
+  "question": "What is the law regarding clothes made of polyester (synthetic threads) with respect to laundering?",
+  "answers": {
+   "db932ff4d3ad72c78957fda983406079": "It is forbidden because it looks like laundering.",
+   "a480769af2279b5bba0794a40b8cd6e6": "It is a dispute: some maintain that it is a Torah prohibition, and some maintain that it is a rabbinic prohibition. But in any case it is forbidden.",
+   "0032e5482b1902f10ad1745eaaff789f": "The prohibition of laundering does not apply to them at all, because nylon and polyester do not absorb anything.",
+   "a7809d1028daf755685210fe69e5889a": "Some maintain that it is permitted to rinse them in water, but in practice it seems that it is forbidden even to soak them in water, because they absorb liquids and dirt between the threads."
+  }
+ },
+ "01-13-08": {
+  "version": "130",
+  "question": "Is it permitted to remove dust from a garment on Shabbat?",
+  "answers": {
+   "6c43b475cf7f0529ead08665ac0d9ad6": "A little dust: forbidden. A lot of dust: permitted because of human dignity.",
+   "cec443b015ee9c2a180eb58d2ff41c8b": "Yes, for this is not the manner of laundering.",
+   "97b9f651289b67f43614c53725657382": "Only with a complete shinui.",
+   "46c33ebdfbdc0454550a2fa134fc352f": "No."
+  }
+ },
+ "01-13-09": {
+  "version": "131",
+  "question": "Is it permitted on Shabbat to straighten a brimmed hat that was crushed?",
+  "answers": {
+   "9d255a7de08945357f41b76111a062b2": "No.",
+   "bbda6af625194cc859711d898e1e8637": "Yes.",
+   "2736108c2f3540dd906a30f46f07974a": "It is forbidden, and under pressing circumstances one may be lenient.",
+   "ae2f8bab4c13fd1d752bd33fcf0916e5": "It is permitted only with a black hat."
+  }
+ },
+ "01-13-11": {
+  "version": "132",
+  "question": "A group of pages is stapled together. Is it permitted to detach one page?",
+  "answers": {
+   "e3e4db4b6de724090bfd2d1b82b2dbf0": "It is a dispute, and one may be lenient.",
+   "0f49df9df7441d12683ce9b8fa95de06": "Yes, because joining with a stapler is not considered a real joining.",
+   "1c817872e1a076c447d1ee579e2be007": "It is a dispute, and it is right to be stringent.",
+   "6bb5526c8092a78a3cab706611ac29aa": "No, this is a Torah prohibition, a tolada of the melakha of “Kore’a.”"
+  }
+ },
+ "01-13-12": {
+  "version": "133",
+  "question": "Is it permitted to use a sticky-note bookmark on Shabbat?",
+  "answers": {
+   "474c38c14f1e4a76c9462ef57e0083dc": "It is permitted, since it is meant to be restuck dozens of times.",
+   "9c6a34685279005aa5e062ee2052f34c": "It is forbidden because of Kore’a.",
+   "b6aef8f448dd48564bac123112b94e1a": "It is forbidden because of Tofer.",
+   "c69645bcb14afe131211fb6a4b11467f": "It is permitted, because this is grama."
+  }
+ },
+ "01-13-13": {
+  "version": "134",
+  "question": "What is the level of prohibition of a craftsman’s knot that is meant to last a short time?",
+  "answers": {
+   "7ee9241876a8df307a00ebbcaccefe4e": "A shvut di-shvut, which is permitted in a time of need.",
+   "84112809be5b6ee597e511cab4788b38": "A rabbinic prohibition.",
+   "4b66f59b1a122b17e91e08fe170d15c7": "A Torah prohibition.",
+   "fa4123722cf261f3833bc7a531a832a3": "It is permitted; this is not considered a knot at all."
+  }
+ },
+ "01-13-14": {
+  "version": "135",
+  "question": "One discovered that his shoelaces had become tied in a double knot. Is he permitted to undo the knot?",
+  "answers": {
+   "d2b9e4b205b1791f8b79970e893fab5d": "This is a Torah prohibition, and therefore even under pressing circumstances one may not be lenient.",
+   "aa285e4f42c92214bd934f88f208928b": "It is forbidden by rabbinic law.",
+   "c0a8c897616771b4406e9c28ec549d01": "It is permitted. It is permitted to tie a knot that is not meant to last a long time, and it is certainly permitted to undo it.",
+   "a1649c2a7e456a523252be1ec1c3b38c": "It is permitted in a case of distress, such as when he would have to sleep with his shoes on."
+  }
+ },
+ "01-13-16": {
+  "version": "136",
+  "question": "Motti forgot to thread the laces into his new shoes. What would be best for him to do?",
+  "answers": {
+   "a28b6658d24010e26bd797c0b9ec3131": "Nowadays it is permitted to thread laces into new shoes, because the holes in shoes are now wide and convenient for threading laces, and threading laces into them is not considered a melakha.",
+   "ee177e8d83ab62f28e38e69e6a8c1cc7": "In order to satisfy all opinions, it is right for him to thread the lace in an unusual way, such as by skipping some of the holes, so that on Saturday night he will have to put the laces in again in the accepted way, and it is thus not considered fixing a utensil.",
+   "34dd457a80640614961854ee1ecd31c3": "He should thread them with a shinui, and then this is a shvut di-shvut.",
+   "94239b1dc79ea0750f4be8e868ad4c4a": "He is forbidden to put the lace into the shoes; since these are new shoes, threading the laces is considered fixing a utensil."
+  }
+ }
+}

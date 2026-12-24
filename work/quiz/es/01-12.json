@@ -1,0 +1,112 @@
+{
+ "01-12-01": {
+  "version": "112",
+  "question": "Asher jugó en el barro y se le pegó en la camisa un grumo lindo y de buen tamaño. El grumo se secó... ¿Le está permitido rasparlo de la camisa si se teme que se desmenuce?",
+  "answers": {
+   "9ff0f76249d63345f6671578b416dab6": "Si no es seguro que se desmenuce, está permitido. Y si se teme que ocurra, está prohibido, y en caso de necesidad le está permitido rasparlo de un modo diferente al habitual.",
+   "ab3952d6371b8bbde7599d862f1b56dc": "Si no es seguro que se desmenuce, está permitido de un modo diferente al habitual. Y si es seguro que se desmenuzará, no hay nada que hacer, y por eso le pedirá prestada una camisa a un amigo.",
+   "0cfa5d6b47f1eca30c2ea1056c161ece": "Está permitido, porque no hay prohibición de moler en cosas que ya estuvieron desmenuzadas, y el barro alguna vez fue tierra.",
+   "6c7e8c0fd1bd9ccf3ae89138f11e843a": "Siempre que se tema que se desmenuce, es una duda sobre una prohibición de la Torá, y por eso está prohibido."
+  }
+ },
+ "01-12-02": {
+  "version": "113",
+  "question": "¿Está permitido cortar huevos en rodajas con un cortador de huevos que tiene una fila de cuchillas separadas entre sí?",
+  "answers": {
+   "1789271b571ab2e0fd05e5ec8c3327fc": "Está permitido solo para comer de inmediato.",
+   "9a5ec8802b077e1cd7ef3da72b4ba5df": "Está permitido.",
+   "e9dd068bd8bb68fbcd561d3e2a4c98d0": "Está permitido, siempre que la distancia entre las cuchillas sea de al menos 2 cm.",
+   "30aefe791569f2ec586e1842467d9571": "Está prohibido."
+  }
+ },
+ "01-12-03": {
+  "version": "114",
+  "question": "¿De qué carácter es la prohibición de amasar una masa blanda?",
+  "answers": {
+   "c1a95b1511ffa909b1df2cbd08e4f855": "De la tradición profética («divrei kabalá»), respecto de la cual se discutió si se define como ley de la Torá o como palabras de los sabios.",
+   "d93917d344b10d0fd326b6ffaf09f653": "Es una discusión; en la práctica se teme que sea una prohibición de la Torá, salvo que haya otras dudas. Y en el caso de un enfermo se es flexible, como la opinión que considera que está totalmente permitido.",
+   "0b7704535c6e0d1cccb21cc57f2d2fb9": "Por ley de la Torá.",
+   "13f8f7d643d1aabf9ec9efc68e599110": "Por las palabras de los sabios."
+  }
+ },
+ "01-12-04": {
+  "version": "115",
+  "question": "¿Con qué cambio respecto del modo habitual («shinui») está permitido preparar una masa blanda?",
+  "answers": {
+   "09975d8793b488709f94e4c5a542ed3d": "Hay que cambiar la forma de amasar, y no hace falta tomar en cuenta a quienes consideran que hay que hacer un cambio también en el orden de colocación de los ingredientes.",
+   "5adc9bd9b2b827e5fc8dea30934fa9dc": "Hay que cambiar tanto el recipiente en el que se mezcla como la cuchara (o similar) con la que se mezcla. Por eso se puede hacer con un cuchillo en un tazón.",
+   "43bde3637e55037057b68a5b2bb78cc4": "Un cambio en el orden de colocación de los ingredientes, y es correcto cambiar también la forma de amasar.",
+   "d90e714b796a95025b78cb4b279362f4": "Un cambio en el orden de colocación de los ingredientes, y no hace falta tomar en cuenta a quienes consideran que hay que hacer un cambio también en la forma de amasar."
+  }
+ },
+ "01-12-05": {
+  "version": "116",
+  "question": "¿Cuándo está permitido amasar de un modo diferente al habitual una masa espesa?",
+  "answers": {
+   "0586ba76a56fa6247c3a4b7384e82dbc": "En un momento de apremio, cuando hay en ello una gran necesidad (aunque generalmente no hay una necesidad apremiante de preparar una masa espesa en Shabat), y en los casos en que tenemos dudas respecto de masas espesas si rige en ellas la prohibición de amasar; y es bueno hacerlo cerca del momento de comer.",
+   "da48a931db63f33b0ff96b85e752af52": "Siempre. No hay prohibición alguna de amasar una masa espesa de un modo diferente al habitual, porque los sabios permitieron amasar de ese modo para las comidas de Shabat.",
+   "f24068d5a474a24347f17794563c5a16": "En el caso de un enfermo que corre riesgo de vida, y este es el único alimento que puede comer.",
+   "1b5e905f2e3c26b2e840b08dafb15ece": "Solo en un momento de apremio, cuando hay en ello una gran necesidad, y para un enfermo que no corre riesgo de vida y este es el único alimento que puede comer."
+  }
+ },
+ "01-12-06": {
+  "version": "117",
+  "question": "¿Está permitido mezclar picante en ensalada de garbanzos («jumus») en Shabat?",
+  "answers": {
+   "1e3b19e2851b5d87f8fbac9990b9cd4e": "Está permitido de la manera habitual si se hace cerca de la comida.",
+   "744ec889b2cbc41ab886a63cf5cbe3c1": "Con un cambio respecto del modo habitual, porque los juristas discuten si está permitido agregar ingredientes a una masa que fue amasada en la víspera de Shabat.",
+   "fdc5cf025c4cff372349d9c6aab2f4b6": "Con dos cambios respecto del modo habitual, porque la pasta de garbanzos se considera una masa dura.",
+   "bc94f4e346d82b960fe0bbd59f3b4814": "Con un cambio respecto del modo habitual, porque la pasta de garbanzos se considera una masa blanda."
+  }
+ },
+ "01-12-07": {
+  "version": "118",
+  "question": "Eliashiv cortó verduras en Shabat y ahora quiere mezclarlas con mayonesa. ¿Le está permitido?",
+  "answers": {
+   "5796df725603ea0eb3a972c526fd212d": "Según la mayoría de los rishonim está permitido mezclar con mayonesa aunque se forme un bloque, porque no es seco, y hay estrictos que lo hacen de un modo diferente al habitual.",
+   "c4c6670636204cd83b7b9aef3fadc075": "Hay en esto una discusión: hay quienes prohíben y hay quienes son flexibles siempre que no se forme un solo bloque. Y quien quiera ser flexible lo hará de un modo diferente al habitual y cerca de la comida.",
+   "174261f24834b63166fad5c13f2ef414": "Está prohibido.",
+   "38842b49e96a9ee8609b740e4fb0d3a8": "Está permitido, porque no hay prohibición de amasar en productos de la tierra que no fueron molidos."
+  }
+ },
+ "01-12-08": {
+  "version": "119",
+  "question": "¿Está prohibido por la Torá exprimir frutas en Shabat para obtener su jugo?",
+  "answers": {
+   "c98fc777dfb6ba93b127988cd839aab6": "Toda fruta cuyo jugo se acostumbra usar a veces.",
+   "5d596dc18403da4b3c53de5ecac02410": "Solo acerolas, tal como se hacía en el Tabernáculo.",
+   "54f8e7cd72eaa49bee7acafe84805a10": "Toda la prohibición de exprimir frutas es de los sabios y no de la Torá.",
+   "a9db79996c0aeebc1417d76c07992b5d": "Solo aceitunas y uvas, que están destinadas principalmente a la obtención de líquido."
+  }
+ },
+ "01-12-09": {
+  "version": "120",
+  "question": "¿Cuál es la diferencia entre salar trozos de pepino y condimentar la ensalada con sal?",
+  "answers": {
+   "2d0816a1f43911e21a91fbf0eb797806": "Es una discusión.",
+   "f2121521c07dd4be4e9cb9d9b22b9f39": "Salar una ensalada es un acto sin intención, porque se quiere condimentar también los tomates (que son algo que está permitido condimentar), pero condimentar un pepino por sí solo está prohibido.",
+   "247fecca46115a42e9610b4fc00479e5": "No hay diferencia, ambas cosas están prohibidas por los sabios.",
+   "fc43dc716714f6e411b00d4565ac4e5f": "Poner sal en la ensalada parece un condimento, porque también se pone aceite, y por eso está permitido; y salar trozos de pepino parece un encurtido, y por eso está prohibido."
+  }
+ },
+ "01-12-11": {
+  "version": "121",
+  "question": "¿Está permitido abrir en Shabat una bolsa de Bamba que tiene letras escritas?",
+  "answers": {
+   "1734af0ed6465bf8cba1f46413145620": "Está prohibido porque eso crea un utensilio, como abrir la tapa de una botella de vidrio.",
+   "83d14e9b3f50d3094c5df34edf948bde": "Es una discusión. Hay quienes dicen que es una prohibición de la Torá y hay quienes dicen que es una prohibición rabínica.",
+   "7145973d5537c01552ea13d8924ef06a": "Está permitido, porque es un acto sin intención.",
+   "8530cb10a2b83875ed545ec4c762e557": "Sí, y hay que procurar no rasgar letras."
+  }
+ },
+ "01-12-12": {
+  "version": "122",
+  "question": "Gracias a D’s, el viernes cayó nieve. ¿Está permitido ir a la sinagoga, si es seguro que quien camina tritura la nieve y la convierte en agua?",
+  "answers": {
+   "ddcf6a576ac2fc44c351ed1a28125600": "Si bien está prohibido por las palabras de los sabios, un precepto de la colectividad, como ir a la sinagoga, desplaza la prohibición.",
+   "d181aac05723259a76d0d920f1c6de13": "Está prohibido, porque es una consecuencia ineludible («psik reisha») en una prohibición rabínica, que a priori está prohibida.",
+   "14a4ae08e8827d375831d4f0eecac0bb": "Es una discusión: a los sefaradíes les está permitido, porque sobre algo así no se decretó. Pero los ashkenazíes explican de otra manera la razón del decreto, y por eso les está prohibido.",
+   "14afbfb0885393927105ee95a703ef2e": "Sí, porque toda la prohibición es triturarla literalmente con las manos de manera intencional."
+  }
+ }
+}

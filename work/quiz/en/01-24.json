@@ -1,0 +1,102 @@
+{
+ "01-24-01": {
+  "version": "244",
+  "question": "From what age does one educate a minor to fulfill positive commandments?",
+  "answers": {
+   "d7ba4c88383af5aafdbd34e5a622c547": "Close to the age of mitzvot.",
+   "c4b6a59b8d089dc1b3b060e2f784d9f7": "The age of education, which is around the age of six or seven.",
+   "7aaded851266712bd474f88e68da6b98": "Each mitzva from the time he can understand the rules of the mitzva and fulfill it in accordance with halakha.",
+   "1db9e2a9649e7d1e90644526d713c699": "The age of education, which is the age of three."
+  }
+ },
+ "01-24-02": {
+  "version": "245",
+  "question": "A child under the age of three:",
+  "answers": {
+   "758357f66ecf04be1b346222cf2ad303": "May le-khatĥila be fed forbidden foods, for he is not capable of understanding and is not yet obligated in mitzvot at all.",
+   "fd70d22ca38062063ca73e2ec26dbbd3": "Need not be kept away from prohibitions, but it is forbidden for an adult to actively cause him to violate prohibitions.",
+   "422527a58ea2ce0a76b44e1367c69f72": "In a time of need it is permitted to cause minors to violate prohibitions, such as feeding them non-kosher foods, but le-khatĥila one should refrain from this.",
+   "c4e89362ae08644b4e0795558c3cce7d": "An adult must keep him away from prohibitions, and it goes without saying that it is forbidden to actively cause him to violate them."
+  }
+ },
+ "01-24-03": {
+  "version": "246",
+  "question": "On whom does the obligation to educate the children fall?",
+  "answers": {
+   "9eaa2fe3f97a0cc97054e96463222f12": "All poskim agree that the obligation of education falls on both parents equally.",
+   "280072b22cd203985a4d3d09c2a5e3b1": "The beit din or the representatives of the public are responsible for educating the children, and the parents serve as their agents.",
+   "15d5505eadb0705b2d6cedac8d0c80db": "Some say that only the father is obligated to educate his children in mitzvot, but according to most poskim the obligation of education falls on the father and the mother equally.",
+   "50f39f7bfbb7663bdb52f476d42ee3d4": "Some say that the obligation of education falls on the father and the mother equally, but according to most poskim only the father is obligated to educate his children in mitzvot."
+  }
+ },
+ "01-24-04": {
+  "version": "247",
+  "question": "A minor saw that the light in the house went out, and understood that his parents would be pleased if he turned on the light for them. What is the law?",
+  "answers": {
+   "ee7e453cd9c80a6874a1b0ebe8c8511e": "If he has reached the age of education, one must protest. If not, it is permitted to hint to him that he should turn it on.",
+   "4e231a4abb5fd906c723c71b8ec13567": "If he has reached the age of education, one must protest. If not, there is no need to protest, but one must be careful not to encourage him.",
+   "1a9955454d63aee82a17550c377f5b6f": "One is obligated to protest so that he will not turn on the light, for a person is commanded about the Shabbat rest of his son and daughter, even small ones.",
+   "1e91d5509a830bdd50a2dca3af4e1666": "The parent may act as though he does not see."
+  }
+ },
+ "01-24-05": {
+  "version": "248",
+  "question": "If the light in a minor’s room was turned on by mistake and it is hard for him to sleep that way:",
+  "answers": {
+   "92e31f39a01829c20eac6b29c03830ad": "Under pressing circumstances we rely on those who permit telling a minor to do a rabbinically prohibited melakha for his own needs. And if he has reached the age of six, it is preferable that he do it with a shinui.",
+   "739575588a98397d4fd65aa971b8f161": "It is always permitted to tell a minor to do a rabbinically prohibited melakha for his own needs.",
+   "5d15e179c6ed28ca02e5ac7e3da78d3f": "Under pressing circumstances we rely on those who permit telling a minor under the age of six to do a rabbinically prohibited melakha for his own needs, with a shinui.",
+   "1c8ec62cb0c3d7a99f374d0e2ea0c994": "Under pressing circumstances we rely on those who permit telling a minor to do a rabbinically prohibited melakha for his own needs, with a shinui."
+  }
+ },
+ "01-24-06": {
+  "version": "249",
+  "question": "When there is a minor who is in great need of a certain thing, he has the status of a sick person, and for his sake it was permitted:",
+  "answers": {
+   "20cb7dc22f5384c75de38f4a6e10793a": "For his father to do a melakha of Torah origin for him, such as cooking for him.",
+   "f3a0ba6caa24a73df133697723e85ac4": "To have a melakha of Torah origin done by a non-Jew, such as cooking for him.",
+   "c378046c1a016fe6aff8bd4ae21a71ec": "For his father to do a rabbinically prohibited melakha for him, but not a melakha of Torah origin.",
+   "c629ac4199aa10d7e6d68e9dddd64478": "To have a rabbinically prohibited melakha done by a non-Jew, but not a melakha of Torah origin."
+  }
+ },
+ "01-24-07": {
+  "version": "250",
+  "question": "Is it permitted to put together a jigsaw puzzle that has words on it on Shabbat?",
+  "answers": {
+   "a904e0aea04b10c9b89ae80f73506c7e": "There is no aspect of prohibition in this, since all the letters and shapes already existed, and they are only being brought together temporarily.",
+   "8cdcf4d4d02c069b720d3d79e13530db": "It is forbidden because of the melakha of Kotev.",
+   "e251bbad4599eed0c7e92b980eb249b9": "According to the letter of the law one may be lenient, following those who say that this does not involve the melakha of Kotev, but it is good to be stringent about this.",
+   "f66384106decf1353c528a6e84d327bb": "It is forbidden for adults, who must be concerned for the opinions that this involves Kotev, while minors may rely on the opinion of those who are lenient."
+  }
+ },
+ "01-24-08": {
+  "version": "251",
+  "question": "Where are children permitted to play marbles on Shabbat?",
+  "answers": {
+   "90127a01bce1538fa89ef968f2d7ab44": "It is permitted inside the house, because there is no concern that as a result they will come to play outside in a place that is not paved and come to level out holes.",
+   "4f8ebeef57bf0b4cafe963d6b2feb947": "It is permitted everywhere, and there is no need to be concerned that they will come to level out holes.",
+   "255445fc57855bfa93ea9b69760c45f8": "It is forbidden everywhere, out of concern that they will play on an unpaved floor and come to level out holes.",
+   "1e8ed0333bedc0181973d09dfe27d0ac": "It is permitted on any paved floor, because there is no concern there that they will come to level out holes."
+  }
+ },
+ "01-24-09": {
+  "version": "252",
+  "question": "Children are forbidden to play on Shabbat:",
+  "answers": {
+   "fba2ff8cd6ef4c57658536271b36994a": "Tennis, because it is a game of adults that is played with great seriousness; but it is permitted to play amateur table tennis, since people are used to playing it at home.",
+   "136f4c1172ab979d92df920d1c09040b": "Amateur table tennis, because it is a game of adults that is played with great seriousness.",
+   "5e07dd4a1f1d6bcaa898a439fdad1545": "Tennis, when it is played with great seriousness, but in an amateur way it is permitted.",
+   "62513df0736460c16fd78ee7a44797ed": "Tennis, because the ball is bouncy; but table tennis is permitted, because the ball is less bouncy and is therefore not muktzeh."
+  }
+ },
+ "01-24-10": {
+  "version": "253",
+  "question": "Children are permitted to ride on Shabbat on:",
+  "answers": {
+   "90c9a2174f0fad513103c2ba66ef7038": "Bicycles with training wheels, because they are specifically meant for children.",
+   "c44fdcbed5d418d4de9c8ef3e7613919": "Bicycles, because minors may rely on the opinion of those who are lenient.",
+   "c30319c6e35d6a1d70e6292bb6dce7db": "Tricycles, which are noticeably different from bicycles and are specifically meant for children.",
+   "84690a81222c38ab7067252e65d1d903": "It is forbidden to ride any kind of cycle, because of uvdin de-ĥol."
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "01-18-01": {
+  "version": "175",
+  "question": "One who writes a number in pencil on Shabbat:",
+  "answers": {
+   "467564bf375d64a98c1ab899a3eb8907": "It is forbidden to do so le-khatĥila, but be-di’avad it is all right.",
+   "859cbbc0fb1d91bef85c5420db4baefe": "Has violated a Torah prohibition.",
+   "9845ec55a00d0bc03346d31e79e2c377": "Has done a permitted act.",
+   "77e3a07a1c6b6b08a5e27bd2208aa02f": "Has violated a rabbinic prohibition."
+  }
+ },
+ "01-18-02": {
+  "version": "176",
+  "question": "A person wrote a number with a “Shabbat pen” on a board. What is his law?",
+  "answers": {
+   "e9bd2da4325524ac0e2fdcc905013494": "It is forbidden to do so le-khatĥila, but be-di’avad it is all right.",
+   "2569e30f69c68b1ec4cc17478d803895": "He has violated a Torah prohibition.",
+   "4e93d6fcb6eb1e4e762abca4b12d18a1": "He has done a permitted act.",
+   "def86fee8de836e1ddcdb0f8a533fbc2": "He has violated a rabbinic prohibition."
+  }
+ },
+ "01-18-03": {
+  "version": "177",
+  "question": "A book has letters written on the edges of its pages, so that when it is opened the letters are torn apart. What is its law on Shabbat?",
+  "answers": {
+   "e428950b3c0f27f99e278da1f1c8485a": "It is forbidden to use it.",
+   "dcf1386ae79db19af1f568f4652383f7": "It is permitted to cut it only if he planned this before Shabbat.",
+   "a63bb6338bdb47746fb837746379896a": "It is permitted to use it.",
+   "dea416236aced98b6f4fef81ef2e4a96": "It is permitted to use it only if there is no other book."
+  }
+ },
+ "01-18-04": {
+  "version": "178",
+  "question": "Is it permitted to bring together a pair of cards that together form a meaningful shape, or a letter or a word?",
+  "answers": {
+   "ef760b1b74a0a7c1559d83c4678b179a": "It is permitted; it is something that does not last.",
+   "07aa41277c2bed11520e2ca03d9cf6f3": "It is a davar she-eino mitkaven, so it is permitted.",
+   "78c93485d0cbea29fe7a28046750e41c": "It is a dispute.",
+   "10020113a07c6e6497dfe6a2eed7259b": "It is forbidden; you are creating a meaningful shape."
+  }
+ },
+ "01-18-05": {
+  "version": "179",
+  "question": "On Shabbat a person finds himself in a place where they use a disinfectant toilet soap that colors the water. What should he do?",
+  "answers": {
+   "4efb6df3a9cef344a37723cadee92fd7": "He may flush the toilet as usual.",
+   "df1393b9f2bb11e43b79d57f0e5da026": "He is forbidden to flush the toilet.",
+   "10acc8147ffe8a63223d811c4955f048": "He should flush the toilet with a shinui.",
+   "c36e14aa5d06ba0751756e71b8e88867": "Only if it is known with certainty that people will come after him and be disgusted should he flush the toilet, with a shinui."
+  }
+ },
+ "01-18-06": {
+  "version": "180",
+  "question": "Is it permitted on Shabbat to score grooves in an orange in order to make it easier to peel?",
+  "answers": {
+   "30b1bb95e111eb933e2a0b18e49d3559": "It is forbidden.",
+   "8ee8e59fe7a7097f0f75cfcfbca40397": "It is permitted.",
+   "e5348fa3b38c94684b52aa25af46c88e": "It is permitted only for immediate eating.",
+   "4c0eb8f4b854e71a37a0a7c71201a77d": "It is permitted only for the sake of Shabbat."
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "02-01-02": {
+  "version": "320",
+  "question": "Pourquoi Samuel n’est-il né à Hanna qu’après qu’elle eut tant prié au Tabernacle ?",
+  "answers": {
+   "75e8415c3d22b54b52143c659754b98a": "Pour faire descendre une grande âme comme celle de Samuel, il faut beaucoup de prière.",
+   "6a9c15994ef2888e11ab2904144b11fc": "Pour nous enseigner que le Tabernacle est le meilleur endroit pour prier.",
+   "bf1d9052f3aa72496d7d08d37495198b": "Pour nous enseigner des lois de la prière, par exemple qu’il faut prononcer les mots de la prière avec les lèvres, mais qu’il n’est pas nécessaire de les dire à voix haute.",
+   "ede8dca4c8ec3575fda0250e6d0376a1": "Pour qu’Éli le cohen voie combien elle prie et comprenne qu’elle dit la vérité et qu’elle n’est pas ivre."
+  }
+ },
+ "02-01-04": {
+  "version": "321",
+  "question": "Quand a-t-on, selon tous les avis, une mitsva toranique de prier ?",
+  "answers": {
+   "10c68cc88afc9be6f3c737d6c7b3a4e3": "Quand on se trouve dans la détresse.",
+   "dbe72c117af57a699421efe6dd3b2206": "Quand il nous est arrivé quelque chose de bon.",
+   "ab47df600aba2beb209542e2df7b29c1": "Quand il nous est arrivé un miracle.",
+   "6eecdab57b20b63d8b2072688be31d44": "Quand on fait téchouva pour une faute."
+  }
+ },
+ "02-01-05": {
+  "version": "322",
+  "question": "Quel est l’avantage des prières sur les sacrifices ?",
+  "answers": {
+   "018c6effc90d9769cd53bbed65159d9c": "Avec les sacrifices, une personne peut penser que, une fois le sacrifice offert, ses fautes sont pardonnées et qu’elle peut recommencer à fauter ; tandis que la prière amène celui qui prie à se rapprocher de Dieu.",
+   "f13d637ae494842178c148f5a73374e9": "Seuls les cohanim offrent les sacrifices, alors que chacun peut dire les prières.",
+   "2c93f4f686fd2d46f5c6e40392745baf": "Dans la prière, il y a place pour des demandes personnelles.",
+   "e9233548626f3e6b661c34dfc91b5e4a": "Les prières peuvent se faire en minyan, et les sacrifices non."
+  }
+ },
+ "02-01-06": {
+  "version": "323",
+  "question": "Pourquoi les membres de la Grande Assemblée ont-ils décidé de fixer un ordre uniforme pour les prières ?",
+  "answers": {
+   "ef104b5fc08b830edb1e81f229f7df01": "Pour unir le peuple.",
+   "e93d3796cf9b0d2e27e9b3253b240c97": "Pour qu’il soit possible de former un minyan.",
+   "744c0715d54cd87a702726a5313c473f": "Pour s’assurer que tous diraient une prière sérieuse.",
+   "519f0ba2658a64bf392008a10f8beb42": "Pour que les Romains voient que tous prient et ne prennent pas de décrets contre la prière."
+  }
+ },
+ "02-01-07": {
+  "version": "324",
+  "question": "Quelle prière chacun des patriarches a-t-il instituée, et en regard de quel sacrifice les membres de la Grande Assemblée ont-ils institué cette prière ?",
+  "answers": {
+   "ce5264c1ebec7bfd0cfa506b19591586": "Arvit : Abraham, car, dans le judaïsme, le jour commence par la nuit ; et les sages l’ont instituée en regard des sacrifices volontaires, si bien que cette prière est facultative. Cha’harit : Isaac ; et les sages l’ont instituée en regard du sacrifice quotidien du matin. Min’ha : Jacob ; et les sages l’ont instituée en regard du sacrifice quotidien de l’après-midi.",
+   "12a32d2180606e721ab4409c237220f9": "Cha’harit : Abraham ; et les sages l’ont instituée en regard du sacrifice quotidien du matin. Min’ha : Isaac ; et les sages l’ont instituée en regard du sacrifice quotidien de l’après-midi. Arvit : Jacob ; et les sages l’ont instituée en regard de la combustion des membres sur l’autel.",
+   "b5c7225b3f610af34cc3c75246f56be8": "Cha’harit : Jacob ; et les sages l’ont instituée en regard du sacrifice de fête (‘haguiga). Min’ha : Abraham ; et les sages l’ont instituée en regard du sacrifice de paix (chelamim). Arvit : Isaac ; et elle n’a été instituée en regard d’aucun sacrifice, si bien que cette prière est facultative.",
+   "48ec45db97d627d1052a1ffaaa6381e7": "Cha’harit : Abraham ; et les sages l’ont instituée en regard du sacrifice quotidien du matin. Min’ha : Isaac ; et les sages l’ont instituée en regard du sacrifice quotidien de l’après-midi. Arvit : Jacob ; et les sages l’ont instituée en regard des sacrifices volontaires, si bien que la prière d’Arvit est facultative."
+  }
+ },
+ "02-01-08": {
+  "version": "325",
+  "question": "Selon la halakha, quel est le minimum sur lequel il faut se concentrer ?",
+  "answers": {
+   "2e54495620051534906df6dea0cd8495": "La bénédiction Avot.",
+   "9221aee2cf77db63d955d3d638f72d69": "Le premier verset du Chéma et la bénédiction Avot.",
+   "de9d9d38bb7050e081614f91ec2e57af": "Toute la ‘Amida.",
+   "d21e47be0e40baf592d5a20119d29c73": "Le premier verset du Chéma et la bénédiction Chema’ qolénou."
+  }
+ },
+ "02-01-09": {
+  "version": "326",
+  "question": "Quelle est la halakha à propos de la ‘Amida ?",
+  "answers": {
+   "913d70447ad755fcc7a9947b05010eb3": "Tous les décisionnaires s’accordent à dire que l’on récitera la ‘Amida à voix haute, afin d’éveiller la concentration. De plus, il faut sauter sur place et taper des mains, pour ajouter à sa propre concentration aux dépens de celle du voisin.",
+   "77fb3049fd5fa0784e734626d7531c5e": "La ‘Amida, tant elle est intérieure, doit être seulement pensée dans le cœur.",
+   "a50506962f6f42e34cdf64787464b0f1": "De l’avis de la majorité des décisionnaires, il faut la réciter de telle façon que celui qui prie l’entende de ses propres oreilles, mais doucement, pour que ses voisins n’entendent pas. Et de l’avis de la majorité des kabbalistes, on ne la fera pas même entendre à ses propres oreilles, mais il faut tout de même articuler avec les lèvres.",
+   "f48e75ea11bceb6866f43d47807f3de4": "De l’avis de la majorité des décisionnaires, il faut articuler avec les lèvres sans faire entendre de son. Et de l’avis de la majorité des kabbalistes, il faut la faire entendre à ses propres oreilles, mais que les voisins n’entendent pas."
+  }
+ },
+ "02-01-10": {
+  "version": "327",
+  "question": "Quelle est la règle, dans la prière, pour celui qui ne comprend pas l’hébreu ?",
+  "answers": {
+   "2e489c20e39bba831ed0f845dbca6a78": "Il est autorisé à choisir la langue dans laquelle il priera, à condition de continuer à prier dans cette même langue toute sa vie.",
+   "393f2267313959cc26dd7954b59df46d": "Selon la stricte règle, il peut choisir la langue dans laquelle il dira la ‘Amida, sa propre langue ou l’hébreu ; seulement, nous ne connaissons pas la traduction exacte de certains mots, et il ne faut donc pas prier en traduction.",
+   "bacbd8d2f13408fb303279997b2f5809": "Il est autorisé à choisir la langue dans laquelle il priera, une langue qu’il connaît ou l’hébreu, à condition de comprendre au moins le sens du premier verset du Chéma et de la bénédiction Avot.",
+   "659b10baaaa57eb3b7e5ad48f8f018ce": "Il est autorisé à choisir la langue dans laquelle il priera, une langue qu’il connaît ou l’hébreu, même s’il ne le comprend pas du tout, parce que c’est la langue sainte et qu’elle a une valeur en elle-même."
+  }
+ }
+}

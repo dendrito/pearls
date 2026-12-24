@@ -1,0 +1,72 @@
+{
+ "01-16-01": {
+  "version": "160",
+  "question": "¿Por qué quien enciende fuego en Shabat es culpable, si la quema estropea y «todos los que estropean están exentos»?",
+  "answers": {
+   "042dfd2a684cc3f73bb9e96d374d1a95": "Por el lugar central del fuego en la obra del Tabernáculo.",
+   "db5cb5ed5c62285f306fc844ce4522ef": "La culpabilidad según la Torá rige solo donde la ganancia producida por el fuego es mayor que la pérdida causada por la quema del material.",
+   "a963d637008b05c9441ad5776e4249bf": "Es un «decreto del versículo» especial: «No encenderéis fuego en ninguna de vuestras moradas».",
+   "3e7b5cad795aa06cb6d5bb40626f72c7": "La culpabilidad rige solo según la opinión de Rabí Shimón, quien considera que «todos los que estropean son culpables»."
+  }
+ },
+ "01-16-02": {
+  "version": "161",
+  "question": "¿Qué vigencia tiene la prohibición de aumentar el fuego en Shabat y en Yom Tov?",
+  "answers": {
+   "f62fb633d3766f515094666457442f74": "En Shabat: prohibición de la Torá; en Yom Tov: prohibición rabínica.",
+   "613ed8d0a1390d68f403b86dcb7fb76e": "En Shabat: prohibición rabínica; en Yom Tov: permitido.",
+   "42661dc713d2ec0c8ab05ed6c367c0fd": "En Shabat: prohibición de la Torá; en Yom Tov: permitido.",
+   "de7d17b4e2f7fc964ee1861fcd1611f5": "En Shabat: prohibición rabínica; en Yom Tov: prohibición de la Torá."
+  }
+ },
+ "01-16-03": {
+  "version": "162",
+  "question": "¿Está permitido estudiar Torá a la luz de una bombilla eléctrica cuando tiene un interruptor para aumentar la luz?",
+  "answers": {
+   "82c147956fd7a2c298db0a9730dd54e3": "Está prohibido; es un decreto, no sea que aumente la intensidad de la luz.",
+   "31addb9b5ea9410033e2ca316add247f": "Está permitido, porque no hay prohibición de aumentar una luz encendida.",
+   "abb8623a42db01b2e7fb933649f93d4d": "Está permitido, incluso sin vigilancia.",
+   "2910c2f78873adf8f50455bea3909a5d": "Está prohibido, pero si pone a una persona que lo vigile para que no aumente la luz, está permitido."
+  }
+ },
+ "01-16-04": {
+  "version": "163",
+  "question": "¿Está permitido abrir una ventana frente a la vela en un lugar donde sopla un viento suave que no puede apagar la vela?",
+  "answers": {
+   "16974ed58c6ecd6a5394c74955f119e0": "No, porque se teme que sople un viento fuerte que apague la vela de inmediato.",
+   "f4f06ab0f29dac03c6ac742a988ed9df": "Solo si terminaron la comida de Shabat y el apagado de la vela es una «consecuencia ineludible que no le importa» («psik reisha delá ijpat lei»).",
+   "59f6caeb8ec79f269708c719167bdb40": "Sí, porque no hay en ello apagado.",
+   "0aa23c5740335045a546b47092d9366a": "No, porque los sabios decretaron que no se debe abrir una ventana en una habitación en la que arde una vela, incluso si la vela está en un lugar al que no llega viento alguno."
+  }
+ },
+ "01-16-05": {
+  "version": "164",
+  "question": "Una persona que apagó la mecha en Shabat para poder encenderla después con mayor facilidad, ¿qué prohibición transgredió?",
+  "answers": {
+   "4b06a171a139fc4e226ad701c644e93b": "Una prohibición rabínica.",
+   "7bb2dbf6d35fc98e9371936a2c21c155": "Se discute si es rabínica o de la Torá.",
+   "6de986fda2a3ceb92a37030881dac85a": "Está permitido, porque es una labor que no es necesaria en sí misma («melajá sheeiná tzrijá legufá»).",
+   "82227f91bb94c71da350c980fa831573": "Una prohibición de la Torá."
+  }
+ },
+ "01-16-06": {
+  "version": "165",
+  "question": "En caso de incendio, ¿está permitido sacar al patio común utensilios de servir que no se necesitan en Shabat?",
+  "answers": {
+   "df609196a2bb2350faa31fadb6a71f32": "Incluso si no hicieron un «eruv de patios» («eruv jatzerot»).",
+   "8edfeb556d048255056a45aab051ba68": "Está permitido solo a un erudito de la Torá, respecto de quien no se teme que apague el incendio.",
+   "1044913ad4e664c1d4b15a656e4e0aa8": "Está prohibido incluso a un patio en el que hicieron un «eruv de patios» («eruv jatzerot»).",
+   "ea2abd302d822fc354241f8946153127": "Solo si hicieron un «eruv de patios» («eruv jatzerot») como corresponde."
+  }
+ },
+ "01-16-08": {
+  "version": "166",
+  "question": "Unos jóvenes olvidaron una plancha enchufada en el pasillo del internado a la entrada del Shabat. ¿Qué está permitido hacer en Shabat? (La plancha se define como una «brasa de metal»)",
+  "answers": {
+   "2f84694147be707ae958b37e0fdbe3a2": "Si no se teme que haya peligro de vida («pikuaj nefesh»), está prohibido, porque aunque la prohibición de apagar una «brasa de metal» es rabínica, los sabios equipararon su ley a la de la Torá.",
+   "8fc0a9c923a39bf736375fb041ff8721": "Si no se teme que haya peligro de vida («pikuaj nefesh»), está prohibido, porque apagar una brasa de metal está prohibido por la Torá.",
+   "8070c79201007bffbcd0df766de870c1": "Está permitido apagarla, porque por la base de la ley no hay prohibición de apagar una «brasa de metal».",
+   "5f7da46fc7954b3a1c8fd5f70c23758a": "Está permitido apagarla, porque apagar una «brasa de metal» no es sino una prohibición rabínica, y los sabios no decretaron donde se teme un daño para muchos."
+  }
+ }
+}

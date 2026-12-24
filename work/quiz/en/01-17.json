@@ -1,0 +1,82 @@
+{
+ "01-17-01": {
+  "version": "167",
+  "question": "Is it permitted on Shabbat to operate a kneading machine by remote control?",
+  "answers": {
+   "1c1f33da821f67d2341c67c8645b04e2": "It is a Torah prohibition.",
+   "0bdd79cca006b521eef0677d5142c6d6": "It is a rabbinic prohibition.",
+   "2719066863df6cc91818e382c24ea099": "It is permitted for the sake of a mitzva, because this is grama.",
+   "8900aef0e07fe016df70b6556395cb55": "It is permitted, and not only by remote control."
+  }
+ },
+ "01-17-02": {
+  "version": "168",
+  "question": "Is there a difference in the prohibition between turning on an electrical appliance that has a glowing filament and one that has no glowing filament?",
+  "answers": {
+   "ac315c9ecf87b3bf254c284aee717a95": "No, both are a Torah prohibition.",
+   "bf3d9a4cc9a50048245cb205777b60f7": "No, both are a rabbinic prohibition.",
+   "8f017e2f667896a05638ed72979a482b": "Yes: turning on an electrical appliance that has a glowing filament is forbidden by Torah law, and turning on an electrical appliance that has no glowing filament is forbidden by rabbinic law.",
+   "d50a05b1e795fd6dabcb6a7cee5bff5b": "Yes: an electrical appliance that has a glowing filament is forbidden by Torah law, and an electrical appliance that has no glowing filament is a matter of dispute."
+  }
+ },
+ "01-17-04": {
+  "version": "169",
+  "question": "In conclusion, is it permitted to use a Shabbat elevator?",
+  "answers": {
+   "3e3109c113d41bea8ecd74dc436599de": "It is permitted.",
+   "fe9c43db4eee6ccd0b1209426523ca24": "It is a dispute.",
+   "d1f97ca984a3052e24e3ab4467eff1a6": "It is permitted, and one who is stringent, may blessing come upon him.",
+   "05be997512c4bebbbda45f1a9746644f": "It is forbidden because it is a waste of time."
+  }
+ },
+ "01-17-08": {
+  "version": "170",
+  "question": "Is it permitted to open the refrigerator on Shabbat?",
+  "answers": {
+   "1c67610ff766c97946c3ed5bec40ce70": "It is permitted only when the motor is not running.",
+   "6080c010a47e69d2dbbe55055adae371": "It is forbidden, because when the door is opened warm air enters, which hastens the turning on of the refrigerator’s cooling motor.",
+   "205219e0bd24de62854d8cafb2b4fe7f": "It is permitted only while the motor is running.",
+   "5aa1e06f44621386eb0a824f65a2113c": "It is permitted, even if the motor is not running."
+  }
+ },
+ "01-17-09": {
+  "version": "171",
+  "question": "A person is unsure whether he turned off the light bulb in the refrigerator. Is he permitted to open the refrigerator on Shabbat?",
+  "answers": {
+   "daef5f63f7fa3ca7178fbcf31e0e704e": "It is forbidden, but it is permitted to be helped by a minor.",
+   "92b04f21dc5c682b1d4a983e0aa2e20a": "It is permitted only by means of a non-Jew.",
+   "ee795d07ef49b44eed98e8908c8474ba": "It is an uncertainty about a Torah prohibition, and therefore it is forbidden.",
+   "34a24d6a3979fe102cdbbadb5703285f": "It is permitted, because this is an uncertain psik reisha."
+  }
+ },
+ "01-17-10": {
+  "version": "172",
+  "question": "Is it permitted to use an ordinary dishwasher by means of a Shabbat clock?",
+  "answers": {
+   "951a956d7b0ef13e9a9bb3397785cfd4": "It is permitted only if people are tired, for the sake of oneg Shabbat.",
+   "f6af6e82ba03a87654a63636c454e522": "It is permitted le-khatĥila by means of a small child.",
+   "cf44fd465e7291cdd67a28088f07ce86": "It is permitted only if he needs those same dishes for the next meal.",
+   "843dcd016886bd8b57cc91e31067391f": "It is forbidden, because without closing the dishwasher door, the machine will not start to operate."
+  }
+ },
+ "01-17-16": {
+  "version": "173",
+  "question": "On Friday night a car alarm went off in a place where it disturbs people and causes them great distress. Is it permitted to turn it off on Shabbat?",
+  "answers": {
+   "1e6705681fa05a248665605d8c4f998d": "It is permitted only by telling a non-Jew to turn it off with a shinui.",
+   "399a284470c5688d18f2be9801096c01": "It is permitted to turn it off with a shinui.",
+   "4b0c33232cb172dfa6c53eed133020a0": "It is forbidden, because when the alarm is turned off the car’s lights go on.",
+   "18c756c007dd68e6cc2b773798b9e926": "It is permitted only by telling a non-Jew."
+  }
+ },
+ "01-17-17": {
+  "version": "174",
+  "question": "Is it permitted to leave a digital photo frame on?",
+  "answers": {
+   "363075eb3435a89d7a25db944d1a19da": "It is permitted, because everyone knows that it is always running.",
+   "5aa14f392a8321f96ee8a944b1062da1": "It is forbidden, lest one press the buttons.",
+   "053941143e293fb4feace7ae6548fda6": "It is forbidden because of “uvdin de-ĥol.”",
+   "d50657491b606571967e4e0d4d5915cd": "It is forbidden, so that one does not divert his attention from Shabbat."
+  }
+ }
+}

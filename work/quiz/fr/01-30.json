@@ -1,0 +1,112 @@
+{
+ "01-30-01": {
+  "version": "309",
+  "question": "Une personne passe Chabbat dans un champ. Quel est son périmètre sabbatique ?",
+  "answers": {
+   "5abe98b4cd235ac0d66ca331ea2f7f1e": "2000 coudées dans chaque direction à partir de la ville la plus proche.",
+   "4623c09b423aac17c8d31a73ab93a454": "Seulement les quatre coudées qui l’entourent.",
+   "8683f90304afc254e6d9e91e05efbe12": "2000 coudées à partir de l’endroit où elle se trouve, en direction de la ville la plus proche.",
+   "ec2499cadeba6082ce86d75c61470d26": "2000 coudées dans chaque direction à partir de l’endroit où elle se trouve."
+  }
+ },
+ "01-30-02": {
+  "version": "310",
+  "question": "Comment mesure-t-on les 2000 coudées du périmètre sabbatique à partir d’une ville de forme triangulaire ?",
+  "answers": {
+   "f801a7595eba6df653dcb48c00a06ee8": "On inscrit la ville dans un carré, on mesure 2000 coudées à partir de chaque côté du carré, et l’on inscrit ce que l’on obtient dans un autre carré.",
+   "46a447999840e7eb9f0647d30b623874": "On inscrit le triangle dans un cercle, on mesure un rayon de 2000 coudées à partir du cercle, et l’on inscrit ce que l’on obtient dans un carré.",
+   "6f0a78d79d0a7ea885b2b046bd6c85fc": "On mesure 2000 coudées à partir de chaque côté du triangle.",
+   "dfcdbab349371e81ca224a4eaae62d6a": "On mesure 2000 coudées à partir de chaque côté du triangle, et l’on inscrit ce que l’on obtient dans un carré."
+  }
+ },
+ "01-30-03": {
+  "version": "311",
+  "question": "Une personne peut-elle, le Chabbat, prêter son talith à un ami, qui ira avec lui au-delà du périmètre sabbatique du propriétaire ?",
+  "answers": {
+   "c2b000964c8e5ab3b3934be077d3d213": "Ce n’est permis que s’ils en avaient l’intention dès la veille de Chabbat.",
+   "ffd97f822ba74d96ebbe5638da8a7311": "Ce n’est permis que pour les besoins de Chabbat.",
+   "9b3538ccc63c35a7480b6e0bed106cde": "Non.",
+   "8f8641f479ed18659dc3c63af774ccc7": "Oui."
+  }
+ },
+ "01-30-04": {
+  "version": "312",
+  "question": "Une personne passe Chabbat à 1000 coudées d’une ville large de 5000 coudées. Jusqu’où s’étend son périmètre sabbatique du côté de la ville ?",
+  "answers": {
+   "db80fe28620d0d28379b2828fb10c98a": "Jusqu’à la limite de la ville seulement.",
+   "76850c4d851e99c0240ff2b2ffad1f7c": "Jusqu’à 1000 coudées après la ville, mais il lui est interdit d’entrer dans la ville.",
+   "9409eb4a6e7087269dd203aa4dfd774f": "Jusqu’à 2000 coudées exactement à partir de l’endroit où elle se trouve, au milieu de la ville.",
+   "eba91b3473c817cb588bfae7f659f153": "Jusqu’à 1000 coudées moins 4 coudées après la ville : toute la ville compte pour 4 coudées."
+  }
+ },
+ "01-30-05": {
+  "version": "313",
+  "question": "On a mesuré deux fois le périmètre sabbatique d’une ville, et l’on a obtenu des résultats différents. Quel résultat suit-on ?",
+  "answers": {
+   "a6b508b1d546fa07069f7f67f158a48a": "Chacun peut choisir.",
+   "68aa2649dc1a1458e3580e0f856a3abd": "On suit le résultat le plus rigoureux ; mais, en cas de nécessité pressante, on peut s’appuyer sur le plus indulgent.",
+   "fb42e27dc6c24378b7f4708a8d82ec57": "On suit le résultat le plus rigoureux.",
+   "e92c442112213d87e648d0e52dd4bbda": "On suit le résultat le plus indulgent."
+  }
+ },
+ "01-30-06": {
+  "version": "314",
+  "question": "Une personne passe Chabbat dans un champ et dispose d’un carré de périmètre sabbatique. Comment sait-on comment ce carré est orienté, autrement dit où sont les côtés et où sont les angles ?",
+  "answers": {
+   "1c1e285569a995a0d864c0a302115bf8": "Le carré est orienté selon les points cardinaux, c’est-à-dire qu’il a des côtés au nord, au sud, à l’est et à l’ouest.",
+   "ce135735229b9c8fd0f6dfdc10b84560": "C’est une loi toranique ; il faut donc être rigoureux et marcher dans chaque direction comme s’il y avait là un côté.",
+   "03f3173a3d4e10df9737ebc6de4e75b6": "Le carré est orienté de telle sorte qu’il y ait un côté face à elle à l’entrée de Chabbat.",
+   "a30112551d65ab1640f89133b4e26862": "Le carré est orienté comme elle le veut."
+  }
+ },
+ "01-30-07": {
+  "version": "315",
+  "question": "Une ville a la forme de la lettre reich (ר). Son périmètre sabbatique sera-t-il un carré, ou suivra-t-il la forme de la ville ?",
+  "answers": {
+   "d7b9f2d7a77921e69c97ffc5e9d84bad": "S’il n’y a pas 4000 coudées entre les extrémités, il suit la forme de la ville ; s’il y a 4000 coudées, c’est un carré.",
+   "b3ba77f7744cf417fc3f4b15840c910e": "S’il y a 4000 coudées entre les extrémités, il suit la forme de la ville ; s’il n’y a pas 4000 coudées, c’est un carré.",
+   "eada05dc0171dbc25ede81b9a40e5006": "S’il y a 4000 coudées jusqu’à la ville la plus proche, il suit la forme de la ville ; s’il n’y a pas 4000 coudées, c’est un carré.",
+   "4a715c24ee3506f76661f0c3c81180ad": "S’il n’y a pas 4000 coudées jusqu’à la ville la plus proche, il suit la forme de la ville ; s’il y a 4000 coudées, c’est un carré."
+  }
+ },
+ "01-30-08": {
+  "version": "316",
+  "question": "Quelle est la distance maximale entre différentes maisons pour qu’elles soient considérées comme une ville et forment un seul grand périmètre sabbatique ?",
+  "answers": {
+   "a84f72c4fac1f0250e027f27b8907c8b": "Environ 38 mètres.",
+   "3fb1c6e2e0707f64cbab8f738a7abf69": "Environ 40 mètres.",
+   "f9bacf9ca9bcbbfc8ee0c44ff466a4ee": "Environ 32 mètres.",
+   "3fb237746958035b5a6f7626f642d3e9": "Environ 52 mètres."
+  }
+ },
+ "01-30-10": {
+  "version": "317",
+  "question": "Une route traverse la ville sur toute sa longueur. Quelle est la largeur minimale à partir de laquelle elle divise la ville en deux villes, quant au périmètre sabbatique ?",
+  "answers": {
+   "d9369d1e9eccb5699df4be84b0c4a546": "Environ 32 mètres.",
+   "e4ecee6d6b47a71cc36202043e77e17d": "Environ 64 mètres.",
+   "3d88f4d21acdbf8bc98234c3d8fd431f": "Environ 44 mètres.",
+   "43cb05142f07518b8ed8ee709357f82e": "Environ 52 mètres."
+  }
+ },
+ "01-30-11": {
+  "version": "318",
+  "question": "Celui qui est sorti du périmètre sabbatique : dans lequel des cas suivants lui est-il interdit de sortir des quatre coudées ?",
+  "answers": {
+   "d01af95bd04a87cce61169c71ef025f2": "Quand il est sorti délibérément et est arrivé à un endroit entouré de cloisons.",
+   "1ee2cec429453fb3e9d6404faaa9403e": "Quand il a pris l’avion pour une mitsva et a atterri après l’entrée de Chabbat.",
+   "e70410062b82c427b67f2e2c80404146": "Quand il est sorti pour sauver des vies et est arrivé à un endroit non clôturé.",
+   "fb10a476356bee1615cb700b7c91fe4f": "Quand il est revenu par inadvertance à l’intérieur du périmètre."
+  }
+ },
+ "01-30-12": {
+  "version": "319",
+  "question": "Une personne a déposé un érouv te’houmin (jonction des zones). Quel est son nouveau périmètre ?",
+  "answers": {
+   "81be025b67e7a0cf57d86d465ed09549": "Elle dispose de 2000 coudées à partir de l’endroit où elle se trouvait à l’entrée de Chabbat.",
+   "85224b20e3ca35d9dd5236efb373799f": "Elle dispose de 2000 coudées à partir de l’endroit de l’érouv te’houmin seulement.",
+   "63f4fb6f9490c9551c7121963b347085": "Elle dispose de 2000 coudées à partir de tout endroit où elle arrivera pendant Chabbat.",
+   "1acb1987837c4af98f5dd5d796392bfc": "Elle dispose de 2000 coudées à partir de l’endroit où elle se trouvait à l’entrée de Chabbat, et aussi de 2000 coudées à partir de l’endroit de l’érouv te’houmin."
+  }
+ }
+}

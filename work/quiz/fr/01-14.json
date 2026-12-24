@@ -1,0 +1,92 @@
+{
+ "01-14-01": {
+  "version": "137",
+  "question": "En quoi consiste le travail de la « tonte » (gozez) ?",
+  "answers": {
+   "e2906208549b58637fc2723b88ea3b7e": "Détacher des choses qui poussent sur un corps.",
+   "15c5915c168ca0b61590676e154e4967": "Détacher des choses qui poussent sur un corps, quand leur arrachage est utile au corps.",
+   "637076c4c5c7893cef0b737cb746e9ca": "Détacher des choses qui poussent sur un corps, quand le corps est vivant.",
+   "823b666c44a3d5dacd462dc31eef0d4d": "Détacher des choses qui poussent sur un corps, quand cela n’est pas utile au corps."
+  }
+ },
+ "01-14-02": {
+  "version": "138",
+  "question": "Quel interdit enfreint celui qui se coupe les ongles avec la bouche ?",
+  "answers": {
+   "22746e7951cd758e39f5ccb46e74d4be": "S’il les a coupés avec les molaires, il n’y a pas de problème ; mais s’il les a coupés avec les dents de devant, il enfreint un interdit rabbinique.",
+   "e5e486fb56d22d150f7beeb3c2c6488c": "Un interdit rabbinique.",
+   "6f8c13da2c6fc5aa94e012d65651775b": "Un interdit toranique.",
+   "9a60e52480a5ae5d27ad7b9ccce9ae87": "Il n’y a pas d’interdit à cela."
+  }
+ },
+ "01-14-03": {
+  "version": "139",
+  "question": "Est-il permis de se coiffer, le Chabbat ?",
+  "answers": {
+   "dcece37c9ba8c5a78615896e0d995956": "C’est interdit.",
+   "4982bb0972811ed42b0afc3e3bb22129": "Ce n’est permis que si l’on veille à ne se coiffer que le Chabbat.",
+   "9b68e3ec5e9d1f17c28386f3c3dc70e7": "C’est permis de manière inhabituelle (chinouï).",
+   "5ac0ae00c2b6884c54e248f101d8918e": "Ce n’est permis que si l’on n’a pas eu la possibilité de se coiffer avant Chabbat."
+  }
+ },
+ "01-14-04": {
+  "version": "140",
+  "question": "Est-il permis de se mettre du rouge à lèvres transparent, le Chabbat ?",
+  "answers": {
+   "a564b0e2c7fed2a79b51d936d9b90bcf": "C’est interdit.",
+   "dd7bd789e3492899b201c887ea9c3368": "Ce n’est permis que si la femme n’a pas eu la possibilité de le mettre avant Chabbat.",
+   "792ceea095f9758bd4c725e619954938": "C’est permis s’il s’en va de lui-même le jour même.",
+   "dc8a14ad48f5d9fd351467c4fd2188bd": "C’est permis."
+  }
+ },
+ "01-14-05": {
+  "version": "141",
+  "question": "Est-il permis d’utiliser une crème pour les mains, le Chabbat ?",
+  "answers": {
+   "9f0bd4546e8103f633746bd5b3ff7da1": "Ce n’est permis que si, faute d’étaler la crème, on saignerait pendant Chabbat.",
+   "d772fd10266e5183267d7977a1dae2df": "Ce n’est permis que si elle est transparente.",
+   "c14448743e69d6698c9806121c3522fc": "C’est permis.",
+   "c034c5fd1f8cc851fe6b601fe1369b57": "C’est interdit."
+  }
+ },
+ "01-14-06": {
+  "version": "142",
+  "question": "Est-il permis d’utiliser une lingette, le Chabbat ?",
+  "answers": {
+   "0d14b5a30fcf9cb89a54ca72f12c8de3": "C’est permis, car le risque d’enfreindre l’interdit de presser est lointain, et l’on n’a aucunement cette intention : on ne recherche que l’humidité.",
+   "42b67358baa9c67921be66e1351addc6": "Ce n’est permis qu’en cas de grande nécessité.",
+   "59a2488f789e697dc9816004b7a999f5": "C’est interdit, car on enfreindrait l’interdit de presser.",
+   "86b9aa98d05b6ab73839434703a5b347": "Ce n’est permis que pour les bébés."
+  }
+ },
+ "01-14-07": {
+  "version": "143",
+  "question": "Quelle est la règle pour l’usage de dentifrice, le Chabbat ?",
+  "answers": {
+   "3037148ae50d51c656bd7f7946ab333c": "C’est interdit.",
+   "7f2ee975b1c36e7bc8f03f0f8fb9435b": "C’est toujours permis.",
+   "456267c1fb2ee74a8a85813c88f9f9c8": "Il est juste de ne pas l’utiliser, de même que l’on n’utilise pas de savon ; en cas de nécessité, on peut être indulgent.",
+   "bf0f957fb534166978f8bf8be00708e4": "Ce n’est permis qu’à un malade."
+  }
+ },
+ "01-14-08": {
+  "version": "144",
+  "question": "À qui est-il permis de se doucher à l’eau chaude, le Chabbat (quand il n’y a pas de risque de cuisson) ?",
+  "answers": {
+   "759ca89d9a5c92bb0b161226d3ba9957": "À celui qui, sans cela, souffrirait beaucoup.",
+   "bc9e32d1e64e09095d394e40b1b425a9": "À celui qui a l’habitude de se doucher chaque jour à l’eau chaude.",
+   "86febb2d3d0b4bdaa01a25c812383a53": "À celui qui n’a pas eu la possibilité de se doucher avant Chabbat.",
+   "9ac58930dfe760ac5b6b4e7e2f7a93b1": "À personne."
+  }
+ },
+ "01-14-09": {
+  "version": "145",
+  "question": "Est-il permis de s’immerger dans l’eau chaude, le Chabbat, pour une immersion de mitsva ?",
+  "answers": {
+   "2c4612f03991a348fe1c36891afef03b": "C’est l’objet d’une controverse entre décisionnaires, et l’usage est d’être indulgent.",
+   "0f489839b5456f54875895f5f4802f0c": "Seulement pour une immersion strictement obligatoire, mais non pour une immersion destinée à un surcroît de sainteté.",
+   "cb0d8e943050442c3bb1a7e6cd3564e7": "C’est interdit de l’avis de tous.",
+   "2d0ad86bab0367585063cbd68469bb4d": "C’est permis de l’avis de tous."
+  }
+ }
+}

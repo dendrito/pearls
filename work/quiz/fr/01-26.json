@@ -1,0 +1,102 @@
+{
+ "01-26-01": {
+  "version": "263",
+  "question": "Un Juif a fait délibérément un travail interdit par la Torah. Est-il permis d’en tirer profit ?",
+  "answers": {
+   "fe3109049c891efd7394c09b175ff1ac": "À l’auteur du travail, c’est interdit à jamais ; aux autres, c’est permis à l’issue de Chabbat.",
+   "97c515cb004c37dc4cfbd1f1e181be6d": "C’est interdit à tous, à jamais.",
+   "5b57ab57ca0b927a3607b7fd8e3de384": "C’est permis à tous, immédiatement.",
+   "ccb8f733a937f45d6792dab714f83dd5": "À l’auteur du travail, c’est interdit à jamais ; aux autres, c’est permis même pendant le Chabbat."
+  }
+ },
+ "01-26-02": {
+  "version": "264",
+  "question": "Est-il permis à un Juif de tirer profit d’un travail interdit par la Torah qu’il a lui-même fait pendant Chabbat, par inadvertance ?",
+  "answers": {
+   "d404fa26a4b3f04165846d9ff737c10d": "De l’avis de la majorité des décisionnaires, même par inadvertance, cela est interdit à jamais à celui qui a profané le Chabbat.",
+   "6c9c05c3fb6a4988efb9dfc341348bc6": "À lui, c’est interdit jusqu’à l’issue de Chabbat ; aux autres, c’est permis immédiatement.",
+   "2fa99cc65e1c3116aee08227c45c9c8e": "De l’avis de la majorité des décisionnaires, il lui est interdit d’en tirer profit jusqu’à l’issue de Chabbat.",
+   "c0b14b2d0e5571ea7a3d290a991ebb71": "Oui."
+  }
+ },
+ "01-26-03": {
+  "version": "265",
+  "question": "Quelle est la règle si une personne s’est appuyée contre le mur et a allumé, sans le vouloir, une lampe à incandescence ?",
+  "answers": {
+   "1684687b458a23cb12eace166371c978": "Il est permis d’en profiter sans restriction, car c’est un cas de mit’asseq (« acte purement inintentionnel »), qui est permis.",
+   "cb57f6c0ea093b9958ddf9fdc5a968a3": "Il n’est permis de faire que ce que l’on aurait fait même si la lampe ne s’était pas allumée.",
+   "b8f4ca864d92d161acdea36d1143a159": "Il est interdit de profiter de sa lumière, car une lampe à incandescence est du feu et elle est interdite par la Torah.",
+   "dee7bff8519cc9db6aaaa6cd4853f67f": "Il faut dire à un petit enfant de l’éteindre de manière inhabituelle (chinouï), afin que l’on ne commette pas de faute en profitant de la lumière."
+  }
+ },
+ "01-26-04": {
+  "version": "266",
+  "question": "Certains ont permis de manger de la nourriture apportée en voiture pendant Chabbat. Quel est leur raisonnement ?",
+  "answers": {
+   "3f87507ea7f4fdb63bd37e403242e3fd": "L’intention principale du conducteur, pendant le trajet, est d’arriver à bon port, et non d’apporter la nourriture.",
+   "54ad2e0d097756b626ded94ad3cf259a": "Il n’y a pas eu de changement dans l’objet lui-même.",
+   "f67b4fc34fde7d749e344c5ec824c847": "Le surcroît de poids sur la voiture est un interdit rabbinique.",
+   "49fde91c94bd4ba13c529e84d76e4fa9": "On n’en finirait pas, car la plupart des produits ont aujourd’hui été transportés, à une étape ou à une autre, pendant Chabbat."
+  }
+ },
+ "01-26-05": {
+  "version": "267",
+  "question": "Celui qui a profané le Chabbat par une chose sur laquelle les décisionnaires sont partagés (et dont on a tranché qu’elle est interdite), lui est-il permis d’en tirer profit ?",
+  "answers": {
+   "cf810a2130b4e035aed9dd51ccb7640f": "Si la controverse porte sur une loi rabbinique, c’est permis ; si la controverse porte sur une loi toranique, c’est interdit.",
+   "cc6f67ca535ef95537ed5cdc903ed6a7": "C’est permis, et même si la controverse porte sur une loi de la Torah.",
+   "56486f3c07b125cb43b6edc90158c1e6": "Selon l’usage des Séfarades, c’est permis ; selon l’usage des Ashkénazes, c’est interdit.",
+   "ac9a4ce97af5e6231cd92d6d5b66c64f": "C’est interdit dans tous les cas."
+  }
+ },
+ "01-26-06": {
+  "version": "268",
+  "question": "À la suite d’une tempête, l’alimentation électrique de la ville d’Acre a été coupée. Chez la famille Berakha, le plat posé sur la plaque chauffante n’était pas prêt ; mais, une fois que le technicien juif de la compagnie d’électricité a rétabli le courant, le plat a continué de cuire et sa cuisson s’est achevée. Quelle est la règle pour ce plat ?",
+  "answers": {
+   "024a7347590d574a62a90acda64c43e4": "Il est interdit de le manger, car il a cuit grâce à la réparation de l’employé de l’électricité, qui est juif, et c’est tirer profit du travail d’un Juif pendant Chabbat.",
+   "c5c4b3609e07e3317b16e98d2058af4d": "Il ne sera permis de manger le plat qu’une fois qu’il aura refroidi.",
+   "d7209195cf27dd09851a09f4d13695b6": "Il ne sera permis de le manger que s’il avait déjà cuit à la mesure de Ben Drossaï.",
+   "c1b2fb4e5937868be1691d0b726dc536": "Il est permis de manger le plat comme d’habitude, car il a été chauffé de manière permise."
+  }
+ },
+ "01-26-07": {
+  "version": "269",
+  "question": "Moché profane régulièrement le Chabbat au service du public (par exemple, il prend des photos ou fait du pain et des gâteaux pour lui pendant Chabbat). Quand est-il permis au public de profiter de ce travail ?",
+  "answers": {
+   "40d340304a7d2220da2a8a3170a8eb82": "Immédiatement, dès pendant Chabbat, car les sages n’ont pas interdit par décret de tirer profit de la profanation du Chabbat par des Juifs non religieux.",
+   "61dbd04aa5bdf69bad7d4f9aecf5836e": "Ce n’est interdit qu’aux proches de celui qui profane le Chabbat.",
+   "ad3054b30fd847eed6c40eea44f1e66b": "Il est interdit au public, à jamais, d’en tirer profit.",
+   "eb79ff2c12222e49f8641b6f3373abb6": "Il est interdit au public d’en tirer profit jusqu’à l’issue de Chabbat."
+  }
+ },
+ "01-26-08": {
+  "version": "270",
+  "question": "Combien de temps après la sortie de Chabbat peut-on tirer profit d’un travail fait par un Juif pendant Chabbat ?",
+  "answers": {
+   "dd9e4e7a07f02fd21b3482cfc320c8b8": "Pour les interdits rabbiniques, quand il s’est écoulé assez de temps pour que l’on puisse faire le travail ; pour les interdits toraniques, c’est interdit à jamais.",
+   "7f3e92eab561d3ee9d3c7235ecb4cee1": "Quand il s’est écoulé assez de temps pour que l’on ait pu faire le travail dont on tire profit.",
+   "5447c33329bcb18e985a68f7922db64e": "Pour les interdits rabbiniques, dès la sortie de Chabbat ; pour les interdits toraniques, seulement une fois écoulé le temps nécessaire pour exécuter le travail.",
+   "61ec2fc9a9422fe15d5bb6dbff59e1b1": "Il est absolument interdit de tirer profit de la profanation du Chabbat par un Juif."
+  }
+ },
+ "01-26-09": {
+  "version": "271",
+  "question": "Le jour de Chabbat, j’ai vu Sean rouler en voiture ; il m’a demandé comment se rendre au centre commercial. Que dois-je faire ?",
+  "answers": {
+   "18fe49c6436b1ffe4904ff6bd4debb49": "Il m’est interdit de lui indiquer le chemin.",
+   "0c25b9c09740beb4f1eef6c6e60074b2": "Il m’est permis de lui indiquer le chemin par allusion.",
+   "a37027b0e0ff6f80f867d12b4ebc773e": "Il m’est interdit de lui indiquer le chemin, à moins qu’il n’y arrive de toute façon.",
+   "e1b9d233abfd29a3f445e2cc343e7abd": "Je dois lui indiquer le chemin, car je l’aide ainsi à réduire la profanation du Chabbat."
+  }
+ },
+ "01-26-10": {
+  "version": "272",
+  "question": "Quelle est l’obligation du propriétaire d’un site internet pour empêcher la profanation du Chabbat sur son site ?",
+  "answers": {
+   "f3d1899609057d8e2ec456aa4e04d806": "Aujourd’hui, des gens du monde entier naviguent sur internet ; on considère donc internet comme un lieu à majorité non juive, et il n’y a aucun problème.",
+   "a6998a6c7ef11e02be5e7dc293d0a0b8": "Les sites de vente dont la plupart des acheteurs sont juifs : il est souhaitable de les fermer, mais ce n’est pas une obligation.",
+   "0f5ec33b5f3b7d07eef47b8bcca418e6": "Le propriétaire du site doit écrire : « Ne pas naviguer pendant Chabbat ».",
+   "dd34a88735808d38e98f0a82b06ec631": "Le propriétaire du site n’est pas responsable de la profanation du Chabbat par ceux qui y naviguent."
+  }
+ }
+}

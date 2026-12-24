@@ -1,0 +1,112 @@
+{
+ "01-12-01": {
+  "version": "112",
+  "question": "Asher played in the mud, and a nice, respectable lump of it stuck to his shirt. The lump dried... Is he permitted to scrape it off the shirt if there is concern that it will crumble?",
+  "answers": {
+   "9ff0f76249d63345f6671578b416dab6": "If it is not clear that it will crumble, it is permitted. If there is such a concern, it is forbidden, and in a time of need he is permitted to scrape it off with a shinui.",
+   "ab3952d6371b8bbde7599d862f1b56dc": "If it is not clear that it will crumble, it is permitted with a shinui. If it is clear that it will crumble, there is nothing to do, and he should therefore borrow a shirt from a friend.",
+   "0cfa5d6b47f1eca30c2ea1056c161ece": "It is permitted, because there is no prohibition of grinding with things that were already in crumbs, and the mud was once dirt.",
+   "6c7e8c0fd1bd9ccf3ae89138f11e843a": "As long as there is concern that it will crumble, this is an uncertainty about a Torah prohibition, and therefore it is forbidden."
+  }
+ },
+ "01-12-02": {
+  "version": "113",
+  "question": "Is it permitted to cut eggs into slices with an egg slicer that has a row of blades spaced apart from one another?",
+  "answers": {
+   "1789271b571ab2e0fd05e5ec8c3327fc": "It is permitted only in order to eat immediately.",
+   "9a5ec8802b077e1cd7ef3da72b4ba5df": "It is permitted.",
+   "e9dd068bd8bb68fbcd561d3e2a4c98d0": "It is permitted, provided that the distance between the blades is at least 2 cm.",
+   "30aefe791569f2ec586e1842467d9571": "It is forbidden."
+  }
+ },
+ "01-12-03": {
+  "version": "114",
+  "question": "What is the prohibition of kneading a loose mixture?",
+  "answers": {
+   "c1a95b1511ffa909b1df2cbd08e4f855": "It comes from the words of the Prophets and Writings (divrei kabbala), and there is a dispute whether these are defined as Torah law or as the words of the Sages.",
+   "d93917d344b10d0fd326b6ffaf09f653": "It is a dispute; in practice we are concerned that it is of Torah origin, unless there are additional uncertainties. And for a sick person we are lenient, following the opinion that it is completely permitted.",
+   "0b7704535c6e0d1cccb21cc57f2d2fb9": "It is of Torah law.",
+   "13f8f7d643d1aabf9ec9efc68e599110": "It is of rabbinic law."
+  }
+ },
+ "01-12-04": {
+  "version": "115",
+  "question": "With what shinui is it permitted to make a loose mixture?",
+  "answers": {
+   "09975d8793b488709f94e4c5a542ed3d": "One must make a change in the way of kneading, and there is no need to be concerned for those who maintain that a change must also be made in the order of adding the ingredients.",
+   "5adc9bd9b2b827e5fc8dea30934fa9dc": "One must make a change both in the utensil in which one mixes and in the spoon (or the like) with which one mixes. Therefore one can do it with a knife, on the back of a bowl.",
+   "43bde3637e55037057b68a5b2bb78cc4": "A change in the order of adding the ingredients, and it is right to make a change in the way of kneading as well.",
+   "d90e714b796a95025b78cb4b279362f4": "A change in the order of adding the ingredients, and there is no need to be concerned for those who maintain that a change must also be made in the way of kneading."
+  }
+ },
+ "01-12-05": {
+  "version": "116",
+  "question": "When is it permitted to knead a thick mixture with a shinui?",
+  "answers": {
+   "0586ba76a56fa6247c3a4b7384e82dbc": "Under pressing circumstances, when there is a great need for it (although there is usually no urgent need to prepare a thick mixture on Shabbat), and in cases where we are uncertain whether the prohibition of kneading applies to certain thick mixtures; and it is good to do so close to eating.",
+   "da48a931db63f33b0ff96b85e752af52": "Always. There is no prohibition at all in kneading a thick mixture with a shinui, because the Sages permitted kneading with a shinui for the sake of Shabbat foods.",
+   "f24068d5a474a24347f17794563c5a16": "In the case of a sick person whose life is in danger, when this is the only food he can eat.",
+   "1b5e905f2e3c26b2e840b08dafb15ece": "Only under pressing circumstances, when there is a great need for it, and for a sick person whose life is not in danger, when this is the only food he can eat."
+  }
+ },
+ "01-12-06": {
+  "version": "117",
+  "question": "Is it permitted to mix something spicy into hummus on Shabbat?",
+  "answers": {
+   "1e3b19e2851b5d87f8fbac9990b9cd4e": "It is permitted in the usual way if one does so close to the meal.",
+   "744ec889b2cbc41ab886a63cf5cbe3c1": "With a shinui, because the poskim disagree whether it is permitted to add ingredients to a mixture that was kneaded before Shabbat.",
+   "fdc5cf025c4cff372349d9c6aab2f4b6": "With two shinuyim, because hummus spread is considered a thick mixture.",
+   "bc94f4e346d82b960fe0bbd59f3b4814": "With a shinui, because hummus spread is considered a loose mixture."
+  }
+ },
+ "01-12-07": {
+  "version": "118",
+  "question": "Elyashiv cut vegetables on Shabbat, and now wants to mix them with mayonnaise. Is he permitted to do so?",
+  "answers": {
+   "5796df725603ea0eb3a972c526fd212d": "According to most Rishonim it is permitted to mix them with mayonnaise even if a lump forms, because this is not dry, and some are stringent and do it with a shinui.",
+   "c4c6670636204cd83b7b9aef3fadc075": "There is a dispute about this: some prohibit, and some are lenient as long as a single lump does not form. One who wants to be lenient should do it with a shinui and close to the meal.",
+   "174261f24834b63166fad5c13f2ef414": "It is forbidden.",
+   "38842b49e96a9ee8609b740e4fb0d3a8": "It is permitted, because there is no kneading with things that grow from the ground and have not been ground."
+  }
+ },
+ "01-12-08": {
+  "version": "119",
+  "question": "Is it forbidden by Torah law to squeeze fruits on Shabbat for their juice?",
+  "answers": {
+   "c98fc777dfb6ba93b127988cd839aab6": "Any fruit whose juice is sometimes used.",
+   "5d596dc18403da4b3c53de5ecac02410": "Only hawthorn berries (uzradim), as was done in the Mishkan.",
+   "54f8e7cd72eaa49bee7acafe84805a10": "The entire prohibition of squeezing fruits is of rabbinic origin and not of Torah origin.",
+   "a9db79996c0aeebc1417d76c07992b5d": "Only olives and grapes, which are primarily for making a beverage."
+  }
+ },
+ "01-12-09": {
+  "version": "120",
+  "question": "What is the difference between salting pieces of cucumber and seasoning a salad with salt?",
+  "answers": {
+   "2d0816a1f43911e21a91fbf0eb797806": "It is a dispute.",
+   "f2121521c07dd4be4e9cb9d9b22b9f39": "Salting a salad is a davar she-eino mitkaven, because one also wants to season the tomatoes (which it is permitted to season), but seasoning a cucumber by itself is forbidden.",
+   "247fecca46115a42e9610b4fc00479e5": "There is no difference; both are forbidden by rabbinic law.",
+   "fc43dc716714f6e411b00d4565ac4e5f": "Putting salt in a salad looks like seasoning, because one also puts in oil, and therefore it is permitted; salting pieces of cucumber looks like pickling, and therefore it is forbidden."
+  }
+ },
+ "01-12-11": {
+  "version": "121",
+  "question": "Is it permitted on Shabbat to open a bag of Bamba that has letters written on it?",
+  "answers": {
+   "1734af0ed6465bf8cba1f46413145620": "It is forbidden, because this creates a utensil, like opening the cap of a glass bottle.",
+   "83d14e9b3f50d3094c5df34edf948bde": "It is a dispute. Some say it is a Torah prohibition, and some say it is a rabbinic prohibition.",
+   "7145973d5537c01552ea13d8924ef06a": "It is permitted, because it is a davar she-eino mitkaven.",
+   "8530cb10a2b83875ed545ec4c762e557": "Yes, and one should try not to tear letters."
+  }
+ },
+ "01-12-12": {
+  "version": "122",
+  "question": "Thank God, it snowed on Friday. Is it permitted to walk to the synagogue if it is clear that whoever walks crushes snow and turns it into water?",
+  "answers": {
+   "ddcf6a576ac2fc44c351ed1a28125600": "Although it is forbidden by rabbinic law, a mitzva of the public, such as walking to the synagogue, overrides the prohibition.",
+   "d181aac05723259a76d0d920f1c6de13": "It is forbidden, because it is a psik reisha of a rabbinic prohibition, which le-khatĥila is forbidden.",
+   "14a4ae08e8827d375831d4f0eecac0bb": "It is a dispute. For Sephardim it is permitted, because they did not make a decree about such a thing. But Ashkenazim explain the reason for the decree differently, and therefore it is forbidden for them.",
+   "14afbfb0885393927105ee95a703ef2e": "Yes, because the whole prohibition is only to crush it actually by hand, intentionally."
+  }
+ }
+}

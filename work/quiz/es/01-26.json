@@ -1,0 +1,102 @@
+{
+ "01-26-01": {
+  "version": "263",
+  "question": "Un judío realizó a propósito una labor prohibida por la Torá. ¿Está permitido beneficiarse de ella?",
+  "answers": {
+   "fe3109049c891efd7394c09b175ff1ac": "A quien hizo la labor le está prohibida para siempre, y a los demás les está permitida a la salida del Shabat.",
+   "97c515cb004c37dc4cfbd1f1e181be6d": "Les está prohibida a todos para siempre.",
+   "5b57ab57ca0b927a3607b7fd8e3de384": "Les está permitida a todos de inmediato.",
+   "ccb8f733a937f45d6792dab714f83dd5": "A quien hizo la labor le está prohibida para siempre, y a los demás les está permitida incluso en el mismo Shabat."
+  }
+ },
+ "01-26-02": {
+  "version": "264",
+  "question": "¿Le está permitido a un judío beneficiarse de una labor de la Torá que él mismo realizó en Shabat sin intención («beshogueg»)?",
+  "answers": {
+   "d404fa26a4b3f04165846d9ff737c10d": "Según la mayoría de los juristas, también cuando fue sin intención le queda prohibida para siempre a quien profanó el Shabat.",
+   "6c9c05c3fb6a4988efb9dfc341348bc6": "A él le está prohibido hasta la salida del Shabat, y a los demás les está permitido de inmediato.",
+   "2fa99cc65e1c3116aee08227c45c9c8e": "Según la mayoría de los juristas le está prohibido beneficiarse hasta la salida del Shabat.",
+   "c0b14b2d0e5571ea7a3d290a991ebb71": "Sí."
+  }
+ },
+ "01-26-03": {
+  "version": "265",
+  "question": "¿Cuál es la ley si una persona se apoyó en la pared y encendió una lámpara incandescente sin querer?",
+  "answers": {
+   "1684687b458a23cb12eace166371c978": "Está permitido beneficiarse sin restricción, porque es un acto casual («mitasek»), que está permitido.",
+   "cb57f6c0ea093b9958ddf9fdc5a968a3": "Está permitido hacer solo cosas que se habrían hecho aunque la bombilla no se hubiera encendido.",
+   "b8f4ca864d92d161acdea36d1143a159": "Está prohibido beneficiarse de su luz, porque una lámpara incandescente es fuego y está prohibida por la Torá.",
+   "dee7bff8519cc9db6aaaa6cd4853f67f": "Hay que decirle a un niño pequeño que la apague de un modo diferente al habitual, para que no incurran en una falta y se beneficien de la luz."
+  }
+ },
+ "01-26-04": {
+  "version": "266",
+  "question": "Hay quienes permitieron comer alimentos que fueron traídos en un vehículo en Shabat. ¿Cuál es su razonamiento?",
+  "answers": {
+   "3f87507ea7f4fdb63bd37e403242e3fd": "La intención principal del conductor durante el viaje es llegar sano y salvo, y no traer la comida.",
+   "54ad2e0d097756b626ded94ad3cf259a": "No se produjo un cambio en el cuerpo del objeto.",
+   "f67b4fc34fde7d749e344c5ec824c847": "El peso agregado al vehículo es una prohibición rabínica.",
+   "49fde91c94bd4ba13c529e84d76e4fa9": "Que el asunto no tendría fin, pues la mayoría de los productos de hoy fueron transportados en una u otra etapa en Shabat."
+  }
+ },
+ "01-26-05": {
+  "version": "267",
+  "question": "Quien profanó el Shabat en algo que es objeto de discusión entre los juristas (y se dictaminó que está prohibido), ¿tiene permitido beneficiarse de ello?",
+  "answers": {
+   "cf810a2130b4e035aed9dd51ccb7640f": "Si la discusión es sobre una ley rabínica, está permitido; si la discusión es sobre una ley de la Torá, está prohibido.",
+   "cc6f67ca535ef95537ed5cdc903ed6a7": "Está permitido, incluso si la discusión es sobre una ley de la Torá.",
+   "56486f3c07b125cb43b6edc90158c1e6": "Según la costumbre sefaradí está permitido, y según la costumbre ashkenazí está prohibido.",
+   "ac9a4ce97af5e6231cd92d6d5b66c64f": "Está prohibido en cualquier caso."
+  }
+ },
+ "01-26-06": {
+  "version": "268",
+  "question": "A causa de un clima tormentoso se cortó el suministro eléctrico en la ciudad de Aco. En la casa de la familia Berajá, la comida que estaba sobre la «plata» no estaba lista, pero después de que el técnico judío de la compañía eléctrica restableció la electricidad, el guisado siguió cocinándose y terminó su cocción. ¿Cuál es la ley del guisado?",
+  "answers": {
+   "024a7347590d574a62a90acda64c43e4": "Está prohibido comer el guisado, porque se cocinó gracias a la reparación de un trabajador de la electricidad que es judío, y eso es beneficiarse de la labor de un judío en Shabat.",
+   "c5c4b3609e07e3317b16e98d2058af4d": "Estará permitido comer el guisado solo después de que se enfríe.",
+   "d7209195cf27dd09851a09f4d13695b6": "Estará permitido comerlo solo si ya se había cocinado en la medida de Ben Drosai.",
+   "c1b2fb4e5937868be1691d0b726dc536": "Está permitido comer el guisado de la manera habitual, porque fue calentado de un modo permitido."
+  }
+ },
+ "01-26-07": {
+  "version": "269",
+  "question": "Moshé profana el Shabat regularmente para el público (por ejemplo: les toma fotografías u hornea para ellos en Shabat). ¿Cuándo le está permitido al público beneficiarse de la labor?",
+  "answers": {
+   "40d340304a7d2220da2a8a3170a8eb82": "Ya de inmediato, dentro del Shabat, pues no decretaron la prohibición de beneficiarse de la profanación del Shabat de personas seculares.",
+   "61dbd04aa5bdf69bad7d4f9aecf5836e": "Está prohibido solo a los allegados de quien profana el Shabat.",
+   "ad3054b30fd847eed6c40eea44f1e66b": "Les quedó prohibido el beneficio para siempre.",
+   "eb79ff2c12222e49f8641b6f3373abb6": "Les quedó prohibido el beneficio hasta la salida del Shabat."
+  }
+ },
+ "01-26-08": {
+  "version": "270",
+  "question": "¿Cuánto tiempo después de la salida del Shabat es posible beneficiarse de una labor de Shabat realizada por un judío?",
+  "answers": {
+   "dd9e4e7a07f02fd21b3482cfc320c8b8": "En las prohibiciones rabínicas, cuando pasa el tiempo suficiente en el que se puede realizar la labor; y en las prohibiciones de la Torá está prohibido para siempre.",
+   "7f3e92eab561d3ee9d3c7235ecb4cee1": "Cuando pasó el tiempo suficiente en el que podrían haber realizado la labor de la que se beneficia.",
+   "5447c33329bcb18e985a68f7922db64e": "En las prohibiciones rabínicas, inmediatamente a la salida del Shabat; y en las prohibiciones de la Torá, solo cuando pase el tiempo en el que podrían realizar la labor.",
+   "61ec2fc9a9422fe15d5bb6dbff59e1b1": "Está prohibido beneficiarse en absoluto de la profanación del Shabat por parte de un judío."
+  }
+ },
+ "01-26-09": {
+  "version": "271",
+  "question": "En Shabat vi a Sean viajando en su vehículo, y me preguntó cómo se llega al centro comercial. ¿Qué debo hacer?",
+  "answers": {
+   "18fe49c6436b1ffe4904ff6bd4debb49": "Me está prohibido indicarle el camino.",
+   "0c25b9c09740beb4f1eef6c6e60074b2": "Me está permitido indicarle el camino por medio de una insinuación.",
+   "a37027b0e0ff6f80f867d12b4ebc773e": "Me está prohibido indicarle el camino, a menos que vaya a llegar allí de todas maneras.",
+   "e1b9d233abfd29a3f445e2cc343e7abd": "Debo indicarle el camino, porque así lo ayudo a disminuir la profanación del Shabat."
+  }
+ },
+ "01-26-10": {
+  "version": "272",
+  "question": "¿Cuál es el deber del dueño de un sitio de internet respecto de evitar la profanación del Shabat en su sitio?",
+  "answers": {
+   "f3d1899609057d8e2ec456aa4e04d806": "Hoy en día navegan en internet personas de todo el mundo, y por eso se considera internet como un lugar cuya mayoría son gentiles, y no hay ningún problema.",
+   "a6998a6c7ef11e02be5e7dc293d0a0b8": "Los sitios de venta en los que la mayoría de los compradores son judíos es deseable cerrarlos, pero no hay obligación.",
+   "0f5ec33b5f3b7d07eef47b8bcca418e6": "El dueño del sitio debe escribir: «No navegar en Shabat».",
+   "dd34a88735808d38e98f0a82b06ec631": "El dueño del sitio no es responsable de la profanación del Shabat de quienes navegan en él."
+  }
+ }
+}

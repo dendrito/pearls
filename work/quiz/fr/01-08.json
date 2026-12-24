@@ -18,5 +18,65 @@
    "d35680f60d057b59c5824cbfea998806": "Il fera la Havdala sans réciter de bénédiction sur eux et, si l’occasion d’en avoir se présente après la Havdala, à l’issue de Chabbat, il récitera la bénédiction sur eux.",
    "8cb008758ea9ce8bb4f4a5228d52adb2": "La bougie est indispensable à la Havdala, les parfums ne le sont pas. Par conséquent, s’il n’a pas de bougie, il attendra d’en trouver une, et il peut faire la Havdala jusqu’au mardi ; quant aux parfums, il peut y renoncer."
   }
+ },
+ "01-08-03": {
+  "version": "57",
+  "question": "Est-il permis de parler pendant la Havdala ?",
+  "answers": {
+   "8a6af9188dfd77ecbff77598ee0480ae": "C’est interdit. On doit se taire jusqu’à ce que celui qui récite la Havdala ait fini de boire un melo lougmav (« une pleine bouchée ») de vin. A posteriori, celui qui a parlé est quitte de son obligation.",
+   "7d6a7b39189fd9092fabdcf6d3013cdf": "C’est interdit. On doit se taire jusqu’à ce que celui qui récite la Havdala ait fini de boire un melo lougmav (« une pleine bouchée ») de vin, et celui qui a parlé doit refaire la Havdala.",
+   "634d9641c1739aa871c70512544a5dc4": "Il est permis de parler tant que l’on ne détourne pas son attention de la Havdala.",
+   "212bb251301782193710792da7c0d082": "Il est permis de parler après la première bénédiction, celle du vin, qui est l’essentiel de la Havdala."
+  }
+ },
+ "01-08-04": {
+  "version": "58",
+  "question": "En pratique, peut-on, a posteriori, faire la Havdala sur des boissons qui ne sont pas importantes ?",
+  "answers": {
+   "65a271d39484a96a93ed388db6fec463": "Non.",
+   "9941a41e1a577ee0365eeb6098bd2dd0": "A posteriori, on peut s’appuyer sur l’avis du Behag, selon lequel on peut faire la Havdala sur toute boisson autre que l’eau.",
+   "5a7700f01024cb054b548202aad34123": "Non, et même sur des boissons importantes, si elles ne sont pas enivrantes, il est interdit de faire la Havdala, même a posteriori.",
+   "7f92f586fd4d01d76b98ad6126141160": "Oui, car, selon la stricte règle, la Havdala a été instituée « sur la coupe », et non spécialement sur une boisson déterminée."
+  }
+ },
+ "01-08-05": {
+  "version": "59",
+  "question": "Quelle bénédiction un Ashkénaze récitera-t-il sur la verveine citronnelle, pendant la Havdala ?",
+  "answers": {
+   "b7e8e81b17271daaf4477c581e2a11ab": "Boré miné bessamim (« qui crées toutes sortes de parfums »).",
+   "ffb9fca567329be6436c7a258721ad5f": "Hanoten réa’h tov bapérot (« qui donnes une bonne odeur aux fruits »).",
+   "4849585cde564a23a23c9d8a5f42ea69": "Boré ‘atsé bessamim (« qui crées les arbustes odoriférants »).",
+   "46fd77d5c7652a1240ad4cd26b114ae5": "Boré ‘isbé bessamim (« qui crées les herbes odoriférantes »)."
+  }
+ },
+ "01-08-06": {
+  "version": "60",
+  "question": "Sur quelle bougie fait-on la Havdala ?",
+  "answers": {
+   "fc4a89b22bec1b985f1ecba3e751854e": "La majorité des décisionnaires permettent de faire la Havdala sur une ampoule électrique, mais il convient d’être rigoureux et de la faire sur une bougie munie d’une mèche.",
+   "2bf43c1ab716d297ba7ea329f7ce81b7": "La Havdala ne se fait que sur une torche, car les sages ont institué de la faire sur un feu semblable à celui du premier homme ; on n’est pas quitte avec une bougie à une seule mèche.",
+   "9511e07bac672e8ee62f64dc129f0d6f": "N’importe quelle bougie, même à une seule mèche. Quant à celui qui est rigoureux et récite la bénédiction sur une bougie qui donne beaucoup de lumière, qu’il soit béni.",
+   "feb14b5ab4d75c2fdc8180ac8433a4ed": "A priori, on fait la Havdala sur une bougie qui a au moins 2 mèches. Si l’on n’a pas une telle bougie, on peut se servir de deux allumettes. A posteriori, on récitera la bénédiction sur une bougie à une seule mèche."
+  }
+ },
+ "01-08-07": {
+  "version": "61",
+  "question": "Jusqu’à quand peut-on faire la Havdala, si on ne l’a pas faite à l’issue de Chabbat ?",
+  "answers": {
+   "badae88610319afee5a266efee8bf50b": "Si on l’a omise par inadvertance : jusqu’à la fin du mardi ; si c’est délibérément : on a perdu la bénédiction.",
+   "1cbb6c7b540e8e7a93ee99d2161617f3": "Jusqu’à la fin du mardi.",
+   "b8a8ed09c55247247b93ebbb91a3ae8f": "Si on l’a omise par inadvertance : jusqu’à la fin du mardi ; si c’est délibérément : jusqu’à la fin du dimanche.",
+   "abea37f01c737815fc5695f5e383ffcb": "Si on l’a omise par inadvertance : jusqu’à la fin du dimanche ; si c’est délibérément : on a perdu la bénédiction."
+  }
+ },
+ "01-08-08": {
+  "version": "62",
+  "question": "Est-il permis de manger après la sortie de Chabbat, mais avant la Havdala ?",
+  "answers": {
+   "468aeb4dd72583e4fce87141f52fee22": "Il est permis de manger après la sortie de Chabbat, à condition d’avoir fait la Havdala par la parole : dans la prière, par le passage Ata ‘honantanou, ou en disant « Baroukh hamavdil bein qodech le‘hol » (« Béni soit Celui qui distingue le saint du profane »).",
+   "3b4973a23cb5d44568457e0a231a683c": "Oui. La Torah permet de manger dès la sortie de Chabbat.",
+   "08962454c194013bb723a502da234727": "Il est permis de manger, mais il ne faut pas prendre un repas fixe, car les sages ont craint que celui qui prendrait un repas fixe n’oublie de faire la Havdala sur la coupe.",
+   "d81e98cc91a5fdd0aa85c80d13b73c2d": "Non. Les sages ont interdit de manger depuis le coucher du soleil jusqu’à la Havdala sur la coupe. Il est toutefois permis de boire de l’eau, et certains interdisent même l’eau."
+  }
  }
 }

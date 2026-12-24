@@ -1,0 +1,202 @@
+{
+ "01-10-02": {
+  "version": "75",
+  "question": "What is the definition of the melakha of cooking?",
+  "answers": {
+   "3edbe94f74969fa3d031c2add8864b2a": "Making food fit to eat, or improving it, by means of heat.",
+   "f27209b950cfed206c209fb6906615aa": "Making food fit to eat, or improving it, by hardening it with heat.",
+   "bd8981c482a9267289c03ffc122fabe1": "Making food fit to eat, or improving it, directly on the fire (electricity, too, is considered fire).",
+   "7ddf9e7b1e721f69e900b92d94b59637": "Making food fit to eat, or improving it, by softening it with heat."
+  }
+ },
+ "01-10-03": {
+  "version": "76",
+  "question": "In practice, when is food considered cooked, so that the principle “ein bishul aĥar bishul” (there is no cooking after cooking) applies to it, and it may be heated on Shabbat?",
+  "answers": {
+   "6981f0627fb0635654e245ce5f052e08": "Whatever has been cooked even slightly.",
+   "6b02b9428f5185e7328cc3650a7e5e97": "When most of its cooking is done.",
+   "e7119e11fe0ed5298c85102f390863e6": "When it has been cooked to the degree of ma’akhal ben Derusa’i.",
+   "86ae8fa75215b17694a6fd45364a90e6": "When its cooking is complete."
+  }
+ },
+ "01-10-04": {
+  "version": "77",
+  "question": "What is the temperature that, according to all opinions, is not yad soledet bo?",
+  "answers": {
+   "21a0cc8fff47cef9874dc375b44b0327": "Below 90 degrees.",
+   "003f88675aa8c623179dca8ec6fdce9a": "Below 71 degrees.",
+   "6520413adf4704f79631511445231a55": "Below 37.3 degrees (the body heat of a healthy person).",
+   "34147aba6586a4f3d2e8dc3b9dfff46f": "Below 45 degrees."
+  }
+ },
+ "01-10-05": {
+  "version": "78",
+  "question": "In practice, is it permitted to place congealed sauce on a plata when heating will turn it into a liquid?",
+  "answers": {
+   "8a82c3bdfafd25b39426f39d0b7fab02": "Sephardim permit it; Ashkenazim wrote that the custom is to be stringent.",
+   "bd070888da5f07da5367a072bfb1cab5": "Sephardim prohibit it, and Ashkenazim wrote that the custom is to be lenient.",
+   "d4288a402be3e5af1e2bb6cd1ae6f63a": "No.",
+   "f4ee3155df0d6b5c595583fce338bc4f": "Yes."
+  }
+ },
+ "01-10-06": {
+  "version": "79",
+  "question": "May an Ashkenazic or Sephardic Jew benefit from soup that a Yemenite heated on the plata on Shabbat?",
+  "answers": {
+   "f34c650e98839bde67bc84f5c947d3b1": "Only if the Yemenite heated the soup for himself.",
+   "a23094f5ac7211e0717ce3a0aad5a84d": "It is permitted, and he may even ask the Yemenite to heat the soup for him, provided that this is not done on a regular basis.",
+   "c3b72b51d940e94596e10973ee07ff50": "It is forbidden, since this is not a matter of different customs but of a halakhic dispute.",
+   "d20a75709ef5549efad9409d4b42f25e": "It is permitted, and he may even ask the Yemenite to do so by way of a hint."
+  }
+ },
+ "01-10-07": {
+  "version": "80",
+  "question": "Is it permitted to prepare an instant cup of soup or rice on Shabbat?",
+  "answers": {
+   "fad7cea289e03bd4660b47700163ce9f": "It is permitted in a kli sheni.",
+   "8e0eeedf4f05376a753662df331f8154": "It is permitted by pouring from a kli rishon.",
+   "00bdc0c691faea51b3c9e1e2470a40dc": "It is permitted only in a kli shlishi.",
+   "d720bbde230ccf9d2c1cd22e0e2b94ca": "It is permitted by pouring from a kli sheni."
+  }
+ },
+ "01-10-08": {
+  "version": "81",
+  "question": "Why must one be careful to put a tea bag only into a kli shlishi?",
+  "answers": {
+   "258bd881972cfe4735d6d7636f041a85": "Lest one stoke the coals.",
+   "05b91ec3440a0b65bbe8147240fa6d06": "Because many poskim are concerned that tea is one of the kalei ha-bishul, and also because according to Magen Avraham it looks like cooking.",
+   "31b688489a8054e70dd26cbe51a5b56d": "Because tea is one of the kalei ha-bishul (it gives off flavor and color even in lukewarm water).",
+   "00cdc7053e97ddb113bc02b7602d9788": "That is a mistake! One can put a tea bag into a kli sheni as well."
+  }
+ },
+ "01-10-10": {
+  "version": "82",
+  "question": "Does a solid piece of food (gush) cook even in a kli shlishi?",
+  "answers": {
+   "86bb11fb5d487a83eec4b63d39f4b688": "It is a dispute, and in practice one should be stringent with a moist piece and lenient with a dry piece.",
+   "059bef74b89e0dd61e1058ccb80dee89": "It is a dispute, and in practice one may be lenient (because it is an uncertainty about a rabbinic law).",
+   "d34408f8202d60d221b253d38aace430": "It is a dispute, and in practice one should be stringent with a dry piece and lenient with a liquid piece.",
+   "0d03eba71c6268faa4ff2c2cbedaf11a": "It is a dispute, and in practice it is proper to be stringent with a very hot piece (because it is an uncertainty about a Torah law)."
+  }
+ },
+ "01-10-11": {
+  "version": "83",
+  "question": "Is it permitted to dip a biscuit in boiling-hot tea that was prepared in a kli shlishi?",
+  "answers": {
+   "3a7d516184c9e1370497b189872eee4c": "Le-khatĥila it is permitted, and be-di’avad it is forbidden to eat the biscuit.",
+   "1fa26484e6496cb2f244d5fd4a81fcf1": "It is forbidden.",
+   "bdff97c18e32a933ad65ba6126a87e9a": "It is permitted.",
+   "39c92350477a97f79dbf75e0dd6507a0": "Le-khatĥila it is forbidden, and be-di’avad it is permitted to eat the biscuit."
+  }
+ },
+ "01-10-12": {
+  "version": "84",
+  "question": "A boiling-hot dish was taken off the plata before it finished cooking. Is it permitted to stir it with a spoon?",
+  "answers": {
+   "8af75ca867b09cc02633e055f25c88a3": "Yes.",
+   "49e79ed959ae6c78e4099a155d29290e": "Yes, but some Ashkenazim are stringent about this.",
+   "01dfee984d7c89fc3d0c0a9e632e3020": "Only if the person stirring does not intend to improve the dish.",
+   "ccc496fa910b454d9a29c8213073c5c7": "No."
+  }
+ },
+ "01-10-13": {
+  "version": "85",
+  "question": "According to most poskim, is it permitted to add hot water from an urn that is on the plata to a dish that is on the plata and is about to burn? If so, how?",
+  "answers": {
+   "01fa83535e23a2d0014e575755026f95": "It is forbidden in every case, because both in a kli sheni and in pouring from the urn itself the water has gone down from the level of a kli rishon, and it is forbidden to raise it back to that level, because this is cooking.",
+   "f2e112195ad221bfaf8529536fe959aa": "It is permitted, and if necessary one may add water from a kli sheni as long as the water is yad soledet bo, but it is forbidden to take the pot off the plata.",
+   "66fbb9e0b3e0acebafd0d7241cea7fa5": "It is permitted by taking the pot off the plata and pouring the water into it directly from the urn, and if it is hard to pour from the urn straight into the pot, one may add water from a kli sheni as long as the water is yad soledet bo.",
+   "099cf5c2fc5a4936e83dde71c4e874be": "It is permitted, and if necessary one may add water by taking the pot off the plata and pouring the water into it directly from the urn, but it is forbidden to pour from a kli sheni, because then one raises the level of the water to that of a kli rishon, and this is cooking."
+  }
+ },
+ "01-10-14": {
+  "version": "86",
+  "question": "When is it permitted to leave a dish from Friday on an open flame?",
+  "answers": {
+   "eea6a04a0bf7af7b6bb1b30bccb32940": "It is permitted if he has no motive to improve the fire because the dish is already ready to eat, or if the dish is not ready but he covers the fire in order to remind himself not to stoke the coals.",
+   "49b7955c301ee52bca40d1efab34d41a": "It is forbidden in every case, because it looks as though he is cooking on Shabbat.",
+   "d92a818b6fe75994ffda35013239d597": "It is permitted only if the dish is ready and he covered the fire in order to remember not to deal with it.",
+   "54f1081239b2b1562e8d1548600f19ea": "If it is a dry dish to which water will not be added on Shabbat, and he covered the fire under the pot."
+  }
+ },
+ "01-10-16": {
+  "version": "87",
+  "question": "Is it permitted to leave a dish on a covered flame?",
+  "answers": {
+   "57abed8d2e4ef7a12878235d654cd83d": "It is permitted.",
+   "b4d66a277394b6c66e3a145ac5448c57": "It is permitted only if the dish is already fully cooked.",
+   "e58eb2344674fab2068dfff49e82ad2b": "It is forbidden.",
+   "76bfa88bc9fd41ac1c50fddbe5edbd4f": "Yes. And on a gas stove, it is good le-khatĥila to cover the knobs as well."
+  }
+ },
+ "01-10-17": {
+  "version": "88",
+  "question": "Is it permitted to leave a dish in an electric oven?",
+  "answers": {
+   "ed5630b212bf0355e7ed74845f896596": "An electric oven has the status of a covered flame, and it is permitted.",
+   "4ebb648676af4ffe074920b37370e90c": "An electric oven has the status of an open flame, and it is forbidden.",
+   "19016493ebc5076ab05d7c04a732398d": "An electric oven has the status of an open flame, but if one does an act equivalent to covering the coals of the oven (such as thick aluminum foil or covering the knobs), the oven is considered a covered flame.",
+   "33b1a5ebfb8f33df93ec1fc9381c2243": "No."
+  }
+ },
+ "01-10-19": {
+  "version": "89",
+  "question": "Le-khatĥila, one who wants to return a fully cooked dish to the plata (there is no concern that he will raise the flame) must be careful about the following:",
+  "answers": {
+   "eadc8b9c0d7f806974a2c6eaaba4697f": "According to those who are lenient: there is no problem with returning it. According to those who prohibit: that he not set it down on the ground, not divert his attention from it, and continue holding the pot.",
+   "e4c1d2256ebe422896b50a07b8df92d4": "According to those who are lenient: that he not set it down on the ground, not divert his attention from it, and continue holding the pot. According to those who prohibit: also that he put something between the plata and the dish.",
+   "09a78c244887373a947e1283bdc864a5": "According to those who are lenient: that he not set it down on the ground, not divert his attention from it, and continue holding the pot. According to those who prohibit: it may not be returned.",
+   "cbe82950980696c15bf6733bfcb229ba": "According to those who are lenient: there is no problem with returning it. According to those who prohibit: that he not set it down on the ground, not divert his attention from it, continue holding the pot, and put something between the plata and the pot."
+  }
+ },
+ "01-10-20": {
+  "version": "90",
+  "question": "Is it permitted to move a pot from one plata to another plata on Shabbat?",
+  "answers": {
+   "67f3e93c82d16edff2ecfbe2ec5fd29c": "Yes.",
+   "cc6f6c91497adeba7b6540c72b04eb4f": "It is permitted only if the dish is already fully cooked.",
+   "8af36bb0914be4dbf415b8e3daa475fc": "It is permitted only with a dry dish that is fully cooked.",
+   "d842118c217348d8a3e436ce33560423": "No."
+  }
+ },
+ "01-10-22": {
+  "version": "91",
+  "question": "Is it permitted to put hot water into a thermos on Shabbat?",
+  "answers": {
+   "8d6e3e6a20739d13f4ee2baf5c019050": "It is forbidden (this is the prohibition of hatmana).",
+   "bcc95d26805edb23df75c13e892c5524": "It is permitted only with water that is not yad soledet bo.",
+   "dec8d48baa596af18313e94f3e954f38": "None of the answers is correct.",
+   "2005ac3e9b5fdeee01bb70d348a05fe5": "It is permitted."
+  }
+ },
+ "01-10-23": {
+  "version": "92",
+  "question": "The reason of those who prohibit using a slow cooker (Crock-Pot) for a dish that has finished cooking is the prohibition of:",
+  "answers": {
+   "edee685e0e19423d873945285c7f416d": "Hashhaya.",
+   "ce0cc748396bb91aba4dd5bf52751f25": "Cooking.",
+   "9b48de561d03321a1f92f338fbd0a3f5": "Megis.",
+   "1b0152240cf8f3e31581eed842073c69": "Hatmana."
+  }
+ },
+ "01-10-24": {
+  "version": "93",
+  "question": "In the Maimon family’s home, they turned on the electric boiler before Shabbat. Is it permitted to open the hot water faucet on Shabbat when it is known with certainty that the water in the boiler is now yad soledet bo?",
+  "answers": {
+   "3a8212a0f08cc1412da4e0466cb5db95": "It is permitted only if they also have the possibility of heating water by means of the sun (on hot days).",
+   "ab26a6bc6c1afa143ae869dc7b086999": "It is permitted.",
+   "2fa010f58998bf7057504566659c329e": "It is forbidden.",
+   "75736f68a39b058a74460c393d503a07": "It is permitted only if one also opens the cold water faucet, so that the water coming out of the faucet will not be yad soledet bo."
+  }
+ },
+ "01-10-25": {
+  "version": "94",
+  "question": "Those who permit using a solar boiler on Shabbat maintain that the water heated in it:",
+  "answers": {
+   "e378418a1b5fd90a325df8ad79febd98": "Is cooked by something heated by fire (toldot ha-or).",
+   "48d7a7c90fe1601d1b887d8d1c60221f": "Is not cooked at all.",
+   "fa5a01f0d7316c5d9cb402218778f968": "Is cooked by something heated by the sun (toldot ĥama).",
+   "84eb7706c29d0144fecebf045715ba87": "Is cooked by the sun itself."
+  }
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "01-30-01": {
+  "version": "309",
+  "question": "Una persona pasa el Shabat en el campo. ¿Cuál es su área sabática?",
+  "answers": {
+   "5abe98b4cd235ac0d66ca331ea2f7f1e": "Desde el lugar de la ciudad más cercana, 2000 codos en cada dirección.",
+   "4623c09b423aac17c8d31a73ab93a454": "Solo los cuatro codos que la rodean.",
+   "8683f90304afc254e6d9e91e05efbe12": "Desde el lugar de la persona, 2000 codos en dirección a la ciudad más cercana.",
+   "ec2499cadeba6082ce86d75c61470d26": "Desde el lugar de la persona, 2000 codos en cada dirección."
+  }
+ },
+ "01-30-02": {
+  "version": "310",
+  "question": "¿Cómo se miden los 2000 codos del área sabática de una ciudad de forma triangular?",
+  "answers": {
+   "f801a7595eba6df653dcb48c00a06ee8": "Se inscribe la ciudad en un cuadrado, se miden 2000 codos desde cada lado del cuadrado, y lo que resulta se inscribe en otro cuadrado.",
+   "46a447999840e7eb9f0647d30b623874": "Se inscribe el triángulo en un círculo, se mide un radio de 2000 codos desde el círculo, y lo que resulta se inscribe en un cuadrado.",
+   "6f0a78d79d0a7ea885b2b046bd6c85fc": "Se miden 2000 codos desde cada lado del triángulo.",
+   "dfcdbab349371e81ca224a4eaae62d6a": "Se miden 2000 codos desde cada lado del triángulo, y lo que resulta se inscribe en un cuadrado."
+  }
+ },
+ "01-30-03": {
+  "version": "311",
+  "question": "¿Puede una persona prestarle en Shabat su talit a su compañero para que vaya con él fuera del área sabática del dueño?",
+  "answers": {
+   "c2b000964c8e5ab3b3934be077d3d213": "Está permitido solo si tuvieron esa intención desde la víspera de Shabat.",
+   "ffd97f822ba74d96ebbe5638da8a7311": "Está permitido solo para una necesidad del Shabat.",
+   "9b3538ccc63c35a7480b6e0bed106cde": "No.",
+   "8f8641f479ed18659dc3c63af774ccc7": "Sí."
+  }
+ },
+ "01-30-04": {
+  "version": "312",
+  "question": "Una persona pasa el Shabat a 1000 codos de distancia de una ciudad de 5000 codos de ancho. ¿Hasta dónde llega su área sabática del lado de la ciudad?",
+  "answers": {
+   "db80fe28620d0d28379b2828fb10c98a": "Solo hasta el límite de la ciudad.",
+   "76850c4d851e99c0240ff2b2ffad1f7c": "Hasta 1000 codos después de la ciudad, pero le está prohibido entrar en la ciudad.",
+   "9409eb4a6e7087269dd203aa4dfd774f": "Hasta 2000 codos exactos desde el lugar de la persona, en medio de la ciudad.",
+   "eba91b3473c817cb588bfae7f659f153": "Hasta 1000 codos menos 4 codos después de la ciudad; toda la ciudad se considera como 4 codos."
+  }
+ },
+ "01-30-05": {
+  "version": "313",
+  "question": "Una ciudad desde la cual se midió dos veces el área sabática y se obtuvieron resultados diferentes: ¿según cuál de los resultados se procede?",
+  "answers": {
+   "a6b508b1d546fa07069f7f67f158a48a": "Cada uno puede elegir.",
+   "68aa2649dc1a1458e3580e0f856a3abd": "Según el resultado más estricto, pero en un momento de apremio es posible apoyarse en el flexible.",
+   "fb42e27dc6c24378b7f4708a8d82ec57": "Según el resultado más estricto.",
+   "e92c442112213d87e648d0e52dd4bbda": "Según el resultado más flexible."
+  }
+ },
+ "01-30-06": {
+  "version": "314",
+  "question": "Una persona pasa el Shabat en el campo y tiene un cuadrado de área sabática. ¿Cómo se sabe de qué manera está orientado el cuadrado, es decir, dónde están los lados y dónde las esquinas?",
+  "answers": {
+   "1c1e285569a995a0d864c0a302115bf8": "El cuadrado está orientado según los puntos cardinales, es decir, hay lados en el norte, el sur, el este y el oeste.",
+   "ce135735229b9c8fd0f6dfdc10b84560": "Es una ley de la Torá, y por eso hay que ser estricto y caminar en cada dirección como si allí hubiera un lado.",
+   "03f3173a3d4e10df9737ebc6de4e75b6": "El cuadrado está orientado de modo que hay un lado frente a su rostro al comenzar el Shabat.",
+   "a30112551d65ab1640f89133b4e26862": "El cuadrado está orientado como la persona quiera."
+  }
+ },
+ "01-30-07": {
+  "version": "315",
+  "question": "Una ciudad cuya forma es como la letra hebrea «resh» (ר), ¿tendrá un área sabática cuadrada o con la forma de la ciudad?",
+  "answers": {
+   "d7b9f2d7a77921e69c97ffc5e9d84bad": "Si no hay 4000 codos entre los extremos, con la forma de la ciudad; si los hay, cuadrada.",
+   "b3ba77f7744cf417fc3f4b15840c910e": "Si hay 4000 codos entre los extremos, con la forma de la ciudad; si no los hay, cuadrada.",
+   "eada05dc0171dbc25ede81b9a40e5006": "Si hay 4000 codos hasta la ciudad más cercana, con la forma de la ciudad; si no los hay, cuadrada.",
+   "4a715c24ee3506f76661f0c3c81180ad": "Si no hay 4000 codos hasta la ciudad más cercana, con la forma de la ciudad; si los hay, cuadrada."
+  }
+ },
+ "01-30-08": {
+  "version": "316",
+  "question": "¿Cuál es la distancia máxima entre distintas casas para que se consideren una ciudad y formen una sola gran área sabática?",
+  "answers": {
+   "a84f72c4fac1f0250e027f27b8907c8b": "Unos 38 metros.",
+   "3fb1c6e2e0707f64cbab8f738a7abf69": "Unos 40 metros.",
+   "f9bacf9ca9bcbbfc8ee0c44ff466a4ee": "Unos 32 metros.",
+   "3fb237746958035b5a6f7626f642d3e9": "Unos 52 metros."
+  }
+ },
+ "01-30-10": {
+  "version": "317",
+  "question": "Una carretera que pasa a lo largo de toda la ciudad: ¿cuál es el ancho mínimo para que divida la ciudad en dos ciudades respecto del área sabática?",
+  "answers": {
+   "d9369d1e9eccb5699df4be84b0c4a546": "Unos 32 metros.",
+   "e4ecee6d6b47a71cc36202043e77e17d": "Unos 64 metros.",
+   "3d88f4d21acdbf8bc98234c3d8fd431f": "Unos 44 metros.",
+   "43cb05142f07518b8ed8ee709357f82e": "Unos 52 metros."
+  }
+ },
+ "01-30-11": {
+  "version": "318",
+  "question": "Alguien salió fuera del área sabática. ¿En cuál de los siguientes casos le está prohibido salir de sus cuatro codos?",
+  "answers": {
+   "d01af95bd04a87cce61169c71ef025f2": "Cuando salió a propósito y llegó a un lugar rodeado de paredes.",
+   "1ee2cec429453fb3e9d6404faaa9403e": "Cuando voló por un asunto de precepto y aterrizó después de comenzado el Shabat.",
+   "e70410062b82c427b67f2e2c80404146": "Cuando salió para salvar vidas y llegó a un lugar sin cercar.",
+   "fb10a476356bee1615cb700b7c91fe4f": "Cuando volvió sin intención («beshogueg») al interior del área."
+  }
+ },
+ "01-30-12": {
+  "version": "319",
+  "question": "Una persona colocó un «Eruv Tjumín». ¿Cuál es su nueva área?",
+  "answers": {
+   "81be025b67e7a0cf57d86d465ed09549": "Tiene 2000 codos desde el lugar donde estaba al comenzar el Shabat.",
+   "85224b20e3ca35d9dd5236efb373799f": "Tiene 2000 codos solo desde el lugar del «Eruv Tjumín».",
+   "63f4fb6f9490c9551c7121963b347085": "Tiene 2000 codos desde todo lugar al que llegue en Shabat.",
+   "1acb1987837c4af98f5dd5d796392bfc": "Tiene 2000 codos desde el lugar donde estaba al comenzar el Shabat y también 2000 codos desde el lugar del «Eruv Tjumín»."
+  }
+ }
+}

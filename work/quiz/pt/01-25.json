@@ -1,0 +1,92 @@
+{
+ "01-25-01": {
+  "version": "254",
+  "question": "É permitido pedir a um não-judeu, na sexta-feira, que faça para nós uma melachá no Shabat?",
+  "answers": {
+   "53990041b2848431943f703a772674d3": "É permitido somente pedir-lhe que acrescente ao que já existe, por exemplo: acrescentar luz num lugar em que já há iluminação.",
+   "184610c29e2acfd72285f83499efc22c": "É permitido pedir somente a um não-judeu que não pratica idolatria.",
+   "72f71b4c20888c06faf8fa448b1c6983": "Não.",
+   "5ca79ef7e80e305d56ad4b603fe212e8": "Sim."
+  }
+ },
+ "01-25-02": {
+  "version": "255",
+  "question": "Yehudá estuda na Universidade de Oxford e mora no alojamento da universidade. Quando voltou da oração da noite de Shabat, descobriu que o seu colega de quarto, John (não-judeu), tinha acendido a luz para ler. É permitido a Yehudá ler no quarto um livro de leitura?",
+  "answers": {
+   "d2d27749ac4ae942025fdb5e8158b42a": "É-lhe proibido entrar no quarto, porque ele usufrui da luz que o não-judeu acendeu.",
+   "1c665512d0267cb85509bb5142340915": "Não.",
+   "96b08ca372d46f3a161132d368a7db94": "É-lhe permitido ler somente um livro sagrado, porque isso é para fins de mitsvá.",
+   "0bb50a3707a4b3b6d5e324eb711b4589": "Sim."
+  }
+ },
+ "01-25-03": {
+  "version": "256",
+  "question": "Como um judeu pode fazer com que um não-judeu faça uma melachá sem transgredir a proibição de dizer a um não-judeu que a faça?",
+  "answers": {
+   "827c598876dd464ddaa984eb0672c85a": "Não lhe dirá de forma direta, mas lhe dirá ‘faça o que é preciso fazer’, e ele entenderá por si mesmo.",
+   "688639794623a6da5498d42bc9192e49": "É permitido dizer-lhe, quando o não-judeu não teme o judeu e, ao ser pedido, fará a melachá por vontade própria.",
+   "5bf9fe3e232b43ed7cdec280e87cfb36": "Quando lhe insinuar em forma de relato, e com a condição de que, mesmo sem a melachá do não-judeu, o judeu pudesse fazer o que faz.",
+   "45fc198046d474c61342aec245452078": "Não pode fazer com que um não-judeu faça uma melachá sem transgredir a proibição de dizer a um não-judeu que a faça."
+  }
+ },
+ "01-25-04": {
+  "version": "257",
+  "question": "Para que mitsvá é permitido, segundo quase todos os posekim, transgredir o shevut (a proibição rabínica) de dizer a um não-judeu, sem que seja preciso que se trate de shevut deshevut (duas proibições rabínicas combinadas)?",
+  "answers": {
+   "b6e297647ad59a00392e316003003bff": "Tsedacá.",
+   "3d382d1a40220d0f8afc2407092de32b": "Estudo da Torá.",
+   "f983e0392f2e974f765b5bcb5eb1d4ea": "Povoamento da terra de Israel.",
+   "8b8cd8adadad9cb7f49e14c3e0f600ff": "Toque do shofar."
+  }
+ },
+ "01-25-05": {
+  "version": "258",
+  "question": "Para que necessidade é permitido dizer a um não-judeu que faça uma melachá no Shabat?",
+  "answers": {
+   "1755c0000330a74e685bacd5a3339860": "Em caso de um leve desconforto.",
+   "72c2542064332f28b9bbda8c339ecaa0": "Para um doente que não está em perigo.",
+   "5a77de53c08ceabcb14db752020fdaff": "É permitido somente para fins de pikúach néfesh.",
+   "55917163914914b401c3dc170bbe2922": "Para o sustento."
+  }
+ },
+ "01-25-06": {
+  "version": "259",
+  "question": "Qual é, na prática, a diferença entre um não-judeu assalariado e um não-judeu meeiro no Shabat?",
+  "answers": {
+   "3196b9ade12eafd773cc0e6836de2077": "Ao assalariado é permitido fazer para um judeu tudo o que é proibido ao judeu fazer, ao passo que ao meeiro é proibido, porque ele também ganha com isso.",
+   "1876e39f64c0f1fb5fcc6d1eab767288": "Ao assalariado é proibido fazer para um judeu tudo o que é proibido ao judeu fazer, ao passo que ao meeiro é permitido, porque ele também ganha com isso.",
+   "697b3c1c3146045856f7cce622d021dd": "Ao assalariado é permitido fazer melachot proibidas pela Torá, e ao meeiro, melachot proibidas por determinação rabínica.",
+   "317e35f20487798520d625e6993c9b28": "Ao assalariado é permitido fazer melachot proibidas por determinação rabínica, e ao meeiro, melachot proibidas pela Torá."
+  }
+ },
+ "01-25-07": {
+  "version": "260",
+  "question": "Uma loja que todos sabem que pertence a um judeu: é permitido alugá-la a um não-judeu?",
+  "answers": {
+   "221285c785e68b42bc657894c02c21ad": "É proibido, para que não pensem que o não-judeu faz para ele uma melachá no Shabat, a não ser que se tenha tornado público que a loja está alugada a um não-judeu.",
+   "4103615f62c2aea54a3fc2818e01d916": "Somente fora da terra de Israel é permitido alugá-la.",
+   "b7f7938ecc275d68e0c4e12159d897b8": "Para fins de alimentação, é permitido.",
+   "32aef5cdcc3e64ac8add5fcba5f8e548": "Somente em caso de prejuízo."
+  }
+ },
+ "01-25-08": {
+  "version": "261",
+  "question": "É permitido entregar um carro para conserto a um não-judeu perto do Shabat?",
+  "answers": {
+   "dd6dbc4b2d964d08a62a8f8dc186415a": "É permitido, desde que não combine com ele que termine o seu trabalho num prazo que obrigue o não-judeu a trabalhar no Shabat.",
+   "738e1f34dd620dc10a4267e3fa64cd33": "É permitido entregar o carro, mas não retirará o carro até que passe ‘o tempo necessário para que o fizessem’.",
+   "ea3388f45f5dce13bf901d6feddf098f": "Se há uma probabilidade alta de que o não-judeu trabalhe no Shabat – é proibido.",
+   "5600e772371bad953f73b30f3659fcb4": "Sim, em qualquer caso, pois o dono da oficina não é assalariado do judeu, mas empreiteiro."
+  }
+ },
+ "01-25-09": {
+  "version": "262",
+  "question": "É permitido a um judeu comprar ações de empresas que trabalham no Shabat, e por quê?",
+  "answers": {
+   "c8a20c7aba24af0d5c94c30425da85fb": "É proibido; pode ser que judeus trabalhem na empresa, e ele os ajuda a profanar o Shabat.",
+   "7def0466e6b151b58ccb22d2b02feecf": "É proibido, porque agora temos parte na propriedade da empresa, e é proibido que uma empresa de nossa propriedade profane o Shabat.",
+   "1fbfbd9b95aed81d060f71f83f2da68d": "É permitido em caso de um grande lucro.",
+   "1f0465c8d1c6ec2ede35ee72bd0ba605": "É permitido, porque os não-judeus operam a empresa no Shabat para o seu próprio lucro, e ele não ajuda de forma direta os judeus que trabalham na empresa no Shabat."
+  }
+ }
+}
