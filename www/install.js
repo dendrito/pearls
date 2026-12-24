@@ -30,12 +30,21 @@ const S = {
     ios: ["לוחצים על ⋯ ואז על ״שיתוף״.", "בוחרים ״הוספה למסך הבית״.", "לוחצים על ״הוסף״."], iosC: ["לוחצים על שיתוף בשורת הכתובת.", "גוללים למטה ובוחרים ״הוספה למסך הבית״.", "לוחצים על ״הוסף״."],
     tip: "אין כפתור ⋯? לוחצים על ״שיתוף״ בסרגל הכלים.", tipC: "לא רואים? לוחצים על ״עריכת פעולות״ ומוסיפים אותו." }
 };
+/* the note at the foot of Home, for everyone the card above doesn't reach (Curió, 23 Dec 2026): heading, line, link */
+const SOON = {
+  en: ["The iPhone and Android apps are coming soon.", "Until then, Pearls works in your phone’s browser.", "How to put Pearls on your phone"],
+  es: ["Las apps para iPhone y Android llegarán pronto.", "Mientras tanto, Pearls funciona en el navegador del móvil.", "Cómo poner Pearls en el móvil"],
+  pt: ["Os apps para iPhone e Android chegam em breve.", "Enquanto isso, o Pearls funciona no navegador do celular.", "Como colocar o Pearls no celular"],
+  fr: ["Les apps pour iPhone et Android arrivent bientôt.", "En attendant, Pearls fonctionne dans le navigateur de votre téléphone.", "Comment mettre Pearls sur votre téléphone"],
+  he: ["האפליקציות לאייפון ולאנדרואיד יגיעו בקרוב.", "בינתיים אפשר להשתמש ב־Pearls בדפדפן של הטלפון.", "איך מוסיפים את Pearls לטלפון"]
+};
 const ua = navigator.userAgent || "";
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const android = /Android/.test(ua);
 const chromeIos = ios && !/Version\//.test(ua);   // every iPhone browser but Safari keeps Share in the address bar (iOS 16.4 let them all add to the Home Screen)
 const firefoxAndroid = android && /Firefox|Fennec/.test(ua);   // no install prompt event there: the menu has Install
-const inApp = () => !!(window.PearlsNative || window.PEARLS_SHELL || location.protocol === "pearls:" || location.host === "appassets.androidplatform.net" || /FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok/.test(ua));
+const native = () => !!(window.PearlsNative || window.PEARLS_SHELL || location.protocol === "pearls:" || location.host === "appassets.androidplatform.net");
+const inApp = () => !!(native() || /FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok/.test(ua));
 const installed = () => { try { return !!((window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches)) || navigator.standalone); } catch { return false; } };
 const touch = () => { try { return matchMedia("(pointer: coarse)").matches && !matchMedia("(hover: hover)").matches; } catch { return true; } };
 let deferred = null, how = false, gone = false;
@@ -73,12 +82,19 @@ function html(lang) {
     <span class="note">${chromeIos ? s.tipC : s.tip}</span>
     <button class="ins-link" data-act="installno">${s.no}</button></div>${no}</section>`; }
   return `<section class="panel installcard"${at}><div class="ins-b"><b>${s.h}</b><span class="note">${s.p}</span></div>
-    <button class="ins-go${pulse()}" data-act="${m === "android" ? "installgo" : "installhow"}">${m === "android" ? s.go : s.how}</button>${no}</section>`;
+    <button class="ins-go${pulse()}" data-act="${m === "android" ? "installgo" : "installhow"}">${m === "android" ? s.go : s.how}</button>${no}<span class="note ins-soon">${(SOON[lang] || SOON.en)[0]}</span></section>`;
 }
 /* the Install button pulses once, the first time the card is drawn after Pearls opens (Curió, 18 Dec 2026), so it is
    noticed; never again in that visit, and not at all under reduced motion or the Calm skin (app.css) */
 let pulsed = false;
 function pulse() { if (pulsed) return ""; pulsed = true; return " pulse"; }
+/* the apps are coming soon: on the website only, and not while the card above says it. Opened from the home screen, only the first line. */
+function soon(lang) {
+  if (native() || (!dismissed() && eligible() && mode())) return "";
+  const l = SOON[lang] ? lang : "en", w = SOON[l], b = `<b>${w[0]}</b>`;
+  if (installed()) return `<p class="betacard appsoon" data-noui lang="${l}"${l === "he" ? ' dir="rtl"' : ""}>${b}</p>`;
+  return `<a class="betacard appsoon" data-noui lang="${l}"${l === "he" ? ' dir="rtl"' : ""} href="/read/${l}/peninei-halakha-app/">${b} ${w[1]} <u>${w[2]}</u></a>`;
+}
 /* returns true when the tap was ours and Home should be drawn again */
 async function act(a) {
   if (a === "installhow") { how = true; return true; }
@@ -96,5 +112,5 @@ window.addEventListener("appinstalled", () => { gone = true; deferred = null; wi
    text and audio stay a live read on the web, and only the Pearls apps keep anything on the device. Web edition only. */
 const WEB = /(^|\.)(pearls(-[a-z]+)?\.pages\.dev|pearlsph\.com)$/.test(location.hostname) || window.PEARLS_SW_FORCE;
 if (WEB && "serviceWorker" in navigator && !inApp()) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
-window.PEARLS_INSTALL = { html, act, strings, mode, S, eligible };
+window.PEARLS_INSTALL = { html, soon, act, strings, mode, S, eligible };
 })();

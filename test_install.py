@@ -20,7 +20,7 @@ with sync_playwright() as p:
     has = lambda pg: pg.locator(".installcard").count() > 0
     # iPhone
     pg = page(IOS); chk("iPhone browser: the offer shows on Home", has(pg))
-    chk("it is slim (under 90px)", pg.locator(".installcard").bounding_box()["height"] < 90)
+    chk("it is slim (under 110px)", pg.locator(".installcard").bounding_box()["height"] < 110)
     an = "getComputedStyle(document.querySelector('.installcard .ins-go')).animationName"
     chk("Install pulses once when the card first shows", pg.evaluate(an) == "inspulse" and pg.evaluate("getComputedStyle(document.querySelector('.installcard .ins-go')).animationIterationCount") == "1")
     rm = b.new_context(user_agent=IOS, viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True, reduced_motion="reduce").new_page()
@@ -61,6 +61,17 @@ with sync_playwright() as p:
     pg = page(IOS, prefs={"read": "he"}); chk("he: right to left", pg.get_attribute(".installcard", "dir") == "rtl"); pg.screenshot(path="/tmp/ins-he.png")
     pg.click("[data-act=installhow]"); chk("he: steps in Hebrew", "הוספה למסך הבית" in pg.inner_text(".installcard")); pg.screenshot(path="/tmp/ins-he-steps.png")
     pg = page(IOS, prefs={"read": "both"}); chk("Both reads as English", "Install Pearls" in pg.inner_text(".installcard"))
+    # the apps are coming soon: in the card, else at the foot of Home, on the website only
+    foot = lambda pg: pg.locator(".appsoon").count()
+    pg = page(IOS); chk("coming soon: the card says it, and the foot doesn't repeat it", "coming soon" in pg.inner_text(".installcard") and foot(pg) == 0)
+    pg.click(".installcard .ins-x"); pg.wait_for_timeout(400); chk("card closed: the note is at the foot", foot(pg) == 1)
+    for lang, word in [("en", "coming soon"), ("es", "llegarán pronto"), ("pt", "em breve"), ("fr", "bientôt"), ("he", "בקרוב"), ("both", "coming soon")]:
+        pg = page(touch=False, w=1200, prefs={"read": lang}); l = "en" if lang == "both" else lang
+        chk(f"a computer, {lang}: the note, with a link to a real page", word in pg.inner_text(".appsoon") and pg.get_attribute(".appsoon", "href") == f"/read/{l}/peninei-halakha-app/" and pg.evaluate("fetch(document.querySelector('.appsoon').href).then(r=>r.ok)"))
+    pg = page(IOS, init="Object.defineProperty(navigator,'standalone',{value:true})"); chk("opened from the home screen: the news, no how-to link", foot(pg) == 1 and pg.get_attribute(".appsoon", "href") is None)
+    chk("never in the Android app", foot(page(AND, init="window.PearlsNative={info:()=>'{}'};")) == 0)
+    chk("never in the Apple / Windows apps", foot(page(IOS, init="window.PEARLS_SHELL='ios'")) == 0)
+    chk("study edition: the note too", foot(page(touch=False, w=1200, init="window.PEARLS_EDITION='study'")) == 1)
     # the study edition's Home
     pg = page(IOS, init="window.PEARLS_EDITION='study'"); chk("study edition Home has it too", has(pg))
     # manifest, icons, service worker
