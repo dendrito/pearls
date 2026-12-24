@@ -169,3 +169,13 @@ Sentences that break off in the Hebrew as published (our translations show "[…
 Pages of the translations that show the Hebrew text (seen 22 Dec 2026):
 
 - https://ph.yhb.org.il/es/10-12-11/ (Spanish) and https://ph.yhb.org.il/fr/13-02-11/ (French).
+
+## Typing slips in the quiz questions (found 24 Dec 2026)
+
+- **Shabbat 28:6**, fourth answer: "לא אסור ליטול תרופות בשבת" seems to lack a comma, "לא, אסור": the other answers open "כן," or "לא,". As printed it can be read as "not forbidden".
+- **Shabbat 25:6**, first answer: "לעשות" is written twice.
+- **Shabbat 17:9**: "מכוון" for "מכיוון" (fourth answer), and "להיעזר קטן" for "להיעזר בקטן" (first answer).
+- **Shabbat 20:5**, fourth answer: "שמותר ולהרימו", a stray vav.
+- **Shabbat 27:1**: "הסיכוי ההצלה" and, in the third answer, "סבירות גבוה".
+- **Prayer 1:7**: the question has no verb ("איזו תפילה כל אחד מהאבות").
+- **Shabbat 29:5**: the question is about factory-made medicines, but it is filed under the chapter on eruv.
