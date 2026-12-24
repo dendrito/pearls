@@ -33,6 +33,12 @@ The "Translation gate" workflow shows three checks on a pull request. Each write
 
 A word that is truly different from the one the gate names goes in `different` in `forms.json`, with the reason. That turns Rules red.
 
+Names of people, places, works and festivals go in `work/glossary/names.json` (`lang`, `name`, `kind`, `source`), written as Har
+Bracha writes them where they do. The gate then reads them as names: their words are not counted (Har Bracha is not a spelling of
+berakha, Menuḥat Ahava is not Aḥav), and each name may be written one way only, so another spelling of a listed name fails
+("Yonadav Zer" for Yonadav Zar: the same consonants, close in letters). A name inside a longer listed name is that name. Adding or
+removing a name turns Rules red, like `different`. The translator's prompt lists the names with their spellings.
+
 ## Reviewer
 
 It runs on GitHub through "Translate chapters", with a command in `work/xl-batch/run.txt`:

@@ -80,8 +80,8 @@ original chat is in `handoff/chat-transcript.jsonl.gz` (`zcat … | jq` for deta
 - **Hebrew terms explained (17 Dec 2026).** AI translations keep Hebrew terms (pt: *lechatchilá*, *bediavad*, not a priori / a posteriori; Curió: a learner must learn the term) and help new and neurodivergent readers: the plain meaning in brackets the first time lechatchilá / bediavad appear in a section (`work/TRANSLATE-pt.md`), and a dotted underline on the first use of each known term in a section that opens a small card with its meaning, the Hebrew and how to say it (`www/terms.js`, `PEARLS_TERMS`, called from `renderXlChapter` only, never on Har Bracha's text). Settings → Language → "Explain Hebrew terms" (`prefs.terms`, on unless turned off) drops both. Portuguese and French (19 Dec: French writes its terms in plain text, so `PLAIN` languages are matched by spelling and only the first of each term in a section is marked); add a language as a list in `T`. A card with `go: "BB-CC:S"` ends with "Leia no livro / Lire dans le livre" and that section's title, which opens it (`data-termgo` → `goSection`) with a "Back to where you were" button (`xrBack`); no link when the reader is already in that section. Test: `python3 test_terms.py`, which must end "terms: 30/30".
 - **Keyboard and screen readers (18 Dec 2026).** Every overlay goes through `holdFocus(box, {start, backSel, onEscape})` in `www/app.js` (dialog(), Now Playing, Car mode, Still listening): focus moves in, Tab stays in, Escape closes, focus goes back to the opener. A redraw inside one uses `keepFocusIn(box, draw, fallback)`. `routeFocus()` moves focus to the new page's h1 (Search: the box, on a computer); the first Tab reaches "Skip to the text" (`skipToText()`). A chip that shows "on" gets `aria-pressed` from `PRESS_SEL` / `pressSync()`: add a new chip group there. Search reads its result count from `#sstat`. Comfort → Reading typeface (`prefs.rfont`: the skin's or Atkinson Hyperlegible, `body.rclear`); the first chapter with several sections asks once whether to read it whole or one section at a time (`.secask`, sets `prefs.secView`); Listening → Shake for more time (`prefs.shake`, touch devices only). Report: `/mnt/project-files/pearls-audit/learner-audit-2026-12-18/REPORT.md`.
 - **Chapters Google can find (21 Dec 2026).** Chapters are hash routes, so a search engine sees only Home. `node tools/make_chapter_pages.mjs` writes
-  `www/read/<lang>/<book>/<n>/index.html` (served as `/read/en/shabbat/21`) for every chapter in every language that has it (en 336,
-  es 332, fr 332, he 331, pt 180: AI only), a list page per language, `/read`, and the whole `www/sitemap.xml` with hreflang. A page has the
+  `www/read/<lang>/<book>/<n>/index.html` (served as `/read/en/shabbat/21`) for every chapter in every language that has it (en, es, pt and fr 343,
+  he 359), a list page per language, `/read`, and the whole `www/sitemap.xml` with hreflang. A page has the
   chapter title, its section titles, the opening of the first section (whole paragraphs, as published, or our AI translation labelled as one;
   Hebrew pages carry titles only, the Hebrew text is fetched live), the credit, the link back to ph.yhb.org.il, and one button into the app
   (`/?read=es#ch-01-02`; `www/lazy.js` makes it the reader's language before anything else loads, then cleans the address). Pages are
@@ -345,7 +345,11 @@ from memory or from having read some of it: run the script and quote its numbers
   The "Translation gate" Action runs both with main's copy of the script. A red **Rules** check means Curió must look, not that it is broken.
 - **Meaning:** `tools/review_xl.py` (GitHub only, costs API credit: ask Curió before `submit`). Its findings need true quotes,
   and a run that misses the mistakes planted in it is void. Command: `review plan|submit|fetch ...` in `work/xl-batch/run.txt`.
-- Test: `python3 test_glossary.py`, which must end "translation gate: 26/26".
+- **Names (24 Dec 2026, Curió: "i don't want this to happen again"):** people, places, works and festivals are listed in
+  `work/glossary/names.json` (Har Bracha's own spelling first). Their words are not counted as ordinary words (Har Bracha is not
+  a spelling of berakha), but each name has one spelling: another spelling of it fails the check ("Yonadav Zer" for Yonadav Zar).
+  A name added to the list turns Rules red, so Curió looks at every one. Add the names of a new chapter's thank-you list there.
+- Test: `python3 test_glossary.py`, which must end "translation gate: 31/31".
 
 ## One language on a page (22 Dec 2026)
 

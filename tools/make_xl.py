@@ -25,8 +25,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(HERE, "work")
 OUT = os.path.join(WORK, "xl-batch")
 STATE = os.path.join(OUT, ".batches.json")
-NAME = {"es": "Spanish", "pt": "Brazilian Portuguese", "fr": "French"}
-HELPER = {"es": "es", "pt": "es", "fr": "fr"}        # Har Bracha's own translation that goes along as a helper
+NAME = {"en": "English", "es": "Spanish", "pt": "Brazilian Portuguese", "fr": "French"}
+HELPER = {"en": "es", "es": "es", "pt": "es", "fr": "fr"}   # Har Bracha's own translation that goes along as a helper
 HELPER_NAME = {"es": "Spanish", "fr": "French"}
 
 def he_file(cid):
@@ -62,19 +62,25 @@ EXTRA = {"pt": """Books of the Bible go by their Hebrew names, spelled like this
 @functools.lru_cache(None)
 def system(lang):
     brief = open(os.path.join(WORK, "TRANSLATE.md"), encoding="utf8").read()
-    own = open(os.path.join(WORK, f"TRANSLATE-{lang}.md"), encoding="utf8").read()
-    return f"""You translate Peninei Halakha, by Rabbi Eliezer Melamed (Yeshivat Har Bracha), from the Hebrew into {NAME[lang]}, for Pearls, which labels the result "AI translation". Two briefs follow: the general one (written for English) and the {NAME[lang]} one, which says where {NAME[lang]} differs. Follow both exactly; where they differ, the {NAME[lang]} brief wins.
+    # English has no brief of its own: the general brief is written for it (a chapter of an official-English volume that
+    # Har Bracha left out of its English edition, such as a foreword or Simḥat Ha-bayit 10)
+    own = "" if lang == "en" else open(os.path.join(WORK, f"TRANSLATE-{lang}.md"), encoding="utf8").read()
+    briefs = ("The brief follows (work/TRANSLATE.md). Follow it exactly. This chapter belongs to a volume Har Bracha has published in English, "
+              "but they left this chapter out of their English edition, so it is an AI chapter and takes the AI forms the brief gives (ḥ for ח)."
+              if lang == "en" else
+              f"Two briefs follow: the general one (written for English) and the {NAME[lang]} one, which says where {NAME[lang]} differs. Follow both exactly; where they differ, the {NAME[lang]} brief wins.")
+    return f"""You translate Peninei Halakha, by Rabbi Eliezer Melamed (Yeshivat Har Bracha), from the Hebrew into {NAME[lang]}, for Pearls, which labels the result "AI translation". {briefs}
 
 How this job differs from what the briefs say about files: you are given ONE section at a time (its Hebrew title, body and footnotes) and you answer with JSON, not a file. Nobody runs work/check.py for you before your answer is read, so meet its rules yourself: one <p> paragraph for each Hebrew <p>, every <sup>N</sup> footnote marker kept in the same place and order, every footnote translated whole and numbered exactly as the Hebrew numbers it (even where the Hebrew repeats or skips a number), no Hebrew letters left except a word the brief keeps in Hebrew, only the tags p, sup, b, i, br, blockquote and span. You cannot write to work/corrections: where the Hebrew cites a place that plainly does not hold what it quotes, keep the Hebrew's numbers and say nothing. Translate everything; add nothing. "chapter" is the chapter's title in {NAME[lang]}, without its number.
 
-Har Bracha's own {HELPER_NAME[HELPER[lang]]} translation of the same section is attached when it exists, as the helper the {NAME[lang]} brief describes: use it to check your reading of a hard sentence, an abbreviation or a reference, and for Har Bracha's own terms and names. The Hebrew is the source. It can belong to an older edition, so where it and the Hebrew differ, follow the Hebrew, and never carry over a sentence the Hebrew does not have.
+Har Bracha's own {HELPER_NAME[HELPER[lang]]} translation of the same section is attached when it exists, as a helper{"" if lang == "en" else f" the {NAME[lang]} brief describes"}: use it to check your reading of a hard sentence, an abbreviation or a reference, and for Har Bracha's own terms and names. The Hebrew is the source. It can belong to an older edition, so where it and the Hebrew differ, follow the Hebrew, and never carry over a sentence the Hebrew does not have.
 
 {EXTRA.get(lang, "")}{glossary.prompt(lang)}
 === work/TRANSLATE.md ===
 {brief}
-
+""" + ("" if lang == "en" else f"""
 === work/TRANSLATE-{lang}.md ===
-{own}"""
+{own}""")
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["chapter", "title", "body", "notes"], "properties": {
     "chapter": {"type": "string"}, "title": {"type": "string"}, "body": {"type": "string"},
@@ -151,7 +157,7 @@ def assemble(lang):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["plan", "submit", "fetch", "assemble"])
-    ap.add_argument("--lang", default="pt", choices=["es", "pt", "fr"])
+    ap.add_argument("--lang", default="pt", choices=["en", "es", "pt", "fr"])
     ap.add_argument("--only", default="", help="chapter ids or prefixes, comma separated (01-02, 01)")
     ap.add_argument("--source", default="he-en", choices=["he-en", "he"])
     ap.add_argument("--redo", default="", help="section slugs to translate again, comma separated")

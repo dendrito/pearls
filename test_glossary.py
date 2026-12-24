@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Plants mistakes in a small copy of the texts and in made-up reviewer answers, and proves the translation gate catches each
-one (tools/glossary.py, tools/review_xl.py). Must end "translation gate: 26/26"."""
+one (tools/glossary.py, tools/review_xl.py). Must end "translation gate: 31/31"."""
 import copy, json, os, random, shutil, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +20,7 @@ FORMS = {"words": [{"he": "משה", "name": "Moses", "kind": "person", "es": ["M
                    {"he": "גר", "name": "convert", "kind": "term", "es": ["guer", "converso"]}],
          "curio": [{"lang": "es", "he": "גר", "use": "guer", "date": "2026-01-01", "decision": "guer"}], "different": []}
 HEB = "<p>משה אמר אל הכהן בשבת על הגר</p>"
-def write(root, forms, official, ours):
+def write(root, forms, official, ours, names=None):
     shutil.rmtree(root, ignore_errors=True)
     for d in ("work/he", "work/es", "www/xl/es", "work/glossary", "docs"): os.makedirs(os.path.join(root, d))
     put = lambda p, x: open(os.path.join(root, p), "w", encoding="utf8").write(x)
@@ -30,8 +30,9 @@ def write(root, forms, official, ours):
         if i < 12: put(f"www/xl/es/{cid}.js", "X(" + json.dumps({"id": cid, "translator": "official", "sections": [{"slug": slug, "body": official}]}) + ")")
         else: put(f"work/es/{cid}.json", json.dumps({"sections": [{"slug": slug, "body_es": ours[i - 12], "notes_es": []}]}))
     put(G.FORMS, json.dumps(forms))
+    if names: put(G.NAMES, json.dumps({"names": names}))
     tree = G.Tree(root)
-    put(G.DOC, G.write_doc(G.table(tree, forms)[0], forms))
+    put(G.DOC, G.write_doc(G.table(tree, forms)[0], forms, tree.names))
     return tree
 HB = "<p>Moshé dijo al cohen en Shabat sobre el guer.</p>"
 US = [HB.replace("Moshé", "Moisés")] * 2 + [HB] * 8 + [HB + "<p>La mezuzá en la puerta.</p>"] * 2    # two old mistakes, waiting to be corrected
@@ -39,8 +40,8 @@ US = [HB.replace("Moshé", "Moisés")] * 2 + [HB] * 8 + [HB + "<p>La mezuzá en 
 with tempfile.TemporaryDirectory() as tmp:
     old, new = os.path.join(tmp, "old"), os.path.join(tmp, "new")
     base = write(old, FORMS, HB, US)
-    def gate(ours=US, forms=FORMS, official=HB, spoil=None):
-        tree = write(new, forms, official, ours)
+    def gate(ours=US, forms=FORMS, official=HB, spoil=None, names=None):
+        tree = write(new, forms, official, ours, names)
         if spoil: spoil()
         return G.check(tree, base)[1]
     says = lambda bad, *w: any(all(x in b for x in w) for b in bad)
@@ -64,6 +65,13 @@ with tempfile.TemporaryDirectory() as tmp:
     t("caught: a decision that names an unlisted form", says(gate(forms=f), "prosélito"))
     t("caught: a number typed into the table by hand", says(gate(spoil=lambda: open(os.path.join(new, G.DOC), "a").write("Moshé 999")), "not what the texts say"))
 
+    ZAR = [{"lang": "es", "name": "Yonadav Zar", "kind": "person"}, {"lang": "es", "name": "Kiryat Moisés", "kind": "place"}]
+    thanks = lambda *w: US[:11] + [US[11] + "".join(f"<p>Gracias a {x}.</p>" for x in w)]
+    t("not counted: a word inside a listed name", gate(one("Moshé dijo", "Kiryat Moisés dijo"), names=ZAR) == [])
+    t("caught: the same word outside the listed name", says(gate(one("Moshé dijo", "Kiryat Moisés dijo"), names=ZAR[:1]), "Moisés"))
+    t("caught: a listed name written another way", says(gate(thanks("Yonadav Zar", "Yonadav Zer"), names=ZAR), "Yonadav Zar", "Yonadav Zer"))
+    t("a listed name written its one way passes", gate(thanks("Yonadav Zar", "Yonadav Zar"), names=ZAR) == [])
+
     def rule(f):
         write(new, f, HB, US); return G.rules(new, old)
     t("rules unchanged: nothing to approve", rule(FORMS) == [])
@@ -73,6 +81,8 @@ with tempfile.TemporaryDirectory() as tmp:
     t("caught: a decision recorded in Curió's name", says(rule(f), "Curió's decision", "Moisés"))
     f = copy.deepcopy(FORMS); f["different"].append({"lang": "es", "he": "מזוזה", "form": "mezuzah"})
     t("caught: a word excused from the check", says(rule(f), "excused", "mezuzah"))
+    write(new, FORMS, HB, US, ZAR)
+    t("caught: a name added to the list", says(G.rules(new, old), "listed as a name", "Yonadav Zar"))
     write(new, FORMS, HB, US); os.makedirs(os.path.join(new, "tools")); open(os.path.join(new, "tools/glossary.py"), "w").write("pass")
     t("caught: the checking itself changed", says(G.rules(new, old), "checking itself changed"))
 

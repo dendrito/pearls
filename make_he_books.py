@@ -85,6 +85,22 @@ def main():
             ch.update(official=True, sectionTitles=off, title=en_titles.get(cid) or ch["title"])
         if n == 0: ch["title"] = ch["title"] or "Preface"
         vols.setdefault(b, {"book": b, "title": VOLUMES.get(b, b), "titleHe": (he.get("volume_he") or [None])[0], "chapters": []})["chapters"].append(ch)
+    # a chapter of an official-English volume that Har Bracha left out of its English edition (most forewords, Simḥat
+    # Ha-bayit 10) and that has our AI English: its file goes here too; make_catalog.py marks it translated in catalog.js
+    for f in sorted(glob.glob(os.path.join(WORK, "he-en", "*.json"))):
+        he = json.load(open(f)); cid = os.path.basename(f)[:-5]
+        enp, offp = os.path.join(WORK, "en", f"{cid}.json"), os.path.join(HERE, "src", "en", f"{cid}.json")
+        if not os.path.exists(enp) or (os.path.exists(offp) and any(((q.get("content") or {}).get("rendered") or "").strip() for q in json.load(open(offp)))): continue
+        ok, msg = valid(cid)
+        if not ok: report.append(f"{cid}: translation present but failing checks — shipped as Hebrew only\n{msg}"); continue
+        en = json.load(open(enp))
+        es = {s["slug"]: s for s in en["sections"]}
+        secs = [{"slug": s["slug"], "link": s["link"], "title_he": s["title_he"], "title_en": en_title(es[s["slug"]]["title_en"]),
+                 "body_en": clean_en(es[s["slug"]]["body_en"]),
+                 "notes_en": [dict(n, en=(n.get("en") or "").strip().replace("\n", "<br>")) for n in es[s["slug"]].get("notes_en") or []],
+                 **({} if LITE else {"body_he": s["body_he"], "notes_he": s["notes_he"]})} for s in he["sections"]]
+        open(os.path.join(OUT, f"{cid}.js"), "w").write("window.PH_BOOK_LOAD(" + json.dumps({"id": cid, "translated": True, "translator": "AI", "sections": secs}, ensure_ascii=False, separators=(",", ":")) + ");\n")
+        report.append(f"{cid}: our AI English of a chapter left out of Har Bracha's English edition")
     out = [vols[b] for b in ORDER if b in vols]
     for v in out: v["chapters"].sort(key=lambda c: c["n"])
     open(os.path.join(HERE, "www", "catalog_he.js"), "w").write(

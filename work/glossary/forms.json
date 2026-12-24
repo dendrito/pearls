@@ -141,6 +141,8 @@
 {"lang": "pt", "he": "יהונתן", "use": "Yehonatan", "date": "2026-12-22", "decision": "“keep”, to the table of seven names changed without being shown first"}
 ],
 "different": [
-{"lang": "fr", "he": "ברית", "form": "abrite", "why": "the French verb abriter, to shelter; it only sounds like berit"}
+{"lang": "fr", "he": "ברית", "form": "abrite", "why": "the French verb abriter, to shelter; it only sounds like berit"},
+{"lang": "en", "he": "אשר", "form": "sorer", "why": "ben sorer u-moreh, the wayward son (14-10): another word, not a spelling of asher"},
+{"lang": "fr", "he": "פרסה", "form": "épars", "why": "the French word épars, scattered; it only looks like parsa"}
 ]
 }

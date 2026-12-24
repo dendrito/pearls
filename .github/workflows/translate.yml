@@ -1,7 +1,7 @@
 # AI translations of whole chapters (tools/make_xl.py), run on GitHub's machines so nothing needs a Mac.
 # It uses the repository secret ANTHROPIC_API_KEY (Settings -> Secrets and variables -> Actions); the key never leaves GitHub.
 # Two ways to run it:
-#   - push a change to work/xl-batch/run.txt on any branch: its first line is the command, e.g.
+#   - push a change to work/xl-batch/run.txt on any branch: each line is a command, run in order, e.g.
 #     "plan --lang pt", "submit --lang pt --only 01-02", "submit --lang pt", "fetch";
 #     "review ..." runs the independent review instead (tools/review_xl.py): "review plan --lang es --sample 24";
 #   - Actions -> Translate chapters -> Run workflow (once this file is on main), with the same command.
@@ -39,20 +39,23 @@ jobs:
           CMD: ${{ github.event.inputs.cmd }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::The repository secret ANTHROPIC_API_KEY is not set."; exit 1; fi
-          if [ -z "$CMD" ]; then CMD=$(head -n1 work/xl-batch/run.txt); fi
-          TOOL=make_xl.py
-          case "$CMD" in
-            "review plan"*|"review submit"*|"review fetch"*) TOOL=review_xl.py; CMD="${CMD#review }";;
-            plan*|submit*|fetch*|assemble*) ;;
-            *) echo "::error::Unknown command: $CMD"; exit 1;;
-          esac
-          echo "$TOOL $CMD"
-          python3 tools/$TOOL $CMD | tee work/xl-batch/last-run.txt
+          if [ -n "$CMD" ]; then printf '%s\n' "$CMD" > /tmp/cmds; else grep -v '^\s*$' work/xl-batch/run.txt > /tmp/cmds; fi
+          : > work/xl-batch/last-run.txt
+          while IFS= read -r CMD; do   # every line of run.txt is one command, run in order
+            TOOL=make_xl.py
+            case "$CMD" in
+              "review plan"*|"review submit"*|"review fetch"*) TOOL=review_xl.py; CMD="${CMD#review }";;
+              plan*|submit*|fetch*|assemble*) ;;
+              *) echo "::error::Unknown command: $CMD"; exit 1;;
+            esac
+            echo "$TOOL $CMD" | tee -a work/xl-batch/last-run.txt
+            python3 tools/$TOOL $CMD | tee -a work/xl-batch/last-run.txt
+          done < /tmp/cmds
       - name: Commit
         run: |
           git config user.name "Pearls translate"
           git config user.email "pearls-refresh@users.noreply.github.com"
-          git add -A work/xl-batch work/es work/pt work/fr
+          git add -A work/xl-batch work/en work/es work/pt work/fr
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
           git commit -m "Translate chapters: $(head -n1 work/xl-batch/run.txt 2>/dev/null || echo run)"
           git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
