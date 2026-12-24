@@ -190,7 +190,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Yom Kippur | יום הכיפורים | Yom Kipour | Har Bracha's form | Yom Kipour 64, Yom Kippour 1 | Yom Kipour 34 |  |
 | after the fact | בדיעבד | a posteriori | Har Bracha's form | a posteriori 251 | a posteriori 125 |  |
 | blessing | ברכה | bénédiction | Har Bracha's form | bénédiction 3314, berakha 185 | bénédiction 978, bérakha 14 | bérakha 14 |
-| charity | צדקה | tsédaqa | Har Bracha's form | tsédaqa 49 | tsédaqa 221, tsedaka 1 | tsedaka 1 |
+| charity | צדקה | tsédaqa | Har Bracha's form | tsédaqa 49 | tsédaqa 222, tsedaka 1 | tsedaka 1 |
 | commandment | מצווה | mitsva | Har Bracha's form | mitsva 2451, commandement 108, précepte 1 | mitsva 2784, commandement 169 |  |
 | convert | גר | prosélyte | Har Bracha's form | prosélyte 27, converti 7 | converti 267, prosélyte 119, guer 53 | guer 53 |
 | halakhic authorities | פוסקים | décisionnaires | Har Bracha's form | décisionnaires 901 | décisionnaires 481 |  |
@@ -214,7 +214,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 
 ## Portuguese
 
-82 words settled, 1 open. 48 places in our AI chapters still use another form.
+82 words settled, 1 open. 44 places in our AI chapters still use another form.
 
 | Word | Hebrew | We write | Why | Har Bracha's text | Our AI text | To change |
 |---|---|---|---|---|---|---|
@@ -242,7 +242,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Isaac | יצחק | Yitschak | Curió decided | no official Portuguese | Yitschak 98 |  |
 | Isaiah | ישעיהו | Isaías | Curió decided | no official Portuguese | Isaías 25, Yeshayahu 2 | Yeshayahu 2 |
 | Ishmael | ישמעאל | Yishmael | Curió decided | no official Portuguese | Yishmael 21 |  |
-| Jacob | יעקב | Yaacov | Curió decided | no official Portuguese | Yaacov 177, Yaakov 6 | Yaakov 6 |
+| Jacob | יעקב | Yaacov | Curió decided | no official Portuguese | Yaacov 179, Yaakov 4 | Yaakov 4 |
 | Jeremiah | ירמיהו | Jeremias | Curió decided | no official Portuguese | Jeremias 30 |  |
 | Job | איוב | Jó | Curió decided | no official Portuguese | Jó 1 |  |
 | Jonah | יונה | Jonas | Curió decided | no official Portuguese | Jonas 6 |  |
@@ -256,7 +256,7 @@ Written by `python3 tools/glossary.py measure`. Every number is a count taken by
 | Leah | לאה | Lea | our usual form | no official Portuguese | Lea 10 |  |
 | Manasseh | מנשה | Menashé | Curió decided | no official Portuguese | Menashé 21 |  |
 | Mordechai | מרדכי | Mordechai | our usual form | no official Portuguese | Mordechai 25 |  |
-| Moses | משה | Moshé | our usual form | no official Portuguese | Moshé 491, Moshe 5 | Moshe 5 |
+| Moses | משה | Moshé | our usual form | no official Portuguese | Moshé 493, Moshe 3 | Moshe 3 |
 | Naomi | נעמי | Naomi | Curió decided | no official Portuguese | Naomi 29 |  |
 | Nehemiah | נחמיה | Nechemia | Curió decided | no official Portuguese | Nechemia 20 |  |
 | Noah | נח | Noach | Curió decided | no official Portuguese | Noach 172 |  |
