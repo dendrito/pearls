@@ -1,1 +1,4 @@
-review fetch
+submit --lang pt --only 01-00,02-00,03-00,04-00,05-00,12-00,13-00,14-00,15-00,14-10 --effort high
+submit --lang en --only 01-00,02-00,03-00,05-00,12-00,13-00,14-10 --effort high
+submit --lang es --only 01-00,02-00,03-00,05-00,15-00 --effort high
+submit --lang fr --only 01-00,02-00,03-00,05-00,12-00,13-00,14-00,15-00 --effort high
