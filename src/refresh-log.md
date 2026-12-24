@@ -2,6 +2,10 @@
 
 Newest first. Written by tools/weekly_refresh.py.
 
+## 2026-12-24
+- New English recordings from Har Bracha: Laws of Pesah 5–13.
+- Note: 17-21: Har Bracha touched the Hebrew, but its words are unchanged (formatting only): nothing to translate
+
 ## 2026-12-17
 - Hebrew revised by Har Bracha in chapters we translated with AI: 17-20 (our translations were made from the earlier Hebrew; work/he is left as it was)
 
