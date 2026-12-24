@@ -7,6 +7,8 @@
 // copy of the book: a page carries the chapter's title, its section titles, the opening of its first section (the text
 // exactly as published, or our AI translation labelled as one), the credit and a link to the chapter on ph.yhb.org.il,
 // and one button that opens the app at that chapter in that language (/?read=es#ch-01-02, read by app.js).
+// One level above, /read/<lang>/<book>/ is a page for the whole book (24 Dec 2026; words in tools/book_page_words.mjs): one
+// sentence on its subject, whose translation it is, and the list of its chapters, so "peninei halakha shabbat" has a page.
 // It also writes one page per language for people who search for a Peninei Halakha app, /read/<lang>/peninei-halakha-app
 // (23 Dec 2026; words in tools/app_page_words.mjs): what Pearls does, that it is not Har Bracha's official app, the books.
 //
@@ -21,6 +23,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { APP, APP_SLUG } from "./app_page_words.mjs";
+import { ABOUT, alsoLine, alsoNames, BOOK, G, list, phBook } from "./book_page_words.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const WWW = path.join(ROOT, "www");
@@ -44,6 +47,7 @@ function bookFile(p) {   // a "PH_BOOK_LOAD(…)" file: the object it hands over
   vm.runInContext(fs.readFileSync(p, "utf8"), c); return out;
 }
 const exists = p => fs.existsSync(path.join(WWW, p));
+const plain = s => String(s).replace(/<[^>]*>/g, "").replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 const pad = n => String(n).padStart(2, "0");
 /* a book's name in each language, from the app's own list (PH_VOL_XL in www/data.js). A name that is missing stops the tool:
    it must never fall back to English, as it did until 23 Dec 2026. */
@@ -77,6 +81,7 @@ for (const v of vols) {
       per[l] = { kind: xl[l].o ? "official" : "ai", title: xl[l].t, secs: xl[l].s || [], body: d.sections[0] && d.sections[0].body };
     }
     if (th) per.he = { kind: "he", title: th.t, secs: th.s || [], body: null };
+    for (const l in per) { per[l].title = plain(per[l].title); per[l].secs = per[l].secs.map(plain); }   // a title may hold <i>: these pages show it as text
     chapters.push({ id, book: v.book, slug: m.slug, vol: v, n: c.n, per });
   }
 }
@@ -149,7 +154,6 @@ function gematria(n) {
 
 /* ---------- small helpers ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const plain = s => String(s).replace(/<[^>]*>/g, "").replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 const clip = (s, max) => { s = s.trim(); if (s.length <= max) return s; const cut = s.slice(0, max - 1), i = cut.lastIndexOf(" "); return cut.slice(0, i > max * 0.6 ? i : max - 1).replace(/[\s,;:.–-]+$/, "") + "…"; };
 
 /* the opening of the first section: its own paragraphs, whole, as published; marks for footnotes, links and pictures left out */
@@ -187,9 +191,16 @@ function chTitle(ch, lang) {
   const num = lang === "he" ? `${v}, ${T.he.ch} ${gematria(ch.n)}` : `${v} ${ch.n}`;
   return { vol: v, short: num, full: `${num}: ${p.title}` };
 }
+/* What Google shows. "Peninei Halakha" and the book come first, as people type them (Curió, 24 Dec 2026), then the chapter's
+   own title. A foreword already says all that in its title. The last full stop of a title is left out here only. */
+const bookName = (book, lang) => lang === "en" ? META[book].short : volName(book, lang);
+const seekName = (book, lang) => G[lang][book] || bookName(book, lang);
+const bookLabel = (book, lang) => lang === "he" ? seekName(book, lang) : bookName(book, lang);   // the whole book: Hebrew 17 is named after its first volume
 function pageTitle(ch, lang) {
-  const t = chTitle(ch, lang), tail = ` · ${T[lang].series} · Pearls`, full = t.full + tail;
-  return full.length <= 72 ? full : t.short + tail;
+  const title = ch.per[lang].title.replace(/\.$/, ""), s = T[lang].series, tail = " | Pearls";
+  if (title.includes(s)) return title + tail;
+  const book = `${s} ${seekName(ch.book, lang)}`, num = ch.n === 0 ? "" : lang === "he" ? `, ${T.he.ch} ${gematria(ch.n)}` : ` ${ch.n}`;
+  return `${book}${num}: ${clip(title, 120 - book.length - num.length)}${tail}`;
 }
 
 /* ---------- the look: the app's Classic skin (app.css :root, and modes.css for its daylight version) ---------- */
@@ -310,7 +321,7 @@ function chapterPage(ch, lang) {
   const kl = kindLine(lang, p.kind), tag = p.kind === "ai" ? `<span class="tag ai">${esc(t.aiTag)}</span>` : p.kind === "official" ? `<span class="tag off">${esc(t.offTag)}</span>` : "";
   const pnTitle = c => esc(c.n === 0 ? c.per[lang].title : `${lang === "he" ? gematria(c.n) : c.n}. ${c.per[lang].title}`);
   const body = [
-    `<nav class="crumb" aria-label="${esc(t.crumbL)}"><a href="${booksUrl(lang)}">${esc(t.all)}</a><span aria-hidden="true">›</span><a href="${volUrl(lang, ch)}">${esc(tt.vol)}</a></nav>`,
+    `<nav class="crumb" aria-label="${esc(t.crumbL)}"><a href="${booksUrl(lang)}">${esc(t.all)}</a><span aria-hidden="true">›</span><a href="${rel(bookUrl(lang, ch))}">${esc(tt.vol)}</a></nav>`,
     `<div class="band" style="${tint(ch.book)}" aria-hidden="true">${art(ch.slug)}<span class="bk">${esc(tt.vol)}</span>${num ? `<span class="num">${num}</span>` : ""}</div>`,
     `<h1>${esc(tt.full)}</h1>`,
     kl ? `<div class="kind">${tag}<p>${esc(kl)}</p></div>` : "",
@@ -320,18 +331,19 @@ function chapterPage(ch, lang) {
     ex ? `<h2>${t.opening}${firstSec ? ": " + esc(firstSec) : ""}</h2>\n<div class="sheet"><div class="text" lang="${lang}">${ex}</div>\n<p class="notes">${t.notes}</p></div>\n<p class="acts"><a class="btn" href="${appUrl(lang, ch)}">${t.cont}</a></p>` : "",
     avail.length > 1 ? `<h2>${esc(t.others)}</h2>\n<nav class="chips" aria-label="${esc(t.others)}">${avail.map(l => l === lang ? `<span aria-current="page" lang="${l}">${NATIVE[l]}</span>` : `<a href="${rel(url(l, ch))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join("")}</nav>` : "",
     (prev || next) ? `<nav class="pn" aria-label="${esc(t.pnL)}">${prev ? `<a href="${rel(url(lang, prev))}" rel="prev"><small>${esc(t.prev)}</small>${pnTitle(prev)}</a>` : ""}${next ? `<a class="nx" href="${rel(url(lang, next))}" rel="next"><small>${esc(t.next)}</small>${pnTitle(next)}</a>` : ""}</nav>` : "",
-    `<footer><p class="credit">${t.credit} <a href="${ph}" rel="noopener">${TAKEN[ch.id] ? "ph.yhb.org.il" : t.onph} ↗</a></p><p class="credit"><a href="${booksUrl(lang)}">${t.all}</a> · <a href="${rel(appPageUrl(lang))}">${esc(APP[lang].link)}</a> · <a href="/">${t.home}</a></p></footer>`
+    `<footer><p class="credit">${t.credit} <a href="${ph}" rel="noopener">${TAKEN[ch.id] ? "ph.yhb.org.il" : t.onph} ↗</a></p><p class="credit"><a href="${booksUrl(lang)}">${t.all}</a> · <a href="${rel(appPageUrl(lang))}">${esc(APP[lang].link)}</a> · <a href="/">${t.home}</a></p>${alsoLine(lang)}</footer>`
   ].filter(Boolean).join("\n");
   const ld = [{
     "@context": "https://schema.org", "@type": "Chapter", name: tt.full, inLanguage: lang, ...(ch.n ? { position: ch.n } : {}), url: here,
     author: { "@type": "Person", name: lang === "he" ? "הרב אליעזר מלמד" : "Rabbi Eliezer Melamed" },
     publisher: { "@type": "Organization", name: lang === "he" ? "ישיבת הר ברכה" : "Yeshivat Har Bracha" },
-    isPartOf: { "@type": "Book", name: `${t.series}: ${tt.vol}` }, sameAs: ph,
+    isPartOf: { "@type": "Book", name: `${t.series}: ${tt.vol}`, ...alsoNames(lang, " " + seekName(ch.book, lang)) }, sameAs: ph,
     ...(p.kind === "official" ? { license: "https://creativecommons.org/licenses/by/4.0/" } : {}), isAccessibleForFree: true
   }, {
     "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Pearls", item: SITE + "/" },
-      { "@type": "ListItem", position: 2, name: tt.full, item: here }] }];
+      ...(bookChapters(ch.book, lang).length ? [{ "@type": "ListItem", position: 2, name: `${t.series}: ${bookName(ch.book, lang)}`, item: bookUrl(lang, ch) }, { "@type": "ListItem", position: 3, name: tt.full, item: here }]
+        : [{ "@type": "ListItem", position: 2, name: tt.full, item: here }])] }];
   return shell({ lang, title: pageTitle(ch, lang), desc, canon: here, alts, body, ld, open: appUrl(lang, ch) });
 }
 
@@ -339,6 +351,47 @@ function chapterPage(ch, lang) {
    Books page, in that language. Search engines find the chapters through the sitemap and the links between chapter pages. */
 const booksUrl = lang => lang ? `/?read=${lang}#books` : "/#books";
 const volUrl = (lang, ch) => `/?read=${lang}#vol-${ch.book}`;
+
+/* ---------- a page for each book ---------- */
+/* a chapter's Hebrew that Har Bracha took off its site isn't listed: its page stays, but the app has no text for it */
+const bookChapters = (book, lang) => chapters.filter(c => c.book === book && c.per[lang] && !(lang === "he" && TAKEN[c.id]));
+const bookUrl = (lang, ch) => bookChapters(ch.book, lang).length ? `${SITE}/read/${lang}/${ch.slug}/` : `${SITE}${volUrl(lang, ch)}`;
+const booksIn = lang => vols.map(v => chapters.find(c => c.vol === v)).filter(c => bookChapters(c.book, lang).length);
+const bookAlts = c => { const a = LANGS.filter(l => bookChapters(c.book, l).length); return [...a.map(l => [l, bookUrl(l, c)]), ["x-default", bookUrl(a[0], c)]]; };
+function bookPage(c0, lang) {
+  const w = BOOK[lang], t = T[lang], book = c0.book, mine = bookChapters(book, lang), name = bookLabel(book, lang), seek = seekName(book, lang), here = bookUrl(lang, c0), alts = bookAlts(c0);
+  if (!(ABOUT[book] || {})[lang]) throw new Error(`no ${lang} words for book ${book}: add them to tools/book_page_words.mjs`);
+  const [subject, topics] = ABOUT[book][lang], nOff = mine.filter(c => c.per[lang].kind === "official").length;
+  // the line on top speaks for most of the chapters; the others carry a tag of their own in the list
+  const kind = lang === "he" ? "he" : nOff * 2 > mine.length ? "official" : "ai", mixed = nOff > 0 && nOff < mine.length;
+  const TAG = { ai: `<span class="tag ai">${esc(t.aiTag)}</span>`, official: `<span class="tag off">${esc(t.offTag)}</span>`, he: "" };
+  const gone = mine.filter(c => TAKEN[c.id]).length, newer = chapters.find(c => c.book === "22"), only = !newer.per[lang];
+  const older = !gone ? "" : (book === "06" ? w.older : w.olderSome)(esc(bookLabel("22", lang)), only);
+  const ph = phBook(book, lang), credit = `<p class="credit">${t.credit} <a href="${ph}" rel="noopener">${ph === "https://ph.yhb.org.il/" ? "ph.yhb.org.il" : w.onph} ↗</a></p>`, open = volUrl(lang, c0);
+  let desc = ""; for (let n = 9; n > 1 && (!desc || desc.length > 170); n--) desc = `${w.desc(seek, list(lang, topics, n))} ${w.free}`;
+  const langs = alts.slice(0, -1).map(([l]) => l);
+  const body = [
+    `<nav class="crumb" aria-label="${esc(t.crumbL)}"><a href="${booksUrl(lang)}">${esc(w.all)}</a></nav>`,
+    `<div class="band" style="${tint(book)}" aria-hidden="true">${art(c0.slug)}<span class="bk">${esc(name)}</span></div>`,
+    `<h1>${esc(w.h + name)}</h1>`,
+    `<p class="lead">${w.about(esc(name), esc(subject), esc(list(lang, topics)))}</p>`,
+    older ? `<p class="lead">${older}</p>` : "",
+    `<div class="kind">${TAG[kind]}<p>${esc(w.he || (mixed && kind === "official" ? w.mixed : kindLine(lang, kind)))}</p></div>`,
+    credit,
+    `<p class="acts"><a class="btn" href="${open}">${esc(w.open)}</a></p>`,
+    `<h2>${esc(w.ch)}</h2>\n<ol class="rows">${mine.map(c => `<li><a href="${rel(url(lang, c))}"><span class="n">${c.n ? lang === "he" ? gematria(c.n) : c.n : ""}</span><span class="t">${esc(c.per[lang].title)}${c.per[lang].kind !== kind ? " " + TAG[c.per[lang].kind] : ""}</span>${ARROW}</a></li>`).join("")}</ol>`,
+    langs.length > 1 ? `<h2>${esc(w.langs)}</h2>\n<nav class="chips" aria-label="${esc(w.langs)}">${langs.map(l => l === lang ? `<span aria-current="page" lang="${l}">${NATIVE[l]}</span>` : `<a href="${rel(bookUrl(l, c0))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join("")}</nav>` : "",
+    `<h2>${esc(w.others)}</h2>\n<nav class="chips" aria-label="${esc(w.others)}">${booksIn(lang).filter(c => c.book !== book).map(c => `<a href="${rel(bookUrl(lang, c))}">${esc(bookLabel(c.book, lang))}</a>`).join("")}</nav>`,
+    `<footer>${credit}<p class="credit"><a href="${rel(appPageUrl(lang))}">${esc(APP[lang].link)}</a> · <a href="/">${t.home}</a></p>${alsoLine(lang)}</footer>`
+  ].filter(Boolean).join("\n");
+  const author = { "@type": "Person", name: lang === "he" ? "הרב אליעזר מלמד" : "Rabbi Eliezer Melamed" };
+  const ld = [{ "@context": "https://schema.org", "@type": "Book", name: `${t.series}: ${name}`, ...alsoNames(lang, " " + seek), inLanguage: lang, url: here, author,
+    publisher: { "@type": "Organization", name: lang === "he" ? "ישיבת הר ברכה" : "Yeshivat Har Bracha" }, isPartOf: { "@type": "BookSeries", name: t.series, ...alsoNames(lang), author }, sameAs: ph, isAccessibleForFree: true
+  }, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Pearls", item: SITE + "/" }, { "@type": "ListItem", position: 2, name: `${t.series}: ${name}`, item: here }] }];
+  const title = `${t.series} ${seek}${w.in ? " " + w.in : ": " + t.all} | Pearls`;
+  return shell({ lang, title, desc, canon: here, alts, body, ld, open, type: "website" });
+}
+
 function goPage(lang) {
   const to = booksUrl(lang), t = T[lang || "en"];
   return `<!doctype html>
@@ -368,8 +421,6 @@ function appPage(lang) {
   const w = APP[lang], t = T[lang], here = appPageUrl(lang), home = `/?read=${lang}`, mine = chapters.filter(c => c.per[lang] && !(lang === "he" && TAKEN[c.id]));   // the Hebrew of a chapter taken off Har Bracha's site is not in Pearls
   const of = k => mine.filter(c => c.per[lang].kind === k).length, rec = D.PH_AUDIO;   // PH_AUDIO: [Hebrew, English] recording, 0 or 1
   const c = { all: mine.length, off: of("official"), ai: of("ai"), rec: mine.filter(x => (rec[x.id] || [])[lang === "he" ? 0 : 1]).length };
-  const books = vols.map(v => mine.find(x => x.vol === v && x.n > 0)).filter(Boolean);
-  const name = x => lang === "en" ? META[x.book].short : volName(x.book, lang);
   const ph = "https://ph.yhb.org.il/" + (["en", "es", "fr"].includes(lang) ? lang + "/" : "");
   const facts = rows => `<dl class="facts">${rows.map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join("")}</dl>`;
   const credit = `<p class="credit">${t.credit} <a href="${ph}" rel="noopener">${esc(w.site)} ↗</a></p>`;
@@ -382,22 +433,22 @@ function appPage(lang) {
     `<h2>${esc(w.doH)}</h2>\n${facts(w.does(c))}`,
     `<h2>${esc(w.trH)}</h2>\n<p class="lead">${esc(w.tr(c))}</p>`,
     `<h2>${esc(w.inH)}</h2>\n<p class="lead">${esc(w.inP)}</p>\n${facts(w.ins)}`,
-    `<h2>${esc(w.bkH)}</h2>\n<p class="notes">${esc(w.bkP)}</p>\n<ol class="rows">${books.map(x => `<li><a href="${rel(url(lang, x))}"><span class="t">${esc(name(x))}</span>${ARROW}</a></li>`).join("")}</ol>`,
+    `<h2>${esc(w.bkH)}</h2>\n<p class="notes">${esc(w.bkP)}</p>\n<ol class="rows">${booksIn(lang).map(x => `<li><a href="${rel(bookUrl(lang, x))}"><span class="t">${esc(bookLabel(x.book, lang))}</span>${ARROW}</a></li>`).join("")}</ol>`,
     `<h2>${esc(w.whoH)}</h2>\n<p class="lead">${esc(w.who)}</p>\n<p class="lead">${w.offi}</p>`,
     `<h2>${esc(w.others)}</h2>\n<nav class="chips" aria-label="${esc(w.others)}">${LANGS.map(l => l === lang ? `<span aria-current="page" lang="${l}">${NATIVE[l]}</span>` : `<a href="${rel(appPageUrl(l))}" hreflang="${l}" lang="${l}">${NATIVE[l]}</a>`).join("")}</nav>`,
-    `<footer>${credit}<p class="credit"><a href="${booksUrl(lang)}">${t.all}</a> · <a href="/">${t.home}</a></p></footer>`
+    `<footer>${credit}<p class="credit"><a href="${booksUrl(lang)}">${t.all}</a> · <a href="/">${t.home}</a></p>${alsoLine(lang)}</footer>`
   ].join("\n");
   const ld = { "@context": "https://schema.org", "@type": "WebApplication", name: "Pearls", url: SITE + "/", description: w.desc, inLanguage: lang,
     applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, author: { "@type": "Person", name: "Leandro Damasceno" },
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    isBasedOn: { "@type": "BookSeries", name: t.series, url: ph, author: { "@type": "Person", name: lang === "he" ? "הרב אליעזר מלמד" : "Rabbi Eliezer Melamed" } } };
+    isBasedOn: { "@type": "BookSeries", name: t.series, ...alsoNames(lang), url: ph, author: { "@type": "Person", name: lang === "he" ? "הרב אליעזר מלמד" : "Rabbi Eliezer Melamed" } } };
   return shell({ lang, title: w.title, desc: w.desc, canon: here, alts: appAlts(lang), body, ld, open: home, type: "website" });
 }
 
 /* ---------- write ---------- */
 const files = new Map();   // path under www -> text
 files.set("read/index.html", goPage(""));
-for (const l of LANGS) { files.set(`read/${l}/index.html`, goPage(l)); files.set(`read/${l}/${APP_SLUG}/index.html`, appPage(l)); }
+for (const l of LANGS) { files.set(`read/${l}/index.html`, goPage(l)); files.set(`read/${l}/${APP_SLUG}/index.html`, appPage(l)); for (const c of booksIn(l)) files.set(`read/${l}/${c.slug}/index.html`, bookPage(c, l)); }
 for (const ch of chapters) for (const l of LANGS) if (ch.per[l]) files.set(`read/${l}/${ch.slug}/${ch.n}/index.html`, chapterPage(ch, l));
 
 const sm = [`<?xml version="1.0" encoding="UTF-8"?>`, `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`,
@@ -405,6 +456,7 @@ const sm = [`<?xml version="1.0" encoding="UTF-8"?>`, `<urlset xmlns="http://www
 const entry = (loc, alts) => `  <url><loc>${loc}</loc>${alts.map(([l, u]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${u}"/>`).join("")}</url>`;
 sm.push(entry(`${SITE}/`, HOME_ALTS));
 for (const l of LANGS) sm.push(entry(appPageUrl(l), appAlts(l)));
+for (const v of vols) { const c = chapters.find(x => x.vol === v), a = bookAlts(c).slice(0, -1); for (const [, u] of a) sm.push(entry(u, a)); }
 for (const ch of chapters) {
   const avail = LANGS.filter(l => ch.per[l]), alts = avail.map(l => [l, url(l, ch)]);
   for (const l of avail) sm.push(entry(url(l, ch), alts));

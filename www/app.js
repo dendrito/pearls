@@ -2797,6 +2797,7 @@ function vHome() {
     ${(body[chip] || body.all)()}
     ${chip === "all" ? appsSoon() : ""}
     ${chip === "all" ? betaCard() : ""}
+    ${chip === "all" ? booksFoot() : ""}
     ${aboutFoot()}
   </div>`;
   /* the cards build their drawings up once per app open (app.css .cvplay); returning to Home shows them drawn */
@@ -3392,6 +3393,20 @@ function aboutFoot() {   // the short credit on Home; the full acknowledgement i
     <span lang="he">פניני הלכה · הרב אליעזר מלמד · מכון הר ברכה</span>
     Text and audio from Yeshivat Har Bracha, CC BY 4.0, used with their permission. Pearls is a free reader, still in beta, made by Leandro Damasceno. <u>Credits, licence and thanks</u></span></a>`;
 }
+/* "All the books": one closed line at the foot of Home and of the welcome page, on the website only (24 Dec 2026). It links each
+   book's page for search engines (/read/<lang>/<book>/, tools/make_chapter_pages.mjs), which is how Google finds them: it reads
+   Home as a new visitor, so it sees the welcome page. A reader's tap opens the book in the app, so what's playing goes on. */
+const BOOKS_FOOT = { en: "All the books of Peninei Halakha", es: "Todos los libros de Peninei Halakha", pt: "Todos os livros de Peninei Halakha",
+  fr: "Tous les livres de Peninei Halakha", he: "כל ספרי פניני הלכה" };
+function booksFoot() {
+  if (STUDY || REVIEW || !window.PEARLS_INSTALL || PEARLS_INSTALL.native()) return "";
+  const l = BOOKS_FOOT[langPref()] ? langPref() : "en", gone = window.PH_TAKEN_DOWN || {};
+  // the books that have a page in this language: not one taken off Har Bracha's site (Hebrew), not one that is only in Hebrew (the others)
+  const has = v => TRACKS.some(t => t.vol === v && (l === "he" ? !gone[t.id] : kindOf(t) !== "he"));
+  const name = v => l === "he" ? v.heb : l === "en" ? META[v.book].short : ((VOL_XL[v.book] || {})[l] || [])[1] || v.short;
+  return `<details class="booksfoot" data-noui lang="${l}" dir="${l === "he" ? "rtl" : "ltr"}"><summary>${BOOKS_FOOT[l]}</summary>
+    <ul>${VOLS.filter(has).map(v => `<li><a href="/read/${l}/${v.slug}/" data-bookgo="${v.book}">${esc(name(v))}</a></li>`).join("")}</ul></details>`;
+}
 function vCredits() {
   setTop("Credits"); setTab("");
   const ext = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
@@ -3684,12 +3699,14 @@ function vOnboard() {
     <section class="onb-step"><h2 data-w="3">${esc(W()[3])}</h2>
       <div class="chips" id="onbChips">${opts.map(o => `<button class="chip" data-tag="${o}">${esc(TOPIC_LABEL[o])}</button>`).join("")}</div></section>
     <div class="onb-go"><button class="btn gold" id="onbGo" data-w="4">${esc(W()[4])}</button><button class="linkbtn" id="onbSkip" data-w="5">${esc(W()[5])}</button></div>
+    <div data-onbbooks>${booksFoot()}</div>
     ${aboutFoot()}</div>`;
   $("#onbChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; b.classList.toggle("on"); b.classList.contains("on") ? picks.add(b.dataset.tag) : picks.delete(b.dataset.tag); };
   /* the language first: the greeting and the buttons follow it, and Português, Español or Français offer their voices */
   $("#onbLang").onclick = e => { const b = e.target.closest("[data-read]"); if (!b) return; setLang(b.dataset.read).then(() => {
     view.querySelectorAll("#onbLang [data-read]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
     $("[data-onbhead]", view).innerHTML = head();
+    $("[data-onbbooks]", view).innerHTML = booksFoot();
     view.querySelectorAll("[data-w]").forEach(n => { n.textContent = W()[+n.dataset.w]; n.lang = wl(); });
     const ov = $("[data-onbvoice]", view); ov.innerHTML = langPref() === "en" ? onbVoiceHTML() : ""; ov.dataset.done = langPref() === "en" ? "" : "1";
     refreshEngines(); }); };
@@ -7573,6 +7590,8 @@ document.addEventListener("click", e => {
   const ext = e.target.closest('a[href^="http"]');
   if (ext && IN_APP) { e.preventDefault(); location.href = ext.href; return; }   // the shell hands this to the browser
   if (e.target.closest("[data-shop]")) { if (IN_APP) location.href = shopUrl(); else window.open(shopUrl(), "_blank", "noopener"); return; }
+  const bk = e.target.closest("[data-bookgo]");   // booksFoot(): a plain tap stays in the app; a new tab gets the book's own page
+  if (bk && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); go(`vol-${bk.dataset.bookgo}`); return; }
   const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const a = b.dataset.act, id = b.dataset.id;

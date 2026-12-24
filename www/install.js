@@ -112,5 +112,5 @@ window.addEventListener("appinstalled", () => { gone = true; deferred = null; wi
    text and audio stay a live read on the web, and only the Pearls apps keep anything on the device. Web edition only. */
 const WEB = /(^|\.)(pearls(-[a-z]+)?\.pages\.dev|pearlsph\.com)$/.test(location.hostname) || window.PEARLS_SW_FORCE;
 if (WEB && "serviceWorker" in navigator && !inApp()) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
-window.PEARLS_INSTALL = { html, soon, act, strings, mode, S, eligible };
+window.PEARLS_INSTALL = { native, html, soon, act, strings, mode, S, eligible };
 })();

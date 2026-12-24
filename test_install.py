@@ -72,6 +72,19 @@ with sync_playwright() as p:
     chk("never in the Android app", foot(page(AND, init="window.PearlsNative={info:()=>'{}'};")) == 0)
     chk("never in the Apple / Windows apps", foot(page(IOS, init="window.PEARLS_SHELL='ios'")) == 0)
     chk("study edition: the note too", foot(page(touch=False, w=1200, init="window.PEARLS_EDITION='study'")) == 1)
+    # all the books: a closed line at the foot of Home and of the welcome page, linking the page Google shows for each book
+    import os
+    onpage = lambda l: sorted(f"/read/{l}/{d}/" for d in os.listdir(f"www/read/{l}") if os.path.exists(f"www/read/{l}/{d}/index.html") and d != "peninei-halakha-app")
+    hrefs = lambda pg: pg.evaluate("[...document.querySelectorAll('.booksfoot a')].map(a => a.getAttribute('href'))")
+    for lang in ["en", "es", "pt", "fr", "he", "both"]:
+        pg = page(touch=False, w=1200, prefs={"read": lang}); l = "en" if lang == "both" else lang
+        chk(f"{lang}: Home links every book's page in the reader's language, folded", sorted(hrefs(pg)) == onpage(l) and not pg.evaluate("document.querySelector('.booksfoot').open"))
+    pg.click(".booksfoot summary"); pg.click(".booksfoot a"); pg.wait_for_timeout(500); chk("a tap opens the book in the app", pg.url.endswith("#vol-01") and pg.evaluate("!!window.PEARLS"))
+    new = b.new_context(locale="pt-BR").new_page(); new.goto(U); new.wait_for_timeout(1500)
+    chk("a first visit (how Google sees Home) has the links too", sorted(hrefs(new)) == onpage("pt"))
+    new.click('#onbLang [data-read="fr"]'); new.wait_for_timeout(1500); chk("and they follow the language chosen there", all(h.startswith("/read/fr/") for h in hrefs(new)) and len(hrefs(new)) > 19)
+    none = lambda **k: not hrefs(page(**k))
+    chk("not in the apps, nor on the study site", none(ua=AND, init="window.PearlsNative={info:()=>'{}'};") and none(ua=IOS, init="window.PEARLS_SHELL='ios'") and none(init="window.PEARLS_EDITION='study'"))
     # the study edition's Home
     pg = page(IOS, init="window.PEARLS_EDITION='study'"); chk("study edition Home has it too", has(pg))
     # manifest, icons, service worker
