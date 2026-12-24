@@ -28,7 +28,7 @@ export const APP = {
     trH: "Sobre a tradução", tr: c => "A tradução para o português é feita por IA a partir do hebraico, e cada capítulo avisa isso. A tradução própria da Har Bracha tomará o seu lugar quando surgir.",
     inH: "Como colocar o Pearls no celular", inP: "Os apps do Pearls para iPhone e Android chegam em breve. Por enquanto, você pode colocar o Pearls na tela inicial e abri-lo como qualquer outro app. Ele precisa de internet.",
     ins: [["iPhone e iPad", "No Safari, toque em ⋯, depois em Compartilhar, e escolha Adicionar à Tela de Início."], ["Android", "No Chrome, toque no menu ⋮ e escolha Adicionar à tela inicial."]],
-    bkH: "Os livros em português", bkP: "Cada livro abre no primeiro capítulo.",
+    bkH: "Os livros em português", bkP: "Toque em um livro para ver do que ele trata e a lista de capítulos.",
     whoH: "Quem faz o Pearls", who: `O Pearls é feito por Leandro Damasceno e ainda está em beta. O texto e as gravações são do Rav Eliezer Melamed e da Yeshivat Har Bracha, usados com a permissão deles.`,
     offi: `O app oficial da Har Bracha se chama “Peninei Halakha - Rav Melamed”: ${a(IOS, "App Store")} · ${a(ANDROID, "Google Play")}`,
     site: "O site Peninei Halakha", others: "Esta página em outros idiomas"
@@ -55,7 +55,7 @@ export const APP = {
     trH: "About the translation", tr: c => `${c.off} chapters are Har Bracha’s official English translation, exactly as published. The other ${c.ai} are AI translations from the Hebrew, and each one says so. Har Bracha’s own translation takes their place as it appears.`,
     inH: "How to put Pearls on your phone", inP: "The Pearls apps for iPhone and Android are coming soon. For now, you can add Pearls to your home screen and open it like any other app. It needs an internet connection.",
     ins: [["iPhone and iPad", "In Safari, tap ⋯, then Share, and choose Add to Home Screen."], ["Android", "In Chrome, tap the ⋮ menu and choose Add to Home screen."]],
-    bkH: "The books in English", bkP: "Each book opens at its first chapter.",
+    bkH: "The books in English", bkP: "Tap a book to see what it covers and its list of chapters.",
     whoH: "Who makes Pearls", who: `Pearls is made by Leandro Damasceno and is still in beta. The text and recordings are Rabbi Eliezer Melamed’s and Yeshivat Har Bracha’s, used with their permission.`,
     offi: `Har Bracha’s official app is called “Peninei Halakha - Rav Melamed”: ${a(IOS, "App Store")} · ${a(ANDROID, "Google Play")}`,
     site: "The Peninei Halakha website", others: "This page in other languages"
@@ -82,7 +82,7 @@ export const APP = {
     trH: "Sobre la traducción", tr: c => `${c.off} capítulos son la traducción oficial de Har Bracha, tal como la publica. Los otros ${c.ai} son traducción con IA a partir del hebreo, y cada uno lo indica. La traducción propia de Har Bracha ocupará su lugar cuando aparezca.`,
     inH: "Cómo poner Pearls en el móvil", inP: "Las apps de Pearls para iPhone y Android llegarán pronto. Por ahora, puedes añadir Pearls a la pantalla de inicio y abrirla como cualquier otra app. Necesita conexión a internet.",
     ins: [["iPhone y iPad", "En Safari, toca ⋯, luego Compartir, y elige Añadir a pantalla de inicio."], ["Android", "En Chrome, toca el menú ⋮ y elige Añadir a la pantalla de inicio."]],
-    bkH: "Los libros en español", bkP: "Cada libro se abre en su primer capítulo.",
+    bkH: "Los libros en español", bkP: "Toca un libro para ver de qué trata y su lista de capítulos.",
     whoH: "Quién hace Pearls", who: `Pearls es obra de Leandro Damasceno y todavía está en beta. El texto y las grabaciones son del Rav Eliezer Melamed y de Yeshivat Har Bracha, usados con su permiso.`,
     offi: `La app oficial de Har Bracha se llama «Peninei Halakha - Rav Melamed»: ${a(IOS, "App Store")} · ${a(ANDROID, "Google Play")}`,
     site: "El sitio de Peninei Halakha", others: "Esta página en otros idiomas"
@@ -109,7 +109,7 @@ export const APP = {
     trH: "À propos de la traduction", tr: c => `${c.off} chapitres sont la traduction officielle de Har Bracha, telle qu’elle est publiée. Les ${c.ai} autres sont traduits par IA à partir de l’hébreu, et chacun l’indique. La traduction de Har Bracha les remplacera dès qu’elle paraîtra.`,
     inH: "Comment mettre Pearls sur votre téléphone", inP: "Les apps Pearls pour iPhone et Android arrivent bientôt. En attendant, vous pouvez ajouter Pearls à l’écran d’accueil et l’ouvrir comme n’importe quelle app. Une connexion internet est nécessaire.",
     ins: [["iPhone et iPad", "Dans Safari, touchez ⋯, puis Partager, et choisissez Sur l’écran d’accueil."], ["Android", "Dans Chrome, touchez le menu ⋮ et choisissez Ajouter à l’écran d’accueil."]],
-    bkH: "Les livres en français", bkP: "Chaque livre s’ouvre à son premier chapitre.",
+    bkH: "Les livres en français", bkP: "Touchez un livre pour voir de quoi il parle et la liste de ses chapitres.",
     whoH: "Qui fait Pearls", who: `Pearls est l’œuvre de Leandro Damasceno, encore en bêta. Le texte et les enregistrements sont du Rav Eliézer Melamed et de Yeshivat Har Bracha, utilisés avec leur permission.`,
     offi: `L’app officielle de Har Bracha s’appelle « Peninei Halakha - Rav Melamed » : ${a(IOS, "App Store")} · ${a(ANDROID, "Google Play")}`,
     site: "Le site Peninei Halakha", others: "Cette page dans d’autres langues"
@@ -135,7 +135,7 @@ export const APP = {
     trH: "שפות נוספות", tr: c => "אפשר לקרוא גם באנגלית, בספרדית, בפורטוגזית ובצרפתית. תרגום של הר ברכה מסומן כתרגום רשמי, ותרגום AI מסומן ככזה.",
     inH: "איך מוסיפים את Pearls לטלפון", inP: "האפליקציות של Pearls לאייפון ולאנדרואיד יגיעו בקרוב. בינתיים אפשר להוסיף את Pearls למסך הבית ולפתוח אותה כמו כל אפליקציה. נדרש חיבור לאינטרנט.",
     ins: [["iPhone ו־iPad", "ב־Safari לוחצים על ⋯, אחר כך על ״שיתוף״, ובוחרים ״הוספה למסך הבית״."], ["Android", "ב־Chrome לוחצים על התפריט ⋮ ובוחרים ״הוספה למסך הבית״."]],
-    bkH: "הספרים", bkP: "כל ספר נפתח בפרק הראשון שלו.",
+    bkH: "הספרים", bkP: "לוחצים על ספר כדי לראות במה הוא עוסק ואת רשימת הפרקים.",
     whoH: "מי עושה את Pearls", who: `Pearls נעשית בידי לאנדרו דמאסנו ועדיין בגרסת בטא. הטקסט וההקלטות הם של הרב אליעזר מלמד וישיבת הר ברכה, בשימוש ברשותם.`,
     offi: `האפליקציה הרשמית של הר ברכה: ${a(IOS, "App Store")} · ${a(ANDROID, "Google Play")}`,
     site: "אתר פניני הלכה", others: "הדף הזה בשפות אחרות"

@@ -234,10 +234,10 @@ with sync_playwright() as p:
     # the pages Google finds (www/read, tools/make_chapter_pages.mjs). They are not part of the app, so nothing above opens them:
     # that is how English book names stayed on them until 23 Dec 2026.
     c = b.new_context(viewport={"width": 390, "height": 844}); c.route("**/*", lambda r: r.continue_() if r.request.url.endswith(".html") else r.abort())
-    pg = c.new_page(); files = sorted(glob.glob(f"{here}/www/read/{L}/*/*/index.html"))
-    for f in (files[::12] if QUICK else files) + [f"{here}/www/read/{L}/peninei-halakha-app/index.html"]:
+    pg = c.new_page(); books = sorted(glob.glob(f"{here}/www/read/{L}/*/index.html")); files = sorted(glob.glob(f"{here}/www/read/{L}/*/*/index.html"))
+    for f in (files[::12] if QUICK else files) + books:   # the book pages and the page about the app
         pg.goto("file://" + f, wait_until="domcontentloaded"); scan(pg, f[len(here) + 5:-11])
-    check("the pages Google finds are there", len(files) > 300, len(files)); report(f"{len(files) + 1} pages Google finds: nothing in another language"); pg.close()
+    check("the pages Google finds are there", len(files) > 300 and len(books) > 20, (len(files), len(books))); report(f"{len(files) + len(books)} pages Google finds: nothing in another language"); pg.close()
 
     # a first visit from a browser in this language
     pg = visit(None, {"es": "es-ES", "pt": "pt-BR", "fr": "fr-FR", "he": "he-IL"}[L]); pg.wait_for_timeout(600); scan(pg, "first visit")

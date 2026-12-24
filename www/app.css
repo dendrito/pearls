@@ -1283,6 +1283,13 @@ body .poster.slim .btn,body[data-skin] .poster.slim .btn{height:40px;min-height:
 .jb-pl .plart{width:58px;height:58px;flex:none;border-radius:0}
 .pinbtn.on{color:var(--gold-2);border-color:var(--gold-2)}
 .betacard b{color:var(--pearl)}
+/* all the books, one closed line at the foot of Home (booksFoot in app.js) */
+.booksfoot{margin:0 0 14px;color:var(--mist);font-size:14px;text-align:start}
+.booksfoot summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.booksfoot summary::-webkit-details-marker{display:none}
+.booksfoot summary::after{content:"+";font-size:18px;line-height:1;color:var(--dim)}.booksfoot[open] summary::after{content:"\2212"}
+.booksfoot ul{margin:0;padding:0 0 6px;list-style:none;display:flex;flex-wrap:wrap;gap:0 18px}
+.booksfoot li a{display:flex;align-items:center;min-height:44px;color:var(--mist);text-decoration:underline;text-underline-offset:3px}
 
 /* header appearance switch: shows the setting in force (sun light, moon dark, half disc matches the device) */
 .top .themebtn{margin-left:0}

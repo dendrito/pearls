@@ -30,7 +30,7 @@ for (const c of chap) {
   const canon = `${SITE}/read/${rel}/`;
   if (!c.html.includes(`<link rel="canonical" href="${canon}">`)) bad.canon.push(rel);
   const t = (c.html.match(/<title>([^<]*)<\/title>/) || [])[1];
-  if (!t || !/Pearls$/.test(t) || t.length > 130) bad.title.push(rel);
+  if (!t || !/Pearls$/.test(t) || t.replace(/&quot;/g, '"').length > 130) bad.title.push(rel);
   const d = (c.html.match(/<meta name="description" content="([^"]*)"/) || [])[1];
   const dl = (d || "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").length;
   if (!d || dl < 60 || dl > 175) bad.desc.push(rel + " " + dl);
@@ -92,15 +92,49 @@ check("the daily refresh rewrites the pages", /make_chapter_pages\.mjs/.test(fs.
 const dctx = { window: {} }; for (const f of ["data.js", "titles-he.js", "catalog.js", "catalog_he.js"]) vm.runInNewContext(fs.readFileSync(path.join(WWW, f), "utf8"), dctx);
 const { PH_META, PH_VOL_XL, PH_TITLES_HE, PH_CATALOG, PH_CATALOG_HE } = dctx.window, books = [...PH_CATALOG.volumes, ...PH_CATALOG_HE.volumes].map(v => v.book);
 const ownName = (b, l) => l === "he" ? PH_TITLES_HE.vols[b] : ((PH_VOL_XL[b] || {})[l] || [])[1];
+const bookPages = pages.filter(f => path.relative(path.join(WWW, "read"), f).split(path.sep).length === 3 && !f.includes("peninei-halakha-app"))
+  .map(file => { const [lang, slug] = path.relative(path.join(WWW, "read"), file).split(path.sep); return { file, lang, slug, html: fs.readFileSync(file, "utf8") }; });
 const unesc = s => s.replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 for (const l of ["es", "pt", "fr", "he"]) {
   const none = books.filter(b => !ownName(b, l)); check(`${l}: every book has a name in the language${none.length ? ": " + none : ""}`, !none.length);
-  const wrong = byLang(l).filter(c => { const b = (c.html.match(/#ch-(\d\d)-\d\d"/) || [])[1], n = ownName(b, l), h = unesc(c.html); return !(n && h.includes(`<title>${n}`) && h.includes(`<span class="bk">${n}</span>`)); });
+  const wrong = byLang(l).filter(c => { const b = (c.html.match(/#ch-(\d\d)-\d\d"/) || [])[1], n = ownName(b, l), h = unesc(c.html); return !(n && h.includes(`<title>`) && (h.match(/<title>([^<]*)/) || [])[1].includes(l === "he" ? "פניני הלכה" : "Peninei Halakha") && h.includes(`<span class="bk">${n}</span>`)); });
   check(`${l}: every chapter page calls its book by that name${wrong.length ? ": " + wrong.length + ", " + wrong[0].file : ""}`, !wrong.length);
   const foreign = books.map(b => PH_META[b].short).filter(s => / /.test(s) && !books.some(b => ownName(b, l) === s));
-  const seen = [...byLang(l), { file: "app page", html: fs.readFileSync(path.join(WWW, "read", l, "peninei-halakha-app/index.html"), "utf8") }].filter(c => foreign.some(s => unesc(c.html).includes(s)));
+  const seen = [...byLang(l), ...bookPages.filter(p => p.lang === l), { file: "app page", html: fs.readFileSync(path.join(WWW, "read", l, "peninei-halakha-app/index.html"), "utf8") }].filter(c => foreign.some(s => unesc(c.html).includes(s)));
   check(`${l}: no English book name anywhere on a page${seen.length ? ": " + seen.length + ", " + seen[0].file : ""}`, !seen.length);
 }
+
+// 5a2. a page for each book in each language (Curió, 24 Dec 2026: "peninei halakha shabbat" never reached Pearls)
+for (const l of ["en", "es", "pt", "fr", "he"]) {
+  const mine = bookPages.filter(p => p.lang === l), slugs = new Set(byLang(l).map(c => c.file.split(path.sep).at(-3)));
+  const gone = /^(nation-and-land|likkutim-1\/[0-3]$)/, want = [...slugs].filter(s => l !== "he" || s !== "nation-and-land");   // not on Har Bracha's site any more, so Hebrew has no page for it
+  check(`${l}: every book has its page`, want.length >= 20 && mine.length === want.length && want.every(s => mine.some(p => p.slug === s)));
+  const wrong = {}; const no = (k, p, c) => { if (!c) (wrong[k] = wrong[k] || []).push(p.slug); }, titles = new Set();
+  for (const p of mine) {
+    const h = p.html, u = `${SITE}/read/${l}/${p.slug}/`, title = unesc((h.match(/<title>([^<]*)/) || [])[1] || ""), d = unesc((h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "");
+    const main = h.split('<ol class="rows">')[0], kids = byLang(l).filter(c => c.file.split(path.sep).at(-3) === p.slug && !(l === "he" && gone.test(`${p.slug}/${c.file.split(path.sep).at(-2)}`))), isAi = c => /class="tag ai"/.test(c.html);
+    titles.add(title);
+    no("address", p, h.includes(`<link rel="canonical" href="${u}">`) && locs.includes(u) && !/noindex/.test(h) && h.includes(`<html lang="${l}" dir="${l === "he" ? "rtl" : "ltr"}">`));
+    no("title", p, (l === "he" ? /^פניני הלכה .+ \| Pearls$/ : /^Peninei Halakha .+ \| Pearls$/).test(title) && title.length <= 75);
+    no("description", p, d.length >= 60 && d.length <= 175);
+    no("credit and link back", p, /<p class="credit">/.test(h) && /href="https:\/\/ph\.yhb\.org\.il\//.test(h) && /Yeshivat Har Bracha|ישיבת הר ברכה/.test(h));
+    no("chapters", p, kids.length > 0 && kids.every(c => h.includes(`href="/read/${l}/${p.slug}/${c.file.split(path.sep).at(-2)}/"`)));
+    // the label on top, or the row's own tag, says of each chapter what the chapter's page says
+    if (l !== "he") no("AI label", p, kids.every(c => { const row = (h.match(new RegExp(`href="/read/${l}/${p.slug}/${c.file.split(path.sep).at(-2)}/"[^]*?</a>`)) || [""])[0]; return isAi(c) === (/class="tag/.test(row) ? /tag ai/.test(row) : /class="tag ai"/.test(main)); }));
+    no("links", p, [...h.matchAll(/href="(\/read\/[^"]+)"/g)].every(m => fs.existsSync(path.join(WWW, m[1], "index.html"))) && new RegExp(`href="/\\?read=${l}#vol-\\d\\d"`).test(h));
+    no("hreflang", p, [...h.matchAll(/hreflang="([a-z-]+)" href="([^"]+)"/g)].every(m => fs.existsSync(url2file(m[2])) && fs.readFileSync(url2file(m[2]), "utf8").includes(`hreflang="${l}" href="${u}"`)));
+    no("clean text", p, !/undefined|NaN|&lt;|\[object/.test(h));
+    no("way back from its chapters", p, kids.every(c => c.html.includes(`href="/read/${l}/${p.slug}/"`)));
+  }
+  check(`${l}: every book page is whole${Object.keys(wrong).length ? ": " + JSON.stringify(wrong) : ""}`, !Object.keys(wrong).length);
+  check(`${l}: no two books share a title`, titles.size === mine.length);
+}
+
+// 5a3. the other spellings people type ("Peninei Halacha"): once, in plain sight at the foot, and in the page's data; never hidden text
+const foot = { en: "Also spelled Peninei Halacha or Pninei Halacha.", es: "También se escribe Peninei Halajá,", pt: "Também se escreve Peninei Halachá,", fr: "S’écrit aussi Peninei Halacha," };
+const latin = pages.map(f => ({ l: path.relative(path.join(WWW, "read"), f).split(path.sep)[0], html: fs.readFileSync(f, "utf8") })).filter(p => foot[p.l] && !/noindex/.test(p.html));
+check("other spellings: one visible line at the foot of every page, and in its data", latin.length > 1400 && latin.every(p => p.html.split("<footer>")[1].split(foot[p.l]).length === 2 && p.html.split(foot[p.l]).length === 2 && /"alternateName":\["P/.test(p.html)));
+check("nothing on a page is hidden from readers", latin.every(p => !/<[^>]+(\shidden[\s>]|style="[^"]*(display:\s*none|font-size:\s*0|opacity:\s*0))/.test(p.html)));
 
 // 5b. the page for people who search for a Peninei Halakha app, one per language (tools/app_page_words.mjs)
 for (const l of ["en", "es", "pt", "fr", "he"]) {
