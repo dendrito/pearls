@@ -1,16 +1,33 @@
-make_xl.py submit --lang pt --only 01-00,02-00,03-00,04-00,05-00,12-00,13-00,14-00,15-00,14-10 --effort high
-19 sections in 10 chapters, about 14,923 Hebrew words; about 0.1M input and 0.0M output tokens, roughly $1 at batch prices
-submitted msgbatch_01AxRtwHUExs3BHqyUX3Cujw
-Now wait (usually under an hour, at most 24 hours) and run: python3 tools/make_xl.py fetch
-make_xl.py submit --lang en --only 01-00,02-00,03-00,05-00,12-00,13-00,14-10 --effort high
-16 sections in 7 chapters, about 12,048 Hebrew words; about 0.0M input and 0.0M output tokens, roughly $1 at batch prices
-submitted msgbatch_019MKxYS6jT6gbPbKq2W8RQ5
-Now wait (usually under an hour, at most 24 hours) and run: python3 tools/make_xl.py fetch
-make_xl.py submit --lang es --only 01-00,02-00,03-00,05-00,15-00 --effort high
-5 sections in 5 chapters, about 5,189 Hebrew words; about 0.0M input and 0.0M output tokens, roughly $0 at batch prices
-submitted msgbatch_01ChcuGyF2oYoF2pWdzkLFGQ
-Now wait (usually under an hour, at most 24 hours) and run: python3 tools/make_xl.py fetch
-make_xl.py submit --lang fr --only 01-00,02-00,03-00,05-00,12-00,13-00,14-00,15-00 --effort high
-8 sections in 8 chapters, about 9,008 Hebrew words; about 0.0M input and 0.0M output tokens, roughly $0 at batch prices
-submitted msgbatch_01TBVwRy2FR5xQHMp6d1oy5D
-Now wait (usually under an hour, at most 24 hours) and run: python3 tools/make_xl.py fetch
+make_xl.py fetch
+used about 0.32M input and 0.35M output tokens, about $4.14 at batch prices
+01-00: OK
+02-00: OK
+03-00: OK
+05-00: OK
+12-00: OK
+13-00: OK
+14-10: OK
+01-00: OK
+02-00: OK
+03-00: OK
+05-00: OK
+15-00: OK
+01-00: OK
+02-00: OK
+02-02: OK
+03-00: OK
+05-00: OK
+12-00: OK
+13-00: OK
+14-00: OK
+15-00: OK
+01-00: OK
+02-00: OK
+03-00: OK
+04-00: OK
+05-00: OK
+12-00: OK
+13-00: OK
+14-00: OK
+14-10: OK
+15-00: OK

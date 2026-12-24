@@ -71,28 +71,44 @@
    "lang": "pt",
    "n": 19,
    "at": "2026-12-24 14:16",
-   "done": false
+   "done": true,
+   "usage": {
+    "input": 127089,
+    "output": 135025
+   }
   },
   {
    "id": "msgbatch_019MKxYS6jT6gbPbKq2W8RQ5",
    "lang": "en",
    "n": 16,
    "at": "2026-12-24 14:17",
-   "done": false
+   "done": true,
+   "usage": {
+    "input": 218001,
+    "output": 209694
+   }
   },
   {
    "id": "msgbatch_01ChcuGyF2oYoF2pWdzkLFGQ",
    "lang": "es",
    "n": 5,
    "at": "2026-12-24 14:17",
-   "done": false
+   "done": true,
+   "usage": {
+    "input": 260478,
+    "output": 257666
+   }
   },
   {
    "id": "msgbatch_01TBVwRy2FR5xQHMp6d1oy5D",
    "lang": "fr",
    "n": 8,
    "at": "2026-12-24 14:17",
-   "done": false
+   "done": true,
+   "usage": {
+    "input": 324342,
+    "output": 349012
+   }
   }
  ]
 }
