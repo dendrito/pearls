@@ -1,0 +1,122 @@
+{
+ "01-09-01": {
+  "version": "63",
+  "question": "Que melachot principais (avot melachot) foram mencionadas explicitamente na Torá?",
+  "answers": {
+   "ff47fe40c4ed0ccf0c5d38d5a6178f48": "Acender fogo.",
+   "d552c6d070b4a565a92979caf29cd05e": "Arar, ceifar, acender fogo e transportar.",
+   "2627967e7ef274b593a9cae5aa97b01b": "Todas as melachot do pão.",
+   "e58a95c449ad088440661f56a5d19aa5": "Acender fogo e transportar."
+  }
+ },
+ "01-09-02": {
+  "version": "64",
+  "question": "Qual é a diferença haláchica entre uma melachá principal (av melachá) e uma derivada (toladá)?",
+  "answers": {
+   "846e1f79f231270f76c87623437d7f0f": "As derivadas são proibidas somente pela Torá.",
+   "c46465d1f6137064265a2079f371ae0d": "Não há diferença haláchica entre elas.",
+   "21984fa022a9e89610ad2d2a8f152688": "É permitido fazer as derivadas com alteração e por meio de grama (causação indireta).",
+   "07a4fab581bd6f88fd7f311828e154ff": "As derivadas são proibidas somente por determinação rabínica."
+  }
+ },
+ "01-09-03": {
+  "version": "65",
+  "question": "Duas pessoas introduziram juntas uma carga do domínio público para o domínio privado. Uma delas consegue carregá-la sozinha, e a outra não consegue. Qual é a lei de cada uma?",
+  "answers": {
+   "575b4239a52123a50e159ead5b2a2363": "As duas transgrediram uma proibição rabínica.",
+   "d69547e32f09d01e9d7b11ae2d5c5231": "A primeira transgrediu uma proibição da Torá, e a segunda, a proibição rabínica de ‘messaiêa’ (quem ajuda).",
+   "62ad1edc6c0e30e6bb5ee1d6b1d9ae3d": "A primeira transgrediu a proibição da Torá de profanar o Shabat, e a segunda, a proibição da Torá de ‘messaiêa’ (quem ajuda).",
+   "26355b0de2a0ab4cf245ba72d3233a58": "As duas transgrediram a proibição da Torá de profanar o Shabat."
+  }
+ },
+ "01-09-04": {
+  "version": "66",
+  "question": "Por que é proibido montar um animal no Shabat?",
+  "answers": {
+   "33b5493da717b69d04b444f4810cdd69": "Por ser “uvdin dechol” (atividade de dia comum).",
+   "65643f96e6bc472ce3514ba0b7143014": "Decreto dos sábios, para que não saia para fora do techum.",
+   "c966bb705374085e521ae84a46212e31": "Decreto dos sábios, para que não venha a arrancar um ramo.",
+   "f90fe58aae51416e56105f8985416fe0": "Proibição da Torá: “para que descansem o teu boi e o teu jumento como tu”."
+  }
+ },
+ "01-09-05": {
+  "version": "67",
+  "question": "Qual é a lei de “davar sheeino mitkaven” (um ato sem intenção) e de “pessik reisha” (uma consequência inevitável)?",
+  "answers": {
+   "67851a6d67689135ae1aceda99c6cb63": "Os dois são permitidos.",
+   "f5bfee7b054d6c1f4a1497bef7a528ae": "Davar sheeino mitkaven é permitido, e pessik reisha é proibido.",
+   "aa9851ca799cb89ea3dc08a81f57b44e": "Os dois são proibidos por determinação rabínica.",
+   "90d2958fa73c0f32426e62d7ddbc927d": "Davar sheeino mitkaven é proibido por determinação rabínica, e pessik reisha é proibido pela Torá."
+  }
+ },
+ "01-09-06": {
+  "version": "68",
+  "question": "Uma pessoa cava um buraco de que não precisa, e precisa apenas da terra que sai dele. Este caso é um exemplo de:",
+  "answers": {
+   "ea41c1394c5c27068eb15507b69e97a4": "Alteração (shinui).",
+   "d79efc7db8506ee773abcb35ea4839da": "Mekalkel (quem estraga).",
+   "a8239738ebb205eccaacc7951b5803f0": "Melachá que não é necessária por si mesma.",
+   "f3e5e4287ab5495db778f4e8de5c47c9": "Grama (causação indireta)."
+  }
+ },
+ "01-09-07": {
+  "version": "69",
+  "question": "Qual é a lei de quem demole sem ser para construir?",
+  "answers": {
+   "a6dc3eee1ee8b7ee4d64fe87634d0628": "Há divergência entre Rabi Yehudá e Rabi Shimon.",
+   "acbd3b125011d149e5430d12103c268d": "É proibido por determinação rabínica.",
+   "0eded091427498152aec57d068ab05fd": "É proibido pela Torá.",
+   "713285337f813fa74dd0aefcb0a54b30": "É proibido por determinação rabínica, mas essa proibição é considerada mais grave do que as demais proibições rabínicas."
+  }
+ },
+ "01-09-08": {
+  "version": "70",
+  "question": "Dani atou um nó permanente. Que proibição transgrediu?",
+  "answers": {
+   "e8331bc1e41dac01263760b78424348b": "Uma proibição da Torá.",
+   "c44178e1091f3bea719bd6b641438a28": "Uma proibição rabínica.",
+   "3ab49899ee13c25d78bc3f62e940bd33": "Transgrediu um costume.",
+   "62e26d2b8411eb1d34dfba9664349140": "Uvdin dechol (atividade de dia comum)."
+  }
+ },
+ "01-09-09": {
+  "version": "71",
+  "question": "É permitido joeirar trigo ao vento, de modo que a própria limpeza do trigo é feita pelo vento, e quem joeira apenas a causa?",
+  "answers": {
+   "dc09c88c6c45e1bdb1a4adfcf79e00ff": "É proibido pela Torá.",
+   "31f52ec821ed1ad1dab02522b62360bb": "É permitido, porque isso é grama (causação indireta).",
+   "404f9e91714818435edb9ca5867b25c1": "É proibido, porque isso é grama (causação indireta).",
+   "0641e97b8448017f1592926c9a554189": "É proibido por determinação rabínica."
+  }
+ },
+ "01-09-10": {
+  "version": "72",
+  "question": "É permitido aos pais fazer uma melachá por meio dos seus filhos pequenos?",
+  "answers": {
+   "bbea4c1d7ce75dee748ba0503db79ed9": "É proibido pela Torá.",
+   "010c4389694102ac265e5d06ed9b272c": "Há divergência, e a halachá foi fixada como os rigorosos.",
+   "cfe5e8baf24bb279ebb4d4edab53a081": "É proibido por determinação rabínica.",
+   "67306dcef17edff2f49d79321e05d6c4": "Há divergência, e a halachá foi fixada como os lenientes."
+  }
+ },
+ "01-09-11": {
+  "version": "73",
+  "question": "Que proibição é permitido transgredir para fins de mitsvá?",
+  "answers": {
+   "1dade7080861665a24ee711108349cd6": "Uma proibição de “shevut deshevut” (duas proibições rabínicas combinadas).",
+   "dc3497176c43dbb7df72e8e57e2c45b6": "É proibido transgredir qualquer proibição para fins de mitsvá.",
+   "c23c230aef7b9efe4c9e159966db9d03": "Há divergência sobre se é permitida uma proibição de “shevut” (proibição rabínica) ou somente uma de “shevut deshevut” (duas proibições rabínicas combinadas), e ficou decidido que é permitido transgredir somente uma proibição de “shevut deshevut”.",
+   "181d4fc4dd8108f20e077c9758e49e74": "Uma proibição de “shevut” (proibição rabínica)."
+  }
+ },
+ "01-09-12": {
+  "version": "74",
+  "question": "O que é permitido a um judeu a quem surgiu a possibilidade de comprar de um não-judeu uma casa na terra de Israel?",
+  "answers": {
+   "e595c28756554b356a3014a622b1cd75": "Não há permissão para fazer uma melachá que em essência é proibida pela Torá, mas somente para mover muktsé.",
+   "b4ee7db3806ebbbbc58caeb5778a97ac": "Escreverá o contrato com ‘duas proibições rabínicas combinadas’, por exemplo, pedindo ao não-judeu que escreva o contrato com alteração.",
+   "853bfd4aa71332b2fb99f92111b2bd2f": "Pedirá ao não-judeu que escreva o contrato.",
+   "4702592dfbcd131905a06e2400e8aef5": "Escreverá ele mesmo o contrato, com alteração."
+  }
+ }
+}

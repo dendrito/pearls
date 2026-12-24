@@ -1,0 +1,132 @@
+{
+ "01-21-01": {
+  "version": "202",
+  "question": "Laquelle des actions suivantes ne relève pas du travail de porter (hotsaa) interdit par la Torah ?",
+  "answers": {
+   "d7d8bd65d64489f6dd6375290bb9b67c": "Déplacer un objet du domaine public au domaine particulier.",
+   "19f11c9631ac8bfdc70b5b5bfdcecd0e": "Déplacer un objet de plus de 4 coudées à l’intérieur du domaine public.",
+   "2ea666274dbfd2ed83a51052fd29d0fb": "Déplacer un objet de plus de 4 coudées à l’intérieur du domaine particulier.",
+   "975c9732f0414f6a29252b01a79b584f": "Déplacer un objet du domaine particulier au domaine public."
+  }
+ },
+ "01-21-02": {
+  "version": "203",
+  "question": "Laquelle des choses suivantes n’est pas une condition de la définition du domaine public ?",
+  "answers": {
+   "2e69918aa4dfad7df358f10f0782ae7a": "Il sert à la multitude.",
+   "df565ff702eb9360c5f0028857352370": "Une largeur de 16 coudées.",
+   "cae97af88d886a11dc4fee7d84787a51": "Il n’est pas pavé.",
+   "7fea4c72a96651e15cf2dffc87a8b73a": "Il n’a pas de plafond."
+  }
+ },
+ "01-21-03": {
+  "version": "204",
+  "question": "Une forêt est :",
+  "answers": {
+   "eaec9487a27625965c353b1e1c5daec7": "Un domaine public.",
+   "d104b310652ba41c0d2f2db68db40c83": "Un karmelit.",
+   "7b6a7f0f5a02c70c32c42ef17195a792": "Un domaine particulier.",
+   "209f643a3613c3f2800c5ed111c8c2b3": "Un « lieu d’exemption » (meqom ptor)."
+  }
+ },
+ "01-21-05": {
+  "version": "205",
+  "question": "Qu’est-ce qui est interdit par la Torah ?",
+  "answers": {
+   "b645726238e3e0346e634ea71fd887ed": "Jeter un objet du domaine particulier vers un karmelit.",
+   "2de7de2d2a8dd17479cffc0bd39e1631": "Transporter un objet du domaine particulier à un karmelit.",
+   "82ba9fbffa6e6eb0ac8358c8b325b147": "Marcher 4 coudées dans le domaine public avec un objet dans la poche.",
+   "35d9504273ce979eb5fd8d80dac22664": "Se tenir dans le domaine public et attraper un objet jeté depuis le domaine particulier."
+  }
+ },
+ "01-21-06": {
+  "version": "206",
+  "question": "Est-il permis de déplacer un objet dans le domaine public, de moins de 4 coudées à chaque fois, plusieurs fois de suite ?",
+  "answers": {
+   "40ecaec98cfc4fbf6e635cf762a0393a": "C’est interdit par la Torah.",
+   "5524efa1ac743bc73c3d4fb2587f2823": "C’est interdit par les sages, de crainte qu’on ne le déplace par erreur de plus de 4 coudées.",
+   "96680004d710b5e2cee82c9862c7c645": "C’est interdit par les sages, de crainte que l’on ne passe dans le domaine particulier.",
+   "233cdd90657ef431ca081f14b3084f0e": "C’est permis."
+  }
+ },
+ "01-21-07": {
+  "version": "207",
+  "question": "Peut-on déplacer un objet du domaine particulier vers un « lieu d’exemption » (meqom ptor), puis du « lieu d’exemption » vers un karmelit ?",
+  "answers": {
+   "57aeedff994656803ee0b91f4ac89240": "C’est permis en cas de nécessité pressante.",
+   "237562a5b8021b6d0f3d6c77d7abecf8": "C’est interdit par la Torah.",
+   "c833fc221f326d773a0e0253206941e9": "C’est l’objet d’une controverse ; en cas de nécessité, on peut s’appuyer sur les décisionnaires indulgents.",
+   "58e204c28fa4e922a9094b4604f6e7f6": "C’est interdit par les sages."
+  }
+ },
+ "01-21-08": {
+  "version": "208",
+  "question": "Quel endroit est un domaine public selon tous les avis ?",
+  "answers": {
+   "e37fba2157e75550730e4c0d21a4247f": "Une route interurbaine.",
+   "e8bd39a47f784303c3733825f3db5d13": "Un bâtiment public.",
+   "ac3b3e834e5c3ef83a7464897f1708d0": "La mer.",
+   "ad0502be81a2d420e3b3c27b667d17aa": "Un champ ouvert."
+  }
+ },
+ "01-21-10": {
+  "version": "209",
+  "question": "Est-il permis de transporter une chemise en l’enfilant dans le domaine particulier et en l’ôtant dans le domaine public ?",
+  "answers": {
+   "1438545c41f48831f7e3cb9709fce73d": "C’est interdit par les sages.",
+   "a2de8eed4a234b7d85a623df16ffad30": "C’est permis.",
+   "5e9c1d1aa2d3b0f2b49c07cc19f9933d": "Ce n’est permis que pour les besoins d’une mitsva.",
+   "4b891b58f408eba968926d7999f7150e": "C’est interdit par la Torah."
+  }
+ },
+ "01-21-11": {
+  "version": "210",
+  "question": "Est-il permis de circuler dans le domaine public avec un vêtement muni d’un bouton de rechange ?",
+  "answers": {
+   "29d4b37483811651525a39ff5ebc4d80": "C’est permis.",
+   "2a9a63627334bb8a0ec438bbef1e2d6b": "C’est permis en cas de nécessité pressante.",
+   "30c743de73929a39de1578961ffe9c65": "C’est interdit aux Ashkénazes, permis aux Séfarades.",
+   "c675728dea8e33572bbbbb827f7c562d": "C’est interdit."
+  }
+ },
+ "01-21-12": {
+  "version": "211",
+  "question": "Est-il permis de circuler dans le domaine public avec un pansement adhésif ?",
+  "answers": {
+   "020efc89e8eafad86e79541594c5d0a7": "C’est permis en cas de nécessité pressante.",
+   "73144fb519df67b7bef07c8b32cb1c5b": "C’est permis si l’on ne voit pas le pansement.",
+   "e46204ae0a0e57073d6d477c01978683": "C’est permis.",
+   "76d3925eb54768a800bed5bc5fd56dae": "C’est permis si l’on en avait l’intention dès la veille de Chabbat."
+  }
+ },
+ "01-21-13": {
+  "version": "212",
+  "question": "Est-il permis de circuler dans le domaine public avec une canne ?",
+  "answers": {
+   "16cefd0a3d673b2505986a61b1361360": "C’est interdit.",
+   "723df11f5f6a82b98741effce27b21f1": "C’est permis en cas de nécessité pressante.",
+   "69a1e0bcb2a4302f48ae91be4f1541f2": "Ce n’est permis que si l’on ne peut pas marcher sans elle.",
+   "478f7c6aeed67f6fb13b6b066798040c": "Ce n’est permis qu’à celui qui marche toujours avec une canne."
+  }
+ },
+ "01-21-14": {
+  "version": "213",
+  "question": "Est-il permis de circuler dans le domaine public avec des bijoux ?",
+  "answers": {
+   "62697a8172774a34e6a3168eff174d78": "C’est permis, mais non avec des bijoux portés sur le visage.",
+   "0ef636376326f449c5602453de09b2e3": "C’est permis, mais non avec des bijoux particulièrement coûteux.",
+   "c3ae2e461fe9c4731dc7da4faee001e9": "Ce n’est permis que si l’on marche avec quelqu’un d’autre, qui rappellera qu’il est interdit de les ôter et de les transporter.",
+   "7e799355166cf1d3c5f36695fbb615e8": "C’est permis."
+  }
+ },
+ "01-21-15": {
+  "version": "214",
+  "question": "Est-il permis de circuler dans le domaine public et dans un karmelit avec une montre-bracelet ?",
+  "answers": {
+   "b7ce5fa4f3fd4868f6f5c14ddf894336": "Seulement avec une montre qui n’a pas d’autres usages.",
+   "7222fe05401c5a7840924d689e9cce0a": "Ce n’est permis que dans un karmelit.",
+   "61eed7b7323c01830874673315672c8b": "C’est interdit.",
+   "63c5986b698c07bd6905961666eb9e6c": "C’est permis."
+  }
+ }
+}

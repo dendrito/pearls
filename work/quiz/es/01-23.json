@@ -1,0 +1,132 @@
+{
+ "01-23-02": {
+  "version": "231",
+  "question": "¿Qué es «muktzé en sí mismo» («mejamat gufó») y qué es «muktzé por pérdida económica» («mejamat jisarón kis»)?",
+  "answers": {
+   "e0cbae6fcfcfb302072875cbd2899557": "«Muktzé en sí mismo»: utensilios con los que una persona se ducha; «muktzé por pérdida económica»: utensilios que no tienen valor.",
+   "e72c378dcdaea54f6f589190bba2fc4f": "«Muktzé en sí mismo»: alimentos que está prohibido comer; «muktzé por pérdida económica»: utensilios muy caros.",
+   "e81780cdb84170b2a17abfb30d1c11d3": "«Muktzé en sí mismo»: cosas que no son aptas para ningún uso en Shabat; «muktzé por pérdida económica»: utensilios de valor que la persona cuida de no tomar si no es para el uso que les es propio.",
+   "ad6a5c204c0f4f9a46864e938fb56ca4": "«Muktzé en sí mismo»: un utensilio destinado a una labor prohibida en Shabat; «muktzé por pérdida económica»: un utensilio que, si se pierde, causará pesar a su dueño."
+  }
+ },
+ "01-23-03": {
+  "version": "232",
+  "question": "¿Le está permitido a una persona tomar una piedra cualquiera en Shabat para partir nueces?",
+  "answers": {
+   "c5da2475c3bfb0b4426a6280ff1bbc92": "Está prohibido.",
+   "f0fc1371d729bddb64d03734cd2764e6": "Está permitido.",
+   "05eea037a8d1ec727652a6ee52ee29c6": "Está permitido, porque no es una labor importante.",
+   "62d09c2c3c075b92500f74dceb3db76d": "Solo si no tiene otra manera."
+  }
+ },
+ "01-23-04": {
+  "version": "233",
+  "question": "Yosi es comerciante de platos. ¿Le está permitido usar los platos en Shabat?",
+  "answers": {
+   "6372ec980c79b5226456e2f4e23b86f5": "Está permitido.",
+   "e5ab4d59a057f9e9a95cc16a1cc85bdf": "Solo si no tiene otros platos.",
+   "7053b899cb62a4b73a24a30c0589b164": "Está prohibido.",
+   "c278846be9e24e00c608e8f5077fc6a6": "Si cuida de no usar su mercadería, está prohibido; y si no, está permitido."
+  }
+ },
+ "01-23-05": {
+  "version": "234",
+  "question": "El viernes, Yosi colocó billetes de dinero sobre la bandeja para que quedaran sobre ella en Shabat. ¿Le está permitido usar la bandeja en Shabat?",
+  "answers": {
+   "bee6b4541b826f9eec52f1bd0e53608d": "Está permitido usarla de la manera habitual.",
+   "25f8d589ecb4b63013f4166b5d3de3d5": "Si los billetes dejan de estar sobre la bandeja, por ejemplo porque se cayeron de ella o porque fueron quitados de un modo permitido, está permitido moverla.",
+   "42ade086b24755cc8b7b0753999ebe9a": "Está prohibido usarla, porque es «base para un objeto prohibido».",
+   "e44d07c1b1228ff92bf59023e2268374": "Inclinará la bandeja para que el dinero caiga a un lado, y le estará permitido usar la bandeja."
+  }
+ },
+ "01-23-06": {
+  "version": "235",
+  "question": "El viernes, un alumno de un internado dejó su documento de identidad sobre la camisa de muda de su compañero. En Shabat, el compañero quiso cambiarse la camisa, pero vio que sobre ella estaba el documento de identidad del otro. ¿Le está permitido ponerse la camisa?",
+  "answers": {
+   "fb13b17ee4b7ee5a7427dc4305c9682e": "Está permitido solo si la camisa vale más que el documento de identidad.",
+   "455b5e09ed0bcbd42d372c8eafe2907f": "Está prohibido.",
+   "bed5c3b1ba026d3a5ac9ede1d15b2ac8": "Está permitido solo en caso de gran necesidad.",
+   "ec27f4cb737c1438054370b966ec2e0b": "Está permitido, porque su compañero no puede volver prohibido lo que no es suyo."
+  }
+ },
+ "01-23-07": {
+  "version": "236",
+  "question": "¿Qué es un «utensilio para una labor prohibida» («kli shemelajtó leisur»)?",
+  "answers": {
+   "5dcfee2be9a5976f3f2601a7dbe6f7bf": "Utensilios con los que se cometen transgresiones.",
+   "faa4de6b9a9db5302c9a5a8d46b87214": "Utensilios de gentiles.",
+   "9c47eb77bbe234677c7329ab95d2c5da": "Utensilios en los que se comió algo prohibido.",
+   "6b9120f3ca8bfd128aad5a7d28bd4459": "Utensilios a los que se acostumbra dar un uso prohibido en Shabat, y respecto de los cuales no se tiene especial cuidado de que se pierdan o se dañen."
+  }
+ },
+ "01-23-08": {
+  "version": "237",
+  "question": "En el caso de un utensilio que sirve tanto para labores prohibidas como permitidas, ¿qué criterio se sigue?",
+  "answers": {
+   "0fe2e6de3e3f7365cd73ad609cfea56f": "Se sigue a la mayoría.",
+   "97c3b435607de98d078a8957926147fe": "Se sigue lo permitido.",
+   "16689523c085646d344cdb01c2a22702": "Se sigue lo prohibido.",
+   "3bc04b9fa23876eb0f5dadf540451374": "Según lo que la persona considera más importante."
+  }
+ },
+ "01-23-09": {
+  "version": "238",
+  "question": "¿Le está permitido a una persona mover prendas en Shabat sin necesidad?",
+  "answers": {
+   "e7329a96dcb020f005b85b4a80ba650d": "Está permitido solo si son prendas de Shabat.",
+   "ccb3e3b427a6282928226c163e57a91e": "Está permitido.",
+   "46d6fb15b69b792ded06a14ac88d90c2": "Están permitidas solo las prendas de niños pequeños.",
+   "f83ba575926f6467e840fa68c9c9a11b": "Está prohibido."
+  }
+ },
+ "01-23-10": {
+  "version": "239",
+  "question": "Prendas que cuelgan de la cuerda y que estaban mojadas a la entrada del Shabat: ¿está permitido moverlas después de que se sequen?",
+  "answers": {
+   "49d41a13a045a6dd3a9b0c4fe42dd708": "Está permitido.",
+   "a710b711c8d5f812cb26517d2895775d": "Está prohibido, para que no sospechen de uno que lavó su ropa en Shabat.",
+   "b0a1ef27a9127861abc70c6f98ac2245": "Está permitido solo si el clima era tal que con certeza se secarían en el transcurso del Shabat.",
+   "c23ef974710e7a75f6f6a35035074b86": "Está prohibido, porque quedaron como «muktzé» en el crepúsculo («bein hashmashot»)."
+  }
+ },
+ "01-23-11": {
+  "version": "240",
+  "question": "¿Qué es «retirar un utensilio de servicio» («bitul kli meheijanó»)?",
+  "answers": {
+   "30cd63de36c5d916ed2966c9bcd787a1": "Usar un utensilio «muktzé» para algo permitido en Shabat.",
+   "d756b17bb23905d3ea330c4d73b4d276": "Un utensilio que tuvo la condición de «muktzé» en el crepúsculo («bein hashmashot»).",
+   "1f764f8855d849bd6cdefc52b10afd47": "Colocar algo «muktzé» sobre un utensilio que está permitido mover, con lo cual no se lo podrá mover para aquello para lo que estaba dispuesto.",
+   "032e0dfdb495e878083556a940581278": "Retirar un utensilio que es «muktzé» por ser repugnante."
+  }
+ },
+ "01-23-12": {
+  "version": "241",
+  "question": "Quien abre semillas con los dientes para comerlas:",
+  "answers": {
+   "8f803f784ec4acbe2439bdb0591289a2": "Le está permitido sacarse las cáscaras de la boca con la mano y tirarlas a la basura o dejarlas en el plato, pero no las demorará en la mano.",
+   "1c35168358c079abe977715121fdbc0b": "Le está permitido sacarse las cáscaras de la boca con la mano y tirarlas a la basura, pero no dejarlas en el plato ni demorarlas en la mano.",
+   "8237adfc453fd20c5bcecaad4ed09420": "Le está permitido sacarse las cáscaras de la boca con la mano y tirarlas a la basura o dejarlas en el plato, aun si las demora en la mano.",
+   "7e2025de2e4d7fa4f08731c9f9affe95": "Cuidará de no mover las cáscaras con las manos como lo hace en un día hábil."
+  }
+ },
+ "01-23-14": {
+  "version": "242",
+  "question": "¿Está permitido mover un billete con el pie para esconderlo de los transeúntes?",
+  "answers": {
+   "ff6957738d99e444667227c27f3a04ad": "Sí, pues es «mover de modo lateral» («tiltul min hatzad»).",
+   "1407d89a68f3c146efc5e893592e8350": "No, pues hay aquí «mover con el cuerpo» («tiltul begufó») para beneficio de lo «muktzé».",
+   "63b65df350f62f97b1593e748b6a7609": "No, pues hay aquí «mover de modo lateral» («tiltul min hatzad») para beneficio de lo «muktzé».",
+   "a0ca365b27d12d6f786a019b46def45a": "Sí, pues es «mover con el cuerpo» («tiltul begufó»)."
+  }
+ },
+ "01-23-15": {
+  "version": "243",
+  "question": "¿Qué de lo siguiente está prohibido?",
+  "answers": {
+   "6e26e2a4dc5b393ba69b5117a08e5be3": "Mover algo repugnante en un lugar donde permanecen personas.",
+   "a64b9b816c71da93aeae0b2548f6a6f1": "Barrer hojas (que son «muktzé») para que el piso esté limpio.",
+   "33d8a482db87036db5e8182f94bf062d": "Todas las respuestas son correctas.",
+   "40b2d53681add92ece2e0879422c1445": "Levantar a un niño que tiene en la mano algo «muktzé»."
+  }
+ }
+}

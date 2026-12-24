@@ -1,0 +1,71 @@
+{
+ "01-29-01": {
+  "version": "302",
+  "question": "Quelles sont les deux composantes nécessaires à un érouv ?",
+  "answers": {
+   "6a1a31cf27094cd21ac7de897ec7e57d": "Louer tout l’espace à un non-Juif ; connaître l’emplacement de l’érouv.",
+   "94e7756d9443ad2fc9afb3d425653edf": "Entourer l’espace d’une clôture pour en faire un domaine particulier ; créer une association (en déposant un aliment à cette fin) entre toutes les personnes qui se trouvent dans l’espace de l’érouv.",
+   "ae436b6e3b160fdc47cb406a7732fd53": "Vendre tout l’espace à un non-Juif, afin qu’il forme un domaine unique ; déposer de la nourriture qui crée une association de fait."
+  }
+ },
+ "01-29-02": {
+  "version": "303",
+  "question": "Quelle est, en pratique, la longueur d’une ouverture dans l’érouv ?",
+  "answers": {
+   "f355cec5d08b69614f4dbc0308b2a72d": "Jusqu’à mille coudées.",
+   "414ac75b37b4f55a8d0d8f80b72e5a5f": "Jusqu’à dix coudées.",
+   "d0873133186156bcd4a59db1d5ddce14": "Jusqu’à deux mille coudées.",
+   "23d8335f36862563676101c518975b1c": "Il n’y a pas de limite."
+  }
+ },
+ "01-29-03": {
+  "version": "304",
+  "question": "Pourquoi ne peut-on pas utiliser des poteaux électriques comme « forme de portail » (tsourat hapéta’h) pour l’érouv ?",
+  "answers": {
+   "e2a4cb069993a73441d2c95d5e770582": "Parce qu’il faut que le fil soit tendu spécialement pour l’érouv.",
+   "36cff93fcdd00c380b62c63d0eeafef8": "Parce que, bien souvent, ils mesurent plus de 20 coudées de haut.",
+   "8a48ef7cd6867da6380b04806272a2d9": "Parce que, généralement, l’intervalle entre eux est de plus de 10 coudées.",
+   "e310e4c3bf661571b9892d95f9e2189d": "Parce que les fils passent sur le côté du poteau, et non au-dessus de lui."
+  }
+ },
+ "01-29-05": {
+  "version": "305",
+  "question": "De nos jours, une personne qui n’est pas malade dans tout son corps a-t-elle le droit de prendre des médicaments produits en usine ?",
+  "answers": {
+   "148f067848e7eb9a6408e9118787a0f0": "C’est l’objet d’une controverse ; quand le malaise cause de la souffrance, il est permis de les prendre.",
+   "7b36be384034f7d2326425f01d27ba81": "Oui, car il n’y a plus moyen, aujourd’hui, de broyer des substances médicinales à la maison.",
+   "242ce0c333f1a990b114e993a23e94f4": "Non : « Si la raison du décret a disparu, le décret n’a pas disparu. »",
+   "3a0240eebedf16577571aa149817b316": "Non, car, aujourd’hui encore, les usines broient des substances médicinales."
+  }
+ },
+ "01-29-06": {
+  "version": "306",
+  "question": "Pourquoi a-t-on l’usage de déposer des matsot pour l’érouv ?",
+  "answers": {
+   "296d6cb9fd70b6443f83d59559a3fab1": "En souvenir des matsot que le peuple d’Israël a mangées à la sortie d’Égypte.",
+   "8181d896b76cad80fdb5da986559174d": "Parce que les matsot sont bon marché.",
+   "e6f6377fb20d08a10b032f6bc2067b72": "Il faut que l’érouv soit propre à la consommation, et les matsot se conservent longtemps.",
+   "1afa379cad0a83f369fc342bf362dc30": "Selon le saint Ari, il y a là un secret mystique."
+  }
+ },
+ "01-29-07": {
+  "version": "307",
+  "question": "À quoi faut-il veiller dans l’érouv d’une ville où se trouvent aussi des Juifs qui profanent le Chabbat ?",
+  "answers": {
+   "8621f002a371950d544f80a662da165d": "À dire explicitement que l’on fait acquérir l’érouv à eux aussi.",
+   "13639811755783d31027f8faf559b6a5": "À dire explicitement que l’on ne fait pas acquérir l’érouv à ceux qui profanent le Chabbat.",
+   "54668a80ae242ab78099cfc040e18821": "À louer les maisons de ceux qui profanent le Chabbat.",
+   "b43c48ddc8cbffb288d93c306b334e21": "À ce que l’érouv n’englobe pas les routes interurbaines sur lesquelles on roule pendant Chabbat."
+  }
+ },
+ "01-29-08": {
+  "version": "308",
+  "question": "Que fera-t-on quand l’érouv est rompu et qu’il n’y a pas de possibilité de le réparer ?",
+  "answers": {
+   "799bd19009bb1e796b8209b972330c21": "On n’avertira que les personnes qui ont de petits enfants à la maison, car ceux-ci pourront porter pour elles de manière permise.",
+   "35347e2644c17b5bcd8acdbbac6946ed": "Dans chaque communauté, il faut consulter un rabbin, car chaque cas doit être jugé en lui-même.",
+   "ce56c2d542aa20137409cf3706cd34c9": "On n’avertira que les personnes dont on sait qu’elles ne commettront pas de faute en cela, mais non tout le public.",
+   "9d2ef089291cfce193f0274a6c4cfeb0": "On avertira le public, de crainte qu’il ne commette une faute et n’enfreigne un interdit de la Torah."
+  }
+ }
+}

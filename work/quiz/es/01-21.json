@@ -1,0 +1,132 @@
+{
+ "01-21-01": {
+  "version": "202",
+  "question": "¿Cuál de las siguientes acciones no es una labor de transportar («hotzaá») prohibida por la Torá?",
+  "answers": {
+   "d7d8bd65d64489f6dd6375290bb9b67c": "Transportar del dominio público al dominio privado.",
+   "19f11c9631ac8bfdc70b5b5bfdcecd0e": "Transportar dentro del dominio público más de 4 codos.",
+   "2ea666274dbfd2ed83a51052fd29d0fb": "Transportar dentro del dominio privado más de 4 codos.",
+   "975c9732f0414f6a29252b01a79b584f": "Transportar del dominio privado al dominio público."
+  }
+ },
+ "01-21-02": {
+  "version": "203",
+  "question": "¿Cuál de las siguientes cosas no es una condición para definir un dominio público?",
+  "answers": {
+   "2e69918aa4dfad7df358f10f0782ae7a": "Que sirva al público.",
+   "df565ff702eb9360c5f0028857352370": "Un ancho de 16 codos.",
+   "cae97af88d886a11dc4fee7d84787a51": "Que no esté pavimentado.",
+   "7fea4c72a96651e15cf2dffc87a8b73a": "Que no tenga techo."
+  }
+ },
+ "01-21-03": {
+  "version": "204",
+  "question": "Un bosque es:",
+  "answers": {
+   "eaec9487a27625965c353b1e1c5daec7": "Un dominio público.",
+   "d104b310652ba41c0d2f2db68db40c83": "Una zona intermedia («carmelit»).",
+   "7b6a7f0f5a02c70c32c42ef17195a792": "Un dominio privado.",
+   "209f643a3613c3f2800c5ed111c8c2b3": "Una zona exenta («makom patur»)."
+  }
+ },
+ "01-21-05": {
+  "version": "205",
+  "question": "¿Qué está prohibido por la Torá?",
+  "answers": {
+   "b645726238e3e0346e634ea71fd887ed": "Arrojar un objeto del dominio privado a una zona intermedia («carmelit»).",
+   "2de7de2d2a8dd17479cffc0bd39e1631": "Transportar un objeto del dominio privado a una zona intermedia («carmelit»).",
+   "82ba9fbffa6e6eb0ac8358c8b325b147": "Caminar 4 codos en el dominio público con un objeto en el bolsillo.",
+   "35d9504273ce979eb5fd8d80dac22664": "Estar parado en el dominio público y atrapar un objeto que fue arrojado desde el dominio privado."
+  }
+ },
+ "01-21-06": {
+  "version": "206",
+  "question": "¿Está permitido transportar un objeto en el dominio público menos de 4 codos cada vez, varias veces?",
+  "answers": {
+   "40ecaec98cfc4fbf6e635cf762a0393a": "Está prohibido por la Torá.",
+   "5524efa1ac743bc73c3d4fb2587f2823": "Está prohibido por los sabios, no sea que se lo transporte más de 4 codos por error.",
+   "96680004d710b5e2cee82c9862c7c645": "Está prohibido por los sabios, no sea que se pase al dominio privado.",
+   "233cdd90657ef431ca081f14b3084f0e": "Está permitido."
+  }
+ },
+ "01-21-07": {
+  "version": "207",
+  "question": "¿Se puede transportar un objeto del dominio privado a una zona exenta («makom patur») y después de la zona exenta a una zona intermedia («carmelit»)?",
+  "answers": {
+   "57aeedff994656803ee0b91f4ac89240": "Está permitido en un momento de apremio.",
+   "237562a5b8021b6d0f3d6c77d7abecf8": "Está prohibido por la Torá.",
+   "c833fc221f326d773a0e0253206941e9": "Es una discusión, y en caso de necesidad es posible apoyarse en los flexibles.",
+   "58e204c28fa4e922a9094b4604f6e7f6": "Está prohibido por los sabios."
+  }
+ },
+ "01-21-08": {
+  "version": "208",
+  "question": "¿Qué lugar es un dominio público según todas las opiniones?",
+  "answers": {
+   "e37fba2157e75550730e4c0d21a4247f": "Una carretera interurbana.",
+   "e8bd39a47f784303c3733825f3db5d13": "Un edificio público.",
+   "ac3b3e834e5c3ef83a7464897f1708d0": "El mar.",
+   "ad0502be81a2d420e3b3c27b667d17aa": "Un campo abierto."
+  }
+ },
+ "01-21-10": {
+  "version": "209",
+  "question": "¿Está permitido transportar una camisa vistiéndola en el dominio privado y quitándosela en el dominio público?",
+  "answers": {
+   "1438545c41f48831f7e3cb9709fce73d": "Está prohibido por los sabios.",
+   "a2de8eed4a234b7d85a623df16ffad30": "Está permitido.",
+   "5e9c1d1aa2d3b0f2b49c07cc19f9933d": "Está permitido solo para cumplir un precepto.",
+   "4b891b58f408eba968926d7999f7150e": "Está prohibido por la Torá."
+  }
+ },
+ "01-21-11": {
+  "version": "210",
+  "question": "¿Está permitido andar por el dominio público con una prenda que tiene un botón de reserva?",
+  "answers": {
+   "29d4b37483811651525a39ff5ebc4d80": "Está permitido.",
+   "2a9a63627334bb8a0ec438bbef1e2d6b": "Está permitido en un momento de apremio.",
+   "30c743de73929a39de1578961ffe9c65": "Está prohibido para los ashkenazíes y permitido para los sefaradíes.",
+   "c675728dea8e33572bbbbb827f7c562d": "Está prohibido."
+  }
+ },
+ "01-21-12": {
+  "version": "211",
+  "question": "¿Está permitido andar por el dominio público con una curita?",
+  "answers": {
+   "020efc89e8eafad86e79541594c5d0a7": "Está permitido en un momento de apremio.",
+   "73144fb519df67b7bef07c8b32cb1c5b": "Está permitido si no se ve la curita.",
+   "e46204ae0a0e57073d6d477c01978683": "Está permitido.",
+   "76d3925eb54768a800bed5bc5fd56dae": "Está permitido si se tuvo esa intención desde la víspera de Shabat."
+  }
+ },
+ "01-21-13": {
+  "version": "212",
+  "question": "¿Está permitido andar por el dominio público con un bastón?",
+  "answers": {
+   "16cefd0a3d673b2505986a61b1361360": "Está prohibido.",
+   "723df11f5f6a82b98741effce27b21f1": "Está permitido en un momento de apremio.",
+   "69a1e0bcb2a4302f48ae91be4f1541f2": "Está permitido solo si no puede caminar sin él.",
+   "478f7c6aeed67f6fb13b6b066798040c": "Está permitido solo a quien camina siempre con bastón."
+  }
+ },
+ "01-21-14": {
+  "version": "213",
+  "question": "¿Está permitido andar por el dominio público con joyas?",
+  "answers": {
+   "62697a8172774a34e6a3168eff174d78": "Está permitido, pero no con joyas que se llevan en el rostro.",
+   "0ef636376326f449c5602453de09b2e3": "Está permitido, pero no con joyas especialmente valiosas.",
+   "c3ae2e461fe9c4731dc7da4faee001e9": "Está permitido solo si se camina con otra persona, que recuerde que está prohibido quitárselas y transportarlas.",
+   "7e799355166cf1d3c5f36695fbb615e8": "Está permitido."
+  }
+ },
+ "01-21-15": {
+  "version": "214",
+  "question": "¿Está permitido andar por el dominio público y por una zona intermedia («carmelit») con un reloj de pulsera?",
+  "answers": {
+   "b7ce5fa4f3fd4868f6f5c14ddf894336": "Solo con un reloj que no tenga otros usos.",
+   "7222fe05401c5a7840924d689e9cce0a": "Está permitido solo en una zona intermedia («carmelit»).",
+   "61eed7b7323c01830874673315672c8b": "Está prohibido.",
+   "63c5986b698c07bd6905961666eb9e6c": "Está permitido."
+  }
+ }
+}

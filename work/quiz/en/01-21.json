@@ -1,0 +1,132 @@
+{
+ "01-21-01": {
+  "version": "202",
+  "question": "Which of the following actions is not the melakha of Hotza’ah that is forbidden by Torah law?",
+  "answers": {
+   "d7d8bd65d64489f6dd6375290bb9b67c": "Carrying from a reshut ha-rabim to a reshut ha-yaĥid.",
+   "19f11c9631ac8bfdc70b5b5bfdcecd0e": "Carrying more than 4 amot within a reshut ha-rabim.",
+   "2ea666274dbfd2ed83a51052fd29d0fb": "Carrying more than 4 amot within a reshut ha-yaĥid.",
+   "975c9732f0414f6a29252b01a79b584f": "Carrying from a reshut ha-yaĥid to a reshut ha-rabim."
+  }
+ },
+ "01-21-02": {
+  "version": "203",
+  "question": "Which of the following is not a condition for defining a reshut ha-rabim?",
+  "answers": {
+   "2e69918aa4dfad7df358f10f0782ae7a": "It serves the public.",
+   "df565ff702eb9360c5f0028857352370": "It is 16 amot wide.",
+   "cae97af88d886a11dc4fee7d84787a51": "It is not paved.",
+   "7fea4c72a96651e15cf2dffc87a8b73a": "It has no roof."
+  }
+ },
+ "01-21-03": {
+  "version": "204",
+  "question": "A forest is:",
+  "answers": {
+   "eaec9487a27625965c353b1e1c5daec7": "A reshut ha-rabim.",
+   "d104b310652ba41c0d2f2db68db40c83": "A karmelit.",
+   "7b6a7f0f5a02c70c32c42ef17195a792": "A reshut ha-yaĥid.",
+   "209f643a3613c3f2800c5ed111c8c2b3": "A mekom petur."
+  }
+ },
+ "01-21-05": {
+  "version": "205",
+  "question": "What is forbidden by Torah law?",
+  "answers": {
+   "b645726238e3e0346e634ea71fd887ed": "Throwing an object from a reshut ha-yaĥid to a karmelit.",
+   "2de7de2d2a8dd17479cffc0bd39e1631": "Carrying an object from a reshut ha-yaĥid to a karmelit.",
+   "82ba9fbffa6e6eb0ac8358c8b325b147": "Walking 4 amot in a reshut ha-rabim with an object in one’s pocket.",
+   "35d9504273ce979eb5fd8d80dac22664": "Standing in a reshut ha-rabim and catching an object that was thrown from a reshut ha-yaĥid."
+  }
+ },
+ "01-21-06": {
+  "version": "206",
+  "question": "Is it permitted to carry an object in a reshut ha-rabim less than 4 amot each time, several times over?",
+  "answers": {
+   "40ecaec98cfc4fbf6e635cf762a0393a": "It is forbidden by Torah law.",
+   "5524efa1ac743bc73c3d4fb2587f2823": "It is forbidden by rabbinic law, lest one carry more than 4 amot by mistake.",
+   "96680004d710b5e2cee82c9862c7c645": "It is forbidden by rabbinic law, lest one pass into a reshut ha-yaĥid.",
+   "233cdd90657ef431ca081f14b3084f0e": "It is permitted."
+  }
+ },
+ "01-21-07": {
+  "version": "207",
+  "question": "Can one carry an object from a reshut ha-yaĥid to a mekom petur, and then from the mekom petur to a karmelit?",
+  "answers": {
+   "57aeedff994656803ee0b91f4ac89240": "It is permitted under pressing circumstances.",
+   "237562a5b8021b6d0f3d6c77d7abecf8": "It is forbidden by Torah law.",
+   "c833fc221f326d773a0e0253206941e9": "It is a dispute, and in a time of need one may rely on those who are lenient.",
+   "58e204c28fa4e922a9094b4604f6e7f6": "It is forbidden by rabbinic law."
+  }
+ },
+ "01-21-08": {
+  "version": "208",
+  "question": "Which place is a reshut ha-rabim according to all opinions?",
+  "answers": {
+   "e37fba2157e75550730e4c0d21a4247f": "An intercity road.",
+   "e8bd39a47f784303c3733825f3db5d13": "A public building.",
+   "ac3b3e834e5c3ef83a7464897f1708d0": "The sea.",
+   "ad0502be81a2d420e3b3c27b667d17aa": "An open field."
+  }
+ },
+ "01-21-10": {
+  "version": "209",
+  "question": "Is it permitted to carry a shirt by putting it on in a reshut ha-yaĥid and taking it off in a reshut ha-rabim?",
+  "answers": {
+   "1438545c41f48831f7e3cb9709fce73d": "It is forbidden by rabbinic law.",
+   "a2de8eed4a234b7d85a623df16ffad30": "It is permitted.",
+   "5e9c1d1aa2d3b0f2b49c07cc19f9933d": "It is permitted only for the sake of a mitzva.",
+   "4b891b58f408eba968926d7999f7150e": "It is forbidden by Torah law."
+  }
+ },
+ "01-21-11": {
+  "version": "210",
+  "question": "Is it permitted to walk around in a reshut ha-rabim in a garment that has a spare button?",
+  "answers": {
+   "29d4b37483811651525a39ff5ebc4d80": "It is permitted.",
+   "2a9a63627334bb8a0ec438bbef1e2d6b": "It is permitted under pressing circumstances.",
+   "30c743de73929a39de1578961ffe9c65": "It is forbidden for Ashkenazim and permitted for Sephardim.",
+   "c675728dea8e33572bbbbb827f7c562d": "It is forbidden."
+  }
+ },
+ "01-21-12": {
+  "version": "211",
+  "question": "Is it permitted to walk around in a reshut ha-rabim with an adhesive bandage?",
+  "answers": {
+   "020efc89e8eafad86e79541594c5d0a7": "It is permitted under pressing circumstances.",
+   "73144fb519df67b7bef07c8b32cb1c5b": "It is permitted if the bandage cannot be seen.",
+   "e46204ae0a0e57073d6d477c01978683": "It is permitted.",
+   "76d3925eb54768a800bed5bc5fd56dae": "It is permitted if he intended this before Shabbat."
+  }
+ },
+ "01-21-13": {
+  "version": "212",
+  "question": "Is it permitted to walk around in a reshut ha-rabim with a cane?",
+  "answers": {
+   "16cefd0a3d673b2505986a61b1361360": "It is forbidden.",
+   "723df11f5f6a82b98741effce27b21f1": "It is permitted under pressing circumstances.",
+   "69a1e0bcb2a4302f48ae91be4f1541f2": "It is permitted only if he cannot walk without it.",
+   "478f7c6aeed67f6fb13b6b066798040c": "It is permitted only for one who always walks with a cane."
+  }
+ },
+ "01-21-14": {
+  "version": "213",
+  "question": "Is it permitted to walk around in a reshut ha-rabim with jewelry?",
+  "answers": {
+   "62697a8172774a34e6a3168eff174d78": "It is permitted, but not with jewelry on the face.",
+   "0ef636376326f449c5602453de09b2e3": "It is permitted, but not with especially expensive jewelry.",
+   "c3ae2e461fe9c4731dc7da4faee001e9": "It is permitted only when walking with someone else, who will remind one that it is forbidden to take the jewelry off and carry it.",
+   "7e799355166cf1d3c5f36695fbb615e8": "It is permitted."
+  }
+ },
+ "01-21-15": {
+  "version": "214",
+  "question": "Is it permitted to walk around in a reshut ha-rabim and in a karmelit with a wristwatch?",
+  "answers": {
+   "b7ce5fa4f3fd4868f6f5c14ddf894336": "Only with a watch that has no additional functions.",
+   "7222fe05401c5a7840924d689e9cce0a": "It is permitted only in a karmelit.",
+   "61eed7b7323c01830874673315672c8b": "It is forbidden.",
+   "63c5986b698c07bd6905961666eb9e6c": "It is permitted."
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "01-09-01": {
+  "version": "63",
+  "question": "Quels travaux-principes sont mentionnés explicitement dans la Torah ?",
+  "answers": {
+   "ff47fe40c4ed0ccf0c5d38d5a6178f48": "Allumer un feu.",
+   "d552c6d070b4a565a92979caf29cd05e": "Labourer, moissonner, allumer un feu et transférer d’un domaine à l’autre.",
+   "2627967e7ef274b593a9cae5aa97b01b": "Tous les travaux liés à la fabrication du pain.",
+   "e58a95c449ad088440661f56a5d19aa5": "Allumer un feu et transférer d’un domaine à l’autre."
+  }
+ },
+ "01-09-02": {
+  "version": "64",
+  "question": "Quelle est la différence, sur le plan de la halakha, entre un travail-principe (av mélakha) et un dérivé (tolada) ?",
+  "answers": {
+   "846e1f79f231270f76c87623437d7f0f": "Les dérivés ne sont interdits que par la Torah.",
+   "c46465d1f6137064265a2079f371ae0d": "Il n’y a pas de différence entre eux sur le plan de la halakha.",
+   "21984fa022a9e89610ad2d2a8f152688": "Il est permis d’accomplir les dérivés de manière inhabituelle (chinouï) ou indirecte (grama).",
+   "07a4fab581bd6f88fd7f311828e154ff": "Les dérivés ne sont interdits que par les sages."
+  }
+ },
+ "01-09-03": {
+  "version": "65",
+  "question": "Deux personnes ont transféré ensemble une charge du domaine public au domaine particulier. L’une peut la porter seule, l’autre ne le peut pas. Quel est leur statut ?",
+  "answers": {
+   "575b4239a52123a50e159ead5b2a2363": "Toutes deux ont enfreint un interdit rabbinique.",
+   "d69547e32f09d01e9d7b11ae2d5c5231": "La première a enfreint un interdit de la Torah, et la seconde, l’interdit rabbinique de celui qui « apporte son aide » (messayéa’).",
+   "62ad1edc6c0e30e6bb5ee1d6b1d9ae3d": "La première a enfreint l’interdit toranique de profaner le Chabbat, et la seconde, l’interdit toranique de celui qui « apporte son aide » (messayéa’).",
+   "26355b0de2a0ab4cf245ba72d3233a58": "Toutes deux ont enfreint l’interdit toranique de profaner le Chabbat."
+  }
+ },
+ "01-09-04": {
+  "version": "66",
+  "question": "Pourquoi est-il interdit de monter une bête le Chabbat ?",
+  "answers": {
+   "33b5493da717b69d04b444f4810cdd69": "Au titre des ‘ovdin de’hol (« actes profanes »).",
+   "65643f96e6bc472ce3514ba0b7143014": "C’est un décret des sages, de crainte que l’on ne sorte du périmètre sabbatique (te’houm).",
+   "c966bb705374085e521ae84a46212e31": "C’est un décret des sages, de crainte que l’on n’en vienne à cueillir une branche.",
+   "f90fe58aae51416e56105f8985416fe0": "C’est un interdit de la Torah : « afin que se reposent ton bœuf et ton âne comme toi-même »."
+  }
+ },
+ "01-09-05": {
+  "version": "67",
+  "question": "Quelle est la règle pour un davar ché-eino mitkaven (« acte dont on ne vise pas le résultat ») et pour un psiq reicha (« conséquence inévitable ») ?",
+  "answers": {
+   "67851a6d67689135ae1aceda99c6cb63": "Les deux sont permis.",
+   "f5bfee7b054d6c1f4a1497bef7a528ae": "Le davar ché-eino mitkaven est permis, et le psiq reicha est interdit.",
+   "aa9851ca799cb89ea3dc08a81f57b44e": "Les deux sont interdits par les sages.",
+   "90d2958fa73c0f32426e62d7ddbc927d": "Le davar ché-eino mitkaven est interdit par les sages, et le psiq reicha est interdit par la Torah."
+  }
+ },
+ "01-09-06": {
+  "version": "68",
+  "question": "Une personne creuse un trou dont elle n’a pas besoin ; seule lui est nécessaire la terre qui en sort. Ce cas est un exemple de :",
+  "answers": {
+   "ea41c1394c5c27068eb15507b69e97a4": "Chinouï (changement dans le mode d’exécution).",
+   "d79efc7db8506ee773abcb35ea4839da": "Meqalqel (détérioration).",
+   "a8239738ebb205eccaacc7951b5803f0": "Mélakha ché-eina tsrikha légoufah (travail dont la nécessité ne réside pas en lui-même).",
+   "f3e5e4287ab5495db778f4e8de5c47c9": "Grama (travail indirect)."
+  }
+ },
+ "01-09-07": {
+  "version": "69",
+  "question": "Quelle est la règle pour celui qui détruit sans avoir l’intention de reconstruire ?",
+  "answers": {
+   "a6dc3eee1ee8b7ee4d64fe87634d0628": "C’est l’objet d’une controverse entre Rabbi Yehouda et Rabbi Chimon.",
+   "acbd3b125011d149e5430d12103c268d": "C’est interdit par les sages.",
+   "0eded091427498152aec57d068ab05fd": "C’est interdit par la Torah.",
+   "713285337f813fa74dd0aefcb0a54b30": "C’est interdit par les sages, mais cet interdit est considéré comme plus grave que les autres interdits rabbiniques."
+  }
+ },
+ "01-09-08": {
+  "version": "70",
+  "question": "Dani a fait un nœud permanent. Quel interdit a-t-il enfreint ?",
+  "answers": {
+   "e8331bc1e41dac01263760b78424348b": "Un interdit toranique.",
+   "c44178e1091f3bea719bd6b641438a28": "Un interdit rabbinique.",
+   "3ab49899ee13c25d78bc3f62e940bd33": "Il a enfreint une coutume.",
+   "62e26d2b8411eb1d34dfba9664349140": "Les ‘ovdin de’hol (« actes profanes »)."
+  }
+ },
+ "01-09-09": {
+  "version": "71",
+  "question": "Est-il permis de vanner du blé au vent, de sorte que la séparation même des grains est faite par le vent, tandis que celui qui vanne ne fait que la provoquer ?",
+  "answers": {
+   "dc09c88c6c45e1bdb1a4adfcf79e00ff": "C’est interdit par la Torah.",
+   "31f52ec821ed1ad1dab02522b62360bb": "C’est permis, parce que c’est un cas de grama (travail indirect).",
+   "404f9e91714818435edb9ca5867b25c1": "C’est interdit, parce que c’est un cas de grama (travail indirect).",
+   "0641e97b8448017f1592926c9a554189": "C’est interdit par les sages."
+  }
+ },
+ "01-09-10": {
+  "version": "72",
+  "question": "Est-il permis aux parents de faire accomplir un travail interdit par leurs enfants mineurs ?",
+  "answers": {
+   "bbea4c1d7ce75dee748ba0503db79ed9": "C’est interdit par la Torah.",
+   "010c4389694102ac265e5d06ed9b272c": "C’est l’objet d’une controverse, et la halakha a été tranchée selon les avis rigoureux.",
+   "cfe5e8baf24bb279ebb4d4edab53a081": "C’est interdit par les sages.",
+   "67306dcef17edff2f49d79321e05d6c4": "C’est l’objet d’une controverse, et la halakha a été tranchée selon les avis indulgents."
+  }
+ },
+ "01-09-11": {
+  "version": "73",
+  "question": "Quel interdit est-il permis d’enfreindre pour les besoins d’une mitsva ?",
+  "answers": {
+   "1dade7080861665a24ee711108349cd6": "Un interdit de type chevout de-chevout (deux interdits rabbiniques conjugués).",
+   "dc3497176c43dbb7df72e8e57e2c45b6": "Il est interdit d’enfreindre quelque interdit que ce soit pour les besoins d’une mitsva.",
+   "c23c230aef7b9efe4c9e159966db9d03": "Il y a controverse sur la question de savoir si un interdit de type chevout (interdit rabbinique) est permis, ou seulement un interdit de type chevout de-chevout (deux interdits rabbiniques conjugués) ; la halakha tranchée est qu’il n’est permis d’enfreindre qu’un interdit de type chevout de-chevout.",
+   "181d4fc4dd8108f20e077c9758e49e74": "Un interdit de type chevout (interdit rabbinique)."
+  }
+ },
+ "01-09-12": {
+  "version": "74",
+  "question": "Qu’est-il permis à un Juif auquel se présente l’occasion d’acheter à un non-Juif une maison en terre d’Israël ?",
+  "answers": {
+   "e595c28756554b356a3014a622b1cd75": "Il n’est pas permis d’accomplir un travail qui, dans son principe, est interdit par la Torah ; seul le déplacement d’un objet mouqtsé est permis.",
+   "b4ee7db3806ebbbbc58caeb5778a97ac": "Il fera rédiger l’acte en cumulant deux interdits rabbiniques (teré derabbanan), par exemple en demandant au non-Juif de rédiger l’acte de manière inhabituelle (chinouï).",
+   "853bfd4aa71332b2fb99f92111b2bd2f": "Il demandera au non-Juif de rédiger l’acte.",
+   "4702592dfbcd131905a06e2400e8aef5": "Il rédigera l’acte lui-même, de manière inhabituelle (chinouï)."
+  }
+ }
+}

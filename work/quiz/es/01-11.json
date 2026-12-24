@@ -1,0 +1,172 @@
+{
+ "01-11-01": {
+  "version": "95",
+  "question": "De la multiplicidad de labores originales que tratan de la separación del alimento y el residuo se puede aprender que:",
+  "answers": {
+   "b48340038e5aff86ce4e1baf80bceb18": "La división en labores originales es una «halajá transmitida a Moshé en Sinaí».",
+   "0b47d5ed78944c2c8a2a99d7caa38810": "Tiene gran importancia vincular las ideas espirituales con los actos terrenales.",
+   "bef82dee015849b637a5571ae2f7975e": "También una diferencia que parece externa atestigua una distinción en el interior.",
+   "5ea217896fa964f463a66c84c1db52c7": "La acción de separar el bien del mal es central en nuestra vida."
+  }
+ },
+ "01-11-02": {
+  "version": "96",
+  "question": "¿Cuál de las siguientes reglas no define una «forma de ingestión»?",
+  "answers": {
+   "15b2e8e017bc32fc1f5ac4aaafa919de": "Extraer para comer de inmediato.",
+   "73b9fbc5eacd14b9598cc6065d9b420a": "Extraer el alimento y dejar el residuo.",
+   "1608a49c8334bb10be879a26037e32f3": "Extraer con la mano y no con un utensilio destinado a seleccionar.",
+   "ad6f6aa97f271060975567010d9f2d83": "Extraer lo que es poco y dejar lo que es mucho."
+  }
+ },
+ "01-11-03": {
+  "version": "97",
+  "question": "¿En cuál de los siguientes casos no hay prohibición de seleccionar («borer»)?",
+  "answers": {
+   "8c79ccd6eb9a074138cbbaae2d98db9f": "En un guisado con trozos pequeños de distintos tipos está permitido tomar los trozos que uno desea, incluso no cerca de la comida.",
+   "7686bd43eaed3294ea3a60924802de0f": "Todas estas cosas están prohibidas.",
+   "4cb968dfbd3250fc0c9b79ea23e09ac0": "Está permitido separar trozos de carne de pollo de trozos de carne de pavo.",
+   "c4642b66449062e419f323f1bc07b6bc": "Cuando los trozos que uno desea están dispuestos abajo, está permitido quitar los trozos de arriba y tomar los de abajo."
+  }
+ },
+ "01-11-04": {
+  "version": "98",
+  "question": "Quien tenía unas pocas ciruelas y duraznos mezclados, ¿tiene permitido separarlos?",
+  "answers": {
+   "e74667f0628b04b273b30115c523853f": "No.",
+   "143ceb344e418a056b26060124339c01": "Sí, porque es una forma de ingestión.",
+   "3a74fe62b997c074718090e1579b0c83": "Solo si extrae el alimento, con la mano y para consumo inmediato.",
+   "ebe0458859421842aa1011f42f61f1e2": "Sí, porque aquí no hay una mezcla."
+  }
+ },
+ "01-11-05": {
+  "version": "99",
+  "question": "¿Cuál de las siguientes acciones está permitida en Shabat?",
+  "answers": {
+   "e55a7f04c85649f031a55c8672012f5d": "Extraer el residuo del alimento cuando el residuo es mucho y el alimento poco (por ejemplo: muchas uvas podridas de un racimo en el que solo unas pocas son buenas).",
+   "8852c6921de6e82423d29b4022eab6c3": "Extraer el alimento del residuo por aburrimiento y no con el fin de comer.",
+   "58844079f8f31e47df5ea9c579e35fc8": "Extraer un residuo del alimento para quien desea el residuo (por ejemplo: sacar los hongos de la ensalada de mi plato para una amiga que quiere comer los hongos).",
+   "64ce9f5ddf7cb29b0e02141c293031dd": "Extraer el residuo del alimento cuando el residuo es poco y el alimento mucho (por ejemplo: una cáscara de huevo de una ensalada de huevos)."
+  }
+ },
+ "01-11-06": {
+  "version": "100",
+  "question": "Beruria quiere seleccionar alimentos para la próxima comida (de inmediato). ¿Cuánto tiempo antes del comienzo de la comida le está permitido empezar los preparativos?",
+  "answers": {
+   "f082e5858527eed681c393889f657750": "No hay un tiempo fijo; la regla es que termine los preparativos cerca del comienzo de la comida.",
+   "bae2812f71905c71c09c65a0441370df": "Hay quienes dicen 15-20 minutos y hay quienes dicen 72 minutos. Y quien es flexible tiene en quien apoyarse.",
+   "01540a6b6372ca0511c7d13fdca507c3": "24 horas para alimentos calientes y 72 minutos para alimentos fríos o tibios.",
+   "fc07611897d38ad7efe8b6e3ad91485f": "72 minutos."
+  }
+ },
+ "01-11-07": {
+  "version": "101",
+  "question": "¿Cuál de las siguientes acciones está prohibida porque el utensilio se considera destinado a seleccionar?",
+  "answers": {
+   "04759683fbdd852269981181ac443d52": "Extraer el carozo de una aceituna con un aparato para separar carozos.",
+   "09ee9ecee1714a1b5f963c0764257d27": "Sacar sal de un salero que contiene también arroz.",
+   "f01a807785a59bf99bfbb0af4d1afce7": "Sacar tomates de una ensalada con un tenedor.",
+   "c46d55bbc557ba68e2aeff6698e7483f": "Sacar tomates de una ensalada con una cuchara."
+  }
+ },
+ "01-11-08": {
+  "version": "102",
+  "question": "Pelar frutas y verduras cuya cáscara no se come: marque la oración correcta.",
+  "answers": {
+   "ee989d8e943c3bf80fe8cd3cea1c9e97": "Si no se come la cáscara, está permitido pelar solo para consumo inmediato.",
+   "c50ab4ab6e0ed46e54d03fbe4e63ed9d": "Si no se come la cáscara, está totalmente prohibido pelar en Shabat.",
+   "07dc5262ee6a7494e9367a2ef62578ef": "Aunque no se coma la cáscara, está permitido pelar en Shabat de la manera habitual.",
+   "29f64302f0295a7da9163a955785066e": "Todas las respuestas son correctas."
+  }
+ },
+ "01-11-09": {
+  "version": "103",
+  "question": "Quien come pescado en Shabat:",
+  "answers": {
+   "c45e7f9578a5a6e5f8609247d44412ef": "Cuidará de extraer el alimento de entre las espinas.",
+   "9472258a9e1750fdc40e78472910c3ac": "Puede extraer las espinas mientras lo come, y hay quienes son estrictos y extraen el alimento de las espinas.",
+   "56ae0a5e40fc41262023aac810e25fcb": "Comerá como desee, pues es una «forma de ingestión».",
+   "6e11e702bcda45df1bc909a0b60c70a6": "Puede extraer las espinas antes de comer, y hay quienes son estrictos y extraen las espinas mientras comen."
+  }
+ },
+ "01-11-10": {
+  "version": "104",
+  "question": "¿Está permitido sacar las semillas del melón con la mano para consumo inmediato?",
+  "answers": {
+   "9279e9d8d42d101b2ceb8d95188d7a8b": "No, es extraer residuo del alimento.",
+   "385e0618fd4884315f61add3880a7abb": "Está permitido, porque las semillas del melón no se consideran mezcladas.",
+   "c52889632ff342643b7534126a47f70d": "Está permitido incluso para después de un tiempo, porque las semillas son secundarias respecto de la fruta.",
+   "8d9992e1b0e9c70db7fadb30091b3092": "Está permitido, porque es la forma de comerlo."
+  }
+ },
+ "01-11-11": {
+  "version": "105",
+  "question": "Una persona que quiere colar su jugo de naranja, exprimido antes de Shabat, ¿cómo procederá?",
+  "answers": {
+   "38dc0c196c895e898ecdd2ed79296ff5": "Está prohibido colarlo, porque la mayoría de las personas no toman su jugo de esa manera.",
+   "6c05d14455542f4bdeac805c3cc413b6": "Le está permitido colarlo, pues no existe en absoluto una prohibición de colar bebidas en Shabat.",
+   "95f95ad18711f64c3c955f8ed88b5d4b": "Agregará agua y solo así podrá colar el jugo.",
+   "6582ca02c7d19b8bca94068557ebf81b": "Está permitido colarlo porque la mayoría de las personas toman el jugo así, y por eso aquí no hay un acto de verdadera importancia."
+  }
+ },
+ "01-11-12": {
+  "version": "106",
+  "question": "¿De cuál de las siguientes maneras está permitido separar la sopa de las verduras o los fideos mezclados en ella, cuando se desea ahora la sopa?",
+  "answers": {
+   "5657cfb48890b19a2dc86ddbaee44787": "Acercar la tapa a la olla y abrir entre ellas una abertura estrecha, para que solo la sopa pueda pasar por ella.",
+   "afe1df18351b611ac89da849959fa852": "Con una cuchara o un tenedor que impidan que las verduras se viertan con la sopa.",
+   "c14d5d1271ed1675b092dbbfd859ef44": "Si come de inmediato, puede separar de cualquier manera que quiera.",
+   "26a8cbd35ed9741764c47d8495683a4d": "Inclinar la olla de manera que la sopa se vierta sola en el plato."
+  }
+ },
+ "01-11-13": {
+  "version": "107",
+  "question": "¿Cuál de las acciones está prohibida en Shabat?",
+  "answers": {
+   "cee92cd1d93fc47d2121f86ffe1a6199": "Sacar trozos pequeños de carne de la sopa con una espumadera.",
+   "9763ad348da81ca4c054949a2a624c21": "Sacar trozos pequeños de carne de la sopa con una espumadera, cuando no se tiene una cuchara común y no se tiene la intención de separar de ellos la sopa.",
+   "29d2129a5f974b2dc07984770a5bf53a": "Sacar pepinos de su líquido por medio de la rejilla destinada a ello.",
+   "c13d2ffef5fd5ae36d95756b0704fdbf": "Sacar trozos grandes de carne de la sopa con una espumadera."
+  }
+ },
+ "01-11-14": {
+  "version": "108",
+  "question": "Sobrecito de té: ¿está permitido sacar el sobrecito de té del vaso?",
+  "answers": {
+   "31e6df493944d448e62b5928cd21ce97": "Sí, a condición de no demorarlo sobre el vaso para que gotee en él. Y los estrictos lo sacan con una cuchara con un poco de té.",
+   "61fad6049b35f657e156ff4dbf6f9469": "Sí.",
+   "31ab2d7e9cc70e15cb29e78a02f450ef": "Ninguna respuesta es correcta.",
+   "c3ec7ad53f10d18b0170ee0e6d7cffca": "No."
+  }
+ },
+ "01-11-15": {
+  "version": "109",
+  "question": "Una mosca cayó en la papilla. Papá Oso propuso simplemente sacarla. Mamá Osa propuso sacar la mosca con una cuchara con un poco de papilla. El osito dijo que había que tirar toda la papilla, y Ricitos de Oro dijo que la papilla es «muktzé». ¿Quién tenía razón?",
+  "answers": {
+   "b69ceecacaea09db2809b12a9d322952": "Ricitos de Oro.",
+   "c6a6076cb500774b453d803746f5c537": "Mamá Osa.",
+   "07cb27344065208c83e066a08dfbaf5b": "El osito.",
+   "9721329bf92d135ebdffbda5f9bb3d78": "Papá Oso."
+  }
+ },
+ "01-11-16": {
+  "version": "110",
+  "question": "¿Está permitido clasificar los cubiertos después de lavarlos?",
+  "answers": {
+   "4af88c1fbc1ae39aca50e50dfacac224": "Después de lavar los cubiertos está permitido secar cada pieza por separado y colocarla en su compartimento especial.",
+   "a5e892681a5bb7edb2c0bd8d42ff74e4": "Después de lavar los cubiertos está permitido secar cada pieza por separado y colocarla en su compartimento especial, siempre que hayan estado clasificados en el crepúsculo («bein hashmashot»).",
+   "b569549b24f0fd3f90ad74909a61796d": "Los cubiertos son grandes y no se consideran una mezcla.",
+   "a6930fcc21881c233810234dcafa5d8c": "Si estaban clasificados en el crepúsculo («bein hashmashot») y volvieron a mezclarse en Shabat, está permitido clasificarlos."
+  }
+ },
+ "01-11-18": {
+  "version": "111",
+  "question": "Almendras que quedaron con su cáscara verde: ¿está permitido pelar una almendra y comerla, y después pelar otra almendra y comerla?",
+  "answers": {
+   "0de274318c08b4c9885d362a74eca92c": "Está permitido, porque pelar así es como la forma de ingestión.",
+   "3bbc4b4b2da661fb0bada534c79e44e6": "Está permitido, pues no hay prohibición de pelar una fruta, tal como está permitido pelar maníes.",
+   "d8c61d357c87091f9ed42879153e6168": "Está prohibido por la labor de «trillar» («dash»), porque se acostumbra comercializar las almendras después de haberles quitado la cáscara verde, cuando la cáscara dura todavía está sobre ellas.",
+   "476777fa189e4d9e47a78a9e8077882a": "Está prohibido por la labor de «seleccionar» («borer»), porque la cáscara está adherida a la almendra."
+  }
+ }
+}

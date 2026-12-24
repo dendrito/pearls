@@ -1,0 +1,142 @@
+{
+ "01-28-01": {
+  "version": "288",
+  "question": "O que é um doente comum?",
+  "answers": {
+   "1ed258676d857be08d72c6132a81a61f": "Todo aquele de quem um médico diz que precisa tomar um remédio.",
+   "01aa1297023709cadf192793c9c21e44": "Todo aquele que tem alguma indisposição.",
+   "ced82a8e4065b7881841df08c6f8ad5f": "Um doente que caiu de cama e cuja vida não corre perigo.",
+   "f3c1e7c0807c012a73112632744ca36c": "Quem tem uma doença pela qual não teria cancelado umas férias."
+  }
+ },
+ "01-28-02": {
+  "version": "289",
+  "question": "Qual é a melhor maneira de tratar de um doente cuja doença afeta todo o corpo e por cuja vida não há receio?",
+  "answers": {
+   "98e0a9dd3ffd3f551b65fa311dff9fc5": "Com alteração.",
+   "6126a559288df6ef8f0ec4ba0cb61ad5": "Da maneira habitual, como nos dias comuns.",
+   "d7fc0a70d308b6ac228f59c09c3f7a7d": "Nas proibições rabínicas, com alteração.",
+   "085fdfb36e71f55f5cd360170b49a8fb": "Por meio de um médico não-judeu."
+  }
+ },
+ "01-28-03": {
+  "version": "290",
+  "question": "Em que caso permitiremos a uma pessoa ligeiramente doente, cuja doença afeta parte do corpo, transgredir com alteração proibições dos sábios?",
+  "answers": {
+   "f5d4ac7dbd5fdc4d33119f522055e9c7": "Quando ela sente calor e afirma que não consegue suportá-lo.",
+   "39bb094824155d4cd9cbca730a6ce895": "Quando ela sente muito frio, a ponto de o seu corpo tremer.",
+   "48bfd4b0a73ff9097e0ee92d5f39720c": "Quando quiser, porque está doente.",
+   "8179ffbdd54d071672aa77e95766600c": "Quando ela tem sofrimento, e não somente um incômodo."
+  }
+ },
+ "01-28-04": {
+  "version": "291",
+  "question": "Quando é permitido a uma pessoa ligeiramente doente fazer coisas que a curem?",
+  "answers": {
+   "ffd2af112d347f3f62984deb2d70c739": "Todo remédio que cura é proibido, mas analgésicos são permitidos.",
+   "119025469c23e0d19193179f62db4b9b": "Somente remédios que não foram feitos por um especialista, como ‘remédios da vovó’, são permitidos.",
+   "6da0dca502cf5d8938b25590cc9b4438": "É proibido usar um remédio para cujo uso é preciso fazer uma melachá.",
+   "7ad8dcf247d1198713dd67a5474939db": "É permitido comer e beber coisas que também as pessoas saudáveis comem e bebem, mesmo que curem ou acalmem a dor."
+  }
+ },
+ "01-28-05": {
+  "version": "292",
+  "question": "Quando uma pessoa ligeiramente doente, cuja doença afeta parte do corpo, é considerada em sofrimento?",
+  "answers": {
+   "094d96369244ebe6a96671420db8eb81": "Se não consegue comer por causa da sua dor.",
+   "6856094d190c0696eace4ccb1a2665db": "Se abriria mão de umas férias por causa da doença.",
+   "f0773d6655c2ee0cca464b3ab97b43a2": "Se não consegue dormir por causa da sua dor.",
+   "3ebab97223d33c380cc71092d4224fba": "Se estaria disposta a andar um quilômetro num dia comum para pegar o remédio."
+  }
+ },
+ "01-28-06": {
+  "version": "293",
+  "question": "A uma pessoa que começou a tomar remédios na quarta-feira por causa de uma gripe, é permitido continuar a tomá-los no Shabat, e por quê?",
+  "answers": {
+   "bbe88006dd476b2041d3d9eac5ecbf6d": "Sim, porque isso é para a mitsvá de óneg Shabat (o deleite do Shabat).",
+   "256b3e2f8cf666add35672147f59fa4a": "Sim, porque ela começou a tomá-los antes do Shabat.",
+   "47c2e1de269fb89c31634a3204be93b6": "Não, porque ela não é um doente em perigo.",
+   "93d97b1611924330b7dcdae58c1efb39": "Não, é proibido tomar remédios no Shabat."
+  }
+ },
+ "01-28-07": {
+  "version": "294",
+  "question": "O que fará no Shabat uma mulher que sofre de excesso de leite?",
+  "answers": {
+   "4f81ca2ac4ef7dc47cdb1bcfbc8f9836": "Tirará o leite para um recipiente em que há leite de animal, para que fique anulado na maioria e não seja perceptível por si mesmo.",
+   "f4fffbe8eeb0ffcc5c632bf85617645d": "Tirará o leite para que se perca, por exemplo, dentro da pia, pois, em caso de sofrimento, os sábios permitiram uma proibição rabínica.",
+   "9d039a02fa114a1b8358ba9c93a6119d": "Tirará o leite para um recipiente, com a condição de que, naquele mesmo Shabat, alimente o bebê com aquele leite.",
+   "b28873e3f4bb2dddcb5cb174730bf5d4": "Não há como permitir-lhe tirar o leite, porque isso não é pikúach néfesh."
+  }
+ },
+ "01-28-08": {
+  "version": "295",
+  "question": "Em qual dos seguintes casos não se transgride a proibição de memarêach (espalhar uma pasta, alisando-a)?",
+  "answers": {
+   "97ba9e3f39be1421d27fd6dab502356e": "Quando se passa por prazer.",
+   "9ba561fa5162df1a6bbe0d73521b8f3b": "Quando se passa por meio de um utensílio, e não com as mãos.",
+   "1be6730579ae7185b70b5c1aaabd2162": "Quando se passa uma pomada que se quer que seja toda absorvida pela pele.",
+   "b79ea3e673c02265178548c2a5f7e13c": "Quando se passa por necessidade médica."
+  }
+ },
+ "01-28-09": {
+  "version": "296",
+  "question": "Qual é o fundamento da permissão de pôr um curativo adesivo sobre uma simples indisposição?",
+  "answers": {
+   "e7b06352b82dd4ea772b5ec21ee74a17": "Nenhuma substância entra do curativo no corpo, e por isso isso não é um tratamento de cura.",
+   "a86d9e051475aef67e16712679e49962": "O curativo é um tratamento de cura pequeno, que foi permitido também numa simples indisposição.",
+   "81515904bdab0caea99e3264d8df1de5": "Os curativos, hoje, são pequenos, e por isso não são considerados um tratamento de cura.",
+   "9280fdb702f86f88b9688001cd42705f": "O curativo não cura, mas apenas protege."
+  }
+ },
+ "01-28-10": {
+  "version": "297",
+  "question": "Nos casos em que é permitido usar um remédio, é permitido rasgar a embalagem do remédio?",
+  "answers": {
+   "a91ba2ea283253b2f861628057c56acc": "Não.",
+   "016973e1e4521e68275a3792eaad323f": "Somente por meio de um não-judeu.",
+   "7dbb53de9f4e9b3d77f92a4bfecfcaf2": "Com alteração.",
+   "9349d3ad46dbd4c4df979f09b069363a": "Sim, e há quem seja rigoroso e rasgue a embalagem de tal forma que já não seja possível usá-la."
+  }
+ },
+ "01-28-11": {
+  "version": "298",
+  "question": "Por que é proibido medir a febre no Shabat, sem motivo, com um termômetro de mercúrio?",
+  "answers": {
+   "6f08b1233350f782b0b7845c7d1005d5": "Por ser uvdin dechol (atividade de dia comum).",
+   "31c28064288cfc386983db47938a4bc7": "Porque ele é muktsé por ser repugnante.",
+   "944d45329bfc70ae770d287afea0ccc4": "Porque ele é muktsé por sua própria natureza (mechamat gufo).",
+   "f1178bd621963addc7e18e1a7d272bdc": "Porque, ao se expandir o mercúrio, a pessoa transgride a melachá de mefarek (separar)."
+  }
+ },
+ "01-28-12": {
+  "version": "299",
+  "question": "Qual das seguintes coisas é permitido fazer no Shabat?",
+  "answers": {
+   "7436432eee62d90c5e1fb00456455209": "A quem sofre de micose, é permitido pôr talco medicinal nos sapatos.",
+   "3ffadc7d5eee18793ddac77110d46c73": "Passar creme nas mãos para que fiquem lisas.",
+   "b94d117f45eefc90de9fa7b7a4ad25d5": "Pôr algodão nos ouvidos.",
+   "4bb2390ffba0e6b8338568473614dec5": "Todas as respostas estão corretas."
+  }
+ },
+ "01-28-13": {
+  "version": "300",
+  "question": "Um massagista profissional pode fazer nos seus familiares ou amigos, no Shabat, uma massagem destinada ao bem-estar, e por quê?",
+  "answers": {
+   "278a560a483680c7884e52113bbc90fb": "Não; ele é profissional e, por isso, para ele isso é considerado ‘uvdin dechol’ (atividade de dia comum).",
+   "2bb26c78c942e030fb3f16937df2b477": "Sim, porque ele está acostumado a fazer isso o tempo todo, e isso não é especial para ele.",
+   "e77491d7eef4f23ac214684f533024b1": "Sim, porque eles não têm indisposições, e ele não faz isso neles no âmbito de um tratamento.",
+   "beb38878a7db24fd0d50231dd5b4f0cc": "Não; a massagem é proibida no Shabat por ser um tratamento de cura."
+  }
+ },
+ "01-28-14": {
+  "version": "301",
+  "question": "A que médico convém ir no Shabat?",
+  "answers": {
+   "4d3c2d85737944ae64f117dedbf9e364": "A um médico religioso, para que não transgrida proibições por causa do doente.",
+   "ddbe9d687bc5f2c2afe34757eeb9fcd7": "A um médico não-judeu, que não transgride proibição alguma.",
+   "2f287d7fe3958f79ca82e46ced376482": "Isso não faz diferença.",
+   "523bb0fc984b2d375bac9d6290b41fe2": "A um médico secular, porque ele de todo modo profana o Shabat."
+  }
+ }
+}

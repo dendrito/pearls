@@ -1,0 +1,122 @@
+{
+ "01-09-01": {
+  "version": "63",
+  "question": "Which avot melakha are mentioned explicitly in the Torah?",
+  "answers": {
+   "ff47fe40c4ed0ccf0c5d38d5a6178f48": "Hav’ara (kindling).",
+   "d552c6d070b4a565a92979caf29cd05e": "Plowing, reaping, kindling, and carrying.",
+   "2627967e7ef274b593a9cae5aa97b01b": "All the melakhot of making bread.",
+   "e58a95c449ad088440661f56a5d19aa5": "Kindling and carrying."
+  }
+ },
+ "01-09-02": {
+  "version": "64",
+  "question": "What is the halakhic difference between an av melakha and a tolada?",
+  "answers": {
+   "846e1f79f231270f76c87623437d7f0f": "Toladot are forbidden only by Torah law.",
+   "c46465d1f6137064265a2079f371ae0d": "There is no halakhic difference between them.",
+   "21984fa022a9e89610ad2d2a8f152688": "It is permitted to do toladot with a shinui or by means of grama.",
+   "07a4fab581bd6f88fd7f311828e154ff": "Toladot are forbidden only by rabbinic law."
+  }
+ },
+ "01-09-03": {
+  "version": "65",
+  "question": "Two people together brought a load from the public domain into a private domain. One of them can carry it alone, and the other cannot. What is their law?",
+  "answers": {
+   "575b4239a52123a50e159ead5b2a2363": "Both violated a rabbinic prohibition.",
+   "d69547e32f09d01e9d7b11ae2d5c5231": "The first violated a Torah prohibition, and the second the rabbinic prohibition of “mesayei’a” (aiding).",
+   "62ad1edc6c0e30e6bb5ee1d6b1d9ae3d": "The first violated the Torah prohibition of desecrating Shabbat, and the second the Torah prohibition of “mesayei’a” (aiding).",
+   "26355b0de2a0ab4cf245ba72d3233a58": "Both violated the Torah prohibition of desecrating Shabbat."
+  }
+ },
+ "01-09-04": {
+  "version": "66",
+  "question": "Why is it forbidden to ride an animal on Shabbat?",
+  "answers": {
+   "33b5493da717b69d04b444f4810cdd69": "Because of “uvdin de-ĥol” (weekday activity).",
+   "65643f96e6bc472ce3514ba0b7143014": "It is a rabbinic decree, lest one go outside the teĥum.",
+   "c966bb705374085e521ae84a46212e31": "It is a rabbinic decree, lest one come to break off a branch.",
+   "f90fe58aae51416e56105f8985416fe0": "It is a Torah prohibition: “so that your ox and your donkey may rest as you do.”"
+  }
+ },
+ "01-09-05": {
+  "version": "67",
+  "question": "What is the law regarding “davar she-eino mitkaven” and “psik reisha”?",
+  "answers": {
+   "67851a6d67689135ae1aceda99c6cb63": "Both are permitted.",
+   "f5bfee7b054d6c1f4a1497bef7a528ae": "Davar she-eino mitkaven is permitted, and psik reisha is forbidden.",
+   "aa9851ca799cb89ea3dc08a81f57b44e": "Both are forbidden by rabbinic law.",
+   "90d2958fa73c0f32426e62d7ddbc927d": "Davar she-eino mitkaven is forbidden by rabbinic law, and psik reisha is forbidden by Torah law."
+  }
+ },
+ "01-09-06": {
+  "version": "68",
+  "question": "One digs a hole that he does not need; he needs only the dirt that comes out of it. This case is an example of:",
+  "answers": {
+   "ea41c1394c5c27068eb15507b69e97a4": "Shinui.",
+   "d79efc7db8506ee773abcb35ea4839da": "Mekalkel (a destructive act).",
+   "a8239738ebb205eccaacc7951b5803f0": "Melakha she-eina tzerikha le-gufah.",
+   "f3e5e4287ab5495db778f4e8de5c47c9": "Grama."
+  }
+ },
+ "01-09-07": {
+  "version": "69",
+  "question": "What is the law regarding one who demolishes not in order to build?",
+  "answers": {
+   "a6dc3eee1ee8b7ee4d64fe87634d0628": "It is a dispute between R. Yehuda and R. Shimon.",
+   "acbd3b125011d149e5430d12103c268d": "It is forbidden by rabbinic law.",
+   "0eded091427498152aec57d068ab05fd": "It is forbidden by Torah law.",
+   "713285337f813fa74dd0aefcb0a54b30": "It is forbidden by rabbinic law, but this prohibition is considered more severe than other rabbinic prohibitions."
+  }
+ },
+ "01-09-08": {
+  "version": "70",
+  "question": "Danny tied a permanent knot. Which prohibition did he violate?",
+  "answers": {
+   "e8331bc1e41dac01263760b78424348b": "A Torah prohibition.",
+   "c44178e1091f3bea719bd6b641438a28": "A rabbinic prohibition.",
+   "3ab49899ee13c25d78bc3f62e940bd33": "He violated a custom.",
+   "62e26d2b8411eb1d34dfba9664349140": "Uvdin de-ĥol."
+  }
+ },
+ "01-09-09": {
+  "version": "71",
+  "question": "Is it permitted to winnow wheat in the wind, so that the actual separation of the wheat is done by the wind, while the one winnowing only causes it?",
+  "answers": {
+   "dc09c88c6c45e1bdb1a4adfcf79e00ff": "It is forbidden by Torah law.",
+   "31f52ec821ed1ad1dab02522b62360bb": "It is permitted, because it is grama.",
+   "404f9e91714818435edb9ca5867b25c1": "It is forbidden, because it is grama.",
+   "0641e97b8448017f1592926c9a554189": "It is forbidden by rabbinic law."
+  }
+ },
+ "01-09-10": {
+  "version": "72",
+  "question": "Are parents permitted to have melakha done by their young children?",
+  "answers": {
+   "bbea4c1d7ce75dee748ba0503db79ed9": "It is forbidden by Torah law.",
+   "010c4389694102ac265e5d06ed9b272c": "It is a dispute, and the halakha was ruled in accordance with those who are stringent.",
+   "cfe5e8baf24bb279ebb4d4edab53a081": "It is forbidden by rabbinic law.",
+   "67306dcef17edff2f49d79321e05d6c4": "It is a dispute, and the halakha was ruled in accordance with those who are lenient."
+  }
+ },
+ "01-09-11": {
+  "version": "73",
+  "question": "Which prohibition is it permitted to violate for the sake of a mitzva?",
+  "answers": {
+   "1dade7080861665a24ee711108349cd6": "The prohibition of “shvut di-shvut.”",
+   "dc3497176c43dbb7df72e8e57e2c45b6": "It is forbidden to violate any prohibition for the sake of a mitzva.",
+   "c23c230aef7b9efe4c9e159966db9d03": "It is a dispute whether the prohibition of “shvut” is permitted or only the prohibition of “shvut di-shvut,” and it was ruled that one may violate only the prohibition of “shvut di-shvut.”",
+   "181d4fc4dd8108f20e077c9758e49e74": "The prohibition of “shvut.”"
+  }
+ },
+ "01-09-12": {
+  "version": "74",
+  "question": "What is permitted to a Jew who has the opportunity to buy a house from a non-Jew in the Land of Israel?",
+  "answers": {
+   "e595c28756554b356a3014a622b1cd75": "There is no permission to do a melakha that is essentially of Torah origin, but only to move muktzeh.",
+   "b4ee7db3806ebbbbc58caeb5778a97ac": "He should have the deed written in a way that involves “trei de-rabbanan” (two rabbinic prohibitions), such as asking the non-Jew to write the deed with a shinui.",
+   "853bfd4aa71332b2fb99f92111b2bd2f": "He should ask the non-Jew to write the deed.",
+   "4702592dfbcd131905a06e2400e8aef5": "He should write the deed himself with a shinui."
+  }
+ }
+}

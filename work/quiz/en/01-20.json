@@ -1,0 +1,102 @@
+{
+ "01-20-01": {
+  "version": "192",
+  "question": "The prohibition of meĥamer (leading a laden animal) is:",
+  "answers": {
+   "dd20d845f96c4790a4f851c41d74812c": "One of the 39 melakhot.",
+   "96ab0025555d741a803b9ff99544ada8": "Of rabbinic origin.",
+   "f7a71793a5a414874074e47bb58308ea": "Of Torah origin.",
+   "1242a57a54e8fc46da4ad4d623d6f7b5": "There is no prohibition in this at all."
+  }
+ },
+ "01-20-02": {
+  "version": "193",
+  "question": "Can one take a dog out for a walk in a reshut ha-rabim with a leash and with a garment wrapped around it?",
+  "answers": {
+   "35ee755bb096b99890e8ad5fc079a0f9": "It is permitted, because these things are secondary to the dog’s body and are not considered a load.",
+   "8038f7fea679cf056d2dcd42e637ec3a": "It is forbidden, because nowadays there is no real need to go outside the eruv with a dog, and so one should not do it.",
+   "0a1c5ce1ebf6afbe27682c27aee2588a": "The garment is permitted, because garments are secondary to the body, but the leash is forbidden.",
+   "49c5a2be287ecbdc77d47931b1d81379": "The leash is permitted, since it is meant for guarding the dog, but the garment is forbidden, since there is no real need for it."
+  }
+ },
+ "01-20-03": {
+  "version": "194",
+  "question": "Which animals is it permitted to feed on Shabbat?",
+  "answers": {
+   "49939bb12be09e36612e832d3d66c325": "Any animal that cannot get food by its own efforts.",
+   "9e78c81c786ee44b983bd6c81ec1fb6d": "It is permitted to feed any animal.",
+   "c36e7a22cd442d236340777d81ff2d81": "Any animal owned by a Jew.",
+   "04dac0fbd464747791cc1076916eb6d9": "Only animals that are under his responsibility."
+  }
+ },
+ "01-20-04": {
+  "version": "195",
+  "question": "Which melakha does one who milks a cow on Shabbat violate?",
+  "answers": {
+   "094557bb151dcf5d7010497c391a0627": "A tolada of the melakha of Toĥen.",
+   "84d46da143452b5e2481cf4d17d42cfa": "Telling a non-Jew to do melakha, which is forbidden by rabbinic law.",
+   "34e6aae3e9486db204ed0812da5eacc7": "A tolada of the melakha of Kotzer.",
+   "87a8e490816b2992eedf23d846de6c6f": "A tolada of the melakha of Dash."
+  }
+ },
+ "01-20-05": {
+  "version": "196",
+  "question": "On Shabbat, Yossi’s dog got into the neighbors’ yard and is frightening their children. How can he get it out?",
+  "answers": {
+   "05e2c3c939a40df4bf587ff178211805": "According to those who are stringent, it is permitted only to coax it with words, but the halakha follows those who are lenient, that it is permitted to drag it and pull it.",
+   "9f793eba82e0d338c92afe56df97228d": "According to those who are lenient, he may pick it up and take it out, but the halakha follows those who are stringent, that he is permitted only to drag it and pull it.",
+   "d397e5f671eb49faf02b6f5d65f13c37": "According to those who are lenient, it is permitted to drag it and pull it, but the halakha follows those who are stringent, that it is permitted only to coax it with words.",
+   "cc7183477d5c8bca2782ba5436543166": "According to those who are stringent, he may drag it and pull it, but the halakha follows those who are lenient, that it is permitted also to pick it up and take it out."
+  }
+ },
+ "01-20-06": {
+  "version": "197",
+  "question": "When is it permitted to “trap” a trained dog on Shabbat?",
+  "answers": {
+   "8d485edfcf4fc68b34b2947874e826f1": "It is permitted to trap it in order to prevent suffering to animals.",
+   "e48477e00de9ebef3d0300acbba35fb0": "It is permitted to trap it in order to prevent a loss.",
+   "81ace51755fae93a8048b2ba2999b2ca": "It is permitted to bring it into a house, where it would still need to be trapped, but not into a small kennel.",
+   "9e7c68948d9301f49c30f09f3d6ae07d": "The prohibition of trapping does not apply to it."
+  }
+ },
+ "01-20-07": {
+  "version": "198",
+  "question": "When a fly is a nuisance during the meal, and by itself it goes into a narrow place:",
+  "answers": {
+   "d3db7df5b57afee3f23582cef43b7381": "It is forbidden to put a cover over it.",
+   "42e5e6e5b79d644d03aafb1fc25399ae": "It is permitted to put on a cover, as long as one can find a motive for this other than trapping the fly.",
+   "b8a04699e66fb35e1c3b713a1a2b0935": "All the answers are correct.",
+   "ff2077db61d5fb1d08af3fe5b694de53": "It is permitted to put on a cover, because it went in by itself and still needs to be trapped."
+  }
+ },
+ "01-20-08": {
+  "version": "199",
+  "question": "Mark the incorrect answer. When there is a stream of ants in one’s way on Shabbat:",
+  "answers": {
+   "c3060afb8683967d6a96f34bb64be83b": "He should try to walk around them.",
+   "6bbf41aeb6d34426609f15227a88a8bd": "He should make an effort to skip over them.",
+   "96024a27b4bc3b45add668f740d9e325": "When there is no choice, it is good for him to walk on the sides of his feet and make an effort not to kill any of them.",
+   "baf20c362c1493c57a1ceea4276661c4": "When there is no way to pass without stepping on them, one must choose an alternative route."
+  }
+ },
+ "01-20-09": {
+  "version": "200",
+  "question": "One who injures another and causes him internal bleeding that remains under the skin: has he violated a Shabbat prohibition?",
+  "answers": {
+   "d0b6e53e48b219b9fcfc29ea9393fd0e": "A rabbinic one.",
+   "af5261d873b94636216785b9505e5fa0": "If it is a wound that will heal by itself, it is a rabbinic prohibition.",
+   "3a51a74286cda615503421577fcab372": "One of Torah origin.",
+   "b6628b89885c12d5e51fe9869c3116c7": "He has violated only a prohibition between one person and another."
+  }
+ },
+ "01-20-10": {
+  "version": "201",
+  "question": "Reuven suffers greatly from mosquitoes that are biting him on Shabbat. What may he do?",
+  "answers": {
+   "9b3545b531d7f779c0bfa7843540d72f": "It is permitted to put a utensil over them, but it is forbidden to kill them.",
+   "4d32047928b6ca9c10af2bdaa21426c6": "He can only sleep under a fan and so be saved from them, but he cannot take active steps against them on Shabbat.",
+   "44ccd54135e0ccc9f05bd63a3218db7a": "It is permitted to spray insecticide on them.",
+   "3a131f6bfbca0df95ec44b0b935506ec": "It is permitted to use a spray in order to drive them away, but he should not spray directly on them."
+  }
+ }
+}

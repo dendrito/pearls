@@ -18,5 +18,65 @@
    "d35680f60d057b59c5824cbfea998806": "Fará a Havdalá sem recitar a berachá sobre elas e, se lhe aparecerem depois da Havdalá, na saída do Shabat, recitará a berachá sobre elas.",
    "8cb008758ea9ce8bb4f4a5228d52adb2": "A vela é indispensável para a Havdalá, e as especiarias aromáticas não. Por isso, se não tem vela, esperará até que lhe apareça uma, e pode fazer a Havdalá até terça-feira; e das especiarias aromáticas pode abrir mão."
   }
+ },
+ "01-08-03": {
+  "version": "57",
+  "question": "É permitido falar durante a Havdalá?",
+  "answers": {
+   "8a6af9188dfd77ecbff77598ee0480ae": "É proibido. É preciso ficar em silêncio até que quem faz a Havdalá termine de beber ‘melo lugmav’ (o volume de uma bochecha cheia) do vinho. Bediavad, quem falou cumpriu a sua obrigação.",
+   "7d6a7b39189fd9092fabdcf6d3013cdf": "É proibido. É preciso ficar em silêncio até que quem faz a Havdalá termine de beber ‘melo lugmav’ (o volume de uma bochecha cheia) do vinho, e quem falou precisa fazer a Havdalá de novo.",
+   "634d9641c1739aa871c70512544a5dc4": "É permitido falar, desde que não se desvie a atenção da Havdalá.",
+   "212bb251301782193710792da7c0d082": "É permitido falar depois da primeira berachá, sobre o vinho, que é o essencial da Havdalá."
+  }
+ },
+ "01-08-04": {
+  "version": "58",
+  "question": "Na prática, é possível, bediavad, fazer a Havdalá sobre bebidas que não são importantes?",
+  "answers": {
+   "65a271d39484a96a93ed388db6fec463": "Não.",
+   "9941a41e1a577ee0365eeb6098bd2dd0": "Bediavad, é possível apoiar-se na opinião do Behag, de que se pode fazer a Havdalá sobre qualquer bebida que não seja água.",
+   "5a7700f01024cb054b548202aad34123": "Não, e mesmo sobre bebidas importantes que não embriagam é proibido fazer a Havdalá, até mesmo bediavad.",
+   "7f92f586fd4d01d76b98ad6126141160": "Sim, pois, pela lei básica, a Havdalá foi instituída ‘sobre o copo’, e não necessariamente sobre uma bebida específica."
+  }
+ },
+ "01-08-05": {
+  "version": "59",
+  "question": "Que berachá um asquenazita recitará sobre a lúcia-lima (erva-luísa) na Havdalá?",
+  "answers": {
+   "b7e8e81b17271daaf4477c581e2a11ab": "Borê Minê Bessamim.",
+   "ffb9fca567329be6436c7a258721ad5f": "Hanoten Rêach Tov Baperot.",
+   "4849585cde564a23a23c9d8a5f42ea69": "Borê Atsê Bessamim.",
+   "46fd77d5c7652a1240ad4cd26b114ae5": "Borê Isbê Bessamim."
+  }
+ },
+ "01-08-06": {
+  "version": "60",
+  "question": "Sobre que vela se faz a Havdalá?",
+  "answers": {
+   "fc4a89b22bec1b985f1ecba3e751854e": "A maioria dos posekim foi leniente e permitiu fazer a Havdalá sobre uma lâmpada elétrica, mas convém ser rigoroso e fazê-la sobre uma vela com pavio.",
+   "2bf43c1ab716d297ba7ea329f7ce81b7": "A Havdalá só se cumpre com uma tocha, porque os sábios instituíram fazer a Havdalá sobre um fogo semelhante ao que teve Adam, o primeiro homem, e não se cumpre a obrigação com uma vela de um só pavio.",
+   "9511e07bac672e8ee62f64dc129f0d6f": "Qualquer vela, mesmo com um só pavio. E quem for rigoroso e recitar a berachá sobre uma vela de luz intensa, que a bênção venha sobre ele.",
+   "feb14b5ab4d75c2fdc8180ac8433a4ed": "Lechatchilá, faz-se a Havdalá sobre uma vela que tenha pelo menos 2 pavios. Se não houver uma vela assim, é possível usar dois fósforos. Bediavad, recitará a berachá sobre uma vela de um só pavio."
+  }
+ },
+ "01-08-07": {
+  "version": "61",
+  "question": "Até quando é possível fazer a Havdalá, se não a fez na saída do Shabat?",
+  "answers": {
+   "badae88610319afee5a266efee8bf50b": "Se foi por engano – até o fim da terça-feira; se foi de propósito – perdeu a berachá.",
+   "1cbb6c7b540e8e7a93ee99d2161617f3": "Até o fim da terça-feira.",
+   "b8a8ed09c55247247b93ebbb91a3ae8f": "Se foi por engano – até o fim da terça-feira; se foi de propósito – até o fim do domingo.",
+   "abea37f01c737815fc5695f5e383ffcb": "Se foi por engano – até o fim do domingo; se foi de propósito – perdeu a berachá."
+  }
+ },
+ "01-08-08": {
+  "version": "62",
+  "question": "É permitido comer depois da saída do Shabat e antes da Havdalá?",
+  "answers": {
+   "468aeb4dd72583e4fce87141f52fee22": "É permitido comer depois da saída do Shabat, com a condição de ter feito a Havdalá pela fala – na oração, em ‘Atá Chonantánu’, ou dizendo ‘Baruch Hamavdil bein kódesh lechol’ (Bendito Aquele que distingue entre o sagrado e o profano).",
+   "3b4973a23cb5d44568457e0a231a683c": "Sim. A Torá permitiu comer imediatamente depois da saída do Shabat.",
+   "08962454c194013bb723a502da234727": "É permitido comer, mas não se deve fixar uma refeição, porque os sábios recearam que a pessoa que fixasse uma refeição se esquecesse de fazer a Havdalá sobre o copo.",
+   "d81e98cc91a5fdd0aa85c80d13b73c2d": "Não. Os sábios proibiram comer desde o pôr do sol até a Havdalá sobre o copo. Água, porém, é permitido beber, e há quem proíba também a água."
+  }
  }
 }

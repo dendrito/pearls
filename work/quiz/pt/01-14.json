@@ -1,0 +1,92 @@
+{
+ "01-14-01": {
+  "version": "137",
+  "question": "O que é a melachá de ‘gozez’ (tosquiar)?",
+  "answers": {
+   "e2906208549b58637fc2723b88ea3b7e": "Separar coisas que crescem sobre um corpo.",
+   "15c5915c168ca0b61590676e154e4967": "Separar coisas que crescem sobre um corpo, quando arrancá-las traz proveito ao corpo.",
+   "637076c4c5c7893cef0b737cb746e9ca": "Separar coisas que crescem sobre um corpo, quando o corpo está vivo.",
+   "823b666c44a3d5dacd462dc31eef0d4d": "Separar coisas que crescem sobre um corpo, quando isso não traz proveito ao corpo."
+  }
+ },
+ "01-14-02": {
+  "version": "138",
+  "question": "Que proibição transgride uma pessoa que corta as unhas com a boca?",
+  "answers": {
+   "22746e7951cd758e39f5ccb46e74d4be": "Se cortou com os dentes molares, não há problema; mas, se cortou com os dentes da frente, transgride uma proibição rabínica.",
+   "e5e486fb56d22d150f7beeb3c2c6488c": "Uma proibição rabínica.",
+   "6f8c13da2c6fc5aa94e012d65651775b": "Uma proibição da Torá.",
+   "9a60e52480a5ae5d27ad7b9ccce9ae87": "Não há proibição nisso."
+  }
+ },
+ "01-14-03": {
+  "version": "139",
+  "question": "É permitido pentear-se no Shabat?",
+  "answers": {
+   "dcece37c9ba8c5a78615896e0d995956": "É proibido.",
+   "4982bb0972811ed42b0afc3e3bb22129": "É permitido somente se a pessoa tem o cuidado de se pentear apenas aos Shabatot.",
+   "9b68e3ec5e9d1f17c28386f3c3dc70e7": "É permitido com alteração.",
+   "5ac0ae00c2b6884c54e248f101d8918e": "É permitido somente se não houve possibilidade de se pentear antes do Shabat."
+  }
+ },
+ "01-14-04": {
+  "version": "140",
+  "question": "É permitido passar um batom transparente nos lábios no Shabat?",
+  "answers": {
+   "a564b0e2c7fed2a79b51d936d9b90bcf": "É proibido.",
+   "dd7bd789e3492899b201c887ea9c3368": "É permitido somente se ela não teve possibilidade de passá-lo antes do Shabat.",
+   "792ceea095f9758bd4c725e619954938": "É permitido se ele sai por si só no mesmo dia.",
+   "dc8a14ad48f5d9fd351467c4fd2188bd": "É permitido."
+  }
+ },
+ "01-14-05": {
+  "version": "141",
+  "question": "É permitido usar creme para as mãos no Shabat?",
+  "answers": {
+   "9f0bd4546e8103f633746bd5b3ff7da1": "É permitido somente se, sem passar o creme, a pessoa sangraria no Shabat.",
+   "d772fd10266e5183267d7977a1dae2df": "É permitido somente se ele é transparente.",
+   "c14448743e69d6698c9806121c3522fc": "É permitido.",
+   "c034c5fd1f8cc851fe6b601fe1369b57": "É proibido."
+  }
+ },
+ "01-14-06": {
+  "version": "142",
+  "question": "É permitido a uma pessoa usar um lenço umedecido no Shabat?",
+  "answers": {
+   "0d14b5a30fcf9cb89a54ca72f12c8de3": "É permitido, porque o receio de que transgrida a proibição de espremer é remoto, e a pessoa não tem intenção alguma disso, mas apenas da umidade.",
+   "42b67358baa9c67921be66e1351addc6": "É permitido somente em caso de grande necessidade.",
+   "59a2488f789e697dc9816004b7a999f5": "É proibido, porque transgredirá a proibição de espremer.",
+   "86b9aa98d05b6ab73839434703a5b347": "É permitido somente para bebês."
+  }
+ },
+ "01-14-07": {
+  "version": "143",
+  "question": "Qual é a lei do uso de pasta de dente no Shabat?",
+  "answers": {
+   "3037148ae50d51c656bd7f7946ab333c": "É proibido.",
+   "7f2ee975b1c36e7bc8f03f0f8fb9435b": "É permitido sempre.",
+   "456267c1fb2ee74a8a85813c88f9f9c8": "É correto não usar, assim como não se usa sabonete, e em caso de necessidade é possível ser leniente.",
+   "bf0f957fb534166978f8bf8be00708e4": "É permitido somente a um doente."
+  }
+ },
+ "01-14-08": {
+  "version": "144",
+  "question": "A quem é permitido tomar banho com água quente no Shabat? (quando não há receio de cozinhar)",
+  "answers": {
+   "759ca89d9a5c92bb0b161226d3ba9957": "A quem sofre muito sem isso.",
+   "bc9e32d1e64e09095d394e40b1b425a9": "A quem costuma tomar banho todos os dias com água quente.",
+   "86febb2d3d0b4bdaa01a25c812383a53": "A quem não teve possibilidade de tomar banho antes do Shabat.",
+   "9ac58930dfe760ac5b6b4e7e2f7a93b1": "A ninguém."
+  }
+ },
+ "01-14-09": {
+  "version": "145",
+  "question": "É permitido fazer uma imersão de mitsvá em água quente no Shabat?",
+  "answers": {
+   "2c4612f03991a348fe1c36891afef03b": "Há divergência entre os posekim, e o costume é ser leniente.",
+   "0f489839b5456f54875895f5f4802f0c": "Somente uma imersão que é uma obrigação completa, mas não uma imersão que é para acréscimo de santidade.",
+   "cb0d8e943050442c3bb1a7e6cd3564e7": "É proibido segundo todas as opiniões.",
+   "2d0ad86bab0367585063cbd68469bb4d": "É permitido segundo todas as opiniões."
+  }
+ }
+}

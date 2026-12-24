@@ -1,0 +1,142 @@
+{
+ "01-13-01": {
+  "version": "123",
+  "question": "Quelle est l’origine, dans le Tabernacle, des travaux du vêtement ?",
+  "answers": {
+   "4a020b8a2b493b6c5edcf86259463a6f": "Les vêtements que les gens portaient pendant qu’ils construisaient le Tabernacle.",
+   "e685f6893b267050386697aedaaef3bb": "Les rideaux et les tentures qui formaient les murs et le plafond du Tabernacle.",
+   "bfb36cf53530d6a1245546e9ea792439": "Il n’y a pas exactement d’origine ; ce sont des travaux distincts des 39 travaux-principes.",
+   "316be4e16467531b29cb8ff2d0469480": "Ils font certes partie des 39 travaux-principes, et il est donc clair qu’ils ont une origine dans le Tabernacle ; mais nous ne savons pas clairement quelle est exactement cette origine."
+  }
+ },
+ "01-13-02": {
+  "version": "124",
+  "question": "Laquelle des choses suivantes n’est pas le nom de l’un des travaux du vêtement ?",
+  "answers": {
+   "74df40ac9f21b66a5f60dee8896313e7": "Enrouler deux fils.",
+   "bcae38a0edbe4b6445329764eb82a600": "Faire deux lices.",
+   "20d3b648eef558708f87b0a372650510": "Tisser deux fils.",
+   "9162ab8707d6bd2affdae01d8abf47dd": "Ôter deux fils."
+  }
+ },
+ "01-13-03": {
+  "version": "125",
+  "question": "Y a-t-il un interdit à suspendre à un cintre, le Chabbat, une chemise mouillée ?",
+  "answers": {
+   "019846b69c60bd15d2772eb7dfae6f2a": "Il n’y a absolument aucun interdit de suspendre du linge, car le séchage se fait de lui-même.",
+   "2e705f6786e26c8a3efa6a0e364a016e": "Oui.",
+   "11e2fada67e9890701318192bcda6d87": "Non, car on n’a pas l’habitude de faire sécher sur un cintre.",
+   "1802dc07a79416cf6d15e39e4bc42dba": "Non, car, de nos jours, la plupart des gens se servent déjà d’un sèche-linge."
+  }
+ },
+ "01-13-04": {
+  "version": "126",
+  "question": "L’interdit de tremper un vêtement dans l’eau s’applique-t-il aussi à un vêtement sans taches ?",
+  "answers": {
+   "153b0eed5160cd2d3f4e7076163e45ca": "Oui, car il n’est pas parfaitement propre.",
+   "940cd00a747cf9ccba98e6e01fed58ce": "C’est l’objet d’une controverse. Et puisque l’interdit de tremper est de rang rabbinique, de nombreux A’haronim ont enseigné que l’on peut être indulgent en cas de nécessité.",
+   "b06bfe50fff5a1354cb67457959bc5d4": "C’est l’objet d’une controverse entre Richonim, et puisqu’il s’agit d’une controverse touchant à un interdit toranique, de nombreux A’haronim ont enseigné selon l’avis rigoureux.",
+   "4f9f41ee95d02cf353b14ce64eca976b": "C’est l’objet d’une controverse : certains estiment que c’est un interdit toranique, d’autres que c’est un interdit rabbinique. Mais, dans tous les cas, c’est interdit."
+  }
+ },
+ "01-13-05": {
+  "version": "127",
+  "question": "Pourquoi est-il interdit d’essuyer avec une serviette une grande quantité d’eau renversée sur la table ?",
+  "answers": {
+   "09f9c167c6bad5142de7823c9a280170": "Parce que tremper un tissu dans l’eau est assimilé à le laver.",
+   "6f0b2acd629e7fd6a0da5a5114b5319b": "De crainte que l’on n’en vienne à tremper aussi dans des cas où l’on ne « salit » pas le tissu.",
+   "d3c8fcd4f4af30229e1920e1fa0cf507": "De crainte que l’on n’en vienne à essorer la serviette.",
+   "daead5339ed0e6d2ac28a5028b8dfb77": "De crainte que l’on n’en vienne à tremper la serviette dans une matière qui la teindrait."
+  }
+ },
+ "01-13-06": {
+  "version": "128",
+  "question": "Est-il permis d’ôter la boue d’une chaussure, le Chabbat ?",
+  "answers": {
+   "7c9b3a7c083d1266071e749634f2f744": "Seulement s’il n’est pas certain que la motte de boue s’effritera.",
+   "88a3f319164c2d788a71acc6daf05a8e": "Non, car on enfreint l’interdit de blanchir (mélaben).",
+   "c241fac739528cab2818397d24e01621": "Oui, car l’interdit de moudre (to’hen) ne s’applique qu’aux produits de la terre.",
+   "7dbe27915c07fec938a5e1b73ccdd981": "Seulement s’il est certain que la motte de boue ne s’effritera pas."
+  }
+ },
+ "01-13-07": {
+  "version": "129",
+  "question": "Quelle est la règle pour les vêtements en polyester (fils synthétiques), en matière de lavage ?",
+  "answers": {
+   "db932ff4d3ad72c78957fda983406079": "C’est interdit, parce que cela ressemble à un lavage.",
+   "a480769af2279b5bba0794a40b8cd6e6": "C’est l’objet d’une controverse : certains estiment que c’est un interdit toranique, d’autres que c’est un interdit rabbinique. Mais, dans tous les cas, c’est interdit.",
+   "0032e5482b1902f10ad1745eaaff789f": "L’interdit de laver ne s’y applique pas du tout, car le nylon et le polyester n’absorbent rien.",
+   "a7809d1028daf755685210fe69e5889a": "Certains estiment qu’il est permis de les rincer à l’eau ; mais, en pratique, il semble qu’il soit interdit même de les tremper dans l’eau, car ils absorbent des liquides et de la saleté entre les fils."
+  }
+ },
+ "01-13-08": {
+  "version": "130",
+  "question": "Est-il permis d’ôter la poussière d’un vêtement, le Chabbat ?",
+  "answers": {
+   "6c43b475cf7f0529ead08665ac0d9ad6": "Un peu de poussière : c’est interdit ; beaucoup de poussière : c’est permis, au nom de la dignité humaine.",
+   "cec443b015ee9c2a180eb58d2ff41c8b": "Oui, car ce n’est pas une manière de laver.",
+   "97b9f651289b67f43614c53725657382": "Seulement en apportant un changement complet (chinouï).",
+   "46c33ebdfbdc0454550a2fa134fc352f": "Non."
+  }
+ },
+ "01-13-09": {
+  "version": "131",
+  "question": "Est-il permis de redonner sa forme, le Chabbat, à un chapeau écrasé ?",
+  "answers": {
+   "9d255a7de08945357f41b76111a062b2": "Non.",
+   "bbda6af625194cc859711d898e1e8637": "Oui.",
+   "2736108c2f3540dd906a30f46f07974a": "C’est interdit ; en cas de nécessité pressante, on peut être indulgent.",
+   "ae2f8bab4c13fd1d752bd33fcf0916e5": "Ce n’est permis que pour un chapeau noir."
+  }
+ },
+ "01-13-11": {
+  "version": "132",
+  "question": "Des feuilles sont attachées ensemble par une agrafe. Est-il permis d’en détacher une ?",
+  "answers": {
+   "e3e4db4b6de724090bfd2d1b82b2dbf0": "C’est l’objet d’une controverse, et l’on peut être indulgent.",
+   "0f49df9df7441d12683ce9b8fa95de06": "Oui, car un assemblage par agrafe n’est pas considéré comme un véritable assemblage.",
+   "1c817872e1a076c447d1ee579e2be007": "C’est l’objet d’une controverse, et il est juste d’être rigoureux.",
+   "6bb5526c8092a78a3cab706611ac29aa": "Non, c’est un interdit toranique, un dérivé du travail de déchirer (qoréa’)."
+  }
+ },
+ "01-13-12": {
+  "version": "133",
+  "question": "Est-il permis de se servir d’un marque-page autocollant, le Chabbat ?",
+  "answers": {
+   "474c38c14f1e4a76c9462ef57e0083dc": "C’est permis, puisqu’il est destiné à être recollé des dizaines de fois.",
+   "9c6a34685279005aa5e062ee2052f34c": "C’est interdit au titre de l’interdit de déchirer (qoréa’).",
+   "b6aef8f448dd48564bac123112b94e1a": "C’est interdit au titre de l’interdit de coudre (tofer).",
+   "c69645bcb14afe131211fb6a4b11467f": "C’est permis, parce que c’est un cas de grama (travail indirect)."
+  }
+ },
+ "01-13-13": {
+  "version": "134",
+  "question": "De quel rang est l’interdit d’un nœud d’artisan destiné à durer peu de temps ?",
+  "answers": {
+   "7ee9241876a8df307a00ebbcaccefe4e": "C’est un chevout de-chevout (deux interdits rabbiniques conjugués), permis en cas de nécessité.",
+   "84112809be5b6ee597e511cab4788b38": "C’est un interdit rabbinique.",
+   "4b66f59b1a122b17e91e08fe170d15c7": "C’est un interdit toranique.",
+   "fa4123722cf261f3833bc7a531a832a3": "C’est permis ; cela n’est pas du tout considéré comme un nœud."
+  }
+ },
+ "01-13-14": {
+  "version": "135",
+  "question": "Une personne découvre que ses lacets se sont noués en un double nœud. Lui est-il permis de défaire le nœud ?",
+  "answers": {
+   "d2b9e4b205b1791f8b79970e893fab5d": "C’est un interdit toranique ; par conséquent, même en cas de nécessité pressante, il ne faut pas être indulgent.",
+   "aa285e4f42c92214bd934f88f208928b": "C’est interdit par les sages.",
+   "c0a8c897616771b4406e9c28ec549d01": "C’est permis. Il est permis de faire un nœud qui n’est pas destiné à durer longtemps, et il est certainement permis de le défaire.",
+   "a1649c2a7e456a523252be1ec1c3b38c": "En cas de désagrément, par exemple si elle devait dormir avec ses chaussures, c’est permis."
+  }
+ },
+ "01-13-16": {
+  "version": "136",
+  "question": "Moti a oublié d’enfiler les lacets dans ses nouvelles chaussures. Que lui est-il conseillé de faire ?",
+  "answers": {
+   "a28b6658d24010e26bd797c0b9ec3131": "Aujourd’hui, il est permis d’enfiler des lacets dans des chaussures neuves, parce que les trous des chaussures sont aujourd’hui larges et commodes pour y enfiler les lacets, et que le fait de les y enfiler n’est pas considéré comme un travail.",
+   "ee177e8d83ab62f28e38e69e6a8c1cc7": "Pour être quitte selon tous les avis, il est juste d’enfiler le lacet d’une manière inhabituelle, par exemple en sautant une partie des trous, de sorte qu’à l’issue de Chabbat il doive remettre les lacets comme il se doit ; dès lors, il n’est pas considéré comme parachevant un ustensile.",
+   "34dd457a80640614961854ee1ecd31c3": "Il les enfilera de manière inhabituelle (chinouï), et ce sera alors un chevout de-chevout (deux interdits rabbiniques conjugués).",
+   "94239b1dc79ea0750f4be8e868ad4c4a": "Il lui est interdit d’introduire le lacet dans les chaussures : puisqu’il s’agit de chaussures neuves, enfiler les lacets est considéré comme la réparation d’un ustensile."
+  }
+ }
+}

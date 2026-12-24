@@ -1,0 +1,142 @@
+{
+ "01-15-01": {
+  "version": "146",
+  "question": "¿Qué prohibición transgrede una persona que cava un pozo para colocar en él cimientos?",
+  "answers": {
+   "b85e99711cbafe69b458ca9d9b2d9512": "«Demoler» («soter»), por los sabios.",
+   "f3702c2840a512cd96a3a004bc8f5318": "«Demoler» («soter»), por la Torá.",
+   "dbf6ab7446081289ea380d9c00683846": "«Construir» («boné»), por la Torá.",
+   "3413b3b22eae3f5a3c6de230d1ce9624": "«Construir» («boné»), por los sabios."
+  }
+ },
+ "01-15-02": {
+  "version": "147",
+  "question": "Arena seca que no está destinada al juego: ¿está permitido jugar con ella en Shabat?",
+  "answers": {
+   "45f484f379b52b72f2ba5c281ddfc758": "Está prohibido por ser «muktzé».",
+   "4b76da78987898c2ccb23dbd7354919b": "Está permitido.",
+   "17ae9d982ab41ffa00b832978c6ab73b": "Está prohibido por la labor de «construir».",
+   "65111dca12d06d2f3c9c039d724cf2c6": "Está prohibido por la labor de «amasar»."
+  }
+ },
+ "01-15-03": {
+  "version": "148",
+  "question": "¿En qué cosas rige la prohibición de «construir» si se las instala en Shabat?",
+  "answers": {
+   "2e3a109bfc8f3b9e154c8a990365b5df": "En cosas que se encuentran en la casa de manera fija.",
+   "9c464a1f0d2af42a6044e77bc6cd016f": "En cosas sin las cuales hay una carencia en la casa.",
+   "0f7896c2e62b482a94b1b6e77f187465": "En cosas que están unidas a la casa de manera fija.",
+   "8280affe9551adb98fa6eeafff3b2f41": "En cosas que todos acostumbran poner en la casa."
+  }
+ },
+ "01-15-04": {
+  "version": "149",
+  "question": "¿Está permitido ampliar una carpa en Shabat?",
+  "answers": {
+   "94cd589db1bc0282ec3c289135cbe05d": "Solo una ampliación transitoria está permitida.",
+   "39f55ea6322ed6e02abcb5bba05ef563": "Está prohibido por los sabios.",
+   "43d1ce84b9ef5036bdfe93ca9a36f487": "Está permitido.",
+   "ff47409e5c8d16297f9a273186342aa6": "Está prohibido por la Torá, y una ampliación transitoria está prohibida por los sabios."
+  }
+ },
+ "01-15-05": {
+  "version": "150",
+  "question": "¿Bajo qué condición está permitido abrir una mesa plegable en Shabat, sin que se considere armar una carpa, lo cual está prohibido?",
+  "answers": {
+   "679c7d6ce47893f3e2db31b76443313d": "Está permitido sin condición alguna, porque la mesa ya está hecha con su forma desde la víspera de Shabat.",
+   "85b27dbb67e33e08142c857215303dd9": "Si es para las necesidades del Shabat.",
+   "16d81270926f4be3c85abe5afc1f0591": "Si es una mesa que se acostumbra abrir y cerrar con frecuencia.",
+   "6d8e97963167da9e8620b26424b97b1a": "Si se hace entre dos personas."
+  }
+ },
+ "01-15-06": {
+  "version": "151",
+  "question": "¿Está permitido desenroscar en Shabat un atornillado fijo, como el de un mango atornillado a una olla?",
+  "answers": {
+   "7a3f3704b00fb1166fda8c2cdb0940bf": "Está permitido solo para las necesidades del Shabat.",
+   "24ed88ccbf17bfd7213cdab222262e72": "Está prohibido.",
+   "1c17d91e9880372afc6ace7e3d6b1346": "Está permitido solo si se pensó en ello antes de Shabat.",
+   "9f3f181858bdd517af4c4dd0a3420bed": "Está permitido."
+  }
+ },
+ "01-15-07": {
+  "version": "152",
+  "question": "¿Les está permitido a los niños hacer con papel formas como un barco o un avión?",
+  "answers": {
+   "c095f5bb908fa192ccd581bc46183fd3": "Está prohibido por la Torá.",
+   "ef2d3a0239cf6cac49d461b565464f3f": "Está permitido solo si hay allí un adulto que vigile que no hagan el avión demasiado resistente.",
+   "f9e9785357288340667cb084a6ec3e1a": "Está permitido solo si se tiene la intención de deshacer su forma dentro de poco tiempo.",
+   "d0acb3352d38b0c3b8c95e3267913792": "Está permitido."
+  }
+ },
+ "01-15-08": {
+  "version": "153",
+  "question": "Una cucharita que se torció un poco, ¿está permitido enderezarla?",
+  "answers": {
+   "22d0f05134fde22cf36c13293967b10c": "Está prohibido.",
+   "a9c47d0303afb44fd20d7cdd3b162110": "Le está permitido a un niño.",
+   "a0af6489e7d191da24cd4a5048eaa6a3": "Está permitido solo para las necesidades del Shabat.",
+   "c6989adee2f424ccd3d139686b9cccab": "Está permitido."
+  }
+ },
+ "01-15-09": {
+  "version": "154",
+  "question": "¿Está permitido limpiar en Shabat el filtro que está en el fondo de la pileta?",
+  "answers": {
+   "dff5fc1ada57cd4f1193bf23c2c7d297": "Está permitido solo de un modo diferente al habitual y para las necesidades del Shabat.",
+   "049cfa0e708583f9c5d100053004736b": "Está permitido solo de un modo diferente al habitual.",
+   "a9974fe82b2b787681403b9b206d2caf": "Está permitido solo para las necesidades del Shabat.",
+   "df0b153106cf9af16746da2c29083c49": "Está permitido."
+  }
+ },
+ "01-15-10": {
+  "version": "155",
+  "question": "¿Está permitido cortar en Shabat un pastel con precisión en trozos iguales?",
+  "answers": {
+   "e36409713fb70d89460bef271da89200": "Está permitido solo de un modo diferente al habitual.",
+   "605476d0145e87e6d915ed7fa45ece20": "Está permitido.",
+   "3d4539b0eda58e317b9dcd611f60ce19": "Está permitido solo para las necesidades del Shabat.",
+   "cc61ead3ea3deb292fc13fa6f8f7626b": "Está permitido solo de un modo diferente al habitual y para las necesidades del Shabat."
+  }
+ },
+ "01-15-11": {
+  "version": "156",
+  "question": "¿Está permitido abrir latas de conservas en Shabat para comer de lo que contienen?",
+  "answers": {
+   "920cf7b397e853445dde3b3ea9922490": "Está prohibido.",
+   "e90725b4032a7db5d9a42cc82c37782c": "Se perforará la lata antes de abrirla para que no se considere un utensilio.",
+   "a431227379a3d99a08559068138693d1": "La costumbre es ser estricto.",
+   "f3687d12f04e35666bfd333dac941dab": "Está permitido."
+  }
+ },
+ "01-15-12": {
+  "version": "157",
+  "question": "¿Bajo qué condición está permitido abrir una bolsa de leche en Shabat?",
+  "answers": {
+   "35f9e571f7979a3a85f36e141877a88a": "Si es difícil conseguir una bolsa abierta.",
+   "8a680d37f0bd84b5c859a44140bfaa1b": "Está permitido siempre.",
+   "5d6ddebb6fd615c59acfc96df6275118": "Si es para el estudio de la Torá en Shabat.",
+   "97e4ef1f50ab193f96f90d82a952074a": "Si no se hace en la forma habitual de abrirla."
+  }
+ },
+ "01-15-13": {
+  "version": "158",
+  "question": "¿Está permitido abrir botellas de plástico nuevas?",
+  "answers": {
+   "6d878dfc2559350e428611f0858fed9b": "Está permitido, porque es una forma de ingestión.",
+   "a0dfce24e2315fd9fc087a68b619e8b2": "Está prohibido por la labor de «dar el toque final» («maké bepatish»).",
+   "80ef1c990cd3cccec1a30f2968d51b80": "Está permitido, porque ya antes de abrirlas se consideran un utensilio.",
+   "3618189b775ebbacc5f7a62ee60432ef": "Está prohibido por la labor de «cortar a medida» («mejatej»)."
+  }
+ },
+ "01-15-14": {
+  "version": "159",
+  "question": "¿Qué prohibición se teme al separar en Shabat postres lácteos unidos entre sí?",
+  "answers": {
+   "ece7e43584d4596d6661c81cbfd6ead7": "«Demoler» («soter»).",
+   "83466d71b9709b62afd21f20642f95b7": "«Apilar» («meamer»).",
+   "f3c3b232abff6af6deab050d2ef7b322": "«Construir» («boné»).",
+   "41db21c87b8e6153bb119210a170dc39": "«Cortar a medida» («mejatej»)."
+  }
+ }
+}

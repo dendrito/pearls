@@ -1,0 +1,82 @@
+{
+ "02-01-02": {
+  "version": "320",
+  "question": "Por que Shmuel nasceu a Chana somente depois que ela rezou tanto no Tabernáculo?",
+  "answers": {
+   "75e8415c3d22b54b52143c659754b98a": "Para fazer descer uma alma grande como a de Shmuel é preciso muita oração.",
+   "6a9c15994ef2888e11ab2904144b11fc": "Para nos ensinar que o Tabernáculo é o lugar mais seleto para a oração.",
+   "bf1d9052f3aa72496d7d08d37495198b": "Para nos ensinar leis da oração, por exemplo, que é preciso dizer as palavras da oração com os lábios, mas não é preciso dizê-las em voz alta.",
+   "ede8dca4c8ec3575fda0250e6d0376a1": "Para que Eli, o cohen, visse quanto ela rezava e entendesse que ela dizia a verdade e não estava embriagada."
+  }
+ },
+ "02-01-04": {
+  "version": "321",
+  "question": "Quando, segundo todas as opiniões, a pessoa tem um mandamento da Torá de rezar?",
+  "answers": {
+   "10c68cc88afc9be6f3c737d6c7b3a4e3": "Quando se encontra em aflição.",
+   "dbe72c117af57a699421efe6dd3b2206": "Quando lhe aconteceu algo bom.",
+   "ab47df600aba2beb209542e2df7b29c1": "Quando lhe aconteceu um milagre.",
+   "6eecdab57b20b63d8b2072688be31d44": "Quando se arrepende (faz teshuvá) de um pecado."
+  }
+ },
+ "02-01-05": {
+  "version": "322",
+  "question": "Qual é a vantagem das orações sobre os sacrifícios?",
+  "answers": {
+   "018c6effc90d9769cd53bbed65159d9c": "Com os sacrifícios, a pessoa pode pensar que, depois que ofereceu o sacrifício, as suas transgressões foram perdoadas e ela pode voltar a pecar; já a quem reza, isso faz com que se aproxime de HaShem.",
+   "f13d637ae494842178c148f5a73374e9": "Os sacrifícios são oferecidos somente pelos cohanim, e as orações qualquer pessoa pode rezar.",
+   "2c93f4f686fd2d46f5c6e40392745baf": "Na oração há lugar para incluir pedidos pessoais.",
+   "e9233548626f3e6b661c34dfc91b5e4a": "As orações podem ser feitas em minyan, e os sacrifícios não."
+  }
+ },
+ "02-01-06": {
+  "version": "323",
+  "question": "Por que os homens da Grande Assembleia decidiram fixar uma ordem uniforme para as orações?",
+  "answers": {
+   "ef104b5fc08b830edb1e81f229f7df01": "Para unir o povo.",
+   "e93d3796cf9b0d2e27e9b3253b240c97": "Para que fosse possível formar um minyan.",
+   "744c0715d54cd87a702726a5313c473f": "Para garantir que todos rezassem uma oração séria.",
+   "519f0ba2658a64bf392008a10f8beb42": "Para que os romanos vissem que todos rezam e não fizessem decretos contra a oração."
+  }
+ },
+ "02-01-07": {
+  "version": "324",
+  "question": "Que oração fez cada um dos patriarcas, e em correspondência a que sacrifício os homens da Grande Assembleia instituíram essa oração?",
+  "answers": {
+   "ce5264c1ebec7bfd0cfa506b19591586": "Arvit – Abraham, pois no judaísmo o dia começa pela noite, e os sábios a instituíram em correspondência às oferendas voluntárias, e por isso a oração é opcional. Shacharit – Yitschak, e os sábios a instituíram em correspondência ao sacrifício contínuo da manhã. Minchá – Yaacov, e os sábios a instituíram em correspondência ao sacrifício contínuo do entardecer.",
+   "12a32d2180606e721ab4409c237220f9": "Shacharit – Abraham, e os sábios a instituíram em correspondência ao sacrifício contínuo da manhã. Minchá – Yitschak, e os sábios a instituíram em correspondência ao sacrifício contínuo do entardecer. Arvit – Yaacov, e os sábios a instituíram em correspondência à queima dos membros sobre o altar.",
+   "b5c7225b3f610af34cc3c75246f56be8": "Shacharit – Yaacov, e os sábios a instituíram em correspondência ao sacrifício festivo (chaguigá). Minchá – Abraham, e os sábios a instituíram em correspondência ao sacrifício de paz (shelamim). Arvit – Yitschak, e não foi instituída em correspondência a nenhum sacrifício, e por isso a oração é opcional.",
+   "48ec45db97d627d1052a1ffaaa6381e7": "Shacharit – Abraham, e os sábios a instituíram em correspondência ao sacrifício contínuo da manhã. Minchá – Yitschak, e os sábios a instituíram em correspondência ao sacrifício contínuo do entardecer. Arvit – Yaacov, e os sábios a instituíram em correspondência às oferendas voluntárias, e por isso a oração de Arvit é opcional."
+  }
+ },
+ "02-01-08": {
+  "version": "325",
+  "question": "Na halachá, qual é o mínimo em que é preciso ter kavaná (intenção)?",
+  "answers": {
+   "2e54495620051534906df6dea0cd8495": "A berachá de ‘Avot’.",
+   "9221aee2cf77db63d955d3d638f72d69": "O primeiro versículo do Shemá e a berachá de ‘Avot’.",
+   "de9d9d38bb7050e081614f91ec2e57af": "Toda a Amidá.",
+   "d21e47be0e40baf592d5a20119d29c73": "O primeiro versículo do Shemá e a berachá de ‘Shemá Kolênu’."
+  }
+ },
+ "02-01-09": {
+  "version": "326",
+  "question": "Qual é a halachá a respeito da oração da Amidá?",
+  "answers": {
+   "913d70447ad755fcc7a9947b05010eb3": "Todos os posekim concordam que a Amidá deve ser dita em voz alta, para despertar a kavaná (intenção). Além disso, deve-se pular no lugar e bater palmas, para aumentar a sua própria kavaná à custa da kavaná do vizinho.",
+   "77fb3049fd5fa0784e734626d7531c5e": "A Amidá, por ser tão interior, precisa ser somente pensada no coração.",
+   "a50506962f6f42e34cdf64787464b0f1": "Segundo a maioria dos posekim, é preciso dizê-la de modo que quem reza ouça com os seus próprios ouvidos, mas baixo, para que os seus vizinhos não ouçam. E, segundo a maioria dos cabalistas, nem sequer a fará ouvir aos seus próprios ouvidos, mas ainda assim é preciso articular com os lábios.",
+   "f48e75ea11bceb6866f43d47807f3de4": "Segundo a maioria dos posekim, é preciso articular com os lábios sem produzir som. E, segundo a maioria dos cabalistas, é preciso fazê-la ouvir aos próprios ouvidos, mas de modo que os seus vizinhos não ouçam."
+  }
+ },
+ "02-01-10": {
+  "version": "327",
+  "question": "Qual é a lei da oração para quem não entende hebraico?",
+  "answers": {
+   "2e489c20e39bba831ed0f845dbca6a78": "Pode escolher em que língua rezará, com a condição de que continue a rezar na mesma língua por toda a vida.",
+   "393f2267313959cc26dd7954b59df46d": "Pela lei básica, pode escolher em que língua rezará a Amidá, na sua língua ou em hebraico, só que não sabemos a tradução exata de certas palavras, e por isso não se deve rezar em tradução.",
+   "bacbd8d2f13408fb303279997b2f5809": "Pode escolher em que língua rezará, numa língua que conhece ou em hebraico, com a condição de que entenda pelo menos o significado do primeiro versículo do Shemá e da berachá de ‘Avot’.",
+   "659b10baaaa57eb3b7e5ad48f8f018ce": "Pode escolher em que língua rezará, numa língua que conhece ou em hebraico, mesmo que não o entenda de modo algum, porque ele é a língua sagrada e tem valor por si mesmo."
+  }
+ }
+}

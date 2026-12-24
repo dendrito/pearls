@@ -1,0 +1,142 @@
+{
+ "01-28-01": {
+  "version": "288",
+  "question": "What is a regular sick person?",
+  "answers": {
+   "1ed258676d857be08d72c6132a81a61f": "Anyone who a doctor says needs to take medicine.",
+   "01aa1297023709cadf192793c9c21e44": "Anyone who has any ailment.",
+   "ced82a8e4065b7881841df08c6f8ad5f": "A sick person who has taken to his bed and whose life is not in danger.",
+   "f3c1e7c0807c012a73112632744ca36c": "One who is sick with an illness for which he would not cancel a vacation."
+  }
+ },
+ "01-28-02": {
+  "version": "289",
+  "question": "What is the best way to treat a person whose whole body is sick, when there is no concern for his life?",
+  "answers": {
+   "98e0a9dd3ffd3f551b65fa311dff9fc5": "With a shinui.",
+   "6126a559288df6ef8f0ec4ba0cb61ad5": "As usual on weekdays.",
+   "d7fc0a70d308b6ac228f59c09c3f7a7d": "Rabbinic prohibitions with a shinui.",
+   "085fdfb36e71f55f5cd360170b49a8fb": "By means of a non-Jewish doctor."
+  }
+ },
+ "01-28-03": {
+  "version": "290",
+  "question": "In which case do we permit a mildly sick person to violate rabbinic prohibitions with a shinui?",
+  "answers": {
+   "f5d4ac7dbd5fdc4d33119f522055e9c7": "When he is hot and claims that he cannot bear it.",
+   "39bb094824155d4cd9cbca730a6ce895": "When he is so cold that his body shivers.",
+   "48bfd4b0a73ff9097e0ee92d5f39720c": "Whenever he wants, because he is sick.",
+   "8179ffbdd54d071672aa77e95766600c": "When he is suffering, and not merely bothered."
+  }
+ },
+ "01-28-04": {
+  "version": "291",
+  "question": "When is a mildly sick person permitted to do things that heal him?",
+  "answers": {
+   "ffd2af112d347f3f62984deb2d70c739": "Any medicine that heals is forbidden, but painkillers are permitted.",
+   "119025469c23e0d19193179f62db4b9b": "Only medicines that were not made by an expert, such as “grandmother’s remedies,” are permitted.",
+   "6da0dca502cf5d8938b25590cc9b4438": "It is forbidden to use a medicine whose use requires doing a melakha.",
+   "7ad8dcf247d1198713dd67a5474939db": "It is permitted to eat and drink things that healthy people, too, eat and drink, even though they will heal him or relieve the pain."
+  }
+ },
+ "01-28-05": {
+  "version": "292",
+  "question": "When is a mildly sick person considered to be suffering?",
+  "answers": {
+   "094d96369244ebe6a96671420db8eb81": "If he is unable to eat because of his pain.",
+   "6856094d190c0696eace4ccb1a2665db": "If he would give up a vacation because of the illness.",
+   "f0773d6655c2ee0cca464b3ab97b43a2": "If he cannot manage to sleep because of his pain.",
+   "3ebab97223d33c380cc71092d4224fba": "If he would be willing to walk one kilometer on a weekday in order to get the medicine."
+  }
+ },
+ "01-28-06": {
+  "version": "293",
+  "question": "If a person began taking medicines on Wednesday because of the flu, is he permitted to continue taking them on Shabbat, and why?",
+  "answers": {
+   "bbe88006dd476b2041d3d9eac5ecbf6d": "Yes, because this is for the sake of the mitzva of oneg Shabbat.",
+   "256b3e2f8cf666add35672147f59fa4a": "Yes, because he began taking them before Shabbat.",
+   "47c2e1de269fb89c31634a3204be93b6": "No, because he is not dangerously ill.",
+   "93d97b1611924330b7dcdae58c1efb39": "No, it is forbidden to take medicines on Shabbat."
+  }
+ },
+ "01-28-07": {
+  "version": "294",
+  "question": "What should a woman suffering from an excess of breast milk do on Shabbat?",
+  "answers": {
+   "4f81ca2ac4ef7dc47cdb1bcfbc8f9836": "She should pump it into a container that has animal milk in it, so that it will be nullified by the majority and will not be noticeable on its own.",
+   "f4fffbe8eeb0ffcc5c632bf85617645d": "She should pump the milk in order to dispose of it, such as into the sink, for in a case of distress the Sages permitted a rabbinic prohibition.",
+   "9d039a02fa114a1b8358ba9c93a6119d": "She should pump the milk into a container, provided that on that same Shabbat she feeds the baby from that milk.",
+   "b28873e3f4bb2dddcb5cb174730bf5d4": "There is no way to permit her to pump the milk, because this is not piku’aĥ nefesh."
+  }
+ },
+ "01-28-08": {
+  "version": "295",
+  "question": "In which of the following cases does one not violate the prohibition of Memare’aĥ?",
+  "answers": {
+   "97ba9e3f39be1421d27fd6dab502356e": "When one spreads for pleasure.",
+   "9ba561fa5162df1a6bbe0d73521b8f3b": "When one spreads with an implement and not by hand.",
+   "1be6730579ae7185b70b5c1aaabd2162": "When one spreads an ointment that one wants to be entirely absorbed into the skin.",
+   "b79ea3e673c02265178548c2a5f7e13c": "When one spreads for a medical need."
+  }
+ },
+ "01-28-09": {
+  "version": "296",
+  "question": "What is the basis for permitting one to put an adhesive bandage on what is only an ailment?",
+  "answers": {
+   "e7b06352b82dd4ea772b5ec21ee74a17": "Nothing of substance enters the body from the bandage, and therefore this is not medicine.",
+   "a86d9e051475aef67e16712679e49962": "The bandage is a minor medicine that was permitted even for what is only an ailment.",
+   "81515904bdab0caea99e3264d8df1de5": "Bandages today are small, and are therefore not considered medicine.",
+   "9280fdb702f86f88b9688001cd42705f": "The bandage does not heal, but only protects."
+  }
+ },
+ "01-28-10": {
+  "version": "297",
+  "question": "In cases where it is permitted to use a medicine, is it permitted to tear the medicine’s packaging?",
+  "answers": {
+   "a91ba2ea283253b2f861628057c56acc": "No.",
+   "016973e1e4521e68275a3792eaad323f": "Only by means of a non-Jew.",
+   "7dbb53de9f4e9b3d77f92a4bfecfcaf2": "With a shinui.",
+   "9349d3ad46dbd4c4df979f09b069363a": "Yes, and some are stringent and tear the wrapper in such a way that it can no longer be used."
+  }
+ },
+ "01-28-11": {
+  "version": "298",
+  "question": "Why is it forbidden to take one’s temperature on Shabbat for no reason with a mercury thermometer?",
+  "answers": {
+   "6f08b1233350f782b0b7845c7d1005d5": "Because of uvdin de-ĥol.",
+   "31c28064288cfc386983db47938a4bc7": "Because it is muktzeh on account of being disgusting.",
+   "944d45329bfc70ae770d287afea0ccc4": "Because it is muktzeh maĥmat gufo.",
+   "f1178bd621963addc7e18e1a7d272bdc": "Because when the mercury expands one violates the melakha of Mefarek."
+  }
+ },
+ "01-28-12": {
+  "version": "299",
+  "question": "Which of the following is it permitted to do on Shabbat?",
+  "answers": {
+   "7436432eee62d90c5e1fb00456455209": "For one who suffers from a fungal infection, to put medicated talc in his shoes.",
+   "3ffadc7d5eee18793ddac77110d46c73": "To spread hand cream so that one’s hands will be smooth.",
+   "b94d117f45eefc90de9fa7b7a4ad25d5": "To put cotton wool in one’s ears.",
+   "4bb2390ffba0e6b8338568473614dec5": "All the answers are correct."
+  }
+ },
+ "01-28-13": {
+  "version": "300",
+  "question": "May a professional masseur give his family members or friends a massage on Shabbat that is meant to make them feel good, and why?",
+  "answers": {
+   "278a560a483680c7884e52113bbc90fb": "No, he is a professional, and therefore for him it is considered “uvdin de-ĥol.”",
+   "2bb26c78c942e030fb3f16937df2b477": "Yes, because he is used to doing it all the time and it is nothing special for him.",
+   "e77491d7eef4f23ac214684f533024b1": "Yes, because they have no ailments and he is not doing it for them as part of treatment.",
+   "beb38878a7db24fd0d50231dd5b4f0cc": "No, massage is forbidden on Shabbat because of medicine."
+  }
+ },
+ "01-28-14": {
+  "version": "301",
+  "question": "To which doctor is it best to go on Shabbat?",
+  "answers": {
+   "4d3c2d85737944ae64f117dedbf9e364": "To a religious doctor, because he will not violate prohibitions for the sick person.",
+   "ddbe9d687bc5f2c2afe34757eeb9fcd7": "To a non-Jewish doctor, who does not violate any prohibition.",
+   "2f287d7fe3958f79ca82e46ced376482": "It makes no difference.",
+   "523bb0fc984b2d375bac9d6290b41fe2": "To a secular doctor, because he desecrates Shabbat anyway."
+  }
+ }
+}

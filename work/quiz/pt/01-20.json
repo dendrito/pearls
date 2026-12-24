@@ -1,0 +1,102 @@
+{
+ "01-20-01": {
+  "version": "192",
+  "question": "A proibição de mechamer (conduzir um animal de carga) é:",
+  "answers": {
+   "dd20d845f96c4790a4f851c41d74812c": "Uma das 39 melachot.",
+   "96ab0025555d741a803b9ff99544ada8": "Rabínica.",
+   "f7a71793a5a414874074e47bb58308ea": "Da Torá.",
+   "1242a57a54e8fc46da4ad4d623d6f7b5": "Não há nisso proibição alguma."
+  }
+ },
+ "01-20-02": {
+  "version": "193",
+  "question": "É possível levar um cachorro para passear no domínio público com uma guia e com uma roupa que o envolve?",
+  "answers": {
+   "35ee755bb096b99890e8ad5fc079a0f9": "É permitido, porque essas coisas são secundárias ao corpo do cachorro e não são consideradas carga.",
+   "8038f7fea679cf056d2dcd42e637ec3a": "É proibido, porque hoje não há necessidade real de sair com um cachorro para fora do eruv, e por isso não se deve fazê-lo.",
+   "0a1c5ce1ebf6afbe27682c27aee2588a": "É permitido com a roupa, porque as roupas são secundárias ao corpo, mas é proibido com a guia.",
+   "49c5a2be287ecbdc77d47931b1d81379": "É permitido com a guia, que se destina a guardá-lo, mas é proibido com uma roupa de que ele não tem necessidade real."
+  }
+ },
+ "01-20-03": {
+  "version": "194",
+  "question": "Que animais é permitido alimentar no Shabat?",
+  "answers": {
+   "49939bb12be09e36612e832d3d66c325": "Todo animal que não consegue obter comida por suas próprias forças.",
+   "9e78c81c786ee44b983bd6c81ec1fb6d": "É permitido alimentar qualquer animal.",
+   "c36e7a22cd442d236340777d81ff2d81": "Todo animal que está em posse de um judeu.",
+   "04dac0fbd464747791cc1076916eb6d9": "Somente animais que estão sob a responsabilidade da pessoa."
+  }
+ },
+ "01-20-04": {
+  "version": "195",
+  "question": "Que melachá transgride quem ordenha uma vaca no Shabat?",
+  "answers": {
+   "094557bb151dcf5d7010497c391a0627": "Uma derivada da melachá de ‘tochen’ (moer).",
+   "84d46da143452b5e2481cf4d17d42cfa": "Dizer a um não-judeu que faça uma melachá, o que é proibido pelas palavras dos sábios.",
+   "34e6aae3e9486db204ed0812da5eacc7": "Uma derivada da melachá de ‘kotser’ (ceifar).",
+   "87a8e490816b2992eedf23d846de6c6f": "Uma derivada da melachá de ‘dash’ (debulhar)."
+  }
+ },
+ "01-20-05": {
+  "version": "196",
+  "question": "No Shabat, o cachorro de Yossi entrou no pátio dos vizinhos e está assustando os filhos deles. Como ele pode tirá-lo dali?",
+  "answers": {
+   "05e2c3c939a40df4bf587ff178211805": "Segundo os rigorosos, é permitido somente persuadi-lo com palavras, mas a halachá é como os lenientes, que é permitido arrastá-lo e puxá-lo.",
+   "9f793eba82e0d338c92afe56df97228d": "Segundo os lenientes, ele pode erguê-lo e tirá-lo dali, mas a halachá é como os rigorosos, que lhe é permitido somente arrastá-lo e puxá-lo.",
+   "d397e5f671eb49faf02b6f5d65f13c37": "Segundo os lenientes, é permitido arrastá-lo e puxá-lo, mas a halachá é como os rigorosos, que é permitido somente persuadi-lo com palavras.",
+   "cc7183477d5c8bca2782ba5436543166": "Segundo os rigorosos, ele pode arrastá-lo e puxá-lo, mas a halachá é como a opinião dos lenientes, que é permitido também erguê-lo e tirá-lo dali."
+  }
+ },
+ "01-20-06": {
+  "version": "197",
+  "question": "Quando é permitido ‘caçar’ (capturar) no Shabat um cachorro adestrado?",
+  "answers": {
+   "8d485edfcf4fc68b34b2947874e826f1": "É permitido capturá-lo para evitar o sofrimento dos animais.",
+   "e48477e00de9ebef3d0300acbba35fb0": "Para evitar um prejuízo, é permitido capturá-lo.",
+   "81ace51755fae93a8048b2ba2999b2ca": "É permitido fazê-lo entrar em casa, onde ainda seria preciso capturá-lo, mas não numa casinha pequena.",
+   "9e7c68948d9301f49c30f09f3d6ae07d": "Não se aplica a ele a proibição de caçar."
+  }
+ },
+ "01-20-07": {
+  "version": "198",
+  "question": "Quando há uma mosca que incomoda durante a refeição, e ela entra por si mesma num lugar estreito –",
+  "answers": {
+   "d3db7df5b57afee3f23582cef43b7381": "É proibido pôr uma tampa sobre ela.",
+   "42e5e6e5b79d644d03aafb1fc25399ae": "É permitido pôr uma tampa, desde que se possa encontrar para isso outro motivo que não seja capturar a mosca.",
+   "b8a04699e66fb35e1c3b713a1a2b0935": "Todas as respostas estão corretas.",
+   "ff2077db61d5fb1d08af3fe5b694de53": "É permitido pôr uma tampa, porque ela entrou por si mesma e ainda seria preciso capturá-la."
+  }
+ },
+ "01-20-08": {
+  "version": "199",
+  "question": "Marque a resposta errada. Quando há uma multidão de formigas no caminho da pessoa no Shabat –",
+  "answers": {
+   "c3060afb8683967d6a96f34bb64be83b": "Tentará passar ao redor.",
+   "6bbf41aeb6d34426609f15227a88a8bd": "Procurará saltar por cima delas.",
+   "96024a27b4bc3b45add668f740d9e325": "Quando não há alternativa, é bom que ande com os lados dos pés e procure não as matar.",
+   "baf20c362c1493c57a1ceea4276661c4": "Quando não há como passar sem pisá-las, é preciso escolher outro caminho."
+  }
+ },
+ "01-20-09": {
+  "version": "200",
+  "question": "Quem fere o seu próximo e lhe causa uma hemorragia interna que permanece dentro da pele, transgrediu uma proibição do Shabat?",
+  "answers": {
+   "d0b6e53e48b219b9fcfc29ea9393fd0e": "Rabínica.",
+   "af5261d873b94636216785b9505e5fa0": "Se é uma ferida que se curará por si só, é uma proibição rabínica.",
+   "3a51a74286cda615503421577fcab372": "Da Torá.",
+   "b6628b89885c12d5e51fe9869c3116c7": "Transgrediu somente uma proibição entre a pessoa e o seu próximo."
+  }
+ },
+ "01-20-10": {
+  "version": "201",
+  "question": "Reuven sofre muito com mosquitos que o picam no Shabat. Como pode proceder?",
+  "answers": {
+   "9b3545b531d7f779c0bfa7843540d72f": "É permitido virar um recipiente sobre eles, mas é proibido matá-los.",
+   "4d32047928b6ca9c10af2bdaa21426c6": "Pode somente dormir debaixo de um ventilador e assim se livrar deles, mas não pode tomar contra eles uma ação ativa no Shabat.",
+   "44ccd54135e0ccc9f05bd63a3218db7a": "É permitido pulverizar sobre eles um inseticida.",
+   "3a131f6bfbca0df95ec44b0b935506ec": "É permitido pulverizar um spray para afugentá-los, mas não o pulverizará diretamente sobre eles."
+  }
+ }
+}

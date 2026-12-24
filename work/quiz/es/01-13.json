@@ -1,0 +1,142 @@
+{
+ "01-13-01": {
+  "version": "123",
+  "question": "¿Cuál es la raíz de las labores de la vestimenta en el Tabernáculo?",
+  "answers": {
+   "4a020b8a2b493b6c5edcf86259463a6f": "Las prendas que las personas vestían mientras construían el Tabernáculo.",
+   "e685f6893b267050386697aedaaef3bb": "Las cortinas y los velos que eran las paredes y el techo del Tabernáculo.",
+   "bfb36cf53530d6a1245546e9ea792439": "No hay exactamente una raíz; son labores aparte de las treinta y nueve labores originales.",
+   "316be4e16467531b29cb8ff2d0469480": "Ciertamente se trata de una parte de las treinta y nueve labores originales, y por eso es claro que hay una raíz en el Tabernáculo, pero no nos resulta claro cuál es exactamente la raíz."
+  }
+ },
+ "01-13-02": {
+  "version": "124",
+  "question": "¿Cuál de las siguientes cosas no es el nombre de una de las labores de la vestimenta?",
+  "answers": {
+   "74df40ac9f21b66a5f60dee8896313e7": "Enrollar dos hilos.",
+   "bcae38a0edbe4b6445329764eb82a600": "Hacer dos lizos («shnei batei nirín»).",
+   "20d3b648eef558708f87b0a372650510": "Tejer dos hilos.",
+   "9162ab8707d6bd2affdae01d8abf47dd": "Separar dos hilos («potzea»)."
+  }
+ },
+ "01-13-03": {
+  "version": "125",
+  "question": "¿Hay prohibición de colgar en Shabat en una percha una camisa que se mojó?",
+  "answers": {
+   "019846b69c60bd15d2772eb7dfae6f2a": "No hay en absoluto prohibición de tender ropa, porque el secado se hace por sí solo.",
+   "2e705f6786e26c8a3efa6a0e364a016e": "Sí.",
+   "11e2fada67e9890701318192bcda6d87": "No, porque no se acostumbra secar en una percha.",
+   "1802dc07a79416cf6d15e39e4bc42dba": "No, porque en nuestros días ya la mayoría usa secadora de ropa."
+  }
+ },
+ "01-13-04": {
+  "version": "126",
+  "question": "¿La prohibición de poner una prenda en remojo en agua rige también para una prenda sin manchas?",
+  "answers": {
+   "153b0eed5160cd2d3f4e7076163e45ca": "Sí, porque no está completamente limpia.",
+   "940cd00a747cf9ccba98e6e01fed58ce": "Es una discusión. Y dado que la prohibición de remojar es de las palabras de los sabios, muchos de los Ajaronim indicaron que se puede ser flexible en caso de necesidad.",
+   "b06bfe50fff5a1354cb67457959bc5d4": "Es una discusión de los rishonim, y dado que se trata de una discusión que atañe a una prohibición de la Torá, muchos de los Ajaronim indicaron proceder según la opinión estricta.",
+   "4f9f41ee95d02cf353b14ce64eca976b": "Es una discusión: hay quienes consideran que es una prohibición de la Torá y hay quienes consideran que es una prohibición rabínica. Pero en cualquier caso está prohibido."
+  }
+ },
+ "01-13-05": {
+  "version": "127",
+  "question": "¿Por qué está prohibido secar con una toalla mucha agua que se derramó sobre la mesa?",
+  "answers": {
+   "09f9c167c6bad5142de7823c9a280170": "Porque remojar la prenda en agua es como lavarla.",
+   "6f0b2acd629e7fd6a0da5a5114b5319b": "No sea que llegue a remojar también en casos que no son «de un modo que ensucia».",
+   "d3c8fcd4f4af30229e1920e1fa0cf507": "No sea que llegue a escurrir la toalla.",
+   "daead5339ed0e6d2ac28a5028b8dfb77": "No sea que llegue a remojar la toalla en una sustancia que la tiña."
+  }
+ },
+ "01-13-06": {
+  "version": "128",
+  "question": "¿Está permitido quitar barro del zapato en Shabat?",
+  "answers": {
+   "7c9b3a7c083d1266071e749634f2f744": "Solo si no es seguro que el grumo de barro se desmenuzará.",
+   "88a3f319164c2d788a71acc6daf05a8e": "No, porque se transgrede la prohibición de «blanquear» («melabén»).",
+   "c241fac739528cab2818397d24e01621": "Sí, porque no hay prohibición de moler salvo en productos de la tierra.",
+   "7dbe27915c07fec938a5e1b73ccdd981": "Solo si es seguro que el grumo de barro no se desmenuzará."
+  }
+ },
+ "01-13-07": {
+  "version": "129",
+  "question": "¿Cuál es la ley de las prendas de poliéster (hilos sintéticos) respecto del lavado?",
+  "answers": {
+   "db932ff4d3ad72c78957fda983406079": "Está prohibido porque parece un lavado.",
+   "a480769af2279b5bba0794a40b8cd6e6": "Es una discusión: hay quienes consideran que es una prohibición de la Torá y hay quienes consideran que es una prohibición rabínica. Pero en cualquier caso está prohibido.",
+   "0032e5482b1902f10ad1745eaaff789f": "No rige en ellas en absoluto la prohibición de lavar, porque el nailon y el poliéster no absorben nada.",
+   "a7809d1028daf755685210fe69e5889a": "Hay quienes consideran que está permitido enjuagarlas con agua, pero en la práctica parece que está prohibido incluso remojarlas en agua, porque absorben líquidos y suciedad entre los hilos."
+  }
+ },
+ "01-13-08": {
+  "version": "130",
+  "question": "¿Está permitido quitar polvo de una prenda en Shabat?",
+  "answers": {
+   "6c43b475cf7f0529ead08665ac0d9ad6": "Poco polvo, está prohibido; mucho polvo, está permitido por el honor de las personas («kevod habriot»).",
+   "cec443b015ee9c2a180eb58d2ff41c8b": "Sí, porque esa no es la forma de lavar.",
+   "97b9f651289b67f43614c53725657382": "Solo de un modo completamente diferente al habitual.",
+   "46c33ebdfbdc0454550a2fa134fc352f": "No."
+  }
+ },
+ "01-13-09": {
+  "version": "131",
+  "question": "¿Está permitido enderezar en Shabat un sombrero que se aplastó?",
+  "answers": {
+   "9d255a7de08945357f41b76111a062b2": "No.",
+   "bbda6af625194cc859711d898e1e8637": "Sí.",
+   "2736108c2f3540dd906a30f46f07974a": "Está prohibido, y en un momento de apremio se puede ser flexible.",
+   "ae2f8bab4c13fd1d752bd33fcf0916e5": "Está permitido solo en el caso de un sombrero negro."
+  }
+ },
+ "01-13-11": {
+  "version": "132",
+  "question": "Un grupo de hojas unidas con una engrapadora: ¿está permitido desprender una hoja?",
+  "answers": {
+   "e3e4db4b6de724090bfd2d1b82b2dbf0": "Es una discusión, y se puede ser flexible.",
+   "0f49df9df7441d12683ce9b8fa95de06": "Sí, porque la unión con una engrapadora no se considera una unión verdadera.",
+   "1c817872e1a076c447d1ee579e2be007": "Es una discusión, y es correcto ser estricto.",
+   "6bb5526c8092a78a3cab706611ac29aa": "No, es una prohibición de la Torá, una derivación de la labor de «desgarrar» («korea»)."
+  }
+ },
+ "01-13-12": {
+  "version": "133",
+  "question": "¿Está permitido usar en Shabat una nota adhesiva señaladora?",
+  "answers": {
+   "474c38c14f1e4a76c9462ef57e0083dc": "Está permitido, porque está destinada a volver a pegarse decenas de veces.",
+   "9c6a34685279005aa5e062ee2052f34c": "Está prohibido por la labor de desgarrar.",
+   "b6aef8f448dd48564bac123112b94e1a": "Está prohibido por la labor de coser.",
+   "c69645bcb14afe131211fb6a4b11467f": "Está permitido, porque es una acción indirecta («grama»)."
+  }
+ },
+ "01-13-13": {
+  "version": "134",
+  "question": "¿Cuál es el nivel de prohibición de un nudo profesional destinado a durar poco tiempo?",
+  "answers": {
+   "7ee9241876a8df307a00ebbcaccefe4e": "Es una doble prohibición rabínica («shvut deshvut»), que está permitida en caso de necesidad.",
+   "84112809be5b6ee597e511cab4788b38": "Es una prohibición rabínica.",
+   "4b66f59b1a122b17e91e08fe170d15c7": "Es una prohibición de la Torá.",
+   "fa4123722cf261f3833bc7a531a832a3": "Está permitido; esto no se considera en absoluto un nudo."
+  }
+ },
+ "01-13-14": {
+  "version": "135",
+  "question": "Quien descubrió que los cordones de sus zapatos quedaron atados con un nudo doble, ¿tiene permitido desatarlo?",
+  "answers": {
+   "d2b9e4b205b1791f8b79970e893fab5d": "Es una prohibición de la Torá, y por eso ni siquiera en un momento de apremio se debe ser flexible.",
+   "aa285e4f42c92214bd934f88f208928b": "Está prohibido por los sabios.",
+   "c0a8c897616771b4406e9c28ec549d01": "Está permitido. Un nudo que no está destinado a durar mucho tiempo está permitido atarlo, y con más razón está permitido desatarlo.",
+   "a1649c2a7e456a523252be1ec1c3b38c": "En caso de pesar, por ejemplo si tendría que dormir con los zapatos puestos, está permitido."
+  }
+ },
+ "01-13-16": {
+  "version": "136",
+  "question": "Moti olvidó pasar los cordones por sus zapatos nuevos. ¿Qué le conviene hacer?",
+  "answers": {
+   "a28b6658d24010e26bd797c0b9ec3131": "Hoy en día está permitido pasar cordones por zapatos nuevos, porque los orificios de los zapatos actuales son amplios y cómodos para pasar los cordones, y pasarlos no se considera una labor.",
+   "ee177e8d83ab62f28e38e69e6a8c1cc7": "Para cumplir según todas las opiniones, es correcto que pase el cordón de una forma extraña, por ejemplo salteando algunos de los orificios, de modo que a la salida del Shabat tenga que volver a colocar los cordones como se acostumbra, y así no se considera como quien repara un utensilio.",
+   "34dd457a80640614961854ee1ecd31c3": "Los pasará de un modo diferente al habitual, y entonces es una doble prohibición rabínica («shvut deshvut»).",
+   "94239b1dc79ea0750f4be8e868ad4c4a": "Le está prohibido pasar el cordón por los zapatos, porque, al tratarse de zapatos nuevos, pasar los cordones se considera la reparación de un utensilio."
+  }
+ }
+}

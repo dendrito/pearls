@@ -1,0 +1,62 @@
+{
+ "01-18-01": {
+  "version": "175",
+  "question": "Celui qui écrit un nombre au crayon, le Chabbat :",
+  "answers": {
+   "467564bf375d64a98c1ab899a3eb8907": "Il est interdit de faire ainsi a priori, mais, a posteriori, c’est acceptable.",
+   "859cbbc0fb1d91bef85c5420db4baefe": "A enfreint un interdit toranique.",
+   "9845ec55a00d0bc03346d31e79e2c377": "A accompli un acte permis.",
+   "77e3a07a1c6b6b08a5e27bd2208aa02f": "A enfreint un interdit rabbinique."
+  }
+ },
+ "01-18-02": {
+  "version": "176",
+  "question": "Une personne a écrit un nombre sur une planche avec un « stylo de Chabbat ». Quel est son statut ?",
+  "answers": {
+   "e9bd2da4325524ac0e2fdcc905013494": "Il est interdit de faire ainsi a priori, mais, a posteriori, c’est acceptable.",
+   "2569e30f69c68b1ec4cc17478d803895": "Elle a enfreint un interdit toranique.",
+   "4e93d6fcb6eb1e4e762abca4b12d18a1": "Elle a accompli un acte permis.",
+   "def86fee8de836e1ddcdb0f8a533fbc2": "Elle a enfreint un interdit rabbinique."
+  }
+ },
+ "01-18-03": {
+  "version": "177",
+  "question": "Un livre porte des lettres écrites sur la tranche de ses pages, de sorte que, lorsqu’on l’ouvre, les lettres se déchirent. Quelle est la règle à son sujet, le Chabbat ?",
+  "answers": {
+   "e428950b3c0f27f99e278da1f1c8485a": "Il est interdit de s’en servir.",
+   "dcf1386ae79db19af1f568f4652383f7": "Il n’est permis de couper que si on l’avait prévu avant Chabbat.",
+   "a63bb6338bdb47746fb837746379896a": "Il est permis de s’en servir.",
+   "dea416236aced98b6f4fef81ef2e4a96": "Il n’est permis de s’en servir que s’il n’y a pas d’autre livre."
+  }
+ },
+ "01-18-04": {
+  "version": "178",
+  "question": "Est-il permis de rapprocher deux cartes qui, ensemble, forment une figure ayant un sens, une lettre ou un mot ?",
+  "answers": {
+   "ef760b1b74a0a7c1559d83c4678b179a": "C’est permis : c’est une chose qui n’est pas durable.",
+   "07aa41277c2bed11520e2ca03d9cf6f3": "C’est un davar ché-eino mitkaven (« acte dont on ne vise pas le résultat »), donc c’est permis.",
+   "78c93485d0cbea29fe7a28046750e41c": "C’est l’objet d’une controverse.",
+   "10020113a07c6e6497dfe6a2eed7259b": "C’est interdit : vous formez une figure ayant un sens."
+  }
+ },
+ "01-18-05": {
+  "version": "179",
+  "question": "Une personne se trouve, pendant Chabbat, dans un endroit où l’on utilise, pour la cuvette des toilettes, un savon désinfectant qui colore l’eau. Que fera-t-elle ?",
+  "answers": {
+   "4efb6df3a9cef344a37723cadee92fd7": "Elle peut tirer la chasse d’eau comme d’habitude.",
+   "df1393b9f2bb11e43b79d57f0e5da026": "Il lui est interdit de tirer la chasse d’eau.",
+   "10acc8147ffe8a63223d811c4955f048": "Elle tirera la chasse d’eau de manière inhabituelle (chinouï).",
+   "c36e14aa5d06ba0751756e71b8e88867": "Seulement si l’on sait avec certitude que des gens viendront après elle et seront dégoûtés, elle tirera la chasse d’eau de manière inhabituelle (chinouï)."
+  }
+ },
+ "01-18-06": {
+  "version": "180",
+  "question": "Est-il permis de tracer des entailles dans une orange, le Chabbat, afin de l’éplucher plus facilement ?",
+  "answers": {
+   "30b1bb95e111eb933e2a0b18e49d3559": "C’est interdit.",
+   "8ee8e59fe7a7097f0f75cfcfbca40397": "C’est permis.",
+   "e5348fa3b38c94684b52aa25af46c88e": "Ce n’est permis que pour la manger immédiatement.",
+   "4c0eb8f4b854e71a37a0a7c71201a77d": "Ce n’est permis que pour les besoins de Chabbat."
+  }
+ }
+}

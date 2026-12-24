@@ -1,0 +1,142 @@
+{
+ "01-28-01": {
+  "version": "288",
+  "question": "Qu’est-ce qu’un malade ordinaire ?",
+  "answers": {
+   "1ed258676d857be08d72c6132a81a61f": "Toute personne dont un médecin dit qu’elle doit prendre un médicament.",
+   "01aa1297023709cadf192793c9c21e44": "Toute personne qui a un malaise quelconque.",
+   "ced82a8e4065b7881841df08c6f8ad5f": "Un malade alité, dont la vie n’est pas en danger.",
+   "f3c1e7c0807c012a73112632744ca36c": "Une personne atteinte d’une maladie pour laquelle elle n’aurait pas annulé des vacances."
+  }
+ },
+ "01-28-02": {
+  "version": "289",
+  "question": "Quelle est la meilleure façon de soigner un malade atteint dans tout son corps, pour la vie duquel on ne craint pas ?",
+  "answers": {
+   "98e0a9dd3ffd3f551b65fa311dff9fc5": "De manière inhabituelle (chinouï).",
+   "6126a559288df6ef8f0ec4ba0cb61ad5": "Comme d’habitude, les jours profanes.",
+   "d7fc0a70d308b6ac228f59c09c3f7a7d": "Les interdits rabbiniques, de manière inhabituelle (chinouï).",
+   "085fdfb36e71f55f5cd360170b49a8fb": "Par l’intermédiaire d’un médecin non juif."
+  }
+ },
+ "01-28-03": {
+  "version": "290",
+  "question": "Dans quel cas permettrons-nous à un malade d’une partie du corps d’enfreindre des interdits rabbiniques de manière inhabituelle (chinouï) ?",
+  "answers": {
+   "f5d4ac7dbd5fdc4d33119f522055e9c7": "Quand il a chaud et affirme ne pas pouvoir le supporter.",
+   "39bb094824155d4cd9cbca730a6ce895": "Quand il a très froid, au point que son corps tremble.",
+   "48bfd4b0a73ff9097e0ee92d5f39720c": "Quand il le voudra, puisqu’il est malade.",
+   "8179ffbdd54d071672aa77e95766600c": "Quand il éprouve de la souffrance, et non une simple gêne."
+  }
+ },
+ "01-28-04": {
+  "version": "291",
+  "question": "Quand est-il permis à un malade d’une partie du corps de faire des choses qui le guérissent ?",
+  "answers": {
+   "ffd2af112d347f3f62984deb2d70c739": "Tout médicament qui guérit est interdit, mais les calmants de la douleur sont permis.",
+   "119025469c23e0d19193179f62db4b9b": "Seuls sont permis les remèdes qui n’ont pas été faits par un spécialiste, comme les « remèdes de grand-mère ».",
+   "6da0dca502cf5d8938b25590cc9b4438": "Il est interdit d’utiliser un médicament dont l’usage nécessite de faire un travail.",
+   "7ad8dcf247d1198713dd67a5474939db": "Il est permis de manger et de boire des choses que les gens bien portants mangent et boivent aussi, même si elles guérissent ou apaisent la douleur."
+  }
+ },
+ "01-28-05": {
+  "version": "292",
+  "question": "Quand un malade d’une partie du corps est-il considéré comme souffrant ?",
+  "answers": {
+   "094d96369244ebe6a96671420db8eb81": "S’il n’est pas capable de manger à cause de sa douleur.",
+   "6856094d190c0696eace4ccb1a2665db": "S’il avait renoncé à des vacances à cause de sa maladie.",
+   "f0773d6655c2ee0cca464b3ab97b43a2": "S’il n’arrive pas à dormir à cause de sa douleur.",
+   "3ebab97223d33c380cc71092d4224fba": "S’il était prêt, un jour profane, à marcher un kilomètre pour prendre le médicament."
+  }
+ },
+ "01-28-06": {
+  "version": "293",
+  "question": "Une personne a commencé, mercredi, à prendre des médicaments contre la grippe. Lui est-il permis de continuer à les prendre pendant Chabbat, et pourquoi ?",
+  "answers": {
+   "bbe88006dd476b2041d3d9eac5ecbf6d": "Oui, parce que c’est pour les besoins de la mitsva du ‘oneg Chabbat (la délectation sabbatique).",
+   "256b3e2f8cf666add35672147f59fa4a": "Oui, parce qu’elle a commencé à les prendre avant Chabbat.",
+   "47c2e1de269fb89c31634a3204be93b6": "Non, car elle n’est pas dangereusement malade.",
+   "93d97b1611924330b7dcdae58c1efb39": "Non, il est interdit de prendre des médicaments pendant Chabbat."
+  }
+ },
+ "01-28-07": {
+  "version": "294",
+  "question": "Que fera, le Chabbat, une femme qui souffre d’un engorgement de lait ?",
+  "answers": {
+   "4f81ca2ac4ef7dc47cdb1bcfbc8f9836": "Elle tirera le lait dans un récipient contenant du lait animal, afin qu’il soit annulé par la majorité et ne soit pas reconnaissable en lui-même.",
+   "f4fffbe8eeb0ffcc5c632bf85617645d": "Elle tirera le lait pour le perdre, par exemple dans l’évier, car, en cas de souffrance, les sages ont levé l’interdit rabbinique.",
+   "9d039a02fa114a1b8358ba9c93a6119d": "Elle tirera le lait dans un récipient, à condition de donner ce même lait au bébé pendant ce même Chabbat.",
+   "b28873e3f4bb2dddcb5cb174730bf5d4": "Il n’y a pas moyen de lui permettre de tirer le lait, parce que ce n’est pas un cas de sauvetage de vie."
+  }
+ },
+ "01-28-08": {
+  "version": "295",
+  "question": "Dans lequel des cas suivants n’enfreint-on pas l’interdit d’étaler (memaréa’h) ?",
+  "answers": {
+   "97ba9e3f39be1421d27fd6dab502356e": "Quand on étale pour le plaisir.",
+   "9ba561fa5162df1a6bbe0d73521b8f3b": "Quand on étale au moyen d’un ustensile, et non avec les mains.",
+   "1be6730579ae7185b70b5c1aaabd2162": "Quand on étale une pommade dont on veut qu’elle soit entièrement absorbée par la peau.",
+   "b79ea3e673c02265178548c2a5f7e13c": "Quand on étale pour un besoin médical."
+  }
+ },
+ "01-28-09": {
+  "version": "296",
+  "question": "Sur quoi se fonde la permission de mettre un pansement adhésif pour un simple malaise ?",
+  "answers": {
+   "e7b06352b82dd4ea772b5ec21ee74a17": "Aucune substance ne passe du pansement dans le corps ; ce n’est donc pas un soin médical.",
+   "a86d9e051475aef67e16712679e49962": "Le pansement est un petit soin médical, qui a été permis même pour un simple malaise.",
+   "81515904bdab0caea99e3264d8df1de5": "Les pansements d’aujourd’hui sont petits et ne sont donc pas considérés comme un soin médical.",
+   "9280fdb702f86f88b9688001cd42705f": "Le pansement ne guérit pas, il ne fait que protéger."
+  }
+ },
+ "01-28-10": {
+  "version": "297",
+  "question": "Dans les cas où il est permis d’utiliser un médicament, est-il permis de déchirer l’emballage du médicament ?",
+  "answers": {
+   "a91ba2ea283253b2f861628057c56acc": "Non.",
+   "016973e1e4521e68275a3792eaad323f": "Seulement par l’intermédiaire d’un non-Juif.",
+   "7dbb53de9f4e9b3d77f92a4bfecfcaf2": "De manière inhabituelle (chinouï).",
+   "9349d3ad46dbd4c4df979f09b069363a": "Oui ; certains sont rigoureux et déchirent l’emballage de telle façon que l’on ne puisse plus s’en servir."
+  }
+ },
+ "01-28-11": {
+  "version": "298",
+  "question": "Pourquoi est-il interdit de prendre la température sans raison, le Chabbat, avec un thermomètre à mercure ?",
+  "answers": {
+   "6f08b1233350f782b0b7845c7d1005d5": "Au titre des ‘ovdin de’hol (« actes profanes »).",
+   "31c28064288cfc386983db47938a4bc7": "Parce qu’il est mouqtsé en raison de son caractère répugnant.",
+   "944d45329bfc70ae770d287afea0ccc4": "Parce qu’il est mouqtsé par nature.",
+   "f1178bd621963addc7e18e1a7d272bdc": "Parce que, du fait que le mercure se dilate, on enfreint le travail de démonter (méfareq)."
+  }
+ },
+ "01-28-12": {
+  "version": "299",
+  "question": "Laquelle des choses suivantes est-il permis de faire, le Chabbat ?",
+  "answers": {
+   "7436432eee62d90c5e1fb00456455209": "À celui qui souffre de mycoses, il est permis de mettre du talc médicinal dans ses chaussures.",
+   "3ffadc7d5eee18793ddac77110d46c73": "S’enduire de crème pour les mains, afin d’avoir les mains lisses.",
+   "b94d117f45eefc90de9fa7b7a4ad25d5": "Mettre du coton dans ses oreilles.",
+   "4bb2390ffba0e6b8338568473614dec5": "Toutes les réponses sont justes."
+  }
+ },
+ "01-28-13": {
+  "version": "300",
+  "question": "Un masseur professionnel peut-il faire à des membres de sa famille ou à des amis, le Chabbat, un massage destiné au bien-être, et pourquoi ?",
+  "answers": {
+   "278a560a483680c7884e52113bbc90fb": "Non : il est professionnel, et cela est donc considéré chez lui comme des ‘ovdin de’hol (« actes profanes »).",
+   "2bb26c78c942e030fb3f16937df2b477": "Oui, car il a l’habitude de le faire tout le temps, et cela n’a rien de particulier pour lui.",
+   "e77491d7eef4f23ac214684f533024b1": "Oui, car ils n’ont pas de malaise et il ne le leur fait pas dans le cadre de soins.",
+   "beb38878a7db24fd0d50231dd5b4f0cc": "Non, le massage est interdit le Chabbat au titre des soins médicaux."
+  }
+ },
+ "01-28-14": {
+  "version": "301",
+  "question": "Chez quel médecin convient-il d’aller, le Chabbat ?",
+  "answers": {
+   "4d3c2d85737944ae64f117dedbf9e364": "Chez un médecin religieux, car il n’enfreindra pas d’interdits pour le malade.",
+   "ddbe9d687bc5f2c2afe34757eeb9fcd7": "Chez un médecin non juif, qui n’enfreint aucun interdit.",
+   "2f287d7fe3958f79ca82e46ced376482": "Cela n’a pas d’importance.",
+   "523bb0fc984b2d375bac9d6290b41fe2": "Chez un médecin juif non religieux, car il profane de toute façon le Chabbat."
+  }
+ }
+}

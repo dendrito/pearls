@@ -18,5 +18,65 @@
    "d35680f60d057b59c5824cbfea998806": "Recitará la Havdalá sin bendecir por ellas, y si las consigue después de la Havdalá, en la noche de la salida del Shabat, recitará la bendición por ellas.",
    "8cb008758ea9ce8bb4f4a5228d52adb2": "La vela es indispensable para la Havdalá y las especies aromáticas no. Por lo tanto, si no tiene vela, esperará hasta conseguirla, y puede recitar la Havdalá hasta el martes; y a las especies aromáticas puede renunciar."
   }
+ },
+ "01-08-03": {
+  "version": "57",
+  "question": "¿Está permitido hablar durante la Havdalá?",
+  "answers": {
+   "8a6af9188dfd77ecbff77598ee0480ae": "Está prohibido. Hay que guardar silencio hasta que quien recita la Havdalá termine de beber del vino una cantidad que llene la boca («meló lugmav»). A posteriori, quien habló cumplió con su deber.",
+   "7d6a7b39189fd9092fabdcf6d3013cdf": "Está prohibido. Hay que guardar silencio hasta que quien recita la Havdalá termine de beber del vino una cantidad que llene la boca («meló lugmav»), y quien habló debe recitar la Havdalá de nuevo.",
+   "634d9641c1739aa871c70512544a5dc4": "Está permitido hablar siempre que no se aparte la atención de la Havdalá.",
+   "212bb251301782193710792da7c0d082": "Está permitido hablar después de la primera bendición, la del vino, que es lo principal de la Havdalá."
+  }
+ },
+ "01-08-04": {
+  "version": "58",
+  "question": "En la práctica, ¿se puede, a posteriori, recitar la Havdalá sobre bebidas que no son importantes?",
+  "answers": {
+   "65a271d39484a96a93ed388db6fec463": "No.",
+   "9941a41e1a577ee0365eeb6098bd2dd0": "A posteriori es posible apoyarse en la opinión del Bahag de que se puede recitar la Havdalá sobre cualquier bebida que no sea agua.",
+   "5a7700f01024cb054b548202aad34123": "No, e incluso sobre bebidas importantes que no son embriagantes está prohibido recitar la Havdalá, aun a posteriori.",
+   "7f92f586fd4d01d76b98ad6126141160": "Sí, porque por la base de la ley la Havdalá fue instituida «sobre la copa» y no necesariamente sobre una bebida determinada."
+  }
+ },
+ "01-08-05": {
+  "version": "59",
+  "question": "¿Qué bendición recitará un ashkenazí por la hierbaluisa en la Havdalá?",
+  "answers": {
+   "b7e8e81b17271daaf4477c581e2a11ab": "«Boré Minei Besamim» («que creas especies aromáticas»).",
+   "ffb9fca567329be6436c7a258721ad5f": "«Hanotén Reaj Tov Baperot» («que das buen aroma a las frutas»).",
+   "4849585cde564a23a23c9d8a5f42ea69": "«Boré Atzei Besamim» («que creas árboles aromáticos»).",
+   "46fd77d5c7652a1240ad4cd26b114ae5": "«Boré Isbei Besamim» («que creas hierbas aromáticas»)."
+  }
+ },
+ "01-08-06": {
+  "version": "60",
+  "question": "¿Sobre qué vela se recita la Havdalá?",
+  "answers": {
+   "fc4a89b22bec1b985f1ecba3e751854e": "La mayoría de los juristas fueron flexibles y permitieron recitar la Havdalá sobre una bombilla eléctrica, pero corresponde ser estricto y recitarla sobre una vela con mecha.",
+   "2bf43c1ab716d297ba7ea329f7ce81b7": "La Havdalá se cumple únicamente con una antorcha, porque los sabios dispusieron recitar la Havdalá sobre un fuego semejante al que tuvo el primer hombre, y no se cumple con el deber con una vela de una sola mecha.",
+   "9511e07bac672e8ee62f64dc129f0d6f": "Cualquier vela, incluso con una sola mecha. Y quien es estricto y bendice sobre una vela de luz abundante, que sea bendecido.",
+   "feb14b5ab4d75c2fdc8180ac8433a4ed": "A priori se recita la Havdalá sobre una vela que tenga al menos 2 mechas. Si no hay una vela así, se pueden usar dos fósforos. Y a posteriori se bendecirá sobre una vela de una sola mecha."
+  }
+ },
+ "01-08-07": {
+  "version": "61",
+  "question": "¿Hasta cuándo se puede recitar la Havdalá si no se recitó a la salida del Shabat?",
+  "answers": {
+   "badae88610319afee5a266efee8bf50b": "Si fue sin intención: hasta el final del día martes; si fue a propósito: perdió la bendición.",
+   "1cbb6c7b540e8e7a93ee99d2161617f3": "Hasta el final del día martes.",
+   "b8a8ed09c55247247b93ebbb91a3ae8f": "Si fue sin intención: hasta el final del día martes; si fue a propósito: hasta el final del día domingo.",
+   "abea37f01c737815fc5695f5e383ffcb": "Si fue sin intención: hasta el final del día domingo; si fue a propósito: perdió la bendición."
+  }
+ },
+ "01-08-08": {
+  "version": "62",
+  "question": "¿Está permitido comer después de la salida del Shabat y antes de la Havdalá?",
+  "answers": {
+   "468aeb4dd72583e4fce87141f52fee22": "Está permitido comer después de la salida del Shabat a condición de haber hecho la Havdalá verbalmente: en el rezo, con «Atá Jonantanu», o diciendo «Baruj Hamavdil Bein Kodesh Lejol» («Bendito el que distingue entre lo sagrado y lo profano»).",
+   "3b4973a23cb5d44568457e0a231a683c": "Sí. La Torá permitió comer inmediatamente después de la salida del Shabat.",
+   "08962454c194013bb723a502da234727": "Está permitido comer, pero no se debe celebrar una comida formal, porque los sabios temieron que quien celebre una comida olvide recitar la Havdalá sobre la copa.",
+   "d81e98cc91a5fdd0aa85c80d13b73c2d": "No. Los sabios prohibieron comer desde la puesta del sol hasta la Havdalá sobre la copa. Sin embargo, está permitido beber agua, y hay quienes prohibieron también el agua."
+  }
  }
 }

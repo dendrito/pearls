@@ -1,0 +1,102 @@
+{
+ "01-26-01": {
+  "version": "263",
+  "question": "A Jew intentionally did a melakha that is forbidden by Torah law. Is it permitted to benefit from it?",
+  "answers": {
+   "fe3109049c891efd7394c09b175ff1ac": "It is forbidden forever to the one who did the melakha, and permitted to others on Saturday night.",
+   "97c515cb004c37dc4cfbd1f1e181be6d": "It is forbidden to everyone forever.",
+   "5b57ab57ca0b927a3607b7fd8e3de384": "It is permitted to everyone immediately.",
+   "ccb8f733a937f45d6792dab714f83dd5": "It is forbidden forever to the one who did the melakha, and permitted to others even on Shabbat itself."
+  }
+ },
+ "01-26-02": {
+  "version": "264",
+  "question": "Is a Jew permitted to benefit from a melakha of Torah origin that he himself did on Shabbat unintentionally (be-shogeg)?",
+  "answers": {
+   "d404fa26a4b3f04165846d9ff737c10d": "According to most poskim, even when it was unintentional it is forbidden forever to the one who desecrated Shabbat.",
+   "6c9c05c3fb6a4988efb9dfc341348bc6": "It is forbidden to him until Saturday night, and permitted to others immediately.",
+   "2fa99cc65e1c3116aee08227c45c9c8e": "According to most poskim, he is forbidden to benefit from it until Saturday night.",
+   "c0b14b2d0e5571ea7a3d290a991ebb71": "Yes."
+  }
+ },
+ "01-26-03": {
+  "version": "265",
+  "question": "What is the law if a person leaned against the wall and turned on an incandescent lamp without intending to?",
+  "answers": {
+   "1684687b458a23cb12eace166371c978": "It is permitted to benefit from it without restriction, because this is “mitasek” (acting unawares), which is permitted.",
+   "cb57f6c0ea093b9958ddf9fdc5a968a3": "It is permitted to do only things that he would have done even if the lamp had not been turned on.",
+   "b8f4ca864d92d161acdea36d1143a159": "It is forbidden to benefit from its light, because an incandescent lamp is fire and is forbidden by Torah law.",
+   "dee7bff8519cc9db6aaaa6cd4853f67f": "One must tell a minor to turn it off with a shinui, so that people will not err and benefit from the light."
+  }
+ },
+ "01-26-04": {
+  "version": "266",
+  "question": "Some permitted eating food that was brought by car on Shabbat. What is their reasoning?",
+  "answers": {
+   "3f87507ea7f4fdb63bd37e403242e3fd": "The driver’s main intention while driving is to arrive safely, and not to bring the food.",
+   "54ad2e0d097756b626ded94ad3cf259a": "No change was made in the object itself.",
+   "f67b4fc34fde7d749e344c5ec824c847": "The additional weight on the car is a rabbinic prohibition.",
+   "49fde91c94bd4ba13c529e84d76e4fa9": "That there would be no end to it, for most products today were transported at one stage or another on Shabbat."
+  }
+ },
+ "01-26-05": {
+  "version": "267",
+  "question": "One desecrated Shabbat in a matter about which the poskim disagree (and it was ruled that it is forbidden). Is he permitted to benefit from it?",
+  "answers": {
+   "cf810a2130b4e035aed9dd51ccb7640f": "If the dispute is about a rabbinic law, it is permitted; if the dispute is about a Torah law, it is forbidden.",
+   "cc6f67ca535ef95537ed5cdc903ed6a7": "It is permitted, even if the dispute is about a Torah law.",
+   "56486f3c07b125cb43b6edc90158c1e6": "According to the Sephardic custom it is permitted, and according to the Ashkenazic custom it is forbidden.",
+   "ac9a4ce97af5e6231cd92d6d5b66c64f": "It is forbidden in every case."
+  }
+ },
+ "01-26-06": {
+  "version": "268",
+  "question": "As a result of stormy weather, the electricity supply to the city of Akko was cut off. In the Berakha family’s home, the food that was on the plata was not ready, but after the Jewish technician of the electric company restored the electricity, the dish continued to cook and finished cooking. What is the law regarding the dish?",
+  "answers": {
+   "024a7347590d574a62a90acda64c43e4": "It is forbidden to eat the dish, because it was cooked by means of the repair made by an electric company worker who is a Jew, and this is benefiting from a melakha done by a Jew on Shabbat.",
+   "c5c4b3609e07e3317b16e98d2058af4d": "It will be permitted to eat the dish only after it cools down.",
+   "d7209195cf27dd09851a09f4d13695b6": "It will be permitted to eat it only if it had already been cooked to the degree of ben Derusa’i.",
+   "c1b2fb4e5937868be1691d0b726dc536": "It is permitted to eat the dish as usual, because it was heated in a permitted way."
+  }
+ },
+ "01-26-07": {
+  "version": "269",
+  "question": "Moshe regularly desecrates Shabbat for the public (for example, he takes photographs or bakes for them on Shabbat). When is the public permitted to benefit from the melakha?",
+  "answers": {
+   "40d340304a7d2220da2a8a3170a8eb82": "Immediately, already during Shabbat, for the Sages did not decree a prohibition of benefiting from the Shabbat desecration of secular people.",
+   "61dbd04aa5bdf69bad7d4f9aecf5836e": "It is forbidden only to the relatives of the one who desecrates Shabbat.",
+   "ad3054b30fd847eed6c40eea44f1e66b": "They are forbidden to benefit from it forever.",
+   "eb79ff2c12222e49f8641b6f3373abb6": "They are forbidden to benefit from it until Saturday night."
+  }
+ },
+ "01-26-08": {
+  "version": "270",
+  "question": "How long after Shabbat ends may one benefit from a melakha that was done on Shabbat by a Jew?",
+  "answers": {
+   "dd9e4e7a07f02fd21b3482cfc320c8b8": "With rabbinic prohibitions, when enough time has passed in which he could do the melakha; and with Torah prohibitions, it is forbidden forever.",
+   "7f3e92eab561d3ee9d3c7235ecb4cee1": "When enough time has passed in which the melakha from which he is benefiting could have been done.",
+   "5447c33329bcb18e985a68f7922db64e": "With rabbinic prohibitions, immediately when Shabbat ends; and with Torah prohibitions, only when enough time passes in which the melakha could be performed.",
+   "61ec2fc9a9422fe15d5bb6dbff59e1b1": "It is forbidden to benefit at all from a Jew’s desecration of Shabbat."
+  }
+ },
+ "01-26-09": {
+  "version": "271",
+  "question": "On Shabbat I saw Sean driving his car, and he asked how to get to the mall. What should I do?",
+  "answers": {
+   "18fe49c6436b1ffe4904ff6bd4debb49": "I am forbidden to give him directions.",
+   "0c25b9c09740beb4f1eef6c6e60074b2": "I am permitted to give him directions by means of a hint.",
+   "a37027b0e0ff6f80f867d12b4ebc773e": "I am forbidden to give him directions unless he will get there in any case.",
+   "e1b9d233abfd29a3f445e2cc343e7abd": "I should give him directions, because by doing so I help him to lessen the desecration of Shabbat."
+  }
+ },
+ "01-26-10": {
+  "version": "272",
+  "question": "What is the obligation of a website owner to prevent the desecration of Shabbat on his site?",
+  "answers": {
+   "f3d1899609057d8e2ec456aa4e04d806": "Today people from all over the world surf the internet, and therefore the internet is considered a place where the majority are non-Jews, and there is no problem at all.",
+   "a6998a6c7ef11e02be5e7dc293d0a0b8": "It is desirable to close sales sites most of whose buyers are Jews, but there is no obligation.",
+   "0f5ec33b5f3b7d07eef47b8bcca418e6": "The website owner must write, “No surfing on Shabbat.”",
+   "dd34a88735808d38e98f0a82b06ec631": "The website owner is not responsible for the desecration of Shabbat by those who surf his site."
+  }
+ }
+}

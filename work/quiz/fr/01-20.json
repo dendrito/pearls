@@ -1,0 +1,102 @@
+{
+ "01-20-01": {
+  "version": "192",
+  "question": "L’interdit de me’hamer (conduire une bête chargée) :",
+  "answers": {
+   "dd20d845f96c4790a4f851c41d74812c": "Est l’un des 39 travaux.",
+   "96ab0025555d741a803b9ff99544ada8": "Est rabbinique.",
+   "f7a71793a5a414874074e47bb58308ea": "Est toranique.",
+   "1242a57a54e8fc46da4ad4d623d6f7b5": "Il n’y a là aucun interdit."
+  }
+ },
+ "01-20-02": {
+  "version": "193",
+  "question": "Peut-on sortir un chien en promenade dans le domaine public, avec une laisse et un vêtement qui l’enveloppe ?",
+  "answers": {
+   "35ee755bb096b99890e8ad5fc079a0f9": "C’est permis, car ces choses sont accessoires au corps du chien et ne sont pas considérées comme une charge.",
+   "8038f7fea679cf056d2dcd42e637ec3a": "C’est interdit : de nos jours, il n’y a pas de nécessité réelle de sortir de l’érouv avec un chien, et il ne faut donc pas le faire.",
+   "0a1c5ce1ebf6afbe27682c27aee2588a": "C’est permis avec un vêtement, car les vêtements sont accessoires au corps, mais c’est interdit avec une laisse.",
+   "49c5a2be287ecbdc77d47931b1d81379": "C’est permis avec une laisse, destinée à le garder, mais c’est interdit avec un vêtement, dont il n’a pas réellement besoin."
+  }
+ },
+ "01-20-03": {
+  "version": "194",
+  "question": "Quels animaux est-il permis de nourrir, le Chabbat ?",
+  "answers": {
+   "49939bb12be09e36612e832d3d66c325": "Tout animal qui ne peut pas se procurer de nourriture par ses propres forces.",
+   "9e78c81c786ee44b983bd6c81ec1fb6d": "Il est permis de nourrir tout animal.",
+   "c36e7a22cd442d236340777d81ff2d81": "Tout animal qui se trouve en la possession d’un Juif.",
+   "04dac0fbd464747791cc1076916eb6d9": "Seulement les animaux qui sont sous sa propre responsabilité."
+  }
+ },
+ "01-20-04": {
+  "version": "195",
+  "question": "Celui qui trait une vache, le Chabbat, quel travail enfreint-il ?",
+  "answers": {
+   "094557bb151dcf5d7010497c391a0627": "Un dérivé du travail de moudre (to’hen).",
+   "84d46da143452b5e2481cf4d17d42cfa": "L’interdit de demander à un non-Juif, établi par les sages.",
+   "34e6aae3e9486db204ed0812da5eacc7": "Un dérivé du travail de moissonner (qotser).",
+   "87a8e490816b2992eedf23d846de6c6f": "Un dérivé du travail de battre (dach)."
+  }
+ },
+ "01-20-05": {
+  "version": "196",
+  "question": "Pendant Chabbat, le chien de Yossi est entré dans la cour des voisins et fait peur à leurs enfants. Comment Yossi peut-il l’en faire sortir ?",
+  "answers": {
+   "05e2c3c939a40df4bf587ff178211805": "Selon l’avis rigoureux, il n’est permis que de l’y inciter par la parole ; mais la halakha suit les décisionnaires indulgents, qui permettent de le traîner et de le tirer.",
+   "9f793eba82e0d338c92afe56df97228d": "Selon l’avis indulgent, il peut le soulever et le faire sortir ; mais la halakha suit les décisionnaires rigoureux, selon lesquels il ne lui est permis que de le traîner et de le tirer.",
+   "d397e5f671eb49faf02b6f5d65f13c37": "Selon l’avis indulgent, il est permis de le traîner et de le tirer ; mais la halakha suit les décisionnaires rigoureux, selon lesquels il n’est permis que de l’y inciter par la parole.",
+   "cc7183477d5c8bca2782ba5436543166": "Selon l’avis rigoureux, il peut le traîner et le tirer ; mais la halakha suit l’avis indulgent, selon lequel il est permis de le soulever et de le faire sortir."
+  }
+ },
+ "01-20-06": {
+  "version": "197",
+  "question": "Quand est-il permis, le Chabbat, de « capturer » un chien dressé ?",
+  "answers": {
+   "8d485edfcf4fc68b34b2947874e826f1": "Il est permis de le capturer pour éviter la souffrance d’un animal.",
+   "e48477e00de9ebef3d0300acbba35fb0": "Pour éviter une perte, il est permis de le capturer.",
+   "81ace51755fae93a8048b2ba2999b2ca": "Il est permis de le faire entrer dans la maison, où il n’est pas encore considéré comme capturé, mais non dans une petite niche.",
+   "9e7c68948d9301f49c30f09f3d6ae07d": "L’interdit de capturer ne s’applique pas à lui."
+  }
+ },
+ "01-20-07": {
+  "version": "198",
+  "question": "Quand une mouche dérange pendant le repas et qu’elle entre d’elle-même dans un espace étroit :",
+  "answers": {
+   "d3db7df5b57afee3f23582cef43b7381": "Il est interdit de poser un couvercle dessus.",
+   "42e5e6e5b79d644d03aafb1fc25399ae": "Il est permis de poser un couvercle, tant que l’on peut trouver à cela un autre motif que la capture de la mouche.",
+   "b8a04699e66fb35e1c3b713a1a2b0935": "Toutes les réponses sont justes.",
+   "ff2077db61d5fb1d08af3fe5b694de53": "Il est permis de poser un couvercle, car elle est entrée d’elle-même et n’est toujours pas considérée comme capturée."
+  }
+ },
+ "01-20-08": {
+  "version": "199",
+  "question": "Indiquez la réponse erronée. Lorsqu’il y a une colonne de fourmis sur notre chemin, le Chabbat :",
+  "answers": {
+   "c3060afb8683967d6a96f34bb64be83b": "On essaiera de la contourner.",
+   "6bbf41aeb6d34426609f15227a88a8bd": "On s’efforcera de sauter par-dessus.",
+   "96024a27b4bc3b45add668f740d9e325": "Quand on n’a pas le choix, il est bon de marcher sur le côté des pieds, en s’efforçant de ne pas en tuer.",
+   "baf20c362c1493c57a1ceea4276661c4": "Quand il n’y a pas moyen de passer sans les écraser, il faut choisir un autre chemin."
+  }
+ },
+ "01-20-09": {
+  "version": "200",
+  "question": "Celui qui blesse son prochain et lui cause un hématome, dont le sang est resté à l’intérieur de la peau, a-t-il enfreint un interdit de Chabbat ?",
+  "answers": {
+   "d0b6e53e48b219b9fcfc29ea9393fd0e": "Oui, un interdit rabbinique.",
+   "af5261d873b94636216785b9505e5fa0": "Si c’est une blessure qui guérira d’elle-même, c’est un interdit rabbinique.",
+   "3a51a74286cda615503421577fcab372": "Oui, un interdit toranique.",
+   "b6628b89885c12d5e51fe9869c3116c7": "Il n’a enfreint qu’un interdit touchant aux relations entre l’homme et son prochain."
+  }
+ },
+ "01-20-10": {
+  "version": "201",
+  "question": "Reouven souffre beaucoup des moustiques qui le piquent pendant Chabbat. Comment peut-il agir ?",
+  "answers": {
+   "9b3545b531d7f779c0bfa7843540d72f": "Il est permis de les recouvrir d’un ustensile, mais il est interdit de les tuer.",
+   "4d32047928b6ca9c10af2bdaa21426c6": "Il peut seulement dormir sous un ventilateur, et leur échapper ainsi ; mais il ne peut entreprendre contre eux aucune action active pendant Chabbat.",
+   "44ccd54135e0ccc9f05bd63a3218db7a": "Il est permis de les asperger d’insecticide.",
+   "3a131f6bfbca0df95ec44b0b935506ec": "Il est permis de vaporiser un répulsif pour les faire fuir, mais on ne vaporisera pas directement sur eux."
+  }
+ }
+}
